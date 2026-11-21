@@ -159,7 +159,14 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
         } catch (DataFormatException dfe) {
             throw new I2CPMessageException("Error writing out the message data", dfe);
         }
-        return os.toByteArray();
+        byte[] rv = os.toByteArray();
+        if (rv.length != len) {
+            throw new I2CPMessageException(
+                    "Invalid serialized RVLSM length: " + rv.length +
+                    ", expected " + len +
+                    " for " + _endpoints.size() + " leases");
+        }
+        return rv;
     }
 
     /**
