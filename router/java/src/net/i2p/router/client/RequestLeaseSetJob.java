@@ -237,15 +237,13 @@ class RequestLeaseSetJob extends JobImpl {
                 _log.info(sb.toString());
             }
             for (int i = 0; i < requested.getLeaseCount(); i++) {
-                Lease lease = requested.getLease(i);
-                if (lease.getEndTime() < endTime) {
-                    // don't modify old object, we don't know where it came from
-                    Lease modifiedLease = new Lease();
-                    modifiedLease.setGateway(lease.getGateway());
-                    modifiedLease.setTunnelId(lease.getTunnelId());
-                    modifiedLease.setEndDate(endTime);
-                    lease = modifiedLease;
-                }
+                Lease source = requested.getLease(i);
+                // RVLSM requires the classic 44-byte Lease encoding. Always copy
+                // the endpoint so a Lease subclass cannot change the wire format.
+                Lease lease = new Lease();
+                lease.setGateway(source.getGateway());
+                lease.setTunnelId(source.getTunnelId());
+                lease.setEndDate(Math.max(source.getEndTime(), endTime));
                 rmsg.addEndpoint(lease);
             }
             msg = rmsg;
