@@ -1628,8 +1628,18 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         String peerB32 = socket.getPeerDestination().toBase32();
         String tunnelId = getTunnelLogId(socket.getThisDestination());
         if (_log.shouldDebug()) {
-            _log.debug("[HTTPServer] Incoming connection to " + toString().replace("/", "") + ":" + socket.getLocalPort() +
-                       " " + tunnelId + "\n* From: " + peerB32 + " on port " + socket.getPort());
+            // The two read-timeout budgets live here rather than beside the
+            // request that applies them: they are tunnel settings that only the
+            // stall-window tuner moves, not per-request values, and writing them
+            // once per request put 37,508 two-line records of two constants in
+            // the 25 minutes the log ring holds. The local port is client-driven
+            // (socket.getLocalPort()), not read from any eepgsite config, so the
+            // resolved target and the client are named here too - a failing
+            // request is otherwise impossible to attribute to a backend.
+            _log.debug("[HTTPServer] Incoming connection -> " + toString().replace("/", "") + ":" + socket.getLocalPort() +
+                       " " + tunnelId + "\n* From: " + peerB32 + " on port " + socket.getPort() +
+                       " * Read timeout: " + (readTimeout > 0 ? readTimeout + "ms" : "none") +
+                       " * Header read timeout: " + SERVER_READ_TIMEOUT_GET + "ms");
         }
         // local is fast, so synchronously. Does not need that many threads.
         try {
@@ -1710,17 +1720,9 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 socket.setReadTimeout(readTimeout);
                 Socket s = getSocket(peerHash, socket.getLocalPort());
                 long afterSocket = getTunnel().getContext().clock().now();
-                if (_log.shouldDebug()) {
-                    // The local port is client-driven (socket.getLocalPort()), not
-                    // read from any eepgsite config, so a failing request is
-                    // otherwise impossible to attribute to a backend. Log the
-                    // resolved target and both timeout budgets: the I2P-side
-                    // per-read budget and the local socket's header-read budget.
-                    _log.debug("[HTTPServer] " + toString() + " -> Read timeout: " +
-                               (readTimeout > 0 ? readTimeout + "ms" : "none") +
-                               " * Header read timeout: " + SERVER_READ_TIMEOUT_GET + "ms" +
-                               "\n* Client: " + peerB32);
-                }
+                // No line here: the resolved target, the client and both timeout
+                // budgets are already in the connection record above, and this
+                // one repeated them for every request on the connection.
 
                 // Instead of i2ptunnelrunner, use something that reads the HTTP
                 // request from the socket, modifies the headers, sends the request
@@ -3017,10 +3019,11 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                     try {_webserver.setSoTimeout(ms);}
                     catch (IOException ioe) { /* socket gone; the copy fails on its next read */ }
                 });
-                if (_log.shouldDebug())
-                    _log.debug("[HTTPServer] Started the server-to-browser copy -> Compressed: " +
-                               _shouldCompress + " * Keep-alive: " + _keepalive +
-                               urlSuffix(req));
+                // No line at the start of the copy. The Sender about to run writes
+                // its own "Begin sending" and "Done sending" pair for the body, and
+                // the copy's own finish line below prints these same two flags and
+                // the same request - 36,971 identical pairs in the 25 minutes the
+                // log ring holds.
                 // Non-keepalive: submit the body and free the handler thread
                 // immediately. Keepalive still waits (runOnIO) so the next
                 // request on this connection sees a finished body.
