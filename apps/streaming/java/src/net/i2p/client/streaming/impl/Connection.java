@@ -4505,9 +4505,17 @@ class Connection {
         _floorCheckEvent.cancel();
         _inputStream.streamErrorOccurred(new IOException("Socket closed"));
 
-        if (_log.shouldInfo()) {
-            _log.info("Disconnected from " + getRemotePeerString() +
-                      " -> Closed stream " + streamIds());
+        // DEBUG, not INFO. This is the teardown of every stream that ever
+        // opened, and on an eepsite front that is one line per proxied
+        // request: 28,301 of them in the 25 minutes the log ring holds, the
+        // second largest INFO message in the router. The connect bookend of the
+        // same pair is written only from waitForConnect(), i.e. for the streams
+        // this side initiated, so at INFO the two halves of the lifecycle were
+        // not comparable. The counts are already stats - stream.connectionCreated
+        // against this teardown - so nothing is lost by moving the line down.
+        if (_log.shouldDebug()) {
+            _log.debug("Disconnected from " + getRemotePeerString() +
+                       " -> Closed stream " + streamIds());
         }
         // Counted before the publisher so a failure below still records that
         // this teardown ran; compared with stream.connectionCreated it separates
