@@ -817,8 +817,6 @@ class JobQueueScaler implements Runnable {
 
         // Trend-derived early warning signals
         boolean rapidQueueGrowth = rapidQueueGrowth(queueGrowth, readyJobs, activeRunners);
-        boolean messageDelaySpike = baselineMsgDelay > 5 && messageDelay > baselineMsgDelay * BASELINE_MULTIPLIER;
-        boolean delayAccelerating = delayDelta > 5 && queueGrowth > 0;
 
         // Mean job duration trend: systemic slowdown (not just one stuck job)
         long avgJobDuration = 0;
@@ -940,10 +938,9 @@ class JobQueueScaler implements Runnable {
         double ratioThreshold = getScaleUpJobsRatio();
         double jobsRatio = activeRunners > 0 ? (double) readyJobs / activeRunners : 0;
         boolean highLag = maxLag > lagThreshold;
-        boolean highMessageDelay = messageDelay > msgDelayThreshold;
         boolean highAvgLag = avgLag >= lagThreshold;
         boolean highBacklog = readyJobs > 0 && jobsRatio > ratioThreshold;
-        boolean criticalLag = maxLag > lagThreshold * 10 || messageDelay > msgDelayThreshold * 10;
+        boolean criticalLag = maxLag > lagThreshold * 10;
         boolean slowActiveJobs = activeJobMaxDuration > lagThreshold * 50; // 50x the lag threshold
         boolean criticalSlowJobs = activeJobMaxDuration > lagThreshold * 100; // 100x = wedged
         boolean severeBacklog = severeBacklog(readyJobs, activeRunners, ratioThreshold);
@@ -958,8 +955,8 @@ class JobQueueScaler implements Runnable {
         boolean testJobsDominant = testJobCount > 2 && activeRunners > 2
             && (double) testJobCount / activeRunners > 0.25;
 
-        boolean hasTrendSignal = rapidQueueGrowth || messageDelaySpike || delayAccelerating ||
-                                 jobsBeingDropped || jobsSlowing || testJobsDominant;
+        boolean hasTrendSignal = rapidQueueGrowth || jobsBeingDropped ||
+                                 jobsSlowing || testJobsDominant;
 
         // Anything that says the queue is behind now, not trending that way:
         // these act on the first check and are not held by the feedback window,
@@ -1038,12 +1035,10 @@ class JobQueueScaler implements Runnable {
         boolean suppressNormal = cpuSaturated || gcStorm || networkCongested || bwSaturated;
 
         if (canScaleUp) {
-            long effectiveDelay = Math.max(maxLag, messageDelay);
-
             if (emergencyNow || !suppressNormal) {
-                if (highBacklog || highLag || highMessageDelay || highAvgLag || slowActiveJobs ||
-                    rapidQueueGrowth || messageDelaySpike || delayAccelerating || jobsBeingDropped ||
-                    jobsSlowing || testJobsDominant) {
+                if (wantsScaleUp(highBacklog, highLag, highAvgLag, slowActiveJobs,
+                                 rapidQueueGrowth, jobsBeingDropped,
+                                 jobsSlowing, testJobsDominant)) {
                     _consecutiveScaleUpChecks++;
                     if (sustainedOrEmergency(_consecutiveScaleUpChecks, criticalLag, criticalSlowJobs,
                                              jobsBeingDropped, severeBacklog)) {
@@ -1055,7 +1050,7 @@ class JobQueueScaler implements Runnable {
                             StringBuilder info = new StringBuilder(128);
                             info.append(" * Lag threshold: ").append(lagThreshold).append("ms");
                             if (criticalLag)
-                                info.append(" * Critical delay: ").append(effectiveDelay).append("ms");
+                                info.append(" * Critical lag: ").append(maxLag).append("ms");
                             if (criticalSlowJobs)
                                 info.append(" * Active job duration: ").append(activeJobMaxDuration).append("ms");
                             if (hasTrendSignal)
@@ -1238,7 +1233,7 @@ class JobQueueScaler implements Runnable {
      * because the bandwidth limiter is holding its jobs, is answered by neither
      * more threads nor a faster queue.
      *
-     * @param criticalLag true when the worst lag or the send delay is ten times
+     * @param criticalLag true when the worst ready-job lag is ten times
      *                    its threshold
      * @param criticalSlowJobs true when an active job has run past the wedged
      *                         multiple of the lag threshold
@@ -1257,6 +1252,32 @@ class JobQueueScaler implements Runnable {
                                        boolean bwSaturated) {
         if (localResourcesSaturated(cpuSaturated, gcStorm, bwSaturated)) {return false;}
         return criticalLag || criticalSlowJobs || severeBacklog || jobsBeingDropped;
+    }
+
+    /**
+     * Pure decision: does queue-local pressure justify another runner?
+     * Transport send delay is deliberately absent: it remains useful for
+     * monitoring router load, but does not establish that JobQueue execution
+     * capacity is short.
+     *
+     * @param highBacklog true when ready work exceeds the runner ratio
+     * @param highLag true when the oldest ready job exceeds the lag threshold
+     * @param highAvgLag true when average queue lag reaches its threshold
+     * @param slowActiveJobs true when active work is taking unusually long
+     * @param rapidQueueGrowth true when meaningful ready work is accumulating
+     * @param jobsBeingDropped true when the queue is dropping jobs
+     * @param jobsSlowing true when average job duration is elevated
+     * @param testJobsDominant true when ready TestJobs are starving shorter work
+     * @return true when queue-local demand supports scale-up
+     * @since 0.9.72+
+     */
+    static boolean wantsScaleUp(boolean highBacklog, boolean highLag,
+                                boolean highAvgLag, boolean slowActiveJobs,
+                                boolean rapidQueueGrowth, boolean jobsBeingDropped,
+                                boolean jobsSlowing, boolean testJobsDominant) {
+        return highBacklog || highLag || highAvgLag || slowActiveJobs ||
+               rapidQueueGrowth || jobsBeingDropped ||
+               jobsSlowing || testJobsDominant;
     }
 
     /**
@@ -1395,7 +1416,7 @@ class JobQueueScaler implements Runnable {
      * skip the count.
      *
      * @param consecutiveChecks checks in a row that wanted a scale-up
-     * @param criticalLag true when the worst lag or the send delay is ten times
+     * @param criticalLag true when the worst ready-job lag is ten times
      *                    its threshold
      * @param criticalSlowJobs true when an active job has run past the wedged
      *                         multiple of the lag threshold
@@ -1504,8 +1525,8 @@ class JobQueueScaler implements Runnable {
      * @param currentRunners runner count now, which with the floor caps how many
      *                       added runners roll back
      * @param currentAvgLag ms average lag now, compared with the pre-scale average
-     * @param currentMessageDelay ms transport send delay now, compared with the
-     *                            send delay captured before the scale
+     * @param currentMessageDelay ms transport send delay now, logged with the
+     *                            captured value for diagnostic context
      * @param smoothReadyJobs 1-minute average ready jobs now
      * @param smoothMaxLag ms 1-minute average worst ready-job lag now
      */
@@ -1518,7 +1539,7 @@ class JobQueueScaler implements Runnable {
         boolean memoryCritical = getMemoryUsagePercent() > MEMORY_CRITICAL_PERCENT;
         boolean droppedSince = droppedSinceScale(lifetimeEvents("jobQueue.droppedJobs"),
                                                  snapshot.droppedEvents);
-        boolean degraded = feedbackDegraded(snapshot, currentAvgLag, currentMessageDelay,
+        boolean degraded = feedbackDegraded(snapshot, currentAvgLag,
                                             droppedSince, memoryCritical,
                                             smoothReadyJobs, smoothMaxLag);
 
@@ -1599,15 +1620,13 @@ class JobQueueScaler implements Runnable {
      * Pure decision: did the last scale-up make things worse?
      * <p>
      * Ready jobs and worst lag are compared as 1-minute averages on both sides
-     * of the scale event. The send delay is compared with the send delay
-     * captured before the scale, not with the job lag: the two measure
-     * different things, and the earlier comparison against the job-lag baseline
-     * rolled a scale-up back for load that extra runners were never going to
-     * absorb.
+     * of the scale event. Transport send delay is retained in the snapshot for
+     * diagnostics, but does not determine whether runners added for queue-local
+     * pressure helped: extra JobQueue capacity cannot directly absorb transport
+     * delay.
      *
      * @param snapshot the state captured before the scale-up
      * @param currentAvgLag ms average job lag now
-     * @param currentMessageDelay ms transport send delay now
      * @param droppedSinceScale true when jobs have been dropped since the scale-up
      * @param memoryCritical true when the heap is near full
      * @param smoothReadyJobs 1-minute average ready jobs now
@@ -1616,8 +1635,8 @@ class JobQueueScaler implements Runnable {
      * @since 0.9.72+
      */
     static boolean feedbackDegraded(PreScaleSnapshot snapshot, long currentAvgLag,
-                                    long currentMessageDelay, boolean droppedSinceScale,
-                                    boolean memoryCritical, long smoothReadyJobs, long smoothMaxLag) {
+                                    boolean droppedSinceScale, boolean memoryCritical,
+                                    long smoothReadyJobs, long smoothMaxLag) {
         // dropped jobs and a full heap are emergencies, one sample is enough
         if (droppedSinceScale || memoryCritical) {return true;}
         if (snapshot.avgLag > 0 && currentAvgLag > snapshot.avgLag * LAG_INCREASE_THRESHOLD) {return true;}
@@ -1625,8 +1644,7 @@ class JobQueueScaler implements Runnable {
             && smoothMaxLag > snapshot.smoothMaxLag * LAG_INCREASE_THRESHOLD) {return true;}
         if (snapshot.smoothReadyJobs > 0
             && smoothReadyJobs > snapshot.smoothReadyJobs * READY_JOBS_INCREASE_THRESHOLD) {return true;}
-        return snapshot.messageDelay > 0
-               && currentMessageDelay > snapshot.messageDelay * LAG_INCREASE_THRESHOLD;
+        return false;
     }
 
     /**
@@ -1686,7 +1704,7 @@ class JobQueueScaler implements Runnable {
      * @param readyJobs ready job count now, logged with the event
      * @param maxLag ms of worst ready-job lag now, logged with the event
      * @param avgLag ms of average lag now, the snapshot's lag baseline
-     * @param messageDelay ms of transport send delay now, the snapshot's baseline
+     * @param messageDelay ms of transport send delay now, retained for diagnostics
      */
     private void scaleUp(int count, int readyJobs, long maxLag, long avgLag, long messageDelay) {
         _lastScaleTime = _context.clock().now();

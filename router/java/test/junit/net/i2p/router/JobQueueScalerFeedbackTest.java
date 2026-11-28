@@ -43,56 +43,46 @@ public class JobQueueScalerFeedbackTest {
     /** Unchanged load is not a failure. */
     @Test
     public void unchangedLoadIsNotDegraded() {
-        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, 100L, false, false, 20L, 50L));
-        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 1L, 1L, false, false, 1L, 1L));
+        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, false, false, 20L, 50L));
+        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 1L, false, false, 1L, 1L));
     }
 
     /** Dropped jobs and a nearly-full heap are emergencies: one sample decides. */
     @Test
     public void emergenciesDegradeImmediately() {
-        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, 100L, true, false, 20L, 50L));
-        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, 100L, false, true, 20L, 50L));
+        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, true, false, 20L, 50L));
+        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, false, true, 20L, 50L));
     }
 
     /** Average job lag: 1.5x is the boundary, strictly above it degrades. */
     @Test
     public void avgLagBoundary() {
-        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 15L, 100L, false, false, 20L, 50L));
-        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 16L, 100L, false, false, 20L, 50L));
+        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 15L, false, false, 20L, 50L));
+        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 16L, false, false, 20L, 50L));
     }
 
     /** Smoothed worst lag, same boundary. */
     @Test
     public void smoothMaxLagBoundary() {
-        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, 100L, false, false, 20L, 75L));
-        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, 100L, false, false, 20L, 76L));
+        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, false, false, 20L, 75L));
+        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, false, false, 20L, 76L));
     }
 
     /** Smoothed ready-job depth, same boundary. */
     @Test
     public void smoothReadyJobsBoundary() {
-        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, 100L, false, false, 30L, 50L));
-        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, 100L, false, false, 31L, 50L));
-    }
-
-    /** Send delay is judged against the send delay captured before the scale. */
-    @Test
-    public void sendDelayBoundary() {
-        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, 150L, false, false, 20L, 50L));
-        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, 151L, false, false, 20L, 50L));
+        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, false, false, 30L, 50L));
+        assertTrue(JobQueueScaler.feedbackDegraded(quiet(), 10L, false, false, 31L, 50L));
     }
 
     /**
-     * The units fix. The old comparison was
-     * {@code currentMessageDelay > snapshot.avgLag * 1.5}, so with a 10 ms job
-     * lag any send delay above 15 ms — a normal, healthy router — condemned the
-     * scale-up. A send delay of 20 ms with the job lag unchanged is not a
-     * failure, and must not roll threads away.
+     * Transport send delay is absent from the feedback decision. Unchanged
+     * queue-local pressure therefore does not roll back the added runners.
      */
     @Test
-    public void sendDelayIsNotJudgedAgainstJobLag() {
-        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, 20L, false, false, 20L, 50L));
-        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L, 99L, false, false, 20L, 50L));
+    public void transportDelayIsNotAFeedbackInput() {
+        assertFalse(JobQueueScaler.feedbackDegraded(quiet(), 10L,
+                                                    false, false, 20L, 50L));
     }
 
     /** A zero baseline means no data, and no data is not evidence of failure. */
@@ -100,7 +90,7 @@ public class JobQueueScalerFeedbackTest {
     public void zeroBaselinesDegradeNothing() {
         JobQueueScaler.PreScaleSnapshot zero =
             new JobQueueScaler.PreScaleSnapshot(0L, 2, 0L, 0L, 0L, 0L);
-        assertFalse(JobQueueScaler.feedbackDegraded(zero, 1000L, 1000L, false, false, 1000L, 1000L));
+        assertFalse(JobQueueScaler.feedbackDegraded(zero, 1000L, false, false, 1000L, 1000L));
     }
 
     /** A zero baseline with an emergency still degrades - the gate is separate. */
@@ -108,7 +98,7 @@ public class JobQueueScalerFeedbackTest {
     public void zeroBaselinesDoNotMaskEmergencies() {
         JobQueueScaler.PreScaleSnapshot zero =
             new JobQueueScaler.PreScaleSnapshot(0L, 2, 0L, 0L, 0L, 0L);
-        assertTrue(JobQueueScaler.feedbackDegraded(zero, 0L, 0L, true, false, 0L, 0L));
+        assertTrue(JobQueueScaler.feedbackDegraded(zero, 0L, true, false, 0L, 0L));
     }
 
     /** Jobs dropped after the scale-up are the ones that count against it. */

@@ -104,4 +104,36 @@ public class JobQueueScalerDecisionTest {
         // an idle queue with a runner present
         assertTrue(JobQueueScaler.wantsScaleDown(0L, 0, 1, 5));
     }
+
+    /** No queue-local pressure means there is no worker demand. */
+    @Test
+    public void idleQueueDoesNotWantScaleUp() {
+        assertFalse(JobQueueScaler.wantsScaleUp(false, false, false, false,
+                                                false, false, false, false));
+    }
+
+    /**
+     * Each queue-local signal remains independently actionable. This preserves
+     * real backlog response while excluding transport delay from the decision.
+     */
+    @Test
+    public void everyQueuePressureSignalCanRequestScaleUp() {
+        assertTrue(JobQueueScaler.wantsScaleUp(true, false, false, false,
+                                               false, false, false, false));
+        assertTrue(JobQueueScaler.wantsScaleUp(false, true, false, false,
+                                               false, false, false, false));
+        assertTrue(JobQueueScaler.wantsScaleUp(false, false, true, false,
+                                               false, false, false, false));
+        assertTrue(JobQueueScaler.wantsScaleUp(false, false, false, true,
+                                               false, false, false, false));
+        assertTrue(JobQueueScaler.wantsScaleUp(false, false, false, false,
+                                               true, false, false, false));
+        assertTrue(JobQueueScaler.wantsScaleUp(false, false, false, false,
+                                               false, true, false, false));
+        assertTrue(JobQueueScaler.wantsScaleUp(false, false, false, false,
+                                               false, false, true, false));
+        assertTrue(JobQueueScaler.wantsScaleUp(false, false, false, false,
+                                               false, false, false, true));
+    }
+
 }
