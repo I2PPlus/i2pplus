@@ -13969,6 +13969,13 @@ protected int computeTarget(double observed) {
      * are failing — the pool needs detection and replacement of dead tunnels most
      * at that moment, so shedding test concurrency then is self-harm.
      * Primary signal: {@code tunnel.testBatchDenied} (event count).
+     * <p>
+     * The value also floors the TestJob instance bound — see
+     * {@link TestJob#effectiveHardLimit(int, int)}. The bound is the gate the
+     * batch pump applies to the very counter this parameter reads, so a ceiling
+     * below the bound left the parameter unable to relieve the denials it was
+     * reacting to; the range now reaches past the default 512 bound for that
+     * reason.
      *
      * @since 0.9.70+
      */
@@ -13979,7 +13986,7 @@ protected int computeTarget(double observed) {
             super("tunnel.testJob.maxQueued", "Tunnel max concurrent test jobs",
                   SUB_TUNNEL,
 
-                  12, 256, 4, "tunnel.testBatchDenied", _context);
+                  12, 512, 4, "tunnel.testBatchDenied", _context);
         }
 
         protected void applyValue(int value) {

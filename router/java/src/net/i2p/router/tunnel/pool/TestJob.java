@@ -608,7 +608,8 @@ public class TestJob extends JobImpl {
         _cachedBaseMaxQueued = ctx.getProperty("i2p.tunnel.testJob.maxQueued",
                                                SystemVersion.isSlow() ? 64 : 96);
         _cachedHardLimit = ctx.getProperty("i2p.tunnel.testJob.hardLimit",
-                                           SystemVersion.isSlow() ? 384 : 512);
+                                           SystemVersion.isSlow() ? DEFAULT_HARD_LIMIT_SLOW
+                                                                  : DEFAULT_HARD_LIMIT_FAST);
         String val = ctx.getProperty("i2p.tunnel.testJob.poolCoverageThreshold");
         if (val != null) {
             try {
@@ -833,6 +834,57 @@ public class TestJob extends JobImpl {
     }
 
     /**
+     * Default instance memory bound on a fast router, used when
+     * {@code i2p.tunnel.testJob.hardLimit} is unset. Named so the Tuner's
+     * ceiling for {@code tunnel.testJob.maxQueued} can be checked against it —
+     * see {@code TunerParamRegistrationTest}.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEFAULT_HARD_LIMIT_FAST = 512;
+
+    /**
+     * Default instance memory bound on a slow router.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEFAULT_HARD_LIMIT_SLOW = 384;
+
+    /**
+     * Multiple of the tuned queue cap that the instance memory bound is kept
+     * at, so the pump can always admit what the scheduling cap allows.
+     *
+     * @since 0.9.72+
+     */
+    static final int HARD_LIMIT_HEADROOM = 2;
+
+    /**
+     * The instance memory bound before lag scaling: the configured value, but
+     * never below {@link #HARD_LIMIT_HEADROOM} times the tuned queue cap.
+     * <p>
+     * The Tuner parameter that reacts to {@code tunnel.testBatchDenied} writes
+     * {@link #maxQueuedTests}, while the batch pump that emits that stat
+     * compares the same instance counter against this bound. With the bound
+     * below the cap, the knob could not move the gate that produced its own
+     * signal: a live router held {@code maxQueued} at its 256 ceiling while
+     * every denial came from a 512 bound. Deriving a floor from the tuned cap
+     * keeps the two in step without letting the bound fall below what the
+     * operator configured.
+     *
+     * @param configured the configured bound; values &lt;= 0 pass through
+     *                   untouched, as in {@link #scaleHardLimit(int, long)}
+     * @param queueCap the tuned {@link #maxQueuedTests}
+     * @return the bound to scale by lag
+     * @since 0.9.72+
+     */
+    static int effectiveHardLimit(int configured, int queueCap) {
+        if (configured <= 0) {
+            return configured;
+        }
+        return Math.max(configured, Math.max(queueCap, 0) * HARD_LIMIT_HEADROOM);
+    }
+
+    /**
      * Hard limit for total TestJob instances (queued + active).
      * Above this threshold, no new tests are scheduled until count decreases.
      * Prevents ever-increasing backlogs that could cause job lag.
@@ -840,6 +892,9 @@ public class TestJob extends JobImpl {
      * Scales down under job queue pressure to prevent TestJobs from
      * starving critical router jobs, but never below half the base
      * limit — see {@link #scaleHardLimit(int, long)}.
+     * <p>
+     * The base is the configured value floored at twice the tuned queue cap —
+     * see {@link #effectiveHardLimit(int, int)}.
      * <p>
      * Tunable via {@code i2p.tunnel.testJob.hardLimit} (default: 512 fast / 384 slow).
      * @param ctx the router context
@@ -850,7 +905,8 @@ public class TestJob extends JobImpl {
         // Scale down under job queue pressure so TestJobs don't starve
         // critical jobs like lease set renewal, tunnel building, and
         // database lookups.
-        return scaleHardLimit(_cachedHardLimit, ctx.jobQueue().getMaxLag());
+        return scaleHardLimit(effectiveHardLimit(_cachedHardLimit, maxQueuedTests),
+                              ctx.jobQueue().getMaxLag());
     }
 
     /**

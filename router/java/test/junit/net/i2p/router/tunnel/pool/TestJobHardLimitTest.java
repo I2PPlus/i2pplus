@@ -8,11 +8,12 @@ import org.junit.Test;
 
 /**
  * Tests for the TestJob hard-limit rules: the job-queue-lag floor on the
- * limit ({@link TestJob#scaleHardLimit(int, long)}). Lag scales the limit
- * down so TestJobs don't starve critical router jobs, but never below half
- * the base, since quartering starved the tunnel test queue while UNTESTED
- * tunnels piled up unscheduled — and the boundary the reservation itself
- * uses ({@link TestJob#canClaimInstance(int, int)}).
+ * limit ({@link TestJob#scaleHardLimit(int, long)}), the queue-cap floor on
+ * the base ({@link TestJob#effectiveHardLimit(int, int)}), and the boundary
+ * the reservation itself uses ({@link TestJob#canClaimInstance(int, int)}).
+ * Lag scales the limit down so TestJobs don't starve critical router jobs,
+ * but never below half the base, since quartering starved the tunnel test
+ * queue while UNTESTED tunnels piled up unscheduled.
  *
  * @since 0.9.71+
  */
@@ -82,5 +83,54 @@ public class TestJobHardLimitTest {
     @Test
     public void testZeroLimitNeverClaims() {
         assertFalse(TestJob.canClaimInstance(0, 0));
+    }
+
+    // ---------------- effectiveHardLimit ----------------
+    // The Tuner parameter that reacts to tunnel.testBatchDenied writes
+    // maxQueuedTests; the batch pump that emits that stat compares the same
+    // instance counter against the bound. A bound below the cap left the
+    // parameter unable to relieve its own signal.
+
+    @Test
+    public void testConfiguredBoundWinsWhenAlreadyAboveHeadroom() {
+        assertEquals(512, TestJob.effectiveHardLimit(512, 256));
+        assertEquals(1024, TestJob.effectiveHardLimit(1024, 100));
+    }
+
+    @Test
+    public void testTunedCapRaisesTheBoundPastTheConfiguredValue() {
+        // the live case: maxQueued walked up, the 512 bound kept denying
+        assertEquals(800, TestJob.effectiveHardLimit(512, 400));
+        assertEquals(1024, TestJob.effectiveHardLimit(512, 512));
+    }
+
+    @Test
+    public void testHeadroomIsTwoTimesTheCap() {
+        int cap = TestJob.HARD_LIMIT_HEADROOM;
+        assertEquals(2 * cap, TestJob.effectiveHardLimit(1, cap));
+        assertEquals(24, TestJob.effectiveHardLimit(1, 12));
+    }
+
+    @Test
+    public void testZeroOrNegativeCapKeepsConfiguredBound() {
+        assertEquals(512, TestJob.effectiveHardLimit(512, 0));
+        assertEquals(512, TestJob.effectiveHardLimit(512, -8));
+    }
+
+    @Test
+    public void testNonPositiveConfiguredBoundPassesThrough() {
+        assertEquals(0, TestJob.effectiveHardLimit(0, 256));
+        assertEquals(-1, TestJob.effectiveHardLimit(-1, 256));
+    }
+
+    /**
+     * The two rules compose: lag still halves the raised bound, so a
+     * raised cap cannot disable the job-queue protection.
+     */
+    @Test
+    public void testLagScalingStillAppliesToTheRaisedBound() {
+        int raised = TestJob.effectiveHardLimit(512, 400);
+        assertEquals(800, raised);
+        assertEquals(400, TestJob.scaleHardLimit(raised, 60_000));
     }
 }
