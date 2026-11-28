@@ -937,6 +937,14 @@ public class TestJobBatchQueueTest {
                 anyString(), eq("Tunnels"), same(periods));
         verify(stats).createRequiredRateStat(eq("tunnel.testFailedDataTrust"),
                 anyString(), eq("Tunnels"), same(periods));
+        // The three gate gauges: sampled once per pump pass by
+        // recordGateGauges(), and undeclared names are dropped silently.
+        verify(stats).createRequiredRateStat(eq("tunnel.testInstanceCount"),
+                anyString(), eq("Tunnels"), same(periods));
+        verify(stats).createRequiredRateStat(eq("tunnel.testInFlightCount"),
+                anyString(), eq("Tunnels"), same(periods));
+        verify(stats).createRequiredRateStat(eq("tunnel.testRegisteredCount"),
+                anyString(), eq("Tunnels"), same(periods));
         verifyNoMoreInteractions(stats);
     }
 }

@@ -986,7 +986,10 @@ public class TestJob extends JobImpl {
      * {@code testBufferRejected} count candidates, {@code testBufferDropped}
      * counts candidates evicted or discarded as stale, {@code
      * testBatchDenied} counts drain passes refused by a gate, and {@code
-     * testBatchDispatched} counts rounds actually sent.
+     * testBatchDispatched} counts rounds actually sent.  The three gate
+     * gauges are the exception: each carries the current value of one of the
+     * numbers {@link #batchDenialReason} compares against a cap, so their
+     * rate is that value, not an event count.
      *
      * @param stats the context's stat manager, never null
      * @param periods the rate periods to record on, never null
@@ -1031,6 +1034,44 @@ public class TestJob extends JobImpl {
         stats.createRequiredRateStat("tunnel.testFailedDataTrust",
                 "Tunnel test failure exempted on recent real traffic (verified bytes transferred)",
                 "Tunnels", periods);
+        // Gauges, not event counts: each is one of the three values
+        // batchDenialReason() compares against a cap, and none of them was
+        // exported, so a saturated gate showed up as a denial count with no
+        // way to tell which cap bound. Sampled once per pump pass by
+        // recordGateGauges().
+        stats.createRequiredRateStat("tunnel.testInstanceCount",
+                "TestJob instances holding a slot (gauge)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testInFlightCount",
+                "Test rounds on the wire awaiting a reply (gauge)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testRegisteredCount",
+                "Tunnels with a registered test instance (gauge)", "Tunnels", periods);
+    }
+
+    /**
+     * Sample the three gauges the batch admission gate reads, once per pump
+     * pass.  {@link #batchDenialReason} compares these live values against
+     * the caps and returns the first pair that trips, but only in the
+     * rate-limited denial INFO line — one line per three minutes, and only
+     * for the gate that tripped first. A denial counter pinned in the
+     * thousands therefore said nothing about which cap bound, or whether the
+     * instance bound was held by rounds on the wire or by retests parked in
+     * the job queue.
+     * <p>
+     * {@code testInstanceCount} is the memory bound checked against
+     * {@link #getHardLimit(RouterContext)}, {@code testInFlightCount} the
+     * rounds awaiting a reply checked against the concurrency cap, and
+     * {@code testRegisteredCount} the tunnels holding a registration. The
+     * gap between the first and the third is the instances parked in the
+     * queue rather than on the network.
+     *
+     * @param state the context's batch state, sampled as-is
+     * @param stats the context's stat manager, never null
+     * @since 0.9.72+
+     */
+    static void recordGateGauges(BatchState state, StatManager stats) {
+        stats.addRateData("tunnel.testInstanceCount", state.totalTestJobs.get());
+        stats.addRateData("tunnel.testInFlightCount", state.inFlight.get());
+        stats.addRateData("tunnel.testRegisteredCount", state.runningTests.size());
     }
 
     /**
@@ -2749,6 +2790,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         if (state.quiesced) {
             return 0;
         }
+        // One sample per pass, so a denial counter is attributable to the cap
+        // that produced it instead of standing alone.
+        recordGateGauges(state, ctx.statManager());
         List<PendingTest> scan;
         synchronized (state.bufferLock) {
             scan = claimBatch(state.firstTestBuffer, DRAIN_SCAN_LIMIT);
