@@ -1045,6 +1045,17 @@ public class TestJob extends JobImpl {
                 "Test rounds on the wire awaiting a reply (gauge)", "Tunnels", periods);
         stats.createRequiredRateStat("tunnel.testRegisteredCount",
                 "Tunnels with a registered test instance (gauge)", "Tunnels", periods);
+        // testBatchDenied split by the gate that tripped — see
+        // denialStatName(). Same event, so the three sum to the total.
+        stats.createRequiredRateStat("tunnel.testBatchDeniedInFlight",
+                "Batch drain passes denied by the in-flight cap (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testBatchDeniedPoolBudget",
+                "Batch drain passes denied by a per-pool budget (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testBatchDeniedHardLimit",
+                "Batch drain passes denied by the instance limit (count)",
+                "Tunnels", periods);
     }
 
     /**
@@ -2637,6 +2648,38 @@ public class TestJob extends JobImpl {
     }
 
     /**
+     * Stat name for one batch-denial reason, or null when the reason is not
+     * one of the gates this class knows.
+     * <p>{@code tunnel.testBatchDenied} counts every denial the same way, and
+     * the reason itself reaches the log only through a line rate-limited to
+     * one per three minutes, so a live router showing tens of thousands of
+     * denials could not say which cap produced them. Splitting the count by
+     * gate makes the binding cap a reading instead of a guess. The names are
+     * keyed off the reason prefixes {@link #batchDenialReason} writes, so a
+     * new gate must be added here too — {@code TestJobDenialReasonStatTest}
+     * fails if a reason the gate can emit has no counter.
+     *
+     * @param reason the reason from {@link #batchDenialReason}, may be null
+     * @return the stat name, or null when the reason is null or unknown
+     * @since 0.9.72+
+     */
+    static String denialStatName(String reason) {
+        if (reason == null) {
+            return null;
+        }
+        if (reason.startsWith("in-flight cap")) {
+            return "tunnel.testBatchDeniedInFlight";
+        }
+        if (reason.startsWith("pool budget")) {
+            return "tunnel.testBatchDeniedPoolBudget";
+        }
+        if (reason.startsWith("hard limit")) {
+            return "tunnel.testBatchDeniedHardLimit";
+        }
+        return null;
+    }
+
+    /**
      * Reorder one scan so the candidates that are about to expire go first:
      * last-chance admitted tests sorted by soonest expiration, then everything
      * else in its original buffer order.  Last-chance tunnels exist only
@@ -2815,6 +2858,10 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             String reason = batchDenialReason(ctx, p.cfg, p.pool);
             if (reason != null) {
                 ctx.statManager().addRateData("tunnel.testBatchDenied", 1);
+                String denialStat = denialStatName(reason);
+                if (denialStat != null) {
+                    ctx.statManager().addRateData(denialStat, 1);
+                }
                 logBatchDenial(state, ctx, reason);
                 if (isPoolScopedDenial(reason)) {
                     // Only this pool is full: let the rest of the scan past it
