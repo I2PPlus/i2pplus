@@ -952,6 +952,8 @@ public class TestJobBatchQueueTest {
                 anyString(), eq("Tunnels"), same(periods));
         verify(stats).createRequiredRateStat(eq("tunnel.testBatchDeniedHardLimit"),
                 anyString(), eq("Tunnels"), same(periods));
+        verify(stats).createRequiredRateStat(eq("tunnel.testTrafficDeferExhausted"),
+                anyString(), eq("Tunnels"), same(periods));
         verifyNoMoreInteractions(stats);
     }
 }

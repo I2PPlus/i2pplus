@@ -285,6 +285,19 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private volatile int _postKickDeferrals;
     /**
+     * Consecutive test rounds deferred because this GOOD tunnel was carrying
+     * real traffic. Held on the tunnel for the same reason as
+     * {@link #_testDeferrals}: the wait spans rounds, not one job. Without a
+     * budget the defer has no exit — a continuously-busy tunnel re-checks
+     * contention every 5-30 s forever, and each re-check is a job-queue run
+     * that keeps holding an instance slot and a test registration. Measured
+     * over 25 minutes: 1,622 deferral rounds against 335 rounds that sent a
+     * test, 45 % of them for a tunnel that had carried traffic less than a
+     * second earlier.
+     * @since 0.9.72+
+     */
+    private volatile int _trafficDeferrals;
+    /**
      * Consecutive rounds excused because the partner leg, not this tunnel, was
      * the suspect half of the round. Cleared when the round is finally charged
      * or the tunnel passes a test.
@@ -1022,8 +1035,9 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * Reset the consecutive failure counter and mark the tunnel as GOOD.
      * Called only on traffic proof. Never by {@link #testSuccessful(int)},
      * which reaches GOOD by being tested rather than by carrying data — so
-     * it also restores the recent-traffic test exemption budget alongside
-     * the soft streak: a tunnel promoted back from FAILING/FAILED must
+     * it also restores the recent-traffic test exemption budget and the
+     * traffic-defer budget alongside the soft streak: a tunnel promoted back
+     * from FAILING/FAILED must
      * resume normal service with a clean slate, not inherit the spend
      * that produced the mark.
      *
@@ -1035,6 +1049,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
         clearSoftFailures();
         clearLastChanceAdmission();
         _recentTestExemptions = 0;
+        clearTrafficDeferrals();
     }
 
     /**
@@ -1073,6 +1088,31 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @since 0.9.72+
      */
     public void clearTestDeferrals() {_testDeferrals = 0;}
+
+    /**
+     * Count one more test round deferred for this tunnel's own real traffic.
+     *
+     * @return the traffic deferrals counted so far, including this one
+     * @since 0.9.72+
+     */
+    public int bumpTrafficDeferrals() {return ++_trafficDeferrals;}
+
+    /**
+     * The test rounds this tunnel's own traffic has deferred.
+     *
+     * @return the traffic deferral count
+     * @since 0.9.72+
+     */
+    public int getTrafficDeferrals() {return _trafficDeferrals;}
+
+    /**
+     * Stop counting this tunnel's traffic deferrals — the tunnel proved itself
+     * with a fresh round, or the budget was spent and the next cycle starts
+     * clean.
+     *
+     * @since 0.9.72+
+     */
+    public void clearTrafficDeferrals() {_trafficDeferrals = 0;}
 
     /**
      * Count one paired-pool rebuild caused by this tunnel.

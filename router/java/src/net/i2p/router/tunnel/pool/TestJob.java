@@ -157,6 +157,22 @@ public class TestJob extends JobImpl {
      */
     static final int MAX_POST_KICK_DEFERRALS = 2 * MAX_DEFERRED;
     /**
+     * Consecutive rounds a GOOD tunnel may defer for its own real traffic
+     * before the round runs anyway.
+     * <p>The defer exists so a busy tunnel does not burn a test slot or risk a
+     * load-induced false negative, and it re-polls contention every
+     * {@link #EBB_RETRY_FLOOR_MS} to {@link #ACTIVE_GOOD_EBB_RETRY_MS}. With no
+     * budget it has no exit: a tunnel on a busy pool is never quiet long
+     * enough, so it defers for its whole lifetime and each poll holds a job,
+     * an instance slot and a test registration. Measured over 25 minutes:
+     * 1,622 deferral rounds against 335 rounds that sent a test. Four polls is
+     * 20 s to 2 min of waiting — long enough for a burst to clear, short
+     * enough that a permanently-busy GOOD tunnel still gets a fresh latency
+     * sample instead of staying unverified.
+     * @since 0.9.72+
+     */
+    static final int MAX_TRAFFIC_DEFERRALS = 4;
+    /**
      * Upper bound on remembered reply partners, so a router that churns
      * through many destinations cannot grow this without limit.  Reaching the
      * cap evicts the oldest entries.
@@ -1111,6 +1127,12 @@ public class TestJob extends JobImpl {
                 "Tunnels", periods);
         stats.createRequiredRateStat("tunnel.testBatchDeniedHardLimit",
                 "Batch drain passes denied by the instance limit (count)",
+                "Tunnels", periods);
+        // Rounds that ran on a busy GOOD tunnel because the traffic-defer
+        // budget ran out — the bound that makes the defer terminate (see
+        // MAX_TRAFFIC_DEFERRALS).
+        stats.createRequiredRateStat("tunnel.testTrafficDeferExhausted",
+                "Traffic defer budget spent, busy tunnel tested anyway (count)",
                 "Tunnels", periods);
     }
 
@@ -3517,7 +3539,11 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // are contended; during an ebb (see shouldDeferActiveGoodTunnel)
         // the retest runs now, so a continuously-busy GOOD tunnel still
         // gets a fresh latency sample for the console instead of staying
-        // unverified forever.  Deferral is GOOD-only: UNTESTED tunnels
+        // unverified forever.  It is also bounded (see MAX_TRAFFIC_DEFERRALS):
+        // a pool that never goes quiet otherwise defers for the tunnel's whole
+        // lifetime, and each poll holds a job, an instance slot and a test
+        // registration — measured at 1,622 deferral rounds against 335 rounds
+        // that sent a test.  Deferral is GOOD-only: UNTESTED tunnels
         // must be tested regardless (otherwise active clients receive data
         // on every new tunnel before the test runs, the test is perpetually
         // skipped, the tunnel stays UNTESTED forever, and the pool never
@@ -3527,8 +3553,12 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // delivery.  Must run before setTestStarted() flips the status to
         // TESTING.
         long lastTraffic = _cfg.getLastRealTraffic();
-        if (shouldDeferActiveGoodTunnel(lastTraffic, now, _cfg.getTestStatus(),
-                                        state().inFlight.get(), getMaxConcurrentTests(ctx))) {
+        TrafficDeferDecision decision = trafficDeferDecision(lastTraffic, now, _cfg.getTestStatus(),
+                                                            state().inFlight.get(),
+                                                            getMaxConcurrentTests(ctx),
+                                                            _cfg.getTrafficDeferrals());
+        if (decision == TrafficDeferDecision.DEFER) {
+            _cfg.bumpTrafficDeferrals();
             if (_log.shouldInfo()) {
                 _log.info("Deferring test on " + _cfg + " -> Real traffic " +
                           (now - lastTraffic) + "ms ago");
@@ -3539,6 +3569,16 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             }
             return;
         }
+        if (decision == TrafficDeferDecision.RUN_BUDGET_SPENT) {
+            ctx.statManager().addRateData("tunnel.testTrafficDeferExhausted", _cfg.getLength());
+            if (_log.shouldDebug()) {
+                _log.debug("Testing a busy tunnel -> Traffic-defer budget spent (" +
+                           _cfg.getTrafficDeferrals() + '/' + MAX_TRAFFIC_DEFERRALS + ')');
+            }
+        }
+        // The wait is over, whether the traffic ebbed or the budget ran out:
+        // the next cycle starts with a clean budget.
+        _cfg.clearTrafficDeferrals();
 
         // Set test status to TESTING
         _cfg.setTestStarted();
@@ -4280,6 +4320,53 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         if (status != TunnelTestStatus.GOOD) return false;
         if (maxConcurrent <= 0) return true;
         return inFlight * ACTIVE_GOOD_EBB_DIVISOR >= maxConcurrent;
+    }
+
+    /**
+     * What one traffic-defer check decides, including the case the budget ends.
+     *
+     * @since 0.9.72+
+     */
+    enum TrafficDeferDecision {
+        /** Wait for the traffic to ebb and re-check contention later. */
+        DEFER,
+        /** Run the round: nothing is being waited out. */
+        RUN,
+        /** Run the round anyway — the defer budget is spent. */
+        RUN_BUDGET_SPENT
+    }
+
+    /**
+     * Pure decision: the next step of the traffic defer, given how many rounds
+     * this tunnel has already waited.
+     * <p>
+     * The contention test is {@link #shouldDeferActiveGoodTunnel}; this adds
+     * the bound that makes it
+     * terminate. {@link TrafficDeferDecision#RUN_BUDGET_SPENT} is distinguished
+     * from {@link TrafficDeferDecision#RUN}
+     * so the rounds that ran despite a busy tunnel can be counted — without it
+     * the budget's effect is invisible, and the defer looked like a policy that
+     * simply never ended.
+     *
+     * @param lastTraffic ms timestamp of the tunnel's last real traffic, or
+     *                    &lt;= 0 when it has carried none
+     * @param now current time in ms
+     * @param status the tunnel's current test status
+     * @param inFlight tests currently dispatched to the network (all pools)
+     * @param maxConcurrent configured in-flight cap
+     * @param deferrals traffic-defer rounds already spent on this tunnel
+     * @return the decision for this round
+     * @since 0.9.72+
+     */
+    static TrafficDeferDecision trafficDeferDecision(long lastTraffic, long now,
+                                                     TunnelTestStatus status,
+                                                     int inFlight, int maxConcurrent,
+                                                     int deferrals) {
+        if (!shouldDeferActiveGoodTunnel(lastTraffic, now, status, inFlight, maxConcurrent)) {
+            return TrafficDeferDecision.RUN;
+        }
+        return deferrals >= MAX_TRAFFIC_DEFERRALS ? TrafficDeferDecision.RUN_BUDGET_SPENT
+                                                  : TrafficDeferDecision.DEFER;
     }
 
     /**
