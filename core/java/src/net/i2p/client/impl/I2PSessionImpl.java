@@ -1254,14 +1254,21 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
             I2CPMessageHandler handler = _handlerMap.getHandler(type);
             if (handler != null) {
                 handler.handleMessage(message, this);
-                if (_log.shouldDebug()) {
-                    // Name the message, and keep the type number beside the name for
-                    // grepping. The handler is not named: it is looked up by type, so
-                    // it was always the message class plus "Handler" - the same word
-                    // twice on one line, and this line is the chattiest in the router.
-                    _log.debug(getPrefix() + "-> Received " + message.getClass().getSimpleName() +
-                               " (Type: " + type + ')');
-                }
+                // Name the message, and keep the type number beside the name for
+                // grepping. The handler is not named: it is looked up by type, so
+                // it was always the message class plus "Handler" - the same word
+                // twice on one line, and this line is the chattiest in the router.
+                //
+                // Throttled per type, because the handler it just called writes
+                // its own line for the same message: 147,559 of these beside
+                // 147,418 handler lines in the 25 minutes the log ring holds, two
+                // lines for one arrival. The handler line carries the MsgID and
+                // the payload size, so it stays per-message; this one is the
+                // summary, and a burst of it now reads as one line that says how
+                // large it was.
+                _log.debugThrottled("received-" + type,
+                                    getPrefix() + "-> Received " + message.getClass().getSimpleName() +
+                                    " (Type: " + type + ')');
             } else if (_log.shouldWarn()) {
                 _log.warn(getPrefix() + "-> Received an unhandleable message * Type: " + type);
             }
