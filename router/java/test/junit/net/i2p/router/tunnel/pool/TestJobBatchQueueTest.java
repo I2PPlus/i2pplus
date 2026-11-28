@@ -945,6 +945,8 @@ public class TestJobBatchQueueTest {
                 anyString(), eq("Tunnels"), same(periods));
         verify(stats).createRequiredRateStat(eq("tunnel.testRegisteredCount"),
                 anyString(), eq("Tunnels"), same(periods));
+        verify(stats).createRequiredRateStat(eq("tunnel.testParkedCount"),
+                anyString(), eq("Tunnels"), same(periods));
         // testBatchDenied split by gate — see denialStatName().
         verify(stats).createRequiredRateStat(eq("tunnel.testBatchDeniedInFlight"),
                 anyString(), eq("Tunnels"), same(periods));

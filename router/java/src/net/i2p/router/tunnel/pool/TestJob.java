@@ -1117,6 +1117,11 @@ public class TestJob extends JobImpl {
                 "Test rounds on the wire awaiting a reply (gauge)", "Tunnels", periods);
         stats.createRequiredRateStat("tunnel.testRegisteredCount",
                 "Tunnels with a registered test instance (gauge)", "Tunnels", periods);
+        // The instances that hold a slot but have no round to run — see
+        // JobQueue.getParkedTestJobCount(). Without it, instanceCount says how
+        // full the bound is and nothing says why.
+        stats.createRequiredRateStat("tunnel.testParkedCount",
+                "TestJob instances waiting out a retest delay (gauge)", "Tunnels", periods);
         // testBatchDenied split by the gate that tripped — see
         // denialStatName(). Same event, so the three sum to the total.
         stats.createRequiredRateStat("tunnel.testBatchDeniedInFlight",
@@ -1149,18 +1154,22 @@ public class TestJob extends JobImpl {
      * {@code testInstanceCount} is the memory bound checked against
      * {@link #getHardLimit(RouterContext)}, {@code testInFlightCount} the
      * rounds awaiting a reply checked against the concurrency cap, and
-     * {@code testRegisteredCount} the tunnels holding a registration. The
-     * gap between the first and the third is the instances parked in the
-     * queue rather than on the network.
+     * {@code testRegisteredCount} the tunnels holding a registration.
+     * {@code testParkedCount} is the part of the first that is waiting out a
+     * retest delay rather than holding a round on the wire — the gap the other
+     * three only imply.
      *
      * @param state the context's batch state, sampled as-is
      * @param stats the context's stat manager, never null
+     * @param parkedCount instances waiting out a retest delay, from
+     *                    {@link net.i2p.router.JobQueue#getParkedTestJobCount()}
      * @since 0.9.72+
      */
-    static void recordGateGauges(BatchState state, StatManager stats) {
+    static void recordGateGauges(BatchState state, StatManager stats, int parkedCount) {
         stats.addRateData("tunnel.testInstanceCount", state.totalTestJobs.get());
         stats.addRateData("tunnel.testInFlightCount", state.inFlight.get());
         stats.addRateData("tunnel.testRegisteredCount", state.runningTests.size());
+        stats.addRateData("tunnel.testParkedCount", parkedCount);
     }
 
     /**
@@ -2913,7 +2922,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
         // One sample per pass, so a denial counter is attributable to the cap
         // that produced it instead of standing alone.
-        recordGateGauges(state, ctx.statManager());
+        recordGateGauges(state, ctx.statManager(), ctx.jobQueue().getParkedTestJobCount());
         List<PendingTest> scan;
         synchronized (state.bufferLock) {
             scan = claimBatch(state.firstTestBuffer, DRAIN_SCAN_LIMIT);

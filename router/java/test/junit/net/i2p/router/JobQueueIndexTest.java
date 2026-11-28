@@ -348,11 +348,12 @@ public class JobQueueIndexTest {
     }
 
     /**
-     * getTestJobCount() is now an O(1) counter maintained by the same helpers
-     * as the index. No TestJob can be constructed in a unit test (it claims a
-     * tunnel instance slot), so this pins the other half of the contract: the
-     * counter must stay at zero for ordinary jobs across every add, promote,
-     * dispatch and remove path, i.e. it must not be touched spuriously.
+     * getTestJobCount() is maintained by the same helpers as the index, so the
+     * pumper samples it for nothing. A real TestJob cannot be built in a unit
+     * test, since it claims a tunnel instance slot, so this pins the other half
+     * of the contract: the tally must stay at zero for ordinary jobs across
+     * every add, promote, dispatch and remove path, i.e. it must not be touched
+     * spuriously.
      *
      * @throws Exception not expected; the body only drives the queue and asserts
      */
@@ -429,6 +430,29 @@ public class JobQueueIndexTest {
             }
         }
         assertEquals("the instance is queued once", 1, copies);
+    }
+
+    /**
+     * The parked tally reads the start time the timed set holds right now, so a
+     * job re-armed into the past stops counting even though its entry never left
+     * {@code _timedJobs}. That is the same in-place {@code setStartAfter()}
+     * mutation that made the queued counter drift, and it is why this tally
+     * walks the set instead of counting queue operations.
+     *
+     * @throws Exception not expected; the body only drives the queue and asserts
+     */
+    @Test
+    public void testParkedCountFollowsTheStartInTheTimedSet() throws Exception {
+        TestJob job = mock(TestJob.class);
+        when(job.getTiming()).thenReturn(new JobTiming(_ctx));
+        job.getTiming().setStartAfter(_ctx.clock().now() + FAR_FUTURE_MS);
+        _queue.addJob(job);
+        assertEquals("a future-scheduled TestJob holds a slot without running",
+                     1, _queue.getParkedTestJobCount());
+
+        job.getTiming().setStartAfter(_ctx.clock().now() - 1L);
+        assertEquals("a job whose start moved into the past is due, not parked",
+                     0, _queue.getParkedTestJobCount());
     }
 
     /**

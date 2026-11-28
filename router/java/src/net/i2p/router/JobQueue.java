@@ -1491,4 +1491,37 @@ public class JobQueue {
         return count;
     }
 
+    /**
+     * Count TestJob instances sitting in {@code _timedJobs} with a start time in
+     * the future — a retest round re-armed to wait out a delay rather than a
+     * round waiting to run.
+     * <p>
+     * Each of those still holds a TestJob instance slot and a test registration,
+     * and the instance bound the batch pump applies counts them, so a saturated
+     * bound could be made of parked rounds rather than of tests on the wire: a
+     * live router held 512 of 512 while the ready-queue totals stayed near 200.
+     * This is the number that decides whether that bound is doing its job or
+     * shutting the pump off.
+     * <p>
+     * Walks the timed set instead of keeping a counter: a job's start time is
+     * mutated in place by {@code setStartAfter()} — see {@link #_queuedTestJobs}
+     * for what counter arithmetic over that set cost — so only the set itself
+     * can say what is future-scheduled right now. The walk is bounded by the
+     * timed-queue depth (a couple of hundred on a live router) and runs once per
+     * batch pump pass, not per job.
+     *
+     * @return the number of future-scheduled TestJob instances
+     * @since 0.9.72+
+     */
+    public int getParkedTestJobCount() {
+        long now = _context.clock().now();
+        int count = 0;
+        for (Job job : _timedJobs) {
+            if (job instanceof TestJob && job.getTiming().getStartAfter() > now) {
+                count++;
+            }
+        }
+        return count;
+    }
+
 }

@@ -9,22 +9,23 @@ import org.junit.Test;
 
 /**
  * Unit tests for the batch-gate gauges ({@link TestJob#recordGateGauges}) and
- * their registration.  The three values the admission gate compares against
- * its caps were not exported at all, so a denial counter in the thousands
- * could not be attributed to a cap; these tests pin that each value is
- * sampled, that the sample tracks the live state, and that every sampled name
- * is declared — an undeclared name is dropped silently by
+ * their registration.  The values the admission gate compares against the
+ * caps were not exported at all, so a denial counter in the thousands could
+ * not be attributed to a cap; these tests pin that each value is sampled,
+ * that the sample tracks the live state, and that every sampled name is
+ * declared — an undeclared name is dropped silently by
  * {@code StatManager.addRateData()}.
  *
  * @since 0.9.72+
  */
 public class TestJobGateGaugeTest {
 
-    /** The three gauge names, in the order they are sampled. */
+    /** The gauge names, in the order they are sampled. */
     private static final String[] GAUGES = {
         "tunnel.testInstanceCount",
         "tunnel.testInFlightCount",
         "tunnel.testRegisteredCount",
+        "tunnel.testParkedCount",
     };
 
     /**
@@ -40,11 +41,12 @@ public class TestJobGateGaugeTest {
         state.runningTests.put(Long.valueOf(23L), mock(TestJob.class));
         StatManager stats = mock(StatManager.class);
 
-        TestJob.recordGateGauges(state, stats);
+        TestJob.recordGateGauges(state, stats, 4);
 
         verify(stats).addRateData("tunnel.testInstanceCount", 512L);
         verify(stats).addRateData("tunnel.testInFlightCount", 37L);
         verify(stats).addRateData("tunnel.testRegisteredCount", 2L);
+        verify(stats).addRateData("tunnel.testParkedCount", 4L);
     }
 
     /**
@@ -56,7 +58,7 @@ public class TestJobGateGaugeTest {
         TestJob.BatchState state = new TestJob.BatchState();
         StatManager stats = mock(StatManager.class);
 
-        TestJob.recordGateGauges(state, stats);
+        TestJob.recordGateGauges(state, stats, 0);
 
         for (String name : GAUGES) {
             verify(stats).addRateData(name, 0L);
@@ -64,22 +66,23 @@ public class TestJobGateGaugeTest {
     }
 
     /**
-     * The instance count and the registered count are separate samples, so
-     * instances parked in the job queue rather than on the network stay
-     * visible as the gap between them.
+     * The instance count and the parked count are separate samples, so a
+     * bound full of rounds waiting out a retest delay is distinguishable from
+     * one full of rounds on the wire.
      */
     @Test
-    public void testParkedInstancesShowAsGapBetweenGauges() {
+    public void testParkedInstancesAreCountedSeparately() {
         TestJob.BatchState state = new TestJob.BatchState();
         // 512 slots held, nothing on the wire, nothing registered: the
         // saturation the live router showed and could not explain.
         state.totalTestJobs.set(512);
         StatManager stats = mock(StatManager.class);
 
-        TestJob.recordGateGauges(state, stats);
+        TestJob.recordGateGauges(state, stats, 500);
 
         verify(stats).addRateData("tunnel.testInstanceCount", 512L);
         verify(stats).addRateData("tunnel.testInFlightCount", 0L);
         verify(stats).addRateData("tunnel.testRegisteredCount", 0L);
+        verify(stats).addRateData("tunnel.testParkedCount", 500L);
     }
 }
