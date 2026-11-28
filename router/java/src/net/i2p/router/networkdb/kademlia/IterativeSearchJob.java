@@ -1368,10 +1368,17 @@ public class IterativeSearchJob extends FloodSearchJob {
             boolean isKnown = _facade.lookupLocallyWithoutValidation(peer) != null;
             if (timedOut) {
                 getContext().profileManager().dbLookupFailed(peer);
-                if (_log.shouldInfo()) {
-                    if (peer != null) {_log.info("Search for " + (isKnown ? "known " : "") + "Router [" + peer.toShortBase64() + "] timed out");}
-                    else {_log.info("Search for Router [unknown] timed out");}
-                }
+                // One peer not answering a lookup is an ordinary event, and this
+                // line was written 46,886 times in the 25 minutes the log ring
+                // holds — the single largest message in it, and what pushes the
+                // classes that matter out. Throttled on the condition rather than
+                // the peer, so a burst collapses to a line that still says how
+                // large it was; the per-peer blame is already in the profile.
+                String timeoutMsg = peer != null
+                                    ? "Search for " + (isKnown ? "known " : "") + "Router [" +
+                                      peer.toShortBase64() + "] timed out"
+                                    : "Search for a Router we have never seen timed out";
+                _log.infoThrottled("lookup timeout", timeoutMsg);
             } else {
                 // The peer answered and simply did not have the key - the
                 // ordinary outcome of one hop of an iterative lookup, and it was
