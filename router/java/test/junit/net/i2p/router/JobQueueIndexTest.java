@@ -1,8 +1,10 @@
 package net.i2p.router;
 
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -10,6 +12,8 @@ import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+
+import net.i2p.router.tunnel.pool.TestJob;
 
 import org.junit.After;
 import org.junit.Assume;
@@ -365,6 +369,66 @@ public class JobQueueIndexTest {
         _queue.addJob(job);
         _queue.removeJob(job);
         assertEquals(0, _queue.getTestJobCount());
+    }
+
+    /**
+     * The TestJob tally is per instance, not per queue operation: one instance
+     * reaching a queue helper twice counts once, and a removal that runs twice
+     * cannot go negative.
+     * <p>
+     * The live router reported 451-490 TestJobs in a queue holding 203 jobs of
+     * every class. {@code _timedJobs} is ordered on {@code getStartAfter()},
+     * which {@code setStartAfter()} mutates in place, so a {@code remove()} can
+     * miss the stale entry while the matching add still lands — and an
+     * AtomicInteger incremented on every add and decremented only on a
+     * successful remove drifts upward permanently. A mock stands in for the
+     * instance because a real TestJob claims a tunnel slot.
+     *
+     * @throws Exception on reflection failure reaching the queue helpers
+     */
+    @Test
+    public void testTestJobCountIsPerInstanceNotPerQueueOperation() throws Exception {
+        JobQueue queue = _queue;
+        TestJob job = mock(TestJob.class);
+        when(job.getTiming()).thenReturn(new JobTiming(_ctx));
+        Method addTimed = JobQueue.class.getDeclaredMethod("addTimed", Job.class);
+        Method removeTimed = JobQueue.class.getDeclaredMethod("removeTimed", Job.class);
+        addTimed.setAccessible(true);
+        removeTimed.setAccessible(true);
+
+        addTimed.invoke(queue, job);
+        addTimed.invoke(queue, job);
+        assertEquals("one instance queued twice counts once", 1, queue.getTestJobCount());
+
+        removeTimed.invoke(queue, job);
+        removeTimed.invoke(queue, job);
+        assertEquals("a double removal must not go negative", 0, queue.getTestJobCount());
+    }
+
+    /**
+     * Through the public path: re-adding a queued TestJob instance re-arms it
+     * in place rather than queueing a second copy, so the count stays at one.
+     *
+     * @throws Exception not expected; the body only drives the queue and asserts
+     */
+    @Test
+    public void testRequeuedTestJobCountedOnce() throws Exception {
+        JobQueue queue = _queue;
+        TestJob job = mock(TestJob.class);
+        when(job.getTiming()).thenReturn(new JobTiming(_ctx));
+        job.getTiming().setStartAfter(_ctx.clock().now() + FAR_FUTURE_MS);
+
+        queue.addJob(job);
+        queue.addJob(job);
+
+        assertEquals(1, queue.getTestJobCount());
+        int copies = 0;
+        for (Object queued : (java.util.Collection<?>) field("_timedJobs")) {
+            if (queued == job) {
+                copies++;
+            }
+        }
+        assertEquals("the instance is queued once", 1, copies);
     }
 
     /**

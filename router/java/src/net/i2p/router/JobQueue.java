@@ -111,14 +111,26 @@ public class JobQueue {
      */
     private final Set<Job> _readyIndex;
     /**
-     * Number of TestJob instances in the three ready queues or _timedJobs, i.e.
-     * what {@link #getTestJobCount} reports.  Maintained by the same helpers, so
-     * the pumper can sample it at 100 Hz without walking three collections under
-     * _jobLock.
+     * TestJob instances sitting in one of the ready queues or in
+     * {@code _timedJobs}, i.e. what {@link #getTestJobCount} reports.
+     * Maintained by the same helpers, so the pumper can sample it at 100 Hz
+     * without walking three collections under _jobLock.
+     * <p>
+     * A set of the instances, not a counter. The same job can be re-added
+     * while a stale entry of its own survives in {@code _timedJobs}: that set
+     * is ordered on {@code getStartAfter()}, which {@code setStartAfter()}
+     * mutates in place, and the pumper's own comment records that this "can
+     * transiently break the ordering" — a {@code remove()} that then misses
+     * skips the decrement while the matching {@code add()} still lands.
+     * Measured on a live router: 451-490 TestJobs counted against 203 jobs of
+     * every class in the queue. Membership is idempotent per instance, so
+     * neither a double add nor a double remove can move the count, and a
+     * missed removal costs at most one entry for a job that is really queued
+     * instead of one increment per pass.
      *
-     * @since 0.9.71+
+     * @since 0.9.72+
      */
-    private final AtomicInteger _queuedTestJobs;
+    private final Set<Job> _queuedTestJobs;
     /** Job name to JobStat for that job. */
     private final ConcurrentHashMap<String, JobStats> _jobStats;
     /** Thread pumping the ready jobs to the runners. */
@@ -257,7 +269,7 @@ public class JobQueue {
         _timedJobs = new ConcurrentSkipListSet<>(new JobComparator());
         _timedJobsReady = new LinkedBlockingQueue<>();
         _readyIndex = Collections.newSetFromMap(new ConcurrentHashMap<>(256));
-        _queuedTestJobs = new AtomicInteger();
+        _queuedTestJobs = Collections.newSetFromMap(new ConcurrentHashMap<Job, Boolean>(64));
         _jobLock = new Object();
         _queueRunners = new ConcurrentHashMap<>(runners);
         _jobStats = new ConcurrentHashMap<>();
@@ -279,7 +291,7 @@ public class JobQueue {
      */
     private void offerReady(Job job, BlockingQueue<Job> queue) {
         _readyIndex.add(job);
-        if (job instanceof TestJob) {_queuedTestJobs.incrementAndGet();}
+        if (job instanceof TestJob) {_queuedTestJobs.add(job);}
         queue.offer(job);
     }
 
@@ -294,7 +306,7 @@ public class JobQueue {
     private boolean removeReady(Job job, BlockingQueue<Job> queue) {
         if (!queue.remove(job)) return false;
         _readyIndex.remove(job);
-        if (job instanceof TestJob) {_queuedTestJobs.decrementAndGet();}
+        if (job instanceof TestJob) {_queuedTestJobs.remove(job);}
         return true;
     }
 
@@ -309,7 +321,7 @@ public class JobQueue {
         Job job = queue.poll();
         if (job == null) return null;
         _readyIndex.remove(job);
-        if (job instanceof TestJob) {_queuedTestJobs.decrementAndGet();}
+        if (job instanceof TestJob) {_queuedTestJobs.remove(job);}
         return job;
     }
 
@@ -320,7 +332,7 @@ public class JobQueue {
      */
     private void addTimed(Job job) {
         _timedJobs.add(job);
-        if (job instanceof TestJob) {_queuedTestJobs.incrementAndGet();}
+        if (job instanceof TestJob) {_queuedTestJobs.add(job);}
     }
 
     /**
@@ -331,7 +343,7 @@ public class JobQueue {
      */
     private boolean removeTimed(Job job) {
         if (!_timedJobs.remove(job)) return false;
-        if (job instanceof TestJob) {_queuedTestJobs.decrementAndGet();}
+        if (job instanceof TestJob) {_queuedTestJobs.remove(job);}
         return true;
     }
 
@@ -736,7 +748,7 @@ public class JobQueue {
             _highPriorityJobs.clear();
             // The queues are now empty, so the derived state must go too.
             _readyIndex.clear();
-            _queuedTestJobs.set(0);
+            _queuedTestJobs.clear();
             _jobLock.notifyAll();
         }
         Job poison = new PoisonJob();
@@ -1194,7 +1206,7 @@ public class JobQueue {
                         }
                         // O(1) counter now, so this 100 Hz pass is cheap enough to sample
                         // a stat that only feeds a graph.
-                        int testJobCount = _queuedTestJobs.get();
+                        int testJobCount = _queuedTestJobs.size();
                         if (testJobCount > 0) {
                             _context.statManager().addRateData("jobQueue.testJobCount", testJobCount);
                         }
@@ -1439,6 +1451,10 @@ public class JobQueue {
      * O(1): maintained by the queue-mutation helpers, because the pumper samples
      * it on every pass and walking three collections under _jobLock was
      * measurable work for a stat that only feeds a graph.
+     * <p>
+     * Counted as set membership, so an instance queued in two places at once is
+     * counted once — see {@link #_queuedTestJobs} for why the counter this
+     * replaces over-reported by more than twice on a live router.
      * <p>Counts a pumper-promoted job in {@link #_timedJobsReady} as queued.
      * Those jobs are due to run now, so omitting them understated the queue;
      * this matches the {@code jobQueue.testJobCount} description and the
@@ -1447,7 +1463,7 @@ public class JobQueue {
      * @return the total number of TestJob instances in the queue
      */
     public int getTestJobCount() {
-        return _queuedTestJobs.get();
+        return _queuedTestJobs.size();
     }
 
     /**
