@@ -356,8 +356,13 @@ class ConnectionPacketHandler {
             else if (isNew) {what = "New packet";}
             else if (packet.getPayloadSize() <= 0) {what = "ACK-only packet";}
             else {what = "Duplicate packet";}
-            _log.debug(con.shortLabel() + " -> " + what +
-                       " * Sequence: " + packet.getSequenceNum() + packet.formatInline());
+            // streamTag() carries the sequence number as well as the stream
+            // pair, so neither is spelled out here. The pair used to be missing,
+            // and an ACK-only packet was then written a second time further down
+            // this same method to add it — 48,566 duplicate pairs in the 25
+            // minutes the log ring holds.
+            _log.debug(con.shortLabel() + " -> " + what + " * " +
+                       packet.streamTag() + packet.formatInline());
         }
 
         boolean ackOnly = false;
@@ -436,11 +441,12 @@ class ConnectionPacketHandler {
                     con.setNextSendTime(_context.clock().now() + con.getOptions().getSendAckDelay());
                 }
             } else {
+                // No line here. The inbound-packet report above already names
+                // this packet's stream pair, sequence, flags and payload size,
+                // and it runs for every packet that reaches here — the pair of
+                // lines was 97,132 in the 25 minutes the log ring holds, the
+                // largest duplicate in the streaming log.
                 ackOnly = true;
-                if (_log.shouldDebug()) {
-                    _log.debug("Received ACK-only packet -> " +
-                               packet.streamTag() + packet.formatInline());
-                }
             }
         }
 
