@@ -170,6 +170,12 @@ class JobQueueScaler implements Runnable {
 
     /** Ready jobs seen at the previous check. */
     private int _previousReadyJobs;
+    /**
+     * Dropped-job events counted at the previous check, or -1 before the first.
+     * The stat's lifetime count only ever rises, so the difference against it is
+     * the jobs shed in one check interval.
+     */
+    private long _previousDroppedEvents = -1;
     /** Transport send delay seen at the previous check. */
     private long _previousMessageDelay;
     /**
@@ -246,6 +252,14 @@ class JobQueueScaler implements Runnable {
     private static final long DELAY_BASELINE_NOISE_FLOOR = 5; // ms
     /** Jobs added per check that count as backlog growth. */
     private static final int QUEUE_GROWTH_RATE_THRESHOLD = 2; // jobs/check interval
+    /**
+     * Jobs dropped per check per extra runner the drop signal adds. The signal
+     * used to be a boolean and added a flat two runners, so a queue shedding
+     * four jobs a check and one shedding four hundred got the same answer. The
+     * divisor sizes the step from the severity; the floor of two keeps the
+     * response the boolean used to give for small counts.
+     */
+    private static final int DROPPED_JOBS_PER_RUNNER = 10;
 
     /**
      * Multiple of the router's own average lag at which a load episode starts.
@@ -1040,6 +1054,20 @@ class JobQueueScaler implements Runnable {
             Rate droppedRate = droppedRs.getRate(RateConstants.ONE_MINUTE);
             jobsBeingDropped = droppedRate != null && droppedRate.getLastEventCount() > 0;
         }
+        // How many, not merely whether. The stat's lifetime event count only
+        // ever rises, so the difference against the previous check is the jobs
+        // shed in this interval, and that is the severity the step is sized
+        // from. The queue's own getAndResetDroppedCount() is deliberately not
+        // used: the console's job-queue page reads it, and a second reader would
+        // take the count from under it.
+        long droppedEvents = lifetimeEvents("jobQueue.droppedJobs");
+        long previousDroppedEvents = _previousDroppedEvents;
+        _previousDroppedEvents = droppedEvents;
+        // -1 is "no previous check yet". The lifetime count covers the router's
+        // whole uptime, so the first pass has no interval to measure and must not
+        // read the router's entire history as this check's drops.
+        int droppedJobs = previousDroppedEvents < 0 ? 0
+                                                    : (int) Math.max(0, droppedEvents - previousDroppedEvents);
 
         // === Load recovery tracking ===
         // An episode starts when either metric passes its limit and ends when
@@ -1105,7 +1133,7 @@ class JobQueueScaler implements Runnable {
                        + "\n* Scaling disabled: " + _scalingUpDisabled
                        + " * Extended cooldown: " + _isInExtendedCooldown
                        + "\n* Snapshot pending: " + (_preScaleSnapshot != null)
-                       + " * Dropped jobs: " + jobsBeingDropped
+                       + " * Dropped jobs: " + droppedJobs
                        + "\n* Bandwidth pending out: " + pendingOutbound
                        + " * Bandwidth pending in: " + pendingInbound
                        + " * Build queue backlog: " + buildBacklog);
@@ -1272,7 +1300,7 @@ class JobQueueScaler implements Runnable {
                                 info.append(" * Queue growth: ").append(queueGrowth)
                                     .append(" * Send wait delta: ").append(delayDelta);
                             if (jobsBeingDropped)
-                                info.append(" * Jobs being dropped");
+                                info.append(" * Jobs dropped: ").append(droppedJobs);
                             if (testJobsDominant)
                                 info.append(" * Test jobs: ").append(testJobCount)
                                     .append(" (").append(testJobCount * 100 / Math.max(activeRunners, 1))
@@ -1325,7 +1353,7 @@ class JobQueueScaler implements Runnable {
                 step = Math.min(effectiveMin, maxRunners) - activeRunners;
             } else {
                 step = scaleUpStep(maxLag, lagThreshold, rapidQueueGrowth, queueGrowth,
-                                   jobsBeingDropped, testJobsDominant, testJobCount, capStep);
+                                   droppedJobs, testJobsDominant, testJobCount, capStep);
             }
 
             int targetRunners = Math.min(activeRunners + step, maxRunners);
@@ -1693,6 +1721,12 @@ class JobQueueScaler implements Runnable {
      * scale, and each other signal adds to it, all bounded by
      * {@link #MAX_SCALE_UP_STEP}.
      * <p>
+     * Jobs dropped enter as a count, not a flag. Dropping is the queue giving up
+     * on work it was asked to do, so how many fell in one check is the clearest
+     * measure of how far behind the runners are, and a flat step for "dropping"
+     * and "dropping hundreds" answers a severe backlog with the same two runners
+     * a minor one gets.
+     * <p>
      * Congestion enters as a ceiling and nothing else. A low tunnel build
      * success rate is relieved by the queue's own exploratory, profile and
      * LeaseSet work, so refusing a routine scale-up outright withheld the very
@@ -1709,7 +1743,11 @@ class JobQueueScaler implements Runnable {
      * @param rapidQueueGrowth true when the ready queue grew faster than
      *                         {@link #QUEUE_GROWTH_RATE_THRESHOLD} jobs per check
      * @param queueGrowth jobs added to the ready queue since the last check
-     * @param jobsBeingDropped true when the queue is dropping jobs outright
+     * @param droppedJobs jobs the queue shed since the last check. The drop
+     *                    signal sizes the step by severity: a queue shedding
+     *                    four jobs a check and one shedding four hundred are not
+     *                    the same emergency, and the boolean the signal used to
+     *                    be could not tell them apart
      * @param testJobsDominant true when queued TestJobs hold enough of the
      *                         runners that the shorter jobs are starved
      * @param testJobCount ready TestJobs in the queue
@@ -1722,7 +1760,7 @@ class JobQueueScaler implements Runnable {
      * @since 0.9.72+
      */
     static int scaleUpStep(long maxLag, int lagThreshold, boolean rapidQueueGrowth, int queueGrowth,
-                           boolean jobsBeingDropped, boolean testJobsDominant, int testJobCount,
+                           int droppedJobs, boolean testJobsDominant, int testJobCount,
                            boolean capStep) {
         int step = Math.max(DEFAULT_SCALE_UP_STEP, 2);
         if (maxLag > 1000) {
@@ -1736,8 +1774,9 @@ class JobQueueScaler implements Runnable {
         if (rapidQueueGrowth) {
             step = Math.min(MAX_SCALE_UP_STEP, step + queueGrowth / QUEUE_GROWTH_RATE_THRESHOLD);
         }
-        if (jobsBeingDropped) {
-            step = Math.min(MAX_SCALE_UP_STEP, step + 2);
+        if (droppedJobs > 0) {
+            step = Math.min(MAX_SCALE_UP_STEP,
+                            step + Math.max(2, droppedJobs / DROPPED_JOBS_PER_RUNNER));
         }
         if (testJobsDominant) {
             step = Math.min(MAX_SCALE_UP_STEP, step + Math.max(1, testJobCount / 3));

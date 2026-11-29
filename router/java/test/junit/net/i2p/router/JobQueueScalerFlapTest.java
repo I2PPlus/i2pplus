@@ -110,8 +110,8 @@ public class JobQueueScalerFlapTest {
      */
     @Test
     public void congestionCeilingIsBelowTheSmallestStep() {
-        int uncapped = JobQueueScaler.scaleUpStep(0, 100, false, 0, false, false, 0, false);
-        int capped = JobQueueScaler.scaleUpStep(0, 100, false, 0, false, false, 0, true);
+        int uncapped = JobQueueScaler.scaleUpStep(0, 100, false, 0, 0, false, 0, false);
+        int capped = JobQueueScaler.scaleUpStep(0, 100, false, 0, 0, false, 0, true);
         assertTrue("the ceiling must be below the smallest uncapped step of " + uncapped +
                    ", was " + capped, capped < uncapped);
         assertTrue("the ceiling still adds a runner", capped >= 1);

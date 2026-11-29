@@ -46,7 +46,7 @@ public class JobQueueScalerStepTest {
      */
     private static int stepForLag(long maxLag) {
         return JobQueueScaler.scaleUpStep(maxLag, QUIET_THRESHOLD, false, 0,
-                                          false, false, 0, false);
+                                          0, false, 0, false);
     }
 
     /**
@@ -87,10 +87,10 @@ public class JobQueueScalerStepTest {
     @Test
     public void aLateQueueSizesTheStepOnItsOwnScale() {
         // threshold 100ms, so the branch starts above 500ms of lag
-        assertEquals(3, JobQueueScaler.scaleUpStep(600, 100, false, 0, false, false, 0, false));
-        assertEquals(6, JobQueueScaler.scaleUpStep(1200, 100, false, 0, false, false, 0, false));
+        assertEquals(3, JobQueueScaler.scaleUpStep(600, 100, false, 0, 0, false, 0, false));
+        assertEquals(6, JobQueueScaler.scaleUpStep(1200, 100, false, 0, 0, false, 0, false));
         // far past that, the branch's own cap holds it at 6
-        assertEquals(6, JobQueueScaler.scaleUpStep(4000, 100, false, 0, false, false, 0, false));
+        assertEquals(6, JobQueueScaler.scaleUpStep(4000, 100, false, 0, 0, false, 0, false));
     }
 
     /**
@@ -103,7 +103,7 @@ public class JobQueueScalerStepTest {
         // still size the step
         assertEquals(4, stepForLag(5000));
         // one ms past it, 5001/1000/2 sizes the step at 2
-        assertEquals(2, JobQueueScaler.scaleUpStep(5001, 1000, false, 0, false, false, 0, false));
+        assertEquals(2, JobQueueScaler.scaleUpStep(5001, 1000, false, 0, 0, false, 0, false));
     }
 
     /**
@@ -112,8 +112,8 @@ public class JobQueueScalerStepTest {
      */
     @Test
     public void aZeroThresholdNeverDivides() {
-        assertEquals(4, JobQueueScaler.scaleUpStep(5000, 0, false, 0, false, false, 0, false));
-        assertEquals(4, JobQueueScaler.scaleUpStep(5000, -5, false, 0, false, false, 0, false));
+        assertEquals(4, JobQueueScaler.scaleUpStep(5000, 0, false, 0, 0, false, 0, false));
+        assertEquals(4, JobQueueScaler.scaleUpStep(5000, -5, false, 0, 0, false, 0, false));
     }
 
     /**
@@ -123,21 +123,34 @@ public class JobQueueScalerStepTest {
     @Test
     public void queueGrowthAddsItsRatio() {
         assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 2,
-                                                   false, false, 0, false));
+                                                   0, false, 0, false));
         assertEquals(5, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 6,
-                                                   false, false, 0, false));
+                                                   0, false, 0, false));
         assertEquals(2, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 1,
-                                                   false, false, 0, false));
+                                                   0, false, 0, false));
     }
 
     /**
-     * Jobs being dropped outright is the strongest backlog signal there is, and
-     * adds a flat two.
+     * Jobs dropped outright is the strongest backlog signal there is, and it
+     * sizes the step by how many: a queue shedding a handful and one shedding
+     * hundreds are not the same emergency, and the boolean this signal used to
+     * be could not tell them apart. The floor of two is kept, so a small count
+     * still buys the response the boolean gave.
      */
     @Test
-    public void droppedJobsAddTwo() {
-        assertEquals(4, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
-                                                   true, false, 0, false));
+    public void droppedJobsSizeTheStepByHowMany() {
+        assertEquals("a handful still adds the floor of two",
+                     4, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   4, false, 0, false));
+        assertEquals("a hundred jobs shed adds ten, capped by the ceiling",
+                     8, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   100, false, 0, false));
+        assertEquals("the count is what changes the answer, not the fact",
+                     6, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   40, false, 0, false));
+        assertEquals("nothing dropped adds nothing",
+                     2, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   0, false, 0, false));
     }
 
     /**
@@ -147,11 +160,11 @@ public class JobQueueScalerStepTest {
     @Test
     public void dominantTestJobsAddAtLeastOne() {
         assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
-                                                   false, true, 1, false));
+                                                   0, true, 1, false));
         assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
-                                                   false, true, 2, false));
+                                                   0, true, 2, false));
         assertEquals(5, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
-                                                   false, true, 9, false));
+                                                   0, true, 9, false));
     }
 
     /**
@@ -161,8 +174,8 @@ public class JobQueueScalerStepTest {
      */
     @Test
     public void everySignalTogetherStaysUnderTheCeiling() {
-        assertEquals(8, JobQueueScaler.scaleUpStep(1001, 100, true, 8, true, true, 30, false));
-        assertEquals(8, JobQueueScaler.scaleUpStep(60_000, 1, true, 1000, true,
+        assertEquals(8, JobQueueScaler.scaleUpStep(1001, 100, true, 8, 100, true, 30, false));
+        assertEquals(8, JobQueueScaler.scaleUpStep(60_000, 1, true, 1000, 10_000,
                                                    true, 10_000, false));
     }
 
@@ -178,22 +191,22 @@ public class JobQueueScalerStepTest {
     public void congestionBoundsTheStepAndNeverEnlargesIt() {
         assertEquals("the base step is bounded, not refused",
                      1, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
-                                                   false, false, 0, true));
+                                                   0, false, 0, true));
         assertEquals("the same backlog adds 2 uncapped",
                      2, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
-                                                   false, false, 0, false));
+                                                   0, false, 0, false));
         assertEquals("a proportional step is bounded too",
                      1, JobQueueScaler.scaleUpStep(1200, 100, false, 0,
-                                                   false, false, 0, true));
+                                                   0, false, 0, true));
         assertEquals("the same backlog adds 6 uncapped",
                      6, JobQueueScaler.scaleUpStep(1200, 100, false, 0,
-                                                   false, false, 0, false));
+                                                   0, false, 0, false));
         assertEquals("dropped jobs do not lift the cap",
                      1, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
-                                                   true, false, 0, true));
+                                                   100, false, 0, true));
         assertEquals("starved TestJobs do not lift the cap either",
                      1, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
-                                                   false, true, 9, true));
+                                                   0, true, 9, true));
     }
 
     /**
@@ -213,6 +226,9 @@ public class JobQueueScalerStepTest {
                 assertEquals("scaleUpStep() takes the backlog signals and the " +
                              "congestion ceiling only",
                              8, m.getParameterCount());
+                Class<?>[] params = m.getParameterTypes();
+                assertEquals("the drop signal is a count, not a boolean",
+                             int.class, params[4]);
             }
         }
         assertEquals("scaleUpStep() is the decision that sizes a scale-up", 1, found);
