@@ -3113,7 +3113,7 @@ public class UDPTransport extends TransportImpl {
         msg.timestamp("Sending on UDP transport");
         Hash to = tori.getIdentity().calculateHash();
         PeerState peer = getPeerState(to);
-        if (_log.shouldDebug()) {_log.debug("Sending to " + (to != null ? to.toString() : ""));}
+        if (_log.shouldDebug()) {_log.debug("Sending to [" + to.toShortBase64() + "]");}
         if (peer != null) {
             long lastSend = peer.getLastSendFullyTime();
             long now = _context.clock().now();
