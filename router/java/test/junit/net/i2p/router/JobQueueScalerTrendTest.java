@@ -159,4 +159,54 @@ public class JobQueueScalerTrendTest {
         // a router already sending 400ms behind: its own baseline sets the bar
         assertEquals(500, JobQueueScaler.loadMessageDelayLimit(400, 200));
     }
+
+    /**
+     * No samples means no baseline, and a baseline of 0 keeps the spike trigger
+     * off rather than letting it fire against nothing.
+     */
+    @Test
+    public void noSamplesMeansNoBaseline() {
+        assertEquals(0, JobQueueScaler.medianOf(new long[6], 0));
+    }
+
+    /**
+     * The ring is filled from index 0 and only wrapped once it is full, so the
+     * entries past the count are leftovers from an earlier buffer state and must
+     * not be averaged in. Reading them would drag the baseline toward whatever
+     * the router was doing before the current samples began.
+     */
+    @Test
+    public void theBaselineIgnoresTheStaleTailOfTheRing() {
+        long[] ring = new long[] {5, 6, 7, 900, 900, 900};
+        assertEquals(6, JobQueueScaler.medianOf(ring, 3));
+        assertEquals(900, JobQueueScaler.medianOf(ring, 6));
+    }
+
+    /**
+     * An even sample count takes the upper of the two middle samples. That is
+     * the conservative side for a spike threshold: a higher baseline is a
+     * harder trigger to clear, and a trigger that fires on the router's own
+     * noise is the failure this scaler has already been measured making.
+     */
+    @Test
+    public void anEvenSampleCountTakesTheUpperMiddle() {
+        assertEquals(20, JobQueueScaler.medianOf(new long[] {10, 20}, 2));
+        assertEquals(30, JobQueueScaler.medianOf(new long[] {10, 20, 30, 40}, 4));
+        assertEquals(20, JobQueueScaler.medianOf(new long[] {20, 10}, 2));
+    }
+
+    /**
+     * One spike must not lift the baseline it is measured against, or the
+     * trigger sustains itself for the six checks the window is long: the spike
+     * becomes the normal level, and the scale-up it justified is never
+     * explained again.
+     */
+    @Test
+    public void aSingleSpikeDoesNotMoveTheBaseline() {
+        long[] window = new long[] {5, 5, 5, 5, 5, 600};
+        long baseline = JobQueueScaler.medianOf(window, 6);
+        assertEquals(5, baseline);
+        assertFalse("a lone spike is not twice a median of 5",
+                    JobQueueScaler.messageDelaySpike(600, baseline));
+    }
 }

@@ -23,10 +23,14 @@ import net.i2p.util.SystemVersion;
  * <ul>
  * <li>Scale UP when: readyJobs &gt; activeRunners * scaleUpJobsRatio OR maxLag
  * &gt; scaleUpLagThreshold</li>
- * <li>The transport send delay triggers a scale-up only as a step change past
- * twice its own 12s median. Its absolute level is not a trigger: a router whose
- * send delay sits steady above that level added runners on a number no runner
- * can change, and the idle scale-down rule removed them again. The delay-only
+ * <li>The send delay triggers a scale-up only as a step change past twice its
+ * own 12s median, and only in the part of it a runner can shorten: the wait
+ * before a transport takes the message, {@code transport.preTransportDelay}.
+ * {@code transport.sendProcessingTime} is a message's whole lifetime, most of
+ * which is the transport's own send queue, so it stays load-episode telemetry
+ * and feeds no trigger. The absolute level is not a trigger either: a router
+ * whose send delay sits steady above it added runners on a number no runner can
+ * change, and the idle scale-down rule removed them again. The delay-only
  * scale-ups that remain are counted in {@code jobQueue.scaleUpDelayOnly}</li>
  * <li>A scale-up then needs SUSTAINED_CHECKS_REQUIRED checks in a row that want
  * it, unless the lag is at the critical multiple, an active job is wedged, or
@@ -154,14 +158,32 @@ class JobQueueScaler implements Runnable {
 
     /** Ready jobs seen at the previous check. */
     private int _previousReadyJobs;
-    /** Message delay seen at the previous check. */
+    /** Transport send delay seen at the previous check. */
     private long _previousMessageDelay;
-    /** Recent message delay samples for trend tracking. */
+    /**
+     * Recent transport send delay samples, feeding the load-episode limit only.
+     * The scaling triggers read the handoff history below instead, because this
+     * measurement is the message's whole lifetime and not something a runner
+     * can shorten on its own.
+     */
     private long[] _messageDelayHistory;
     /** Write index into the delay history. */
     private int _msgDelayHistoryIndex;
     /** Samples held in the delay history. */
     private int _msgDelayHistoryCount;
+
+    /**
+     * Pre-transport send delay seen at the previous check, from
+     * {@code transport.preTransportDelay} — the part of a message's lifetime
+     * before a transport took it.
+     */
+    private long _previousHandoffDelay;
+    /** Recent pre-transport delay samples, feeding the spike trigger. */
+    private long[] _handoffDelayHistory;
+    /** Write index into the handoff history. */
+    private int _handoffHistoryIndex;
+    /** Samples held in the handoff history. */
+    private int _handoffHistoryCount;
 
     /** Runner floor requested by subsystems. */
     private final AtomicInteger _externalFloor = new AtomicInteger(0);
@@ -360,8 +382,8 @@ class JobQueueScaler implements Runnable {
         final long avgLag;
         /** Runners added by the scale event. */
         final int runnersAdded;
-        /** Transport send delay at the capture, in ms. */
-        final long messageDelay;
+        /** Pre-transport send wait at the capture, in ms. */
+        final long handoffDelay;
         /** 1-minute average ready jobs at the capture. */
         final long smoothReadyJobs;
         /** 1-minute average worst job lag at the capture, in ms. */
@@ -378,16 +400,19 @@ class JobQueueScaler implements Runnable {
          *
          * @param avgLag the average job lag at the capture, in milliseconds
          * @param runnersAdded the runners the scale event adds
-         * @param messageDelay the transport send delay at the capture, in milliseconds
+         * @param handoffDelay the pre-transport send wait at the capture, in
+         *                     milliseconds — the part of a message's lifetime
+         *                     before a transport took it, which is the part a
+         *                     runner can shorten
          * @param smoothReadyJobs the 1-minute average ready jobs at the capture
          * @param smoothMaxLag the 1-minute average worst job lag, in milliseconds
          * @param droppedEvents the dropped-job event count at the capture
          */
-        PreScaleSnapshot(long avgLag, int runnersAdded, long messageDelay,
+        PreScaleSnapshot(long avgLag, int runnersAdded, long handoffDelay,
                         long smoothReadyJobs, long smoothMaxLag, long droppedEvents) {
             this.avgLag = avgLag;
             this.runnersAdded = runnersAdded;
-            this.messageDelay = messageDelay;
+            this.handoffDelay = handoffDelay;
             this.smoothReadyJobs = smoothReadyJobs;
             this.smoothMaxLag = smoothMaxLag;
             this.droppedEvents = droppedEvents;
@@ -461,6 +486,10 @@ class JobQueueScaler implements Runnable {
         _messageDelayHistory = new long[MSG_DELAY_HISTORY_SIZE];
         _msgDelayHistoryIndex = 0;
         _msgDelayHistoryCount = 0;
+        _previousHandoffDelay = -1;
+        _handoffDelayHistory = new long[MSG_DELAY_HISTORY_SIZE];
+        _handoffHistoryIndex = 0;
+        _handoffHistoryCount = 0;
 
         // Calculate max runners
         _configuredMaxRunners = context.getProperty(JobQueue.PROP_MAX_RUNNERS, JobQueue.runners);
@@ -601,16 +630,40 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Compute the median of the message delay history ring buffer.
+     * Median of a delay history ring buffer. The buffer is filled from index 0
+     * and only wrapped once it is full, so the first {@code count} entries are
+     * the samples in both phases. An even count takes the upper of the two
+     * middle samples, which is the conservative choice for a spike threshold:
+     * it makes the baseline, and therefore the trigger, harder to clear.
      *
-     * @return the median of the recorded message delays in ms, or 0 when no
-     *         samples have been recorded yet
+     * @param history the samples, in ms
+     * @param count how many entries of {@code history} hold a sample
+     * @return the median in ms, or 0 when no samples have been recorded yet
+     * @since 0.9.72+
      */
-    private long computeMedianBaseline() {
-        if (_msgDelayHistoryCount == 0) return 0;
-        long[] sorted = Arrays.copyOf(_messageDelayHistory, _msgDelayHistoryCount);
+    static long medianOf(long[] history, int count) {
+        if (count == 0) return 0;
+        long[] sorted = Arrays.copyOf(history, count);
         Arrays.sort(sorted);
         return sorted[sorted.length / 2];
+    }
+
+    /**
+     * Median of the transport send delay history, feeding the load-episode limit.
+     *
+     * @return the median send delay in ms, or 0 with no samples yet
+     */
+    private long computeMedianBaseline() {
+        return medianOf(_messageDelayHistory, _msgDelayHistoryCount);
+    }
+
+    /**
+     * Median of the pre-transport delay history, feeding the spike trigger.
+     *
+     * @return the median handoff wait in ms, or 0 with no samples yet
+     */
+    private long computeHandoffBaseline() {
+        return medianOf(_handoffDelayHistory, _handoffHistoryCount);
     }
 
     /**
@@ -860,6 +913,12 @@ class JobQueueScaler implements Runnable {
 
         // Get message delay from throttle (how backed up we are processing messages)
         long messageDelay = _context.throttle().getMessageDelay();
+        // The same lifetime split at the source: how much of that delay was the
+        // message waiting for a transport to take it at all. This is the part a
+        // runner can shorten, so it is the number the scaling triggers read;
+        // messageDelay above stays the load-episode measure, which is about the
+        // router being behind, not about which half is behind.
+        long handoffDelay = oneMinuteAverage("transport.preTransportDelay");
 
         // === Trend tracking for predictive scaling ===
         // Track message delay history for rolling baseline
@@ -871,11 +930,23 @@ class JobQueueScaler implements Runnable {
         }
         long baselineMsgDelay = computeMedianBaseline();
 
+        // The handoff history is kept apart from the send-delay history so the
+        // spike trigger is a step in the queue-attributable number and the
+        // load-episode limit stays a step in the whole lifetime.
+        if (_handoffHistoryCount < MSG_DELAY_HISTORY_SIZE) {
+            _handoffDelayHistory[_handoffHistoryCount++] = handoffDelay;
+        } else {
+            _handoffDelayHistory[_handoffHistoryIndex] = handoffDelay;
+            _handoffHistoryIndex = (_handoffHistoryIndex + 1) % MSG_DELAY_HISTORY_SIZE;
+        }
+        long baselineHandoffDelay = computeHandoffBaseline();
+
         // Rate-of-change signals (delta since last check)
         int queueGrowth = _previousReadyJobs >= 0 ? readyJobs - _previousReadyJobs : 0;
-        long delayDelta = _previousMessageDelay >= 0 ? messageDelay - _previousMessageDelay : 0;
+        long delayDelta = _previousHandoffDelay >= 0 ? handoffDelay - _previousHandoffDelay : 0;
         _previousReadyJobs = readyJobs;
         _previousMessageDelay = messageDelay;
+        _previousHandoffDelay = handoffDelay;
 
         // Secondary congestion signal: tunnel build success rate < 50% means router is congested
         double buildSuccessRate = readBuildSuccessRate();
@@ -883,7 +954,7 @@ class JobQueueScaler implements Runnable {
 
         // Trend-derived early warning signals
         boolean rapidQueueGrowth = rapidQueueGrowth(queueGrowth, readyJobs, activeRunners);
-        boolean delaySpike = messageDelaySpike(messageDelay, baselineMsgDelay);
+        boolean delaySpike = messageDelaySpike(handoffDelay, baselineHandoffDelay);
         boolean delayAccelerating = delayDelta > 5 && queueGrowth > 0;
 
         // Mean job duration trend: systemic slowdown (not just one stuck job)
@@ -1079,7 +1150,7 @@ class JobQueueScaler implements Runnable {
                 _checksSinceLastScale++;
 
                 if (_checksSinceLastScale >= FEEDBACK_CHECKS_AFTER_SCALE) {
-                    evaluateScalingFeedback(activeRunners, avgLag, messageDelay,
+                    evaluateScalingFeedback(activeRunners, avgLag, handoffDelay,
                                             oneMinuteAverage("jobQueue.readyJobs"),
                                             oneMinuteAverage("jobQueue.maxLag"));
                 }
@@ -1152,7 +1223,7 @@ class JobQueueScaler implements Runnable {
                                 info.append(" * Active job duration: ").append(activeJobMaxDuration).append("ms");
                             if (hasTrendSignal)
                                 info.append(" * Queue growth: ").append(queueGrowth)
-                                    .append(" * Delay delta: ").append(delayDelta);
+                                    .append(" * Send wait delta: ").append(delayDelta);
                             if (jobsBeingDropped)
                                 info.append(" * Jobs being dropped");
                             if (testJobsDominant)
@@ -1208,7 +1279,7 @@ class JobQueueScaler implements Runnable {
             int runnersToAdd = targetRunners - activeRunners;
 
             if (runnersToAdd > 0) {
-                scaleUp(runnersToAdd, readyJobs, maxLag, avgLag, messageDelay);
+                scaleUp(runnersToAdd, readyJobs, maxLag, avgLag, handoffDelay);
             }
         } else {
             checkScaleDown(activeRunners, readyJobs, maxLag, avgLag, effectiveMin, inCooldown,
@@ -1438,7 +1509,7 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: has the transport send delay stepped past its own recent
+     * Pure decision: has the pre-transport send wait stepped past its own recent
      * level? Twice the median of the last six checks, and only once that median
      * is itself past {@link #DELAY_BASELINE_NOISE_FLOOR}.
      * <p>
@@ -1447,17 +1518,23 @@ class JobQueueScaler implements Runnable {
      * legitimately runs above it - a small bandwidth share, a heavy transit
      * load - asked for runners on every check it could and had them taken back by
      * the idle rule. A step against the router's own median asks the question the
-     * absolute level never did: did the delay just get worse, which is something
+     * absolute level never did: did the wait just get worse, which is something
      * the queue's work can change?
+     * <p>
+     * The input is {@code transport.preTransportDelay}, not the composite
+     * {@code transport.sendProcessingTime}: the composite is a message's whole
+     * lifetime and most of it is the transport's own send queue, which no runner
+     * count shortens. A step in the wait before a transport takes the message is
+     * a step in the part the runners serve.
      *
-     * @param messageDelay ms of transport send delay now
-     * @param baselineMsgDelay ms median of the recent samples, 0 with no data
-     * @return true when the delay has stepped past its own level
+     * @param sendWait ms of pre-transport send wait now
+     * @param baselineSendWait ms median of the recent samples, 0 with no data
+     * @return true when the wait has stepped past its own level
      * @since 0.9.72+
      */
-    static boolean messageDelaySpike(long messageDelay, long baselineMsgDelay) {
-        return baselineMsgDelay > DELAY_BASELINE_NOISE_FLOOR &&
-               messageDelay > baselineMsgDelay * BASELINE_MULTIPLIER;
+    static boolean messageDelaySpike(long sendWait, long baselineSendWait) {
+        return baselineSendWait > DELAY_BASELINE_NOISE_FLOOR &&
+               sendWait > baselineSendWait * BASELINE_MULTIPLIER;
     }
 
     /**
@@ -1767,13 +1844,13 @@ class JobQueueScaler implements Runnable {
      * @param currentRunners runner count now, which with the floor caps how many
      *                       added runners roll back
      * @param currentAvgLag ms average lag now, compared with the pre-scale average
-     * @param currentMessageDelay ms transport send delay now, compared with the
-     *                            send delay captured before the scale
+     * @param currentHandoffDelay ms of pre-transport send wait now, compared
+     *                            with the wait captured before the scale
      * @param smoothReadyJobs 1-minute average ready jobs now
      * @param smoothMaxLag ms 1-minute average worst ready-job lag now
      */
     private void evaluateScalingFeedback(int currentRunners, long currentAvgLag,
-                                        long currentMessageDelay,
+                                        long currentHandoffDelay,
                                         long smoothReadyJobs, long smoothMaxLag) {
         if (_preScaleSnapshot == null) return;
 
@@ -1781,7 +1858,7 @@ class JobQueueScaler implements Runnable {
         boolean memoryCritical = getMemoryUsagePercent() > MEMORY_CRITICAL_PERCENT;
         boolean droppedSince = droppedSinceScale(lifetimeEvents("jobQueue.droppedJobs"),
                                                  snapshot.droppedEvents);
-        boolean degraded = feedbackDegraded(snapshot, currentAvgLag, currentMessageDelay,
+        boolean degraded = feedbackDegraded(snapshot, currentAvgLag, currentHandoffDelay,
                                             droppedSince, memoryCritical,
                                             smoothReadyJobs, smoothMaxLag);
 
@@ -1814,7 +1891,7 @@ class JobQueueScaler implements Runnable {
                           "\n* Average lag: " + snapshot.avgLag + "ms to " + currentAvgLag + "ms" +
                           " * Maximum lag: " + snapshot.smoothMaxLag + "ms to " + smoothMaxLag + "ms" +
                           "\n* Ready jobs: " + snapshot.smoothReadyJobs + " to " + smoothReadyJobs +
-                          " * Send delay: " + snapshot.messageDelay + "ms to " + currentMessageDelay + "ms");
+                          " * Send wait: " + snapshot.handoffDelay + "ms to " + currentHandoffDelay + "ms");
             }
 
             // Rollback: remove the runners we just added, but not past the floor
@@ -1862,15 +1939,16 @@ class JobQueueScaler implements Runnable {
      * Pure decision: did the last scale-up make things worse?
      * <p>
      * Ready jobs and worst lag are compared as 1-minute averages on both sides
-     * of the scale event. The send delay is compared with the send delay
-     * captured before the scale, not with the job lag: the two measure
-     * different things, and the earlier comparison against the job-lag baseline
-     * rolled a scale-up back for load that extra runners were never going to
-     * absorb.
+     * of the scale event. The send wait is compared with the send wait captured
+     * before the scale, not with the job lag: the two measure different things,
+     * and the earlier comparison against the job-lag baseline rolled a scale-up
+     * back for load that extra runners were never going to absorb. The wait is
+     * the pre-transport part of a message's lifetime, so a transport queue that
+     * stayed full on its own cannot be blamed on the runners that were added.
      *
      * @param snapshot the state captured before the scale-up
      * @param currentAvgLag ms average job lag now
-     * @param currentMessageDelay ms transport send delay now
+     * @param currentHandoffDelay ms of pre-transport send wait now
      * @param droppedSinceScale true when jobs have been dropped since the scale-up
      * @param memoryCritical true when the heap is near full
      * @param smoothReadyJobs 1-minute average ready jobs now
@@ -1879,7 +1957,7 @@ class JobQueueScaler implements Runnable {
      * @since 0.9.72+
      */
     static boolean feedbackDegraded(PreScaleSnapshot snapshot, long currentAvgLag,
-                                    long currentMessageDelay, boolean droppedSinceScale,
+                                    long currentHandoffDelay, boolean droppedSinceScale,
                                     boolean memoryCritical, long smoothReadyJobs, long smoothMaxLag) {
         // dropped jobs and a full heap are emergencies, one sample is enough
         if (droppedSinceScale || memoryCritical) {return true;}
@@ -1888,8 +1966,8 @@ class JobQueueScaler implements Runnable {
             && smoothMaxLag > snapshot.smoothMaxLag * LAG_INCREASE_THRESHOLD) {return true;}
         if (snapshot.smoothReadyJobs > 0
             && smoothReadyJobs > snapshot.smoothReadyJobs * READY_JOBS_INCREASE_THRESHOLD) {return true;}
-        return snapshot.messageDelay > 0
-               && currentMessageDelay > snapshot.messageDelay * LAG_INCREASE_THRESHOLD;
+        return snapshot.handoffDelay > 0
+               && currentHandoffDelay > snapshot.handoffDelay * LAG_INCREASE_THRESHOLD;
     }
 
     /**
@@ -1949,9 +2027,9 @@ class JobQueueScaler implements Runnable {
      * @param readyJobs ready job count now, logged with the event
      * @param maxLag ms of worst ready-job lag now, logged with the event
      * @param avgLag ms of average lag now, the snapshot's lag baseline
-     * @param messageDelay ms of transport send delay now, the snapshot's baseline
+     * @param handoffDelay ms of pre-transport send wait now, the snapshot's baseline
      */
-    private void scaleUp(int count, int readyJobs, long maxLag, long avgLag, long messageDelay) {
+    private void scaleUp(int count, int readyJobs, long maxLag, long avgLag, long handoffDelay) {
         _lastScaleTime = _context.clock().now();
         _lastScaleWasUp = true;
         _lastScaleUpCount = count;
@@ -1968,7 +2046,7 @@ class JobQueueScaler implements Runnable {
 
         // Capture pre-scale snapshot for feedback
         if (isFeedbackEnabled()) {
-            _preScaleSnapshot = new PreScaleSnapshot(avgLag, count, messageDelay,
+            _preScaleSnapshot = new PreScaleSnapshot(avgLag, count, handoffDelay,
                                                     oneMinuteAverage("jobQueue.readyJobs"),
                                                     oneMinuteAverage("jobQueue.maxLag"),
                                                     lifetimeEvents("jobQueue.droppedJobs"));

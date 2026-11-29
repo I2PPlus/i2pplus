@@ -252,6 +252,12 @@ public abstract class TransportImpl implements Transport {
         _context.statManager().createRequiredRateStat("transport.receiveMessageSize", "Size of received messages (bytes)", "Transport", RATES);
         _context.statManager().createRequiredRateStat("transport.sendMessageSize", "Size of sent messages (bytes)", "Transport", RATES);
         _context.statManager().createRequiredRateStat("transport.sendProcessingTime", "Time to process and send a message (ms)", "Transport", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        // The half of sendProcessingTime the job queue owns. sendProcessingTime
+        // is the message's whole lifetime, creation to send completion, so it
+        // charges the sender's runner shortage and the transport's own send
+        // queue to the same number; this one is only the wait before a
+        // transport took the message.
+        _context.statManager().createRequiredRateStat("transport.preTransportDelay", "Time waiting for a transport to take a message (ms)", "Transport", RATES);
         _context.statManager().createRequiredRateStat("ntcp.sendPool.utilization", "Send pool size as fraction of capacity (pct)", "Transport", RATES);
         _context.statManager().createRequiredRateStat("transport.sendPool.full", "Send pool full events", "Transport", RATES);
         _context.statManager().createRequiredRateStat("transport.sendPool.evicted", "Send pool priority evictions", "Transport", RATES);
@@ -627,6 +633,15 @@ public abstract class TransportImpl implements Transport {
 
         if (sendSuccessful) {
             _context.statManager().addRateData("transport.sendProcessingTime", lifetime);
+            // Recorded only when the split is known: a transport that never
+            // stamped the handoff leaves queueTime equal to lifetime, and a
+            // clock skew can make it larger than lifetime, so a recorded 0
+            // would read as "no wait" on messages whose wait is simply
+            // unmeasured.
+            long handoff = handoffDelay(lifetime, queueTime);
+            if (handoff >= 0) {
+                _context.statManager().addRateData("transport.preTransportDelay", handoff);
+            }
             // Recorded as 0, the documented "no duration" value, when the transport
             // never timed the send: a 56-year duration is bucketed far in the future
             // and drops out of every rate window, so the stat reads empty instead of
@@ -707,6 +722,30 @@ public abstract class TransportImpl implements Transport {
             return msToSend;
         }
         return sendBegin > 0 ? now - sendBegin : -1;
+    }
+
+    /**
+     * How long a message waited before a transport took it, as opposed to how
+     * long it then sat on that transport's queue.
+     *
+     * <p>{@code transport.sendProcessingTime} records the whole lifetime —
+     * creation to send completion — so it charges a runner shortage in the job
+     * queue and a full transport send queue to one number, and a controller
+     * reading it cannot tell which of the two it is answering. Subtracting the
+     * transport's queue time leaves the part the job queue is responsible for:
+     * the sending job waiting for a runner, and the outbound queue build.
+     *
+     * @param lifetime the message's age at send completion, in ms
+     * @param queueTime how long the message has sat on a transport's queue, in
+     *                  ms; {@code lifetime} when no transport stamped the
+     *                  handoff, which is how the caller marks it unknown
+     * @return the wait before the handoff, in ms, or -1 when the split cannot be
+     *         made — no handoff stamp, or a clock skew that put the queue time
+     *         past the lifetime
+     * @since 0.9.72+
+     */
+    static long handoffDelay(long lifetime, long queueTime) {
+        return queueTime >= 0 && queueTime < lifetime ? lifetime - queueTime : -1;
     }
 
     /**
