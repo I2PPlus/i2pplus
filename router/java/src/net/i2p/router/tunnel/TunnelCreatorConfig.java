@@ -256,9 +256,13 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * A tunnel with recent verified data gets a few free passes on test
      * failures (reply-path false negatives), but not unlimited — after
      * one exemption, failures count normally so the tunnel doesn't become immortal.
+     * <p>Atomic because the count is the budget test: {@code TestJob} runs on
+     * whichever job-queue thread picks the round up, so rounds of one tunnel
+     * can reach this from different threads, and a lost increment is a free
+     * pass that was never granted.
      * @since 0.9.69+
      */
-    private volatile int _recentTestExemptions;
+    private final AtomicInteger _recentTestExemptions = new AtomicInteger();
     /**
      * Consecutive test rounds this tunnel was deferred because no usable partner
      * tunnel could be found, or the one it had was suspect.
@@ -268,22 +272,26 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * minutes: 34 deferrals, every one printing a count of 1, so none of the
      * documented caps could ever be reached and a paired pool sitting at 0-1
      * usable tunnels was never rebuilt.
+     * <p>Atomic for the reason given on {@link #_recentTestExemptions}: the
+     * value returned by {@link #bumpTestDeferrals()} is what the caller compares
+     * against the cap, so a lost update is a round the budget should have refused.
      * @since 0.9.72+
      */
-    private volatile int _testDeferrals;
+    private final AtomicInteger _testDeferrals = new AtomicInteger();
     /**
      * Paired-pool rebuilds this tunnel has caused. Lifetime, not consecutive:
      * the budget bounds how many rebuilds one tunnel may ask for, and a tunnel
      * that keeps failing gets no fresh allowance for having waited.
+     * Atomic for the same reason as {@link #_testDeferrals}.
      * @since 0.9.72+
      */
-    private volatile int _pairedPoolKicks;
+    private final AtomicInteger _pairedPoolKicks = new AtomicInteger();
     /**
      * Test rounds deferred since the last paired-pool rebuild. This is the
      * termination condition for a tunnel whose paired pool never comes back.
      * @since 0.9.72+
      */
-    private volatile int _postKickDeferrals;
+    private final AtomicInteger _postKickDeferrals = new AtomicInteger();
     /**
      * Consecutive test rounds deferred because this GOOD tunnel was carrying
      * real traffic. Held on the tunnel for the same reason as
@@ -294,23 +302,26 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * over 25 minutes: 1,622 deferral rounds against 335 rounds that sent a
      * test, 45 % of them for a tunnel that had carried traffic less than a
      * second earlier.
+     * Atomic for the same reason as {@link #_testDeferrals}.
      * @since 0.9.72+
      */
-    private volatile int _trafficDeferrals;
+    private final AtomicInteger _trafficDeferrals = new AtomicInteger();
     /**
      * Consecutive rounds excused because the partner leg, not this tunnel, was
      * the suspect half of the round. Cleared when the round is finally charged
      * or the tunnel passes a test.
+     * Atomic for the same reason as {@link #_testDeferrals}.
      * @since 0.9.72+
      */
-    private volatile int _partnerDeferrals;
+    private final AtomicInteger _partnerDeferrals = new AtomicInteger();
     /**
      * Consecutive rounds deferred because the reply partner had already been
      * blamed for a failed round. Weaker evidence than
      * {@code _partnerDeferrals}, so a smaller budget.
+     * Atomic for the same reason as {@link #_testDeferrals}.
      * @since 0.9.72+
      */
-    private volatile int _replyPartnerDeferrals;
+    private final AtomicInteger _replyPartnerDeferrals = new AtomicInteger();
     /** Optional pool nickname for log display. */
     private String _destinationNickname;
 
@@ -705,7 +716,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
         _lastRealTraffic = System.currentTimeMillis();
         clearSoftFailures();
         clearFirstHopFailures();
-        _recentTestExemptions = 0;
+        _recentTestExemptions.set(0);
     }
 
     /**
@@ -1048,7 +1059,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
         _testStatus = TunnelTestStatus.GOOD;
         clearSoftFailures();
         clearLastChanceAdmission();
-        _recentTestExemptions = 0;
+        _recentTestExemptions.set(0);
         clearTrafficDeferrals();
     }
 
@@ -1057,13 +1068,13 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the recent test exemptions
      * @since 0.9.69+
      */
-    public int getRecentTestExemptions() {return _recentTestExemptions;}
+    public int getRecentTestExemptions() {return _recentTestExemptions.get();}
 
     /**
      * Increment the recent-traffic test exemption counter.
      * @since 0.9.69+
      */
-    public void incrementRecentTestExemptions() {_recentTestExemptions++;}
+    public void incrementRecentTestExemptions() {_recentTestExemptions.incrementAndGet();}
 
     /**
      * Count one more test round deferred for this tunnel.
@@ -1071,7 +1082,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the deferrals counted so far, including this one
      * @since 0.9.72+
      */
-    public int bumpTestDeferrals() {return ++_testDeferrals;}
+    public int bumpTestDeferrals() {return _testDeferrals.incrementAndGet();}
 
     /**
      * The test rounds deferred for this tunnel so far.
@@ -1079,7 +1090,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the deferral count
      * @since 0.9.72+
      */
-    public int getTestDeferrals() {return _testDeferrals;}
+    public int getTestDeferrals() {return _testDeferrals.get();}
 
     /**
      * Stop counting this tunnel's test deferrals, because the paired pool was
@@ -1087,7 +1098,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      *
      * @since 0.9.72+
      */
-    public void clearTestDeferrals() {_testDeferrals = 0;}
+    public void clearTestDeferrals() {_testDeferrals.set(0);}
 
     /**
      * Count one more test round deferred for this tunnel's own real traffic.
@@ -1095,7 +1106,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the traffic deferrals counted so far, including this one
      * @since 0.9.72+
      */
-    public int bumpTrafficDeferrals() {return ++_trafficDeferrals;}
+    public int bumpTrafficDeferrals() {return _trafficDeferrals.incrementAndGet();}
 
     /**
      * The test rounds this tunnel's own traffic has deferred.
@@ -1103,7 +1114,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the traffic deferral count
      * @since 0.9.72+
      */
-    public int getTrafficDeferrals() {return _trafficDeferrals;}
+    public int getTrafficDeferrals() {return _trafficDeferrals.get();}
 
     /**
      * Stop counting this tunnel's traffic deferrals — the tunnel proved itself
@@ -1112,7 +1123,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      *
      * @since 0.9.72+
      */
-    public void clearTrafficDeferrals() {_trafficDeferrals = 0;}
+    public void clearTrafficDeferrals() {_trafficDeferrals.set(0);}
 
     /**
      * Count one paired-pool rebuild caused by this tunnel.
@@ -1120,7 +1131,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the rebuilds counted so far, including this one
      * @since 0.9.72+
      */
-    public int bumpPairedPoolKicks() {return ++_pairedPoolKicks;}
+    public int bumpPairedPoolKicks() {return _pairedPoolKicks.incrementAndGet();}
 
     /**
      * The paired-pool rebuilds this tunnel has caused.
@@ -1128,7 +1139,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the rebuild count
      * @since 0.9.72+
      */
-    public int getPairedPoolKicks() {return _pairedPoolKicks;}
+    public int getPairedPoolKicks() {return _pairedPoolKicks.get();}
 
     /**
      * Count one test round deferred since the last paired-pool rebuild.
@@ -1136,7 +1147,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the post-kick deferrals counted so far, including this one
      * @since 0.9.72+
      */
-    public int bumpPostKickDeferrals() {return ++_postKickDeferrals;}
+    public int bumpPostKickDeferrals() {return _postKickDeferrals.incrementAndGet();}
 
     /**
      * The test rounds deferred since the last paired-pool rebuild.
@@ -1144,14 +1155,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the post-kick deferral count
      * @since 0.9.72+
      */
-    public int getPostKickDeferrals() {return _postKickDeferrals;}
+    public int getPostKickDeferrals() {return _postKickDeferrals.get();}
 
     /**
      * Stop counting post-kick deferrals, because the paired pool was rebuilt.
      *
      * @since 0.9.72+
      */
-    public void clearPostKickDeferrals() {_postKickDeferrals = 0;}
+    public void clearPostKickDeferrals() {_postKickDeferrals.set(0);}
 
     /**
      * Count one round excused because the partner leg was the suspect half.
@@ -1159,7 +1170,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the partner deferrals counted so far, including this one
      * @since 0.9.72+
      */
-    public int bumpPartnerDeferrals() {return ++_partnerDeferrals;}
+    public int bumpPartnerDeferrals() {return _partnerDeferrals.incrementAndGet();}
 
     /**
      * The rounds excused for a suspect partner leg.
@@ -1167,7 +1178,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the partner deferral count
      * @since 0.9.72+
      */
-    public int getPartnerDeferrals() {return _partnerDeferrals;}
+    public int getPartnerDeferrals() {return _partnerDeferrals.get();}
 
     /**
      * Stop counting rounds excused for a suspect partner leg, because the
@@ -1175,7 +1186,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      *
      * @since 0.9.72+
      */
-    public void clearPartnerDeferrals() {_partnerDeferrals = 0;}
+    public void clearPartnerDeferrals() {_partnerDeferrals.set(0);}
 
     /**
      * Count one round deferred because the reply partner was already implicated.
@@ -1183,7 +1194,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the reply-partner deferrals counted so far, including this one
      * @since 0.9.72+
      */
-    public int bumpReplyPartnerDeferrals() {return ++_replyPartnerDeferrals;}
+    public int bumpReplyPartnerDeferrals() {return _replyPartnerDeferrals.incrementAndGet();}
 
     /**
      * The rounds excused for an implicated reply partner.
@@ -1191,14 +1202,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @return the reply-partner deferral count
      * @since 0.9.72+
      */
-    public int getReplyPartnerDeferrals() {return _replyPartnerDeferrals;}
+    public int getReplyPartnerDeferrals() {return _replyPartnerDeferrals.get();}
 
     /**
      * Stop counting rounds excused for an implicated reply partner.
      *
      * @since 0.9.72+
      */
-    public void clearReplyPartnerDeferrals() {_replyPartnerDeferrals = 0;}
+    public void clearReplyPartnerDeferrals() {_replyPartnerDeferrals.set(0);}
 
     /**
      * Mark the tunnel as GOOD, recording the latency of the successful test.
@@ -1216,7 +1227,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     public void testSuccessful(int ms) {
         _failures.set(0);
-        _recentTestExemptions = 0;
+        _recentTestExemptions.set(0);
         _testStatus = TunnelTestStatus.GOOD;
         clearLastChanceAdmission();
         addLatencySample(ms);
