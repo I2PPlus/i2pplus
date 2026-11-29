@@ -1622,9 +1622,6 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                                     _lastKeyMismatchWarn = now;
                                     _log.warn("Outbound next-session-key ACK"
                                               + " -> Skipping it, no key data and none stored" + key);
-                                } else if (_log.shouldDebug()) {
-                                    _log.debug("Outbound next-session-key ACK"
-                                              + " -> Skipping it, no key data and none stored" + key);
                                 }
                             }
                             return;
@@ -1751,9 +1748,6 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                                     _lastKeyMismatchWarn = now;
                                     _log.warn("Inbound next-session-key ACK"
                                               + " -> Skipping it, no key data and none stored" + key);
-                                } else if (_log.shouldDebug()) {
-                                    _log.debug("Inbound next-session-key ACK"
-                                              + " -> Skipping it, no key data and none stored" + key);
                                 }
                             }
                             return;
@@ -1802,9 +1796,6 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                             if (shouldWarnKeyMismatch(now, _lastKeyMismatchWarn)) {
                                 _lastKeyMismatchWarn = now;
                                 _log.warn("Inbound next-session-key ACK"
-                                          + " -> Skipping it, we have no next root key" + key);
-                            } else if (_log.shouldDebug()) {
-                                _log.debug("Inbound next-session-key ACK"
                                           + " -> Skipping it, we have no next root key" + key);
                             }
                         }
