@@ -315,6 +315,58 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
     }
 
     /**
+     * The line for a LeaseSet that arrived encrypted down a tunnel and is being
+     * queued so a pending lookup can match it: the key it holds, and whose
+     * tunnel it came down.
+     * <p>
+     * The line used to run at info once per LeaseSet - 3,335 records in an
+     * 18-minute ring - under the label "Sent to", which named neither that the
+     * message was queued nor that the tunnel was the client's own. The
+     * aggregate for the same path is the required stat
+     * {@code tunnel.participatingMessageCount}, so the line goes to debug.
+     *
+     * @param key the netdb key the store message carries
+     * @param nickname what the tunnel is called - a client nickname, or exploratory
+     * @param client the client whose tunnel it was, null for an exploratory tunnel
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String garlicLeaseSetLine(Hash key, String nickname, Hash client) {
+        return "LeaseSet DatabaseStore received -> Queued it so a pending lookup can match it" +
+               " * Key: [" + key.toShortBase32() + "] * Tunnel: " + tunnelLabel(nickname, client);
+    }
+
+    /**
+     * The line for a RouterInfo store that arrived down a tunnel and is being
+     * queued so a pending lookup can match it.
+     *
+     * @param key the netdb key the store message carries
+     * @param nickname what the tunnel it came down is called
+     * @param client the client whose tunnel it was, null for an exploratory tunnel
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String routerInfoStoreLine(Hash key, String nickname, Hash client) {
+        return "RouterInfo DatabaseStore received -> Queued it so a pending lookup can match it" +
+               " * Key: [" + key.toShortBase32() + "] * Tunnel: " + tunnelLabel(nickname, client);
+    }
+
+    /**
+     * The tunnel a clove came down, in words a reader can use: the client's
+     * nickname and destination hash for a client tunnel, "exploratory" for one of
+     * our own. The stored nickname for an exploratory distributor is the internal
+     * marker "NULL/EXPL", which reads as a failure.
+     *
+     * @param nickname the tunnel's stored nickname
+     * @param client the client whose tunnel it was, null for an exploratory tunnel
+     * @return the label to log
+     * @since 0.9.72+
+     */
+    static String tunnelLabel(String nickname, Hash client) {
+        return client != null ? nickname + " [" + client.toShortBase32() + "]" : "exploratory";
+    }
+
+    /**
      * Handle a clove removed from the garlic message.
      *
      * @param instructions where the clove asks for its payload to go
@@ -379,11 +431,8 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
 
                                 // ... and inject it.
                                 ((LeaseSet)dsm.getEntry()).setReceivedBy(_client);
-                                if (_log.shouldLog(Log.INFO)) {
-                                    _log.info("Storing a garlic LeaseSet down a tunnel for [" +
-                                              dsm.getKey().toShortBase32() + "]" +
-                                              "\n* Sent to: " + _clientNickname +
-                                              (_client != null ? " [" + _client.toShortBase32() + "]" : " router"));
+                                if (_log.shouldDebug()) {
+                                    _log.debug(garlicLeaseSetLine(dsm.getKey(), _clientNickname, _client));
                                 }
                                 _context.inNetMessagePool().add(dsm, null, null, _msgIDBloomXor);
                             } else {
@@ -395,10 +444,11 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                                                                        DatabaseStoreMessage.MESSAGE_TYPE);
                                     if (_log.shouldError()) {
                                         _log.errorThrottled("imd-ri-down-client-tunnel",
-                                                            "Dropping a RouterInfo DatabaseStore message, it came down a client tunnel -> Key: [" +
-                                                            dsm.getKey().toShortBase32() + "]" +
-                                                            " * Destination: [" + truncDest + "] [MsgID " +
-                                                            dsm.getUniqueId() + "]");
+                                                            "Dropping a RouterInfo DatabaseStore message" +
+                                                            " -> It came down a client tunnel" +
+                                                            "\n* Key: [" + dsm.getKey().toShortBase32() + "]" +
+                                                            " * Destination: [" + truncDest + "]" +
+                                                            " * MsgID: " + dsm.getUniqueId());
                                     }
                                     return;
                                 }
@@ -410,8 +460,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                                 // note that encrypted replies to RI lookups is currently disabled in ISJ, we won't get here.
                                 // ... and inject it.
                                 if (_log.shouldInfo()) {
-                                    _log.info("Received a DatabaseStore message for a RouterInfo [" +
-                                              dsm.getKey().toShortBase32() + "] from the " + _clientNickname + " tunnel");
+                                    _log.info(routerInfoStoreLine(dsm.getKey(), _clientNickname, _client));
                                 }
                                 _context.inNetMessagePool().add(dsm, null, null, _msgIDBloomXor);
                             }
@@ -447,15 +496,16 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                                 _context.statManager().addRateData("tunnel.dropDangerousClientTunnelMessage", 1, data.getType());
                                 if (_log.shouldError()) {
                                     _log.errorThrottled("imd-garlic-drop-client-tunnel-message",
-                                                        "Dropping a message that must not come down a client tunnel -> Type: " + data.getType() +
-                                                        " [MsgID " + data.getUniqueId() + "]" +
+                                                        "Dropping a message that must not come down a client tunnel -> Type: " +
+                                                        OutboundTunnelEndpoint.typeName(data) + " * MsgID: " + data.getUniqueId() +
                                                         " * Destination: [" + _client.toShortBase32() + "]");
                                 }
                             } else {
                                 if (_log.shouldError()) {
                                     _log.errorThrottled("imd-garlic-drop-exploratory-tunnel-message",
-                                                        "Dropping a message that must not come down an exploratory tunnel -> Type: " + data.getType() +
-                                                        " [MsgID " + data.getUniqueId() + "]");
+                                                        "Dropping a message that must not come down an exploratory tunnel" +
+                                                        " -> Type: " + OutboundTunnelEndpoint.typeName(data) +
+                                                        " * MsgID: " + data.getUniqueId());
                                 }
                             }
                             break;
