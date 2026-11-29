@@ -251,6 +251,10 @@ class JobQueueScaler implements Runnable {
      * Median send delay below which the spike signal stays off. A median of 0 or
      * 1ms doubles to a number any check passes, so without a floor an idle router
      * with no measurable delay reports a step change every time it jitters.
+     * <p>
+     * The same 5ms is the floor for reading any measured wait - queue lag or
+     * send wait - as a backlog: an idle queue on the live router sits at 1ms of
+     * both, and a millisecond is not a wait a runner can drain.
      */
     private static final long DELAY_BASELINE_NOISE_FLOOR = 5; // ms
     /** Jobs added per check that count as backlog growth. */
@@ -444,6 +448,10 @@ class JobQueueScaler implements Runnable {
         final int runnersAdded;
         /** Pre-transport send wait at the capture, in ms. */
         final long handoffDelay;
+        /** Ready jobs in the queue at the capture, before any smoothing. */
+        final int readyJobs;
+        /** Worst ready-job lag at the capture, in ms, before any smoothing. */
+        final long maxLag;
         /** 1-minute average ready jobs at the capture. */
         final long smoothReadyJobs;
         /** 1-minute average worst job lag at the capture, in ms. */
@@ -464,15 +472,23 @@ class JobQueueScaler implements Runnable {
          *                     milliseconds — the part of a message's lifetime
          *                     before a transport took it, which is the part a
          *                     runner can shorten
+         * @param readyJobs ready jobs in the queue at the capture, unsmoothed —
+         *                  the smoothed average below lags an emptying queue by
+         *                  up to a minute, so it cannot say whether this scale-up
+         *                  had anything to shorten
+         * @param maxLag worst ready-job lag at the capture, in milliseconds,
+         *               unsmoothed
          * @param smoothReadyJobs the 1-minute average ready jobs at the capture
          * @param smoothMaxLag the 1-minute average worst job lag, in milliseconds
          * @param droppedEvents the dropped-job event count at the capture
          */
-        PreScaleSnapshot(long avgLag, int runnersAdded, long handoffDelay,
-                        long smoothReadyJobs, long smoothMaxLag, long droppedEvents) {
+        PreScaleSnapshot(long avgLag, int runnersAdded, long handoffDelay, int readyJobs,
+                        long maxLag, long smoothReadyJobs, long smoothMaxLag, long droppedEvents) {
             this.avgLag = avgLag;
             this.runnersAdded = runnersAdded;
             this.handoffDelay = handoffDelay;
+            this.readyJobs = readyJobs;
+            this.maxLag = maxLag;
             this.smoothReadyJobs = smoothReadyJobs;
             this.smoothMaxLag = smoothMaxLag;
             this.droppedEvents = droppedEvents;
@@ -2195,10 +2211,19 @@ class JobQueueScaler implements Runnable {
      * <p>
      * A scale-up taken with nothing to improve — a subsystem's lease floor, on a
      * queue already at zero lag — is not counted: there was no wait for it to
-     * shorten, so "no effect" says nothing about it. A send wait at or under
+     * shorten, so "no effect" says nothing about it. A wait at or under
      * {@link #DELAY_BASELINE_NOISE_FLOOR} belongs to that case: measured on the
-     * live router, an idle queue sits at 1ms of send wait, and a millisecond is
-     * not a backlog a runner can drain.
+     * live router, an idle queue sits at 1ms of send wait and 1ms of average lag,
+     * and a millisecond is not a backlog a runner can drain.
+     * <p>
+     * Whether there was anything to shorten is read off the queue as it was at
+     * the capture, not off the 1-minute averages. Measured live, 12 of 15
+     * scale-ups were counted as ineffective on a queue that was empty at both
+     * ends of the event — ready jobs 0, worst lag 0ms, send wait 1ms — because
+     * the smoothed ready-job average still read 4, a minute of lag behind the
+     * queue that had already drained. The smoothed pair stays the right yardstick
+     * for comparing before with after; it is the wrong one for asking what the
+     * runners were added into.
      * <p>
      * This measures improvement only, not harm: a scale-up that made one wait
      * worse answers the same way as one that changed nothing. The caller reaches
@@ -2218,8 +2243,9 @@ class JobQueueScaler implements Runnable {
     static boolean feedbackIneffective(PreScaleSnapshot snapshot, long currentAvgLag,
                                        long currentHandoffDelay, long smoothReadyJobs,
                                        long smoothMaxLag) {
-        boolean anythingToShorten = snapshot.avgLag > 0 || snapshot.smoothReadyJobs > 0 ||
-                                    snapshot.smoothMaxLag > 0 ||
+        boolean anythingToShorten = snapshot.readyJobs > 0 ||
+                                    snapshot.maxLag > DELAY_BASELINE_NOISE_FLOOR ||
+                                    snapshot.avgLag > DELAY_BASELINE_NOISE_FLOOR ||
                                     snapshot.handoffDelay > DELAY_BASELINE_NOISE_FLOOR;
         return anythingToShorten &&
                !waitShortened(snapshot.avgLag, currentAvgLag) &&
@@ -2319,10 +2345,10 @@ class JobQueueScaler implements Runnable {
 
         // Capture pre-scale snapshot for feedback
         if (isFeedbackEnabled()) {
-            _preScaleSnapshot = new PreScaleSnapshot(avgLag, count, handoffDelay,
-                                                    oneMinuteAverage("jobQueue.readyJobs"),
-                                                    oneMinuteAverage("jobQueue.maxLag"),
-                                                    lifetimeEvents("jobQueue.droppedJobs"));
+            _preScaleSnapshot = new PreScaleSnapshot(avgLag, count, handoffDelay, readyJobs, maxLag,
+                                                     oneMinuteAverage("jobQueue.readyJobs"),
+                                                     oneMinuteAverage("jobQueue.maxLag"),
+                                                     lifetimeEvents("jobQueue.droppedJobs"));
         }
 
         _jobQueue.addRunners(count);

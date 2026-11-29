@@ -37,7 +37,7 @@ public class JobQueueScalerFeedbackTest {
      * @return a pre-scale snapshot carrying those values
      */
     private static JobQueueScaler.PreScaleSnapshot quiet() {
-        return new JobQueueScaler.PreScaleSnapshot(10L, 2, 100L, 20L, 50L, 0L);
+        return new JobQueueScaler.PreScaleSnapshot(10L, 2, 100L, 20, 50L, 20L, 50L, 0L);
     }
 
     /** Unchanged load is not a failure. */
@@ -99,7 +99,7 @@ public class JobQueueScalerFeedbackTest {
     @Test
     public void zeroBaselinesDegradeNothing() {
         JobQueueScaler.PreScaleSnapshot zero =
-            new JobQueueScaler.PreScaleSnapshot(0L, 2, 0L, 0L, 0L, 0L);
+            new JobQueueScaler.PreScaleSnapshot(0L, 2, 0L, 0, 0L, 0L, 0L, 0L);
         assertFalse(JobQueueScaler.feedbackDegraded(zero, 1000L, 1000L, false, false, 1000L, 1000L));
     }
 
@@ -107,7 +107,7 @@ public class JobQueueScalerFeedbackTest {
     @Test
     public void zeroBaselinesDoNotMaskEmergencies() {
         JobQueueScaler.PreScaleSnapshot zero =
-            new JobQueueScaler.PreScaleSnapshot(0L, 2, 0L, 0L, 0L, 0L);
+            new JobQueueScaler.PreScaleSnapshot(0L, 2, 0L, 0, 0L, 0L, 0L, 0L);
         assertTrue(JobQueueScaler.feedbackDegraded(zero, 0L, 0L, true, false, 0L, 0L));
     }
 

@@ -24,11 +24,12 @@ import org.junit.Test;
 public class JobQueueScalerEffectTest {
 
     /**
-     * A scale-up of 2 runners taken by a queue averaging 10ms of lag, 100ms of
-     * send wait, 20 ready jobs and 50ms of worst lag.
+     * A scale-up of 2 runners taken by a queue holding 20 ready jobs and 50ms of
+     * worst lag, averaging 10ms of lag and 100ms of send wait, with the same
+     * ready-job and worst-lag figures as its 1-minute averages.
      */
     private static final JobQueueScaler.PreScaleSnapshot BUSY =
-        new JobQueueScaler.PreScaleSnapshot(10L, 2, 100L, 20L, 50L, 0L);
+        new JobQueueScaler.PreScaleSnapshot(10L, 2, 100L, 20, 50L, 20L, 50L, 0L);
 
     /**
      * Runs the cases; it holds no state.
@@ -97,7 +98,7 @@ public class JobQueueScalerEffectTest {
     @Test
     public void nothingToShortenIsNotCounted() {
         JobQueueScaler.PreScaleSnapshot idle =
-            new JobQueueScaler.PreScaleSnapshot(0L, 2, 0L, 0L, 0L, 0L);
+            new JobQueueScaler.PreScaleSnapshot(0L, 2, 0L, 0, 0L, 0L, 0L, 0L);
         assertFalse(JobQueueScaler.feedbackIneffective(idle, 0L, 0L, 0L, 0L));
         assertFalse("a scale-up that made a quiet queue worse is judged degraded, " +
                     "not ineffective",
@@ -113,7 +114,7 @@ public class JobQueueScalerEffectTest {
     @Test
     public void aFloorScaleUpOnAnIdleQueueIsNotCounted() {
         JobQueueScaler.PreScaleSnapshot floor =
-            new JobQueueScaler.PreScaleSnapshot(0L, 2, 1L, 0L, 0L, 0L);
+            new JobQueueScaler.PreScaleSnapshot(0L, 2, 1L, 0, 0L, 0L, 0L, 0L);
         assertFalse("1ms of send wait is under the noise floor, not a wait",
                     JobQueueScaler.feedbackIneffective(floor, 0L, 1L, 0L, 0L));
     }
@@ -125,10 +126,31 @@ public class JobQueueScalerEffectTest {
     @Test
     public void aSendWaitPastTheNoiseFloorIsSomethingToShorten() {
         JobQueueScaler.PreScaleSnapshot waiting =
-            new JobQueueScaler.PreScaleSnapshot(0L, 2, 10L, 0L, 0L, 0L);
+            new JobQueueScaler.PreScaleSnapshot(0L, 2, 10L, 0, 0L, 0L, 0L, 0L);
         assertTrue(JobQueueScaler.feedbackIneffective(waiting, 0L, 10L, 0L, 0L));
         assertFalse("and shortening it is an effect",
                     JobQueueScaler.feedbackIneffective(waiting, 0L, 7L, 0L, 0L));
+    }
+
+    /**
+     * The shape the live router produced at 17:57:32: a lease-floor scale-up into
+     * a queue that was empty at both ends of the event - ready jobs 0, worst lag
+     * 0ms, send wait and average lag 1ms each - while the 1-minute averages still
+     * read 4 ready jobs and 1ms of lag. The smoothed average lags a drained queue
+     * by up to a minute, so it cannot say what the runners were added into, and
+     * this scale-up is not counted. Counting it put 12 of 15 scale-ups in the
+     * counter on a router that never had a backlog.
+     */
+    @Test
+    public void aSmoothedAverageDoesNotManufactureABacklog() {
+        JobQueueScaler.PreScaleSnapshot drained =
+            new JobQueueScaler.PreScaleSnapshot(1L, 2, 1L, 0, 0L, 4L, 1L, 0L);
+        assertFalse("smoothed ready jobs 4, instantaneous 0",
+                    JobQueueScaler.feedbackIneffective(drained, 1L, 1L, 4L, 1L));
+        assertTrue("but a queue that is still holding work is counted",
+                   JobQueueScaler.feedbackIneffective(
+                       new JobQueueScaler.PreScaleSnapshot(1L, 2, 1L, 4, 0L, 4L, 1L, 0L),
+                       1L, 1L, 4L, 1L));
     }
 
     /**
