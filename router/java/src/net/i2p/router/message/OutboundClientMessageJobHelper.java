@@ -144,7 +144,7 @@ class OutboundClientMessageJobHelper {
      * @param recipientPK the key the whole message is encrypted to, set on the returned config
      * @param dataClove may be null for ECIES-layer ack
      * @param from our own hash, named in the log when the ack clove cannot be built
-     * @param dest the remote destination we are sending to, named in the INFO log
+     * @param dest the remote destination we are sending to, named in the debug log
      * @param replyTunnel non-null if requireAck is true or bundledReplyLeaseSet is non-null
      * @param requireAck if true, bundle replyToken in an ack clove
      * @param bundledReplyLeaseSet may be null; if non-null, put it in a clove
@@ -184,11 +184,35 @@ class OutboundClientMessageJobHelper {
 
         config.setRecipientPublicKey(recipientPK);
 
-        if (log.shouldInfo()) {
-            log.info("Creating garlic config to be encrypted to " + recipientPK +
-                     "\n* Destination: [" + dest.calculateHash().toShortBase32() + "]");
+        if (log.shouldDebug()) {
+            log.debug(garlicConfigLine(recipientPK, dest.calculateHash(), config.getCloveCount()));
         }
         return config;
+    }
+
+    /**
+     * The line naming the garlic config that was just built: the encryption
+     * type the message is sealed to, the destination it is addressed to, and
+     * how many cloves it holds.
+     * <p>
+     * The key itself is not printed. It used to be, at info, once per message -
+     * 17,950 records in an 18-minute ring, and the recipient is already named
+     * by the destination hash beside it. The path is counted by the required
+     * stat {@code client.dispatchTime}, so nothing is lost by taking the line
+     * to debug.
+     *
+     * @param recipientPK the key the whole message is encrypted to
+     * @param destHash the hash of the remote destination we are sending to
+     * @param cloves nested cloves the config holds, 0 for a single-clove config
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String garlicConfigLine(PublicKey recipientPK, Hash destHash, int cloves) {
+        Object type = recipientPK.getType();
+        return "Building garlic config -> Encrypting to " +
+               (type != null ? type : "unknown key type " + recipientPK.getUnknownTypeCode()) +
+               " * Destination: " + (destHash != null ? "[" + destHash.toShortBase32() + "]" : "unknown") +
+               " * Cloves: " + cloves;
     }
 
     /**
