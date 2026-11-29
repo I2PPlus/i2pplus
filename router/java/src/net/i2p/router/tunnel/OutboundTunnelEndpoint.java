@@ -163,11 +163,8 @@ class OutboundTunnelEndpoint {
                 }
             }
 
-            if (_log.shouldInfo()) {
-                _log.info("Full message received from outbound tunnel " + _config.toShortString() +
-                          " -> Forwarding to [" + toRouter.toShortBase64() + "]" +
-                          (toTunnel != null ? ':' + toTunnel.getTunnelId() : "") +
-                          "\n* Type: " + msg.getType() + " * MsgID: " + msg.getUniqueId());
+            if (_log.shouldDebug()) {
+                _log.debug(forwardLine(_config.toShortString(), toRouter, toTunnel, msg));
             }
             if (toTunnel == null) {
                 int msgtype = msg.getType();
@@ -197,7 +194,7 @@ class OutboundTunnelEndpoint {
                         _log.infoThrottled("obep-forward-i2np",
                                            "Outbound endpoint forwarding an I2NP message to " +
                                            PeerLogFormatter.routerHashTag(toRouter, _context.routerHash()) +
-                                           "\n* Type: " + msg.getType() + " * From tunnel: " +
+                                           "\n* Type: " + typeName(msg) + " * From tunnel: " +
                                            _config.getReceiveTunnelId() + " * MsgID: " + msg.getUniqueId());
                 }
             }
@@ -212,6 +209,52 @@ class OutboundTunnelEndpoint {
             // this overstates the stat somewhat, but ok for now
             _outDistributor.distribute(msg, toRouter, toTunnel);
         }
+    }
+
+    /**
+     * The line for a full message that arrived down this outbound tunnel and is
+     * being handed on: the tunnel it came in on, who it is going to, and what
+     * it is.
+     * <p>
+     * The tunnel id used to be glued straight onto the bracketed router hash -
+     * {@code Forwarding to [3ddrsE]:123456789} - so the console linkifier saw a
+     * nine-character token that is neither a router hash nor a lease set, and
+     * the id was dead text. It is its own value now.
+     * <p>
+     * This is a per-message trace, not an event: 3,580 records in an 18-minute
+     * ring on a router whose tunnels were healthy. The aggregate for the same
+     * path is the required stat {@code tunnel.participatingMessageCount}, and
+     * the interesting cases - a RouterInfo or LeaseSet store, or any other I2NP
+     * message forwarded to a peer - are reported throttled at info beside it, so
+     * the line goes to debug.
+     *
+     * @param tunnel this tunnel, in its short description form
+     * @param toRouter the peer the message is being forwarded to
+     * @param toTunnel the tunnel it is going out on, null to send it directly
+     * @param msg the message being forwarded
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String forwardLine(String tunnel, Hash toRouter, TunnelId toTunnel, I2NPMessage msg) {
+        String line = "Full message received from outbound tunnel " + tunnel +
+                      " -> Forwarding to [" + toRouter.toShortBase64() + "]";
+        if (toTunnel != null) {
+            line += " * Tunnel: " + toTunnel.getTunnelId();
+        }
+        return line + "\n* Type: " + typeName(msg) + " * MsgID: " + msg.getUniqueId();
+    }
+
+    /**
+     * The message type in words, with its number beside it for grepping. A bare
+     * "Type: 4" is not a finding - only the spec says whether 4 is a lookup or a
+     * store, and the reader at 3am does not have the spec open.
+     *
+     * @param msg the message to name
+     * @return the type name and number, never the number alone
+     * @since 0.9.72+
+     */
+    static String typeName(I2NPMessage msg) {
+        return msg.getClass().getSimpleName() + " (" + msg.getType() + ")";
     }
 
     /**
