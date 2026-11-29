@@ -387,8 +387,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         if (now - _lastShedLog < SHED_LOG_THROTTLE_MS) {return;}
         _lastShedLog = now;
         if (_log.shouldWarn())
-            _log.warn("[HTTPServer] Executor pool saturated, rejecting request " + tunnelId
-                      + (peerB32 != null ? "\n* Client: " + peerB32 : ""));
+            _log.warn("[HTTPServer] Executor pool saturated -> Rejecting the request" +
+                      clientSegments(tunnelId, peerB32));
     }
 
     /** Minimum interval between shed warnings for this listener. */
@@ -1637,7 +1637,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             // resolved target and the client are named here too - a failing
             // request is otherwise impossible to attribute to a backend.
             _log.debug("[HTTPServer] Incoming connection -> " + toString().replace("/", "") + ":" + socket.getLocalPort() +
-                       " " + tunnelId + "\n* From: " + peerB32 + " on port " + socket.getPort() +
+                       " " + tunnelId + "\n* Client: " + HttpHeaderFormatter.shortB32(peerB32) +
+                       " on port " + socket.getPort() +
                        " * Read timeout: " + (readTimeout > 0 ? readTimeout + "ms" : "none") +
                        " * Header read timeout: " + SERVER_READ_TIMEOUT_GET + "ms");
         }
@@ -1730,30 +1731,37 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // 'Content-Encoding: x-i2p-gzip' if it was one of the
                 // Accept-Encoding: values, and gzips the payload
                 boolean allowGZIP = isGzipAllowed(opts);
-                if (_log.shouldDebug() && ((enc != null && !enc.isEmpty()) || altEnc != null && !altEnc.isEmpty())) {
+                boolean alt = hasGzipEncoding(altEnc);
+                boolean useGZIP = alt || hasGzipEncoding(enc);
+                // Only when we are about to drop the alternate header: the dump
+                // below reports the map after that removal, and Accept-Encoding
+                // itself is passed on exactly as the browser sent it, so at any
+                // other time this line repeated a pair the dump already carried.
+                if (alt && _log.shouldDebug()) {
                     _log.debug("[HTTPServer] Request encoding -> " +
                                logHeaderOrAbsent("Accept-Encoding", enc) + " * " +
                                logHeaderOrAbsent("X-Accept-Encoding", altEnc));
                 }
-                boolean alt = hasGzipEncoding(altEnc);
-                boolean useGZIP = alt || hasGzipEncoding(enc);
                 // Don't pass this on, outproxies should strip so I2P traffic isn't so obvious but they probably don't
                 if (alt) {headers.remove("X-Accept-Encoding");}
 
                 String modifiedHeader = HttpHeaderFormatter.formatHeaders(headers, command);
                 // What is dumped here is the map after our own rewrites - the
-                // destination headers added and Accept-Encoding replaced - so it
-                // is not what the browser sent, and nothing has been written yet:
-                // the request goes out in the CompressedRequestor below. Both
-                // levels report the same thing in the same words, so a request
-                // reads the same at INFO as it does at DEBUG.
+                // destination headers added and the alternate encoding header
+                // dropped - so it is not what the browser sent, and nothing has
+                // been written yet: the request goes out in the
+                // CompressedRequestor below. Both levels report the same thing
+                // in the same words, so a request reads the same at INFO as it
+                // does at DEBUG. The tunnel is on the head line and the client
+                // rides as the X-I2P-DestB32 pair, so no separate line names
+                // either of them.
                 if (_log.shouldDebug()) {
-                    _log.debug("[HTTPServer] Forwarding request headers" +
+                    _log.debug("[HTTPServer] Forwarding request headers -> Tunnel: " + tunnelId +
                                HttpHeaderFormatter.formatHeadersForLog(headers, command));
                 }
                 else if (_log.shouldInfo() &&
                          !command.toString().toLowerCase(Locale.US).contains("head")) {
-                    _log.info("[HTTPServer] Forwarding request headers" +
+                    _log.info("[HTTPServer] Forwarding request headers -> Tunnel: " + tunnelId +
                               HttpHeaderFormatter.formatHeadersForLog(headers, command));
                 }
 
@@ -1863,6 +1871,24 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             buf.append(" * Client: ").append(HttpHeaderFormatter.shortB32(peerB32));
         }
         return buf.toString();
+    }
+
+    /**
+     * The same segments opening a continuation line, for a message whose subject
+     * line is already at the house length - the segments begin with the
+     * separator, so the continuation form is the separator's star moved onto the
+     * new line.
+     *
+     * @param tunnelId the tunnel label, may be null
+     * @param peerB32 the client's base32 address, may be null
+     * @return {@code "\n* key: value"} segments, empty when nothing is known
+     * @since 0.9.72+
+     */
+    static String clientContinuation(String tunnelId, String peerB32) {
+        String segments = clientSegments(tunnelId, peerB32);
+        // The segments open with " * "; the continuation form is the same
+        // segments behind the house "\n* " separator.
+        return segments.isEmpty() ? "" : "\n* " + segments.substring(3);
     }
 
     /**
@@ -2298,11 +2324,13 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
         if (peerB32.length() != 60) {
             // The Host header has not been read at this point, so this line
-            // names the tunnel and the client, never a host.
+            // names the tunnel and the client, never a host. The address is
+            // printed whole and unbracketed because the value itself is the
+            // finding, and brackets are what the log viewer reads as a link.
             _log.warnThrottled("httpserver-invalid-b32",
-                               "[HTTPServer] Invalid client B32, expected 60 characters" +
-                               " -> Denying the request" +
-                               "\n* Tunnel: " + tunnelId + " * Client: [" + peerB32 + ']');
+                               "[HTTPServer] Client address is not 60 characters -> Denying the request" +
+                               "\n* Tunnel: " + tunnelId + " * Client: " + peerB32 +
+                               " * Length: " + peerB32.length() + " chars");
             try {socket.close();}
             catch (IOException ioe) { /* ignored */ }
             return false;
@@ -2311,12 +2339,9 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         if (host != null && !host.isEmpty()) {
             hostname = requestHost(host.get(0));
         }
-        // A hostname is neither a router hash nor a destination, so
-        // loggableHost() prints it whole, unbracketed and length-bounded.
-        if (_log.shouldDebug()) {
-            _log.debug("[HTTPServer] Incoming request -> Host: " + loggableHost(hostname) +
-                       "\n* Tunnel: " + tunnelId + " * Client: " + HttpHeaderFormatter.shortB32(peerB32));
-        }
+        // No line here: the host is the dump's own Request: segment, the client
+        // is the X-I2P-DestB32 pair the dump prints, and the tunnel rides the
+        // dump's last line - this one spent two rendered lines repeating them.
         if (hostname != null && !hostname.endsWith(".i2p") && !hostname.endsWith(".onion")) {
             // The client picks this header, so it is never resolved. A lookup
             // hands a client-chosen name to the router host's resolver and lets
@@ -2327,8 +2352,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 _log.warnThrottled("httpserver-private-address",
                                    "[HTTPServer] Localhost or private address requested" +
                                    " -> Blocked the client" +
-                                   "\n* Host: " + loggableHost(hostname) + " * Tunnel: " + tunnelId +
-                                   " * Client: [" + peerB32 + ']');
+                                   "\n* Host: " + loggableHost(hostname) +
+                                   clientSegments(tunnelId, peerB32));
                 try {socket.close();}
                 catch (IOException e) { /* ignored */ }
                 return false;
@@ -2423,33 +2448,55 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     boolean isInproxyRejection(Map<String, List<String>> headers, I2PSocket socket, String peerB32, Properties opts) {
         if (!Boolean.parseBoolean(opts.getProperty(OPT_REJECT_INPROXY)))
             return false;
-        if (!headers.containsKey("X-Forwarded-For") &&
-            !headers.containsKey("X-Forwarded-Server") &&
-            !headers.containsKey("Forwarded") &&
-            !headers.containsKey("X-Forwarded-Host"))
+        boolean forwarded = false;
+        for (String name : FORWARDED_HEADERS) {
+            if (headers.containsKey(name)) {forwarded = true; break;}
+        }
+        if (!forwarded)
             return false;
         if (_log.shouldWarn()) {
-            StringBuilder buf = new StringBuilder();
-            buf.append("[HTTPServer] ").append(getTunnelLogId(socket.getThisDestination())).append(" Refusing Inproxy access \n* Client: ").append(peerB32);
-            List<String> h = headers.get("X-Forwarded-For");
-            if (h != null)
-                buf.append("\n* X-Forwarded-For: ").append(h.get(0));
-            h = headers.get("X-Forwarded-Server");
-            if (h != null)
-                buf.append("\n* X-Forwarded-Server: ").append(h.get(0));
-            h = headers.get("X-Forwarded-Host");
-            if (h != null)
-                buf.append("\n* X-Forwarded-Host: ").append(h.get(0));
-            h = headers.get("Forwarded");
-            if (h != null)
-                buf.append("\n* Forwarded: ").append(h.get(0));
-            _log.warn(buf.toString());
+            _log.warn("[HTTPServer] Refusing inproxy access -> The client named a forwarding proxy" +
+                      clientContinuation(getTunnelLogId(socket.getThisDestination()), peerB32) +
+                      forwardedSegments(headers));
         }
         try {sendError(socket, ERR_FORBIDDEN);}
         catch (IOException ioe) { /* ignored */ }
         try {socket.close();}
         catch (IOException ioe) { /* ignored */ }
         return true;
+    }
+
+    /**
+     * The headers a client uses to name a proxy in front of it. A request
+     * carrying any of them is refused when the tunnel is configured to reject
+     * inproxy traffic: the client is claiming an address we cannot see.
+     */
+    private static final String[] FORWARDED_HEADERS = {
+        "X-Forwarded-For", "X-Forwarded-Server", "X-Forwarded-Host", "Forwarded"
+    };
+
+    /**
+     * The forwarding headers the client sent, as house continuation segments
+     * packed to the same budget the request dump uses, and cut to the same
+     * length: an {@code X-Forwarded-For} chain a client controls can run to
+     * hundreds of characters, and it is the client's claim, not a fact.
+     *
+     * @param headers the request headers
+     * @return {@code "\n* name: value"} segments, empty when none were sent
+     * @since 0.9.72+
+     */
+    static String forwardedSegments(Map<String, List<String>> headers) {
+        StringBuilder buf = new StringBuilder(128);
+        int used = 0;
+        for (String name : FORWARDED_HEADERS) {
+            List<String> values = headers.get(name);
+            if (values == null || values.isEmpty()) {continue;}
+            String value = values.get(0);
+            if (value == null) {continue;}
+            used = HttpHeaderFormatter.appendSegment(buf, used,
+                                                     name + ": " + HttpHeaderFormatter.shortValue(value.trim()));
+        }
+        return buf.toString();
     }
 
     /**
@@ -2471,9 +2518,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         if (referer.startsWith("http://") || referer.startsWith("https://")) {
             if (_log.shouldInfo()) {
                 _log.info("[HTTPServer] Bad referer -> Sending Error 403" +
-                          "\n* Referer: " + referer + " * Tunnel: " +
-                          getTunnelLogId(socket.getThisDestination()) +
-                          " * Client: [" + peerB32 + ']');
+                          "\n* Referer: " + HttpHeaderFormatter.shortValue(referer) +
+                          clientSegments(getTunnelLogId(socket.getThisDestination()), peerB32));
             }
             try {sendError(socket, ERR_FORBIDDEN);}
             catch (IOException ioe) { /* ignored */ }
@@ -2510,9 +2556,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 if (!ag.isEmpty() && ua.contains(ag)) {
                     if (_log.shouldInfo()) {
                         _log.info("[HTTPServer] Blacklisted User Agent -> Sending Error 403" +
-                                  "\n* User agent: " + ua + " * Tunnel: " +
-                                  getTunnelLogId(socket.getThisDestination()) +
-                                  " * Client: [" + peerB32 + ']');
+                                  "\n* User agent: " + HttpHeaderFormatter.shortValue(ua) +
+                                  clientSegments(getTunnelLogId(socket.getThisDestination()), peerB32));
                     }
                     try {sendError(socket, ERR_FORBIDDEN);}
                     catch (IOException ioe) { /* ignored */ }
@@ -2528,8 +2573,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 if (ag.equals("none")) {
                     if (_log.shouldInfo()) {
                         _log.info("[HTTPServer] Blank User Agent header -> Sending Error 403" +
-                                  "\n* Tunnel: " + getTunnelLogId(socket.getThisDestination()) +
-                                  " * Client: [" + peerB32 + ']');
+                                  clientContinuation(getTunnelLogId(socket.getThisDestination()), peerB32));
                     }
                     try {sendError(socket, ERR_FORBIDDEN);}
                     catch (IOException ioe) { /* ignored */ }
@@ -2565,8 +2609,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         if (postThrottler.shouldThrottle(peerHash)) {
             if (_log.shouldWarn()) {
                 _log.warn("[HTTPServer] Peer is throttled -> Refusing the POST/PUT" +
-                          "\n* Tunnel: " + getTunnelLogId(socket.getThisDestination()) +
-                          " * Client: [" + peerB32 + ']');
+                          clientContinuation(getTunnelLogId(socket.getThisDestination()), peerB32));
             }
             try {sendError(socket, ERR_DENIED);}
             catch (IOException ioe) { /* ignored */ }

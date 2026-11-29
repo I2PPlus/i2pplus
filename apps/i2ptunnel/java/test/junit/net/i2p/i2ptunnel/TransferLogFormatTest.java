@@ -207,4 +207,35 @@ public class TransferLogFormatTest {
         assertFalse("no double space at the join", both.contains("  "));
         assertEquals(" * Client: [qiii4iqr]", only);
     }
+
+    // ---- clientContinuation ----
+
+    /**
+     * The continuation form opens each line with the house {@code \n* }
+     * separator, not with a bare newline before a {@code * } - the star belongs
+     * on the new line, and a leading space on a rendered line is a defect.
+     */
+    @Test
+    public void continuationOpensLinesWithTheHouseSeparator() {
+        String cont = I2PTunnelHTTPServer.clientContinuation("[ZzzOT / by7luzwh]", "qiii4iqr");
+        assertEquals("\n* Tunnel: [ZzzOT / by7luzwh] * Client: [qiii4iqr]", cont);
+        assertFalse("no line starts with a space", cont.contains("\n *"));
+    }
+
+    /** The two forms carry the same segments, and neither invents one. */
+    @Test
+    public void continuationCarriesExactlyTheSameSegments() {
+        String segs = I2PTunnelHTTPServer.clientSegments("[t / abcdefgh]", "qiii4iqr");
+        String cont = I2PTunnelHTTPServer.clientContinuation("[t / abcdefgh]", "qiii4iqr");
+        assertEquals(segs.substring(3), cont.substring(3));
+        assertTrue(cont.startsWith("\n* "));
+        assertTrue(segs.startsWith(" * "));
+    }
+
+    /** Nothing known renders no continuation at all, not an empty line. */
+    @Test
+    public void nothingKnownRendersNoContinuation() {
+        assertEquals("", I2PTunnelHTTPServer.clientContinuation(null, null));
+        assertEquals("", I2PTunnelHTTPServer.clientContinuation("", ""));
+    }
 }

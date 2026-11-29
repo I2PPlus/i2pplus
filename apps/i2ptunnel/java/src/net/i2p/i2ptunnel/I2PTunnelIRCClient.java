@@ -661,8 +661,17 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
         }
         // The tracker starts our client
         int rv = tracker.newIncoming(b32, port, type);
-        if (_log.shouldInfo())
-            _log.info("[IRC Client] New incoming " + type + ' ' + b32 + ' ' + port + " returns " + rv);
+        // The address is the 8-character head in brackets, the form the log
+        // viewer links: the full 60 characters are dead text. The return is the
+        // local tunnel port we started, or -1, so it is named in words and the
+        // number kept beside it for grepping.
+        if (_log.shouldInfo()) {
+            _log.info("[IRC Client] Incoming DCC offer -> " +
+                      (rv > 0 ? "Started a client tunnel" : "No client tunnel started (Result: " + rv + ')') +
+                      "\n* Client: " + HttpHeaderFormatter.shortB32(b32) +
+                      " * Type: " + type + " * Remote port: " + port +
+                      (rv > 0 ? " * Local port: " + rv : ""));
+        }
         return rv;
     }
 

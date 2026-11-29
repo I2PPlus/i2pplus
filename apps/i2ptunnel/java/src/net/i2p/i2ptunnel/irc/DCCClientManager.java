@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import net.i2p.client.streaming.I2PSocketManager;
 import net.i2p.data.Base32;
+import net.i2p.i2ptunnel.HttpHeaderFormatter;
 import net.i2p.i2ptunnel.I2PTunnel;
 import net.i2p.i2ptunnel.Logging;
 import net.i2p.util.EventDispatcher;
@@ -128,8 +129,11 @@ public class DCCClientManager extends EventReceiver {
         expireInbound();
         if (_incoming.size() >= MAX_INCOMING_PENDING ||
             _active.size() >= MAX_INCOMING_ACTIVE) {
-            _log.error("Too many incoming DCC, max is " + MAX_INCOMING_PENDING +
-                       '/' + MAX_INCOMING_ACTIVE + " pending/active");
+            // The current counts, not just the limits: the old line printed two
+            // constants and never said how many sessions we actually hold.
+            _log.error("[DCC] Too many incoming sessions -> Refusing the offer" +
+                       "\n* Pending tunnels: " + _incoming.size() + " of " + MAX_INCOMING_PENDING +
+                       " * Active tunnels: " + _active.size() + " of " + MAX_INCOMING_ACTIVE);
             return -1;
         }
         try {
@@ -141,13 +145,17 @@ public class DCCClientManager extends EventReceiver {
             cTunnel.startRunning();
             int lport = cTunnel.getLocalPort();
             if (_log.shouldWarn())
-                _log.warn("Opened client tunnel at port " + lport +
-                          " pointing to " + b32 + ':' + port);
+                _log.warn("[DCC] Opened a client tunnel -> Local port: " + lport +
+                          " * Client: " + HttpHeaderFormatter.shortB32(b32) +
+                          " * Remote port: " + port);
             _incoming.put(Integer.valueOf(lport), cTunnel);
             return lport;
-        } catch (IllegalArgumentException uhe) {
-            l.log("Could not find listen host to bind to [" + _tunnel.host + "]");
-            _log.error("Error finding host to bind", uhe);
+        } catch (IllegalArgumentException iae) {
+            // What the constructor rejects is the tunnel's own settings for
+            // reaching the router - the old text blamed the listen host.
+            l.log("Could not start the client tunnel -> The tunnel has no valid router settings");
+            _log.error("[DCC] Starting the client tunnel failed -> " +
+                       "The tunnel has no valid router settings * Host: " + _tunnel.host, iae);
             return -1;
         }
     }

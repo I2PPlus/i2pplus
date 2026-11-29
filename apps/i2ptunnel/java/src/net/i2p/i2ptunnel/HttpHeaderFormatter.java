@@ -321,8 +321,10 @@ public class HttpHeaderFormatter {
     }
 
     /**
-     * Append one {@code name: value} segment to the header dump, starting a new
-     * continuation line only when the current one is full.
+     * Append one {@code name: value} segment to a log dump, starting a new
+     * continuation line only when the current one is full. The request dump
+     * builds itself this way, and the inproxy refusal reuses it so a second
+     * dump of client-controlled headers packs to the same budget.
      *
      * @param buf the dump being built
      * @param used characters used on the current continuation line, 0 when no
@@ -330,7 +332,7 @@ public class HttpHeaderFormatter {
      * @param segment the pair to append
      * @return characters used on the current continuation line afterwards
      */
-    private static int appendSegment(StringBuilder buf, int used, String segment) {
+    static int appendSegment(StringBuilder buf, int used, String segment) {
         if (used > 0 && used + 3 + segment.length() > LINE_BUDGET) {
             buf.append("\n* ");
             used = 2;
@@ -371,13 +373,15 @@ public class HttpHeaderFormatter {
     /**
      * The eight-character head of a base32 address in brackets, the form the
      * console log viewer turns into a link. The full address is 60 characters
-     * naming the same destination.
+     * naming the same destination, and unbracketed it is dead text in the log
+     * viewer. This is the house form for a destination anywhere in a log line,
+     * not only in the request dump that first used it.
      *
      * @param b32 the base32 address, may be null
      * @return the bracketed head, or [unknown] if there is no address
      * @since 0.9.72+
      */
-    static String shortB32(String b32) {
+    public static String shortB32(String b32) {
         if (b32 == null) {return "[unknown]";}
         String s = b32.trim();
         int dot = s.indexOf(".b32.i2p");
