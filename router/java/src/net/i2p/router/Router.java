@@ -1376,7 +1376,7 @@ public class Router implements RouterClock.ClockShiftListener {
                             messagesPerTunnel = RouterThrottleImpl.DEFAULT_MESSAGES_PER_TUNNEL_ESTIMATE;
                         }
                         double bpsAllocated = messagesPerTunnel * numTunnels * 1024 / (10 * 60);
-                        if (_log.shouldInfo()) {_log.info("Bytes/s allocated: " + bpsAllocated + " -> Bandwidth limit: " + bwLim);}
+                        if (_log.shouldDebug()) {_log.debug(capacityLine(bpsAllocated, bwLim));}
                         if (bpsAllocated > 0.9 * bwLim) {
                             cong = CAPABILITY_CONGESTION_SEVERE;
                             capsEnabled =true;
@@ -1396,12 +1396,91 @@ public class Router implements RouterClock.ClockShiftListener {
                 }
             }
         }
-        if (cong != 0 && CONGESTION_CAPS) {
-            rv.append(cong);
-            if (_log.shouldWarn() && cong != _lastCongestionCap) {_log.warn("Congestion cap \'" + cong + "\' activated");}
+        if (CONGESTION_CAPS) {
+            if (cong != 0) {
+                rv.append(cong);
+            }
+            String change = capChangeIfChanged(cong, _lastCongestionCap);
+            if (change != null && _log.shouldWarn()) {
+                _log.warn(change);
+            }
             _lastCongestionCap = cong;
         }
         return rv.toString();
+    }
+
+    /**
+     * What one congestion capability means in words. The capability letters are
+     * the RouterInfo wire values - 'D' moderate, 'E' severe, 'G' no tunnels -
+     * and a log line carrying only one of them says nothing to a reader who
+     * does not have the spec open.
+     *
+     * @param cong the capability char, or 0 for no congestion capability
+     * @return the words to show, never the bare char
+     * @since 0.9.72+
+     */
+    static String congestionCapName(char cong) {
+        switch (cong) {
+            case CAPABILITY_CONGESTION_MODERATE: return "Moderate congestion";
+            case CAPABILITY_CONGESTION_SEVERE: return "Severe congestion";
+            case CAPABILITY_NO_TUNNELS: return "No capacity for new tunnels";
+            case 0: return "No congestion cap";
+            default: return "Unknown congestion cap";
+        }
+    }
+
+    /**
+     * The line for the congestion capability changing, naming both the level
+     * this router now advertises and the one it advertised before, so the
+     * reader can tell an appearance from a lifting from an escalation.
+     *
+     * @param now the capability now advertised, or 0 for none
+     * @param before the capability advertised on the previous pass, or 0 for none
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String capChangeLine(char now, char before) {
+        return "Congestion capability changed -> " + congestionCapName(now) +
+               " * Previous: " + congestionCapName(before);
+    }
+
+    /**
+     * The line for a change in the advertised congestion capability, or null if
+     * nothing changed. Both directions are a finding: a cap the router stops
+     * advertising matters as much as one it starts, and the old code reported
+     * only appearances while leaving the suppression field set, so a cap that
+     * went away and came back read as if it had never left.
+     *
+     * @param now the capability now advertised, or 0 for none
+     * @param before the capability advertised on the previous pass, or 0 for none
+     * @return the line to log, or null to log nothing
+     * @since 0.9.72+
+     */
+    static String capChangeIfChanged(char now, char before) {
+        return now == before ? null : capChangeLine(now, before);
+    }
+
+    /**
+     * The bandwidth estimate the congestion decision was made on. Both values
+     * are rates, so both carry their unit, and the ratio between them is the
+     * number the thresholds are actually compared with.
+     *
+     * @param allocatedBps bytes per second the participating tunnels would use
+     * @param limitBps bytes per second of the router's own bandwidth limit
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String capacityLine(double allocatedBps, double limitBps) {
+        StringBuilder buf = new StringBuilder(96);
+        buf.append("Capacity check -> Estimating the bandwidth the tunnels use")
+           .append("\n* Allocated: ").append(Math.round(allocatedBps / 1024)).append(" KB/s");
+        if (limitBps > 0) {
+            buf.append(" * Limit: ").append(Math.round(limitBps / 1024)).append(" KB/s")
+               .append(" * Use: ").append(Math.round(allocatedBps * 100 / limitBps)).append('%');
+        } else {
+            buf.append(" * Limit: 0 KB/s * Use: not measurable");
+        }
+        return buf.toString();
     }
 
     /**
