@@ -105,6 +105,33 @@ public class JobQueueScalerEffectTest {
     }
 
     /**
+     * The shape the live router actually produces: an empty ready queue, zero
+     * lag, and a 1ms send wait, with the runners added because a subsystem asked
+     * for them under lease. A millisecond of send wait is not a backlog, so this
+     * scale-up had nothing to shorten and is not counted.
+     */
+    @Test
+    public void aFloorScaleUpOnAnIdleQueueIsNotCounted() {
+        JobQueueScaler.PreScaleSnapshot floor =
+            new JobQueueScaler.PreScaleSnapshot(0L, 2, 1L, 0L, 0L, 0L);
+        assertFalse("1ms of send wait is under the noise floor, not a wait",
+                    JobQueueScaler.feedbackIneffective(floor, 0L, 1L, 0L, 0L));
+    }
+
+    /**
+     * Past the noise floor the send wait is a wait, and a scale-up that left it
+     * where it found it is counted even with the queue itself empty.
+     */
+    @Test
+    public void aSendWaitPastTheNoiseFloorIsSomethingToShorten() {
+        JobQueueScaler.PreScaleSnapshot waiting =
+            new JobQueueScaler.PreScaleSnapshot(0L, 2, 10L, 0L, 0L, 0L);
+        assertTrue(JobQueueScaler.feedbackIneffective(waiting, 0L, 10L, 0L, 0L));
+        assertFalse("and shortening it is an effect",
+                    JobQueueScaler.feedbackIneffective(waiting, 0L, 7L, 0L, 0L));
+    }
+
+    /**
      * The pure decision measures improvement, not harm: a scale-up that made one
      * wait worse answers the same way as one that changed nothing. The caller
      * tells them apart, reaching this verdict only when the degradation check

@@ -2156,7 +2156,10 @@ class JobQueueScaler implements Runnable {
      * <p>
      * A scale-up taken with nothing to improve — a subsystem's lease floor, on a
      * queue already at zero lag — is not counted: there was no wait for it to
-     * shorten, so "no effect" says nothing about it.
+     * shorten, so "no effect" says nothing about it. A send wait at or under
+     * {@link #DELAY_BASELINE_NOISE_FLOOR} belongs to that case: measured on the
+     * live router, an idle queue sits at 1ms of send wait, and a millisecond is
+     * not a backlog a runner can drain.
      * <p>
      * This measures improvement only, not harm: a scale-up that made one wait
      * worse answers the same way as one that changed nothing. The caller reaches
@@ -2176,8 +2179,9 @@ class JobQueueScaler implements Runnable {
     static boolean feedbackIneffective(PreScaleSnapshot snapshot, long currentAvgLag,
                                        long currentHandoffDelay, long smoothReadyJobs,
                                        long smoothMaxLag) {
-        boolean anythingToShorten = snapshot.avgLag > 0 || snapshot.handoffDelay > 0 ||
-                                    snapshot.smoothReadyJobs > 0 || snapshot.smoothMaxLag > 0;
+        boolean anythingToShorten = snapshot.avgLag > 0 || snapshot.smoothReadyJobs > 0 ||
+                                    snapshot.smoothMaxLag > 0 ||
+                                    snapshot.handoffDelay > DELAY_BASELINE_NOISE_FLOOR;
         return anythingToShorten &&
                !waitShortened(snapshot.avgLag, currentAvgLag) &&
                !waitShortened(snapshot.handoffDelay, currentHandoffDelay) &&
