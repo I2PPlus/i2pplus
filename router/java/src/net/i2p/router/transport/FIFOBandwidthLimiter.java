@@ -514,6 +514,19 @@ public class FIFOBandwidthLimiter {
     void setOutboundBurstBytes(int bytes) { _maxOutboundBurst = bytes; }
 
     /**
+     * Whether either direction's allowance is behind the rate it was configured
+     * with. An allocation is allowed to overdraw the allowance, so a negative
+     * balance is what it looks like from the outside when senders are queued
+     * against the limit and the refill has to earn the deficit back first.
+     *
+     * @return true if the inbound or the outbound allowance is negative
+     * @since 0.9.72+
+     */
+    boolean isBacklogged() {
+        return _availableInbound.get() < 0 || _availableOutbound.get() < 0;
+    }
+
+    /**
      * The current status string.
      * @return the available, max, burst and burst-max rates for both directions
      */
