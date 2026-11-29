@@ -126,6 +126,14 @@ class OutboundMessageFragments {
         _context.statManager().createRequiredRateStat("udp.pathUnverified",
                 "Send window (CWIN bytes) when an unverified-path send freeze began",
                 "Transport [UDP]", UDPTransport.RATES);
+        // Required, and registered here for the same reason as the two above:
+        // the fragment-skip line it replaces ran at info once per fragment per
+        // pass (28,731 records in an 18-minute ring) and is now debug detail, so
+        // this stat is the only place the path stays visible at the default
+        // level.
+        _context.statManager().createRequiredRateStat(OutboundMessageState.STAT_FRAGMENT_SKIPPED,
+                "Fragments held back because they did not fit the send window left for the pass",
+                "Transport [UDP]", UDPTransport.RATES);
     }
 
     /**

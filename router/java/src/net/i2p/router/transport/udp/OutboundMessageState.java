@@ -15,6 +15,13 @@ import net.i2p.util.Log;
  * All methods are thread-safe.
  */
 class OutboundMessageState implements CDPQEntry {
+    /**
+     * Counts fragments the send window had no room for, so the path stays
+     * measurable now that the per-fragment line is debug detail. Registered by
+     * {@link OutboundMessageFragments} beside the other outbound send stats.
+     */
+    static final String STAT_FRAGMENT_SKIPPED = "udp.sendWindowFragmentSkipped";
+
     /** The app context. */
     private final I2PAppContext _context;
     /** Logger for the outbound message state. */
@@ -374,15 +381,43 @@ class OutboundMessageState implements CDPQEntry {
                 if (tot <= max) {
                     rv = tot;
                 } else {
-                    if (_log.shouldInfo())
-                        _log.info("Send window limited to " + (max - rv) + " bytes -> Skipping fragment " + i +
-                                  " [MsgID " + getMessageId() + ']');
+                    _context.statManager().addRateData(STAT_FRAGMENT_SKIPPED, 1);
+                    if (_log.shouldDebug())
+                        _log.debug(sendWindowSkipLine(i, _numFragments, getMessageId(), max - rv, sz));
                 }
             }
         }
         if (rv > 0)
             _allowedSendBytes = rv;
         return rv;
+    }
+
+    /**
+     * The line for a fragment the send window had no room for this pass.
+     * <p>The line ran at info once per fragment per pass - 28,731 records in an
+     * 18-minute ring, the largest producer left at the default level - and
+     * reported only the room that was left, not the size that did not fit in it,
+     * so the reader could not tell a window a few bytes short from one nowhere
+     * near the fragment. Running out of window is ordinary flow control, not an
+     * event, so the line goes to debug and the aggregate stays in the required
+     * stat {@code udp.sendWindowFragmentSkipped}.
+     *
+     * @param fragment the zero-based index of the fragment held back
+     * @param numFragments fragments the message was split into
+     * @param msgId the message id, for matching up with the ACK records
+     * @param roomLeft bytes still available in the window when the fragment was
+     *                 considered
+     * @param fragmentSize the fragment's size including the per-fragment overhead
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String sendWindowSkipLine(int fragment, int numFragments, long msgId,
+                                     int roomLeft, int fragmentSize) {
+        return "Skipping a fragment -> No room left in the send window" +
+               "\n* Fragment: " + (fragment + 1) + " of " + numFragments +
+               " * Room left: " + roomLeft + " bytes" +
+               " * Fragment size: " + fragmentSize + " bytes" +
+               " * MsgID: " + msgId;
     }
 
     /**
