@@ -81,8 +81,11 @@ import net.i2p.util.SystemVersion;
  * routine scale-up outright withheld the runners that would have run them. Both
  * bound the step instead: a routine scale-up adds CAPPED_SCALE_UP_STEP runner
  * and re-reads the condition before adding the next, and a queue that is
- * critically behind keeps the full step. How often the cap applies is counted in
- * {@code jobQueue.scaleStepCapped}.
+ * critically behind keeps the full step. So does a build queue that is refusing
+ * tunnel requests — {@code tunnel.dropLoadBacklog} — for the congestion half
+ * only: those requests are decrypted and answered by job runners, so bounding
+ * the step there withholds the runners that would have drained it. How often the
+ * cap applies is counted in {@code jobQueue.scaleStepCapped}.
  * <p>
  * <strong>Feedback Mechanism:</strong>
  * <ul>
@@ -937,6 +940,16 @@ class JobQueueScaler implements Runnable {
         long inboundBwDelay = oneMinuteAverage("bwLimiter.inboundDelayedTime");
         boolean bwSaturated = bandwidthSaturated(bwDelay, inboundBwDelay,
                                                  BANDWIDTH_DELAY_THRESHOLD);
+        // The limiter's pending depth, read beside its delay: the delay says a
+        // request already waited, the depth says work is parked there now, and
+        // the depth is what shows up first.
+        long pendingOutbound = oneMinuteAverage("bwLimiter.pendingOutboundRequests");
+        long pendingInbound = oneMinuteAverage("bwLimiter.pendingInboundRequests");
+        // Written only when the inbound build queue turned a tunnel request
+        // away, so any value at all is the transit rejection the router is here
+        // to avoid — and the requests being turned away are decrypted and
+        // answered by job runners.
+        long buildBacklog = oneMinuteAverage("tunnel.dropLoadBacklog");
 
         // Get message delay from throttle (how backed up we are processing messages)
         long messageDelay = _context.throttle().getMessageDelay();
@@ -1092,7 +1105,10 @@ class JobQueueScaler implements Runnable {
                        + "\n* Scaling disabled: " + _scalingUpDisabled
                        + " * Extended cooldown: " + _isInExtendedCooldown
                        + "\n* Snapshot pending: " + (_preScaleSnapshot != null)
-                       + " * Dropped jobs: " + jobsBeingDropped);
+                       + " * Dropped jobs: " + jobsBeingDropped
+                       + "\n* Bandwidth pending out: " + pendingOutbound
+                       + " * Bandwidth pending in: " + pendingInbound
+                       + " * Build queue backlog: " + buildBacklog);
         }
 
         // === Scale-up triggers, worked out before the feedback window ===
@@ -1221,16 +1237,13 @@ class JobQueueScaler implements Runnable {
         // bound the step below instead of refusing the scale-up. This is also
         // the rule the emergency path has always applied through the same helper.
         boolean suppressNormal = localResourcesSaturated(cpuSaturated, gcStorm, bwSaturated);
-        // The limiter's pending depth, read beside its delay: the delay says a
-        // request already waited, the depth says work is parked there now, and
-        // the depth is what shows up first.
-        long pendingOutbound = oneMinuteAverage("bwLimiter.pendingOutboundRequests");
-        long pendingInbound = oneMinuteAverage("bwLimiter.pendingInboundRequests");
         boolean bandwidthQueued = bandwidthParked(pendingOutbound, pendingInbound,
                                                   BANDWIDTH_PENDING_CAP);
+        boolean buildRequestsRejected = buildBacklog > 0;
         // A critical queue is answered at the full step whatever the network or
         // the limiter is doing; only the routine response is bounded.
-        boolean capStep = stepIsCapped(networkCongested, bandwidthQueued, emergencyNow);
+        boolean capStep = stepIsCapped(networkCongested, bandwidthQueued,
+                                       buildRequestsRejected, emergencyNow);
 
         if (canScaleUp) {
             if (emergencyNow || !suppressNormal) {
@@ -1272,6 +1285,8 @@ class JobQueueScaler implements Runnable {
                                     info.append(" * Step capped by congestion");
                                 if (bandwidthQueued)
                                     info.append(" * Step capped by bandwidth queue");
+                                if (buildRequestsRejected)
+                                    info.append(" * Full step, tunnel requests refused");
                             if (delayOnly)
                                 info.append(" * Send delay only");
                             _log.info("Scaling up immediately -> Runners: " + activeRunners + '/' + maxRunners +
@@ -1537,18 +1552,29 @@ class JobQueueScaler implements Runnable {
      * the next. A queue that is behind now is the exception: its waiting work is
      * exactly the work that relieves a congested network and drains the
      * limiter's queue, so a critical signal keeps the full step.
+     * <p>
+     * A build queue that is refusing tunnel requests is the other exception, and
+     * it lifts only the congestion half. {@code tunnel.dropLoadBacklog} is
+     * written when the inbound build queue turns a request away, which is the
+     * transit rejection the router is trying to avoid, and the requests it is
+     * turning away are decrypted and answered by job runners. Bounding the step
+     * there withholds the runners that would have drained it, and a low build
+     * success rate on top of it is the consequence, not a reason to hold back.
      *
      * @param networkCongested true when the tunnel build success rate is below
      *                         its congestion level
      * @param bandwidthQueued true when the bandwidth limiter is holding at least
      *                        {@link #BANDWIDTH_PENDING_CAP} requests
+     * @param buildRequestsRejected true when the inbound build queue refused a
+     *                              tunnel request on the last minute
      * @param emergencyNow true when a critical signal is answering at once
      * @return true when the step has to be bounded
      * @since 0.9.72+
      */
     static boolean stepIsCapped(boolean networkCongested, boolean bandwidthQueued,
-                                boolean emergencyNow) {
-        return !emergencyNow && (networkCongested || bandwidthQueued);
+                                boolean buildRequestsRejected, boolean emergencyNow) {
+        return !emergencyNow &&
+               (bandwidthQueued || (networkCongested && !buildRequestsRejected));
     }
 
     /**

@@ -194,13 +194,31 @@ public class JobQueueScalerGateTest {
     @Test
     public void congestionAndAQueuedLimiterBoundTheStepAndNeverRefuseIt() {
         assertTrue("a routine scale-up on a congested network is bounded",
-                   JobQueueScaler.stepIsCapped(true, false, false));
+                   JobQueueScaler.stepIsCapped(true, false, false, false));
         assertTrue("a routine scale-up against a queued limiter is bounded too",
-                   JobQueueScaler.stepIsCapped(false, true, false));
+                   JobQueueScaler.stepIsCapped(false, true, false, false));
         assertFalse("a critical queue keeps the full step",
-                    JobQueueScaler.stepIsCapped(true, true, true));
+                    JobQueueScaler.stepIsCapped(true, true, false, true));
         assertFalse("a healthy network and an idle limiter bound nothing",
-                    JobQueueScaler.stepIsCapped(false, false, false));
+                    JobQueueScaler.stepIsCapped(false, false, false, false));
+    }
+
+    /**
+     * A build queue that is refusing tunnel requests lifts the congestion half
+     * of the ceiling and nothing else. The refused requests are decrypted and
+     * answered by job runners, so bounding the step there withholds the runners
+     * that would have drained it, and the low build success rate on top of it is
+     * the consequence of the backlog rather than a reason to hold back. The
+     * bandwidth limiter is a different bottleneck and stays bounding.
+     */
+    @Test
+    public void refusedTunnelRequestsLiftTheCongestionCeilingOnly() {
+        assertFalse("congestion alone, build queue refusing, is no cap",
+                    JobQueueScaler.stepIsCapped(true, false, true, false));
+        assertTrue("the limiter's own queue is still a ceiling",
+                   JobQueueScaler.stepIsCapped(true, true, true, false));
+        assertTrue("and so it is on its own",
+                   JobQueueScaler.stepIsCapped(false, true, true, false));
     }
 
     /**
