@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.crypto.EncType;
 import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
@@ -208,10 +209,18 @@ public class IterativeSearchJob extends FloodSearchJob {
      * passed over without a query must not advance any of the three, or a search
      * whose candidates are all unqueryable spends its budget, satisfies beta,
      * and records a definitive "no such destination" without having asked.
+     * <p>
+     * Atomic because one search is driven from several job-queue runners at
+     * once: {@link #retry()} runs from {@link #runJob()}, from a reply
+     * ({@link #failed(Hash, boolean)}) and from {@code newPeerToTry()}, and the
+     * timeout sweep reaches the same instance from another thread. A plain
+     * {@code ++} on a {@code volatile int} loses updates between those threads,
+     * and every lost update is a query that spent a tunnel and was not counted
+     * against the budget that stops the search.
      *
      * @since 0.9.72+
      */
-    private volatile int _queriesSent;
+    private final AtomicInteger _queriesSent = new AtomicInteger();
 
     /**
      * Candidates named in the search's opening line. The set is counted, not
@@ -792,7 +801,7 @@ public class IterativeSearchJob extends FloodSearchJob {
                 if (_dead) {return;}
                 pend = _unheardFrom.size();
                 if (pend >= _maxConcurrent) {return;}
-                asked = _queriesSent;
+                asked = _queriesSent.get();
             }
             // Only a lookup that actually left on a tunnel spends the budget.
             // A candidate rejected inside sendQuery() is recorded in
@@ -864,7 +873,7 @@ public class IterativeSearchJob extends FloodSearchJob {
      * @since 0.9.71+
      */
     private void widenCandidatesLocked() {
-        if (mayWidenForBeta(_widened, _dead, _queriesSent)) {
+        if (mayWidenForBeta(_widened, _dead, _queriesSent.get())) {
             _widened = true;
             // Cap so a huge netdb does not balloon the sorted set; the closest
             // 2x the search limit is far more than beta.
@@ -996,6 +1005,21 @@ public class IterativeSearchJob extends FloodSearchJob {
      */
     static Set<Hash> fallbackRouters(Set<Hash> searchDb, Set<Hash> mainDb) {
         return searchDb.isEmpty() ? mainDb : searchDb;
+    }
+
+    /**
+     * Records that one more lookup actually left on a tunnel, and returns the
+     * running total including this one. Atomic because one search is driven from
+     * several job-queue runners at once - its own job, a reply and a timeout all
+     * reach {@link #retry()} - and the total is what the query budget, the
+     * beta-widening gate and the negative-cache guard are measured against, so a
+     * lost update is a question that was asked and never counted.
+     *
+     * @return the lookups this search has sent, including this one
+     * @since 0.9.72+
+     */
+    int recordQuerySent() {
+        return _queriesSent.incrementAndGet();
     }
 
     /**
@@ -1180,7 +1204,7 @@ public class IterativeSearchJob extends FloodSearchJob {
             // dispatched, below, so this one is the next number. The two flags
             // only earn their own line when one of them is set - both were
             // false on 63% of the 153k queries in two log files.
-            int attempt = _queriesSent + 1;
+            int attempt = _queriesSent.get() + 1;
             StringBuilder buf = new StringBuilder(96);
             buf.append("Search");
             if (isDirect) {
@@ -1271,7 +1295,7 @@ public class IterativeSearchJob extends FloodSearchJob {
         } else {ctx.tunnelDispatcher().dispatchOutbound(outMsg, outTunnel.getSendTunnelId(0), peer);}
         // The search has now actually asked somebody. Everything above this point
         // is a candidate passed over without a query.
-        _queriesSent++;
+        recordQuerySent();
 
         // Mark as recently queried so other concurrent searches avoid this peer
         _facade.markQueried(peer);
@@ -1612,7 +1636,7 @@ public class IterativeSearchJob extends FloodSearchJob {
         synchronized(this) {
             // What we actually asked, not what we recorded as failed: a candidate
             // passed over without a query is neither.
-            tries = _queriesSent;
+            tries = _queriesSent.get();
             unheard = new ArrayList<>(_unheardFrom);
             sawReply = _sawReply;
         }
@@ -1631,7 +1655,7 @@ public class IterativeSearchJob extends FloodSearchJob {
         // A search that stopped by its own decision names why; one that timed out
         // says only whether it got as far as asking somebody, and only that second
         // case is invisible to the caller, whose own line carries the duration.
-        boolean neverQueried = _queriesSent == 0;
+        boolean neverQueried = _queriesSent.get() == 0;
         if (neverQueried ? _log.shouldWarn() : _log.shouldInfo()) {
             long timeRemaining = _expiration - getContext().clock().now();
             String msg = "Search for " + (_isLease ? "LeaseSet" : "Router") +
@@ -1653,7 +1677,7 @@ public class IterativeSearchJob extends FloodSearchJob {
         // as a failed peer. A live router therefore reported no zero-try failures at
         // all beside 28 lookups that died in under 5 ms. What decides is whether a
         // query ever left on a tunnel.
-        if (_queriesSent > 0) {
+        if (_queriesSent.get() > 0) {
             getContext().statManager().addRateData(
                 _isLease ? "netDb.lookupsFailedLeaseSet" : "netDb.lookupsFailedRouterInfo", 1);
         } else {
@@ -1762,7 +1786,7 @@ public class IterativeSearchJob extends FloodSearchJob {
             if (_dead) {return;}
             _dead = true;
             _success = true;
-            tries = _queriesSent;
+            tries = _queriesSent.get();
             if (_unheardFrom.size() == 1) {
                 peer = _unheardFrom.iterator().next();
                 _unheardFrom.clear();
