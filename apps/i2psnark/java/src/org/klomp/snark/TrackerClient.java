@@ -183,8 +183,13 @@ public class TrackerClient implements Runnable {
     static final int MAX_ANNOUNCE_THREADS = 32;
     /** Burst queue in front of the announce pool before extra workers spawn. */
     static final int ANNOUNCE_QUEUE = 32;
-    /** Retry delay when a client's previous round still holds its slot. */
-    static final int ROUND_RETRY_SECONDS = 30;
+    /**
+     * Retry delay when a client's previous round still holds its slot, in
+     * milliseconds - the unit {@link #queueLoop(long)} and the shared timer use.
+     * A seconds value here waits a thousand times too short, which turns the
+     * retry into a loop against the timer.
+     */
+    static final int ROUND_RETRY_MS = 30 * 1000;
 
     /**
      * The shared announce pool. Each announce round and each DHT fetch runs
@@ -385,16 +390,28 @@ public class TrackerClient implements Runnable {
     private static final Semaphore ANNOUNCE_PERMITS = new Semaphore(10);
 
     /**
-     * Per-tracker throttle: max 20 requests per tracker host per minute.
+     * Per-tracker throttle: max requests per tracker host per window.
      * Shared across all torrents to cap load on popular trackers, e.g.
      * postman and torrfreedom, even when many torrents use the same tracker.
-     * Guarded by itself.
+     * Package-visible so the cap can be pinned by test.
      *
      * @since 0.9.72+
      */
-    private static final int MAX_PER_TRACKER_PER_MINUTE = 20;
-    /** Requests to one tracker are spaced across a 1 minute window. */
-    private static final long TRACKER_THROTTLE_WINDOW_MS = 60_000L;
+    static final int MAX_PER_TRACKER_PER_MINUTE = 20;
+    /**
+     * Requests to one tracker host are spaced across this window. Package-visible
+     * so the window rule can be pinned by test.
+     */
+    static final long TRACKER_THROTTLE_WINDOW_MS = 60_000L;
+    /**
+     * How long one announce waits for the per-host throttle before the tracker
+     * is skipped for this round. At the 20/min cap a slot frees every three
+     * seconds, so this covers a queue one or two deep while bounding what a
+     * pool worker can be parked for to a fraction of the window.
+     *
+     * @since 0.9.72+
+     */
+    static final long TRACKER_THROTTLE_WAIT_MS = 5 * 1000L;
     /** Recent request times per tracker, for spacing requests. */
     private static final Map<String, java.util.Deque<Long>> _trackerRequestTimes = new java.util.concurrent.ConcurrentHashMap<>();
     /** When the stale entries of _trackerRequestTimes were last pruned. */
@@ -420,14 +437,55 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Block until this tracker host has capacity under the 20/min throttle.
+     * Drop the request times that have aged out of the throttle window and
+     * report whether the host has room for one more request. Package-visible
+     * and takes the queue so the window rule can be pinned by test.
+     *
+     * @param times the host's request times in millis, oldest first, modified in place
+     * @param now the current time, in millis
+     * @return true if fewer than {@link #MAX_PER_TRACKER_PER_MINUTE} requests
+     *         remain inside the window
+     * @since 0.9.72+
+     */
+    static boolean hasThrottleCapacity(java.util.Deque<Long> times, long now) {
+        while (!times.isEmpty() && now - times.peekFirst() >= TRACKER_THROTTLE_WINDOW_MS)
+            times.pollFirst();
+        return times.size() < MAX_PER_TRACKER_PER_MINUTE;
+    }
+
+    /**
+     * The instant an announce stops waiting for the per-host throttle. Pure so
+     * the bound can be pinned by test - it is what keeps a pool worker from
+     * being parked for the whole throttle window.
+     *
+     * @param start the time the wait began, in millis
+     * @return the time to give up waiting, in millis
+     * @since 0.9.72+
+     */
+    static long throttleGiveUpAt(long start) {
+        return start + TRACKER_THROTTLE_WAIT_MS;
+    }
+
+    /**
+     * Take a slot under the 20/min per-host throttle, waiting at most
+     * {@link #TRACKER_THROTTLE_WAIT_MS} for one to free up.
      * Must be called before acquiring ANNOUNCE_PERMITS so queued threads
      * don't hold global permits while waiting for per-tracker quota.
+     *
+     * <p>False means the caller should skip this tracker for this round and try
+     * again once its own interval has passed - the same thing a round that ran
+     * out of time already does. Waiting out the window instead is what parked
+     * every worker of the shared announce pool when more than 20 torrents
+     * announced to one host, delaying every other torrent's round as well.
+     *
      * @param host tracker host (from TCTracker.host), nullable
+     * @return true if a slot was taken and the announce may go ahead
+     * @since 0.9.72+
      */
-    private static void throttleForTracker(String host) {
+    private static boolean tryThrottleForTracker(String host) {
         if (host == null)
-            return;
+            return true;
+        long giveUpAt = throttleGiveUpAt(System.currentTimeMillis());
         while (true) {
             long now = System.currentTimeMillis();
             // periodic housekeeping for the static map, at most once a window
@@ -436,23 +494,26 @@ public class TrackerClient implements Runnable {
                 pruneThrottleMap(now);
             }
             java.util.Deque<Long> q = _trackerRequestTimes.computeIfAbsent(host, k -> new java.util.ArrayDeque<>());
-            long sleepMs = 0;
+            long sleepMs;
             synchronized (q) {
-                while (!q.isEmpty() && now - q.peekFirst() >= TRACKER_THROTTLE_WINDOW_MS)
-                    q.pollFirst();
-                if (q.size() < MAX_PER_TRACKER_PER_MINUTE) {
+                if (hasThrottleCapacity(q, now)) {
                     q.addLast(now);
-                    return;
+                    return true;
                 }
-                long oldest = q.peekFirst();
-                sleepMs = (oldest + TRACKER_THROTTLE_WINDOW_MS) - now;
+                sleepMs = (q.peekFirst() + TRACKER_THROTTLE_WINDOW_MS) - now;
                 if (sleepMs <= 0) {
                     q.pollFirst();
                     continue;
                 }
             }
+            if (now >= giveUpAt) {
+                // Leave the queue untouched - we did not make a request, so
+                // recording one would charge the host for an announce that
+                // never happened.
+                return false;
+            }
             // Sleep outside the lock so other hosts aren't blocked
-            try { Thread.sleep(Math.min(sleepMs, 1000) + 50); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); return; }
+            try { Thread.sleep(Math.min(sleepMs, 1000) + 50); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); return true; }
         }
     }
     /**
@@ -707,9 +768,9 @@ public class TrackerClient implements Runnable {
         // and let it drive the periodic rounds from there. If a pre-halt
         // round is still queued on the pool it will run with stop cleared
         // and announce for us.
-        queueLoop(firstRoundDelaySeconds(snark.getMetaInfo() != null,
-                                        _util.getContext().random().nextInt(INITIAL_SLEEP),
-                                        _util.getContext().random().nextInt(MAGNET_INITIAL_SLEEP)));
+        queueLoop(initialAnnounceDelayMs(snark.getMetaInfo() != null,
+                                         _util.getContext().random().nextInt(INITIAL_SLEEP),
+                                         _util.getContext().random().nextInt(MAGNET_INITIAL_SLEEP)));
         started = true;
     }
 
@@ -802,12 +863,14 @@ public class TrackerClient implements Runnable {
     }
 
     /**
-     * Queues the next loop run after the delay.
+     * Queues the next announce round on the shared timer.
      *
-     * @param delay the seconds to wait
+     * @param delayMs how long the timer holds the round, in milliseconds - the
+     *                unit {@link SimpleTimer2.TimedEvent} takes, so a value in
+     *                seconds here waits a thousand times too short
      */
-    private void queueLoop(long delay) {
-        _event = new Runner(delay);
+    private void queueLoop(long delayMs) {
+        _event = new Runner(delayMs);
     }
 
     /** Queues the next announce on the shared timer. */
@@ -815,10 +878,10 @@ public class TrackerClient implements Runnable {
         /**
          * Schedules a run after the delay.
          *
-         * @param delay the seconds to wait
+         * @param delayMs the milliseconds to wait
          */
-        public Runner(long delay) {
-            super(_util.getContext().simpleTimer2(), delay);
+        public Runner(long delayMs) {
+            super(_util.getContext().simpleTimer2(), delayMs);
         }
 
         public void timeReached() {
@@ -833,7 +896,7 @@ public class TrackerClient implements Runnable {
                     // connect); retry shortly instead of stacking on the pool.
                     // When halted, drop the chain - the parked round exits on
                     // its stop check, and re-arming here would retry forever
-                    queueLoop(ROUND_RETRY_SECONDS);
+                    queueLoop(ROUND_RETRY_MS);
                 }
                 return;
             }
@@ -843,7 +906,7 @@ public class TrackerClient implements Runnable {
                 // paying for a rejected-execution stack trace
                 _roundQueued.set(false);
                 if (!stop) {
-                    queueLoop(ROUND_RETRY_SECONDS);
+                    queueLoop(ROUND_RETRY_MS);
                 }
                 return;
             }
@@ -856,7 +919,7 @@ public class TrackerClient implements Runnable {
                 // pool and queue saturated; release the slot and retry shortly
                 _roundQueued.set(false);
                 if (!stop) {
-                    queueLoop(ROUND_RETRY_SECONDS);
+                    queueLoop(ROUND_RETRY_MS);
                 }
             }
         }
@@ -1374,45 +1437,40 @@ public class TrackerClient implements Runnable {
 
                 if (stop) return;
 
-                try {
-                    // Sleep some minutes...
-                    // This is the wake-up interval of the announce loop, not a per-tracker
-                    // interval: on each wake only the trackers whose own interval has passed
-                    // are contacted (see getPeersFromTrackers)
-                    Random r = _util.getContext().random();
-                    boolean trackerProblems = snark.getTrackerProblems() != null;
-                    if (trackerProblems) {
-                        consecutiveFails++;
-                    }
-                    int delay = nextRoundDelay(completed && runStarted, trackerProblems,
-                                               consecutiveFails,
-                                               !runStarted && runCount() < MAX_CONSEC_FAILS,
-                                               hadMeta, r.nextInt(120 * 1000));
-
-                    if (delay > 20 * 1000) {
-                        // put ourselves on SimpleTimer2
-                        // the torrent, not the thread name - the log header already
-                        // shows the thread, and its number says nothing about which
-                        // torrent is waiting. The cadence is what is worth reporting:
-                        // the wait itself is jittered, so comparing the numbers would
-                        // call every round a change, and 11,545 rounds in four hours
-                        // each printed their own line. Say it when the torrent moves
-                        // between the retry, steady and seeding cadences.
-                        String cadence = roundCadence(delay);
-                        if (_log.shouldDebug() && !cadence.equals(_lastRoundCadence)) {
-                            _lastRoundCadence = cadence;
-                            _log.debug("Announce loop requeued -> Infohash: "
-                                       + SnarkLogFormatter.infoHash(snark.getInfoHash())
-                                       + " * Next pass in "
-                                       + DataHelper.formatDuration(delay)
-                                       + " * Cadence: " + cadence);
-                        }
-                        queueLoop(delay);
-                        return;
-                    } else if (delay > 0) {
-                        Thread.sleep(delay);
-                    }
-                } catch (InterruptedException interrupt) { /* ignored */ }
+                // Wait some minutes...
+                // This is the wake-up interval of the announce loop, not a per-tracker
+                // interval: on each wake only the trackers whose own interval has passed
+                // are contacted (see getPeersFromTrackers)
+                Random r = _util.getContext().random();
+                boolean trackerProblems = snark.getTrackerProblems() != null;
+                if (trackerProblems) {
+                    consecutiveFails++;
+                }
+                int delay = nextRoundDelay(completed && runStarted, trackerProblems,
+                                           consecutiveFails,
+                                           !runStarted && runCount() < MAX_CONSEC_FAILS,
+                                           hadMeta, r.nextInt(120 * 1000));
+                // The wait always goes to the shared timer, however short it is -
+                // sleeping here parks a worker of the pool every torrent shares.
+                //
+                // Log the torrent, not the thread name - the log header already
+                // shows the thread, and its number says nothing about which
+                // torrent is waiting. The cadence is what is worth reporting:
+                // the wait itself is jittered, so comparing the numbers would
+                // call every round a change, and 11,545 rounds in four hours
+                // each printed their own line. Say it when the torrent moves
+                // between the retry, steady and seeding cadences.
+                String cadence = roundCadence(delay);
+                if (_log.shouldDebug() && !cadence.equals(_lastRoundCadence)) {
+                    _lastRoundCadence = cadence;
+                    _log.debug("Announce loop requeued -> Infohash: "
+                               + SnarkLogFormatter.infoHash(snark.getInfoHash())
+                               + " * Next pass in "
+                               + DataHelper.formatDuration(delay)
+                               + " * Cadence: " + cadence);
+                }
+                queueLoop(delay);
+                return;
             } // *** end of while loop
         } // try
         catch (OutOfMemoryError oome) {
@@ -1423,7 +1481,7 @@ public class TrackerClient implements Runnable {
             _log.error("TrackerClient: " + t, t);
             // the normal reschedule at the end of loop() was skipped; without
             // this the torrent never announces again until a manual restart
-            queueLoop(ROUND_RETRY_SECONDS);
+            queueLoop(ROUND_RETRY_MS);
         }
     }
 
@@ -1558,22 +1616,6 @@ public class TrackerClient implements Runnable {
      */
     static long initialAnnounceDelayMs(boolean hasMeta, int fullSpread, int magnetSpread) {
         return hasMeta ? fullSpread : magnetSpread;
-    }
-
-    /**
-     * Delay before a torrent's first announce round, in whole seconds, for the
-     * shared timer. A nonzero delay is rounded up so it never collapses to
-     * zero seconds.
-     *
-     * @param hasMeta true once the torrent has its metainfo
-     * @param fullSpread random value in [0, INITIAL_SLEEP)
-     * @param magnetSpread random value in [0, MAGNET_INITIAL_SLEEP)
-     * @return seconds the shared timer waits before the first round
-     * @since 0.9.72+
-     */
-    static int firstRoundDelaySeconds(boolean hasMeta, int fullSpread, int magnetSpread) {
-        long ms = initialAnnounceDelayMs(hasMeta, fullSpread, magnetSpread);
-        return ms > 0 ? (int) ((ms + 999) / 1000) : 0;
     }
 
     /**
@@ -1772,6 +1814,7 @@ public class TrackerClient implements Runnable {
         // *** loop once for each tracker
         int maxSeenPeers = 0;
         int outOfTime = 0;
+        int throttled = 0;
         for (TCTracker tr : trckrs) {
             long now = System.currentTimeMillis();
             boolean due =
@@ -1816,7 +1859,10 @@ public class TrackerClient implements Runnable {
                     // requests. The fetch timeout only begins once a permit
                     // is held. Throttle before acquiring global permit so
                     // we don't hold global slots while waiting for per-host quota.
-                    throttleForTracker(tr.host);
+                    if (!tryThrottleForTracker(tr.host)) {
+                        throttled++;
+                        continue;
+                    }
                     if (stop || tr.stop) {
                         break;
                     }
@@ -1975,11 +2021,14 @@ public class TrackerClient implements Runnable {
                 maxSeenPeers = tr.seenPeers;
             }
         } // End of trackers loop here
-        if (outOfTime > 0 && _log.shouldInfo()) {
-            // one line for the whole round, naming how many trackers the budget cut off -
-            // each of them is tried again as soon as its own interval has passed
-            _log.info("Announce round out of time -> Skipped the trackers still due"
-                      + "\n* Skipped: " + outOfTime + " trackers * Infohash: " + shortInfoHash
+        if (outOfTime + throttled > 0 && _log.shouldInfo()) {
+            // one line for the whole round, naming how many trackers were skipped
+            // and why - each of them is tried again as soon as its own interval
+            // has passed
+            _log.info("Announce round skipped trackers"
+                      + " -> Out of time: " + outOfTime + " trackers"
+                      + " * Throttled: " + throttled + " trackers"
+                      + "\n* Infohash: " + shortInfoHash
                       + " * Budget: " + DataHelper.formatDuration(ROUND_BUDGET_MS));
         }
         updateTrackerProblems();

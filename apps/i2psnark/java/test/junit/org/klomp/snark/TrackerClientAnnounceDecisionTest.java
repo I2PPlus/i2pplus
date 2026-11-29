@@ -78,14 +78,16 @@ public class TrackerClientAnnounceDecisionTest {
 
     /**
      * The pool's own bounds are ordered: core threads below the ceiling, a queue
-     * that is not empty, and a retry delay that is not zero.
+     * that is not empty, and a retry delay that is a real wait. The shared
+     * timer counts milliseconds, so a retry delay written in seconds would
+     * retry a thousand times too soon and turn the retry into a loop.
      */
     @Test
     public void testPoolBoundsSane() {
         assertTrue(TrackerClient.ANNOUNCE_THREADS > 0);
         assertTrue(TrackerClient.MAX_ANNOUNCE_THREADS >= TrackerClient.ANNOUNCE_THREADS);
         assertTrue(TrackerClient.ANNOUNCE_QUEUE > 0);
-        assertTrue(TrackerClient.ROUND_RETRY_SECONDS > 0);
+        assertTrue(TrackerClient.ROUND_RETRY_MS >= 1000);
     }
 
     /**
@@ -105,27 +107,28 @@ public class TrackerClientAnnounceDecisionTest {
 
     /**
      * The first round's delay stays inside its budget: a torrent within the 90 s
-     * spread, a magnet or lookup inside its much shorter one, and a non-zero delay
-     * never rounded down to zero.
+     * spread, a magnet or lookup inside its much shorter one. The value goes to
+     * the shared timer as milliseconds, the same unit the retry delay uses.
      */
     @Test
     public void testFirstRoundDelayBounds() {
         // zero spread means announce immediately
-        assertEquals(0, TrackerClient.firstRoundDelaySeconds(true, 0, 0));
-        // a nonzero sub-second delay rounds up, never to zero
-        assertEquals(1, TrackerClient.firstRoundDelaySeconds(true, 1, 1));
-        // a torrent's full spread stays within the 90s budget
+        assertEquals(0, TrackerClient.initialAnnounceDelayMs(true, 0, 0));
+        // a torrent's full spread stays within the 90s budget, in ms
         for (int full : new int[] {1, 45_000, 89_999}) {
-            int secs = TrackerClient.firstRoundDelaySeconds(true, full, 0);
-            assertTrue(secs >= 1);
-            assertTrue(secs <= 90);
+            long ms = TrackerClient.initialAnnounceDelayMs(true, full, 0);
+            assertTrue(ms >= 1);
+            assertTrue(ms <= 90_000);
         }
         // a magnet/lookup announces promptly, within its short budget
         for (int magnet : new int[] {1, 1_500, 2_999}) {
-            int secs = TrackerClient.firstRoundDelaySeconds(false, 0, magnet);
-            assertTrue(secs >= 1);
-            assertTrue(secs <= 3);
+            long ms = TrackerClient.initialAnnounceDelayMs(false, 0, magnet);
+            assertTrue(ms >= 1);
+            assertTrue(ms <= 3_000);
         }
+        // the spread and the retry wait are the same unit - a seconds value
+        // handed to the timer would spread a batch start over 90 ms, not 90 s
+        assertTrue(TrackerClient.INITIAL_SLEEP <= TrackerClient.ROUND_RETRY_MS * 3);
     }
 
     /**
