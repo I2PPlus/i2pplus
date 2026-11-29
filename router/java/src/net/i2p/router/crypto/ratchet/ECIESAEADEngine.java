@@ -371,8 +371,8 @@ public final class ECIESAEADEngine {
         HandshakeState state = key.getHandshakeState();
         if (state == null) {
             if (shouldDebug) {
-                _log.debug("Decrypting ExistingSession -> Tag: " + st.toBase64() +
-                           " * Key: " + key + "\n* Size: " + data.length + " bytes");
+                _log.debug("Decrypting an Existing Session message -> Tag: " + RatchetSKM.tagFingerprint(st) +
+                           " * Nonce: " + key.getNonce() + " * Size: " + data.length + " bytes");
             }
             decrypted = decryptExistingSession(tag, data, key, targetPrivateKey, keyManager);
         } else {
@@ -383,23 +383,23 @@ public final class ECIESAEADEngine {
             int min = getMinNSRSize(type);
             if (data.length >= min) {
                 if (shouldDebug) {
-                    _log.debug("Decrypting NewSessionReply -> Tag: " + st.toBase64() +
-                               " * Key: " + key + "\n* Size: " + data.length + " bytes");
+                    _log.debug("Decrypting a NewSessionReply -> Tag: " + RatchetSKM.tagFingerprint(st) +
+                               " * Nonce: " + key.getNonce() + " * Size: " + data.length + " bytes");
                 }
                 decrypted = decryptNewSessionReply(tag, data, state, keyManager);
             } else {
                 decrypted = null;
                 if (_log.shouldWarn()) {
-                    _log.warn("NewSessionReply decryption failure -> Tag found but no state" +
-                              "\n* Too small: " + data.length + " bytes for NewSessionReply" +
-                              " (minimum " + min + " bytes)");
+                    _log.warn("NewSessionReply decryption failed -> The handshake state for the tag is gone" +
+                              "\n* Tag: " + RatchetSKM.tagFingerprint(st) + " * Data size: " + data.length +
+                              " bytes * Minimum: " + min + " bytes");
                 }
             }
             if (decrypted == null) {
                 _context.statManager().updateFrequency("crypto.eciesAEAD.decryptFailed");
                 if (_log.shouldWarn()) {
-                    _log.warn("ECIES decryption failed -> Tag is known, the MAC check failed\n* Tag: " + st.toBase64() +
-                              " * Key: " + key);
+                    _log.warn("ECIES decryption failed -> The MAC check failed on a known tag" +
+                              "\n* Tag: " + RatchetSKM.tagFingerprint(st) + " * Nonce: " + key.getNonce());
                 }
             }
         }
@@ -459,18 +459,60 @@ public final class ECIESAEADEngine {
             if (decrypted == null) {
                 _context.statManager().updateFrequency("crypto.eciesAEAD.decryptFailed");
                 // we'll get this a lot on muxed SKM
-                if (_log.shouldInfo()) {
-                    _log.info("ECIES decryption failure for " + (isRouter ? "NewSession" : "NewSession/LeaseSet") +
-                             " -> Type: " + type + " Data size: " + data.length + " (minimum " + minns + ")");
+                if (_log.shouldDebug()) {
+                    _log.debug(decryptFailedLine(isRouter, type, data.length, minns));
                 }
             }
         } else {
             decrypted = null;
             if (_log.shouldDebug()) {
-                _log.debug("ECIES decryption failure, too small (" + data.length + " bytes) for NewSession (minimum is " + minns + " for " + type + ")");
+                _log.debug(decryptTooSmallLine(type, data.length, minns));
             }
         }
         return decrypted;
+    }
+
+    /**
+     * The line for a payload big enough to be a NewSession that still would not
+     * decrypt.
+     * <p>
+     * It ran at info - 1,397 records in ten minutes on a router with a muxed
+     * session key manager, where this is the expected outcome of a message
+     * addressed to a different key manager - and joined its values with a space
+     * instead of the house separator, so "Type: X Data size: N" read as one
+     * value. The failure is counted by the frequency stat
+     * {@code crypto.eciesAEAD.decryptFailed}, so the record goes to debug with
+     * the size that explains it.
+     *
+     * @param routerOnly true for a router's key manager, whose payload is a bare
+     *                   NewSession, false for a destination's, which may carry a LeaseSet
+     * @param type the encryption type of our private key
+     * @param size the payload size, in bytes
+     * @param minSize the smallest payload that could be a NewSession for this
+     *                type, in bytes
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String decryptFailedLine(boolean routerOnly, EncType type, int size, int minSize) {
+        return "ECIES decryption of " + (routerOnly ? "a NewSession" : "a NewSession or LeaseSet") +
+               " failed -> The payload did not decrypt" +
+               "\n* Type: " + type + " * Data size: " + size + " bytes * Minimum: " + minSize + " bytes";
+    }
+
+    /**
+     * The line for a payload too short to be a NewSession at all - the message is
+     * not one we can even attempt to decrypt.
+     *
+     * @param type the encryption type of our private key
+     * @param size the payload size, in bytes
+     * @param minSize the smallest payload that could be a NewSession for this
+     *                type, in bytes
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String decryptTooSmallLine(EncType type, int size, int minSize) {
+        return "ECIES decryption of a NewSession failed -> The payload is too small" +
+               "\n* Type: " + type + " * Data size: " + size + " bytes * Minimum: " + minSize + " bytes";
     }
 
     /**
@@ -1283,21 +1325,25 @@ public final class ECIESAEADEngine {
                 return null;
             }
             if (_log.shouldDebug())
-                _log.debug("Encrypting as NewSessionReply -> Target: " + target + "\n* Tag: " + re.tag.toBase64());
+                _log.debug("Encrypting a NewSessionReply -> Peer: " + RatchetSKM.peerKeyLabel(target) +
+                           " * Tag: " + RatchetSKM.tagFingerprint(re.tag));
             return encryptNewSessionReply(cloves, target, state, re.tag, keyManager, callback);
         }
         if (_log.shouldDebug())
-            _log.debug("Encrypting as ExistingSession -> Target: " + target + "\n* Key: " + re.key + "\n* Tag: " + re.tag.toBase64());
+            _log.debug("Encrypting an Existing Session message -> Peer: " + RatchetSKM.peerKeyLabel(target) +
+                       " * Nonce: " + re.key.getNonce() + " * Tag: " + RatchetSKM.tagFingerprint(re.tag));
         byte[] rv = encryptExistingSession(cloves, target, re, callback, keyManager);
         if (rv == null) {
             if (_log.shouldWarn())
-                _log.warn("ECIES ExistingSession encryption failure");
+                _log.warn("ECIES encryption of an Existing Session message failed -> Nothing returned to send" +
+                          " * Peer: " + RatchetSKM.peerKeyLabel(target));
         } else if (_log.shouldDebug())
-            _log.debug("Encrypting as ExistingSession -> To: " + target + "\n* Key: " + re.key +
-                       "\n* Tag: " + re.tag.toBase64() +
+            _log.debug("Encrypting an Existing Session message -> Encrypted it" +
+                       "\n* Peer: " + RatchetSKM.peerKeyLabel(target) +
+                       " * Nonce: " + re.key.getNonce() + " * Tag: " + RatchetSKM.tagFingerprint(re.tag) +
                        (re.nextForwardKey != null ? re.nextForwardKey.toString("Forward key") : "") +
                        (re.nextReverseKey != null ? re.nextReverseKey.toString("Reverse key") : "") +
-                       "\n* Result: " + rv.length + " bytes");
+                       " * Result: " + rv.length + " bytes");
         return rv;
     }
 
