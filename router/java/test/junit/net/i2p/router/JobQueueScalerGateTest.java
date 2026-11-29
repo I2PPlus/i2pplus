@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 import org.junit.Test;
@@ -254,6 +255,31 @@ public class JobQueueScalerGateTest {
                    JobQueueScaler.bandwidthSaturated(0, 501, 500));
         assertFalse("at the threshold it is not saturation yet",
                     JobQueueScaler.bandwidthSaturated(500, 500, 500));
+    }
+
+    /**
+     * The GC gate has to sit above the router's ordinary collector activity, or
+     * it vetoes scaling on a healthy JVM. Measured on a running router with a 4GB
+     * G1 heap and 1.2GB committed: 283 checks over 9.3 minutes sat at 78-151
+     * ms/min and not one of them was a storm, while the gate refused a routine
+     * scale-up on every single one. The threshold is read by reflection because
+     * it is the number under test, not the comparison around it.
+     *
+     * @throws Exception if the private threshold cannot be read
+     */
+    @Test
+    public void ordinaryGcActivityDoesNotVetoScaling() throws Exception {
+        assertFalse("the highest measured steady-state pause is not a storm",
+                    JobQueueScaler.gcStorming(151, 5000));
+        assertTrue("a collector competing with the jobs is",
+                   JobQueueScaler.gcStorming(5001, 5000));
+        assertFalse("at the threshold it is not a storm yet",
+                    JobQueueScaler.gcStorming(5000, 5000));
+        Field field = JobQueueScaler.class.getDeclaredField("GC_STORM_THRESHOLD");
+        field.setAccessible(true);
+        long threshold = field.getLong(null);
+        assertTrue("the gate must clear the measured 151ms/min steady state, was " +
+                   threshold, threshold > 151);
     }
 
     /**

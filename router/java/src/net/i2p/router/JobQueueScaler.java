@@ -61,7 +61,10 @@ import net.i2p.util.SystemVersion;
  * thread.
  * <ul>
  * <li>CPU saturation: {@code router.cpuLoad} &gt; 85%</li>
- * <li>GC storm: {@code router.gcPauseTime} &gt; 50 ms/min</li>
+ * <li>GC storm: {@code router.gcPauseTime} &gt; 5000 ms/min, about 8% of the
+ * minute in collected GC time. Measured steady state on a running router is
+ * 78-151 ms/min, so the 50 ms/min this used to be refused scaling on every check
+ * of a healthy JVM</li>
  * <li>Bandwidth saturation: bwLimiter.outboundDelayedTime or
  * bwLimiter.inboundDelayedTime &gt; 500ms. The limiter keeps a pending list for
  * each direction and stamps the wait the same way, so a router throttled on
@@ -405,8 +408,21 @@ class JobQueueScaler implements Runnable {
 
     /** CPU percent above which scale-up is skipped. */
     private static final int CPU_SATURATION_THRESHOLD = 85; // % — skip scale-up if CPU saturated
-    /** GC pause ms per minute above which scale-up is skipped. */
-    private static final long GC_STORM_THRESHOLD = 50; // ms/min — skip scale-up if GC pause time is high
+    /**
+     * GC collection time per minute above which scale-up is refused as
+     * machine-bound. The number is the stat the coalesce job publishes:
+     * {@code CoalesceStatsEvent.getGcPauseTime()} sums
+     * {@code GarbageCollectorMXBean.getCollectionTime()} across the collectors
+     * and writes one event per minute weighted to 60s, so the 1-minute average
+     * is ms/min. Measured on a running router with a 4GB G1 heap and 1.2GB
+     * committed: 283 checks over 9.3 minutes put the steady state at
+     * 78-151ms/min, and the 50ms/min this used to be sat below every one of them
+     * — the gate refused a routine scale-up on 100% of checks, and only a
+     * subsystem's lease ever added a runner. Five seconds a minute is about 8% of
+     * the minute in collected GC time, which is a collector actually competing
+     * with the jobs, and it is the level the 85% CPU gate is meant to pair with.
+     */
+    private static final long GC_STORM_THRESHOLD = 5000; // ms/min
     /**
      * Average outbound bandwidth delay, in ms, above which the queue is
      * bandwidth-bound and scale-up is skipped: the jobs are waiting on the
@@ -943,7 +959,7 @@ class JobQueueScaler implements Runnable {
 
         // GC storm: long GC pauses masquerade as lag — adding threads won't help
         long gcPause = oneMinuteAverage("router.gcPauseTime");
-        boolean gcStorm = gcPause > GC_STORM_THRESHOLD;
+        boolean gcStorm = gcStorming(gcPause, GC_STORM_THRESHOLD);
 
         // Bandwidth saturation: jobs blocked on bandwidth, not CPU — scaling won't
         // help. Both directions are read: the limiter holds inbound and outbound
@@ -1509,6 +1525,29 @@ class JobQueueScaler implements Runnable {
      */
     static boolean bandwidthSaturated(long outboundDelay, long inboundDelay, long threshold) {
         return outboundDelay > threshold || inboundDelay > threshold;
+    }
+
+    /**
+     * Pure decision: is the collector competing with the jobs for the machine?
+     * <p>
+     * This gate refuses a scale-up outright, so its level decides whether the
+     * queue can ever be answered at all. Read as 50 ms/min it was below this
+     * router's ordinary G1 activity — 283 checks over 9.3 minutes measured
+     * 78-151 ms/min and not one fell under the gate, so a routine scale-up was
+     * refused on every check and only a subsystem's lease ever added a runner.
+     * A router whose collector is genuinely the bottleneck spends seconds of the
+     * minute in collected GC time, not milliseconds.
+     *
+     * @param pauseMs ms of GC collection time recorded in the last minute — the
+     *                value {@code CoalesceStatsEvent.getGcPauseTime()} publishes
+     *                as {@code router.gcPauseTime}
+     * @param thresholdMs ms/min at which the collector, not the runner count, is
+     *                    the bottleneck
+     * @return true when the pause time is past the threshold
+     * @since 0.9.72+
+     */
+    static boolean gcStorming(long pauseMs, long thresholdMs) {
+        return pauseMs > thresholdMs;
     }
 
     /**
