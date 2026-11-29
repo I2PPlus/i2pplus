@@ -33,6 +33,16 @@ class GetBidsJob {
     static final String STAT_BID_FAIL_NULL_TARGET = "transport.bidFailNullTarget";
 
     /**
+     * Stat name for a bid that was accepted and the message handed to the
+     * transport that made it. The four {@code bidFail*} counters on this path
+     * had no counterpart, so the only record of a successful dispatch was one
+     * INFO line per message - 62,282 of them in a 14-minute ring - and the
+     * success and failure halves of the path could not be compared at all.
+     * Registered by {@link TransportManager}, like the failure counters.
+     */
+    static final String STAT_BID_ACCEPTED = "transport.bidAccepted";
+
+    /**
      * Constructor. Bid collection is driven entirely by the static {@link #getBids}
      * from the context, transport manager and message it is handed, so an
      * instance carries no state.
@@ -114,9 +124,13 @@ class GetBidsJob {
             }
             fail(context, msg);
         } else {
-            if (log.shouldInfo())
-                log.info("[" + bid.getTransport().getStyle() + "] Bid accepted -> Sending the message" +
-                         " * Cost: " + bid.getLatencyMs() + "ms");
+            // The bid's cost is the latency the transport quoted for reaching the
+            // peer, which is what the bid ranking chose it on.
+            context.statManager().addRateData(STAT_BID_ACCEPTED, bid.getLatencyMs());
+            if (log.shouldDebug())
+                log.debug("[" + bid.getTransport().getStyle() + "] Bid accepted" +
+                          " -> Handing the message to the transport" +
+                          " * Cost: " + bid.getLatencyMs() + "ms");
             bid.getTransport().send(msg);
         }
     }

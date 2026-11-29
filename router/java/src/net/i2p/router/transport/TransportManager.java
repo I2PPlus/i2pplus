@@ -228,6 +228,10 @@ public class TransportManager implements TransportEventListener {
         // step: a single-character divergence here is invisible from the console.
         stats.createRateStat("transport.banlistOnUnsupportedSigType", "Add peer to banlist (unsupported signature type)", "Transport", RATES);
         stats.createRateStat("transport.noBidsYetNotAllUnreachable", "Add peer to banlist (unreachable on any transport)", "Transport", RATES);
+        // The success counterpart of the four bidFail* counters below. Without it
+        // the path reports only its failures, and the line that used to carry the
+        // successes is now debug.
+        stats.createRequiredRateStat(GetBidsJob.STAT_BID_ACCEPTED, "Bid accepted for a message (bid latency, ms)", "Transport", RATES);
         stats.createRateStat("transport.bidFailBanlisted", "Failed to bid on message (banlisted peer)", "Transport", RATES);
         stats.createRateStat("transport.bidFailSelf", "Failed to bid on message (self as target)", "Transport", RATES);
         stats.createRateStat("transport.bidFailNoTransports", "Failed to bid on message (unreachable on any transport)", "Transport", RATES);
