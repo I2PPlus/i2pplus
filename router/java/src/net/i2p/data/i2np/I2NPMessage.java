@@ -99,6 +99,38 @@ public interface I2NPMessage {
     public int getType();
 
     /**
+     * The message type as the name of what it carries, for a reader who does
+     * not have the spec or the source open. A bare type number in a log line
+     * says nothing; the number is still worth printing beside this, as it is
+     * what the wire and the stat names use.
+     *
+     * @param type message type, as returned by {@link #getType()}
+     * @return the message's name, e.g. {@code TunnelData}, or {@code Unknown}
+     *         for a type this release does not define
+     * @since 0.9.72+
+     */
+    public static String typeName(int type) {
+        switch (type) {
+            case DatabaseStoreMessage.MESSAGE_TYPE:               return "DatabaseStore";
+            case DatabaseLookupMessage.MESSAGE_TYPE:              return "DatabaseLookup";
+            case DatabaseSearchReplyMessage.MESSAGE_TYPE:         return "DatabaseSearchReply";
+            case DeliveryStatusMessage.MESSAGE_TYPE:              return "DeliveryStatus";
+            case GarlicMessage.MESSAGE_TYPE:                      return "Garlic";
+            case TunnelBuildMessage.MESSAGE_TYPE:                 return "TunnelBuild";
+            case TunnelBuildReplyMessage.MESSAGE_TYPE:            return "TunnelBuildReply";
+            case VariableTunnelBuildMessage.MESSAGE_TYPE:         return "VariableTunnelBuild";
+            case VariableTunnelBuildReplyMessage.MESSAGE_TYPE:    return "VariableTunnelBuildReply";
+            case ShortTunnelBuildMessage.MESSAGE_TYPE:            return "ShortTunnelBuild";
+            case ShortTunnelBuildReplyMessage.MESSAGE_TYPE:       return "ShortTunnelBuildReply";
+            case OutboundTunnelBuildReplyMessage.MESSAGE_TYPE:    return "OutboundTunnelBuildReply";
+            case TunnelDataMessage.MESSAGE_TYPE:                  return "TunnelData";
+            case TunnelGatewayMessage.MESSAGE_TYPE:               return "TunnelGateway";
+            case DataMessage.MESSAGE_TYPE:                        return "Data";
+            default:                                              return "Unknown";
+        }
+    }
+
+    /**
      * Replay resistant message ID
      * optionally, the caller may pass a msgIDBloomXor value, and the
      * return value will be Xor'ed with that value. Passing a msgIDBloomXor

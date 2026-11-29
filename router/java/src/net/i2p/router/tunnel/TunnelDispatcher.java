@@ -254,7 +254,22 @@ public class TunnelDispatcher implements Service {
         /** Transit (middle) hop. */
         PARTICIPANT,
         /** Inbound gateway. */
-        IBGW
+        IBGW;
+
+        /**
+         * The role in words, for a log reader with no source open. The enum
+         * names are shorthand that reads as jargon mid-sentence.
+         *
+         * @return "outbound endpoint", "transit hop" or "inbound gateway"
+         * @since 0.9.72+
+         */
+        String describe() {
+            switch (this) {
+                case OBEP: return "outbound endpoint";
+                case IBGW: return "inbound gateway";
+                default: return "transit hop";
+            }
+        }
     }
 
     /** Rate stat periods for the tunnel statistics. */
@@ -1063,9 +1078,11 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
             } else {
                 _context.messageHistory().droppedTunnelDataMessageUnknown(msg.getUniqueId(), msg.getTunnelId());
                 if (_log.shouldInfo())
-                    _log.info("No matching participant/endpoint for [TunnelID " + msg.getTunnelId() + "] -> Expires: " +
-                               DataHelper.formatDuration(msg.getMessageExpiration() - _context.clock().now()) +
-                               "\n* Current participants: " + _participants.size() + " / Outbound endpoints: " + _outboundEndpoints.size());
+                    _log.info("No matching participant or outbound endpoint -> Dropping the transit message" +
+                              "\n* TunnelID: " + msg.getTunnelId() + " * Message " +
+                              expirationDelta(msg.getMessageExpiration(), _context.clock().now()) +
+                              "\n* Current participants: " + _participants.size() +
+                              " * Outbound endpoints: " + _outboundEndpoints.size());
             }
         }
     }
@@ -1090,6 +1107,8 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         I2NPMessage submsg = msg.getMessage();
         if (submsg == null)
             throw new IllegalArgumentException("TunnelGatewayMessage is null");
+        long exp = msg.getMessageExpiration();
+        long subexp = submsg.getMessageExpiration();
 
         if (gw != null) {
             if (_log.shouldDebug())
@@ -1097,17 +1116,15 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
 
             long minTime = before - Router.CLOCK_FUDGE_FACTOR;
             long maxTime = before + MAX_FUTURE_EXPIRATION;
-            long exp = msg.getMessageExpiration();
-            long subexp = submsg.getMessageExpiration();
 
             if (exp < minTime || subexp < minTime || exp > maxTime || subexp > maxTime) {
                 if (_log.shouldInfo())
                     _log.infoThrottled("td-gw-expiration-out-of-range",
-                                       "Not dispatching a GatewayMessage [TunnelID " + id.getTunnelId() +
-                                       "] -> Expiration out of range" +
-                                       "\n* Wrapper expires " + DataHelper.formatDuration(exp - before) +
-                                       ", content " + DataHelper.formatDuration(subexp - before) +
-                                       " * Type: " + submsg.getType() + " [MsgID " + submsg.getUniqueId() + "]");
+                                       "Not dispatching a GatewayMessage -> Expiration out of range" +
+                                       "\n* TunnelID: " + id.getTunnelId() + " * Wrapper " + expirationDelta(exp, before) +
+                                       " * Content " + expirationDelta(subexp, before) +
+                                       "\n* Type: " + I2NPMessage.typeName(submsg.getType()) + " (" + submsg.getType() + ")" +
+                                       " * MsgID: " + submsg.getUniqueId());
                 return;
             }
 
@@ -1118,20 +1135,38 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
             _context.messageHistory().droppedTunnelGatewayMessageUnknown(msg.getUniqueId(), id.getTunnelId());
             if (_log.shouldInfo())
                 _log.infoThrottled("td-gw-no-matching-tunnel",
-                                   "No matching tunnel for TunnelID " + id.getTunnelId() +
-                                   " -> The gateway message expires in " +
-                                   DataHelper.formatDuration(msg.getMessageExpiration() - before) +
-                                   "\n* Content expires in " +
-                                   DataHelper.formatDuration(submsg.getMessageExpiration() - before) +
-                                   " * Type: " + submsg.getType() + " [MsgID " + submsg.getUniqueId() + "]");
+                                   "No matching inbound gateway -> Dropping the gateway message" +
+                                   "\n* TunnelID: " + id.getTunnelId() + " * Wrapper " + expirationDelta(exp, before) +
+                                   " * Content " + expirationDelta(subexp, before) +
+                                   "\n* Type: " + I2NPMessage.typeName(submsg.getType()) + " (" + submsg.getType() + ")" +
+                                   " * MsgID: " + submsg.getUniqueId());
         }
+    }
+
+    /**
+     * A message's expiration as prose - when it is still coming up, or how long
+     * ago it passed. Every site that prints an expiration is printing it because
+     * the expiration is wrong, so the raw difference is usually negative, and
+     * "expires in -45s" says nothing to a reader.
+     *
+     * @param expiration the message's expiration, in ms since the epoch
+     * @param now the point in time to measure it from, in ms since the epoch
+     * @return "expires in 45s" or "expired 45s ago", units from
+     *         {@link DataHelper#formatDuration}
+     * @since 0.9.72+
+     */
+    static String expirationDelta(long expiration, long now) {
+        long delta = expiration - now;
+        if (delta >= 0)
+            return "expires in " + DataHelper.formatDuration(delta);
+        return "expired " + DataHelper.formatDuration(-delta) + " ago";
     }
 
     /**
      * Dispatch an outbound message through a tunnel.
      *
-     * @param msg message to send; an already expired one is dropped, and a
-     *            short expiration is extended to at least 20s for transit
+     * @param msg message to send; one expired over the 60s clock fudge is
+     *            dropped; a shorter expiration is raised to 20s for transit
      * @param outboundTunnel send tunnel to hand the message to, which must
      *                       exist or the message is dropped
      * @param targetPeer hash of the eventual destination, passed to the gateway
@@ -1145,8 +1180,8 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     /**
      * Dispatch an outbound message through a tunnel.
      *
-     * @param msg message to send; an already expired one is dropped, and a
-     *            short expiration is extended to at least 20s for transit
+     * @param msg message to send; one expired over the 60s clock fudge is
+     *            dropped; a shorter expiration is raised to 20s for transit
      * @param outboundTunnel send tunnel to hand the message to, which must
      *                       exist or the message is dropped
      * @param targetTunnel tunnel of a target that is itself reachable, or null
@@ -1159,7 +1194,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     public boolean dispatchOutbound(I2NPMessage msg, TunnelId outboundTunnel, TunnelId targetTunnel, Hash targetPeer) {
         if (outboundTunnel == null) throw new IllegalArgumentException("null outbound tunnel?");
         long now = _context.clock().now();
-        long age = now - msg.getMessageExpiration();
+        long exp = msg.getMessageExpiration();
         TunnelGateway gw = _outboundGateways.get(outboundTunnel);
 
         if (gw != null) {
@@ -1167,20 +1202,25 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
                 _log.debug("Dispatching Outbound through " + outboundTunnel.getTunnelId() + msg);
             }
 
-            if (msg.getMessageExpiration() < now - Router.CLOCK_FUDGE_FACTOR) {
+            if (exp < now - Router.CLOCK_FUDGE_FACTOR) {
                 if (_log.shouldInfo()) {
-                    _log.info("Dropping tunnel message that expired " +
-                               (now - msg.getMessageExpiration()) + "ms ago -> " + msg);
+                    _log.info("Dropping a tunnel message that expired " +
+                               DataHelper.formatDuration(now - exp) + " ago -> " + msg);
                 }
                 return false;
-            } else if (msg.getMessageExpiration() < now) {
+            } else if (exp < now) {
                 if (_log.shouldInfo()) {
-                    _log.info("Dropping stale tunnel message -> Expired " + age + "ms ago (cutoff: 60s) " + msg);
+                    // Not dropped: the fudge window keeps it, and the
+                    // expiration below is extended to the transit minimum
+                    _log.info("Keeping a stale tunnel message that expired " +
+                               DataHelper.formatDuration(now - exp) + " ago (fudge: " +
+                               DataHelper.formatDuration(Router.CLOCK_FUDGE_FACTOR) + ") " + msg);
                 }
-            } else if (msg.getMessageExpiration() > now + MAX_FUTURE_EXPIRATION) {
+            } else if (exp > now + MAX_FUTURE_EXPIRATION) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Dropping tunnel message that expires " + age + "ms in the future [!] (Cutoff: " +
-                               DataHelper.formatDuration(MAX_FUTURE_EXPIRATION) + ")" + msg);
+                    _log.warn("Dropping a tunnel message that expires " +
+                               DataHelper.formatDuration(exp - now) + " from now (cutoff: " +
+                               DataHelper.formatDuration(MAX_FUTURE_EXPIRATION) + ") " + msg);
                 }
                 return false;
             }
@@ -1190,8 +1230,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
             // sets testExpiration = now + testPeriod, which may be > 20s).
             // Shortening it causes the ReplySelector to expire before the
             // message arrives, resulting in 100% test failure.
-            long curExp = msg.getMessageExpiration();
-            if (curExp < now + 20_000) {
+            if (exp < now + 20_000) {
                 msg.setMessageExpiration(now + 20_000);
             }
             long tid1 = outboundTunnel.getTunnelId();
@@ -1304,7 +1343,9 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     /**
      * Implement RED (Random Early Discard) to enforce bandwidth limits.
      * Only active when queue size &gt; minThreshold (congestion).
-     * When queue &gt; maxThreshold, ALL messages are dropped (regardless of factor).
+     * When queue &gt; maxThreshold, ALL messages are dropped - but the whole
+     * drop path is skipped when the factor is 0, so a 0 factor disables the
+     * hard over-max drop as well as the probabilistic one.
      *
      * @param loc role of the sender in the tunnel, used for logging only
      * @param type message type, used for logging only
@@ -1319,18 +1360,12 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         // Use cached factor instead of property lookup per message
         float factor = _transitThrottleFactor;
 
-        // Approximate drop probability for logging
-        // 0.1f = ~90%, 0.95f = ~5%, 0.0f = 0%
-        int pct = Math.max(0, (int)((1.0f - factor) * 100));
-
         if (bwe != null && !bwe.offer(length, factor)) {
             if (_log.shouldInfo()) {
                 // SyntheticREDQueue.toString() supplies its own leading "\n* ",
-                // so the estimator goes unlabelled on its own line
-                _log.info("Dropping a participating message (per-tunnel limit)" +
-                          (pct > 0 ? " -> Approx drop: " + pct + "%" : "") +
-                          "\n* Location: " + loc + " * Type: " + type + " * Length: " + length + " bytes" +
-                          bwe);
+                // so it goes last
+                _log.info("Dropping a transit tunnel message -> Per-tunnel bandwidth limit" +
+                          dropSegments(loc, type, length, factor) + bwe);
             }
             return true;
         }
@@ -1338,9 +1373,8 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         boolean reject = !_context.bandwidthLimiter().sentParticipatingMessage(length, factor);
         if (reject) {
             if (_log.shouldInfo()) {
-                _log.info("Dropping a participating message (global bandwidth limit)" +
-                          (pct > 0 ? " -> Approx drop: " + pct + "%" : "") +
-                          "\n* Location: " + loc + " * Type: " + type + " * Length: " + length + " bytes");
+                _log.info("Dropping a transit tunnel message -> Global bandwidth limit" +
+                          dropSegments(loc, type, length, factor));
             }
             _context.statManager().addRateData("tunnel.participatingMessageDropped", 1);
         }
@@ -1348,12 +1382,57 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
     }
 
     /**
-     * Check if we should drop an inbound participating tunnel message.
-     * Implements symmetric throttling: both inbound and outbound transit traffic
-     * should be throttled equally to prevent inbound traffic from overwhelming
-     * outbound capacity.
+     * What was dropped, and where we stand in the tunnel, as log segments, so
+     * all four drop paths report the same facts in the same order.
+     * <p>
+     * The role used to print as the enum name (IBGW or OBEP) and the type as a
+     * bare number, and neither is readable by someone with no source open.
      *
-     * @param loc location in tunnel (IBGP, PARTICIPANT, OBEP)
+     * @param loc role in the tunnel - inbound gateway, transit hop or outbound
+     *            endpoint
+     * @param type I2NP message type, named as well as numbered
+     * @param length message size in bytes
+     * @param factor transit throttle factor in effect, see
+     *               {@link #throttleFactorSegment(float)}
+     * @return four segments, opening with a line break
+     * @since 0.9.72+
+     */
+    static String dropSegments(Location loc, int type, int length, float factor) {
+        return "\n* Role: " + loc.describe() + " * Type: " + I2NPMessage.typeName(type) + " (" + type + ")" +
+               " * Length: " + length + " bytes" + throttleFactorSegment(factor);
+    }
+
+    /**
+     * The transit throttle factor as a log segment, in the percent form the
+     * Tuner sets it in.
+     * <p>
+     * The factor scales the RED drop probability - 100% is the standard
+     * probability, 0% disables dropping - it is not itself a drop rate. Both
+     * drop paths used to print a drop rate anyway, and they disagreed: the
+     * outbound path printed 100% minus the factor, so the 0.95 default read as
+     * "Approx drop: 5%", while the inbound path printed the factor itself and
+     * read as 95%. Neither is the probability, which also depends on the queue
+     * occupancy and the message size.
+     *
+     * @param factor the factor handed to the RED queue and the bandwidth
+     *               limiter, 1.0 for the standard probability
+     * @return a segment naming the factor as a percentage
+     * @since 0.9.72+
+     */
+    static String throttleFactorSegment(float factor) {
+        return " * Throttle factor: " + Math.round(factor * 100f) + "%";
+    }
+
+    /**
+     * Check if we should drop an inbound participating tunnel message.
+     * Symmetric with {@link #shouldDropParticipatingMessage(Location, int, int, SyntheticREDQueue)}:
+     * both read the one {@code router.transitThrottleFactor} knob, so throttling
+     * inbound and outbound transit equally is what happens whenever that knob
+     * is set. Left alone, the two defaults differ - 0.95 outbound, 0 inbound -
+     * and inbound transit is not RED-dropped at all.
+     *
+     * @param loc role in the tunnel - inbound gateway, transit hop or outbound
+     *            endpoint
      * @param type I2NP message type, reported in the drop log only
      * @param length message size in bytes
      * @param bwe per-tunnel bandwidth estimator (may be null)
@@ -1364,16 +1443,13 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
 
         // Use cached factor instead of property lookup per message
         float factor = _inboundTransitThrottleFactor;
-        int pct = (int)(factor * 100);
 
         if (bwe != null && !bwe.offer(length, factor)) {
             if (_log.shouldInfo()) {
                 // SyntheticREDQueue.toString() supplies its own leading "\n* ",
-                // so the estimator goes unlabelled on its own line
-                _log.info("Dropping inbound participating message (per-tunnel limit)" +
-                          (pct > 0 ? " -> Approx drop: " + pct + "%" : "") +
-                          "\n* Location: " + loc + " * Type: " + type + " * Length: " + length + " bytes" +
-                          bwe);
+                // so it goes last
+                _log.info("Dropping an inbound transit tunnel message -> Per-tunnel bandwidth limit" +
+                          dropSegments(loc, type, length, factor) + bwe);
             }
             return true;
         }
@@ -1381,9 +1457,8 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         boolean reject = !_context.bandwidthLimiter().receivedParticipatingMessage(length, factor);
         if (reject) {
             if (_log.shouldInfo()) {
-                _log.info("Dropping inbound participating message (global bandwidth limit)" +
-                          (pct > 0 ? " -> Approx drop: " + pct + "%" : "") +
-                          "\n* Location: " + loc + " * Type: " + type + " * Length: " + length + " bytes");
+                _log.info("Dropping an inbound transit tunnel message -> Global bandwidth limit" +
+                          dropSegments(loc, type, length, factor));
             }
             _context.statManager().addRateData("tunnel.participatingInboundMessageDropped", 1);
         }
