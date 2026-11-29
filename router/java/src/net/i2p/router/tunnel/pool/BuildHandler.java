@@ -790,10 +790,47 @@ public class BuildHandler implements Runnable {
      * the log is needed for something else.
      */
     private static final long BAN_DROP_WARN_INTERVAL_MS = 60_000L;
-    /** Time of the last ban-on-drop warning. */
-    private volatile long _lastBanDropWarn;
-    /** Drops counted since that warning. */
-    private volatile int _banDropsSinceWarn;
+    /**
+     * Time of the last ban-on-drop warning, in ms. Atomic alongside
+     * {@link #_banDropsSinceWarn} — build replies are handled on several message
+     * threads at once, and two of them that both find the interval elapsed both
+     * log, each reporting the same folded count.
+     */
+    private final AtomicLong _lastBanDropWarn = new AtomicLong();
+    /**
+     * Rejections counted since that warning. Atomic because the same threads
+     * fold into it concurrently, and a lost increment is a rejection the line
+     * then fails to mention.
+     */
+    private final AtomicInteger _banDropsSinceWarn = new AtomicInteger();
+
+    /**
+     * Fold one banlisted-next-peer rejection into the rate-limited warning, and
+     * say whether this rejection is the one that opens a new line.
+     * <p>
+     * The claim on the interval is a compare-and-set, not a read followed by a
+     * write: {@link #handleRequest} runs on the router's message threads, so a
+     * plain read lets two threads see the interval elapsed at the same moment
+     * and emit the same line twice. Kept free of router state so the rate limit
+     * is testable on its own.
+     *
+     * @param since rejections counted since the last line was logged
+     * @param last when the last line was logged, in ms
+     * @param now the current time, in ms
+     * @param interval how long rejections are folded into one line, in ms
+     * @return the rejections to report on a new line, or 0 if this one is only counted
+     * @since 0.9.72+
+     */
+    static int noteBanDrop(AtomicInteger since, AtomicLong last, long now, long interval) {
+        since.incrementAndGet();
+        long prev = last.get();
+        if (now - prev >= interval && last.compareAndSet(prev, now))
+            // Take the whole tally, not a snapshot taken before the claim: a
+            // rejection counted while another thread was still deciding belongs
+            // on this line rather than being dropped from the count.
+            return since.getAndSet(0);
+        return 0;
+    }
 
     /**
      * Classify why a next-hop peer is banlisted, for the rejection log.
@@ -1142,10 +1179,9 @@ public class BuildHandler implements Runnable {
                 // The cause says which subsystem banned the peer, and the count
                 // says how many rejections were folded into this line.
                 long dropNow = _context.clock().now();
-                int suppressed = ++_banDropsSinceWarn;
-                if (dropNow - _lastBanDropWarn >= BAN_DROP_WARN_INTERVAL_MS) {
-                    _lastBanDropWarn = dropNow;
-                    _banDropsSinceWarn = 0;
+                int suppressed = noteBanDrop(_banDropsSinceWarn, _lastBanDropWarn,
+                                             dropNow, BAN_DROP_WARN_INTERVAL_MS);
+                if (suppressed > 0) {
                     String cause = _context.banlist().getBanCause(nextPeer);
                     _log.info("Dropping tunnel request -> Next peer ["
                               + nextPeer.toShortBase64() + "] is banned ("
