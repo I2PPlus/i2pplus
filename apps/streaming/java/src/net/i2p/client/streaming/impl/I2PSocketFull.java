@@ -58,10 +58,14 @@ class I2PSocketFull implements I2PSocket {
         }
         Connection c = _connection;
         if (c == null) return;
-        if (log.shouldInfo()) {
-            log.info("Close called while " + (c.getIsConnected() ? "connected" : "disconnected") + "\n* " + c);
+        boolean connected = c.getIsConnected();
+        if (connected) {
+            if (log.shouldInfo())
+                log.info(closeLine(c, true));
+        } else if (log.shouldDebug()) {
+            log.debug(closeLine(c, false));
         }
-        if (c.getIsConnected()) {
+        if (connected) {
             MessageInputStream in = c.getInputStream();
             MessageOutputStream out = c.getOutputStream();
             in.close();
@@ -89,9 +93,14 @@ class I2PSocketFull implements I2PSocket {
     public void reset() throws IOException {
         Connection c = _connection;
         if (c == null) return;
-        if (log.shouldInfo())
-            log.info("Reset called while " + (c.getIsConnected() ? "connected" : "disconnected") + "\n* " + c);
-        if (c.getIsConnected()) {
+        boolean connected = c.getIsConnected();
+        if (connected) {
+            if (log.shouldInfo())
+                log.info(resetLine(c, true));
+        } else if (log.shouldDebug()) {
+            log.debug(resetLine(c, false));
+        }
+        if (connected) {
             c.disconnect(false);
             // this will cause any thread waiting in Connection.packetSendChoke()
             // to throw an IOE
@@ -105,6 +114,44 @@ class I2PSocketFull implements I2PSocket {
      * @return the Connection carrying this socket's packets
      */
     Connection getConnection() { return _connection; }
+
+    /**
+     * The line for the application closing this socket: what the router does
+     * about the connection it holds, and which connection that was.
+     * <p>
+     * "Close called while connected" named the method that ran, not the event,
+     * and said nothing about the outcome. It also ran at info for the case where
+     * the connection was already gone - the router does nothing there - which is
+     * where most of its 2,157 records in an 18-minute ring came from. Closing a
+     * live connection stays at info; closing a dead one goes to debug.
+     *
+     * @param c the connection this socket carried
+     * @param connected true if that connection was still up when the socket was closed
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String closeLine(Connection c, boolean connected) {
+        if (connected) {
+            return "Closing the socket -> Disconnecting the connection\n* " + c;
+        }
+        return "Closing the socket -> The connection was already closed\n* " + c;
+    }
+
+    /**
+     * The line for the application resetting this socket, which tells the peer
+     * the connection is over rather than letting it drain.
+     *
+     * @param c the connection this socket carried
+     * @param connected true if that connection was still up when the socket was reset
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String resetLine(Connection c, boolean connected) {
+        if (connected) {
+            return "Resetting the socket -> Telling the peer the connection is over\n* " + c;
+        }
+        return "Resetting the socket -> The connection was already closed\n* " + c;
+    }
 
     /**
      * Stream for data received on this connection.
