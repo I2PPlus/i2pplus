@@ -133,7 +133,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
         if (DatabaseEntry.isLeaseSet(type)) {
             getContext().statManager().addRateData("netDb.storeLeaseSetHandled", 1);
             if (_log.shouldDebug()) {
-                _log.debug("[" + _facade + "] -> Handling a NetDbStore of a LeaseSet\n* " + _message);
+                _log.debug("[" + _facade + "] -> Handling a NetDbStore of a LeaseSet" + _message);
             }
 
             try {

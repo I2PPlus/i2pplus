@@ -781,7 +781,7 @@ class OutboundMessageFragments {
         peer.clearWantedACKSendSince();
         if (_log.shouldDebug()) {
             _log.debug("Sent " + toSend.size() + " fragments of " + states.size() +
-                       " messages in " + sent + " packets\n* Target: " + peer);
+                       " messages in " + sent + " packets" + peer);
         }
 
         return rv;
