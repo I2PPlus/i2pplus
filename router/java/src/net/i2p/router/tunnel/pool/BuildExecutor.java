@@ -1425,26 +1425,18 @@ public class BuildExecutor implements Runnable {
             int firstHopSuccesses = firstHopSuccessCount(_firstHopResults, firstHopTotal);
             double firstHopSuccessRate = (double) firstHopSuccesses / firstHopTotal;
 
-            // Base first-hop timeout from mainline (10s)
+            // Base first-hop timeout from mainline (10s). Published as a single
+            // write: this method runs on the executor thread and, through
+            // buildComplete(), on the build-reply message thread and the reply
+            // timeout job, and the base is routinely outside the 8-15s window
+            // (this router runs it at 20s), so stepping the field in place let a
+            // concurrent dispatch read an unclamped value.
             long baseFirstHop = BuildRequestor.getFirstHopTimeout(_context);
-            _adaptiveFirstHopTimeout = baseFirstHop;
-
-            if (firstHopSuccessRate > 0.85) {
-                _adaptiveFirstHopTimeout += -2 * 1000L;
-            } else if (firstHopSuccessRate > 0.70) {
-                _adaptiveFirstHopTimeout += 0;
-            } else if (firstHopSuccessRate > 0.50) {
-                _adaptiveFirstHopTimeout += 2 * 1000L;
-            } else {
-                _adaptiveFirstHopTimeout += 3 * 1000L;
-            }
-
-            // Clamp: 8-15s
-            if (_adaptiveFirstHopTimeout < 8*1000L) { _adaptiveFirstHopTimeout = 8*1000L; }
-            if (_adaptiveFirstHopTimeout > 15*1000L) { _adaptiveFirstHopTimeout = 15*1000L; }
+            long adaptiveFirstHop = nextFirstHopTimeout(baseFirstHop, firstHopSuccessRate);
+            _adaptiveFirstHopTimeout = adaptiveFirstHop;
 
             if (_log.shouldDebug()) {
-                _log.debug("Adaptive first-hop timeout: " + (_adaptiveFirstHopTimeout / 1000) +
+                _log.debug("Adaptive first-hop timeout: " + (adaptiveFirstHop / 1000) +
                            "s (success: " + (int)(firstHopSuccessRate * 100) +
                            "%, failures: " + (firstHopTotal - firstHopSuccesses) +
                            "/" + firstHopTotal + ")");
@@ -1511,6 +1503,10 @@ public class BuildExecutor implements Runnable {
     private static final double THROTTLE_FLOOR_RATIO = 0.60;
     /**  Base concurrency is restored in 1/THROTTLE_RESTORE_DIVISOR steps  @since 0.9.71+. */
     private static final int THROTTLE_RESTORE_DIVISOR = 16;
+    /**  Lower bound on the adaptive first-hop timeout, in milliseconds  @since 0.9.72+. */
+    static final long MIN_ADAPTIVE_FIRST_HOP_MS = 8 * 1000L;
+    /**  Upper bound on the adaptive first-hop timeout, in milliseconds  @since 0.9.72+. */
+    static final long MAX_ADAPTIVE_FIRST_HOP_MS = 15 * 1000L;
 
     /**
      * Calculate adaptive timeout based on tunnel characteristics and network conditions.
@@ -1733,6 +1729,36 @@ public class BuildExecutor implements Runnable {
     static int restoredConcurrency(int current, int base) {
         int step = Math.max(1, base / THROTTLE_RESTORE_DIVISOR);
         return Math.min(current + step, base);
+    }
+
+    /**
+     * The first-hop timeout for the next build, from how often the first hop has
+     * been answering in the recent window.
+     * <p>A first hop that answers keeps its tunnels, so a high success rate shortens
+     * the wait for a reply and a low one lengthens it. The result is always inside
+     * {@link #MIN_ADAPTIVE_FIRST_HOP_MS} and {@link #MAX_ADAPTIVE_FIRST_HOP_MS}:
+     * the configured base is not, and on a router running
+     * {@code i2p.tunnel.build.firstHopTimeout} at 20s the unclamped base is 5s
+     * above the ceiling, so a step applied to the field itself hands a dispatch a
+     * timeout outside the range the controller is meant to enforce.
+     *
+     * @param baseFirstHop the configured first-hop timeout, in milliseconds
+     * @param firstHopSuccessRate fraction of recent first hops that answered, 0.0-1.0
+     * @return the timeout to use, in milliseconds, never outside 8s-15s
+     * @since 0.9.72+
+     */
+    static long nextFirstHopTimeout(long baseFirstHop, double firstHopSuccessRate) {
+        long step;
+        if (firstHopSuccessRate > 0.85)
+            step = -2 * 1000L;
+        else if (firstHopSuccessRate > 0.70)
+            step = 0;
+        else if (firstHopSuccessRate > 0.50)
+            step = 2 * 1000L;
+        else
+            step = 3 * 1000L;
+        long timeout = baseFirstHop + step;
+        return Math.min(Math.max(timeout, MIN_ADAPTIVE_FIRST_HOP_MS), MAX_ADAPTIVE_FIRST_HOP_MS);
     }
 
     /**
