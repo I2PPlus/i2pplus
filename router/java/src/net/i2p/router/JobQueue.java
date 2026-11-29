@@ -355,7 +355,7 @@ public class JobQueue {
     public void addJob(Job job) {
         if (job == null || !_alive) {
             if (_log.shouldWarn() && job != null) {
-                _log.warn("Adding the job blocked -> Job: " + job + " * Queue alive: " + _alive);
+                _log.warn("Adding the job blocked -> " + job + " * Queue alive: " + _alive);
             }
             return;
         }
@@ -473,7 +473,7 @@ public class JobQueue {
     public void addJobToTop(Job job) {
         if (job == null || !_alive) {
             if (_log.shouldWarn() && job != null) {
-                _log.warn("Adding the job to the top blocked -> Job: " + job + " * Queue alive: " + _alive);
+                _log.warn("Adding the job to the top blocked -> " + job + " * Queue alive: " + _alive);
             }
             return;
         }

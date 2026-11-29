@@ -61,9 +61,18 @@ public abstract class JobImpl implements Job {
      */
     public final RouterContext getContext() { return _context; }
 
+    /**
+     * What this job is, for a log line: its id and its class, unbracketed.
+     * Square brackets are the one form the console log viewer parses as a hash,
+     * and a job id is not one, so the old {@code [Job 12345] ClassName} rendered
+     * as a broken link.
+     *
+     * @return the job's name, never null
+     * @since 0.9.72+
+     */
     @Override
     public String toString() {
-        return "[Job " + _id + "] " + getClass().getSimpleName();
+        return "Job " + _id + " " + getClass().getSimpleName();
     }
 
     /**

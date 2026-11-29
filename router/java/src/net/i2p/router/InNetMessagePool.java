@@ -367,14 +367,13 @@ public class InNetMessagePool implements Service {
                 ReplyJob job = omsg.getOnReplyJob();
                 if (job != null) {
                     if (_log.shouldLog(Log.DEBUG)) {
-                        _log.debug("Setting ReplyJob (" + job + ") for original message: " + omsg +
-                            " -> Reply MsgID: " + messageBody.getUniqueId() +
-                            " * Class: " + messageBody.getClass().getSimpleName() +
-                            "\n* Full message: " + messageBody);
+                        _log.debug("Setting a reply job -> " + job + " is scheduled" +
+                                   "\n* Original message: " + omsg +
+                                   " * Reply MsgID: " + messageBody.getUniqueId() +
+                                   " * Class: " + messageBody.getClass().getSimpleName() +
+                                   "\n* Full message: " + messageBody);
                     } else if (_log.shouldLog(Log.INFO)) {
-                        _log.info("Setting a ReplyJob (" + job + ") for original message class " +
-                            omsg.getClass().getSimpleName() + " with reply message class " +
-                            messageBody.getClass().getSimpleName());
+                        _log.info(replyJobLine(job, omsg, messageBody, fromRouterHash));
                     }
                     job.setMessage(messageBody);
                     _context.jobQueue().addJob(job);
@@ -392,6 +391,32 @@ public class InNetMessagePool implements Service {
                 "\n* Original messages: " + sz + " * Message: " + messageBody);
         }
         return true; // jobFound
+    }
+
+    /**
+     * The record for scheduling the job that handles the reply to a message we
+     * sent: which job, which message we were waiting for, and the reply that
+     * arrived.
+     * <p>
+     * The line written before this one reported "for original message class
+     * OutNetMessage" - the class of the registry's wrapper, the same word on every
+     * line in the log - instead of the message we had actually sent, and it wrapped
+     * the job in parentheses and the job's id in brackets, the one form the console
+     * log viewer parses as a hash.
+     *
+     * @param job the job being scheduled, never null
+     * @param original the message we sent, whose reply has arrived, never null
+     * @param reply the reply that arrived, never null
+     * @param fromRouterHash the peer that sent the reply, never null
+     * @return the line to log, on three lines, never null
+     * @since 0.9.72+
+     */
+    static String replyJobLine(Job job, OutNetMessage original, I2NPMessage reply, Hash fromRouterHash) {
+        return "Setting a reply job -> " + job + " is scheduled" +
+               "\n* Original message: " + original.getMessageType() +
+               " * Reply message: " + reply.getClass().getSimpleName() +
+               "\n* MsgID: " + reply.getUniqueId() +
+               " * From: [" + fromRouterHash.toShortBase64() + ']';
     }
 
     /**
