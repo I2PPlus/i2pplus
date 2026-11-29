@@ -1517,23 +1517,14 @@ public class TestJob extends JobImpl {
 
     /**
      * Generate a unique key for a tunnel to track running tests.
-     * Uses combination of receive and send tunnel IDs.
+     * The key is the tunnel's gateway (hop 0) ID.
      * @param cfg the tunnel configuration
      * @return unique key for the tunnel, or null if unavailable
      */
     private static Long getTunnelKey(PooledTunnelCreatorConfig cfg) {
         if (cfg == null) return null;
-        try {
-            if (cfg.isInbound()) {
-                long recvId = cfg.getReceiveTunnelId(0).getTunnelId();
-                return Long.valueOf(recvId);
-            } else {
-                long sendId = cfg.getSendTunnelId(0).getTunnelId();
-                return Long.valueOf(sendId);
-            }
-        } catch (Exception e) {
-            return null;
-        }
+        TunnelId id = gatewayTunnelId(cfg);
+        return id == null ? null : Long.valueOf(id.getTunnelId());
     }
 
     /**
@@ -1910,14 +1901,58 @@ public class TestJob extends JobImpl {
      * @since 0.9.71+
      */
     static boolean hasValidTunnelIds(PooledTunnelCreatorConfig cfg) {
+        return gatewayTunnelId(cfg) != null;
+    }
+
+    /**
+     * The tunnel's gateway (hop 0) ID — the same ID its pool indexes it by.
+     * Only hop 0's relevant side is ever populated: an inbound tunnel has a
+     * receive ID, an outbound tunnel a send ID, and reading the other side
+     * yields null, so the read is direction-aware at this one place.
+     *
+     * @param cfg the tunnel config, never null
+     * @return the hop-0 ID, or null when the tunnel was never built or its ID
+     *         is zero
+     * @since 0.9.72+
+     */
+    static TunnelId gatewayTunnelId(PooledTunnelCreatorConfig cfg) {
         try {
-            if (cfg.isInbound()) {
-                return cfg.getReceiveTunnelId(0).getTunnelId() != 0;
+            TunnelId id = cfg.isInbound() ? cfg.getReceiveTunnelId(0) : cfg.getSendTunnelId(0);
+            if (id == null || id.getTunnelId() == 0) {
+                return null;
             }
-            return cfg.getSendTunnelId(0).getTunnelId() != 0;
+            return id;
         } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Whether the tunnel this test belongs to is still a member of its pool.
+     * <p>Removal never reaches the test: {@code TunnelPool.removeTunnel()}
+     * drops the tunnel from the pool's list and leaves the config — its
+     * expiration and its hop-0 ID — untouched, and the retest chain only asks
+     * the config whether the tunnel still has lifetime left. A tunnel rotated
+     * out early therefore keeps re-arming a round every retest period until
+     * its config expires, and each parked round holds a TestJob instance slot,
+     * a running-test registration and a per-pool claim. Measured over 18
+     * minutes on a live router: 49 tunnels appeared in the test log while the
+     * instance gauge climbed monotonically from 94 to 477 at about 21 a
+     * minute — one instance per tunnel built, none released — against a bound
+     * of 512, which is how the batch pump came to report its pool budget as
+     * spent. A removed tunnel needs no more tests.
+     *
+     * @param pool the pool that owns the tunnel, or null
+     * @param cfg the tunnel config, never null
+     * @return true if the tunnel is still in the pool
+     * @since 0.9.72+
+     */
+    static boolean isTunnelInPool(TunnelPool pool, PooledTunnelCreatorConfig cfg) {
+        if (pool == null) {
             return false;
         }
+        TunnelId id = gatewayTunnelId(cfg);
+        return id != null && pool.getTunnel(id) != null;
     }
 
     /**
@@ -3488,6 +3523,20 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     public void runJob() {
         final RouterContext ctx = getContext();
         if (_pool == null || !_pool.isAlive()) {
+            cleanupTunnelTracking();
+            decrementIfCounted();
+            return;
+        }
+
+        // A tunnel taken out of its pool mid-life is tested no further.  Its
+        // config keeps its expiration, so every lifetime check downstream still
+        // says the tunnel is alive, and the round, the instance slot, the
+        // running-test registration and the pool claim stay held until the
+        // config itself expires.
+        if (!isTunnelInPool(_pool, _cfg)) {
+            if (_log.shouldDebug()) {
+                _log.debug("Dropping test -> Tunnel removed from its pool * " + _cfg);
+            }
             cleanupTunnelTracking();
             decrementIfCounted();
             return;
@@ -5582,10 +5631,19 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // ID is populated: inbound tunnels have a receive ID, outbound tunnels
         // have a send ID.  Checking the wrong side yields null, so mirror the
         // direction-aware check used in shouldSchedule().
-        TunnelId gwId = _cfg.isInbound() ? _cfg.getReceiveTunnelId(0) : _cfg.getSendTunnelId(0);
-        if (gwId == null || gwId.getTunnelId() == 0) {
+        if (gatewayTunnelId(_cfg) == null) {
             if (_log.shouldDebug()) {
                 _log.debug("Skipping retest - tunnel gateway ID no longer valid: " + _cfg);
+            }
+            return false;
+        }
+        // A tunnel removed from its pool needs no further tests.  The config
+        // outlives the tunnel, so the lifetime check below cannot see the
+        // removal, and the round, the instance slot, the registration and the
+        // pool claim all stay held until the config expires.
+        if (!isTunnelInPool(_pool, _cfg)) {
+            if (_log.shouldDebug()) {
+                _log.debug("Skipping retest -> Tunnel removed from its pool * " + _cfg);
             }
             return false;
         }

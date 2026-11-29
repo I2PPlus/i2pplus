@@ -1747,9 +1747,11 @@ public class TunnelPool {
             for (int i = 0; i < _tunnels.size(); i++) {
                 TunnelInfo info = _tunnels.get(i);
                 if (_settings.isInbound()) {
-                    if (info.getReceiveTunnelId(0).equals(gatewayId)) {return info;}
+                    TunnelId recv = info.getReceiveTunnelId(0);
+                    if (recv != null && recv.equals(gatewayId)) {return info;}
                 } else {
-                    if (info.getSendTunnelId(0).equals(gatewayId)) {return info;}
+                    TunnelId send = info.getSendTunnelId(0);
+                    if (send != null && send.equals(gatewayId)) {return info;}
                 }
             }
         } finally {_tunnelsLock.unlock();}

@@ -61,6 +61,55 @@ public class TestJobScheduleGateTest {
         assertFalse(TestJob.hasValidTunnelIds(cfg));
     }
 
+    // ---------------- gatewayTunnelId and isTunnelInPool ----------------
+
+    @Test
+    public void testGatewayIdIsTheDirectionAwareHopZeroId() {
+        PooledTunnelCreatorConfig in = cfgWithId(true, 42);
+        assertSame(in.getReceiveTunnelId(0), TestJob.gatewayTunnelId(in));
+        PooledTunnelCreatorConfig out = cfgWithId(false, 7);
+        assertSame(out.getSendTunnelId(0), TestJob.gatewayTunnelId(out));
+    }
+
+    @Test
+    public void testGatewayIdNullForMissingZeroOrFailingRead() {
+        PooledTunnelCreatorConfig missing = mock(PooledTunnelCreatorConfig.class);
+        when(missing.isInbound()).thenReturn(true);
+        assertNull(TestJob.gatewayTunnelId(missing));
+
+        assertNull(TestJob.gatewayTunnelId(cfgWithId(true, 0)));
+
+        PooledTunnelCreatorConfig failing = mock(PooledTunnelCreatorConfig.class);
+        when(failing.isInbound()).thenReturn(false);
+        when(failing.getSendTunnelId(0)).thenThrow(new IllegalStateException());
+        assertNull(TestJob.gatewayTunnelId(failing));
+    }
+
+    @Test
+    public void testTunnelFoundInPoolIsInPool() {
+        PooledTunnelCreatorConfig cfg = cfgWithId(true, 42);
+        TunnelPool pool = mock(TunnelPool.class);
+        when(pool.getTunnel(cfg.getReceiveTunnelId(0)))
+                .thenReturn(mock(net.i2p.router.TunnelInfo.class));
+        assertTrue(TestJob.isTunnelInPool(pool, cfg));
+    }
+
+    @Test
+    public void testTunnelAbsentFromPoolIsNotInPool() {
+        // the removal the retest chain could not see: the config keeps its
+        // gateway ID and its expiration, only the pool's list changed
+        PooledTunnelCreatorConfig cfg = cfgWithId(true, 42);
+        TunnelPool pool = mock(TunnelPool.class);
+        assertFalse(TestJob.isTunnelInPool(pool, cfg));
+    }
+
+    @Test
+    public void testNullPoolOrUnbuiltTunnelNotInPool() {
+        assertFalse(TestJob.isTunnelInPool(null, cfgWithId(true, 42)));
+        assertFalse(TestJob.isTunnelInPool(mock(TunnelPool.class),
+                                           mock(PooledTunnelCreatorConfig.class)));
+    }
+
     // ---------------- isPingTunnel ----------------
 
     private static TunnelPool poolWithNickname(String nickname) {
