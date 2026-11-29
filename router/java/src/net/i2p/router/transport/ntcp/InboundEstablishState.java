@@ -478,40 +478,39 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 _handshakeState.readMessage(_X, 0, msg1Size(_version), options, 0);
             } catch (GeneralSecurityException gse) {
                 boolean delayed = delayMsg1Failure(src,
-                        "BAD Establishment handshake message #1: X = " + Base64.encode(_X, 0, KEY_SIZE) +
+                        "Bad handshake message #1: X = " + Base64.encode(_X, 0, KEY_SIZE) +
                         " remaining = " + src.remaining(), gse);
                 if (delayed) {
                     // Delayed fail for probing resistance - need more bytes before failure
                     if (_log.shouldDebug()) {
-                        _log.debug("[NTCP] Bad establishment handshake message #1 -> X: " + Base64.encode(_X, 0, 8)
+                        _log.debug("[NTCP] Bad handshake message #1 -> X: " + Base64.encode(_X, 0, 8)
                                    + " * Received: " + src.remaining() + " bytes"
-                                   + "\n* Waiting: " + _padlen1 + " bytes");
+                                   + "\n* Waiting for " + _padlen1 + " bytes");
                     } else if (_log.shouldWarn()) {
                         String ip = remoteIPString();
-                        _log.warnThrottled("ntcp2-probe", "[NTCP] BAD NTCP2 handshake #1 from " + ip +
+                        _log.warnThrottled("ntcp2-probe", "[NTCP] Bad handshake #1 from " + ip +
                                   ", waiting for " + _padlen1 + " more bytes -> Probable probe");
                         // Track probe attempts for repeat offender detection
                         _context.banlist().badPacket(ip, null);
                     }
                 } else {
                     // Got all we need, fail now
-                    _log.warnThrottled("ntcp2-invalid-enc", "[NTCP] BAD NTCP2 handshake #1 from " + remoteIPString() +
-                              " -> Invalid encryption" +
-                              "\n* All bytes received but handshake failed");
+                    _log.warnThrottled("ntcp2-invalid-enc", "[NTCP] Bad handshake #1 from " + remoteIPString() +
+                              " -> Invalid encryption" + " (All bytes received but handshake failed)");
                     _transport.getPumper().trackInvalidEncryption(_con.getRemoteIP(), null);
                 }
                 _transport.getPumper().blockIP(_con.getRemoteIP());
                 return;
             } catch (RuntimeException re) {
-                fail("BAD Establishment handshake message #1: X = " + Base64.encode(_X, 0, KEY_SIZE), re);
+                fail("Bad handshake message #1: X = " + Base64.encode(_X, 0, KEY_SIZE), re);
                 return;
             }
             if (_log.shouldDebug()) {
-                _log.debug("After Establishment handshake message #1: " + _handshakeState.toString());
+                _log.debug("[NTCP] After handshake message #1: " + _handshakeState.toString());
             }
             int v = options[1] & 0xff;
             if (v != NTCPTransport.NTCP2_INT_VERSION) {
-                fail("BAD version: " + v);
+                fail("Bad version: " + v);
                 return;
             }
             // network ID cross-check, proposal 147, as of 0.9.42
@@ -520,11 +519,11 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 byte[] ip = _con.getRemoteIP();
                 if (ip != null) {
                     if (_log.shouldInfo()) {
-                        _log.info("[NTCP] Dropping inbound connection (wrong network identifier): " + Addresses.toString(ip));
+                        _log.info("[NTCP] Dropping inbound connection -> Wrong network identifier from " + Addresses.toString(ip));
                     }
                     _context.blocklist().add(ip);
                 }
-                fail("BAD network id: " + v);
+                fail("Bad network id: " + v);
                 return;
             }
             _padlen1 = (int) DataHelper.fromLong(options, 2, 2);
@@ -544,7 +543,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 _context.statManager().addRateData("ntcp.invalidInboundSkew", diff);
                 _transport.setLastBadSkew(_peerSkew);
                 if (_log.shouldWarn())
-                    _log.warn("Excessive clock skew (" + diff + "ms) on " + this);
+                    _log.warn("[NTCP] Excessive clock skew (" + diff + "ms) on " + this);
                 /*
                  * Do them a favor, keep going with msg 2 so they get our timestamp.
                  * They should disconnect after that.
@@ -554,7 +553,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                  */
             }
             if (_msg3p2len < MSG3P2_MIN || _msg3p2len > MSG3P2_MAX) {
-                fail("BAD Establishment handshake message #3 (part 2) -> Length (" + _msg3p2len + " bytes)");
+                fail("Bad handshake message #3 (part 2) -> Length (" + _msg3p2len + " bytes)");
                 return;
             }
             if (_padlen1 <= 0) {
@@ -571,11 +570,11 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             _received += src.remaining(); // Read more bytes before failing
             if (_received < _padlen1) {
                 if (_log.shouldWarn()) {
-                    _log.warnThrottled("ntcp2-bad-msg1", "[NTCP] BAD Establishment handshake message #1: Received " + src.remaining() +
+                    _log.warnThrottled("ntcp2-bad-msg1", "[NTCP] Bad handshake  message #1: Received " + src.remaining() +
                               " bytes, waiting for " + (_padlen1 - _received) + " more");
                 }
             } else {
-                fail("BAD Establishment handshake message #1: Failure with " + src.remaining() + " bytes remaining");
+                fail("Bad handshake message #1: Failure with " + src.remaining() + " bytes remaining");
             }
             return;
         }
@@ -589,12 +588,12 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             changeState(State.IB_NTCP2_GOT_PADDING);
             _handshakeState.mixHash(_X, 0, _padlen1);
             if (_log.shouldDebug()) {
-                _log.debug("After mixhash padding " + _padlen1 + " Establishment handshake message #1: " + _handshakeState.toString());
+                _log.debug("[NTCP] After mixhash padding (" + _padlen1 + " bytes) -> Handshake message #1: " + _handshakeState.toString());
             }
             _received = 0;
             if (src.hasRemaining()) {
                 // Inbound conn can never have extra data after msg 1
-                fail("Extra data after Establishment handshake message #1 (" + src.remaining() + " bytes)");
+                fail("Extra data after handshake message #1 (" + src.remaining() + " bytes)");
             } else {prepareOutbound2();} // write msg 2
             return;
         }
@@ -605,7 +604,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             if (_msg3tmp == null) {_msg3tmp = _dataReadBufs.acquire();}
             byte[] tmp = _msg3tmp.getData();
             if (msg3tot > tmp.length) {
-                fail("msg 3 too large: " + msg3tot);
+                fail("Message #3 too large: " + msg3tot);
                 return;
             }
             int toGet = Math.min(src.remaining(), msg3tot - _received);
@@ -619,28 +618,28 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             try {_handshakeState.readMessage(tmp, 0, msg3tot, payload, 0);}
             catch (GeneralSecurityException gse) {
                 // TODO delayed failure per spec, as in NTCPConnection.delayedClose()
-                fail("BAD Establishment handshake message #3, part 1 is:\n" + net.i2p.util.HexDump.dump(tmp, 0, MSG3P1_SIZE), gse);
+                fail("Bad handshake message #3, part 1 is:\n" + net.i2p.util.HexDump.dump(tmp, 0, MSG3P1_SIZE), gse);
                 return;
             } catch (RuntimeException re) {
-                fail("BAD Establishment handshake message #3", re);
+                fail("Bad handshake message #3", re);
                 return;
             }
             if (_log.shouldDebug()) {
-                _log.debug("After Establishment handshake message #3: " + _handshakeState.toString());
+                _log.debug("After handshake message #3: " + _handshakeState.toString());
             }
             try {
                 // calls callbacks below
                 NTCP2Payload.processPayload(_context, this, payload, 0, _msg3p2len - MAC_SIZE, true);
             } catch (IOException ioe) {
                 if (_log.shouldInfo()) {
-                    _log.info("BAD Establishment handshake message #3 payload -> " + ioe.getMessage());
+                    _log.info("Bad handshake message #3 payload -> " + ioe.getMessage());
                 }
                 // probably payload frame/block problems
                 // setDataPhase() will send termination
                 if (_msg3p2FailReason < 0) {_msg3p2FailReason = NTCPConnection.REASON_FRAMING;}
             } catch (DataFormatException dfe) {
                 if (_log.shouldInfo()) {
-                    _log.info("BAD Establishment handshake message #3 payload -> " + dfe.getMessage());
+                    _log.info("Bad handshake message #3 payload -> " + dfe.getMessage());
                 }
                 // gotRI() names its own reason for every validation failure, so an
                 // unset reason here means the router info itself did not parse.
@@ -660,7 +659,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             } catch (I2NPMessageException ime) {
                 // shouldn't happen, no I2NP msgs in msg3p2
                 if (_log.shouldInfo()) {
-                    _log.info("BAD Establishment handshake message #3 payload -> " + ime.getMessage());
+                    _log.info("Bad handshake message #3 payload -> " + ime.getMessage());
                 }
                 // setDataPhase() will send termination
                 if (_msg3p2FailReason < 0) {_msg3p2FailReason = 0;}
@@ -734,19 +733,19 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         } catch (GeneralSecurityException gse) {
             // buffer length error
             if (!_log.shouldWarn()) {
-                _log.error("[NTCP] BAD Outbound Establishment handshake message #2 -> " + gse.getMessage());
+                _log.error("[NTCP] Bad outbound handshake message #2 -> " + gse.getMessage());
             }
-            fail("BAD Establishment handshake message #2 out", gse);
+            fail("Bad handshake message #2 out", gse);
             return;
         } catch (RuntimeException re) {
             if (!_log.shouldWarn()) {
-                _log.error("[NTCP] BAD Outbound Establishment handshake message #2 -> " + re.getMessage());
+                _log.error("[NTCP] Bad outbound handshake message #2 -> " + re.getMessage());
             }
-            fail("BAD Establishment handshake message #2 out", re);
+            fail("Bad handshake message #2 out", re);
             return;
         }
         if (_log.shouldDebug()) {
-            _log.debug("After Establishment handshake message #2: " + _handshakeState.toString());
+            _log.debug("After handshake message #2: " + _handshakeState.toString());
         }
         Hash h = _context.routerHash();
         SessionKey bobHash = new SessionKey(h.getData());
@@ -755,7 +754,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             _context.random().nextBytes(tmp, len - padlen2, padlen2);
             _handshakeState.mixHash(tmp, len - padlen2, padlen2);
             if (_log.shouldDebug()) {
-                _log.debug("After mixhash padding " + padlen2 + " Establishment handshake message #2: " + _handshakeState.toString());
+                _log.debug("After mixhash padding (" + padlen2 + " bytes) -> Handshake message #2: " + _handshakeState.toString());
             }
         }
 
@@ -814,7 +813,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             changeState(State.CORRUPT);
         } else {
             if (_log.shouldDebug()) {
-                _log.debug("Finished Establishment for " + this +
+                _log.debug("[NTCP] Finished Establishment for " + this +
                           "\n* Generated SipHash key for A -> B: " + Base64.encode(sip_ab) +
                           "\n* Generated SipHash key for B -> A: " + Base64.encode(sip_ba));
             }
@@ -825,7 +824,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 // process "extra" data
                 // This is very likely for inbound, as data should come right after message 3
                 if (_log.shouldInfo()) {
-                    _log.info("Extra data (" + buf.remaining() + " bytes) on " + this);
+                    _log.info("[NTCP] Extra data (" + buf.remaining() + " bytes) on " + this);
                 }
                  _con.recvEncryptedI2NP(buf);
             }
@@ -1139,7 +1138,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         super.fail(reason, e, bySkew);
         if (_handshakeState != null) {
             if (_log.shouldDebug()) {
-                _log.debug("State at handshake failure: " + _handshakeState);
+                _log.debug("[NTCP] State at handshake failure: " + _handshakeState);
             }
             _handshakeState.destroy();
         }

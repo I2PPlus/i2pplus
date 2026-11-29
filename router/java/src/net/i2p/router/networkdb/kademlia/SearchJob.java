@@ -334,8 +334,8 @@ public class SearchJob extends JobImpl {
         if (toCheck <= 0) {
             // too many already pending
             if (_log.shouldInfo()) {
-                _log.info("Too many searches pending -> Throttling"
-                          + " * Pending searches: " + _state.getPendingSize() + " of " + getBredth());
+                _log.info("Too many queries pending -> Throttling"
+                          + " * Pending queries: " + _state.getPendingSize() + " of " + getBredth());
             }
             requeuePending();
             return;
@@ -347,7 +347,7 @@ public class SearchJob extends JobImpl {
             if (_floodfillPeersExhausted && onlyFloodfill && _state.getPending().isEmpty()) {
                 if (_log.shouldWarn()) {
                     _log.warn("No non-Floodfill peers left and no search queries pending -> Failing the search"
-                              + "\n* Searched: " + _state.getAttemptedSize()
+                              + "\n* Queried: " + _state.getAttemptedSize()
                               + " * Failed: " + _state.getFailedSize());
                 }
                 fail();
@@ -358,7 +358,7 @@ public class SearchJob extends JobImpl {
                 if (_state.getPending().isEmpty()) {
                     // we tried to find some peers, but there weren't any and no one else is going to answer
                     if (_log.shouldInfo()) {
-                        _log.info("No peers left, and no search queries pending! -> Already searched: " +
+                        _log.info("No peers left, and no search queries pending! -> Already queried: " +
                                   _state.getAttemptedSize() + " (Failed: " + _state.getFailedSize() + ")");
                     }
                     fail();
@@ -712,7 +712,7 @@ public class SearchJob extends JobImpl {
                     _facade.store(key, newest);
                     if (_log.shouldInfo()) {
                         _log.info("Updated LeaseSet for [" + key.toShortBase64()
-                                  + "] latest lease: " + newest.getLatestLeaseDate());
+                                  + "] -> Latest lease: " + newest.getLatestLeaseDate());
                     }
                 }
             }
@@ -809,7 +809,7 @@ public class SearchJob extends JobImpl {
             getContext().tunnelDispatcher().dispatchOutbound(msg, outTunnel.getSendTunnelId(0), null, to);
             return true;
         } else {
-            if (_log.shouldWarn()) {_log.warn("Unable to resend a LeaseSet - no Outbound Exploratory tunnels");}
+            if (_log.shouldWarn()) {_log.warn("Unable to resend a LeaseSet -> No Outbound Exploratory tunnels");}
             return false;
         }
     }
@@ -992,7 +992,7 @@ public class SearchJob extends JobImpl {
         boolean rv = _facade.addContact(peer);
         if (rv) {
             if (_log.shouldDebug())
-                _log.debug("Queueing up search for next time: [" + peer.toShortBase64() + "]");
+                _log.debug("Deferring search for " + peer.toShortBase64() + " until next cycle");
             Set<Hash> s = Collections.singleton(peer);
             _facade.queueForExploration(s);
         }
