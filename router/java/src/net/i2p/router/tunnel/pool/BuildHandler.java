@@ -1170,7 +1170,7 @@ public class BuildHandler implements Runnable {
         }
         if (_context.banlist().isBanlisted(nextPeer)) {
             _context.statManager().addRateData("tunnel.buildBanHit", 1);
-            if (_log.shouldWarn()) {
+            if (_log.shouldInfo()) {
                 // Report how long the banlist has held the peer. Old means the
                 // ban predates this request and peer selection handed out a peer
                 // the banlist already held; young means the ban landed during the

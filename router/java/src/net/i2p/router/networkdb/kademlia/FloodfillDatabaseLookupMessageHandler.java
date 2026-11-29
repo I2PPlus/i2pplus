@@ -166,7 +166,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
                        append(" in ").append(DataHelper.formatDuration(LookupBanHammer.getCountWindowMs())).
                        append(" * Max burst: ").append(LookupBanHammer.getBurstThreshold()).
                        append(" in ").append(DataHelper.formatDuration(LookupBanHammer.getBurstWindowMs()));
-                _log.info(message.toString());
+                _log.warn(message.toString());
             }
 
             _context.statManager().addRateData("netDb.lookupsDropped", 1);

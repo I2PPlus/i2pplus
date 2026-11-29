@@ -657,7 +657,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
             if (_service == null || !uuid.equals(_service.getSID())) {
                 if (varName.equals("ConnectionStatus") && value.equals("Connected")) {
                     newdev = SIDtoDevice(uuid);
-                    if (newdev == null && _log.shouldInfo())
+                    if (newdev == null && _log.shouldDebug())
                         _log.debug("Can't map event SID " + uuid + " to device");
                 }
                 if (newdev == null) {

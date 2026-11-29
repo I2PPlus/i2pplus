@@ -1286,8 +1286,8 @@ public class RouterConsoleRunner implements RouterApp {
                         WebAppStarter.stopWebApp(_context, _server, app);
                     } catch (Throwable t) { log.error("Error stopping webapp " + app, t); }
                 } else {
-                    if (log.shouldWarn())
-                        log.info("Not stopping " + app + " - isn't running");
+                    if (log.shouldInfo())
+                        log.info("Not stopping " + app + " -> Not running");
                 }
             }
         }

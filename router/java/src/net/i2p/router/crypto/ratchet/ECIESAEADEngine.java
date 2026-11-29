@@ -284,7 +284,7 @@ public final class ECIESAEADEngine {
             decrypted = x_decryptSlow(data, targetPrivateKey, keyManager);
         }
         if (decrypted == null && _log.shouldDebug())
-            _log.info("Decrypt fail NS/NSR/ES, possible tag: " + st);
+            _log.debug("Decrypt fail NS/NSR/ES, possible tag: " + st);
         return decrypted;
     }
 

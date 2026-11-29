@@ -1174,18 +1174,21 @@ public class NTCPTransport extends TransportImpl {
         boolean isBlocklisted = _context.blocklist().isBlocklisted(peer);
         if (con != null) {
             // Only log if not already banlisted (blocklisted may result in new ban)
-            if (!isBanned && !isBannedHard && _log.shouldInfo()) {
+            if (!isBanned && !isBannedHard) {
                 String reasonStr = reason != null ? " -> " + reason : "";
                 String banStatus = isBlocklisted ? "blocklisted " : "";
-                String msg = "[NTCP] Forcing immediate disconnection of " +
-                             banStatus +
-                             "Router [" + peer.toShortBase64() + "]" + reasonStr;
                 // A blocklist action is an event worth a warning;
                 // a plain forced disconnect is routine churn.
-                if (banStatus.isEmpty()) {
-                    _log.info(msg);
-                } else {
-                    _log.warn(msg);
+                boolean worthWarn = !banStatus.isEmpty();
+                if (worthWarn ? _log.shouldWarn() : _log.shouldInfo()) {
+                    String msg = "[NTCP] Forcing immediate disconnection of " +
+                                 banStatus +
+                                 "Router [" + peer.toShortBase64() + "]" + reasonStr;
+                    if (worthWarn) {
+                        _log.warn(msg);
+                    } else {
+                        _log.info(msg);
+                    }
                 }
             }
             con.close();

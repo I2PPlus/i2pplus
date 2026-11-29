@@ -1905,8 +1905,8 @@ public class UDPTransport extends TransportImpl {
                     }
                 } else {
                     // matched what we expect
-                    if (_log.shouldDebug())
-                        _log.info("Not updating our external address: matches existing");
+                    if (_log.shouldInfo())
+                        _log.info("Not updating our external address -> Matches the existing one");
                 }
         }
 
@@ -4139,27 +4139,28 @@ public class UDPTransport extends TransportImpl {
         boolean isBannedHard = _context.banlist().isBanlistedForever(peer);
         boolean isBlocklisted = _context.blocklist().isBlocklisted(peer);
         if (ps != null) {
-            if (_log.shouldInfo()) {
+            String banStatus;
+            if (isBannedHard) {
+                banStatus = "permanently banned ";
+            } else if (isBanned) {
+                banStatus = "temp banned ";
+            } else if (isBlocklisted) {
+                banStatus = "blocklisted ";
+            } else {
+                banStatus = "";
+            }
+            // A ban or blocklist action is an event worth a warning;
+            // a plain forced disconnect is routine churn.
+            boolean worthWarn = !banStatus.isEmpty();
+            if (worthWarn ? _log.shouldWarn() : _log.shouldInfo()) {
                 String reasonStr = reason != null ? " -> " + reason : "";
-                String banStatus;
-                if (isBannedHard) {
-                    banStatus = "permanently banned ";
-                } else if (isBanned) {
-                    banStatus = "temp banned ";
-                } else if (isBlocklisted) {
-                    banStatus = "blocklisted ";
-                } else {
-                    banStatus = "";
-                }
                 String msg = "[SSU2] Forcing immediate disconnection of " +
                              banStatus +
                              "Router [" + peer.toShortBase64() + "]" + reasonStr;
-                // A ban or blocklist action is an event worth a warning;
-                // a plain forced disconnect is routine churn.
-                if (banStatus.isEmpty()) {
-                    _log.info(msg);
-                } else {
+                if (worthWarn) {
                     _log.warn(msg);
+                } else {
+                    _log.info(msg);
                 }
             }
             dropPeer(ps, true, "router");

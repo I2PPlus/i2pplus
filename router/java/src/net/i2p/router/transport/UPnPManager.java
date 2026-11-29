@@ -437,7 +437,8 @@ class UPnPManager {
                     style = "NTCP";
                 } else {
                     if (_log.shouldWarn())
-                        _log.debug("Unknown protocol " + fp.protocol);
+                        _log.warn("Unknown forwarding protocol -> Not adding a port mapping" +
+                                  " * Protocol: " + fp.protocol);
                     continue;
                 }
                 boolean success = fps.status >= ForwardPortStatus.MAYBE_SUCCESS;
