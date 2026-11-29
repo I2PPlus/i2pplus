@@ -1,6 +1,7 @@
 package net.i2p.util;
 
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.atomic.LongAdder;
 
 /**
  * A thread-safe, lock-free-ish object cache that reuses objects to reduce allocation overhead.
@@ -36,14 +37,22 @@ public class TryCache<T> {
     private final ConcurrentLinkedDeque<T> items = new ConcurrentLinkedDeque<>();
     /** When the cache last ran empty. */
     private volatile long _lastUnderflow = System.currentTimeMillis();
-    /** Objects taken from the cache. */
-    private volatile long _acquireCount;
-    /** Times the cache was empty. */
-    private volatile long _missCount;
-    /** Objects returned to the cache. */
-    private volatile long _releaseCount;
-    /** Objects dropped instead of cached. */
-    private volatile long _discardCount;
+    /**
+     * Objects taken from the cache. A {@link LongAdder} because these counters
+     * are written from every thread that uses the cache — the UDP packet cache,
+     * the NTCP buffer caches and the byte caches are static and shared, and the
+     * event pumpers, SSU threads and torrent workers all reach them — where a
+     * {@code volatile long} with {@code ++} is a read-modify-write that drops
+     * updates. They are read as tallies, never compared against a threshold, so
+     * a drift only misreports what the cache did.
+     */
+    private final LongAdder _acquireCount = new LongAdder();
+    /** Times the cache was empty, counted as {@link #_acquireCount} is. */
+    private final LongAdder _missCount = new LongAdder();
+    /** Objects returned to the cache, counted as {@link #_acquireCount} is. */
+    private final LongAdder _releaseCount = new LongAdder();
+    /** Objects dropped instead of cached, counted as {@link #_acquireCount} is. */
+    private final LongAdder _discardCount = new LongAdder();
 
     /**
      * Stores the factory and clamps a negative capacity to zero.
@@ -65,10 +74,10 @@ public class TryCache<T> {
         T item = items.pollLast();
         if (item == null) {
             _lastUnderflow = System.currentTimeMillis();
-            _missCount++;
+            _missCount.increment();
             item = factory.newInstance();
         }
-        _acquireCount++;
+        _acquireCount.increment();
         return item;
     }
 
@@ -90,12 +99,12 @@ public class TryCache<T> {
 
         // If full, discard the object
         if (items.size() >= capacity) {
-            _discardCount++;
+            _discardCount.increment();
             return;
         }
 
         items.add(item);
-        _releaseCount++;
+        _releaseCount.increment();
     }
 
     /** Clear all cached items. */
@@ -178,7 +187,7 @@ public class TryCache<T> {
      * @since 0.9.70+
      */
     public long getMissCount() {
-        return _missCount;
+        return _missCount.sum();
     }
 
     /**
@@ -189,7 +198,7 @@ public class TryCache<T> {
      * @since 0.9.70+
      */
     public long getDiscardCount() {
-        return _discardCount;
+        return _discardCount.sum();
     }
 
     /**
@@ -199,7 +208,7 @@ public class TryCache<T> {
      * @since 0.9.70+
      */
     public long getAcquireCount() {
-        return _acquireCount;
+        return _acquireCount.sum();
     }
 
     /**
@@ -209,6 +218,6 @@ public class TryCache<T> {
      * @since 0.9.70+
      */
     public long getReleaseCount() {
-        return _releaseCount;
+        return _releaseCount.sum();
     }
 }
