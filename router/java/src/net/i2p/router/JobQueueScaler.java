@@ -71,15 +71,18 @@ import net.i2p.util.SystemVersion;
  * contradictory, so the step is sized by the backlog alone</li>
  * </ul>
  * <p>
- * <strong>Network congestion:</strong>
- * {@code tunnel.buildSuccessRate} &lt; 50% is not one of those gates. The
- * exploratory, profile and LeaseSet jobs that find better paths and rebuild the
- * tunnels are the queue's own work, so refusing a routine scale-up outright
- * withheld the runners that would have run them. Congestion bounds the step
- * instead: a routine scale-up adds CONGESTED_SCALE_UP_STEP_CAP runner and
- * re-reads the network before adding the next, and a queue that is critically
- * behind keeps the full step. How often the cap applies is counted in
- * {@code jobQueue.scaleCongestionCapped}.
+ * <strong>What bounds the step:</strong>
+ * A congested network — {@code tunnel.buildSuccessRate} &lt; 50% — and a
+ * bandwidth limiter holding work — either
+ * {@code bwLimiter.pendingInboundRequests} or
+ * {@code bwLimiter.pendingOutboundRequests} at {@code BANDWIDTH_PENDING_CAP} or
+ * more — are not gates. The exploratory, profile and LeaseSet jobs that find
+ * better paths and rebuild the tunnels are the queue's own work, so refusing a
+ * routine scale-up outright withheld the runners that would have run them. Both
+ * bound the step instead: a routine scale-up adds CAPPED_SCALE_UP_STEP runner
+ * and re-reads the condition before adding the next, and a queue that is
+ * critically behind keeps the full step. How often the cap applies is counted in
+ * {@code jobQueue.scaleStepCapped}.
  * <p>
  * <strong>Feedback Mechanism:</strong>
  * <ul>
@@ -326,12 +329,21 @@ class JobQueueScaler implements Runnable {
      */
     private static final int FLAP_WINDOW_COOLDOWNS = 6;
     /**
-     * Runners a routine scale-up may add while the network is congested. The
-     * backlog is still served, one runner per pass instead of the two to six an
-     * uncongested router gets, so congestion bounds the response instead of
-     * refusing it.
+     * Runners a routine scale-up may add while something other than the runner
+     * count is the limit — a congested network, or the bandwidth limiter holding
+     * work. The backlog is still served, one runner per pass instead of the two
+     * to six an uncongested router gets, so the response is bounded instead of
+     * refused.
      */
-    private static final int CONGESTED_SCALE_UP_STEP_CAP = 1;
+    private static final int CAPPED_SCALE_UP_STEP = 1;
+    /**
+     * Requests the bandwidth limiter must be holding before its queue depth
+     * bounds a scale-up's step. The pending-depth stats are written only when
+     * the count is above zero, so any value at all means the limiter held work
+     * at some check in the last minute; one parked request is ordinary jitter
+     * between two checks, two is a queue.
+     */
+    private static final int BANDWIDTH_PENDING_CAP = 2;
     /**
      * Degraded post-scale checks in a row needed to roll back a scale-up. A
      * single sample pair is a coin flip on instantaneous queue depth, and a
@@ -544,11 +556,13 @@ class JobQueueScaler implements Runnable {
         context.statManager().createRateStat("jobQueue.scaleFlaps",
             "Scale-downs undoing a scale-up inside the flap window", "JobQueue",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-        // Routine scale-ups bounded by congestion rather than refused by it —
-        // the case PR #1332 lifts the suppression for without measuring, so the
-        // cap can be judged against what the veto used to cover.
-        context.statManager().createRateStat("jobQueue.scaleCongestionCapped",
-            "Scale-ups capped by network congestion", "JobQueue",
+        // Routine scale-ups bounded rather than refused — the case PR #1332
+        // lifts the suppression for without measuring, so the cap can be judged
+        // against what the veto used to cover. Both reasons for bounding the
+        // step, a congested network and a bandwidth limiter holding work, count
+        // here; the log line names which one fired.
+        context.statManager().createRateStat("jobQueue.scaleStepCapped",
+            "Scale-ups with the runner step bounded", "JobQueue",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
     }
 
@@ -1182,15 +1196,22 @@ class JobQueueScaler implements Runnable {
 
         // Suppress normal scale-up when the machine itself is the bottleneck and
         // not the runner count. Emergency signals override the suppression.
-        // Network congestion is deliberately not in here: the exploratory,
-        // profile and LeaseSet jobs that find better paths and rebuild the
-        // tunnels are the queue's own work, so congestion bounds the step below
-        // instead of refusing the scale-up. This is also the rule the emergency
-        // path has always applied through the same helper.
+        // Network congestion and a queued bandwidth limiter are deliberately not
+        // in here: the exploratory, profile and LeaseSet jobs that find better
+        // paths and rebuild the tunnels are the queue's own work, so those two
+        // bound the step below instead of refusing the scale-up. This is also
+        // the rule the emergency path has always applied through the same helper.
         boolean suppressNormal = localResourcesSaturated(cpuSaturated, gcStorm, bwSaturated);
-        // A critical queue is answered at the full step even on a congested
-        // network; only the routine response is bounded.
-        boolean capStep = congestionCapsStep(networkCongested, emergencyNow);
+        // The limiter's pending depth, read beside its delay: the delay says a
+        // request already waited, the depth says work is parked there now, and
+        // the depth is what shows up first.
+        long pendingOutbound = oneMinuteAverage("bwLimiter.pendingOutboundRequests");
+        long pendingInbound = oneMinuteAverage("bwLimiter.pendingInboundRequests");
+        boolean bandwidthQueued = bandwidthParked(pendingOutbound, pendingInbound,
+                                                  BANDWIDTH_PENDING_CAP);
+        // A critical queue is answered at the full step whatever the network or
+        // the limiter is doing; only the routine response is bounded.
+        boolean capStep = stepIsCapped(networkCongested, bandwidthQueued, emergencyNow);
 
         if (canScaleUp) {
             if (emergencyNow || !suppressNormal) {
@@ -1203,7 +1224,7 @@ class JobQueueScaler implements Runnable {
                             _context.statManager().addRateData("jobQueue.scaleUpDelayOnly", 1);
                         }
                         if (capStep) {
-                            _context.statManager().addRateData("jobQueue.scaleCongestionCapped", 1);
+                            _context.statManager().addRateData("jobQueue.scaleStepCapped", 1);
                         }
                         if (_log.shouldInfo()) {
                             // The continuation line carries the level each signal
@@ -1228,7 +1249,10 @@ class JobQueueScaler implements Runnable {
                                 info.append(" * Emergency override * CPU: ").append(cpuLoad).append('%')
                                     .append(" * GC pause: ").append(gcPause).append("ms");
                             if (capStep)
-                                info.append(" * Step capped by congestion");
+                                if (networkCongested)
+                                    info.append(" * Step capped by congestion");
+                                if (bandwidthQueued)
+                                    info.append(" * Step capped by bandwidth queue");
                             if (delayOnly)
                                 info.append(" * Send delay only");
                             _log.info("Scaling up immediately -> Runners: " + activeRunners + '/' + maxRunners +
@@ -1483,25 +1507,55 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Pure decision: does congestion bound this scale-up's step?
+     * Pure decision: does something other than the runner count bound this
+     * scale-up's step?
      * <p>
-     * Congestion no longer refuses a scale-up, because the exploratory, profile
-     * and LeaseSet jobs that find better paths and rebuild the tunnels are the
+     * Neither condition refuses a scale-up, because the exploratory, profile and
+     * LeaseSet jobs that find better paths and rebuild the tunnels are the
      * queue's own work, and a refused scale-up withheld the runners that would
-     * have run them. What is withheld instead is the size of the step, so a
-     * congested router adds one runner per pass and re-reads the network before
-     * adding the next. A queue that is behind now is the exception: its waiting
-     * work is exactly the work that relieves congestion, so a critical signal
-     * keeps the full step.
+     * have run them. What is withheld instead is the size of the step, so the
+     * router adds one runner per pass and re-reads the condition before adding
+     * the next. A queue that is behind now is the exception: its waiting work is
+     * exactly the work that relieves a congested network and drains the
+     * limiter's queue, so a critical signal keeps the full step.
      *
      * @param networkCongested true when the tunnel build success rate is below
      *                         its congestion level
+     * @param bandwidthQueued true when the bandwidth limiter is holding at least
+     *                        {@link #BANDWIDTH_PENDING_CAP} requests
      * @param emergencyNow true when a critical signal is answering at once
      * @return true when the step has to be bounded
      * @since 0.9.72+
      */
-    static boolean congestionCapsStep(boolean networkCongested, boolean emergencyNow) {
-        return networkCongested && !emergencyNow;
+    static boolean stepIsCapped(boolean networkCongested, boolean bandwidthQueued,
+                                boolean emergencyNow) {
+        return !emergencyNow && (networkCongested || bandwidthQueued);
+    }
+
+    /**
+     * Pure decision: is the bandwidth limiter queueing work rather than keeping
+     * up with it?
+     * <p>
+     * The limiter's delay stat says a request already waited; its pending depth
+     * says work is parked there now, and the depth is what moves first — a
+     * request counted as pending has not been held long enough to appear in the
+     * delay stat yet. The depth is written only when it is above zero, so any
+     * value means the limiter held work at some check in the window, and the
+     * threshold keeps a single parked request between two checks from reading as
+     * a queue.
+     *
+     * @param pendingOutbound 1-minute average of
+     *                        {@code bwLimiter.pendingOutboundRequests}
+     * @param pendingInbound 1-minute average of
+     *                       {@code bwLimiter.pendingInboundRequests}
+     * @param threshold requests the limiter has to be holding to count as
+     *                  queueing
+     * @return true when either direction is at or past the threshold
+     * @since 0.9.72+
+     */
+    static boolean bandwidthParked(long pendingOutbound, long pendingInbound,
+                                   long threshold) {
+        return pendingOutbound >= threshold || pendingInbound >= threshold;
     }
 
     /**
@@ -1615,10 +1669,10 @@ class JobQueueScaler implements Runnable {
      *                         runners that the shorter jobs are starved
      * @param testJobCount ready TestJobs in the queue
      * @param capStep true to bound the result to
-     *                {@link #CONGESTED_SCALE_UP_STEP_CAP}, set when the network
+     *                {@link #CAPPED_SCALE_UP_STEP}, set when the network
      *                is congested and the queue is not critically behind
      * @return runners to add: at least 2 and at most {@link #MAX_SCALE_UP_STEP},
-     *         or at most {@link #CONGESTED_SCALE_UP_STEP_CAP} when
+     *         or at most {@link #CAPPED_SCALE_UP_STEP} when
      *         {@code capStep} is set
      * @since 0.9.72+
      */
@@ -1644,7 +1698,7 @@ class JobQueueScaler implements Runnable {
             step = Math.min(MAX_SCALE_UP_STEP, step + Math.max(1, testJobCount / 3));
         }
         if (capStep) {
-            step = Math.min(step, CONGESTED_SCALE_UP_STEP_CAP);
+            step = Math.min(step, CAPPED_SCALE_UP_STEP);
         }
         return step;
     }

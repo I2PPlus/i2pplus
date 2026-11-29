@@ -184,23 +184,41 @@ public class JobQueueScalerGateTest {
     }
 
     /**
-     * Congestion bounds a routine scale-up's step and refuses nothing. The
-     * exploratory, profile and LeaseSet jobs that find better paths and rebuild
-     * the tunnels are the queue's own work, so a refused scale-up withheld the
-     * runners that would have run them; the ceiling is what keeps a bad network
-     * from being answered with a burst of runners whose own build attempts make
-     * it worse.
+     * Congestion and a queued bandwidth limiter bound a routine scale-up's step
+     * and refuse nothing. The exploratory, profile and LeaseSet jobs that find
+     * better paths and rebuild the tunnels are the queue's own work, so a
+     * refused scale-up withheld the runners that would have run them; the ceiling
+     * is what keeps a bad network from being answered with a burst of runners
+     * whose own build attempts make it worse.
      */
     @Test
-    public void congestionBoundsTheStepAndNeverRefusesTheScaleUp() {
+    public void congestionAndAQueuedLimiterBoundTheStepAndNeverRefuseIt() {
         assertTrue("a routine scale-up on a congested network is bounded",
-                   JobQueueScaler.congestionCapsStep(true, false));
+                   JobQueueScaler.stepIsCapped(true, false, false));
+        assertTrue("a routine scale-up against a queued limiter is bounded too",
+                   JobQueueScaler.stepIsCapped(false, true, false));
         assertFalse("a critical queue keeps the full step",
-                    JobQueueScaler.congestionCapsStep(true, true));
-        assertFalse("a healthy network bounds nothing",
-                    JobQueueScaler.congestionCapsStep(false, false));
-        assertFalse("a critical queue on a healthy network needs no ceiling",
-                    JobQueueScaler.congestionCapsStep(false, true));
+                    JobQueueScaler.stepIsCapped(true, true, true));
+        assertFalse("a healthy network and an idle limiter bound nothing",
+                    JobQueueScaler.stepIsCapped(false, false, false));
+    }
+
+    /**
+     * The limiter's pending depth, not its delay, is what queues work: the depth
+     * moves first, because a parked request has not been held long enough to
+     * reach the delay stat yet. One parked request is jitter between two checks;
+     * the threshold is what keeps it from reading as a queue.
+     */
+    @Test
+    public void theLimiterQueuesAtTheDepthNotBelowIt() {
+        assertFalse("an idle limiter queues nothing",
+                    JobQueueScaler.bandwidthParked(0, 0, 2));
+        assertFalse("one parked request is jitter between checks",
+                    JobQueueScaler.bandwidthParked(1, 0, 2));
+        assertTrue("outbound at the threshold is a queue",
+                   JobQueueScaler.bandwidthParked(2, 0, 2));
+        assertTrue("inbound at the threshold is the same queue",
+                   JobQueueScaler.bandwidthParked(0, 2, 2));
     }
 
     /**
