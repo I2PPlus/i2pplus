@@ -1622,16 +1622,47 @@ class ClientPeerSelector extends TunnelPeerSelector {
         });
         if (logged[0] == 0L) {return;}
         if (log.shouldInfo()) {
-            ProfileOrganizer po = ctx.profileOrganizer();
             boolean established = ctx.commSystem().isEstablished(firstHop);
             boolean connecting = ctx.commSystem().isConnecting(firstHop);
-            log.info("First hop accepted at tier " + tier + " -> Gateway " +
-                     PeerLogFormatter.routerHashTag(firstHop, ctx.routerHash()) +
-                     (established || connecting ? " has a transport session" : " has no transport session") +
-                     "\n* Attempts: " + attempt + " of " + attempts +
-                     " * Remaining candidates: " + remaining +
-                     " * Build success ratio: " + String.format(Locale.ROOT, "%.2f", buildSuccess));
+            // Atomic read-and-reset: a plain get then put can drop an accept that
+            // lands in between, and this tally is the reader's only view of the
+            // volume the rate limit is hiding.
+            long[] counted = new long[1];
+            _tierLogCount.compute(key, (k, v) -> {
+                counted[0] = v == null ? 0L : v;
+                return 0L;
+            });
+            log.info(acceptedFirstHopLine(tier, PeerLogFormatter.routerHashTag(firstHop, ctx.routerHash()),
+                                          established || connecting, attempt, attempts, remaining,
+                                          buildSuccess, counted[0]));
         }
+    }
+
+    /**
+     * The record for the first hop a build actually took, and how many accepts
+     * this tier has had since the line was last written. The count is what makes
+     * the rate limit honest: a line that appears once a minute reads as one accept
+     * a minute, when the quality loop may have accepted forty.
+     *
+     * @param tier the tier the gateway was accepted at
+     * @param gatewayTag the gateway's log tag, from {@link PeerLogFormatter#routerHashTag}
+     * @param hasSession whether a transport session with it is established or connecting
+     * @param attempt the attempt number it was accepted on
+     * @param attempts total quality attempts made
+     * @param remaining candidates left in the set when it was taken
+     * @param buildSuccess the tunnel build success ratio, 0 to 1
+     * @param accepts accepts at this tier since this line was last written
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String acceptedFirstHopLine(int tier, String gatewayTag, boolean hasSession, int attempt,
+                                       int attempts, int remaining, double buildSuccess, long accepts) {
+        return "First hop accepted at tier " + tier + " -> Gateway " + gatewayTag +
+               (hasSession ? " has a transport session" : " has no transport session") +
+               "\n* Attempts: " + attempt + " of " + attempts +
+               " * Candidates: " + remaining +
+               " * Build success: " + String.format(Locale.ROOT, "%.2f", buildSuccess) +
+               " * Accepts since last line: " + accepts;
     }
 
     /**
