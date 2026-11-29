@@ -2,6 +2,7 @@ package net.i2p.router;
 
 import java.io.Writer;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.i2p.data.DataHelper;
@@ -289,15 +290,19 @@ public class InNetMessagePool implements Service {
      * and history recording.
      *
      * @param messageBody the message being dropped
-     * @param invalidReason lower-case reason, capitalized in the log; containing "expire"
-     *                      counts the drop as expired rather than duplicate
+     * @param invalidReason the validator's reason, ASCII, capitalized here for the
+     *                      log; containing "expire" counts the drop as expired
+     *                      rather than duplicate
      * @param fromRouter the sender's identity, or null if unknown
      * @param fromRouterHash the sender's hash, used when fromRouter is null
      * @param doHistory true to record the drop in the message history
      * @param msgIDBloomXor the XOR applied to the message id for the history entry
      */
     private void handleInvalidMessage(I2NPMessage messageBody, String invalidReason, RouterIdentity fromRouter, Hash fromRouterHash, boolean doHistory, long msgIDBloomXor) {
-        String reason = invalidReason.substring(0, 1).toUpperCase() + invalidReason.substring(1);
+        // ROOT: the reason is ASCII and dropPhrase() below branches on its
+        // capitalised prefix, so the fold has to stay ASCII too - under tr an
+        // ASCII 'i' would fold to a dotted İ and match none of those branches.
+        String reason = invalidReason.substring(0, 1).toUpperCase(Locale.ROOT) + invalidReason.substring(1);
         long msgID = messageBody.getUniqueId(msgIDBloomXor);
         long exp = messageBody.getMessageExpiration();
         long now = _context.clock().now();
