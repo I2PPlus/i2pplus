@@ -1261,9 +1261,10 @@ public class SimpleTimer2 {
                         _state = TimedEventState.IDLE;
                         if (_rescheduleAfterRun) {
                             _rescheduleAfterRun = false;
-                            if (_log.shouldInfo())
-                                _log.info("Rescheduling after run: " + this);
-                            schedule(_nextRun - System.currentTimeMillis());
+                            long delay = _nextRun - System.currentTimeMillis();
+                            if (_log.shouldDebug())
+                                _log.debug(rescheduleLine(this, delay));
+                            schedule(delay);
                         } else {
                             _future = null;
                         }
@@ -1302,6 +1303,29 @@ public class SimpleTimer2 {
         @Override
         public String toString() {
             return getClass().getSimpleName();
+        }
+
+        /**
+         * The line for a timed event that has finished running and is being put
+         * back on the schedule: which event it is and how far off the next run
+         * is.
+         * <p>
+         * "Rescheduling after run: RetransmitEvent" ran at info once per run of
+         * every recurring timer - 2,700 records in an 18-minute ring - naming
+         * neither the delay it was rescheduled for nor that this is ordinary
+         * bookkeeping. The delay is the one number a reader would want when a
+         * periodic job stops running.
+         *
+         * @param event the event being rescheduled
+         * @param delayMs milliseconds until the next run, may be negative if it
+         *                is already overdue
+         * @return the line to log
+         * @since 0.9.72+
+         */
+        static String rescheduleLine(TimedEvent event, long delayMs) {
+            String when = delayMs >= 0 ? "Next run in " + DataHelper.formatDuration(delayMs)
+                                       : "Next run is overdue by " + DataHelper.formatDuration(-delayMs);
+            return "Rescheduling the timer after its run -> " + when + " * Timer: " + event;
         }
 
         /**
