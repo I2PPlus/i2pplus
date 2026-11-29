@@ -22,6 +22,13 @@ import org.junit.Test;
  * reach twice it. The ceiling could therefore only ever fall. Growth is keyed
  * on the pass/fail ratio instead.
  *
+ * <p>The floor had the same blind spot on its own signal: it hill-climbed
+ * against {@code tunnel.testSuccessTime} too, which never samples the rounds
+ * that answered after the window. Re-measured 2026-11-29 at 64 minutes of
+ * uptime: successes 916ms, late replies 4,055ms, floor pinned at its 3000ms
+ * bound. The floor now watches {@code tunnel.testFailedLateReplyTime} — the
+ * rounds its own value decides the fate of.
+ *
  * @since 0.9.72+
  */
 public class TunerTestFailureWindowTest {
@@ -164,8 +171,8 @@ public class TunerTestFailureWindowTest {
     // ---- the floor target ----
 
     /**
-     * The fast-network case that used to collapse the floor: a 373ms success
-     * mean asks for a 373ms floor, and the floor may not follow it down.
+     * The floor does not chase a fast success mean down: with nothing late
+     * measured, it holds at its bound.
      */
     @Test
     public void floorNeverFollowsAFastNetworkBelowTheBound() {
@@ -180,6 +187,31 @@ public class TunerTestFailureWindowTest {
         int next = Tuner.testWindowFloorTarget(3000, Tuner.TEST_WINDOW_FLOOR_MIN, 10000, STEP,
                                                5000, CEIL_MAX);
         assertEquals(4000, next);
+    }
+
+    /**
+     * The live numbers the anchor was wrong for: successes at 916ms, replies
+     * still arriving at 4,055ms, and the floor pinned at its 3000ms bound
+     * because the success mean asked for 916. Anchored on the late-reply
+     * population, the same pass moves the floor up.
+     */
+    @Test
+    public void floorGrowsWhileRepliesArriveLate() {
+        int next = Tuner.testWindowFloorTarget(3000, Tuner.TEST_WINDOW_FLOOR_MIN, 10000, STEP,
+                                               4055, CEIL_MAX);
+        assertEquals(4000, next);
+    }
+
+    /**
+     * A quiet network stops the decay: with no late replies measured there is
+     * nothing asking for a lower floor, so a raised floor stays raised rather
+     * than walking toward the success mean one step a pass.
+     */
+    @Test
+    public void floorHoldsWhenNothingAnswersLate() {
+        int next = Tuner.testWindowFloorTarget(5000, Tuner.TEST_WINDOW_FLOOR_MIN, 10000, STEP,
+                                               Double.NaN, CEIL_MAX);
+        assertEquals(5000, next);
     }
 
     /** The floor may never exceed the max window, even on a very slow network. */

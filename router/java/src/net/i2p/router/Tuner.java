@@ -14220,25 +14220,30 @@ protected int computeTarget(double observed) {
     /**
      * Next value for the tunnel test failure window floor
      * ({@code i2p.tunnel.testJob.minTestPeriod}).
-     * <p>Pure. The floor is anchored at 1x the measured successful-test RTT so
-     * the 2x window cannot collapse below the typical success time on a very
-     * fast network, and it is never pushed above the max window. It is never
-     * pulled below {@link #TEST_WINDOW_FLOOR_MIN} either — see that constant.
+     * <p>Pure. The floor is anchored at 1x the measured late-reply latency —
+     * the rounds that answered just after the window closed — because those are
+     * the rounds the floor decides the fate of. Anchoring it at the successful-
+     * test RTT instead drove it to its bound on a fast network while replies
+     * kept arriving late: a live router measured 916ms successes, a floor pinned
+     * at its 3000ms bound, and a 4,055ms late-reply population. It is never
+     * pushed above the max window, and never pulled below
+     * {@link #TEST_WINDOW_FLOOR_MIN} — see that constant.
      *
      * @param current the floor in effect, ms
      * @param min the lowest this tuner may set the floor, ms
      * @param max the highest this tuner may set the floor, ms
      * @param step the largest change per tuning pass, ms
-     * @param successTimeAvgMs average successful-test RTT, NaN if unmeasured
+     * @param lateReplyAvgMs average latency of replies that arrived after the
+     *                       window closed, NaN if none were measured
      * @param maxWindow the maxTestPeriod in effect, the floor's upper bound, ms
      * @return the next floor in ms, inside [min, max]
      * @since 0.9.72+
      */
     static int testWindowFloorTarget(int current, int min, int max, int step,
-                                     double successTimeAvgMs, int maxWindow) {
-        if (Double.isNaN(successTimeAvgMs) || successTimeAvgMs <= 0)
+                                     double lateReplyAvgMs, int maxWindow) {
+        if (Double.isNaN(lateReplyAvgMs) || lateReplyAvgMs <= 0)
             return current;
-        int target = (int) Math.round(successTimeAvgMs);
+        int target = (int) Math.round(lateReplyAvgMs);
         // Never push the floor above the max window.
         if (target > maxWindow)
             target = maxWindow;
@@ -14313,11 +14318,14 @@ protected int computeTarget(double observed) {
     /**
      * Tunes the minimum tunnel test failure window floor
      * ({@code i2p.tunnel.testJob.minTestPeriod}). Anchored at 1x the measured
-     * successful-test RTT so the 2x window in TestJobMaxPeriodParam can't
-     * collapse below the typical success time on very fast networks, which
-     * would invite flapping. Never pushed above the configured max window, and
-     * never pulled below {@link #TEST_WINDOW_FLOOR_MIN}.
-     * Cross-refs: {@code tunnel.testSuccessTime} (primary), {@code tunnel.testPeriod}.
+     * late-reply latency ({@code tunnel.testFailedLateReplyTime}) — the rounds
+     * that answered after the window closed — so the floor sits at the latency
+     * of the rounds it decides the fate of, and a fast success mean cannot pull
+     * it under a population that is still answering late. Never pushed above
+     * the configured max window, and never pulled below
+     * {@link #TEST_WINDOW_FLOOR_MIN}.
+     * Cross-refs: {@code tunnel.testFailedLateReplyTime} (primary),
+     * {@code tunnel.testSuccessTime}, {@code tunnel.testPeriod}.
      */
     private class TestJobMinPeriodParam extends BaseParam {
 
@@ -14326,7 +14334,7 @@ protected int computeTarget(double observed) {
             super("i2p.tunnel.testJob.minTestPeriod", "Tunnel test failure window floor (ms)",
                   SUB_TUNNEL,
 
-                  TEST_WINDOW_FLOOR_MIN, 10000, 1000, "tunnel.testSuccessTime", _context);
+                  TEST_WINDOW_FLOOR_MIN, 10000, 1000, "tunnel.testFailedLateReplyTime", _context);
         }
 
         protected void applyValue(int value) {
@@ -14346,7 +14354,8 @@ protected int computeTarget(double observed) {
         }
 
         protected int computeTarget(double observed) {
-            // observed = tunnel.testSuccessTime (ms)
+            // observed = tunnel.testFailedLateReplyTime (ms): latency of the
+            // rounds that answered after the window closed.
             return testWindowFloorTarget(getRuntimeValue(), _min, _max, _step, observed,
                                          TestJob.getMaxTestPeriod(_context));
         }

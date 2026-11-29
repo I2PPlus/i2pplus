@@ -55,6 +55,14 @@ public class TunerParamRegistrationTest {
     /** The stat the fast tier's ceiling watches - the pool it draws from. */
     private static final String FAST_MAX_STAT = "peer.qualityPeerCount";
 
+    /** Key of the tunnel test failure window floor. */
+    private static final String TEST_WINDOW_FLOOR =
+            "i2p.tunnel.testJob.minTestPeriod";
+
+    /** The stat the floor must watch - rounds answered too late. */
+    private static final String LATE_REPLY_STAT =
+            "tunnel.testFailedLateReplyTime";
+
     /** The tuner under test, built once against an isolated context. */
     private static Tuner _tuner;
 
@@ -229,5 +237,21 @@ public class TunerParamRegistrationTest {
         assertTrue(min.name + " default " + min.defaultValue + " above " +
                    max.name + " default " + max.defaultValue,
                    min.defaultValue <= max.defaultValue);
+    }
+
+    /**
+     * The test failure window floor must hill-climb on the late-reply stat, not
+     * on the successful-test RTT. {@code tunnel.testSuccessTime} only ever
+     * samples rounds that finished inside the window, so a floor anchored there
+     * walked to its bound on a fast network while replies kept arriving late:
+     * 916ms successes, a floor pinned at 3000ms, and a 4,055ms late-reply
+     * population, measured 2026-11-29.
+     */
+    @Test
+    public void testWindowFloorWatchesLateReplies() {
+        Tuner.ParamSnapshot floor = snapshot(TEST_WINDOW_FLOOR);
+        assertNotNull("test window floor parameter missing", floor);
+        assertEquals("the floor must track the rounds it decides the fate of",
+                     LATE_REPLY_STAT, floor.observedStat);
     }
 }
