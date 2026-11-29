@@ -319,8 +319,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         if (type != EncType.ELGAMAL_2048)
             throw new IllegalArgumentException("Bad public key type " + type);
         if (_log.shouldInfo())
-            _log.info("New Outbound session: Session key [" + key.toBase64().substring(0,6) + "] Target: ["
-                      + toString(target).substring(0,6) + "]");
+            _log.info("New outbound session -> Registered it * Peer: " + target.fingerprint());
         OutboundSession sess = new OutboundSession(_context, _log, target, key);
         addSession(sess);
         return sess;
@@ -640,8 +639,7 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         TagSet tagSet = _inboundTagSets.remove(tag);
         if (tagSet == null) {
             if (_log.shouldDebug())
-                _log.debug("Cannot process unknown Inbound Tag [" +
-                           tag.toString().substring(0,6) + "]");
+                _log.debug("Consuming an inbound tag -> It is not in a tag set we know * Tag: " + tag.fingerprint());
             return null;
         }
         synchronized (tagSet) {
@@ -650,7 +648,8 @@ public class TransientSessionKeyManager extends SessionKeyManager {
 
         SessionKey key = tagSet.getAssociatedKey();
         if (_log.shouldDebug())
-            _log.debug("Inbound Tag [" + tag.toString().substring(0,6) + "] processed from " + tagSet);
+            _log.debug("Consuming an inbound tag -> Found the key it belongs to * Tag: " + tag.fingerprint() +
+                       "\n* " + tagSet);
         return key;
     }
 

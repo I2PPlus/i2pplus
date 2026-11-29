@@ -1357,7 +1357,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
 
     /**
      * The peer's ratchet public key as it is named in every ratchet log line:
-     * the first 12 characters of its Base 64, with no brackets and no ellipsis.
+     * eight characters of its Base 64, with no brackets and no ellipsis - the
+     * same form {@link PublicKey#fingerprint()} gives every other key the router
+     * logs, so one key is one shape everywhere.
      * <p>
      * No brackets, because the console log viewer turns a bracketed short string
      * into a link to a router or a lease set, and a ratchet key is neither - a
@@ -1366,15 +1368,12 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
      * {@link #keyLabel(PublicKey)}, which renders the full Base 64 key hash for
      * the debug console table, where the cell is turned into a router reference.
      *
-     * @param target the peer's ratchet key, null renders "unknown"
+     * @param target the peer's ratchet key, null renders "no key"
      * @return the label, never null
      * @since 0.9.72+
      */
     static String peerKeyLabel(PublicKey target) {
-        if (target == null)
-            return "unknown";
-        String b64 = target.toBase64();
-        return b64.substring(0, Math.min(12, b64.length()));
+        return target == null ? "no key" : target.fingerprint();
     }
 
     /**

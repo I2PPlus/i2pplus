@@ -46,19 +46,21 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * The peer label is a fixed twelve-character Base 64 prefix with no brackets
+     * The peer label is eight characters of the key's Base 64 with no brackets
      * and no ellipsis: a bracketed short string is what the console linkifier
-     * turns into a router link, and a ratchet key is neither a router nor a
-     * lease set, while the prefix never changes length.
+     * turns into a router or lease-set link, and a ratchet key is neither, while
+     * the prefix never changes length. Eight is the length every other key in a
+     * router log is named by, through {@link PublicKey#fingerprint()}.
      */
     @Test
-    public void thePeerLabelIsTwelveCharactersWithNoBracketsOrEllipsis() {
+    public void thePeerLabelIsEightCharactersWithNoBracketsOrEllipsis() {
         String label = RatchetSKM.peerKeyLabel(KEY);
-        assertEquals(12, label.length());
+        assertEquals(8, label.length());
         assertFalse(label, label.contains("["));
         assertFalse(label, label.contains("]"));
         assertFalse(label, label.contains("..."));
         assertTrue(KEY.toBase64(), KEY.toBase64().startsWith(label));
+        assertEquals(KEY.fingerprint(), label);
     }
 
     /**
@@ -66,8 +68,8 @@ public class RatchetSKMHandshakeLineTest {
      * helper returned.
      */
     @Test
-    public void aMissingKeyIsNamedUnknown() {
-        assertEquals("unknown", RatchetSKM.peerKeyLabel(null));
+    public void aMissingKeyIsNamedNoKey() {
+        assertEquals("no key", RatchetSKM.peerKeyLabel(null));
     }
 
     /**

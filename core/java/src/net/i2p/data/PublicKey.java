@@ -304,6 +304,26 @@ public class PublicKey extends SimpleDataStructure {
     }
 
     /**
+     * The key as eight characters of its Base 64, the form a log line names a key
+     * by. Enough to match one key across lines and to see that two keys differ;
+     * the whole key - 344 characters for an ElGamal one - is unreadable there and
+     * is not what a reader greps for.
+     * <p>
+     * Unbracketed, deliberately: the console log viewer turns any bracketed
+     * eight characters into a lease-set link and any bracketed six into a router
+     * link, and a key is neither, so a bracketed key prefix is a link to an
+     * object that does not exist.
+     *
+     * @return the first eight characters of the key's Base 64, or "no key" for a
+     *         key with no data
+     * @since 0.9.72+
+     */
+    public String fingerprint() {
+        String b64 = toBase64();
+        return b64 == null ? "no key" : b64.substring(0, Math.min(8, b64.length()));
+    }
+
+    /**
      * String representation showing type and data size.
      *
      * @since 0.9.38

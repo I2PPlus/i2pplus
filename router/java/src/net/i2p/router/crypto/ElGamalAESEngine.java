@@ -150,13 +150,14 @@ public final class ElGamalAESEngine {
         if (!foundTags.isEmpty()) {
             if (foundKey.getData() != null) {
                 if (shouldDebug)
-                    _log.debug((wasExisting ? "Found existing key [" : "Found new key [") + foundKey.toBase64().substring(0,6) +
-                               "]\n* Tags: " + tagsToString(foundTags));
+                    _log.debug((wasExisting ? "Found a session key in an existing session's block -> Keys received"
+                                            : "Found a session key in a new session's block -> Keys received") +
+                               "\n* Key: " + foundKey.length() + " bytes * Tags: " + tagsToString(foundTags));
                 keyManager.tagsReceived(foundKey, foundTags);
             } else if (usedKey.getData() != null) {
                 if (shouldDebug)
-                    _log.debug("Used key [" + usedKey.toBase64().substring(0,6) + "] wasExisting? " + wasExisting +
-                               "\n* Tags: " + tagsToString(foundTags));
+                    _log.debug("Used the session key we already had -> Keys received" +
+                               "\n* Key: " + usedKey.length() + " bytes * Tags: " + tagsToString(foundTags));
                 keyManager.tagsReceived(usedKey, foundTags);
             }
         }

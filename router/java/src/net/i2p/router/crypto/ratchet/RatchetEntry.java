@@ -61,13 +61,14 @@ class RatchetEntry {
     }
 
     /**
-     * Debug string with the tag and the session key's size, never the key
-     * bytes.
+     * Debug string with the tag's fingerprint and the session key's size, never
+     * the key bytes. The tag is the symmetric key of one message, so its full
+     * Base 64 does not belong in a dump either.
      *
-     * @return debug string with tag and key size
+     * @return debug string with the tag fingerprint and key size
      */
     @Override
     public String toString() {
-        return "RatchetEntry[" + tag.toBase64() + ' ' + key + ']';
+        return "RatchetEntry[" + tag.fingerprint() + ' ' + key + ']';
     }
 }
