@@ -3581,10 +3581,10 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         // the sizes in the same line.
         double perSec = bytes / secs;
         if (perSec >= 1_000_000.0)
-            return String.format("%.1fM/s", perSec / 1_000_000.0);
+            return String.format(Locale.ROOT, "%.1fM/s", perSec / 1_000_000.0);
         if (perSec >= 1_000.0)
-            return String.format("%.1fK/s", perSec / 1_000.0);
-        return String.format("%.1fB/s", perSec);
+            return String.format(Locale.ROOT, "%.1fK/s", perSec / 1_000.0);
+        return String.format(Locale.ROOT, "%.1fB/s", perSec);
     }
 
         /**
@@ -3655,7 +3655,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 if (_log != null && _log.shouldInfo() && elapsed > 5_000_000_000L) {
                     double secs = elapsed / 1_000_000_000.0;
                     _log.info("[HTTPServer] Done sending -> " + _bytesTransferred + " bytes in " +
-                              String.format("%.1f", secs) + "s " + formatTransferRate(_bytesTransferred, secs) +
+                              String.format(Locale.ROOT, "%.1f", secs) + "s " + formatTransferRate(_bytesTransferred, secs) +
                               " * " + _name + target);
                 } else if (_log != null && _log.shouldDebug()) {
                     _log.debug("[HTTPServer] Done sending -> " + _bytesTransferred + " bytes * " + _name + target);

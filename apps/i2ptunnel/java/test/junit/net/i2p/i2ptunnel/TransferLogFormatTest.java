@@ -2,8 +2,12 @@ package net.i2p.i2ptunnel;
 
 import static org.junit.Assert.*;
 
+import java.util.Locale;
+
 import net.i2p.i2ptunnel.I2PTunnelHTTPServer.Sender;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 /**
@@ -26,6 +30,21 @@ public class TransferLogFormatTest {
      * holds no state, each test calls a static formatter directly.
      */
     public TransferLogFormatTest() {}
+
+    /** The JVM's default locale, put back after any case that changes it. */
+    private Locale _saved;
+
+    /** Remembers the default locale before a case changes it. */
+    @Before
+    public void saveLocale() {
+        _saved = Locale.getDefault();
+    }
+
+    /** Restores the default locale. */
+    @After
+    public void restoreLocale() {
+        Locale.setDefault(_saved);
+    }
 
     // ---- describeTarget ----
 
@@ -120,6 +139,44 @@ public class TransferLogFormatTest {
     @Test
     public void negativeBytesIsGuarded() {
         assertEquals("0.0B/s", Sender.formatTransferRate(-1, 10));
+    }
+
+    /**
+     * The separator is a point, not the machine's. A comma-decimal locale used to
+     * turn this line into {@code 10,5K/s}, which breaks the {@code key: value}
+     * form the log is written in and makes the same transfer read two ways on two
+     * routers.
+     */
+    @Test
+    public void rateKeepsItsPointInACommaDecimalLocale() {
+        Locale.setDefault(Locale.GERMANY);
+        assertEquals("10.5K/s", Sender.formatTransferRate(10_500L, 1.0));
+        assertEquals("2.6M/s", Sender.formatTransferRate(2_639_000L, 1.0));
+        assertEquals("22.9B/s", Sender.formatTransferRate(775L, 33.8));
+    }
+
+    /**
+     * The measured download rate reads the same in French, where the separator is
+     * a comma and a narrow no-break space groups the digits.
+     */
+    @Test
+    public void measuredRateIsUnchangedInAFrenchLocale() {
+        Locale.setDefault(Locale.FRANCE);
+        assertEquals("60.6K/s", Sender.formatTransferRate(45_447_097L, 750.4));
+    }
+
+    /**
+     * Every unit tier stays ASCII in a locale that also changes the grouping
+     * character, so a reader is never handed {@code 2 639,0M/s} - a comma and a
+     * no-break space are both invisible in a log line and both break a parser.
+     */
+    @Test
+    public void noTierGainsGroupingOrAComma() {
+        Locale.setDefault(new Locale("de", "DE"));
+        for (long bytes : new long[] {999L, 1_000L, 999_999L, 1_000_000L, 12_345_678L}) {
+            String rate = Sender.formatTransferRate(bytes, 1.0);
+            assertTrue("ascii only, got " + rate, rate.matches("[0-9.]+(B|K|M)/s"));
+        }
     }
 
     /**
