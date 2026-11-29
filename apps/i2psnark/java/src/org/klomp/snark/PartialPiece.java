@@ -99,12 +99,45 @@ class PartialPiece implements Comparable<PartialPiece> {
 
     /** Largest piece kept in memory by default. */
     private static final int MAX_IN_MEM = 1024 * 1024;
+
+    /**
+     * The log for this class, held once because the class logs from static
+     * methods with no instance to carry one.
+     */
+    private static final Log _log =
+            I2PAppContext.getGlobalContext().logManager().getLog(PartialPiece.class);
+
     /**
      * Threshold below which pieces are kept in memory rather than a
      * temp file. Reduced when a piece allocation runs the process out of memory, so the
      * pieces after it go to disk instead of failing the same way; see the constructor.
+     * <p>
+     * Lowered only through {@link #shrinkInMemCap()}, which holds a monitor while it
+     * reads and halves it, because the ceiling is one process-wide number and several
+     * torrents can fail over the same oversized piece at once.
      */
     private static volatile int maxInMem = MAX_IN_MEM;
+
+    /**
+     * Halve the in-memory ceiling after an allocation of this size failed,
+     * stopping at one partial-piece buffer so pieces still go to a temp file
+     * rather than to a zero-length array.
+     * <p>
+     * The monitor is what makes the read-modify-write safe: several torrents
+     * can run out of memory over the same oversized piece at the same moment,
+     * and unguarded each would halve a value another had already lowered, so N
+     * failures might lower the ceiling once and the pieces after them would
+     * attempt the allocation that just failed. The lock is taken only on the
+     * failure path, never while a piece is allocated. Package-visible so a test
+     * can drive it from several threads without a running torrent.
+     *
+     * @since 0.9.72+
+     */
+    static synchronized void shrinkInMemCap() {
+        if (maxInMem > PeerState.PARTSIZE) {
+            maxInMem /= 2;
+        }
+    }
 
     /**
      * A PartialPiece for the given piece with the specified length. If piece length exceeds
@@ -145,10 +178,10 @@ class PartialPiece implements Comparable<PartialPiece> {
                 try {
                     tempBs = new byte[len];
                 } catch (OutOfMemoryError oom) {
-                    if (maxInMem > PeerState.PARTSIZE) maxInMem /= 2;
-                    Log log = I2PAppContext.getGlobalContext().logManager().getLog(PartialPiece.class);
-                    log.logAlways(Log.WARN, "OOM creating new partial piece -> RAM cache reduced to " +
-                                              maxInMem / 1024 + "KB");
+                    shrinkInMemCap();
+                    _log.logAlways(Log.WARN,
+                                   "OOM creating new partial piece -> RAM cache reduced to " +
+                                   maxInMem / 1024 + "KB");
                     // fall through to use temp file
                 }
             }
@@ -685,7 +718,7 @@ class PartialPiece implements Comparable<PartialPiece> {
      * @since 0.9.62
      */
     public static void warn(String s) {
-        I2PAppContext.getGlobalContext().logManager().getLog(PartialPiece.class).warn(s);
+        _log.warn(s);
     }
 
     /**
@@ -695,7 +728,7 @@ class PartialPiece implements Comparable<PartialPiece> {
      * @since 0.9.71+
      */
     public static void debug(String s) {
-        I2PAppContext.getGlobalContext().logManager().getLog(PartialPiece.class).debug(s);
+        _log.debug(s);
     }
 
     /**
@@ -705,6 +738,6 @@ class PartialPiece implements Comparable<PartialPiece> {
      * @since 0.9.68+
      */
     public static void info(String s) {
-        I2PAppContext.getGlobalContext().logManager().getLog(PartialPiece.class).info(s);
+        _log.info(s);
     }
 }
