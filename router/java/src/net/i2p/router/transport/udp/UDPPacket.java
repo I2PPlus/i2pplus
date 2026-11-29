@@ -3,6 +3,7 @@ package net.i2p.router.transport.udp;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
 import java.util.concurrent.atomic.AtomicReference;
+import net.i2p.data.DataHelper;
 import net.i2p.router.RouterContext;
 import net.i2p.router.transport.FIFOBandwidthLimiter;
 import net.i2p.router.util.CDPQEntry;
@@ -444,20 +445,20 @@ class UDPPacket implements CDPQEntry {
         if (addr != null && addr.getAddress() != null) {
             buf.append(Addresses.toString(addr.getAddress(), _packet.getPort()))
                .append("\n* Size: ").append(_packet.getLength()).append(" bytes")
-               .append("; Priority: ").append(_priority);
+               .append(" * Priority: ").append(_priority);
 
             if (_messageType >= 0)
-                buf.append("; Message Type: ").append(_messageType);
+                buf.append(" * Message type: ").append(_messageType);
             if (_markedType >= 0)
-                buf.append("; Mark Type: ").append(_markedType);
+                buf.append(" * Marked type: ").append(_markedType);
             if (_fragmentCount > 0)
-                buf.append("; Fragment Count: ").append(_fragmentCount);
+                buf.append(" * Fragments: ").append(_fragmentCount);
             if (_enqueueTime > 0)
-                buf.append("; sinceEnqueued: ").append(_context.clock().now() - _enqueueTime);
+                buf.append(" * Since enqueued: ").append(DataHelper.formatDuration(_context.clock().now() - _enqueueTime));
             if (_receivedTime > 0)
-                buf.append("; sinceReceived: ").append(_context.clock().now() - _receivedTime);
+                buf.append(" * Since received: ").append(DataHelper.formatDuration(_context.clock().now() - _receivedTime));
         } else {
-            buf.append("\n* No address for packet - Router restarting?");
+            buf.append("\n* No address for the packet - router restarting?");
         }
         return buf.toString();
     }

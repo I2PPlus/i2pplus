@@ -61,7 +61,9 @@ import net.i2p.router.networkdb.reseed.ReseedChecker;
 import net.i2p.router.peermanager.PeerProfile;
 import net.i2p.router.transport.TransportImpl;
 import net.i2p.router.tunnel.pool.TunnelPool;
+import net.i2p.stat.Rate;
 import net.i2p.stat.RateConstants;
+import net.i2p.stat.RateStat;
 import net.i2p.util.ConcurrentHashSet;
 import net.i2p.util.Log;
 import net.i2p.util.Translate;
@@ -4079,8 +4081,12 @@ return false;
         if (peer == null) {throw new IllegalArgumentException("Peer cannot be null");}
         PeerProfile prof = _context.profileOrganizer().getProfile(peer);
         if (prof == null) {return TIMEOUT_MULTIPLIER * MAX_PER_PEER_TIMEOUT;}
-        double responseTime = prof.getDbResponseTime() != null &&  prof.getDbResponseTime().getRate(RateConstants.ONE_HOUR) != null
-                              ? prof.getDbResponseTime().getRate(RateConstants.ONE_HOUR).getAvgOrLifetimeAvg() : 0;
+        // One read of the stat, not three: getDbResponseTime() is synchronized
+        // and re-checks the lazy DB-profile expansion on every call, and the
+        // one-hour rate is looked up twice in the old condition.
+        RateStat stat = prof.getDbResponseTime();
+        Rate rate = stat != null ? stat.getRate(RateConstants.ONE_HOUR) : null;
+        double responseTime = rate != null ? rate.getAvgOrLifetimeAvg() : 0;
         if (responseTime <= 0) {responseTime = MAX_PER_PEER_TIMEOUT;}
         else if (responseTime > MAX_PER_PEER_TIMEOUT) {responseTime = MAX_PER_PEER_TIMEOUT;}
         else if (responseTime < MIN_PER_PEER_TIMEOUT) {responseTime = MIN_PER_PEER_TIMEOUT;}

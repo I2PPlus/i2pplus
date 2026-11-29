@@ -98,13 +98,18 @@ class UDPReceiver {
      */
     private final int doReceive(UDPPacket packet) { // NOSONAR S3516 returns 0 by design
         if (!_keepRunning) {return 0;}
-        if (_log.shouldInfo()) {_log.info("Received UDP packet from " + packet);}
-
         RemoteHostId from = packet.getRemoteHost();
         if (from == null) {
             if (_log.shouldInfo()) {_log.info("Dropping UDP packet with null RemoteHostId");}
             packet.release();
             return 0;
+        }
+        // One line per datagram, so DEBUG, and it names the peer and the size.
+        // Concatenating the packet itself printed UDPPacket's toString, which
+        // below DEBUG is "UDPPacket[size=1200]" - a size with no peer beside it.
+        if (_log.shouldDebug()) {
+            _log.debug("Received UDP datagram from " + from +
+                       " (" + packet.getPacket().getLength() + " bytes)");
         }
         if (_transport.isInDropList(from)) {
             if (_log.shouldInfo()) {_log.info("Ignoring UDP packet from the drop-listed peer: " + from);}
@@ -162,9 +167,9 @@ class UDPReceiver {
                 try {
                     _socket.receive(dpacket);
                     int size = dpacket.getLength();
-                    if (_log.shouldInfo()) {
-                        _log.info("After blocking socket.receive, UDP packet [" + System.identityHashCode(packet) + "] is " + size + " bytes");
-                    }
+                    // No line here: doReceive() below logs the same datagram with
+                    // the peer and this same size, and this one printed an
+                    // identity hash in brackets, which names nothing.
                     packet.resetBegin();
 
                     // and block after we know how much we read but before we release the packet to the inbound queue
