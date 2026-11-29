@@ -636,11 +636,12 @@ class OutboundMessageFragments {
         }
 
         if (_log.shouldDebug()) {
-            // each message's own form opens with its own continuation line, so the
-            // volley is the peer followed by one line per message - no list
-            // brackets around the lot
+            // one line naming the peer, then one line per message: each
+            // message's own form opens with its own continuation line. The full
+            // peer dump is not repeated here - the volley happens several times
+            // a second per peer, and the dump is what filled the log ring
             StringBuilder buf = new StringBuilder(512);
-            buf.append("Sending next volley").append(peer);
+            buf.append("Sending next volley to ").append(peer.toShortString());
             for (OutboundMessageState state : states) {
                 buf.append(state);
             }
@@ -706,6 +707,9 @@ class OutboundMessageFragments {
         }
 
         List<UDPPacket> rv = new ArrayList<>(toSend.size());
+        // what the volley actually put on the wire, so the one summary line
+        // below can carry what the per-packet line used to
+        int volleyDataSize = 0;
 
         // Greedy fragment grouping logic — index-based to avoid List copy + shift per removal
         _consumed.clear();
@@ -750,10 +754,7 @@ class OutboundMessageFragments {
                 }
 
                 if (pkt != null) {
-                    if (_log.shouldDebug()) {
-                        _log.debug("Sent UDP packet with " + sendNext.size() + " fragments (" + curTotalDataSize +
-                                   " data bytes)" + peer);
-                    }
+                    volleyDataSize += curTotalDataSize;
                     _context.statManager().addRateData("udp.sendFragmentsPerPacket", sendNext.size());
                 } else {
                     if (_log.shouldWarn()) {
@@ -788,7 +789,8 @@ class OutboundMessageFragments {
         peer.clearWantedACKSendSince();
         if (_log.shouldDebug()) {
             _log.debug("Sent " + toSend.size() + " fragments of " + states.size() +
-                       " messages in " + sent + " packets" + peer);
+                       " messages in " + sent + " packets (" + volleyDataSize +
+                       " bytes) to " + peer.toShortString());
         }
 
         return rv;

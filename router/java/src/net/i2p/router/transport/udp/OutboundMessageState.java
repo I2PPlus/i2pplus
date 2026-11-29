@@ -667,14 +667,14 @@ class OutboundMessageState implements CDPQEntry {
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(128);
-        buf.append("\n* Outbound Message: MsgID ").append(_i2npMessage.getUniqueId());
-        buf.append(" * Seq: ").append(_seqNum);
-        buf.append(" * Type: ").append(_i2npMessage.getType());
-        buf.append(" * Size: ").append(_messageBuf.length).append(" bytes");
+        buf.append("\n* Outbound Message: MsgID ").append(_i2npMessage.getUniqueId())
+           .append(" * Seq: ").append(_seqNum)
+           .append(" * Type: ").append(_i2npMessage.getType())
+           .append(" * Size: ").append(_messageBuf.length).append(" bytes");
         if (_numFragments > 1)
             buf.append(" * Fragments: ").append(_numFragments);
-        buf.append(" * Volleys: ").append(_maxSends);
-        buf.append(" * Lifetime: ").append(getLifetime()).append("ms");
+        buf.append(" * Volleys: ").append(_maxSends)
+           .append(" * Lifetime: ").append(getLifetime()).append("ms");
         if (!isComplete()) {
             if (_nacks.get() > 0)
                 buf.append(" * NACKs: ").append(_nacks);
