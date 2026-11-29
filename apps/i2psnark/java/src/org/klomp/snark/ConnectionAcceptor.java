@@ -127,10 +127,14 @@ class ConnectionAcceptor implements Runnable {
         this.peeracceptor = peeracceptor;
         _util = util;
         _td = null;
+        // Built before the accept thread starts: _cleaner is final, and a
+        // this-escape from start() publishes it to the accept loop and to
+        // halt() before the assignment below, where halt()'s cancel() reads
+        // null.
+        _cleaner = new Cleaner();
         thread = new I2PAppThread(this, "SnarkAccp");
         thread.setDaemon(true);
         thread.start();
-        _cleaner = new Cleaner();
     }
 
     /**
@@ -148,10 +152,12 @@ class ConnectionAcceptor implements Runnable {
         this.peeracceptor = peeracceptor;
         _util = util;
         _td = td;
+        // Built before the accept thread starts, as above - the thread and
+        // halt() must not see a final field that is still null.
+        _cleaner = new Cleaner();
         thread = new I2PAppThread(this, "SnarkAccp");
         thread.setDaemon(true);
         thread.start();
-        _cleaner = new Cleaner();
     }
 
     /** May be restarted later with startAccepting(). */
