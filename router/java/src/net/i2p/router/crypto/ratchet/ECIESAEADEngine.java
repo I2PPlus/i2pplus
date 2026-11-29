@@ -284,7 +284,8 @@ public final class ECIESAEADEngine {
             decrypted = x_decryptSlow(data, targetPrivateKey, keyManager);
         }
         if (decrypted == null && _log.shouldDebug())
-            _log.debug("Decrypt fail NS/NSR/ES, possible tag: " + st);
+            _log.debug("Decrypting a ratchet message failed -> Neither the tag nor a new session matched" +
+                       " * Tag: " + st.fingerprint());
         return decrypted;
     }
 
@@ -371,7 +372,7 @@ public final class ECIESAEADEngine {
         HandshakeState state = key.getHandshakeState();
         if (state == null) {
             if (shouldDebug) {
-                _log.debug("Decrypting an Existing Session message -> Tag: " + RatchetSKM.tagFingerprint(st) +
+                _log.debug("Decrypting an Existing Session message -> Tag: " + st.fingerprint() +
                            " * Nonce: " + key.getNonce() + " * Size: " + data.length + " bytes");
             }
             decrypted = decryptExistingSession(tag, data, key, targetPrivateKey, keyManager);
@@ -383,7 +384,7 @@ public final class ECIESAEADEngine {
             int min = getMinNSRSize(type);
             if (data.length >= min) {
                 if (shouldDebug) {
-                    _log.debug("Decrypting a NewSessionReply -> Tag: " + RatchetSKM.tagFingerprint(st) +
+                    _log.debug("Decrypting a NewSessionReply -> Tag: " + st.fingerprint() +
                                " * Nonce: " + key.getNonce() + " * Size: " + data.length + " bytes");
                 }
                 decrypted = decryptNewSessionReply(tag, data, state, keyManager);
@@ -391,7 +392,7 @@ public final class ECIESAEADEngine {
                 decrypted = null;
                 if (_log.shouldWarn()) {
                     _log.warn("NewSessionReply decryption failed -> The handshake state for the tag is gone" +
-                              "\n* Tag: " + RatchetSKM.tagFingerprint(st) + " * Data size: " + data.length +
+                              "\n* Tag: " + st.fingerprint() + " * Data size: " + data.length +
                               " bytes * Minimum: " + min + " bytes");
                 }
             }
@@ -399,7 +400,7 @@ public final class ECIESAEADEngine {
                 _context.statManager().updateFrequency("crypto.eciesAEAD.decryptFailed");
                 if (_log.shouldWarn()) {
                     _log.warn("ECIES decryption failed -> The MAC check failed on a known tag" +
-                              "\n* Tag: " + RatchetSKM.tagFingerprint(st) + " * Nonce: " + key.getNonce());
+                              "\n* Tag: " + st.fingerprint() + " * Nonce: " + key.getNonce());
                 }
             }
         }
@@ -1326,12 +1327,12 @@ public final class ECIESAEADEngine {
             }
             if (_log.shouldDebug())
                 _log.debug("Encrypting a NewSessionReply -> Peer: " + RatchetSKM.peerKeyLabel(target) +
-                           " * Tag: " + RatchetSKM.tagFingerprint(re.tag));
+                           " * Tag: " + re.tag.fingerprint());
             return encryptNewSessionReply(cloves, target, state, re.tag, keyManager, callback);
         }
         if (_log.shouldDebug())
             _log.debug("Encrypting an Existing Session message -> Peer: " + RatchetSKM.peerKeyLabel(target) +
-                       " * Nonce: " + re.key.getNonce() + " * Tag: " + RatchetSKM.tagFingerprint(re.tag));
+                       " * Nonce: " + re.key.getNonce() + " * Tag: " + re.tag.fingerprint());
         byte[] rv = encryptExistingSession(cloves, target, re, callback, keyManager);
         if (rv == null) {
             if (_log.shouldWarn())
@@ -1340,7 +1341,7 @@ public final class ECIESAEADEngine {
         } else if (_log.shouldDebug())
             _log.debug("Encrypting an Existing Session message -> Encrypted it" +
                        "\n* Peer: " + RatchetSKM.peerKeyLabel(target) +
-                       " * Nonce: " + re.key.getNonce() + " * Tag: " + RatchetSKM.tagFingerprint(re.tag) +
+                       " * Nonce: " + re.key.getNonce() + " * Tag: " + re.tag.fingerprint() +
                        (re.nextForwardKey != null ? re.nextForwardKey.toString("Forward key") : "") +
                        (re.nextReverseKey != null ? re.nextReverseKey.toString("Reverse key") : "") +
                        " * Result: " + rv.length + " bytes");

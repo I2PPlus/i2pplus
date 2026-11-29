@@ -131,25 +131,6 @@ public class RatchetSKMHandshakeLineTest {
     }
 
     /**
-     * The tag is named by an eight-character fingerprint, never by the whole
-     * tag: the tag is the symmetric key of one message, and its Base 64 is only
-     * twelve characters, so the old line printed the key itself.
-     */
-    @Test
-    public void theTagIsNamedByAFingerprintNotTheWholeTag() {
-        byte[] data = new byte[RatchetSessionTag.LENGTH];
-        for (int i = 0; i < data.length; i++) {data[i] = (byte) (i + 1);}
-        RatchetSessionTag tag = new RatchetSessionTag(data);
-        String fp = RatchetSKM.tagFingerprint(tag);
-        assertEquals(10, fp.length());
-        assertTrue(fp, fp.startsWith("["));
-        assertTrue(fp, fp.endsWith("]"));
-        String whole = tag.toBase64();
-        assertTrue(whole, whole.length() > 8);
-        assertFalse(fp, fp.contains(whole));
-    }
-
-    /**
      * Every handshake line carries exactly one arrow, pointing at words, with
      * the values after it as segments.
      */

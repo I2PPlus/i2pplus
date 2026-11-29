@@ -118,19 +118,19 @@ public final class ElGamalAESEngine {
         if (key != null) {
             if (shouldDebug)
                 _log.debug("Decrypting an existing session -> Size: " + data.length + " bytes" +
-                           "\n* Tag: " + st);
+                           "\n* Tag: " + st.fingerprint());
 
             decrypted = decryptExistingSession(data, key, targetPrivateKey, foundTags, usedKey, foundKey);
             if (decrypted != null) {
                 if (!foundTags.isEmpty()) {
                     if (shouldDebug)
-                        _log.debug("ElGamal/AES decrypt success with [" + st.toString().substring(0,6) + "]\n* Found " + foundTags.size() + " Tags: " + tagsToString(foundTags));
+                        _log.debug("ElGamal/AES decrypt success with " + st.fingerprint() + "\n* Found " + foundTags.size() + " Tags: " + tagsToString(foundTags));
                     wasExisting = true;
                 }
             } else {
                 _context.statManager().updateFrequency("crypto.elGamalAES.decryptFailed");
                 if (_log.shouldWarn()) {
-                    _log.warn("ElGamal decrypt fail: Known Tag [" + st.toString().substring(0,6) + "], failed decrypt");
+                    _log.warn("ElGamal decrypt fail: Known Tag " + st.fingerprint() + ", failed decrypt");
                 }
             }
         } else if (data.length >= ELG_ENCRYPTED_LENGTH) {
@@ -141,7 +141,7 @@ public final class ElGamalAESEngine {
             } else {
                 _context.statManager().updateFrequency("crypto.elGamalAES.decryptFailed");
                 if (_log.shouldWarn())
-                    _log.warn("ElGamal decrypt fail: Unknown Tag " + st.toString());
+                    _log.warn("ElGamal decrypt fail: Unknown Tag " + st.fingerprint());
             }
         } else {
             return null;
@@ -169,13 +169,16 @@ public final class ElGamalAESEngine {
      * it used to run on every successful decrypt, four times over, with debug off.
      *
      * @param tags the tags found in the decrypted block, in the set's iteration order
-     * @return each tag as a bracketed 6-character prefix, empty for no tags
+     * @return each tag as an eight-character fingerprint, space separated, empty
+     *         for no tags
      * @since 0.9.72+
      */
-    private static String tagsToString(Set<SessionTag> tags) {
-        StringBuilder buf = new StringBuilder(tags.size() * 10);
-        for (SessionTag t : tags)
-            buf.append('[').append(t.toString().substring(0, 6)).append(']');
+    static String tagsToString(Set<SessionTag> tags) {
+        StringBuilder buf = new StringBuilder(tags.size() * 9);
+        for (SessionTag t : tags) {
+            if (buf.length() > 0) {buf.append(' ');}
+            buf.append(t.fingerprint());
+        }
         return buf.toString();
     }
 
@@ -206,12 +209,12 @@ public final class ElGamalAESEngine {
         Set<SessionTag> foundTags = new HashSet<>();
         final boolean shouldDebug = _log.shouldDebug();
         if (shouldDebug)
-            _log.debug("Decrypting an existing session -> Tag: " + st +
+            _log.debug("Decrypting an existing session -> Tag: " + st.fingerprint() +
                        " * Size: " + data.length + " bytes");
         byte[] decrypted = decryptExistingSession(data, key, targetPrivateKey, foundTags, usedKey, foundKey);
         if (decrypted != null) {
             if (!foundTags.isEmpty() && shouldDebug)
-                _log.debug("ElG/AES decrypt success with " + st + ": " + foundTags.size() + " found tags: " + foundTags);
+                _log.debug("ElG/AES decrypt success with " + st.fingerprint() + ": " + foundTags.size() + " found tags: " + tagsToString(foundTags));
             if (!foundTags.isEmpty()) {
                 if (foundKey.getData() != null) {
                     if (shouldDebug)
@@ -228,7 +231,7 @@ public final class ElGamalAESEngine {
         } else {
             _context.statManager().updateFrequency("crypto.elGamalAES.decryptFailed");
             if (_log.shouldWarn()) {
-                _log.warn("ElG decryption failure -> Known tag [" + st + "], failed decrypt");
+                _log.warn("ElG decryption failure -> Known tag " + st.fingerprint() + ", failed decrypt");
             }
         }
         return decrypted;

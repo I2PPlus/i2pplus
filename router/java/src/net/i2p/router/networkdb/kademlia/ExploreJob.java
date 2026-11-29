@@ -189,14 +189,17 @@ public class ExploreJob extends SearchJob {
                 if (sess != null) {
                     if (sess.tag != null) {
                         if (_log.shouldInfo()) {
-                            _log.info("Requesting AES reply -> From [" + hash + "]"
-                                      + "\n* Session Key: " + sess.key + " * Tag: " + sess.tag);
+                            // The session key is key material and its toString()
+                            // carries only its size, so name the tag instead - it
+                            // is what the reply comes back with.
+                            _log.info("Requesting an AES reply -> From [" + hash + "]"
+                                      + "\n* Session Tag: " + sess.tag.fingerprint());
                         }
                         msg.setReplySession(sess.key, sess.tag);
                     } else {
                         if (_log.shouldInfo()) {
-                            _log.info("Requesting AEAD reply -> From [" + hash + "]"
-                                      + "\n* Session Key: " + sess.key + " * Reply Tag: " + sess.rtag);
+                            _log.info("Requesting an AEAD reply -> From [" + hash + "]"
+                                      + "\n* Ratchet Tag: " + sess.rtag.fingerprint());
                         }
                         msg.setReplySession(sess.key, sess.rtag);
                     }

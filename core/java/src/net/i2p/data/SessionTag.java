@@ -96,6 +96,23 @@ public class SessionTag {
         return Arrays.equals(_data, ((SessionTag) obj)._data);
     }
 
+    /**
+     * The tag as eight characters of its Base 64, enough to match one tag across
+     * log lines. Use this in a log message instead of the tag itself: 44
+     * characters of Base 64 on a line is both unreadable and the whole tag, and
+     * the tag is what the peer presents to identify the session.
+     * <p>
+     * Unbracketed, deliberately: the console log viewer turns any bracketed
+     * eight characters into a lease-set link, and a session tag is not a lease
+     * set, so the bracketed form links to a destination that does not exist.
+     *
+     * @return the first eight characters of the tag's Base 64, never null
+     * @since 0.9.72+
+     */
+    public String fingerprint() {
+        return Base64.encode(_data).substring(0, 8);
+    }
+
     /** Returns a string representation of this session tag. */
     @Override
     public String toString() {

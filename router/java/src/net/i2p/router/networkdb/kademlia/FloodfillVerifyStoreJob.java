@@ -462,13 +462,13 @@ class FloodfillVerifyStoreJob extends JobImpl {
             if (sess.tag != null) {
                 if (_log.shouldDebug()) {
                 _log.debug("Requesting AES reply from [" + _target.toShortBase64() +
-                           "]\n* Session key: " + sess.key + "\n* Tag: " + sess.tag);
+                           "]\n* Session key: " + sess.key + "\n* Tag: " + sess.tag.fingerprint());
                 }
                 lookup.setReplySession(sess.key, sess.tag);
             } else {
                 if (_log.shouldDebug()) {
                 _log.debug("Requesting AEAD reply from [" + _target.toShortBase64() +
-                           "]\n* Session key: " + sess.key + "\n* Tag: " + sess.rtag);
+                           "]\n* Session key: " + sess.key + "\n* Tag: " + sess.rtag.fingerprint());
                 }
                 lookup.setReplySession(sess.key, sess.rtag);
             }

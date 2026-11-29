@@ -335,7 +335,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
                         // anyone reading the log could decrypt the reply.
                         if (_log.shouldInfo()) {
                             _log.info("Sending AES reply -> To [" + toPeer.toShortBase64() + "]"
-                                      + "\n* MsgID: " + message.getUniqueId() + " * Session Tag: " + tag);
+                                      + "\n* MsgID: " + message.getUniqueId() + " * Session Tag: " + tag.fingerprint());
                         }
                         message = MessageWrapper.wrap(getContext(), message, replyKey, tag);
                     } else {
@@ -343,7 +343,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
                         // Never log the reply session key - it is key material.
                         if (_log.shouldInfo()) {
                             _log.info("Sending AEAD reply -> To [" + toPeer.toShortBase64() + "]"
-                                      + "\n* MsgID: " + message.getUniqueId() + " * Ratchet Tag: " + rtag);
+                                      + "\n* MsgID: " + message.getUniqueId() + " * Ratchet Tag: " + rtag.fingerprint());
                         }
                         message = MessageWrapper.wrap(getContext(), message, replyKey, rtag);
                     }

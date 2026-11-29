@@ -81,6 +81,24 @@ public class RatchetSessionTag {
     }
 
     /**
+     * The tag as eight characters of its Base 64, enough to match one tag across
+     * log lines. Use this instead of the tag itself: the tag is the symmetric
+     * key of a single message, so all twelve characters of it in a log line put
+     * a live key where anyone with console access can read it.
+     * <p>
+     * Unbracketed, deliberately: the I2P Base 64 alphabet is the same 32
+     * characters as I2P Base 32, so eight characters of a tag is exactly the
+     * shape the console log viewer parses as a lease-set hash, and the link it
+     * produces points at a destination that does not exist.
+     *
+     * @return the eight-character tag prefix, never null
+     * @since 0.9.72+
+     */
+    public String fingerprint() {
+        return toBase64().substring(0, 8);
+    }
+
+    /**
      * We assume the data has enough randomness in it, so use 4 bytes for speed.
      * @return the hash code
      */

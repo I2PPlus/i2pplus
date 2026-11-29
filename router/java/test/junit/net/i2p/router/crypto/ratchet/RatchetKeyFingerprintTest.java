@@ -10,9 +10,10 @@ import org.junit.Test;
  * label, so prefixing it on a log line put "Forward key:" on one line with an
  * empty value and "Reverse key:" at the end of the forward key's line, and the
  * 44-character base64 of an X25519 key pushed the whole message past the log
- * width. The segment replaces that with a bracketed eight-character
- * fingerprint, which is what the console linkifier recognises, so the whole
- * "sending keys" message stays on one line.
+ * width. The segment replaces that with an eight-character fingerprint,
+ * unbracketed: the console log viewer turns any bracketed eight characters into
+ * a lease-set link, and a session key is not a lease set, so the bracketed form
+ * linked to a destination that does not exist.
  */
 public class RatchetKeyFingerprintTest {
 
@@ -42,15 +43,15 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * A forward key renders as a bracketed eight-character fingerprint plus its
-     * key id, with the label first.
+     * A forward key renders as an eight-character fingerprint plus its key id,
+     * with the label first.
      */
     @Test
     public void testForwardKeySegment() {
         NextSessionKey key = new NextSessionKey(KEY_DATA, 3, false, false);
         String fp = key.toBase64().substring(0, 8);
         String seg = RatchetSKM.keyFingerprint(key, "Forward");
-        assertEquals("Forward: [" + fp + "] ID: 3", seg);
+        assertEquals("Forward: " + fp + " ID: 3", seg);
     }
 
     /**
@@ -75,7 +76,20 @@ public class RatchetKeyFingerprintTest {
         NextSessionKey key = new NextSessionKey(KEY_DATA, 1, false, false);
         String seg = RatchetSKM.keyFingerprint(key, "Forward");
         assertFalse("full base64 leaked: " + seg, seg.contains(key.toBase64()));
-        assertEquals(8, bracketed(seg).length());
+        assertEquals(8, fingerprintOf(seg).length());
+    }
+
+    /**
+     * The fingerprint is not in brackets: the console log viewer parses any
+     * bracketed eight characters as a lease set and links it, and a session key
+     * is not a lease set.
+     */
+    @Test
+    public void testFingerprintIsNotBracketed() {
+        NextSessionKey key = new NextSessionKey(KEY_DATA, 1, false, false);
+        String seg = RatchetSKM.keyFingerprint(key, "Forward");
+        assertFalse(seg, seg.contains("["));
+        assertFalse(seg, seg.contains("]"));
     }
 
     /**
@@ -117,15 +131,15 @@ public class RatchetKeyFingerprintTest {
     }
 
     /**
-     * Pull the bracketed fingerprint out of a segment.
+     * Pull the fingerprint out of a segment, between the label and the key id.
      *
      * @param seg the segment built by keyFingerprint
-     * @return the text between the brackets
+     * @return the fingerprint text
      */
-    private static String bracketed(String seg) {
-        int start = seg.indexOf('[');
-        int end = seg.indexOf(']');
-        assertTrue("no brackets in " + seg, start > 0 && end > start);
-        return seg.substring(start + 1, end);
+    private static String fingerprintOf(String seg) {
+        int start = seg.indexOf(": ");
+        int end = seg.lastIndexOf(" ID: ");
+        assertTrue("no fingerprint in " + seg, start > 0 && end > start);
+        return seg.substring(start + 2, end);
     }
 }

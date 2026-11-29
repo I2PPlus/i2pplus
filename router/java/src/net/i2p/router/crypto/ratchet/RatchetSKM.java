@@ -795,10 +795,10 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             if (_log.shouldDebug()) {
                 if (state != null)
                     _log.debug("Inbound NextSessionReply tag consumed -> Advanced the chain" +
-                               " * Tag: " + tagFingerprint(tag) + " * Nonce: " + key.getNonce() + "\n* " + tagSet);
+                               " * Tag: " + tag.fingerprint() + " * Nonce: " + key.getNonce() + "\n* " + tagSet);
                 else
                     _log.debug("Inbound Existing Session tag consumed -> Advanced the chain" +
-                               " * Tag: " + tagFingerprint(tag) + " * Nonce: " + key.getNonce() + "\n* " + tagSet);
+                               " * Tag: " + tag.fingerprint() + " * Nonce: " + key.getNonce() + "\n* " + tagSet);
             }
             if (state != null) {
                 _inboundCompleted.increment();
@@ -814,7 +814,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             }
         } else {
             if (_log.shouldInfo())
-                _log.info("Consuming a tag -> It is not in the tag set's window * Tag: " + tagFingerprint(tag) +
+                _log.info("Consuming a tag -> It is not in the tag set's window * Tag: " + tag.fingerprint() +
                           "\n* " + tagSet);
         }
         return key;
@@ -1240,42 +1240,28 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Label a next-session key as its direction, a bracketed eight-character
-     * fingerprint, and its key id. The key itself goes on the wire in the
+     * Label a next-session key as its direction, an eight-character fingerprint
+     * of its Base 64, and its key id. The key itself goes on the wire in the
      * PNBlock, so a log line needs only enough to identify it: the 44-character
      * base64 of an X25519 key pushes the whole message onto continuation lines,
      * and {@link NextSessionKey#toString()} opens with a newline of its own, so
      * it cannot be prefixed on a single line at all.
+     * <p>
+     * Unbracketed, like {@link NextSessionKey#shortKey()}: the console log
+     * viewer turns any bracketed eight characters into a lease-set link, and a
+     * key is not a lease set, so the bracketed form links to a destination that
+     * does not exist.
      *
      * @param key the key to label, not null
      * @param label the direction to name, e.g. Forward
-     * @return a segment like "Forward: [AbCdEfGh] ID: 3", never null
+     * @return a segment like "Forward: AbCdEfGh ID: 3", never null
      * @since 0.9.72+
      */
     static String keyFingerprint(NextSessionKey key, String label) {
         String b64 = key.toBase64();
         // A key built for an ack or a request carries no data at all
-        String fp = b64 == null ? "TBD" :
-                    '[' + b64.substring(0, Math.min(8, b64.length())) + ']';
+        String fp = b64 == null ? "TBD" : b64.substring(0, Math.min(8, b64.length()));
         return label + ": " + fp + " ID: " + key.getID();
-    }
-
-    /**
-     * The ratchet session tag as the logs name it: an eight-character
-     * fingerprint of its Base 64, in brackets, never the tag itself.
-     * <p>
-     * The tag is the symmetric key of a single message - consuming it is what
-     * discards the key - so printing all eight bytes put a live key in a log the
-     * console shows to anyone who can open the router. Eight characters of the
-     * Base 64 is enough to match one tag across lines and to spot a replay.
-     *
-     * @param tag the ratchet session tag, not null
-     * @return a bracketed fingerprint like {@code [AbCdEfGh]}, never null
-     * @since 0.9.72+
-     */
-    static String tagFingerprint(RatchetSessionTag tag) {
-        String b64 = tag.toBase64();
-        return '[' + b64.substring(0, Math.min(8, b64.length())) + ']';
     }
 
     /** Row order for the peer/set tables: peer (column 0), then set (column 1). */

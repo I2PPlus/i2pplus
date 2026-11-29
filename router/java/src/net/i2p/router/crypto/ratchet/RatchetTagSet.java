@@ -519,7 +519,7 @@ class RatchetTagSet implements TagSetHandle {
         Integer num = _tagNumbers.get(tag);
         if (num == null) {
             if (_log.shouldWarn())
-                _log.warn("Tag not found " + tag.toBase64());
+                _log.warn("Tag not found -> It is not in the tag set's window * Tag: " + tag.fingerprint());
             return null;
         }
         _acked = true;
