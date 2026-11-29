@@ -311,7 +311,10 @@ public class PublicKey extends SimpleDataStructure {
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(64);
-        buf.append((_type != null) ? "[" + _type.toString() + "]" : "[Unknown type: " + _unknownTypeCode).append("] -> ");
+        // The bracket opened here is closed by the append below - closing it in
+        // the known-type branch as well printed "[ELG2P256]] ->" on every public
+        // key the router logged.
+        buf.append((_type != null) ? "[" + _type.toString() : "[Unknown type: " + _unknownTypeCode).append("] -> ");
         if (_data != null) {
             int length = length();
             if (length <= 32) {
