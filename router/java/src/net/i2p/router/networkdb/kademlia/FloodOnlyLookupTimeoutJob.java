@@ -37,8 +37,8 @@ class FloodOnlyLookupTimeoutJob extends JobImpl {
      */
     public void runJob() {
         Log log = getContext().logManager().getLog(getClass());
-        if (log.shouldDebug())
-            log.debug("Flood search timed out for [" + _search.getKey().toShortBase64() + "]");
+        if (log.shouldInfo())
+            log.info("NetDb lookup timed out -> Failing the search for " + _search.keyTag());
         _search.failed();
     }
 

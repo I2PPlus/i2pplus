@@ -1,10 +1,12 @@
 package net.i2p.router.networkdb.kademlia;
 
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.i2np.DatabaseLookupMessage;
 import net.i2p.router.OutNetMessage;
 import net.i2p.router.RouterContext;
 import net.i2p.router.TunnelInfo;
+import net.i2p.router.util.PeerLogFormatter;
 
 /**
  * Performs a targeted lookup to a single peer for a specific key.
@@ -56,6 +58,10 @@ class SingleSearchJob extends FloodOnlySearchJob {
         TunnelInfo replyTunnel = getContext().tunnelManager().selectInboundExploratoryTunnel(_to);
         TunnelInfo outTunnel = getContext().tunnelManager().selectOutboundExploratoryTunnel(_to);
         if ( (replyTunnel == null) || (outTunnel == null) ) {
+            if (_log.shouldInfo()) {
+                String peerTag = PeerLogFormatter.routerHashTag(_to, getContext().routerHash());
+                _log.info(notSentLine(keyTag(), peerTag));
+            }
             failed();
             return;
         }
@@ -65,8 +71,10 @@ class SingleSearchJob extends FloodOnlySearchJob {
         dlm.setSearchKey(_key);
         dlm.setSearchType(DatabaseLookupMessage.Type.RI);
 
-        if (_log.shouldInfo())
-            _log.info("SingleSearch for [" + _key.toShortBase64() + "] sent to [" + _to.toShortBase64() + "]");
+        if (_log.shouldInfo()) {
+            String peerTag = PeerLogFormatter.routerHashTag(_to, getContext().routerHash());
+            _log.info(lookupSentLine(keyTag(), peerTag, TIMEOUT));
+        }
         getContext().tunnelDispatcher().dispatchOutbound(dlm, outTunnel.getSendTunnelId(0), _to);
         _lookupsRemaining.set(1);
     }
@@ -80,5 +88,41 @@ class SingleSearchJob extends FloodOnlySearchJob {
     @Override
     void success() {
         getContext().profileManager().dbLookupSuccessful(_to, System.currentTimeMillis()-_created);
+    }
+
+    /**
+     * The record for a lookup that went out: which key, which peer, and how long
+     * we will wait for the answer.
+     * <p>
+     * The line written before this one was "SingleSearch for [x] sent to [y]" -
+     * the job's own class name as the verb, and the RouterInfo key in the eight
+     * character Base 32 form the console log viewer reads as a lease set, so the
+     * record linked to the wrong kind of entry.
+     *
+     * @param keyTag the key being looked up, from {@link FloodSearchJob#keyTag()}
+     * @param peerTag the peer we asked, from
+     *                {@link net.i2p.router.util.PeerLogFormatter#routerHashTag}
+     * @param timeoutMs how long the search waits before it fails, in ms
+     * @return the line to log, never null
+     * @since 0.9.72+
+     */
+    static String lookupSentLine(String keyTag, String peerTag, long timeoutMs) {
+        return "NetDb lookup for " + keyTag + " sent to " + peerTag +
+               " -> Awaiting the reply for " + DataHelper.formatDuration(timeoutMs);
+    }
+
+    /**
+     * The record for a lookup that never went out because we have no exploratory
+     * tunnels to that peer. Nothing else in the log says the lookup was attempted
+     * and dropped, so without this line the failure is silent.
+     *
+     * @param keyTag the key we wanted to look up, from {@link FloodSearchJob#keyTag()}
+     * @param peerTag the peer we would have asked, from
+     *                {@link net.i2p.router.util.PeerLogFormatter#routerHashTag}
+     * @return the line to log, never null
+     * @since 0.9.72+
+     */
+    static String notSentLine(String keyTag, String peerTag) {
+        return "NetDb lookup for " + keyTag + " not sent -> No exploratory tunnels to " + peerTag;
     }
 }

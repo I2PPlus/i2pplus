@@ -1,6 +1,7 @@
 package net.i2p.router.networkdb.kademlia;
 
 import java.util.HashSet;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.router.Job;
 import net.i2p.router.MessageSelector;
@@ -112,9 +113,13 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
         }
         getContext().messageRegistry().unregisterPending(_out);
         long time = System.currentTimeMillis() - _created;
-        if (_log.shouldInfo()) {
-            int timeRemaining = (int)(_expiration - getContext().clock().now());
-            _log.info("Floodfill search for " + _key + " failed with " + timeRemaining + " remaining after " + time);
+        if (_log.shouldDebug()) {
+            long timeLeft = _expiration - getContext().clock().now();
+            int unheard;
+            synchronized(_unheardFrom) {
+                unheard = _unheardFrom.size();
+            }
+            _log.debug(searchFailedLine(keyTag(), unheard, time, timeLeft, _onFailed.size()));
         }
         synchronized(_unheardFrom) {
             for (Hash h : _unheardFrom)
@@ -128,6 +133,31 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
         _onFailed.clear();
     }
 
+    /**
+     * The detail behind a failed flood search: who did not answer, how long the
+     * search ran, and how much of its deadline was left when it gave up. The
+     * outcome itself is written at info by {@link FloodOnlyLookupMatchJob} or
+     * {@link FloodOnlyLookupTimeoutJob}, so this is below it.
+     *
+     * @param keyTag the search's key tag, from {@link #keyTag()}
+     * @param unheardPeers peers asked that never answered, and now blamed for it
+     * @param elapsedMs how long the search ran, in ms
+     * @param timeLeftMs the deadline still open when it failed, in ms, negative if
+     *                   the deadline had already passed
+     * @param failureJobs callbacks queued to run because the lookup failed
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String searchFailedLine(String keyTag, int unheardPeers, long elapsedMs, long timeLeftMs,
+                                   int failureJobs) {
+        return "Floodfill search for " + keyTag + " failed -> Blaming the peers that did not answer" +
+               "\n* Peers not answering: " + unheardPeers +
+               " * Elapsed: " + DataHelper.formatDuration(elapsedMs) +
+               " * " + (timeLeftMs >= 0 ? "Time left: " + DataHelper.formatDuration(timeLeftMs) :
+                                         "Deadline passed by: " + DataHelper.formatDuration(-timeLeftMs)) +
+               " * Failure jobs: " + failureJobs;
+    }
+
     @Override
     void success() {
         synchronized (this) {
@@ -135,8 +165,8 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
             _dead = true;
             super.success();
         }
-        if (_log.shouldInfo())
-            _log.info("Floodfill search for " + _key + " successful");
+        if (_log.shouldDebug())
+            _log.debug(searchSucceededLine(keyTag(), System.currentTimeMillis() - _created, _onFind.size()));
         /**
          * Sadly, we don't know which of the two replied, unless the first one sent a DSRM
          * before the second one sent the answer, which isn't that likely.
@@ -160,5 +190,21 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
             getContext().jobQueue().addJob(j);
         }
         _onFind.clear();
+    }
+
+    /**
+     * The detail behind a successful flood search: how long it ran and how many
+     * callbacks it releases. The outcome itself is written at info by
+     * {@link FloodOnlyLookupMatchJob}, so this sits below it.
+     *
+     * @param keyTag the search's key tag, from {@link #keyTag()}
+     * @param elapsedMs how long the search ran, in ms
+     * @param findJobs callbacks queued to run because the lookup succeeded
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String searchSucceededLine(String keyTag, long elapsedMs, int findJobs) {
+        return "Floodfill search for " + keyTag + " succeeded -> Running the find jobs" +
+               "\n* Elapsed: " + DataHelper.formatDuration(elapsedMs) + " * Find jobs: " + findJobs;
     }
 }

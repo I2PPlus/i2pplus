@@ -41,19 +41,37 @@ class FloodOnlyLookupMatchJob extends JobImpl implements ReplyJob {
     }
 
     public void runJob() {
+        if (_log.shouldInfo()) {
+            _log.info(lookupResultLine(_search.keyTag(), _success));
+        }
         if (_success) {
-            if (_log.shouldInfo()) {
-                _log.info("Search for key [" + _search.getKey().toShortBase32() + "] found locally");
-            }
             _search.success();
         } else {
             // In practice, we always have zero remaining when this is called,
             // because the selector only returns true when there is zero remaining
-            if (_log.shouldLog(Log.INFO)) {
-                _log.info("Search failed for key [" + _search.getKey().toShortBase32() + "]");
-            }
             _search.failed();
         }
+    }
+
+    /**
+     * What one NetDb search ended up doing, in the words the reader needs to act
+     * on: the entry arrived from a peer, or it did not and the failure job runs.
+     * <p>
+     * The pair written before this one said "Search for key [x] found locally",
+     * which described the opposite of what happens - the entry arrives from a
+     * floodfill or a single peer, never locally - and gave the failure half no
+     * outcome at all.
+     *
+     * @param keyTag the search's key tag, from {@link FloodSearchJob#keyTag()}
+     * @param found whether a peer sent the entry we searched for
+     * @return the line to log, never null
+     * @since 0.9.72+
+     */
+    static String lookupResultLine(String keyTag, boolean found) {
+        if (found) {
+            return "NetDb lookup for " + keyTag + " succeeded -> A peer sent the entry";
+        }
+        return "NetDb lookup for " + keyTag + " failed -> No entry arrived, running the failure job";
     }
 
     @Override

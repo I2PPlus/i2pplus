@@ -137,6 +137,33 @@ abstract class FloodSearchJob extends JobImpl {
     public Hash getKey() { return _key; }
 
     /**
+     * The key this search is for, in the form the console log viewer links.
+     * A LeaseSet key and a RouterInfo key are different objects, and the viewer
+     * picks which one to link from the form it sees - eight characters of Base 32
+     * is read as a lease set, six of Base 64 as a router - so printing a RouterInfo
+     * key in the lease-set form links the record to the wrong entry.
+     *
+     * @return the bracketed key tag, never null
+     * @since 0.9.72+
+     */
+    String keyTag() {
+        return keyTag(_key, _isLease);
+    }
+
+    /**
+     * {@link #keyTag()} for a caller that does not hold this search, so the lease
+     * flag has to be passed in.
+     *
+     * @param key the database entry key
+     * @param isLease true for a LeaseSet key, false for a RouterInfo key
+     * @return the bracketed key tag, never null
+     * @since 0.9.72+
+     */
+    static String keyTag(Hash key, boolean isLease) {
+        return isLease ? '[' + key.toShortBase32() + ']' : '[' + key.toShortBase64() + ']';
+    }
+
+    /**
      * Number of lookups remaining after decrementing.
      *
      * @return number remaining after decrementing
