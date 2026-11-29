@@ -148,7 +148,7 @@ class OutboundMessageFragments {
      * @param peer the peer state to forget, whose queued outbound messages are discarded
      */
     void dropPeer(PeerState peer) {
-        if (_log.shouldDebug()) {_log.debug("Dropping peer " + peer.getRemotePeer());}
+        if (_log.shouldDebug()) {_log.debug("Removing a peer from the outbound pool -> " + peer.toShortString());}
         peer.dropOutbound();
         _pool.remove(peer);
     }

@@ -2558,19 +2558,13 @@ public class UDPTransport extends TransportImpl {
      */
     void dropPeer(PeerState peer, boolean shouldBanlist, String why) {
         if (_log.shouldDebug()) {
-            long now = _context.clock().now();
-            StringBuilder buf = new StringBuilder(4096);
-            long timeSinceSend = now - peer.getLastSendTime();
-            long timeSinceRecv = now - peer.getLastReceiveTime();
-            long timeSinceAck  = now - peer.getLastACKSend();
-            long timeSinceSendOK = now - peer.getLastSendFullyTime();
-            int consec = peer.getConsecutiveFailedSends();
-            buf.append("Dropping remote peer: ").append(peer.toString()).append(" Banlist? ").append(shouldBanlist)
-               .append("\n* Lifetime: ").append(now - peer.getKeyEstablishedTime())
-               .append("; Time since send/fully/RECV/ACK: [").append(timeSinceSend).append(" / ")
-               .append(timeSinceSendOK).append(" / ")
-               .append(timeSinceRecv).append(" / ").append(timeSinceAck)
-               .append("]; Consecutive failures: ").append(consec);
+            // The peer's own form already reports its identity, its send and
+            // receive timings and its congestion state, so this adds only what
+            // the drop decision itself knows. It used to repeat the timings a
+            // second time as a bracketed list of four durations.
+            StringBuilder buf = new StringBuilder(256);
+            buf.append("Dropping a remote peer").append(peer)
+               .append("\n* Marking unreachable: ").append(shouldBanlist);
             if (why != null) {buf.append("\n* Cause: ").append(why);}
             _log.debug(buf.toString());
         }
