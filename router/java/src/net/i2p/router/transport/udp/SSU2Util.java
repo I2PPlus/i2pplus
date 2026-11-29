@@ -213,6 +213,31 @@ final class SSU2Util {
     /** Message type flag for hole punch. */
     public static final byte HOLE_PUNCH_FLAG_BYTE = 11;
 
+    /**
+     * The header type in words, for a log message or a report. Types 0-8 are
+     * shared with the payload types named by {@link UDPPacket#payloadTypeToString},
+     * 9-11 are SSU2 only.
+     * <p>
+     * A type read out of a trial decryption is not trustworthy - the trial
+     * decrypt is not authenticated - so a caller printing an unmapped value must
+     * say the value is unrecognized rather than guess at it.
+     *
+     * @param type the header type byte, 0 to 255
+     * @return the words for the type, or null if this router does not define it
+     * @since 0.9.72+
+     */
+    static String headerTypeToString(int type) {
+        if (type >= 0 && type <= UDPPacket.MAX_PAYLOAD_TYPE) {
+            return UDPPacket.payloadTypeToString(type);
+        }
+        switch (type) {
+            case RETRY_FLAG_BYTE:         return "Retry";
+            case TOKEN_REQUEST_FLAG_BYTE: return "Token Request";
+            case HOLE_PUNCH_FLAG_BYTE:    return "Hole Punch";
+            default:                      return null;
+        }
+    }
+
     /** HKDF info string for session created header key derivation. */
     public static final String INFO_CREATED =   "SessCreateHeader";
     /** HKDF info string for session confirmed key derivation. */

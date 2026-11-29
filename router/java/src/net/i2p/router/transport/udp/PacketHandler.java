@@ -7,6 +7,7 @@ import net.i2p.router.Banlist;
 import net.i2p.router.RouterContext;
 import net.i2p.router.Tuner;
 import net.i2p.router.util.CoDelBlockingQueue;
+import net.i2p.stat.StatManager;
 import net.i2p.util.Addresses;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
@@ -65,6 +66,15 @@ class PacketHandler {
     private static final int MAX_VERSION = 4;
 
     /**
+     * Counter for an inbound packet that did not decrypt as a session request.
+     * The write site and the registration below share this name, because
+     * {@link StatManager#addRateData} drops a write to a name it cannot find.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_NOT_SESSION_REQUEST = "udp.notSessionRequest";
+
+    /**
      * Create a new packet handler.
      *
      * @param ctx the router context
@@ -88,10 +98,31 @@ class PacketHandler {
         _inboundQueue = new CoDelBlockingQueue<>(ctx, "UDP-Receiver", qsize);
         _handlers = new CopyOnWriteArrayList<>();
 
-        _context.statManager().createRateStat("udp.destroyedInvalidSkew", "Session destroyed (bad skew)", "Transport [UDP]", UDPTransport.RATES);
+        registerStats(_context.statManager());
         // Removed: udp.blockedPacketBytes (no emission). It was never emitted, so it read as an
         // absent stat rather than a zero one, and every graph, Tuner rule and health
         // check that referenced it silently no-oped. Nothing here was measured.
+    }
+
+    /**
+     * Register the counters the packet handlers write to. Both are required
+     * rate stats, so they reach the stats page at zero instead of disappearing.
+     * <p>
+     * {@code udp.notSessionRequest} is the aggregate behind the record for a
+     * packet from a host we have no session with that decrypted with the intro
+     * key but did not read as a session request. That record ran once per
+     * packet - 1,135 of them in the 87 seconds the last four ring files cover,
+     * from over a hundred different hosts, almost all of them not SSU2 at all -
+     * so the record went to debug and this counter carries the rate.
+     *
+     * @param stats the context's stat manager, not null
+     * @since 0.9.72+
+     */
+    static void registerStats(StatManager stats) {
+        stats.createRateStat("udp.destroyedInvalidSkew", "Session destroyed (bad skew)", "Transport [UDP]", UDPTransport.RATES);
+        stats.createRateStat(STAT_NOT_SESSION_REQUEST,
+                             "Inbound UDP packet that did not decrypt as an SSU2 session request",
+                             "Transport [UDP]", UDPTransport.RATES);
     }
 
     /**
@@ -374,10 +405,15 @@ class PacketHandler {
                 header.getVersion() > MAX_VERSION ||
                 header.getNetID() != _networkID) {
 
-                if (header != null && _log.shouldInfo()) {
-                    _log.info("Packet does not decrypt as a session request -> Trying a token request, peer test, or hole punch key" +
-                              "\n* From: [" + from + "] * Type: " + header.getType() +
-                              " * Version: " + header.getVersion());
+                if (header != null) {
+                    // One counter for exactly the event the record below used to
+                    // report, so the rate stays on the stats page once the
+                    // per-packet record goes to debug.
+                    _context.statManager().addRateData(STAT_NOT_SESSION_REQUEST, 1);
+                    if (_log.shouldDebug()) {
+                        _log.debug(notSessionRequestLine(from, packet.getPacket().getLength(), header.getType(),
+                                                         header.getVersion(), header.getNetID(), _networkID));
+                    }
                 }
 
                 header = SSU2Header.trialDecryptLongHeader(packet, k1, k2);
@@ -595,6 +631,39 @@ class PacketHandler {
             _establisher.receiveRetry(state, packet);
         }
         return true;
+    }
+
+    /**
+     * The line for an inbound packet from a host we have no session with, whose
+     * header decrypted with the intro key but did not read as a session request.
+     * The caller tries the long-header keys next, so the record says what
+     * happens to the packet rather than only that something failed.
+     * <p>
+     * The header fields come from a trial decryption, which is not
+     * authenticated: for a packet that is not SSU2 at all they are whatever the
+     * keystream produced, so the type is named in words only when it maps to a
+     * type this router defines, and the raw value is kept beside it for
+     * grepping. The old line printed the bare type and version ints with no
+     * words at all, and put the address in square brackets, the form the console
+     * log viewer reserves for hashes.
+     *
+     * @param from the host the packet came from, null if it has no address
+     * @param length the packet length in bytes
+     * @param type the header type byte read from the trial decryption, 0 to 255
+     * @param version the SSU version byte read from the trial decryption
+     * @param netID the network id read from the trial decryption
+     * @param ourNetID our network id, the value the packet must match
+     * @return the line to log, on three lines, never null
+     * @since 0.9.72+
+     */
+    static String notSessionRequestLine(RemoteHostId from, int length, int type, int version, int netID,
+                                        int ourNetID) {
+        String typeStr = SSU2Util.headerTypeToString(type);
+        return "Packet did not decrypt as a session request -> Trying a token request, peer test, or hole punch key" +
+               "\n* From: " + (from != null ? from.toString() : "no address") + " * Size: " + length + " bytes" +
+               "\n* Header: " + (typeStr != null ? typeStr : "Not a defined type") + " (Type: " + type + ')' +
+               " * Version: " + version +
+               (netID != ourNetID ? " * Network ID: " + netID : "");
     }
 
     /**
