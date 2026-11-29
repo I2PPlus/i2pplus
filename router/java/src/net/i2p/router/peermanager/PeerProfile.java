@@ -8,6 +8,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.router.CommSystemFacade;
 import net.i2p.router.RouterContext;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
 
@@ -1034,10 +1035,45 @@ public class PeerProfile {
 
         _tunnelTestTimeAvgLastUpdate = _context.clock().now();
 
-        if (_log.shouldInfo()) {
-            _log.info("Timed tunnel test for [" + _peer.toShortBase64() +
-                      "] updated to " + DataHelper.formatDuration((long) _tunnelTestResponseTimeAvg));
+        if (_log.shouldDebug()) {
+            _log.debug(latencyAverageLine("Tunnel test round trip",
+                                          PeerLogFormatter.routerHashTag(_peer, _context.routerHash()),
+                                          (long) ms, (long) _tunnelTestResponseTimeAvg));
         }
+    }
+
+    /**
+     * The record for folding one measured round trip into a peer's profile: the
+     * round trip that was just measured, and the average it was folded into.
+     * <p>
+     * The line written before this one read "Timed tunnel test for [x] updated to
+     * 3652ms" and ran 1,447 times in an eleven-minute log ring at info. It printed
+     * the running average under a label that reads as the measurement, so the
+     * number a reader took away was not the round trip they were following, and
+     * that round trip never appeared anywhere. Its sibling, the peer-test record,
+     * printed the average as a raw float - "3200.419ms" - with the same missing
+     * measurement.
+     * <p>
+     * The tunnel-test record sits at debug: one successful test is attributed to
+     * every hop of the tunnel that carried it, which is what made the record the
+     * largest single source of info lines, and the round trip is already aggregated
+     * once per test as the required stat {@code tunnel.testSuccessTime}, recorded
+     * by {@link net.i2p.router.tunnel.pool.TestJob#testSuccessful(int)}. The
+     * per-peer value stays readable on the peer stats page.
+     *
+     * @param what the measurement being folded in, named in full - "Tunnel test
+     *             round trip" or "Peer test round trip"
+     * @param peerTag the peer's log tag, from
+     *                {@link net.i2p.router.util.PeerLogFormatter#routerHashTag}
+     * @param measuredMs the round trip just measured, in ms
+     * @param averageMs the profile's weighted average after this measurement, in ms
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String latencyAverageLine(String what, String peerTag, long measuredMs, long averageMs) {
+        return what + " for " + peerTag + " -> Averaged into the profile" +
+               "\n* Measured: " + DataHelper.formatDuration(measuredMs) +
+               " * Average: " + DataHelper.formatDuration(averageMs);
     }
 
     /**
@@ -1066,8 +1102,9 @@ public class PeerProfile {
         _peerTestResponseTimeAvg = dampLatency(_peerTestResponseTimeAvg, ms);
         _peerTestTimeLastUpdate = _context.clock().now();
         if (_log.shouldInfo()) {
-            _log.info("Timed peer test average for [" + _peer.toShortBase64() +
-                      "] updated to " + (_peerTestResponseTimeAvg) + "ms");
+            _log.info(latencyAverageLine("Peer test round trip",
+                                         PeerLogFormatter.routerHashTag(_peer, _context.routerHash()),
+                                         (long) ms, (long) _peerTestResponseTimeAvg));
         }
     }
 
