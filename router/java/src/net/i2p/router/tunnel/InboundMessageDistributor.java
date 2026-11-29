@@ -238,7 +238,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
             if (out == null) {
                 if (_log.shouldInfo()) {
                     _log.info("No outbound tunnel to send the client message for [" +
-                              (_client != null ? _client.toShortBase64() : "null") + "] -> Type: " +
+                              (_client != null ? _client.toShortBase32() : "null") + "] -> Type: " +
                               msg.getType() + " * MsgID: " + msg.getUniqueId());
                 }
                 return;

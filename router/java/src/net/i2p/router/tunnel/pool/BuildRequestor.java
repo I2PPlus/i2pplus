@@ -460,7 +460,8 @@ public abstract class BuildRequestor {
                 // Sending the raw ShortTBM would expose the IBGW identity to
                 // the paired tunnel's endpoint; fail instead of leaking.
                 if (log.shouldWarn()) {
-                    log.warn("Cannot garlic-wrap inbound TunnelBuildMessage to " + ibgw + " for " + cfg.toShortString());
+                    log.warn("Cannot garlic-wrap inbound TunnelBuildMessage to [" +
+                             ibgw.toShortBase64() + "] for " + cfg.toShortString());
                 }
                 exec.buildComplete(cfg, peer != null ? OTHER_FAILURE : NO_NETDB, "Cannot wrap inbound TBM");
                 return false;
@@ -471,7 +472,7 @@ public abstract class BuildRequestor {
             log.info("Sending build request -> Awaiting the reply" +
                      "\n* Request MsgID: " + msg.getUniqueId() +
                      " * Reply MsgID: " + cfg.getReplyMessageId() +
-                     "\n* Tunnel: " + cfg.toShortString() + " * First hop: [" + ibgw.toShortBase32() + "]");
+                     "\n* Tunnel: " + cfg.toShortString() + " * First hop: [" + ibgw.toShortBase64() + "]");
         }
         ctx.tunnelDispatcher().dispatchOutbound(msg, pairedTunnel.getSendTunnelId(0), ibgw);
         return true;
@@ -559,10 +560,10 @@ public abstract class BuildRequestor {
                 cfg.setLastRequestMsgId(msg.getUniqueId());
                 if (log.shouldInfo()) {
                     log.info("Sending build request via an exploratory tunnel to [" +
-                             nextHop.toShortBase32() + "] for " + cfg.toShortString() +
-                             " [MsgID " + msg.getUniqueId() + "]" +
-                             "\n* Reply via: " +
-                             (pairedTunnel != null ? pairedTunnel.getLength() + " hops" : "none"));
+                             nextHop.toShortBase64() + "] -> Reply via " +
+                             (pairedTunnel != null ? pairedTunnel.getLength() + " hops" : "none") +
+                             "\n* Tunnel: " + cfg.toShortString() +
+                             " * MsgID: " + msg.getUniqueId());
                 }
                 ctx.tunnelDispatcher().dispatchOutbound(msg, outTunnel.getSendTunnelId(0), nextHop);
                 return;
@@ -583,9 +584,9 @@ public abstract class BuildRequestor {
 
         cfg.setLastRequestMsgId(msg.getUniqueId());
         if (log.shouldInfo()) {
-            log.info("Sending build request direct to [" + nextHop.toShortBase32() + "] for " + cfg.toShortString() +
-                     " [MsgID " + msg.getUniqueId() + "] -> Reply via " +
-                     (pairedTunnel != null ? pairedTunnel.getLength() + " hops" : "none"));
+            log.info("Sending build request direct to [" + nextHop.toShortBase64() + "] -> Reply via " +
+                     (pairedTunnel != null ? pairedTunnel.getLength() + " hops" : "none") +
+                     " * MsgID: " + msg.getUniqueId());
         }
 
         OutNetMessage outMsg = new OutNetMessage(ctx, msg, ctx.clock().now() + effectiveTimeout, PRIORITY, peer);

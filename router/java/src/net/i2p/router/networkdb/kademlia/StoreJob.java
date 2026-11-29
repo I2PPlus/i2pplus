@@ -527,7 +527,7 @@ abstract class StoreJob extends JobImpl {
                 MessageWrapper.WrappedMessage wm = MessageWrapper.wrap(ctx, msg, client, peer);
                 if (wm == null) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Failed garlic encrypting from client: [" + client.toShortBase64() + "]");
+                        _log.warn("Failed garlic encrypting from client: [" + client.toShortBase32() + "]");
                     }
                     fail();
                     return;
@@ -538,7 +538,7 @@ abstract class StoreJob extends JobImpl {
                 sent = MessageWrapper.wrap(ctx, msg, peer); // force full ElG for ECIES-only
                 if (sent == null) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Failed garlic encrypting from client: [" + client.toShortBase64() + "]");
+                        _log.warn("Failed garlic encrypting from client: [" + client.toShortBase32() + "]");
                     }
                     fail();
                     return;

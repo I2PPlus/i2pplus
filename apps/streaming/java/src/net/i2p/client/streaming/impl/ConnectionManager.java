@@ -2708,7 +2708,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                   }
                   if (admitted) {
                       if (_log.shouldDebug()) {
-                          _log.debug("Reusing pooled connection to [" + destHash.toShortBase64() + "]");
+                          _log.debug("Reusing pooled connection to [" + destHash.toShortBase32() + "]");
                       }
                       // Skip to post-creation setup (fromPool=true — skip cooldown)
                       return finalizeConnection(pooled, peer, opts, connectStart, true);
@@ -2846,7 +2846,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                   // shared outcome block below is what counts the refusal.
                   con.setConnectionError(backoffError(gate.remainingMs));
                   refused = true;
-                  _log.warnThrottled("connect-backoff-" + destHash.toShortBase64(),
+                  _log.warnThrottled("connect-backoff-" + destHash.toShortBase32(),
                                      backoffRefusal(destHash, gate.remainingMs, gate.strikes));
               } else if (gate.waitMs > 0) {
                   Long lw = _cooldownWarned.get(destHash);
@@ -2854,7 +2854,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                   if (shouldLogCooldownWarn(lastWarn, _context.clock().now(), gate.waitMs)) {
                       _cooldownWarned.put(destHash, Long.valueOf(_context.clock().now()));
                       if (_log.shouldDebug())
-                          _log.debug("Delaying connect to [" + destHash.toShortBase64() +
+                          _log.debug("Delaying connect to [" + destHash.toShortBase32() +
                                      "] -> Cooling down for " +
                                      DataHelper.formatDuration(gate.waitMs) +
                                      " * Consecutive failures: " + gate.strikes);
@@ -2895,7 +2895,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
           // line here would say the same connect twice, and "failed in 0ms" would
           // read as a measurement when nothing was attempted.
           if (_log.shouldInfo() && !refused) {
-              _log.info(connectResultLine(destHash.toShortBase64(), con.getConnectionError(),
+              _log.info(connectResultLine(destHash.toShortBase32(), con.getConnectionError(),
                                           connectElapsed));
           }
            // Record failure for cooldown; a success forgets the record only if the
@@ -3366,7 +3366,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
             // Evict stale entries
             if (pc.isStale(maxIdle, now)) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Evicting stale pooled connection to [" + destHash.toShortBase64() + "]");
+                    _log.debug("Evicting stale pooled connection to [" + destHash.toShortBase32() + "]");
                 }
                 pc.connection.disconnect(false, false);
                 continue;
@@ -3375,7 +3375,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
             if (pc.connection.getIsConnected() && pc.connection.getConnectionError() == null) {
                 pc.touch(now);
                 if (_log.shouldDebug()) {
-                    _log.debug("Reusing pooled connection to [" + destHash.toShortBase64() + "]" +
+                    _log.debug("Reusing pooled connection to [" + destHash.toShortBase32() + "]" +
                                " (idle " + (now - pc.pooledAt) + "ms)");
                 }
                 return pc.connection;
@@ -3428,7 +3428,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         pool.addLast(pc);
 
         if (_log.shouldDebug()) {
-            _log.debug("Pooled connection to [" + destHash.toShortBase64() + "]" +
+            _log.debug("Pooled connection to [" + destHash.toShortBase32() + "]" +
                        " (pool size: " + pool.size() + ")");
         }
     }

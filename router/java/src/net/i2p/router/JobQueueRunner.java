@@ -262,7 +262,9 @@ class JobQueueRunner extends I2PThread {
                     _currentJob = null;
                     _lastEnd = lastActive;
                 } catch (Exception t) {
-                    _log.log(Log.CRIT, "Job failed" + (job != null ? ": " + job.getName() : "") + " * Runner " + _id, t);
+                    _log.log(Log.CRIT, "Job failed -> " +
+                             (job != null ? job.getName() : "unnamed job") +
+                             " * Runner: " + _id, t);
                 }
             }
         } finally {
