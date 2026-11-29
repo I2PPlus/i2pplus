@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Webserver launcher tests</title>
+</head>
+<body>
+<p>
+    The pure decisions behind the webserver launcher:
+    {@code JettyStartArgSuffixTest} for the suffix test applied to each startup
+    argument. That test decides whether an argument is loaded as a properties
+    file or handed to the XML configuration parser, and whether the gzip and
+    rewrite handler configs were named at all. The fold has to ignore case
+    without following the JVM's default locale, or an argument carrying an
+    upper-case I stops matching its own suffix. Run by <code>ant test</code>
+    at the top level.
+</p>
+</body>
+</html>

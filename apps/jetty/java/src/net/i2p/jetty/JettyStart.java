@@ -10,6 +10,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import net.i2p.I2PAppContext;
@@ -83,6 +84,23 @@ public class JettyStart implements ClientApp {
     }
 
     /**
+     * Whether a startup argument names a file with this suffix. The comparison
+     * ignores case, and folds the case with ROOT rather than the JVM's default
+     * locale: under tr and az an ASCII 'I' folds to a dotless ı, and then an
+     * argument carrying one matches none of the suffixes, so the gzip handler,
+     * the rewrite handler and the properties file would each be quietly skipped
+     * at webserver start. Package-visible so the fold can be pinned by test.
+     *
+     * @param arg the startup argument, a path as passed on the command line
+     * @param suffix the lower-case suffix to look for, e.g. {@code ".properties"}
+     * @return true if the argument names a file with this suffix, whatever the JVM locale
+     * @since 0.9.72+
+     */
+    static boolean matchesSuffix(String arg, String suffix) {
+        return arg.toLowerCase(Locale.ROOT).endsWith(suffix);
+    }
+
+    /**
      * Modified from XmlConfiguration.main()
      *
      * @param args the command line arguments, Jetty XML config files and properties
@@ -98,9 +116,9 @@ public class JettyStart implements ClientApp {
             boolean found = false;
             File path = new File(".");
             for (int i = 0; i < args.length; i++) {
-                if (args[i].toLowerCase().endsWith(".properties"))
+                if (matchesSuffix(args[i], ".properties"))
                     continue;
-                if (args[i].toLowerCase().endsWith(GZIP_CONFIG)) {
+                if (matchesSuffix(args[i], GZIP_CONFIG)) {
                     found = true;
                     break;
                 }
@@ -129,9 +147,9 @@ public class JettyStart implements ClientApp {
             }
             found = false;
             for (int i = 0; i < args.length; i++) {
-                if (args[i].toLowerCase().endsWith(".properties"))
+                if (matchesSuffix(args[i], ".properties"))
                     continue;
-                if (args[i].toLowerCase().endsWith(REWRITE_CONFIG)) {
+                if (matchesSuffix(args[i], REWRITE_CONFIG)) {
                     found = true;
                     break;
                 }
@@ -164,7 +182,7 @@ public class JettyStart implements ClientApp {
         XmlConfiguration last=null;
         for (int i = 0; i < args.length; i++) {
             File f = new File(args[i]);
-            if (args[i].toLowerCase().endsWith(".properties")) {
+            if (matchesSuffix(args[i], ".properties")) {
                 InputStream in = null;
                 try {
                     in = new FileInputStream(f);
