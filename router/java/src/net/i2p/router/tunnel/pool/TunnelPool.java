@@ -7076,8 +7076,8 @@ public class TunnelPool {
                 if (ts == TunnelTestStatus.UNTESTED && cfg.getVerifiedBytesTransferred() <= 0) {continue;}
                 long age = now - lastTraffic;
                 cfg.clearTestFailures();
-                if (_log.shouldWarn()) {
-                    _log.warn(toString() + " -> Marked " + tunnelDirection() + "tunnel good on traffic" +
+                if (_log.shouldInfo()) {
+                    _log.info(toString() + " -> Marked " + tunnelDirection() + "tunnel good on traffic" +
                               "\n* Promoted from " + ts.name().toLowerCase(Locale.ROOT) +
                               " * Verified bytes: " + cfg.getVerifiedBytesTransferred() +
                               " * Last real traffic: " + age + "ms ago");
