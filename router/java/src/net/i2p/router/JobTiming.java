@@ -101,7 +101,22 @@ public class JobTiming implements Clock.ClockUpdateListener {
     public void end(long now) { _actualEnd = now; }
 
     /**
-     * Adjust all timing values by the specified delta.
+     * Adjust all timing values by the specified delta, after a clock change.
+     * <p>
+     * The compound updates below are safe without atomics, and the reason is
+     * the writer set, not the field type. {@link #offsetChanged(long)} has one
+     * caller, {@code JobQueue.updateJobTimings()}, reached from the clock's
+     * offset and shift listeners — both notified under the clock's own monitor,
+     * so two clock changes cannot overlap — and it visits each timing at most
+     * once per change through an identity set. So no two threads shift the
+     * same timing at once. A {@link #setStartAfter(long)} racing with this one
+     * overwrites a shifted value, and that is the correct outcome: a requeue
+     * stamps a fresh start from a clock that already carries the new offset, so
+     * it supersedes the shift rather than losing it. The fields stay
+     * {@code volatile} for the readers — the scheduler's walk and the lag
+     * statistics — not to make these updates atomic.
+     *
+     * @param delta the clock change, in milliseconds
      */
     public void offsetChanged(long delta) {
         if (_start != 0) _start += delta;
