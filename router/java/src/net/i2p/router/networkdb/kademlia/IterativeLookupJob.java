@@ -120,8 +120,7 @@ class IterativeLookupJob extends JobImpl {
         }
 
         if (log.shouldInfo()) {
-            log.info("IterativeLookup -> DbSearchReplyMsg\n* Processed: " + newPeers +
-                     " new, " + oldPeers + " old, and " + invalidPeers + " invalid hashes");
+            log.info(replyLine(_search.getKey(), from, newPeers, oldPeers, invalidPeers));
         }
 
         long timeSent = _search.timeSent(from);
@@ -130,6 +129,31 @@ class IterativeLookupJob extends JobImpl {
         }
         _search.markSawReply();
         _search.failed(from, false);
+    }
+
+    /**
+     * The line for a search reply that has been taken apart: who sent it, what
+     * we were looking for, and what came of the hashes it named.
+     * <p>
+     * The line used to name the I2NP message type instead of saying what the
+     * router did, and ran its three counts together as one sentence - "3 new,
+     * 5 old, and 1 invalid hashes" - with no unit or object on any of them, and
+     * no identifier telling a reader which of the searches running at that
+     * moment the reply belonged to.
+     *
+     * @param key the netdb key we are looking up
+     * @param from the peer that sent the reply
+     * @param newPeers hashes we have not queried yet
+     * @param oldPeers hashes we have already queried, or that are not usable
+     * @param invalidPeers hashes that cannot be queried - us, or the sender
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String replyLine(Hash key, Hash from, int newPeers, int oldPeers, int invalidPeers) {
+        return "Search reply processed -> Chasing the peers it names" +
+               "\n* From: [" + from.toShortBase64() + "] * Looking up: [" + key.toShortBase64() + "]" +
+               "\n* New Peers: " + newPeers + " * Queried Peers: " + oldPeers +
+               " * Invalid Peers: " + invalidPeers;
     }
 
     @Override

@@ -73,11 +73,10 @@ class IterativeLookupSelector implements MessageSelector {
             DatabaseSearchReplyMessage dsrm = (DatabaseSearchReplyMessage)message;
             if (_search.getKey().equals(dsrm.getSearchKey())) {
                 // Got a netDb reply pointing us at other floodfills...
-                if (_log.shouldInfo()) {
+                if (_log.shouldDebug()) {
                     Hash from = dsrm.getFromHash();
-                    _log.info("Processing search reply from [" + from.toShortBase64() + "] via IterativeLookup for [" +
-                              _search.getKey().toShortBase64() + "]");
-                    if (_log.shouldDebug()) _log.debug("Search reply: " + this);
+                    _log.debug(replyQueuedLine(_search.getKey(), from));
+                    _log.debug("Search reply: " + this);
                 }
 
                 // was inline, now in IterativeLookupJob due to deadlocks
@@ -87,6 +86,25 @@ class IterativeLookupSelector implements MessageSelector {
             }
         }
         return false;
+    }
+
+    /**
+     * The line for a search reply that has been handed off for processing: who
+     * sent it and what we were looking for.
+     * <p>
+     * This is the same event as the one {@link IterativeLookupJob} reports at
+     * info, and that line carries the counts this one has nothing to add, so
+     * the pair used to write two records per reply - 7,841 of them in an
+     * 18-minute ring - for one search reply.
+     *
+     * @param key the netdb key we are looking up
+     * @param from the peer that sent the reply
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String replyQueuedLine(Hash key, Hash from) {
+        return "Search reply received -> Queued a job to process it" +
+               " * From: [" + from.toShortBase64() + "] * Looking up: [" + key.toShortBase64() + "]";
     }
 
     /**
