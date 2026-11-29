@@ -15,6 +15,9 @@
     {@code SubscriptionMetadataTest} for the subscription metadata round trip -
     the etags, last-modified and last-fetched files are keyed by subscription URL,
     and a URL of any case has to find its own entry.
+    {@code HostCheckerBlacklistKeyTest} for the case fold the host blacklist is
+    stored and looked up with - both sides must use the same one, and it must not
+    follow the JVM's default locale.
     Run by <code>ant test</code> at the top level.
 </p>
 </body>

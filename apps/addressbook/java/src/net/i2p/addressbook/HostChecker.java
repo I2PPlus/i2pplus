@@ -229,7 +229,9 @@ public class HostChecker {
                     if (PROP_PING_INTERVAL.equals(key)) {
                         try {
                             String rawValue = value;
-                            boolean isMinutes = rawValue.toUpperCase().endsWith("M");
+                            // ROOT: 'm' to 'M' is stable in every locale, but a locale-dependent
+                            // fold here is a trap for whoever widens the suffix set later
+                            boolean isMinutes = rawValue.toUpperCase(Locale.ROOT).endsWith("M");
                             if (isMinutes) {
                                 rawValue = rawValue.substring(0, rawValue.length() - 1).trim();
                             }
@@ -2533,6 +2535,22 @@ public class HostChecker {
         }
     }
 
+    /**
+     * The form a host is stored and looked up in the blacklist with: trimmed and
+     * case-folded with ROOT rather than the JVM's default locale. The loader and
+     * the lookup must both use this - under tr and az an ASCII 'I' folds to a
+     * dotless ı, so a host stored with one fold and searched for with the other
+     * simply would not be found, and a host the operator excluded would get
+     * pinged anyway. Package-visible so the fold can be pinned by test.
+     *
+     * @param host the host as read from the blacklist file or from a check request
+     * @return the blacklist key for that host
+     * @since 0.9.72+
+     */
+    static String blacklistKey(String host) {
+        return host.trim().toLowerCase(Locale.ROOT);
+    }
+
     /** Reads the blacklisted hosts from the file. */
     private void loadBlacklist() {
         try {
@@ -2550,7 +2568,7 @@ public class HostChecker {
             Set<String> newBlacklist = new HashSet<>();
             List<String> lines = Files.readAllLines(_blacklistFile.toPath());
             for (String line : lines) {
-                line = line.trim().toLowerCase();
+                line = blacklistKey(line);
                 if (!line.isEmpty() && !line.startsWith("#")) {
                     newBlacklist.add(line);
                 }
@@ -2581,7 +2599,7 @@ public class HostChecker {
         try {
             loadBlacklist();
             synchronized (this) {
-                return _blacklistedHosts.contains(hostname.toLowerCase());
+                return _blacklistedHosts.contains(blacklistKey(hostname));
             }
         } catch (Exception e) {
             if (_log.shouldDebug()) {
