@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -6815,15 +6816,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
               // STAT_PERIOD has already moved once in this line of work, and a
               // literal divisor would silently report a wrong rate rather than
               // fail when it moves again.
-              .append(String.format("%.1f", dupEvents / (STAT_PERIOD / 1000.0d)));
+              .append(String.format(Locale.ROOT, "%.1f", dupEvents / (STAT_PERIOD / 1000.0d)));
             if (!Double.isNaN(avgDupSize) && avgDupSize >= 0.0d) {
-                sb.append(" * Dup size: ").append(String.format("%.0f", avgDupSize)).append("B(5m)");
+                sb.append(" * Dup size: ").append(String.format(Locale.ROOT, "%.0f", avgDupSize)).append("B(5m)");
             }
         } else if (!Double.isNaN(avgDupSize) && avgDupSize >= 0.0d) {
             // The resend size, labelled with its window: it is read on the 5 minute
             // window, not the 60 s the event counts come from, so leaving it bare
             // would invite the same cross-window comparison the labels above prevent.
-            sb.append("\n* Dup size: ").append(String.format("%.0f", avgDupSize)).append("B(5m)");
+            sb.append("\n* Dup size: ").append(String.format(Locale.ROOT, "%.0f", avgDupSize)).append("B(5m)");
         }
         if (congested || memory) {
             sb.append("\n*");

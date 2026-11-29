@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -1590,7 +1591,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
 
         int configuredThreshold = _context.getProperty(PROP_SLOW_TUNNEL_THRESHOLD, DEFAULT_SLOW_THRESHOLD_MS);
         if (_log.shouldInfo()) {
-            _log.info("Replacing slow tunnels -> Average latency: " + String.format("%.0f", avg) + "ms"
+            _log.info("Replacing slow tunnels -> Average latency: " + String.format(Locale.ROOT, "%.0f", avg) + "ms"
                       + " * Minimum latency: " + minLatency + "ms"
                       + "\n* Configured threshold: " + configuredThreshold + "ms");
         }
@@ -1602,7 +1603,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             threshold = Math.max(avg, DEFAULT_MIN_SLOW_THRESHOLD);
         }
         if (_log.shouldDebug()) {
-            _log.debug("Replacing slow tunnels -> Using threshold: " + String.format("%.0f", threshold) + "ms");
+            _log.debug("Replacing slow tunnels -> Using threshold: " + String.format(Locale.ROOT, "%.0f", threshold) + "ms");
         }
 
         // Second pass: identify and remove slow tunnels

@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -1584,7 +1585,7 @@ private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
                      (established || connecting ? " has a transport session" : " has no transport session") +
                      "\n* Attempts: " + attempt + " of " + attempts +
                      " * Remaining candidates: " + remaining +
-                     " * Build success ratio: " + String.format("%.2f", buildSuccess));
+                     " * Build success ratio: " + String.format(Locale.ROOT, "%.2f", buildSuccess));
         }
     }
 

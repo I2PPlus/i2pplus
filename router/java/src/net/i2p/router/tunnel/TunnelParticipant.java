@@ -1,5 +1,6 @@
 package net.i2p.router.tunnel;
 
+import java.util.Locale;
 import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
 import net.i2p.data.i2np.I2NPMessage;
@@ -30,18 +31,24 @@ class TunnelParticipant {
     private final HopProcessor _processor;
 
     /**
-     * Format a bandwidth value in B/s to a human-readable string.
+     * Format a bandwidth value in B/s to a human-readable string, for the
+     * allocation lines this class logs at init and on every re-allocation. The
+     * decimal separator is ROOT's, not the JVM default locale's: a comma in a
+     * log line breaks the {@code key: value} form the console and every log
+     * parser read, and the same router would then render its own bandwidth two
+     * ways depending on the machine it runs on. Package-visible so the
+     * separator can be pinned by test.
      *
      * @param bps the bandwidth in bytes per second
      * @return the value with a B/s, KB/s, MB/s or GB/s unit chosen by magnitude
      */
-    private static String formatBandwidth(int bps) {
+    static String formatBandwidth(int bps) {
         if (bps >= 1000000000) {
-            return String.format("%.2fGB/s", bps / 1000000000.0);
+            return String.format(Locale.ROOT, "%.2fGB/s", bps / 1000000000.0);
         } else if (bps >= 1000000) {
-            return String.format("%.2fMB/s", bps / 1000000.0);
+            return String.format(Locale.ROOT, "%.2fMB/s", bps / 1000000.0);
         } else if (bps >= 1000) {
-            return String.format("%.2fKB/s", bps / 1000.0);
+            return String.format(Locale.ROOT, "%.2fKB/s", bps / 1000.0);
         } else {
             return bps + "B/s";
         }

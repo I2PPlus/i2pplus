@@ -1,6 +1,7 @@
 package net.i2p.router.networkdb.kademlia;
 
 import java.util.List;
+import java.util.Locale;
 import net.i2p.crypto.SigType;
 import net.i2p.data.Hash;
 import net.i2p.data.router.RouterAddress;
@@ -310,7 +311,7 @@ class FloodfillMonitorJob extends JobImpl {
             final RouterContext rc = getContext();
             RouterAddress ra = getContext().router().getRouterInfo().getTargetAddress("SSU2");
             String ssu2 = ra != null ? ra.toString() : "none";
-            final String log = String.format(
+            final String log = String.format(Locale.ROOT,
                     "Floodfill criteria breakdown: happy=%b, capabilities=%s, maxLag=%d, known=%d, " +
                     "active=%d, participating=%d, offset=%d, ssuAddr=%s ElG=%f",
                     happy,

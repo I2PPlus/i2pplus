@@ -7375,8 +7375,8 @@ public class ProfileOrganizer {
         if (_log.shouldDebug()) {
             _log.debug("Demoting peer from fast tier (startup): [" +
                        profile.getPeer().toShortBase64() +
-                       "]\n* ratio: " + String.format("%.2f", ratio * 100) + "% below " +
-                       String.format("%.0f", threshold * 100) + "% threshold");
+                       "]\n* ratio: " + String.format(Locale.ROOT, "%.2f", ratio * 100) + "% below " +
+                       String.format(Locale.ROOT, "%.0f", threshold * 100) + "% threshold");
         }
         return true;
     }
@@ -7409,7 +7409,7 @@ public class ProfileOrganizer {
                 long remaining = (TUNNEL_DEMOTION_COOLDOWN_MS - (now - lastBwReject)) / 60000;
                  _log.debug("Demoting peer from high-cap tier (bandwidth cooldown active): [" +
                             profile.getPeer().toShortBase64() +
-                            "]\n* ratio: " + String.format("%.2f", ratio * 100) + "%" +
+                            "]\n* ratio: " + String.format(Locale.ROOT, "%.2f", ratio * 100) + "%" +
                             " (" + agreed + " accept / " + rejected + " reject / " +
                             timedOut + " timeout)" +
                             "\n* Cooldown: " + remaining + " min remaining");
@@ -7420,7 +7420,7 @@ public class ProfileOrganizer {
         if (_log.shouldDebug()) {
              _log.debug("Demoting peer from high-cap tier due to low tunnel acceptance: [" +
                         profile.getPeer().toShortBase64() +
-                        "]\n* ratio: " + String.format("%.2f", ratio * 100) + "%" +
+                        "]\n* ratio: " + String.format(Locale.ROOT, "%.2f", ratio * 100) + "%" +
                         " (" + agreed + " accept / " + rejected + " reject / " +
                         timedOut + " timeout)");
         }

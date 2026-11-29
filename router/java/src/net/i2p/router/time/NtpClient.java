@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.i2p.I2PAppContext;
@@ -227,7 +228,7 @@ public class NtpClient {
             if (log != null && log.shouldInfo()) {
                 double roundTripDelay = (destinationTimestamp - msg.originateTimestamp) -
                                         (msg.receiveTimestamp - msg.transmitTimestamp);
-                log.info(String.format("NTP time synchronization info from %s - RTT: %.3f sec, Local clock offset: %.6f sec",
+                log.info(String.format(Locale.ROOT, "NTP time synchronization info from %s - RTT: %.3f sec, Local clock offset: %.6f sec",
                         packet.getAddress().getHostAddress(), roundTripDelay, localClockOffset));
             }
             return result;

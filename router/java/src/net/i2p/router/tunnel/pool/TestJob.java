@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -4047,7 +4048,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
 
         if (_log.shouldDebug()) {
             _log.debug("Tunnel Test [#" + _testId + "] succeeded in " + ms + "ms\n* " + _cfg + " (Success rate: " +
-                       String.format("%.1f%%", getSuccessRate() * 100) + ")");
+                       String.format(Locale.ROOT, "%.1f%%", getSuccessRate() * 100) + ")");
         }
 
         // Clean up session tags

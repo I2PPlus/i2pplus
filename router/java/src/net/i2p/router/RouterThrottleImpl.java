@@ -1,5 +1,6 @@
 package net.i2p.router;
 
+import java.util.Locale;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.peermanager.TunnelHistory;
 import net.i2p.stat.Rate;
@@ -510,7 +511,7 @@ public class RouterThrottleImpl implements RouterThrottle {
                                            (int) (pctFull * 100) + "% used" +
                                            "\n* Available: " + availBps + "B/s * Allowance: " + (int) maxBps + "B/s" +
                                            " * In use: " + used + "B/s" +
-                                           " * Reject probability: " + String.format("%.2f", probReject) +
+                                           " * Reject probability: " + String.format(Locale.ROOT, "%.2f", probReject) +
                                            " * Tunnels: " + numTunnels +
                                            " * Estimated requirement: " + bytesAllocated + "B/s");
                     }

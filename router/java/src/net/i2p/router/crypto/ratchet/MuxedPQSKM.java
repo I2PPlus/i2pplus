@@ -2,6 +2,7 @@ package net.i2p.router.crypto.ratchet;
 
 import java.io.IOException;
 import java.io.Writer;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.crypto.EncType;
@@ -166,7 +167,9 @@ public class MuxedPQSKM extends SessionKeyManager {
         if (success && total > 0 && (total % 25) == 0 && _log.shouldInfo()) {
             double ecRatio = total > 0 ? (double) ec / total * 100.0 : 0.0;
             double pqRatio = total > 0 ? (double) pq / total * 100.0 : 0.0;
-            String status = String.format("PQ vs EC decrypt ratios after %d attempts - EC: %d (%.1f%%) PQ: %d (%.1f%%) - Prefer ratchet: %s",
+            String status = String.format(Locale.ROOT,
+                                          "PQ vs EC decrypt ratios after %d attempts - " +
+                                          "EC: %d (%.1f%%) PQ: %d (%.1f%%) - Prefer ratchet: %s",
                                           total, ec, ecRatio, pq, pqRatio, preferRatchetNow());
 
             // Add warnings for concerning patterns

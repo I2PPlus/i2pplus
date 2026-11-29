@@ -20,6 +20,7 @@ import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.Timer;
@@ -335,7 +336,7 @@ public class ReverseDnsLookup {
         int size = rdnsCache.size();
         int maxSize = MAX_RDNS_CACHE_SIZE;
         double utilization = (double) size / maxSize * 100;
-        return String.format("RDNS Cache: %d/%d entries (%.1f%% utilized)", size, maxSize, utilization);
+        return String.format(Locale.ROOT, "RDNS Cache: %d/%d entries (%.1f%% utilized)", size, maxSize, utilization);
     }
 
     /**

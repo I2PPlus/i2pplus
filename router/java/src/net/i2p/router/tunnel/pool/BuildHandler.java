@@ -3,6 +3,7 @@ package net.i2p.router.tunnel.pool;
 import static net.i2p.router.tunnel.pool.BuildExecutor.Result.*;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -568,18 +569,21 @@ public class BuildHandler implements Runnable {
     static final String STAT_CONGESTION_DROP_RECENT_VERSION = "tunnel.dropTunnelFromCongestionCapabilityRecentVersion";
 
     /**
-     * Formats a rate for the stats display.
+     * Formats a tunnel's allocated bandwidth for the join log line. The decimal
+     * separator is ROOT's, not the JVM default locale's - a comma would break
+     * the {@code key: value} form of the line the log is written in.
+     * Package-visible so the separator can be pinned by test.
      *
      * @param bps the rate, in bytes per second
-     * @return the text to show
+     * @return the value with a B/s, KB/s, MB/s or GB/s unit chosen by magnitude
      */
-    private static String formatBandwidth(int bps) {
+    static String formatBandwidth(int bps) {
         if (bps >= 1000000000) {
-            return String.format("%.2fGB/s", bps / 1000000000.0);
+            return String.format(Locale.ROOT, "%.2fGB/s", bps / 1000000000.0);
         } else if (bps >= 1000000) {
-            return String.format("%.2fMB/s", bps / 1000000.0);
+            return String.format(Locale.ROOT, "%.2fMB/s", bps / 1000000.0);
         } else if (bps >= 1000) {
-            return String.format("%.2fKB/s", bps / 1000.0);
+            return String.format(Locale.ROOT, "%.2fKB/s", bps / 1000.0);
         } else {
             return bps + "B/s";
         }

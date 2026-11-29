@@ -15,6 +15,7 @@ import java.util.HashSet;
 import net.i2p.stat.RateConstants;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -794,7 +795,7 @@ public class FloodfillPeerSelector extends PeerSelector {
                 if (_log.shouldWarn()) {
                     _log.warn("Banning an unresponsive floodfill for " + DataHelper.formatDuration(30*60*1000L) +
                               " and disconnecting -> [" + entry.toShortBase64() + "]" +
-                              "\n* Fail rate: " + String.format("%.2f", failRate.getAverageValue()) +
+                              "\n* Fail rate: " + String.format(Locale.ROOT, "%.2f", failRate.getAverageValue()) +
                               " * Failures: " + failRate.getLifetimeEventCount() +
                               (ipPort != null ? " * IP: " + ipPort : "") +
                               " * Version: " + info.getVersion() + " * Caps: " + caps);

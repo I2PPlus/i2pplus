@@ -1,5 +1,6 @@
 package net.i2p.router.transport.udp;
 
+import java.util.Locale;
 import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 import net.i2p.util.BandwidthEstimator;
@@ -113,7 +114,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
             _acked = 0;
             _tAck = now;
             if (_log.shouldDebug()) {
-                _log.debug(String.format("Initial sample: %d bytes over %d ms → %.4f B/ms (%s/s)",
+                _log.debug(String.format(Locale.ROOT, "Initial sample: %d bytes over %d ms → %.4f B/ms (%s/s)",
                                          acked, deltaT, _bKFiltered, formatRate(_bKFiltered * 1000)));
             }
         } else {
@@ -207,7 +208,7 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
         _tAck = time;
         if (_log.shouldDebug()) {
             String rate = formatRate(_bK_ns_est * 1000);
-            _log.debug(String.format("%dB over %d ms → %.4fB/ms (%s/s)", packets, deltaT, bkdt, rate));
+            _log.debug(String.format(Locale.ROOT, "%dB over %d ms → %.4fB/ms (%s/s)", packets, deltaT, bkdt, rate));
         }
     }
 
@@ -241,6 +242,6 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
      */
     @Override
     public synchronized String toString() {
-        return String.format("Bandwidth: %.4f B/ms (%s/s) @ %d ms", _bKFiltered, formatRate(_bKFiltered * 1000), _tAck);
+        return String.format(Locale.ROOT, "Bandwidth: %.4f B/ms (%s/s) @ %d ms", _bKFiltered, formatRate(_bKFiltered * 1000), _tAck);
     }
 }
