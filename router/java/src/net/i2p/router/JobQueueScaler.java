@@ -92,6 +92,9 @@ import net.i2p.util.SystemVersion;
  * before the scale</li>
  * <li>If lag, maxLag, message delay, or ready jobs INCREASED after scaling,
  * rolls back — but only after 2 checks in a row look degraded</li>
+ * <li>A scale-up that shortened none of those waits is counted in
+ * {@code jobQueue.scaleUpNoEffect}. Not worse is not better: that verdict used
+ * to read as a help, clear the failure counter, and keep the threads</li>
  * <li>Jobs dropped after the scale event force the rollback. Drops from before
  * it are the reason the scale was made, so the verdict compares the stat's event
  * count against the count captured before the scale, not the trigger's window</li>
@@ -218,6 +221,15 @@ class JobQueueScaler implements Runnable {
     private static final double LAG_INCREASE_THRESHOLD = 1.5; // Allow 50% lag increase before rollback (was 2.0 = 100%)
     /** Backlog growth tolerated after a scale before rollback. */
     private static final double READY_JOBS_INCREASE_THRESHOLD = 1.5; // Allow 50% increase before rollback (was 2.0 = 100%)
+    /**
+     * Share of a pre-scale metric a scale-up has to remove for the change to
+     * count as an effect at all. The feedback check only asks whether things got
+     * worse, so a scale-up that left every number where it found it is judged
+     * fine, costs its runner threads, and appears in no stat. A quarter is well
+     * past the 1.5x band the degradation side tolerates in the other direction,
+     * so a quiet interval cannot manufacture the count.
+     */
+    private static final double EFFECT_MIN_IMPROVEMENT = 0.25;
 
     /** Delay samples kept, a 12 second window at 2s checks. */
     private static final int MSG_DELAY_HISTORY_SIZE = 6; // samples, 12s window at 2s interval
@@ -563,6 +575,13 @@ class JobQueueScaler implements Runnable {
         // here; the log line names which one fired.
         context.statManager().createRateStat("jobQueue.scaleStepCapped",
             "Scale-ups with the runner step bounded", "JobQueue",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        // A scale-up that left every queue number where it found it. The
+        // feedback check only asks whether things got worse, so this is the one
+        // outcome that was invisible: runners added, lag and send wait unmoved,
+        // verdict "fine", no stat.
+        context.statManager().createRateStat("jobQueue.scaleUpNoEffect",
+            "Scale-ups that shortened no wait at all", "JobQueue",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
     }
 
@@ -1997,12 +2016,27 @@ class JobQueueScaler implements Runnable {
                 }
             }
         } else {
-            // Scaling helped - reset failure counter
+            // Not worse is not the same as better. The old reading called this
+            // "helped" and cleared the failure counter on it, so a scale-up that
+            // moved nothing looked like a success and cost the runner threads it
+            // had just created.
             if (_consecutiveFailedScaleUps > 0) {
                 _consecutiveFailedScaleUps = 0;
                 _isInExtendedCooldown = false;
                 if (_log.shouldInfo()) {
-                    _log.info("Scale-up helped -> Resetting the failure counter");
+                    _log.info("Scale-up did not make things worse -> Resetting the failure counter");
+                }
+            }
+            if (feedbackIneffective(snapshot, currentAvgLag, currentHandoffDelay,
+                                    smoothReadyJobs, smoothMaxLag)) {
+                _context.statManager().addRateData("jobQueue.scaleUpNoEffect", 1);
+                if (_log.shouldInfo()) {
+                    _log.info("Scale-up changed nothing -> Keeping the runners and counting it" +
+                              "\n* Runners added: " + snapshot.runnersAdded +
+                              " * Average lag: " + snapshot.avgLag + "ms to " + currentAvgLag + "ms" +
+                              " * Maximum lag: " + snapshot.smoothMaxLag + "ms to " + smoothMaxLag + "ms" +
+                              "\n* Ready jobs: " + snapshot.smoothReadyJobs + " to " + smoothReadyJobs +
+                              " * Send wait: " + snapshot.handoffDelay + "ms to " + currentHandoffDelay + "ms");
                 }
             }
         }
@@ -2041,6 +2075,64 @@ class JobQueueScaler implements Runnable {
             && smoothReadyJobs > snapshot.smoothReadyJobs * READY_JOBS_INCREASE_THRESHOLD) {return true;}
         return snapshot.handoffDelay > 0
                && currentHandoffDelay > snapshot.handoffDelay * LAG_INCREASE_THRESHOLD;
+    }
+
+    /**
+     * Pure decision: did the last scale-up leave every queue number where it
+     * found it?
+     * <p>
+     * The degradation check asks only whether things got worse, so a scale-up
+     * that changed nothing is judged "not degraded", keeps its runners, resets
+     * the failure counter, and never shows up anywhere. That is the failure mode
+     * the goal is most sensitive to — runners added, message delay and job lag
+     * unmoved — and it is invisible to every existing stat. Counting it is the
+     * cheap half; whether it should also cost the scale-up an attempt against
+     * the circuit breaker is a decision for when the number exists.
+     * <p>
+     * A scale-up taken with nothing to improve — a subsystem's lease floor, on a
+     * queue already at zero lag — is not counted: there was no wait for it to
+     * shorten, so "no effect" says nothing about it.
+     * <p>
+     * This measures improvement only, not harm: a scale-up that made one wait
+     * worse answers the same way as one that changed nothing. The caller reaches
+     * this verdict only when {@link #feedbackDegraded} has already declined the
+     * scale-up, so the two never both claim it, and repeating the degradation
+     * thresholds here would be a second copy of them to keep in step.
+     *
+     * @param snapshot the state captured before the scale-up
+     * @param currentAvgLag ms average job lag now
+     * @param currentHandoffDelay ms of pre-transport send wait now
+     * @param smoothReadyJobs 1-minute average ready jobs now
+     * @param smoothMaxLag ms 1-minute average worst ready-job lag now
+     * @return true when the scale-up had a wait to shorten and shortened none of
+     *         them
+     * @since 0.9.72+
+     */
+    static boolean feedbackIneffective(PreScaleSnapshot snapshot, long currentAvgLag,
+                                       long currentHandoffDelay, long smoothReadyJobs,
+                                       long smoothMaxLag) {
+        boolean anythingToShorten = snapshot.avgLag > 0 || snapshot.handoffDelay > 0 ||
+                                    snapshot.smoothReadyJobs > 0 || snapshot.smoothMaxLag > 0;
+        return anythingToShorten &&
+               !waitShortened(snapshot.avgLag, currentAvgLag) &&
+               !waitShortened(snapshot.handoffDelay, currentHandoffDelay) &&
+               !waitShortened(snapshot.smoothReadyJobs, smoothReadyJobs) &&
+               !waitShortened(snapshot.smoothMaxLag, smoothMaxLag);
+    }
+
+    /**
+     * Pure decision: did one metric drop far enough after a scale-up to count as
+     * an effect? A metric that was already at zero had nothing to drop, so it
+     * cannot on its own prove the scale-up did something.
+     *
+     * @param before the metric's value captured before the scale-up, in its own
+     *               unit
+     * @param after the same metric now
+     * @return true when it fell by at least {@link #EFFECT_MIN_IMPROVEMENT}
+     * @since 0.9.72+
+     */
+    static boolean waitShortened(long before, long after) {
+        return before > 0 && after < before * (1.0 - EFFECT_MIN_IMPROVEMENT);
     }
 
     /**
