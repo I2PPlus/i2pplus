@@ -519,10 +519,10 @@ public class FIFOBandwidthLimiter {
      */
     StringBuilder getStatus() {
         StringBuilder rv = new StringBuilder(128);
-        rv.append("Available: ").append(_availableInbound).append('/').append(_availableOutbound).append("; ");
-        rv.append(" Max: ").append(_maxInbound).append('/').append(_maxOutbound).append("; ");
-        rv.append(" Burst: ").append(_unavailableInboundBurst).append('/').append(_unavailableOutboundBurst).append("; ");
-        rv.append(" Burst max: ").append(_maxInboundBurst).append('/').append(_maxOutboundBurst).append("; ");
+        rv.append("Available: ").append(_availableInbound).append('/').append(_availableOutbound).append(" * ");
+        rv.append("Max: ").append(_maxInbound).append('/').append(_maxOutbound).append(" * ");
+        rv.append("Burst: ").append(_unavailableInboundBurst).append('/').append(_unavailableOutboundBurst).append(" * ");
+        rv.append("Burst max: ").append(_maxInboundBurst).append('/').append(_maxOutboundBurst);
         return rv;
     }
 
@@ -533,10 +533,10 @@ public class FIFOBandwidthLimiter {
      */
     private StringBuilder getInboundStatus() {
         StringBuilder rv = new StringBuilder(128);
-        rv.append("Available: ").append(_availableInbound).append("; ");
-        rv.append(" Max: ").append(_maxInbound).append("; ");
-        rv.append(" Burst: ").append(_unavailableInboundBurst).append("; ");
-        rv.append(" Burst max: ").append(_maxInboundBurst).append("; ");
+        rv.append("Available: ").append(_availableInbound).append(" * ");
+        rv.append("Max: ").append(_maxInbound).append(" * ");
+        rv.append("Burst: ").append(_unavailableInboundBurst).append(" * ");
+        rv.append("Burst max: ").append(_maxInboundBurst);
         return rv;
     }
 
@@ -547,10 +547,10 @@ public class FIFOBandwidthLimiter {
      */
     private StringBuilder getOutboundStatus() {
         StringBuilder rv = new StringBuilder(128);
-        rv.append("Available: ").append(_availableOutbound).append("; ");
-        rv.append(" Max: ").append(_maxOutbound).append("; ");
-        rv.append(" Burst: ").append(_unavailableOutboundBurst).append("; ");
-        rv.append(" Burst max: ").append(_maxOutboundBurst).append("; ");
+        rv.append("Available: ").append(_availableOutbound).append(" * ");
+        rv.append("Max: ").append(_maxOutbound).append(" * ");
+        rv.append("Burst: ").append(_unavailableOutboundBurst).append(" * ");
+        rv.append("Burst max: ").append(_maxOutboundBurst);
         return rv;
     }
 
