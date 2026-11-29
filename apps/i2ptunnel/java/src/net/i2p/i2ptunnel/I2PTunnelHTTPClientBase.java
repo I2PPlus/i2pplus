@@ -890,15 +890,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
      * @since 0.9.71+
      */
     static String sanitizeLogValue(String value) {
-        if (value == null) {return "";}
-        int len = Math.min(value.length(), MAX_LOG_VALUE);
-        StringBuilder rv = new StringBuilder(len);
-        for (int i = 0; i < len; i++) {
-            char c = value.charAt(i);
-            if (c == '\r' || c == '\n' || c == '\0') {c = ' ';}
-            rv.append(c);
-        }
-        return rv.toString();
+        return DataHelper.sanitizeLogValue(value, MAX_LOG_VALUE);
     }
 
     /**

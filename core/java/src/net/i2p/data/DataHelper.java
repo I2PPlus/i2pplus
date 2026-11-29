@@ -1756,6 +1756,35 @@ public class DataHelper {
     }
 
     /**
+     * Text that came from the network, made safe to put in a log line: control
+     * characters become spaces, since a CR or an LF writes a line the router
+     * never logged and breaks the {@code \n* } continuation layout, and the
+     * value is cut at {@code max} characters, so a length bounded only by a
+     * remote peer cannot make one log line as long as it likes.
+     * <p>
+     * Use it on anything that is not a hash, a number or a constant we wrote
+     * ourselves - a tracker's failure reason, an HTTP header value, a peer's
+     * own name for itself.
+     *
+     * @param value the text to make safe; null becomes the empty string
+     * @param max the most characters to keep; 0 or less gives the empty string
+     * @return the value with no control characters and at most {@code max}
+     *         characters
+     * @since 0.9.72+
+     */
+    public static String sanitizeLogValue(String value, int max) {
+        if (value == null || max <= 0) {return "";}
+        int len = Math.min(value.length(), max);
+        StringBuilder rv = new StringBuilder(len);
+        for (int i = 0; i < len; i++) {
+            char c = value.charAt(i);
+            if (c < ' ') {c = ' ';}
+            rv.append(c);
+        }
+        return rv.toString();
+    }
+
+    /**
      * Like formatDuration but with a non-breaking space after the number,
      * 0 is unitless, and the unit is translated.
      * This seems consistent with most style guides out there.

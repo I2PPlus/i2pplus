@@ -212,4 +212,38 @@ public class TrackerInfoTest {
         assertTrue(failed, failed.contains("Infohash: " + HASH8));
         assertTrue(parse("d8:intervali30e5:peers0:e").logForm().contains("Infohash: " + HASH8));
     }
+
+    /**
+     * The tracker's own words are text from the network, so a newline in them
+     * writes a log line the router never logged, and their length is bounded only
+     * by the tracker. Both are handled where the reason is stored, so the log
+     * form, the getter and the IOException a failed announce throws all carry the
+     * same capped, control-character-free text.
+     *
+     * @throws Throwable on tracker response parse failure
+     */
+    @Test
+    public void testForgedReasonIsCappedAndStripped() throws Throwable {
+        // a newline in the middle of a short reason becomes a space, so the
+        // tracker cannot start a line of its own
+        String forged = parse("d14:failure reason17:go away\n* Fake: 1e")
+                .getFailureReason();
+        assertEquals("go away * Fake: 1", forged);
+
+        // and a long reason is cut, so the line cannot be as long as the tracker
+        // likes - the tail past the cap never reaches the log at all
+        StringBuilder reason = new StringBuilder("refused ");
+        while (reason.length() < 140) {
+            reason.append('x');
+        }
+        reason.append("\n* Forged by the tracker");
+        TrackerInfo info = parse("d14:failure reason" + reason.length() + ':' + reason + "e");
+        String stored = info.getFailureReason();
+        assertEquals(100, stored.length());
+        assertFalse(stored, stored.contains("\n"));
+        assertFalse(stored, stored.contains("Forged"));
+        String form = info.logForm();
+        assertEquals(0, form.chars().filter(c -> c == '\n').count());
+        assertTrue(form, form.startsWith(" -> Infohash: " + HASH8 + " * Reason: refused "));
+    }
 }

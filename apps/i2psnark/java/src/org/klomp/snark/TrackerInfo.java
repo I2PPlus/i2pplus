@@ -26,7 +26,15 @@ import org.klomp.snark.bencode.InvalidBEncodingException;
  * Compact format 2 - One big string of concatenated hashes - official format.
  */
 class TrackerInfo {
-    /** Why the last announce failed, null on success. */
+    /**
+     * The most of the tracker's own failure words to keep. They are text from a
+     * reply that reached us, so their length is bounded only by the tracker and
+     * a CR or LF in them writes a log line the router never logged - and the
+     * reason is also put in the IOException message a failed announce throws,
+     * which is logged wherever that error is handled.
+     */
+    private static final int MAX_FAILURE_REASON = 100;
+    /** Why the last announce failed, capped and control-character free, null on success. */
     private final String failure_reason;
     /** Seconds the tracker asks between announces. */
     private final int interval;
@@ -113,7 +121,7 @@ class TrackerInfo {
         this.infohash = infohash;
         BEValue reason = m.get("failure reason");
         if (reason != null) {
-            failure_reason = reason.getString();
+            failure_reason = DataHelper.sanitizeLogValue(reason.getString(), MAX_FAILURE_REASON);
             interval = -1;
             // a failure response carries no peer list
             peers = Collections.emptySet();
@@ -203,7 +211,9 @@ class TrackerInfo {
         this.complete = complete;
         this.incomplete = incomplete;
         this.downloaders = downloaders;
-        failure_reason = error;
+        // null means the announce succeeded, so keep null a null
+        failure_reason = error != null ?
+                         DataHelper.sanitizeLogValue(error, MAX_FAILURE_REASON) : null;
     }
 
     /**
