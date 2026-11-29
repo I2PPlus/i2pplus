@@ -1612,9 +1612,21 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                             return;
                         }
                         if (!hasKey) {
-                            if (_log.shouldWarn())
-                                _log.warn("Outbound next-session-key ACK"
-                                          + " -> Skipping it, no key data and none stored" + key);
+                            // Same pacing as the inbound side and the key-ID
+                            // collision below: the peer retransmits an unadopted
+                            // key on every message, so an unthrottled warning
+                            // floods the log at message rate.
+                            if (_log.shouldWarn()) {
+                                long now = _context.clock().now();
+                                if (shouldWarnKeyMismatch(now, _lastKeyMismatchWarn)) {
+                                    _lastKeyMismatchWarn = now;
+                                    _log.warn("Outbound next-session-key ACK"
+                                              + " -> Skipping it, no key data and none stored" + key);
+                                } else if (_log.shouldDebug()) {
+                                    _log.debug("Outbound next-session-key ACK"
+                                              + " -> Skipping it, no key data and none stored" + key);
+                                }
+                            }
                             return;
                         }
                         // save the new key with data
