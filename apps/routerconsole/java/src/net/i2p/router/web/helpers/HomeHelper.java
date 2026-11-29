@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -567,16 +568,25 @@ public class HomeHelper extends HelperBase {
         return buf.toString();
     }
 
-    /** Ignore case, current locale. */
-    private static class AppComparator implements Comparator<App>, Serializable {
+    /** Case-insensitive, and independent of the JVM's default locale. */
+    static class AppComparator implements Comparator<App>, Serializable {
         /** Orders the console's apps. */
-        private AppComparator() {}
+        AppComparator() {}
 
         /**
-         * Order apps by name, ignoring case and the current locale.
+         * Order apps by name, ignoring case and the current locale. The fold is
+         * ROOT deliberately: under tr and az an ASCII 'I' folds to a dotless ı,
+         * which would sort an app name differently on two otherwise identical
+         * routers.
+         *
+         * @param l the left-hand app
+         * @param r the right-hand app
+         * @return the ordering of the two names, case-insensitively
          */
         @Override
-        public int compare(App l, App r) {return l.name.toLowerCase().compareTo(r.name.toLowerCase());}
+        public int compare(App l, App r) {
+            return l.name.toLowerCase(Locale.ROOT).compareTo(r.name.toLowerCase(Locale.ROOT));
+        }
     }
 
 }
