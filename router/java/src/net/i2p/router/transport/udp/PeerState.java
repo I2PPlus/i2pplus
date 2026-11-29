@@ -2724,11 +2724,11 @@ public class PeerState {
         buf.append("\n* Router: ").append(_remoteHostId.toString());
         buf.append(" [").append(_shortHash).append("]");
 
-        if (getVersion() >= 2 && getVersion() <= 4) {buf.append(_isInbound? " Inbound v" + getVersion() + " " : " Outbound v" + getVersion() + " ");}
+        if (getVersion() >= 2 && getVersion() <= 4) {buf.append(_isInbound? " Inbound v" + getVersion() : " Outbound v" + getVersion());}
         else {buf.append(_isInbound ? " Inbound" : " Outbound");}
         long now = _context.clock().now();
         buf.append("\n* Received: ").append(now-_lastReceiveTime).append("ms ago");
-        if (_lastSendFullyTime != 0) {buf.append("\n* Last successful send: ").append(now - _lastSendFullyTime).append("ms ago");}
+        if (_lastSendFullyTime != 0) {buf.append(" * Last successful send: ").append(now - _lastSendFullyTime).append("ms ago");}
         if (_lastSendTime != 0) {buf.append(" * Last attempted send: ").append(now - _lastSendTime).append("ms ago");}
         if (_lastACKSend != 0) {buf.append(" * Last ACK sent: ").append(now - _lastACKSend).append("ms ago");}
         if (_log.shouldInfo()) {
@@ -2736,18 +2736,19 @@ public class PeerState {
             boolean isQueued = _inboundMessages.size() > 0 || !_outboundMessages.isEmpty();
             buf.append("\n* Lifetime: ").append(now-_keyEstablishedTime).append("ms")
                .append(" * RTT: ").append(_rtt).append("ms")
-               .append(" * RTTdev: ").append(_rttDeviation).append("ms")
+               .append(" * RTT deviation: ").append(_rttDeviation).append("ms")
                .append(" * RTO: ").append(_rto).append("ms")
                .append(" * MTU: ").append(_mtu).append(" bytes")
                .append(" * Large MTU: ").append(_largeMTU).append(" bytes")
                .append("\n* Congestion window: ").append(_sendWindowBytes.get()).append(" bytes")
                .append(" * Active window: ").append(_sendWindowBytesRemaining).append(" bytes")
-               .append(" * SST: ").append(_slowStartThreshold).append(" bytes")
-               .append(" * FastRetransmit? ").append(_fastRetransmit)
-               .append("\n*").append(_consecutiveFailedSends > 0 ? " Consecutive fails: " + _consecutiveFailedSends + " *" : "")
-               .append(" Messages (received / sent): ").append(_messagesReceived).append(" / ").append(_messagesSent)
+               .append(" * Slow start threshold: ").append(_slowStartThreshold).append(" bytes")
+               .append(" * Fast retransmit: ").append(_fastRetransmit);
+            if (_consecutiveFailedSends > 0)
+                buf.append("\n* Consecutive failed sends: ").append(_consecutiveFailedSends);
+            buf.append("\n* Messages (received / sent): ").append(_messagesReceived).append(" / ").append(_messagesSent)
                .append(isQueued ? " * Messages (in / out): " + _inboundMessages.size() + " / " + _outboundMessages.size() : "")
-               .append(txQueue > 0 ? " * Outbound queue: " + txQueue : "")
+               .append(txQueue > 0 ? " * Outbound queue: " + txQueue + " packets" : "")
                .append("\n* Packets received (OK / Duplicate): ").append(_packetsReceived).append(" / ").append(_packetsReceivedDuplicate)
                .append(" * Packets sent (OK / Duplicate): ").append(_packetsTransmitted).append(" / ").append(_packetsRetransmitted);
         }
