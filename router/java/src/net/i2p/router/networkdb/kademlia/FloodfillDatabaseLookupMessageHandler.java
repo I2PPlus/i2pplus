@@ -11,6 +11,7 @@ package net.i2p.router.networkdb.kademlia;
 import java.util.Set;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
+import net.i2p.data.TunnelId;
 import net.i2p.data.i2np.DatabaseLookupMessage;
 import net.i2p.stat.RateConstants;
 import net.i2p.data.i2np.I2NPMessage;
@@ -159,13 +160,19 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
                 message.append("Dropping ").append(isDirect ? "direct " : "").append(searchType).append(" lookup from ")
                        .append(isFF ? "floodfill " : "").append("[").append(fromBase64.substring(0,6)).append("]");
 
-                if (!isDirect && _log.shouldInfo()) {message.append(" via [TunnelId ").append(dlm.getReplyTunnel()).append("]");}
                 message.append(" and banning for ").append(DataHelper.formatDuration(LOOKUP_BAN_MS)).
                        append(" -> Over the lookup rate").
                        append("\n* Max lookups: ").append(LookupBanHammer.getMaxLookups()).
                        append(" in ").append(DataHelper.formatDuration(LookupBanHammer.getCountWindowMs())).
                        append(" * Max burst: ").append(LookupBanHammer.getBurstThreshold()).
                        append(" in ").append(DataHelper.formatDuration(LookupBanHammer.getBurstWindowMs()));
+                // The tunnel the lookup arrived on, named whatever the log level:
+                // the clause used to be gated on info inside a warn-guarded
+                // block, so at warn level the ban line lost the tunnel it was
+                // banning, and the brackets it used are reserved for hashes.
+                if (!isDirect) {
+                    message.append(" * Reply tunnel: ").append(dlm.getReplyTunnel().getTunnelId());
+                }
                 _log.warn(message.toString());
             }
 
@@ -190,15 +197,41 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
         }
 
         if (_log.shouldInfo()) {
-            if (dlm.getReplyTunnel() != null) {
-                _log.info("Replying to " + searchType + " lookup from [" + fromBase64.substring(0,6) + "] for [" +
-                          searchKeyBase64.substring(0, keyLength) + "] via [TunnelId " + dlm.getReplyTunnel() + "]");
-            } else {
-                _log.info("Replying to direct " + searchType + " lookup from [" + fromBase64.substring(0,6) + "] for [" +
-                          searchKeyBase64.substring(0, keyLength) + "]");
-            }
+            _log.info(acceptedLookupLine(searchType, fromBase64, searchKeyBase64, keyLength,
+                                         dlm.getReplyTunnel()));
         }
         return new HandleFloodfillDatabaseLookupMessageJob(_context, dlm, from, fromHash, _msgIDBloomXor);
+    }
+
+    /**
+     * The line for a floodfill lookup we accepted: who asked, what for, and the
+     * tunnel the reply goes back on when there is one.
+     * <p>
+     * The two hashes stay bracketed and truncated to the lengths the console log
+     * viewer links - six characters for a router, eight for a lease set - while
+     * the tunnel id does not: brackets are reserved for hashes, and the old
+     * <code>[TunnelId 1234567890]</code> squatted on the one form the log viewer
+     * parses. The count of accepted lookups is the rate stat
+     * {@code netDb.lookupsReceived}, so this line names the peers, not the rate.
+     *
+     * @param searchType the search type in words, e.g. LeaseSet
+     * @param fromBase64 the sender's router hash in Base 64, at least six characters
+     * @param searchKeyBase64 the search key in Base 64, at least keyLength characters
+     * @param keyLength how many characters of the search key to show, 6 for a
+     *                  RouterInfo search and 8 otherwise, so the bracketed form links
+     * @param replyTunnel the tunnel the reply goes back on, null for a direct lookup
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String acceptedLookupLine(String searchType, String fromBase64, String searchKeyBase64,
+                                     int keyLength, TunnelId replyTunnel) {
+        String head = replyTunnel != null ?
+                      "Accepted " + searchType + " lookup -> Replying back on the tunnel it arrived on" :
+                      "Accepted direct " + searchType + " lookup -> Replying straight to the peer";
+        return head +
+               "\n* From: [" + fromBase64.substring(0, 6) + "] * Search key: [" +
+               searchKeyBase64.substring(0, keyLength) + ']' +
+               (replyTunnel != null ? " * Reply tunnel: " + replyTunnel.getTunnelId() : "");
     }
 
     /**
