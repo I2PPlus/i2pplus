@@ -62,7 +62,10 @@ import net.i2p.util.SystemVersion;
  * <ul>
  * <li>CPU saturation: {@code router.cpuLoad} &gt; 85%</li>
  * <li>GC storm: {@code router.gcPauseTime} &gt; 50 ms/min</li>
- * <li>Bandwidth saturation: bwLimiter.outboundDelayedTime &gt; 500ms</li>
+ * <li>Bandwidth saturation: bwLimiter.outboundDelayedTime or
+ * bwLimiter.inboundDelayedTime &gt; 500ms. The limiter keeps a pending list for
+ * each direction and stamps the wait the same way, so a router throttled on
+ * inbound alone is the same bottleneck and used to clear this gate</li>
  * <li>No saturation signal enlarges the step a scale-up adds: if threads are
  * not the bottleneck, adding more of them because of that bottleneck is
  * contradictory, so the step is sized by the backlog alone</li>
@@ -885,31 +888,22 @@ class JobQueueScaler implements Runnable {
 
         // === Resource saturation signals (gates) ===
         // CPU saturation: don't scale up into contention — the bottleneck is CPU, not threads
-        long cpuLoad = 0;
-        RateStat cpuRs = _context.statManager().getRate("router.cpuLoad");
-        if (cpuRs != null) {
-            Rate cpuRate = cpuRs.getRate(RateConstants.ONE_MINUTE);
-            if (cpuRate != null) cpuLoad = (long) cpuRate.getAverageValue();
-        }
+        long cpuLoad = oneMinuteAverage("router.cpuLoad");
         boolean cpuSaturated = cpuLoad > CPU_SATURATION_THRESHOLD;
 
         // GC storm: long GC pauses masquerade as lag — adding threads won't help
-        long gcPause = 0;
-        RateStat gcRs = _context.statManager().getRate("router.gcPauseTime");
-        if (gcRs != null) {
-            Rate gcRate = gcRs.getRate(RateConstants.ONE_MINUTE);
-            if (gcRate != null) gcPause = (long) gcRate.getAverageValue();
-        }
+        long gcPause = oneMinuteAverage("router.gcPauseTime");
         boolean gcStorm = gcPause > GC_STORM_THRESHOLD;
 
-        // Bandwidth saturation: jobs blocked on bandwidth, not CPU — scaling won't help
-        long bwDelay = 0;
-        RateStat bwRs = _context.statManager().getRate("bwLimiter.outboundDelayedTime");
-        if (bwRs != null) {
-            Rate bwRate = bwRs.getRate(RateConstants.ONE_MINUTE);
-            if (bwRate != null) bwDelay = (long) bwRate.getAverageValue();
-        }
-        boolean bwSaturated = bwDelay > BANDWIDTH_DELAY_THRESHOLD;
+        // Bandwidth saturation: jobs blocked on bandwidth, not CPU — scaling won't
+        // help. Both directions are read: the limiter holds inbound and outbound
+        // requests in separate queues and stamps each wait the same way, so a
+        // router throttled on inbound alone passed this gate and was scaled up
+        // into runners that had nothing to run.
+        long bwDelay = oneMinuteAverage("bwLimiter.outboundDelayedTime");
+        long inboundBwDelay = oneMinuteAverage("bwLimiter.inboundDelayedTime");
+        boolean bwSaturated = bandwidthSaturated(bwDelay, inboundBwDelay,
+                                                 BANDWIDTH_DELAY_THRESHOLD);
 
         // Get message delay from throttle (how backed up we are processing messages)
         long messageDelay = _context.throttle().getMessageDelay();
@@ -1054,10 +1048,10 @@ class JobQueueScaler implements Runnable {
             _log.debug("JobQueueScaler check -> Runners: " + activeRunners + " of " + maxRunners
                        + " * Ready jobs: " + readyJobs
                        + "\n* Max lag: " + maxLag + "ms * Average lag: " + avgLag + "ms"
-                       + " * Message delay: " + messageDelay + "ms"
-                       + "\n* Baseline delay: " + baselineMsgDelay + "ms * CPU load: " + cpuLoad + "%"
-                       + " * GC pause: " + gcPause + "ms * Bandwidth delay: " + bwDelay + "ms"
-                       + "\n* Queue growth: " + queueGrowth + " * Delay change: " + delayDelta
+                       + " * Send lifetime: " + messageDelay + "ms * Send wait: " + handoffDelay + "ms"
+                       + "\n* Baseline lifetime: " + baselineMsgDelay + "ms * CPU load: " + cpuLoad + "%"
+                       + " * GC pause: " + gcPause + "ms * Bandwidth out: " + bwDelay + "ms"
+                       + "\n* Queue growth: " + queueGrowth + " * Send wait delta: " + delayDelta
                        + " * Longest active job: " + activeJobMaxDuration + "ms"
                        + "\n* Average job duration: " + avgJobDuration + "ms"
                        + " * In cooldown: " + inCooldown
@@ -1252,7 +1246,8 @@ class JobQueueScaler implements Runnable {
                 if (_log.shouldDebug()) {
                     _log.debug("Scale-up suppressed -> CPU load: " + cpuLoad + "%" +
                                " * GC pause: " + DataHelper.formatDuration(gcPause) +
-                               "\n* Bandwidth delay: " + DataHelper.formatDuration(bwDelay));
+                               "\n* Bandwidth out: " + DataHelper.formatDuration(bwDelay) +
+                               " * Bandwidth in: " + DataHelper.formatDuration(inboundBwDelay));
                 }
             }
         }
@@ -1404,6 +1399,30 @@ class JobQueueScaler implements Runnable {
     static boolean localResourcesSaturated(boolean cpuSaturated, boolean gcStorm,
                                            boolean bwSaturated) {
         return cpuSaturated || gcStorm || bwSaturated;
+    }
+
+    /**
+     * Pure decision: is the bandwidth limiter holding jobs rather than the
+     * runner count being short? Either direction on its own is enough.
+     * <p>
+     * Only the outbound wait was read until now. The limiter keeps separate
+     * pending lists for inbound and outbound requests and stamps each with the
+     * same wait, so a router throttled on inbound — the usual shape for a
+     * transit-heavy router on an asymmetric share — cleared this gate while its
+     * jobs sat on the limiter's list, and the scale-up it allowed added runners
+     * with nothing to run.
+     *
+     * @param outboundDelay ms the outbound limiter has held its requests, 0 with
+     *                      no data
+     * @param inboundDelay ms the inbound limiter has held its requests, 0 with
+     *                     no data
+     * @param threshold ms of held requests at which the limiter, not the runner
+     *                  count, is the bottleneck
+     * @return true when either direction is past the threshold
+     * @since 0.9.72+
+     */
+    static boolean bandwidthSaturated(long outboundDelay, long inboundDelay, long threshold) {
+        return outboundDelay > threshold || inboundDelay > threshold;
     }
 
     /**

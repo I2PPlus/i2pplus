@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.lang.reflect.Method;
+
 import org.junit.Test;
 
 /**
@@ -199,5 +201,45 @@ public class JobQueueScalerGateTest {
                     JobQueueScaler.congestionCapsStep(false, false));
         assertFalse("a critical queue on a healthy network needs no ceiling",
                     JobQueueScaler.congestionCapsStep(false, true));
+    }
+
+    /**
+     * Either bandwidth direction on its own saturates. The limiter keeps a
+     * pending list per direction and stamps each wait the same way, so reading
+     * only the outbound one let a router throttled on inbound clear the gate and
+     * be scaled up into runners with nothing to run.
+     */
+    @Test
+    public void eitherBandwidthDirectionSaturates() {
+        assertFalse(JobQueueScaler.bandwidthSaturated(0, 0, 500));
+        assertTrue("outbound past the threshold",
+                   JobQueueScaler.bandwidthSaturated(501, 0, 500));
+        assertTrue("inbound past the threshold",
+                   JobQueueScaler.bandwidthSaturated(0, 501, 500));
+        assertFalse("at the threshold it is not saturation yet",
+                    JobQueueScaler.bandwidthSaturated(500, 500, 500));
+    }
+
+    /**
+     * The decision is handed both waits. A signature that drops back to one
+     * direction is the regression this pins, and it is invisible in a log line
+     * that prints only the outbound value.
+     */
+    @Test
+    public void theBandwidthDecisionTakesBothDirections() {
+        int found = 0;
+        for (Method m : JobQueueScaler.class.getDeclaredMethods()) {
+            if ("bandwidthSaturated".equals(m.getName())) {
+                found++;
+                Class<?>[] params = m.getParameterTypes();
+                assertEquals("bandwidthSaturated() takes both waits and the " +
+                             "threshold", 3, params.length);
+                for (Class<?> p : params) {
+                    assertEquals(long.class, p);
+                }
+            }
+        }
+        assertEquals("bandwidthSaturated() is the decision that reads the " +
+                     "limiter", 1, found);
     }
 }
