@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import net.i2p.data.DataHelper;
@@ -1479,14 +1478,14 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
      * The queued configs whose expiration, plus the expiry fudge, has already
      * passed.
      * <p>
-     * The whole queue is scanned. It is filled in join order, so an entry that is
-     * still live can sit in front of entries that expired long ago; stopping at
-     * the first live entry left those behind, holding a tunnel ID and transit
-     * bandwidth until the head itself expired.
+     * The whole queue is scanned. The entries are not held in expiration order,
+     * so an entry that is still live can sit in front of entries that expired
+     * long ago; stopping at the first live entry left those behind, holding a
+     * tunnel ID and transit bandwidth until the head itself expired.
      *
      * @param configs the queued participating tunnels
      * @param now current time, already allowing for the clock fudge
-     * @return the expired configs, in queue order; an empty list if none
+     * @return the expired configs, in iteration order; an empty list if none
      * @since 0.9.72+
      */
     static List<HopConfig> expiredConfigs(Collection<HopConfig> configs, long now) {
@@ -1500,8 +1499,18 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
 
     /** Job removing hops from a tunnel. */
     private class LeaveTunnel extends JobImpl {
-        /** The hop configs to remove. */
-        private final ConcurrentLinkedQueue<HopConfig> _configs = new ConcurrentLinkedQueue<>();
+        /**
+         * The hop configs to remove. A set, not a queue: nothing here reads the
+         * configs in join order - the expiry pass walks every entry precisely
+         * because join order is not expiration order - and each config is queued
+         * exactly once, by the join that created it. A linked queue made that
+         * quadratic: {@code remove(cfg)} walks the whole list to find one entry,
+         * and the expiry pass removes one entry per expired tunnel, so a pass
+         * over n tunnels with e of them expired cost n&times;e node traversals,
+         * and {@code size()} walked the list too. HopConfig does not override
+         * equals, so the set keys on identity, the same test the queue used.
+         */
+        private final Set<HopConfig> _configs = ConcurrentHashMap.newKeySet();
 
         /**
          * Builds the leave tunnel job.
@@ -1520,7 +1529,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
          * @param cfg the hop config to remove
          */
         public void add(HopConfig cfg) {
-            _configs.offer(cfg);
+            _configs.add(cfg);
         }
 
         /** Drops all queued hop configs. */
@@ -1564,11 +1573,11 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
             else if (count > 500) {nextTime = now + 300 * 1000L;}     // 500-750: 5 min
             else {nextTime = now + 600 * 1000L;}                      // 0-500: 10 min
 
-            // Process every queued config. _configs is a join-ordered
-            // ConcurrentLinkedQueue, not an expiration-ordered one, so stopping at
-            // the first not-yet-expired entry left every expired entry behind it
-            // waiting for the head's own expiration - up to a full tunnel
-            // lifetime of holding transit bandwidth and a tunnel ID.
+            // Process every queued config. _configs is not held in expiration
+            // order, so stopping at the first not-yet-expired entry left every
+            // expired entry behind it waiting for the head's own expiration -
+            // up to a full tunnel lifetime of holding transit bandwidth and a
+            // tunnel ID.
             int expired = 0;
             for (HopConfig cur : expiredConfigs(_configs, now)) {
                 // Tunnel expired - remove from queue and maps
