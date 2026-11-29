@@ -678,7 +678,7 @@ public class IterativeSearchJob extends FloodSearchJob {
     public void runJob() {
         if (_facade.isNegativeCached(_key)) {
             if (_log.shouldDebug()) {
-                _log.debug("Not searching for negative cached key for Router [" + _key.toShortBase64() + "]");
+                _log.debug("Not searching for a negative-cached " + entryKind(_isLease) + ' ' + keyTag());
             }
             cancelJob();
             return;
@@ -686,7 +686,7 @@ public class IterativeSearchJob extends FloodSearchJob {
 
         if (getContext().banlist().isBanlisted(_key)) {
             if (_log.shouldDebug()) {
-                _log.debug("Not searching for banlisted Router [" + _key.toShortBase64() + "]");
+                _log.debug("Not searching for a banlisted " + entryKind(_isLease) + ' ' + keyTag());
             }
             cancelJob();
             return;
@@ -697,7 +697,8 @@ public class IterativeSearchJob extends FloodSearchJob {
         RouterInfo local = getContext().netDb().lookupRouterInfoLocally(_key);
         if (local != null) {
             if (_log.shouldInfo()) {
-                _log.info("Search for [" + _key.toShortBase64() + "] resolved locally before first query");
+                _log.info("Search for " + entryKind(_isLease) + " " + keyTag() +
+                          " resolved locally -> Running the find jobs, no query sent");
             }
             success();
             return;
@@ -757,8 +758,8 @@ public class IterativeSearchJob extends FloodSearchJob {
         }
         if (empty) {
             if (_log.shouldWarn()) {
-                _log.warn("Search for " + (_isLease ? "LeaseSet" : "Router") +
-                          " [" + _key.toShortBase64() + "] failed -> No Floodfills in NetDb");
+                _log.warn("Search for " + entryKind(_isLease) + " " + keyTag() +
+                          " failed -> No floodfills in the NetDb");
             }
             failed(); // No floodfill peers, fail
             return;
@@ -770,12 +771,9 @@ public class IterativeSearchJob extends FloodSearchJob {
         Job onTimeout = new FloodOnlyLookupTimeoutJob(getContext(), this);
         _out = getContext().messageRegistry().registerPending(replySelector, onReply, onTimeout);
         if (_log.shouldInfo())
-            _log.info("New Search for " + (_isLease ? "LeaseSet" : "Router") +
-                      " " + keyText() + " -> Routing key: [" + _rkey.toShortBase64() + "]" +
-                      " * Timeout: " + DataHelper.formatDuration(_timeoutMs) +
-                      "\n* DbId: " + _facade +
-                      PeerLogFormatter.peerList(_toTry, "Querying", _toTry.size(),
-                                                MAX_LOGGED_PEERS));
+            _log.info(searchStartLine(entryKind(_isLease), keyTag(), routingKeyFingerprint(_rkey), _timeoutMs,
+                                      _facade.toString()) +
+                      PeerLogFormatter.peerList(_toTry, "Querying", _toTry.size(), MAX_LOGGED_PEERS));
         retry();
     }
 
@@ -880,10 +878,87 @@ public class IterativeSearchJob extends FloodSearchJob {
             addClosest(_toTry, _facade.getAllRouters(), _rkey, getContext().routerHash(), _key,
                        2 * _totalSearchLimit);
             if (_log.shouldInfo()) {
-                _log.info("Search for " + (_isLease ? "LeaseSet" : "Router") +
-                          " " + keyText() + " widening candidates -> Beta confirmation");
+                _log.info(widenedLine(entryKind(_isLease), keyTag(), _toTry.size()));
             }
         }
+    }
+
+    /**
+     * The words for the kind of entry a search is for. The two kinds are searched
+     * and reported differently, and the record has to say which one it is about -
+     * the pair of records written before this one called a RouterInfo a "Router"
+     * while their siblings called the same thing a "RouterInfo", so a reader
+     * grepping one missed the other.
+     *
+     * @param isLease true when the entry is a LeaseSet, false for a RouterInfo
+     * @return "LeaseSet" or "RouterInfo", never null
+     * @since 0.9.72+
+     */
+    static String entryKind(boolean isLease) {
+        return isLease ? "LeaseSet" : "RouterInfo";
+    }
+
+    /**
+     * The kademlia routing key for a search, as its eight-character fingerprint:
+     * eight characters of its Base 64, unbracketed, the form every other key and
+     * tag in the log uses. Bracketed, the console log viewer reads six characters
+     * of Base 64 as a router hash and links the record to a router that does not
+     * exist: the routing key is derived from the entry being searched for, and for
+     * a LeaseSet it is not a router's hash at all.
+     *
+     * @param routingKey the routing key, or null for a search that never got one
+     * @return the fingerprint to log, never null
+     * @since 0.9.72+
+     */
+    static String routingKeyFingerprint(Hash routingKey) {
+        if (routingKey == null) {return "no key";}
+        String b64 = routingKey.toBase64();
+        return b64 == null ? "no key" : b64.substring(0, Math.min(8, b64.length()));
+    }
+
+    /**
+     * The record for starting one iterative search: the entry wanted, the routing
+     * key the candidate list is ordered by, how long the search may run, and which
+     * database it is searching. The peers being queried are appended by the caller
+     * through {@link PeerLogFormatter#peerList}.
+     * <p>
+     * The line written before this one pointed its arrow at the routing key - a
+     * value, not an outcome - and bracketed that key, which made the log viewer
+     * link it as a router.
+     *
+     * @param kind the entry kind, from {@link #entryKind(boolean)}
+     * @param keyTag the entry's key tag, from {@link FloodSearchJob#keyTag()}
+     * @param routingKeyFingerprint the routing key, from {@link #routingKeyFingerprint(Hash)}
+     * @param timeoutMs how long the search may run, in ms
+     * @param dbId the database being searched, as it names itself
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String searchStartLine(String kind, String keyTag, String routingKeyFingerprint, long timeoutMs,
+                                  String dbId) {
+        return "New search for " + kind + " " + keyTag + " -> Querying the closest peers" +
+               " * Timeout: " + DataHelper.formatDuration(timeoutMs) +
+               "\n* Routing key: " + routingKeyFingerprint + " * DbId: " + dbId;
+    }
+
+    /**
+     * The record for a search that had to widen its candidate list to confirm what
+     * it found, and how many candidates it now holds.
+     * <p>
+     * The line written before this one said "widening candidates -> Beta
+     * confirmation": a gerund that never said what was widened, and an outcome
+     * made of two nouns.
+     *
+     * @param kind the entry kind, from {@link #entryKind(boolean)}
+     * @param keyTag the entry's key tag, from {@link FloodSearchJob#keyTag()}
+     * @param candidates peers in the candidate list after widening
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String widenedLine(String kind, String keyTag, int candidates) {
+        return "Search for " + kind + " " + keyTag +
+               " widened its candidates -> Querying the beta peers closest to the key" +
+               "\n* Candidates: " + candidates;
     }
 
     /**
@@ -1104,7 +1179,7 @@ public class IterativeSearchJob extends FloodSearchJob {
                     _skipReasons[SKIP_NO_REPLY_TUNNEL]++;
                     if (_log.shouldWarn())
                         _log.warn("Client search for " + (_isLease ? "LeaseSet" : "RouterInfo") +
-                                  " " + keyText() + " via [" + peer.toShortBase64() +
+                                  " " + keyTag() + " via [" + peer.toShortBase64() +
                                   "] failed -> No inbound tunnel to receive a reply");
                     failed();
                     return;
@@ -1118,7 +1193,7 @@ public class IterativeSearchJob extends FloodSearchJob {
                 _skipReasons[reason]++;
                 if (_log.shouldInfo()) {
                     _log.info("Client search for " + (_isLease ? "LeaseSet" : "RouterInfo") +
-                              " " + keyText() + " via [" + peer.toShortBase64() +
+                              " " + keyTag() + " via [" + peer.toShortBase64() +
                               "] skipped -> " + skipReasonText(reason));
                 }
                 passedOver(peer);
@@ -1211,9 +1286,9 @@ public class IterativeSearchJob extends FloodSearchJob {
                 buf.append(" (direct)");
             }
             buf.append(" for ")
-               .append(_isLease ? "LeaseSet" : "Router")
+               .append(entryKind(_isLease))
                .append(isClientReplyTunnel ? " (via client reply tunnel)" : "")
-               .append(' ').append(keyText()).append(" -> Attempt ").append(attempt)
+               .append(' ').append(keyTag()).append(" -> Attempt ").append(attempt)
                .append(" to [").append(peer.toShortBase64()).append(']');
             _log.debug(buf.toString());
         }
@@ -1279,7 +1354,7 @@ public class IterativeSearchJob extends FloodSearchJob {
                     return;
                 }
                 if (_log.shouldDebug()) {
-                    _log.debug("Encrypted DbLookupMsg for " + keyText() +
+                    _log.debug("Encrypted DbLookupMsg for " + keyTag() +
                                " sent to [" + peer.toShortBase64() + ']' + reply);
                 }
             }
@@ -1412,10 +1487,10 @@ public class IterativeSearchJob extends FloodSearchJob {
                 if (_log.shouldDebug()) {
                     if (peer != null) {
                         _log.debug("Search reply from [" + peer.toShortBase64() +
-                                   "] held no match for " + keyText() +
+                                   "] held no match for " + keyTag() +
                                    (isKnown ? "" : " -> Router not known locally"));
                     } else {
-                        _log.debug("Search reply from an unknown router held no match for " + keyText());
+                        _log.debug("Search reply from an unknown router held no match for " + keyTag());
                     }
                 }
             }
@@ -1658,8 +1733,8 @@ public class IterativeSearchJob extends FloodSearchJob {
         boolean neverQueried = _queriesSent.get() == 0;
         if (neverQueried ? _log.shouldWarn() : _log.shouldInfo()) {
             long timeRemaining = _expiration - getContext().clock().now();
-            String msg = "Search for " + (_isLease ? "LeaseSet" : "Router") +
-                         " " + keyText() + " failed -> " +
+            String msg = "Search for " + entryKind(_isLease) +
+                         " " + keyTag() + " failed -> " +
                          failureReason(_giveUpReason, neverQueried) +
                          "\n* Peers queried: " + tries +
                          " * Elapsed: " + DataHelper.formatDuration(time) +
@@ -1688,21 +1763,6 @@ public class IterativeSearchJob extends FloodSearchJob {
         }
         for (Job j : _onFailed) {getContext().jobQueue().addJob(j);}
         _onFailed.clear();
-    }
-
-    /**
-     * The key being searched for, in the bracketed short form the rest of the
-     * NetDb logging uses. Null-safe: a dropped search may have no key at all.
-     *
-     * @return the key as a bracketed short base64 string, or <code>[unknown]</code>
-     * @since 0.9.72+
-     */
-    String keyText() {
-        if (_key == null) {return "[unknown]";}
-        // The console linkifier reads six base64 characters as a router and
-        // eight base32 as a lease set, so a lease set written in base64 links
-        // to a router page that does not exist.
-        return '[' + (_isLease ? _key.toShortBase32() : _key.toShortBase64()) + ']';
     }
 
     /**
@@ -1823,8 +1883,9 @@ public class IterativeSearchJob extends FloodSearchJob {
         }
         long time = System.currentTimeMillis() - _created;
         if (_log.shouldInfo()) {
-            _log.info("Search for " + (_isLease ? "LeaseSet" : "Router") +
-                      " " + keyText() + " succeeded -> Peers queried: " + tries +
+            _log.info("Search for " + entryKind(_isLease) +
+                      " " + keyTag() + " succeeded -> Running the find jobs" +
+                      "\n* Peers queried: " + tries +
                       " * Elapsed: " + DataHelper.formatDuration(time));
         }
         getContext().statManager().addRateData("netDb.successTime", time);

@@ -152,14 +152,16 @@ abstract class FloodSearchJob extends JobImpl {
 
     /**
      * {@link #keyTag()} for a caller that does not hold this search, so the lease
-     * flag has to be passed in.
+     * flag has to be passed in. A null key is a search that was dropped before it
+     * had one, and is shown as such.
      *
-     * @param key the database entry key
+     * @param key the database entry key, or null
      * @param isLease true for a LeaseSet key, false for a RouterInfo key
      * @return the bracketed key tag, never null
      * @since 0.9.72+
      */
     static String keyTag(Hash key, boolean isLease) {
+        if (key == null) {return "[unknown]";}
         return isLease ? '[' + key.toShortBase32() + ']' : '[' + key.toShortBase64() + ']';
     }
 
