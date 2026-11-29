@@ -17,6 +17,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.net.ssl.SSLException;
 import net.i2p.I2PAppContext;
@@ -823,8 +824,13 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      * thread captures it at launch and only publishes its winner while the
      * generation is unchanged, so a win for a retired attempt can never be
      * adopted nor close the wrong socket.
+     * <p>
+     * Atomic because two threads bump it: {@code run()}'s retry loop and the
+     * browser-to-I2P forwarder, which {@code run()} deliberately leaves running
+     * through a retry. A lost bump leaves the race holding a generation it
+     * believes is current, and it then adopts - or retires - the wrong attempt.
      */
-    private volatile long _attemptGen;
+    private final AtomicLong _attemptGen = new AtomicLong();
     /** Watchdog lifecycle: set on schedule, cleared on cancel, read by the
      * timer thread so a tick racing run()'s finally cannot re-arm. */
     private volatile boolean _initialWatchdogOn;
@@ -2023,7 +2029,18 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         _lastRequestWriteMs = nowMs;
         _initialDeadlineFired = false;
         _earlyRaceFired = false;
-        _attemptGen++;
+        _attemptGen.incrementAndGet();
+    }
+
+    /**
+     * The current attempt generation, captured by the early-race thread before
+     * it races a pair and re-checked before it publishes a winner.
+     *
+     * @return the number of requests this runner has written so far
+     * @since 0.9.72+
+     */
+    long attemptGeneration() {
+        return _attemptGen.get();
     }
 
     /**
@@ -2173,7 +2190,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      */
     private void runEarlyRace() {
         final I2PSocket primary = i2ps;
-        final long gen = _attemptGen;
+        final long gen = attemptGeneration();
         ReconnectCallback cb = _reconnectCallback;
         I2PSocket[] pair;
         try {
@@ -2190,7 +2207,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
             cb.releaseRacePermit();
         }
         if (win == null) {return;}
-        if (_attemptGen != gen || _firstByteMs > 0 || finished) {
+        if (attemptGeneration() != gen || _firstByteMs > 0 || finished) {
             // The attempt moved on (primary answered, generation bumped, or
             // run() already completed its retry loops) while the race
             // settled; the winner is worthless.
@@ -2253,13 +2270,13 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
             try {
                 while (System.currentTimeMillis() < until) {
                     if (settled.await(500, TimeUnit.MILLISECONDS)) {break;}
-                    if (_firstByteMs > 0 || _attemptGen != gen) {break;}
+                    if (_firstByteMs > 0 || attemptGeneration() != gen) {break;}
                 }
             } catch (InterruptedException ie) {
                 Thread.currentThread().interrupt();
             }
             RaceWin w = winner.get();
-            if (w == null || _firstByteMs > 0 || _attemptGen != gen) {
+            if (w == null || _firstByteMs > 0 || attemptGeneration() != gen) {
                 if (_log.shouldInfo() && w != null) {
                     _log.info("Early race loser: the original connection answered first");
                 }
