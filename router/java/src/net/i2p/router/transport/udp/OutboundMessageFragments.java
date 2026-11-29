@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.i2p.data.DataHelper;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.stat.RateConstants;
 import net.i2p.router.OutNetMessage;
@@ -637,7 +636,15 @@ class OutboundMessageFragments {
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Sending to " + peer + ": " + DataHelper.toString(states));
+            // each message's own form opens with its own continuation line, so the
+            // volley is the peer followed by one line per message - no list
+            // brackets around the lot
+            StringBuilder buf = new StringBuilder(512);
+            buf.append("Sending next volley").append(peer);
+            for (OutboundMessageState state : states) {
+                buf.append(state);
+            }
+            _log.debug(buf.toString());
         }
 
         return preparePackets(states, peer);
@@ -745,7 +752,7 @@ class OutboundMessageFragments {
                 if (pkt != null) {
                     if (_log.shouldDebug()) {
                         _log.debug("Sent UDP packet with " + sendNext.size() + " fragments (" + curTotalDataSize +
-                                   " data bytes)\n* Target: " + peer);
+                                   " data bytes)" + peer);
                     }
                     _context.statManager().addRateData("udp.sendFragmentsPerPacket", sendNext.size());
                 } else {

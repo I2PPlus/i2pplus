@@ -667,32 +667,33 @@ class OutboundMessageState implements CDPQEntry {
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(128);
-        buf.append("\n* Outbound Message: [").append(_i2npMessage.getUniqueId());
-        buf.append("] Seq: ").append(_seqNum);
-        buf.append("; Type: ").append(_i2npMessage.getType());
-        buf.append("; Size: ").append(_messageBuf.length).append(" bytes");
+        buf.append("\n* Outbound Message: MsgID ").append(_i2npMessage.getUniqueId());
+        buf.append(" * Seq: ").append(_seqNum);
+        buf.append(" * Type: ").append(_i2npMessage.getType());
+        buf.append(" * Size: ").append(_messageBuf.length).append(" bytes");
         if (_numFragments > 1)
-            buf.append("; Fragments: ").append(_numFragments);
-        buf.append("; Volleys: ").append(_maxSends);
-        buf.append("; Lifetime: ").append(getLifetime()).append("ms");
+            buf.append(" * Fragments: ").append(_numFragments);
+        buf.append(" * Volleys: ").append(_maxSends);
+        buf.append(" * Lifetime: ").append(getLifetime()).append("ms");
         if (!isComplete()) {
             if (_nacks.get() > 0)
-                buf.append("; NACKs: ").append(_nacks);
+                buf.append(" * NACKs: ").append(_nacks);
             if (_fragmentSends != null) {
-                buf.append("\n* UnACKed fragments: [ ");
+                StringBuilder unacked = new StringBuilder(16);
                 for (int i = 0; i < _numFragments; i++) {
                     if (needsSending(i))
-                        buf.append(i).append(' ');
+                        unacked.append(' ').append(i);
                 }
-                buf.append("]; Sizes (bytes): [ ");
+                if (unacked.length() > 0)
+                    buf.append(" * UnACKed fragments:").append(unacked);
+                buf.append(" * Sizes (bytes):");
                 for (int i = 0; i < _numFragments; i++) {
-                    buf.append(fragmentSize(i)).append(' ');
+                    buf.append(' ').append(fragmentSize(i));
                 }
-                buf.append("]; Fragments sent: [ ");
+                buf.append(" * Fragments sent:");
                 for (int i = 0; i < _numFragments; i++) {
-                    buf.append(_fragmentSends[i]).append(' ');
+                    buf.append(' ').append(_fragmentSends[i]);
                 }
-                buf.append("]");
             } else {
                 buf.append(" (UnACKed)");
             }
