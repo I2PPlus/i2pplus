@@ -182,9 +182,12 @@ class SOCKS5Server extends SOCKSServer {
         byte[] user = new byte[c];
         in.readFully(user);
         String u = DataHelper.getUTF8(user);
+        // the name is a field of the request, so the logged copy is capped and
+        // stripped separately - the one compared against the config is not
+        String logUser = logSafe(u);
         c = in.readUnsignedByte();
         if (c <= 0) {
-            _log.logAlways(Log.WARN, "SOCKS proxy authentication failed -> User: " + u + " on " + client);
+            _log.logAlways(Log.WARN, "SOCKS proxy authentication failed -> User: " + logUser + " on " + client);
             try { Thread.sleep(5000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); /* ignored */ }
             throw new SOCKSException("Bad authentication");
         }
@@ -198,14 +201,14 @@ class SOCKS5Server extends SOCKSServer {
             String configPW = props.getProperty(psha256);
             String hex = PasswordManager.sha256Hex(I2PSOCKSTunnel.AUTH_REALM, u, p);
             if (configPW == null || !DataHelper.eqCT(hex, configPW)) {
-                _log.logAlways(Log.WARN, "SOCKS proxy authentication failed -> User: " + u + " on " + client);
+                _log.logAlways(Log.WARN, "SOCKS proxy authentication failed -> User: " + logUser + " on " + client);
                 try { Thread.sleep(5000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); /* ignored */ }
                 sendAuthReply(AUTH_FAILURE, out);
                 throw new SOCKSException("SOCKS authorization failure");
             }
         }
         if (_log.shouldLog(Log.INFO)) {
-            _log.info("SOCKS authorization success -> User: " + u + " on " + client);
+            _log.info("SOCKS authorization success -> User: " + logUser + " on " + client);
         }
         sendAuthReply(AUTH_SUCCESS, out);
     }
@@ -345,10 +348,11 @@ class SOCKS5Server extends SOCKSServer {
                         old = _torCache.put(fakeIP, host);
                     }
                     if (old != null && !old.equals(host) && _log.shouldWarn()) {
-                        _log.warn("Hash collision " + old + " and " + host);
+                        _log.warn("Tor resolve cache collision -> Replacing " + logSafe(old) +
+                                  " with " + logSafe(host));
                     }
                     if (_log.shouldDebug())
-                        _log.debug("Cached host " + host + " at address " + fakeIP);
+                        _log.debug("Cached host " + logSafe(host) + " at address " + fakeIP);
                     sendRequestReply(Reply.SUCCEEDED, AddressType.IPV4, InetAddress.getByName(fakeIP), null, 1, out);
                     throw new SOCKSException("ignore");
                 }
@@ -359,16 +363,16 @@ class SOCKS5Server extends SOCKSServer {
                     }
                     if (connHostName == null) {
                         sendRequestReply(Reply.ADDRESS_TYPE_NOT_SUPPORTED, AddressType.DOMAINNAME, null, "0.0.0.0", 0, out);
-                        throw new SOCKSException("No cache entry found for Tor IP " + host);
+                        throw new SOCKSException("No cache entry found for Tor IP " + logSafe(host));
                     }
                     if (_log.shouldDebug())
-                        _log.debug("Using hostname from previous RESOLVE: " + connHostName);
+                        _log.debug("Using hostname from previous RESOLVE: " + logSafe(connHostName));
                 } else {
                     connHostName = host;
                 }
             }
             if (_log.shouldDebug())
-                _log.debug("DOMAINNAME address type in request: " + connHostName);
+                _log.debug("DOMAINNAME address type in request: " + logSafe(connHostName));
             break;
 
             case AddressType.IPV6:
@@ -599,13 +603,14 @@ class SOCKS5Server extends SOCKSServer {
                 throw new SOCKSException("Host not found");
             }
             if (_log.shouldDebug())
-                _log.debug("Connecting to " + connHostName + "...");
+                _log.debug("Connecting to " + logSafe(connHostName) + "...");
             Properties overrides = new Properties();
             I2PSocketOptions sktOpts = t.buildOptions(overrides);
             sktOpts.setPort(connPort);
             return t.createI2PSocket(dest, sktOpts);
         } else if (I2PTunnelHTTPClientBase.isBlockedLocalAddress(connHostName)) {
-            String err = "No local or private accesses allowed through the Socks Proxy: " + connHostName;
+            String err = "No local or private accesses allowed through the Socks Proxy: " +
+                         logSafe(connHostName);
             _log.error(err);
             sendFailureReply(Reply.CONNECTION_NOT_ALLOWED_BY_RULESET, out);
             throw new SOCKSException(err);

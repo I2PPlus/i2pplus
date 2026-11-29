@@ -27,21 +27,43 @@ import net.i2p.socks.SOCKS5Constants.Reply;
  */
 public class SOCKS5ServerTest {
 
+    /**
+     * Test instance; each test drives one SOCKS5 request through the server's
+     * command check or address parser and reads back the fields it filled in and
+     * the reply bytes it wrote.
+     */
+    public SOCKS5ServerTest() {
+    }
+
+    /** The reply written when a command the server will not serve is rejected. */
     private static final byte[] REJECT_REPLY = {
         0x05, 0x07, 0x00, 0x03, 0x07,
         '0', '.', '0', '.', '0', '.', '0',
         0x00, 0x00
     };
+    /** The reply written when the address type byte is not one we parse. */
     private static final byte[] BAD_ADDRTYPE_REPLY = {
         0x05, 0x08, 0x00, 0x03, 0x07,
         '0', '.', '0', '.', '0', '.', '0',
         0x00, 0x00
     };
 
+    /** A server with no username configured and no IP-to-domain mappings. */
     private static SOCKS5Server newServer() {
         return new SOCKS5Server(I2PAppContext.getGlobalContext(), new Socket(), new Properties());
     }
 
+    /**
+     * Calls one of the server's private parsers reflectively, unwrapping what it
+     * threw so the test can assert on the protocol exception itself.
+     *
+     * @param server the server to drive
+     * @param name the method to call
+     * @param types the method's parameter types
+     * @param args the arguments to pass
+     * @return whatever the method returned
+     * @throws Throwable the exception the parser threw, unwrapped
+     */
     private static Object invoke(SOCKS5Server server, String name, Class<?>[] types, Object... args) throws Throwable {
         Method m = SOCKS5Server.class.getDeclaredMethod(name, types);
         m.setAccessible(true);
@@ -52,6 +74,11 @@ public class SOCKS5ServerTest {
         }
     }
 
+    /**
+     * CONNECT is served, and accepting a command writes nothing to the client.
+     *
+     * @throws Throwable on reflection failure
+     */
     @Test
     public void testCheckCommandConnect() throws Throwable {
         SOCKS5Server server = newServer();
@@ -63,6 +90,12 @@ public class SOCKS5ServerTest {
         assertEquals(0, baos.size());
     }
 
+    /**
+     * TOR_RESOLVE is served as well - torsocks sends it before the CONNECT that
+     * carries the same host.
+     *
+     * @throws Throwable on reflection failure
+     */
     @Test
     public void testCheckCommandTorResolve() throws Throwable {
         SOCKS5Server server = newServer();
@@ -74,6 +107,12 @@ public class SOCKS5ServerTest {
         assertEquals(0, baos.size());
     }
 
+    /**
+     * BIND is not served, and refusing it writes the reply the client is told
+     * with - the parser leaves nothing half-read behind the refusal.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testCheckCommandBindRejected() throws Throwable {
         SOCKS5Server server = newServer();
@@ -89,6 +128,12 @@ public class SOCKS5ServerTest {
         }
     }
 
+    /**
+     * A command byte outside the set the protocol defines is refused with the
+     * same reply, so a client that sends a malformed request is not left waiting.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testCheckCommandUnknownRejected() throws Throwable {
         SOCKS5Server server = newServer();
@@ -103,6 +148,12 @@ public class SOCKS5ServerTest {
         }
     }
 
+    /**
+     * An IPV4 request is read as four bytes and kept as the dotted-quad text the
+     * rest of the code matches mappings against.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testParseIpv4() throws Throwable {
         SOCKS5Server server = newServer();
@@ -116,6 +167,11 @@ public class SOCKS5ServerTest {
         assertEquals(0, baos.size());
     }
 
+    /**
+     * A DOMAINNAME request keeps the host text the client sent, byte for byte.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testParseDomainName() throws Throwable {
         SOCKS5Server server = newServer();
@@ -130,6 +186,12 @@ public class SOCKS5ServerTest {
         assertEquals(0, baos.size());
     }
 
+    /**
+     * A DOMAINNAME of zero length is not a host, and the request is refused
+     * rather than left to connect to an empty name.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testParseDomainNameZeroLength() throws Throwable {
         SOCKS5Server server = newServer();
@@ -145,6 +207,12 @@ public class SOCKS5ServerTest {
         }
     }
 
+    /**
+     * An IPV6 request consumes all 16 address bytes and renders them, so the port
+     * that follows is read from the port and not from the address.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testParseIpv6() throws Throwable {
         SOCKS5Server server = newServer();
@@ -159,6 +227,12 @@ public class SOCKS5ServerTest {
         assertEquals(AddressType.IPV6, server.addressType);
     }
 
+    /**
+     * An address type the protocol does not define is refused with the
+     * address-type reply, and the request bytes are not guessed at.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testParseUnknownAddressType() throws Throwable {
         SOCKS5Server server = newServer();
@@ -174,6 +248,49 @@ public class SOCKS5ServerTest {
         }
     }
 
+    /**
+     * A DOMAINNAME is text from the client, so it may carry a CR or an LF that
+     * would forge a log line, and its length is bounded only by the 255-byte
+     * field that carries it. The logged copy is capped and stripped; the value
+     * used to connect is the one the client sent, so a long but legal host name
+     * still reaches the naming service whole.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
+    @Test
+    public void testHostileDomainNameIsSafeToLog() throws Throwable {
+        StringBuilder host = new StringBuilder("a\r\nFORGED: 1 ");
+        while (host.length() < 120) {
+            host.append('x');
+        }
+        byte[] raw = host.toString().getBytes("ISO-8859-1");
+        SOCKS5Server server = newServer();
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        byte[] req = new byte[raw.length + 2];
+        req[0] = 0x03;
+        req[1] = (byte) raw.length;
+        System.arraycopy(raw, 0, req, 2, raw.length);
+        invoke(server, "parseAddressType",
+               new Class<?>[] {DataInputStream.class, int.class, DataOutputStream.class},
+               new DataInputStream(new ByteArrayInputStream(req)),
+               Command.CONNECT, new DataOutputStream(baos));
+        // the connect target is untouched
+        assertEquals(host.toString(), server.connHostName);
+        // and the logged form cannot forge a line or run long
+        String logged = SOCKSServer.logSafe(server.connHostName);
+        assertEquals(64, logged.length());
+        assertFalse(logged, logged.contains("\n"));
+        assertFalse(logged, logged.contains("\r"));
+        assertEquals("a  FORGED: 1 ", logged.substring(0, 13));
+    }
+
+    /**
+     * A TOR_RESOLVE caches the host under a fake 255.x.x.x address built from it,
+     * answers the client with that address, and a later CONNECT naming the fake
+     * address gets the original host back.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testTorResolveCachesHostname() throws Throwable {
         SOCKS5Server server = newServer();
@@ -212,6 +329,13 @@ public class SOCKS5ServerTest {
         assertEquals(0, baos2.size());
     }
 
+    /**
+     * A CONNECT to a 255.x.x.x address no RESOLVE has cached is refused - the fake
+     * address means nothing on its own, and connecting to it literally would go
+     * somewhere the client never asked for.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testTorCacheMiss() throws Throwable {
         SOCKS5Server server = newServer();
@@ -229,6 +353,13 @@ public class SOCKS5ServerTest {
         }
     }
 
+    /**
+     * An `ipmapping.` property turns a client that sent a literal IPV4 address
+     * into the mapped domain, and switches the address type with it so the name is
+     * looked up rather than connected as a number.
+     *
+     * @throws Throwable on reflection or protocol failure
+     */
     @Test
     public void testIpv4MappedToDomain() throws Throwable {
         Properties props = new Properties();

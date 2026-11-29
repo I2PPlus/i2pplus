@@ -264,13 +264,14 @@ class SOCKS4aServer extends SOCKSServer {
                     throw new SOCKSException("Host not found");
                 }
                 if (_log.shouldDebug())
-                    _log.debug("Connecting to " + connHostName + "...");
+                    _log.debug("Connecting to " + logSafe(connHostName) + "...");
                 Properties overrides = new Properties();
                 I2PSocketOptions sktOpts = t.buildOptions(overrides);
                 sktOpts.setPort(connPort);
                 destSock = t.createI2PSocket(dest, sktOpts);
             } else if (I2PTunnelHTTPClientBase.isBlockedLocalAddress(connHostName)) {
-                String err = "No local or private accesses allowed through the Socks Proxy: " + connHostName;
+                String err = "No local or private accesses allowed through the Socks Proxy: " +
+                             logSafe(connHostName);
                 _log.error(err);
                 try {
                     sendRequestReply(Reply.CONNECTION_REFUSED, InetAddress.getByName("127.0.0.1"), 0, out);
@@ -290,7 +291,8 @@ class SOCKS4aServer extends SOCKSServer {
                 } else {
                     List<String> proxies = t.getProxies(connPort);
                     if (proxies == null || proxies.isEmpty()) {
-                        String err = "No outproxy configured for port " + connPort + " and no default configured either - host: " + connHostName;
+                        String err = "No outproxy configured for port " + connPort +
+                                     " and no default configured either - host: " + logSafe(connHostName);
                         _log.error(err);
                         try {
                             sendRequestReply(Reply.CONNECTION_REFUSED, InetAddress.getByName("127.0.0.1"), 0, out);
@@ -299,7 +301,7 @@ class SOCKS4aServer extends SOCKSServer {
                     }
                     String proxy = selectProxy(proxies, connHostName);
                     if (_log.shouldDebug())
-                        _log.debug("Connecting to port " + connPort + " proxy " + proxy + " for " + connHostName + "...");
+                        _log.debug("Connecting to port " + connPort + " proxy " + proxy + " for " + logSafe(connHostName) + "...");
                     try {
                         destSock = outproxyConnect(t, proxy);
                     } catch (SOCKSException se) {

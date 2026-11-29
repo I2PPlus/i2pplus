@@ -44,6 +44,27 @@ abstract class SOCKSServer {
     private static final String PROP_MAPPING_PREFIX = "ipmapping.";
 
     /**
+     * The most of a client-supplied host or user name to put in a log line. Both
+     * arrive as fields of the request, so their length is bounded only by the
+     * client - 255 bytes for a SOCKS5 DOMAINNAME, 1024 for a SOCKS4a one - and a
+     * CR or LF in them writes a line the router never logged. Only the logged
+     * copy is cut: the value used to connect is the one the client sent.
+     */
+    private static final int MAX_LOG_FIELD = 64;
+
+    /**
+     * A host or user name from the client, made safe for a log line.
+     *
+     * @param value the client-supplied text, may be null
+     * @return the value with no control characters and at most
+     *         {@link #MAX_LOG_FIELD} characters
+     * @since 0.9.72+
+     */
+    protected static String logSafe(String value) {
+        return DataHelper.sanitizeLogValue(value, MAX_LOG_FIELD);
+    }
+
+    /**
      * Hostname requested by the SOCKS client.
      */
     protected String connHostName;
@@ -208,7 +229,8 @@ abstract class SOCKSServer {
             }
             boolean https = "connect".equals(props.getProperty(I2PSOCKSTunnel.PROP_OUTPROXY_TYPE));
             if (_log.shouldDebug())
-                _log.debug("Connecting to " + (https ? "HTTPS" : "SOCKS") + " outproxy " + proxy + " -> " + connHostName + ":" + connPort);
+                _log.debug("Connecting to " + (https ? "HTTPS" : "SOCKS") + " outproxy " + proxy +
+                           " -> " + logSafe(connHostName) + ":" + connPort);
 
             if (https) {
                 httpsConnect(destSock, out, connHostName, connPort, configUser, configPW);
