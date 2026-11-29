@@ -754,14 +754,13 @@ class ClientPeerSelector extends TunnelPeerSelector {
                 lastHopExclude = getClosestHopExclude(true, exclude);
             } else {lastHopExclude = exclude;}
             if (log.shouldInfo()) {
-                log.info("Selecting a fast peer for the closest Inbound" +
-                         formatExcludedPeers(lastHopExclude));
+                log.info(selectingLine("the closest hop of an inbound tunnel", "a fast peer",
+                                       lastHopExclude));
             }
         } else {
             lastHopExclude = new OBEPExcluder(exclude);
             if (log.shouldInfo()) {
-                log.info("Selecting a fast peer for the OutboundEndpoint" +
-                         formatExcludedPeers(lastHopExclude));
+                log.info(selectingLine("the outbound endpoint", "a fast peer", lastHopExclude));
             }
         }
         return lastHopExclude;
@@ -789,8 +788,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
         if (params.hiddenInbound) {
             // IB closest hop
             if (log.shouldInfo()) {
-                log.info("Selecting a fast/non-failing peer for the (hidden) closest Inbound" +
-                         formatExcludedPeers(lastHopExclude));
+                log.info(selectingLine("the hidden inbound tunnel's closest hop",
+                                       "a fast, non-failing peer", lastHopExclude));
             }
             if (ctx.getBooleanProperty(PROP_LEGACY_SELECTION)) {
                 ctx.profileOrganizer().selectActiveNotFailingPeers(1, lastHopExclude, matches, params.ipRestriction, params.ipSet);
@@ -855,8 +854,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
             } else {pickFurthest = false;} // shouldn't happen
             if (pickFurthest) {
                 if (log.shouldInfo()) {
-                    log.info("Selecting a non-failing peer for the OutboundEndpoint" +
-                             formatExcludedPeers(lastHopExclude));
+                    log.info(selectingLine("the hidden outbound tunnel's endpoint",
+                                           "a non-failing peer", lastHopExclude));
                 }
                 if (ctx.getBooleanProperty(PROP_LEGACY_SELECTION)) {
                     ctx.profileOrganizer().selectFastPeers(1, lastHopExclude, matches, params.ipRestriction, params.ipSet);
@@ -963,8 +962,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
         // middle hop(s)
         // group 2 or 3
         if (log.shouldInfo()) {
-            log.info("Selecting the middle hop peers (client style)" +
-                     formatExcludedPeers(ex.exclude));
+            log.info(selectingLine("the middle hops of a client tunnel", null, ex.exclude));
         }
         int middleCount = length - 2;
 
@@ -1056,25 +1054,22 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     private void selectFirstHop(int length, SelectionParams params, SessionKey randomKey,
                                 SelectionExclusions ex, ArraySet<Hash> matches) {
-        // IBGW or OB first hop
+        // IBGW or OB first hop. One record per pass: the old code wrote a second
+        // "Selecting first hop for Inbound..." line beside the role line, so every
+        // pass paid two INFO records to say the same thing.
         Set<Hash> exclude = ex.exclude;
         if (params.isInbound) {
             exclude = new IBGWExcluder(exclude);
-            if (log.shouldInfo()) {
-                log.info("Selecting the InboundGateway" +
-                         formatExcludedPeers(exclude));
-            }
+            if (log.shouldInfo())
+                log.info(selectingLine("the inbound gateway", null, exclude));
         } else {
             if (params.checkClosestHop) {
                 exclude = getClosestHopExclude(false, exclude);
+                if (log.shouldInfo())
+                    log.info(selectingLine("the outbound gateway", "the peer closest to us", exclude));
+            } else if (log.shouldInfo()) {
+                log.info(selectingLine("the outbound gateway", null, exclude));
             }
-            if (log.shouldInfo()) {
-                log.info("Selecting the closest Outbound" +
-                         formatExcludedPeers(exclude));
-            }
-        }
-        if (log.shouldInfo()) {
-            log.info("Selecting first hop for " + (params.isInbound ? "Inbound" : "Outbound") + "...");
         }
         // Prefer vetted HighCap/Fast peers first — they've been tested
         // and are more reliable for tunnel builds than random connected peers.
@@ -1533,6 +1528,29 @@ class ClientPeerSelector extends TunnelPeerSelector {
     static String firstHopRejectedLine(Hash peer, String reason) {
         return "First hop [" + peer.toShortBase64() + "] rejected -> " + reason +
                " * Selecting a replacement";
+    }
+
+    /**
+     * The progress record for one pass of peer selection: which hop the pass is
+     * filling, what it prefers, and the peers already excluded, on continuation
+     * lines. The role names are here in one place because the same roles appear in
+     * every selection record; the forms they replace were camel-cased compounds
+     * ({@code InboundGateway}), a noun cut short ({@code the closest Inbound}), a
+     * parenthetical ({@code (hidden)}) and slash jargon ({@code fast/non-failing}).
+     * <p>No arrow: the exclusion list is a breakdown of the pass the subject names,
+     * not a second finding, and the formatter puts it on its own {@code * } lines.
+     *
+     * @param role the hop being filled, in words, e.g. "the inbound gateway"
+     * @param preference what the pass prefers, in words, or null for a pass that
+     *                   states no preference
+     * @param exclude the exclusions in force for this pass
+     * @return the line to log, with the exclusions below it, never null
+     * @since 0.9.72+
+     */
+    static String selectingLine(String role, String preference, Set<Hash> exclude) {
+        return "Selecting " + role +
+               (preference == null ? "" : ", preferring " + preference) +
+               formatExcludedPeers(exclude);
     }
 
     /**
