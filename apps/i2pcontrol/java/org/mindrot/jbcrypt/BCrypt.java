@@ -56,8 +56,12 @@ import java.security.SecureRandom;
  * The amount of work increases exponentially (2**log_rounds), so
  * each increment is twice as much work. The default log_rounds is
  * 10, and the valid range is 4 to 30.
+ * <p>
+ * This vendored copy is at the 0.4 source level: {@link #crypt_raw} rejects a
+ * log_rounds outside 4-30 before it shifts, which is the fix for
+ * CVE-2015-0886, and {@link #checkpw} compares in constant time.
  *
- * @version 0.2
+ * @version 0.4
  */
 public class BCrypt {
 	/**
@@ -618,6 +622,10 @@ public class BCrypt {
 		int clen = cdata.length;
 		byte ret[];
 
+		// The bound must be checked before the shift: at 31, 1 << log_rounds is
+		// Integer.MIN_VALUE, and the loop below then runs the wrong number of
+		// rounds and stretches the hash by far less than it claims. That is
+		// CVE-2015-0886, fixed upstream in 0.4 and pinned by BCryptCostTest.
 		if (log_rounds < 4 || log_rounds > 30)
 			throw new IllegalArgumentException ("Bad number of rounds");
 		rounds = 1 << log_rounds;
