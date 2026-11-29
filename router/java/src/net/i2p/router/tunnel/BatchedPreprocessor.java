@@ -347,9 +347,12 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                     if (_log.shouldInfo())
                         display(allocated, pending, "Sent the message with " + (i+1) + " fragments");
 
-                    // Remove what we sent from the pending queue
+                    // Remove what we sent from the pending queue. The list is
+                    // the gateway's ArrayList, so remove(0) moves every entry
+                    // behind it - one call per fragment made the flush quadratic
+                    // in its own depth. Take the whole prefix in one shift.
                     for (int j = 0; j < i; j++) {
-                        PendingGatewayMessage cur = pending.remove(0);
+                        PendingGatewayMessage cur = pending.get(j);
                         if (cur.getOffset() < cur.getData().length)
                             throw new IllegalArgumentException("i=" + i + " j=" + j + " off=" + cur.getOffset()
                                                                + " len=" + cur.getData().length + " alloc=" + allocated);
@@ -360,16 +363,19 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                         _fragmentationBatch.add(cur.getFragmentNumber() + 1);
                         _writeDelayBatch.add(cur.getLifetime(), cur.getData().length);
                     }
+                    int flushed = i;
                     if (msg.getOffset() >= msg.getData().length) {
                         // ok, this last message fit perfectly, remove it too
-                        PendingGatewayMessage cur = pending.remove(0);
+                        PendingGatewayMessage cur = pending.get(i);
                         if (timingBuf != null)
                             timingBuf.append(" sent perfect fit ").append(cur).append(".");
                         if (DEBUG)
                             notePreprocessing(cur.getMessageId(), cur.getFragmentNumber(), msg.getData().length, msg.getMessageIds(), "flushed tail, remaining: " + pending);
                         _fragmentationBatch.add(cur.getFragmentNumber() + 1);
                         _writeDelayBatch.add(cur.getLifetime(), cur.getData().length);
+                        flushed++;
                     }
+                    pending.subList(0, flushed).clear();
                     if (i > 0)
                         _context.statManager().addRateData(STAT_BATCH_MULTIPLE, (long) i+1);
                     allocated = 0;
@@ -415,18 +421,22 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                     send(pending, 0, pending.size()-1, sender, rec);
                     _context.statManager().addRateData(STAT_BATCH_SMALL, (long) FULL_SIZE - allocated);
 
-                    // Remove everything in the outgoing message from the pending queue
+                    // Remove everything in the outgoing message from the pending
+                    // queue - the same one bulk shift, taken only as far as the
+                    // messages this flush consumed in full
                     int beforeSize = pending.size();
-                    for (int i = 0; i < beforeSize; i++) {
-                        PendingGatewayMessage cur = pending.get(0);
+                    int flushed = 0;
+                    while (flushed < beforeSize) {
+                        PendingGatewayMessage cur = pending.get(flushed);
                         if (cur.getOffset() < cur.getData().length)
                             break;
-                        pending.remove(0);
                         if (DEBUG)
                             notePreprocessing(cur.getMessageId(), cur.getFragmentNumber(), cur.getData().length, cur.getMessageIds(), "flushed remaining");
                         _fragmentationBatch.add(cur.getFragmentNumber() + 1);
                         _writeDelayBatch.add(cur.getLifetime(), cur.getData().length);
+                        flushed++;
                     }
+                    pending.subList(0, flushed).clear();
 
                     if (!pending.isEmpty()) {
                         // rare — compute delay from buffer state before the flush
