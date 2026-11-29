@@ -30,7 +30,7 @@
     while (statshelper.hasMoreStats()) {
         while (statshelper.groupRequired()) {
 %>
-<tr class=statgroup><th class=left colspan=2 id=<%=statshelper.getCurrentGroupName().replace(" ", "_").replace("[", "").replace("]", "")%>><b><%=statshelper.getCurrentGroupName()%></b></th></tr>
+<tr class=statgroup><th class=left colspan=2 id="<%=statshelper.getCurrentGroupName().replace(" ", "_").replace("[", "").replace("]", "")%>"><b><%=statshelper.getCurrentGroupName()%></b></th></tr>
 <tr class=graphableStat><td colspan=2>
 <%
         } // end iterating over required groups for the current stat

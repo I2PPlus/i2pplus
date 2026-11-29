@@ -12,7 +12,7 @@
 <jsp:setProperty name="searchhelper" property="query" value="<%=request.getParameter(\"query\")%>"/>
 
 <!DOCTYPE html>
-<html lang=<%=lang%>>
+<html lang="<%=lang%>">
 <head>
 <meta charset=UTF-8>
 <title>Search - I2P+</title>
