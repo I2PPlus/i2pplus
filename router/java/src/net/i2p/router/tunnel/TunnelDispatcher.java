@@ -1063,7 +1063,9 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         TunnelParticipant participant = _participants.get(msg.getTunnelIdObj());
         if (participant != null) {
             if (_log.shouldDebug())
-                _log.debug("Dispatching [MsgID " + msg.getUniqueId() + "] to " + participant + " from [" + recvFrom.toShortBase64() + "]");
+                _log.debug("Dispatching to a tunnel participant -> Handing over the message" +
+                           "\n* " + participant + " * MsgID: " + msg.getUniqueId() +
+                           " * From: [" + recvFrom.toShortBase64() + ']');
             _context.messageHistory().tunnelDispatched(msg.getUniqueId(), msg.getTunnelId(), "participant");
             participant.dispatch(msg, recvFrom);
             _dispatchParticipantStat.addData(1);
@@ -1071,7 +1073,9 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
             OutboundTunnelEndpoint endpoint = _outboundEndpoints.get(msg.getTunnelIdObj());
             if (endpoint != null) {
                 if (_log.shouldDebug())
-                    _log.debug("Dispatch where we are the Outbound Endpoint:\n* " + endpoint + msg + " from [" + recvFrom.toShortBase64() + "]");
+                    _log.debug("Dispatching as the outbound endpoint -> Handing over the message" +
+                               "\n* " + endpoint + " * MsgID: " + msg.getUniqueId() +
+                               " * From: [" + recvFrom.toShortBase64() + ']');
                 _context.messageHistory().tunnelDispatched(msg.getUniqueId(), msg.getTunnelId(), "outbound endpoint");
                 endpoint.dispatch(msg, recvFrom);
                 _dispatchEndpointStat.addData(1);
@@ -1240,7 +1244,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
 
             if (!accepted) {
                 if (_log.shouldInfo()) {
-                    _log.info("Tunnel gateway rejected message (queue full or throttled) for [TunnelId " + outboundTunnel + ']');
+                    _log.info(gatewayRejectedLine(outboundTunnel.getTunnelId()));
                 }
                 return false;
             }
@@ -1254,18 +1258,54 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         } else {
             _context.messageHistory().droppedTunnelGatewayMessageUnknown(msg.getUniqueId(), outboundTunnel.getTunnelId());
             if (_log.shouldWarn()) {
-                StringBuilder sb = new StringBuilder("No matching Outbound tunnel for [TunnelId ");
-                sb.append(outboundTunnel).append("] from ").append(_outboundGateways.size()).append(" gateways");
-                if (_log.shouldDebug()) {
-                    sb.append(" available=");
-                    for (TunnelId tid : _outboundGateways.keySet()) {
-                        sb.append(tid.getTunnelId()).append(' ');
-                    }
-                }
-                _log.warn(sb.toString());
+                _log.warn(noMatchingGatewayLine(outboundTunnel.getTunnelId(), _outboundGateways.size(),
+                                                _log.shouldDebug() ? _outboundGateways.keySet() : null));
             }
             return false;
         }
+    }
+
+    /**
+     * The line for an outbound gateway that refused a message. The refusal
+     * reason moves from a parenthetical to the arrow, where the reader finds it,
+     * and the tunnel id becomes a bare segment: the old line wrapped it in square
+     * brackets, the one form the console log viewer parses as a hash.
+     *
+     * @param tunnelId the tunnel the message was addressed to
+     * @return the line to log, on one line, never null
+     * @since 0.9.72+
+     */
+    static String gatewayRejectedLine(long tunnelId) {
+        return "Outbound gateway refused the message -> Queue full or throttled * Tunnel: " + tunnelId;
+    }
+
+    /**
+     * The line for a TunnelGatewayMessage no outbound gateway will take: the
+     * tunnel it asked for, how many gateways are registered, and at debug the ids
+     * those gateways hold, which is what tells a reader whether the tunnel
+     * expired or never existed.
+     * <p>
+     * Same reason as {@link #gatewayRejectedLine(long)} for the brackets, and the
+     * gateway count moves out of prose into a segment so it can be scanned for.
+     *
+     * @param tunnelId the tunnel the message was addressed to
+     * @param gatewayCount how many outbound gateways are registered
+     * @param available the ids those gateways hold, or null to leave them out
+     * @return the line to log, on two or three lines, never null
+     * @since 0.9.72+
+     */
+    static String noMatchingGatewayLine(long tunnelId, int gatewayCount, Iterable<TunnelId> available) {
+        StringBuilder sb = new StringBuilder(96);
+        sb.append("No matching outbound tunnel -> Dropping the message").
+          append("\n* Tunnel: ").append(tunnelId).
+          append(" * Gateways: ").append(gatewayCount);
+        if (available != null) {
+            sb.append("\n* Registered:");
+            for (TunnelId tid : available) {
+                sb.append(' ').append(tid.getTunnelId());
+            }
+        }
+        return sb.toString();
     }
 
     /**

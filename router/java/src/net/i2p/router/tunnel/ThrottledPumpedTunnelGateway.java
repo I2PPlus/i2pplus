@@ -101,6 +101,20 @@ class ThrottledPumpedTunnelGateway extends PumpedTunnelGateway {
     }
 
     /**
+     * This router's role in the tunnel plus the id it is registered under, for a
+     * log line. In words, not the IBGW abbreviation, and without the brackets the
+     * old form put around a ten-digit tunnel id - the one form the console log
+     * viewer parses as a hash.
+     *
+     * @param tunnelId the id the gateway is registered under
+     * @return the label, never null
+     * @since 0.9.72+
+     */
+    static String gatewayLabel(long tunnelId) {
+        return "Inbound Gateway Tunnel: " + tunnelId;
+    }
+
+    /**
      * Human-readable description differentiating inbound gateway and including tunnel ID.
      *
      * @return String description of this inbound pumped tunnel gateway
@@ -108,6 +122,6 @@ class ThrottledPumpedTunnelGateway extends PumpedTunnelGateway {
      */
     @Override
     public String toString() {
-        return "IBGW " + _config.getReceiveTunnelId();
+        return gatewayLabel(_config.getReceiveTunnelId());
     }
 }

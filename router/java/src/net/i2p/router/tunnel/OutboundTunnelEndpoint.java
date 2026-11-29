@@ -258,12 +258,26 @@ class OutboundTunnelEndpoint {
     }
 
     /**
+     * This router's role in the tunnel plus the id it is registered under, for a
+     * log line. Unbracketed and in words: the old form wrapped a ten-digit tunnel
+     * id in square brackets, the one form the console log viewer parses as a
+     * hash, and named the role as one camel-cased word.
+     *
+     * @param tunnelId the id the endpoint is registered under
+     * @return the label, never null
+     * @since 0.9.72+
+     */
+    static String endpointLabel(long tunnelId) {
+        return "Outbound Endpoint Tunnel: " + tunnelId;
+    }
+
+    /**
      * Tunnel summary for log messages.
      *
      * @since 0.9.8
      */
     @Override
     public String toString() {
-        return "OutboundEndpoint [TunnelId " + _config.getReceiveTunnelId() + "]";
+        return endpointLabel(_config.getReceiveTunnelId());
     }
 }
