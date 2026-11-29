@@ -1606,8 +1606,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                     if (hisLastIBKeyID != id) {
                         // got a new key, use it
                         if (hisLastIBKeyID != id - 1) {
-                            if (_log.shouldInfo())
-                                _log.info("Outbound next-session-key ACK"
+                            if (_log.shouldDebug())
+                                _log.debug("Outbound next-session-key ACK"
                                           + " -> Skipping it, expected key ID " + (hisLastIBKeyID + 1) + key);
                             return;
                         }
@@ -1724,8 +1724,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                     if (hisLastOBKeyID != id) {
                         // got a new key, use it
                         if (hisLastOBKeyID != id - 1) {
-                            if (_log.shouldWarn())
-                                _log.warn("Inbound next-session-key ACK"
+                            if (_log.shouldDebug())
+                                _log.debug("Inbound next-session-key ACK"
                                           + " -> Skipping it, expected key ID " + (hisLastOBKeyID + 1) + key);
                             return;
                         }
