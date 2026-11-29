@@ -3439,6 +3439,65 @@ class Connection {
     }
 
     /**
+     * The line for a packet put back on the outbound queue to be sent again.
+     * <p>The two retransmit paths - direct and the paced queue's zero-delay
+     * fallback - reported the same event in identical words, so both are served
+     * by this one method. The line used to say "Resending packet" at the
+     * enqueue, which overstates: {@code PacketQueue} has written nothing when
+     * {@code enqueue()} returns. It also printed the send count as "Sends so
+     * far" while reading it before the increment that {@code PacketQueue} does
+     * on the real write, so the number shown was always one short of the send
+     * being described.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param packet the packet queued for another send
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String resendLine(String label, PacketLocal packet) {
+        int priorSends = packet.getNumSends();
+        return label + " -> Queued the packet for a resend * Prior sends: " + priorSends +
+               " * Sequence: " + packet.getSequenceNum() +
+               (shouldDumpResentPacket(priorSends) ? packet.formatAsString(false) : "");
+    }
+
+    /**
+     * The line for a resend the outbound queue would not take. Same shape as
+     * {@link #resendLine(String, PacketLocal)} so the two read together, with
+     * the packet dump for the one case where the reader needs its shape.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param packet the packet the queue refused
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String resendRefusedLine(String label, PacketLocal packet) {
+        return label + " -> Could not queue the packet for a resend * Prior sends: " +
+               packet.getNumSends() + " * Sequence: " + packet.getSequenceNum() +
+               packet.formatAsString(false);
+    }
+
+    /**
+     * The line for a resend held on the paced queue instead of going straight
+     * out. The direct path has reported its resends at info for years while the
+     * paced path - the route most resends take once a burst is past the
+     * immediate window - reported nothing, so a reader could not tell a paced
+     * resend from a packet the router gave up on. Debug only: the paced path is
+     * the high-volume one.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param packet the packet held for pacing
+     * @param delayMs how long it is held, in ms
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String pacedResendLine(String label, PacketLocal packet, long delayMs) {
+        return label + " -> Holding the packet for a paced resend * Delay: " +
+               DataHelper.formatDuration(delayMs) + " * Prior sends: " + packet.getNumSends() +
+               " * Sequence: " + packet.getSequenceNum();
+    }
+
+    /**
      * Suppressor key for one of this connection's recurring debug lines. Pure.
      * <p>The key names the condition, never the occurrence, so the suppressor
      * can collapse the repeats and print how many it collapsed. A key carrying
@@ -6379,16 +6438,12 @@ class Connection {
                             burstCount++;
                             if (softPass) {packet.incrementSoftResends();}
                             if (_log.shouldInfo() && shouldLogResend(packet.getNumSends())) {
-                                _log.info(shortLabel() + " -> Resending packet * Sends so far: " +
-                                          packet.getNumSends() + " * Sequence: " + packet.getSequenceNum() +
-                                          (shouldDumpResentPacket(packet.getNumSends())
-                                           ? packet.formatAsString(false) : ""));
+                                _log.info(resendLine(shortLabel(), packet));
                             }
                             if (nResends == 1) {_activeResends.incrementAndGet();}
                             sentAny = true;
                         } else if (_log.shouldDebug()) {
-                            _log.debug(shortLabel() + " -> Could not enqueue the packet for resend"
-                                       + packet.formatAsString(false));
+                            _log.debug(resendRefusedLine(shortLabel(), packet));
                         }
                     } else {
                         long pacingDelay = calculatePacingDelay(packet.getPayloadSize());
@@ -6401,21 +6456,20 @@ class Connection {
                                 if (pq.size() == 1) {
                                     _pacedEvent.forceReschedule(pacingDelay);
                                 }
+                                if (_log.shouldDebug()) {
+                                    _log.debug(pacedResendLine(shortLabel(), packet, pacingDelay));
+                                }
                             }
                         } else {
                             if (_outboundQueue.enqueue(packet)) {
                                 if (softPass) {packet.incrementSoftResends();}
                                 if (_log.shouldInfo() && shouldLogResend(packet.getNumSends())) {
-                                    _log.info(shortLabel() + " -> Resending packet * Sends so far: " +
-                                              packet.getNumSends() + " * Sequence: " + packet.getSequenceNum() +
-                                              (shouldDumpResentPacket(packet.getNumSends())
-                                               ? packet.formatAsString(false) : ""));
+                                    _log.info(resendLine(shortLabel(), packet));
                                 }
                                 if (nResends == 1) {_activeResends.incrementAndGet();}
                                 sentAny = true;
                             } else if (_log.shouldDebug()) {
-                                _log.debug(shortLabel() + " -> Could not enqueue the packet for resend"
-                                           + packet.formatAsString(false));
+                                _log.debug(resendRefusedLine(shortLabel(), packet));
                             }
                         }
                     }
