@@ -1,3 +1,102 @@
+2026-11-29 dr|z3d
+  * Router:
+    - Scale the job runners on the wait a runner can shorten, not the whole
+      send - up to 632ms of transport work was read as a 1ms queue; the step is
+      sized by the jobs the queue dropped and capped when the limiter is full
+    - Stop the GC gate refusing every scale-up on a healthy collector - the
+      50ms/min storm level sat below 93% of minutes in 12 hours of history
+    - Take a whole batch out of the gateway queue in one shift, and dequeue an
+      expired transit tunnel without searching the queue
+    - Make the test-deferral budgets, the ban-drop rate limit and the tunnel
+      success window atomic; publish the first-hop timeout as one value
+    - New to read: `jobQueue.scaleStepCapped`, `jobQueue.scaleUpNoEffect`,
+      `tunnel.dropLoadBacklog`, `transport.preTransportDelay`
+  * Logging:
+    - Spell out the type, role and age a transit drop logged as three numbers,
+      and report a dropped message once, with its class and its cause
+    - Cap and strip client text before it reaches the SOCKS logs, and stop
+      writing a full base32 address into a proxy log line
+    - Match each log call's level to its guard, share one log-value sanitizer,
+      cap a tracker's failure reason, and stop paying for a stack trace on
+      every SSU2 RouterInfo rejection
+  * I2PSnark:
+    - Pre-allocate a data file a block at a time, not under the file lock
+    - Bound the tracker throttle wait, fix the announce timer's units, and keep
+      one tracker's backoff honest across the thread pools
+    - Halve the partial-piece ceiling once per out-of-memory failure
+  * Console:
+    - Quote the dynamic attribute values the XSS scan flagged, and raise the
+      dark theme's log level contrast
+  * Core:
+    - Format rates, fold names and match patterns as ASCII, not as the
+      machine's locale folds them - rates, labels, country codes, a reason
+
+2026-11-28 dr|z3d
+  * SAM:
+    - Add Datagram 2/3 support (proposal 163)
+  * Router:
+    - Make `netdb.negativeCache.entryTtlBase` and `entryTtlMax` take effect -
+      the cache used its own constants and ignored both keys
+    - Stop testing tunnels that have left their pool, and anchor the test
+      window floor on late replies
+    - Count queued TestJobs by instance rather than by queue operation, and let
+      the queue cap move the instance bound that denies it
+    - Register the counters that were writing to dark names - NetDb, transport,
+      build path, pool, batching and distributor all show on /stats now
+  * Transport:
+    - Take the upstream bounds checks in NTCP2 block parsing
+  * Logging:
+    - Collapse the per-peer lookup timeout line that fills the log ring, and
+      describe an inbound packet, a proxied request and an I2CP message once
+    - Put the arrow between the event and its values, and wrap the tallies that
+      overrun the line
+  * Console:
+    - Require a nonce before a logout ends the session, and quote the CSP nonce
+      so a slash in it does not cut the attribute
+    - Escape the theme name, the snark messages and the tooltip apostrophe
+      where they are written into JS string literals and inline scripts
+  * SusiDNS:
+    - Put select-all where the delete boxes are, and refuse a cross-origin POST
+      the address book would carry out
+  * I2PSnark:
+    - Let a destination lookup wait out the router's whole floodfill round
+  * Graphs:
+    - Give a short graph more than one value-axis label
+
+2026-11-27 dr|z3d
+  * Router:
+    - Re-pick the first hop the dispatch spacing guard used to drop, and count
+      what is still lost - about 2,500 builds an hour discarded uncounted
+    - Honour the busy first hops when a new tunnel reuses an old tunnel's
+      peers - the path 75% of client builds take, gated 2,745 in 28 minutes
+    - Charge the first hop for a build that expired unanswered - the charge
+      lived only on the reply path, which a dead build never reaches
+    - Report a timed-out tunnel test as the window it missed, not the wall
+      clock, and split the stat into late-reply latency and detection lag
+    - Render a router in the tunnel logs as six characters of Base64, and our
+      own gateway as `[Us]` - 20 lines linked as a lease set
+    - Print a fully-acked SSU2 window as one range, not one number per bit
+    - Print a ban or blocklist forced disconnect at the WARN it is written
+      for - the guard around it was INFO, so it never showed at WARN level
+  * I2PTunnel:
+    - Keep an eepsite connection alive when the client has pipelined its next
+      request - the guard handed that request to the backend as this one's body
+    - Rebuild the request dumps on both the eepsite and proxy sides: request
+      line last with the Host folded into its target, every value cut
+    - Match a request header on its name and colon rather than `name: ` - a
+      compact `Connection:close` went unrecognised
+  * NetDb:
+    - Keep one malformed blinded key from ending the midnight rollover pass and
+      leaving the routing-key modifier job never requeued
+  * Core:
+    - Refuse a `FileUtil.readFile` path that escapes the directory it was given
+    - Clear the key material a failed Noise handshake left past the fill's end
+    - Bracket only the gateway in a lease's log form - 1,662 lines of one DEBUG
+      window ended in a bracketed tunnel ID the linkifier cannot resolve
+  * Streaming:
+    - Drop a SYN whose sequence number is behind the connection's, instead of
+      accepting a replay of one and releasing its payload twice
+
 2026-11-26 dr|z3d
   * I2PTunnel:
     - Hold an IRC connection through a multi-minute latency spike on the path
@@ -15,14 +114,20 @@
       tunnel instead of only logging the stall - one IRC path burned 16
       retransmit firings of a single packet over 91s with nothing coming back
   * Console:
-    - Drag and wheel-roll the performance graphs through time, on /graphs and
+    - Drag and wheel-roll the performance graphs through time on /graphs and
       /graph; the window is carried as wall-clock, so one page of graphs at
-      1-, 5- and 15-minute rates keeps one timeframe
-    - A gesture moves every graph with the pointer once the box has proved it
-      can redraw one inside the budget - 26 graphs land in 25-78ms here - and
-      previews one and commits the rest where it cannot
-    - The readout's crosshair steps aside for the gesture it is standing in,
-      and the wheel goes back to being a scroll at the ends of the zoom
+      1-, 5- and 15-minute rates keeps one timeframe, and it winds in steps
+      that fit it - 91 days by months, 30 minutes by tens of minutes
+    - A gesture moves every graph on screen with the pointer, and only the one
+      under it where the box cannot redraw a graph inside the budget - 26
+      graphs land in 25-78ms here - with the rest written as it is released
+    - Ctrl-drag and ctrl-roll size the single graph, and only it, in steps of
+      10px - the grid's two dozen tiles are one size and its own form sets
+      that; the picture leads and its container follows, the axis nobody
+      touched is left where it was, and the grid pins to its tallest picture
+    - Keep what a gesture set - the timeframe, and the size under new
+      routerconsole.graphSingleX/Y keys, apart from the grid's own - and link
+      out at the saved size, so a resize survives leaving the page
 
 2026-11-25 dr|z3d
   * Router:
