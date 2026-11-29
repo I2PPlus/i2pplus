@@ -2659,15 +2659,15 @@ pre#activetransports{padding:22px 20px 0;line-height:22px;background:var(--silho
 .log_level{padding:1px 2px;min-width:36px;max-width:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:1;letter-spacing:.02em;text-align:center;color:#000c;border-radius:2px}
 .log_critical.colorize{color:#900}
 .log_critical.colorize::before,.log_critical .log_level{background:#900}
-.log_debug.colorize{color:#346}
-.log_debug.colorize::before,.log_debug .log_level,.log_omitted .log_level{background:#346}
+.log_debug.colorize{color:#63c}
+.log_debug.colorize::before,.log_debug .log_level,.log_omitted .log_level{background:#63c}
 .log_error{color:#730}
 .log_error.colorize::before,.log_error .log_level{background:#730}
-.log_info.colorize{color:#363}
-.log_info.colorize::before,.log_info.colorize .log_level{background:#363}
+.log_info.colorize{color:#593}
+.log_info.colorize::before,.log_info.colorize .log_level{background:#593}
 .log_omitted.colorize{color:#252}
-.log_warn.colorize{color:#737}
-.log_warn.colorize::before,.log_warn .log_level{background:#971197}
+.log_warn.colorize{color:#b3b}
+.log_warn.colorize::before,.log_warn .log_level{background:#b3b}
 .logwrap{box-shadow:var(--border_table)}
 .logtable ul li{margin-left:15px;list-style:none}
 table[id$="logs"] tr:first-child{background:#001000}
