@@ -6,6 +6,7 @@ import net.i2p.data.DataHelper;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -397,8 +398,8 @@ public class SyntheticREDQueue implements BandwidthEstimator {
                     if (_log.shouldWarn()) {
                         _log.warnThrottled("sredq-drop-probabilistic",
                                            "Dropping bytes at the SyntheticRED queue -> Probability " +
-                                           String.format("%.4f", pa) +
-                                           "\n* Bytes: " + bytes + " * Factor: " + String.format("%.2f", factor) +
+                                           String.format(Locale.ROOT, "%.4f", pa) +
+                                           "\n* Bytes: " + bytes + " * Factor: " + String.format(Locale.ROOT, "%.2f", factor) +
                                            " * Queue age: " + deltaTQueue + "ms");
                     }
                     _dropCount = 0;
