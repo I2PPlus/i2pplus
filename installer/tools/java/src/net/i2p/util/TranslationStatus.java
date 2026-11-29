@@ -701,7 +701,7 @@ public class TranslationStatus {
             // Taiwan from the Simplified default (which has no region set).
             countryCode = loc.getCountry().equalsIgnoreCase("TW") ? "tw" : "cn";
         }
-        else if (!langCode.isEmpty()) {countryCode = langCode.toLowerCase();}
+        else if (!langCode.isEmpty()) {countryCode = langCode.toLowerCase(Locale.ROOT);}
         return countryCode;
     }
 }
