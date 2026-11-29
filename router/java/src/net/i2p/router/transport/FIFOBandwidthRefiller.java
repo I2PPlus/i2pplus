@@ -348,42 +348,68 @@ public class FIFOBandwidthRefiller implements Runnable {
         _limiter.setOutboundBurstKBps(_outboundBurstKBytesPerSecond);
     }
 
-    /** Updates the peak inbound rate estimate. */
+    /**
+     * Converts a burst peak from KB to bytes, the unit the limiter holds it in.
+     * The net config page and the setup wizard both write the peak as KB, and
+     * the default is {@code DEFAULT_BURST_SECONDS} times the burst rate, so any
+     * router above about 35 MB/s asks for more than {@link Integer#MAX_VALUE}
+     * bytes and a plain {@code * 1024} wraps the peak negative: a running router
+     * held 2,343,730 KB and its limiter status line printed {@code Burst max:
+     * -1894987776} on all 273,572 refills of a 24-minute log window, leaving
+     * the inbound burst clamped to a negative floor.
+     *
+     * @param kbytes the burst peak, in kilobytes
+     * @return the same peak in bytes, capped at {@link Integer#MAX_VALUE}
+     *         instead of wrapping, or 0 if the peak is not positive
+     * @since 0.9.72+
+     */
+    static int burstBytes(long kbytes) {
+        if (kbytes <= 0) {
+            return 0;
+        }
+        long bytes = kbytes * 1024L;
+        return bytes > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) bytes;
+    }
+
+    /**
+     * Picks one direction's burst peak in bytes from what the config check has
+     * on hand. A peak below the floor is treated as unset, and the burst rate
+     * is the floor under the peak either way, so the peak never ends below what
+     * one second of burst traffic needs.
+     *
+     * @param peakKB the configured peak, in kilobytes, or the
+     *               {@code DEFAULT_BURST_SECONDS} times burst-rate default
+     * @param burstKBps that direction's burst rate, in kilobytes per second
+     * @param minPeakKB the floor below which the configured peak is ignored
+     * @return the peak in bytes, never negative and never below one second of
+     *         burst traffic
+     * @since 0.9.72+
+     */
+    static int burstPeakBytes(int peakKB, int burstKBps, int minPeakKB) {
+        long kb = peakKB >= minPeakKB ? peakKB : minPeakKB;
+        return burstBytes(Math.max(kb, burstKBps));
+    }
+
+    /** Updates the peak inbound rate estimate, in bytes, from the KB property. */
     private void updateInboundPeak() {
-        int in = _context.getProperty(PROP_INBOUND_BANDWIDTH_PEAK,
-                                      DEFAULT_BURST_SECONDS * _inboundBurstKBytesPerSecond);
-        if (in != _limiter.getInboundBurstBytes()) {
-            // peak bw was specified *and* changed
-                if (in >= MIN_INBOUND_BANDWIDTH_PEAK) {
-                    if (in < _inboundBurstKBytesPerSecond)
-                        _limiter.setInboundBurstBytes(_inboundBurstKBytesPerSecond * 1024);
-                    else
-                        _limiter.setInboundBurstBytes(in * 1024);
-                } else {
-                    if (MIN_INBOUND_BANDWIDTH_PEAK < _inboundBurstKBytesPerSecond)
-                        _limiter.setInboundBurstBytes(_inboundBurstKBytesPerSecond * 1024);
-                    else
-                        _limiter.setInboundBurstBytes(MIN_INBOUND_BANDWIDTH_PEAK * 1024);
-                }
+        int peak = _context.getProperty(PROP_INBOUND_BANDWIDTH_PEAK,
+                                        DEFAULT_BURST_SECONDS * _inboundBurstKBytesPerSecond);
+        int bytes = burstPeakBytes(peak, _inboundBurstKBytesPerSecond, MIN_INBOUND_BANDWIDTH_PEAK);
+        // the property is KB and the limiter holds bytes, so compare the two in
+        // the limiter's unit - comparing them as written differed on every
+        // check and re-set the peak once a minute forever
+        if (bytes != _limiter.getInboundBurstBytes()) {
+            _limiter.setInboundBurstBytes(bytes);
         }
     }
-    /** Updates the peak outbound rate estimate. */
+
+    /** Updates the peak outbound rate estimate, in bytes, from the KB property. */
     private void updateOutboundPeak() {
-        int in = _context.getProperty(PROP_OUTBOUND_BANDWIDTH_PEAK,
-                                      DEFAULT_BURST_SECONDS * _outboundBurstKBytesPerSecond);
-        if (in != _limiter.getOutboundBurstBytes()) {
-            // peak bw was specified *and* changed
-                if (in >= MIN_OUTBOUND_BANDWIDTH_PEAK) {
-                    if (in < _outboundBurstKBytesPerSecond)
-                        _limiter.setOutboundBurstBytes(_outboundBurstKBytesPerSecond * 1024);
-                    else
-                        _limiter.setOutboundBurstBytes(in * 1024);
-                } else {
-                    if (MIN_OUTBOUND_BANDWIDTH_PEAK < _outboundBurstKBytesPerSecond)
-                        _limiter.setOutboundBurstBytes(_outboundBurstKBytesPerSecond * 1024);
-                    else
-                        _limiter.setOutboundBurstBytes(MIN_OUTBOUND_BANDWIDTH_PEAK * 1024);
-                }
+        int peak = _context.getProperty(PROP_OUTBOUND_BANDWIDTH_PEAK,
+                                        DEFAULT_BURST_SECONDS * _outboundBurstKBytesPerSecond);
+        int bytes = burstPeakBytes(peak, _outboundBurstKBytesPerSecond, MIN_OUTBOUND_BANDWIDTH_PEAK);
+        if (bytes != _limiter.getOutboundBurstBytes()) {
+            _limiter.setOutboundBurstBytes(bytes);
         }
     }
 
