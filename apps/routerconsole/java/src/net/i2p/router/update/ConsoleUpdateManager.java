@@ -1770,11 +1770,25 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
             checker = u; type = t; method = m; this.priority = priority;
         }
 
-        /** Orders by descending priority, breaking ties on hash code for a stable order. */
+        /**
+         * Orders by descending priority, breaking ties on hash code for a
+         * stable order.
+         * <p>
+         * Both steps compare rather than subtract: the tie-break reads
+         * {@link #hashCode()}, which is a hash of the checker, type and method
+         * and so spans the whole {@code int} range, and a difference of two
+         * values at opposite ends of that range overflows and reports the
+         * wrong sign — {@code Integer.MAX_VALUE - Integer.MIN_VALUE} is
+         * {@code -1}.
+         *
+         * @param r the registration to compare against
+         * @return negative, zero or positive as this one sorts before, with, or
+         *         after {@code r}
+         */
         public int compareTo(RegisteredChecker r) {
-            int p = r.priority - priority;
+            int p = Integer.compare(r.priority, priority);
             if (p != 0) {return p;}
-            return hashCode() - r.hashCode();
+            return Integer.compare(hashCode(), r.hashCode());
         }
 
         /**
