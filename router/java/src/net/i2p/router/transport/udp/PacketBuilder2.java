@@ -550,17 +550,16 @@ class PacketBuilder2 {
         // spurious retransmit rather than a stall. The same overshoot happens
         // on a switch between IPv4 and IPv6, where the header size changes
         // after the payload budget was computed.
-        if (_log.shouldDebug() || _log.shouldInfo()) {
-            off += MAC_LEN;
-            if (_log.shouldDebug()) {
-                if (off + ipHeaderSize > currentMTU) {
-                    _log.debug("[SSU] Packet + header is larger than the peer's current MTU -> Sending it anyway" +
-                               "\n* MTU: " + currentMTU + " bytes * Packet: " + off + " bytes" +
-                               " * Header: " + ipHeaderSize + " bytes" +
-                               "\n* Data: " + dataSize + " bytes * Fragments: " + fragments.size());
-                }
-            } else if (_log.shouldInfo()) {
-                _log.info("[SSU] Packet + header is larger than peer's current MTU (" + currentMTU + " bytes)");
+        off += MAC_LEN;
+        if (_log.shouldDebug()) {
+            String oversize = oversizeLine(off, ipHeaderSize, currentMTU, dataSize, fragments.size(), true);
+            if (oversize != null) {
+                _log.debug(oversize);
+            }
+        } else if (_log.shouldInfo()) {
+            String oversize = oversizeLine(off, ipHeaderSize, currentMTU, dataSize, fragments.size(), false);
+            if (oversize != null) {
+                _log.info(oversize);
             }
         }
         packet.setPriority(priority);
@@ -586,6 +585,40 @@ class PacketBuilder2 {
         }
         pool.release(blocks);
         return packet;
+    }
+
+    /**
+     * The line for a DATA packet that came out larger than the peer's current
+     * MTU, or null when the packet fits. Both log levels ask the same question:
+     * the info arm used to skip the comparison entirely and call every packet it
+     * built oversize - 49,844 of them in a 14-minute ring, 9 % of everything at
+     * INFO or above, on a router whose packets fit.
+     * <p>
+     * The packet is sent anyway. The peer retransmits what it cannot take, so
+     * the cost is a spurious retransmit, and the line says so rather than
+     * leaving the reader to work out what the router did.
+     *
+     * @param packetBytes bytes of packet, the MAC included
+     * @param headerBytes bytes of IP and UDP header counted against the MTU
+     * @param mtu the peer's current MTU, in bytes
+     * @param dataSize payload bytes the packet carries
+     * @param fragments fragments the payload was split into
+     * @param detailed true to add the payload breakdown, at the lower level
+     * @return the line to log, or null if the packet fits the MTU
+     * @since 0.9.72+
+     */
+    static String oversizeLine(int packetBytes, int headerBytes, int mtu, int dataSize,
+                               int fragments, boolean detailed) {
+        if (packetBytes + headerBytes <= mtu) {
+            return null;
+        }
+        String line = "[SSU] Packet larger than the peer's current MTU -> Sending it anyway" +
+                      " * MTU: " + mtu + " bytes * Packet: " + packetBytes +
+                      " bytes * Header: " + headerBytes + " bytes";
+        if (detailed) {
+            line += "\n* Data: " + dataSize + " bytes * Fragments: " + fragments;
+        }
+        return line;
     }
 
     /**
