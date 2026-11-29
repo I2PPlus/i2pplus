@@ -349,33 +349,35 @@ class FragmentedMessage {
     }
 
     /**
-     * The message ID, in the bracketed form the console log links.
-     * <p>A caller that has its own sentence to lead with puts this on its first
-     * line; the id is the handle every related log line is grepped by, so it
-     * belongs beside the event, not on a continuation line of its own.
+     * The message id as a log segment, for a caller that puts it beside the
+     * finding: {@code -> Dropping it * MsgID: 12345}. Unbracketed: brackets are
+     * the one form the console log viewer parses as a hash, and a message id is
+     * not one. The id is the handle every related log line is grepped by, so it
+     * stays on the same line as the event, not on a continuation of its own.
      *
-     * @return the id, as {@code [MsgID 1234]}
+     * @return the segment, with its leading separator, never null
      * @since 0.9.72+
      */
     String idString() {
-        return "[MsgID " + _messageId + ']';
+        return " * MsgID: " + _messageId;
     }
 
     /**
-     * Who the message was addressed to, for a caller that wants it on its first
+     * Who the message was addressed to, for a caller that wants it on its own
      * line: the target router, and the tunnel it arrived on.
-     * <p>One bracket pair per value, as the log linkifier requires.
+     * <p>The router hash keeps its brackets because it is the one value here the
+     * log linkifier resolves; the tunnel id does not, because it is not a hash.
      *
-     * @return the target, e.g. {@code [Target: AbC123] [TunnelId 12345]}, or null
+     * @return the target, e.g. {@code Target: [AbC123] * Tunnel: 12345}, or null
      *         if no target was recorded
      * @since 0.9.72+
      */
     String targetString() {
         if (_toRouter == null) {return null;}
         StringBuilder buf = new StringBuilder(40);
-        buf.append("[Target: ").append(_toRouter.toShortBase64()).append(']');
+        buf.append("Target: [").append(_toRouter.toShortBase64()).append(']');
         if (_toTunnel != null) {
-            buf.append(" [TunnelId ").append(_toTunnel.getTunnelId()).append(']');
+            buf.append(" * Tunnel: ").append(_toTunnel.getTunnelId());
         }
         return buf.toString();
     }
@@ -398,20 +400,17 @@ class FragmentedMessage {
         for (int i = 0; i <= _highFragmentNum; i++) {
             ByteArray ba = _fragments[i];
             if (ba != null) {
-                buf.append("Fragment [").append(i).append("] ").append(ba.getValid()).append(" bytes * ");
+                buf.append("Fragment ").append(i).append(": ").append(ba.getValid()).append(" bytes * ");
             } else {
-                buf.append("Fragment [").append(i).append("] missing * ");
+                buf.append("Fragment ").append(i).append(": missing * ");
             }
         }
         buf.append("Highest received: ").append(_highFragmentNum);
-        buf.append(" * Last received: [").append(_lastReceived).append(']');
+        buf.append(" * Last received: ").append(_lastReceived);
         buf.append(" * Lifetime: ").append(DataHelper.formatDuration(_context.clock().now() - _createdOn));
         String target = targetString();
         if (target != null) {
-            buf.append("\n* Target: [").append(_toRouter.toShortBase64()).append(']');
-            if (_toTunnel != null) {
-                buf.append(" * TunnelId: ").append(_toTunnel.getTunnelId());
-            }
+            buf.append("\n* ").append(target);
         }
         if (_completed) {buf.append(" * Completed");}
         if (_releasedAfter > 0) {
@@ -422,10 +421,10 @@ class FragmentedMessage {
 
     /**
      * Debug description of the message ID and the received fragments, the ID on
-     * its own line, for a caller that has no sentence of its own.
+     * its own line.
      */
     @Override
     public String toString() {
-        return idString() + "\n* " + detailString();
+        return "MsgID: " + _messageId + "\n* " + detailString();
     }
 }

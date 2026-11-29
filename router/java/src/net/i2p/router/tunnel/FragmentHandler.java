@@ -741,16 +741,17 @@ class FragmentHandler {
             data = msg.toByteArray();
             if (data == null) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Reassembling the fragments produced no bytes " + msg.idString() +
-                               " -> Message dropped\n* " + msg.detailString());
+                    _log.debug("Reassembling the fragments produced no bytes -> Message dropped" +
+                               msg.idString() + "\n* " + msg.detailString());
                 } else if (_log.shouldWarn()) {
-                    _log.warn("Reassembling the fragments produced no bytes " + msg.idString() +
-                              " -> Message dropped");
+                    _log.warn("Reassembling the fragments produced no bytes -> Message dropped" +
+                              msg.idString());
                 }
                 return;
             }
             if (_log.shouldDebug())
-                _log.debug("Message received (" + data.length + " bytes): ");
+                _log.debug("Reassembled the fragments into a message -> Size: " + data.length +
+                           " bytes" + msg.idString());
 
             I2NPMessage m;
             if (_isInbound) {
@@ -762,11 +763,11 @@ class FragmentHandler {
             }
             if (m == null) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Reassembling the fragments produced no message " + msg.idString() +
-                               " -> Bytes dropped\n* " + msg.detailString());
+                    _log.debug("Reassembling the fragments produced no message -> Bytes dropped" +
+                               msg.idString() + "\n* " + msg.detailString());
                 } else if (_log.shouldWarn()) {
-                    _log.warn("Reassembling the fragments produced no message " + msg.idString() +
-                              " -> Bytes dropped");
+                    _log.warn("Reassembling the fragments produced no message -> Bytes dropped" +
+                              msg.idString());
                 }
                 return;
             }
@@ -776,21 +777,21 @@ class FragmentHandler {
             // warn line stays on one line. The fragment tally is not: toByteArray()
             // above released the fragments, so it reports the slots empty, and the
             // message is complete by construction at this call site, so it would
-            // also say "Completed" beside "Fragment [0] missing". It is debug
+            // also say "Completed" beside "Fragment 0: missing". It is debug
             // material, beside the dump.
             if (_log.shouldDebug()) {
                 // The warn line, with the reassembly state and the dump below it.
-                _log.debug("Malformed defragmented message " + msg.idString() +
-                           " -> Dropping (" + ime.getMessage() + ")" +
+                _log.debug("Malformed defragmented message -> Dropping it" + msg.idString() +
+                           " * Error: " + ime.getMessage() +
                            "\n* " + msg.detailString() +
                            "\n* DUMP:\n* " + HexDump.dump(data, 0, Math.min(data.length, 64)));
             } else if (_log.shouldWarn()) {
-                // One line. The reason is an exception message of unknown length,
-                // and it may contain an arrow of its own, so it is parenthesised
-                // and last: the prefix that gets grepped stays short, and nothing
-                // is appended after a value we do not control.
-                _log.warn("Malformed defragmented message " + msg.idString() +
-                          " -> Dropping (" + ime.getMessage() + ")");
+                // One line. The exception message is of unknown length and may
+                // contain an arrow of its own, so it goes last, as a segment
+                // rather than a parenthetical: the prefix that gets grepped stays
+                // short, and nothing is appended after a value we do not control.
+                _log.warn("Malformed defragmented message -> Dropping it" + msg.idString() +
+                          " * Error: " + ime.getMessage());
             }
         }
     }
