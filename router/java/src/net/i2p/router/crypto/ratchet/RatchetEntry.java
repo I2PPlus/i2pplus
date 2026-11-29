@@ -61,14 +61,18 @@ class RatchetEntry {
     }
 
     /**
-     * Debug string with the tag's fingerprint and the session key's size, never
-     * the key bytes. The tag is the symmetric key of one message, so its full
-     * Base 64 does not belong in a dump either.
+     * The entry as log fragments: the tag's fingerprint and the session key's
+     * size, never the key bytes. The tag is the symmetric key of one message, so
+     * its full Base 64 does not belong in a dump either.
+     * <p>
+     * Fragments rather than a bracketed block, and no class name: the caller's
+     * line already names what is being used, and the brackets nested a second
+     * pair around values the console log viewer cannot resolve.
      *
-     * @return debug string with the tag fingerprint and key size
+     * @return the fragments, on one line, never null
      */
     @Override
     public String toString() {
-        return "RatchetEntry[" + tag.fingerprint() + ' ' + key + ']';
+        return "Tag: " + tag.fingerprint() + " * " + key;
     }
 }

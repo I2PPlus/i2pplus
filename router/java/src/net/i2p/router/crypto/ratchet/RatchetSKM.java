@@ -632,7 +632,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         RatchetEntry rv = sess.consumeNext();
         if (_log.shouldDebug()) {
             if (rv != null)
-                _log.debug("Using tag " + rv + " to " + peerKeyLabel(target));
+                _log.debug("Consumed the next available tag -> Encrypting with it\n* " + rv +
+                           " * Peer: " + peerKeyLabel(target));
             else
                 _log.debug("No more tags in Outbound session to " + peerKeyLabel(target));
         }

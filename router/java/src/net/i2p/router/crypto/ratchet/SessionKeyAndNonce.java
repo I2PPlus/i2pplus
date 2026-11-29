@@ -102,20 +102,31 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * The session as a debug string. Reports the AEAD key's size, never its
-     * bytes, so the string can be logged on a path a peer triggers.
+     * The session as log fragments: which kind of session it is, the AEAD key's
+     * size, never its bytes, and the nonce the key is paired with. The size is
+     * reported so the fragments can be logged on a path a peer triggers.
+     * <p>
+     * Fragments rather than a bracketed block: they are composed into
+     * {@link RatchetEntry}'s line, and the old form nested a second pair of
+     * square brackets around a value the console log viewer cannot resolve,
+     * printed a <code>Size:</code> that never said what was being sized, and
+     * used the bare abbreviations NSR and ES for the two session kinds. A New
+     * Session Reply carries no AEAD key and no nonce, so neither is printed for
+     * one - the branch makes both of them constants.
      *
-     * @return the debug string
+     * @return the fragments, on one line, never null
      */
     @Override
     public String toString() {
+        if (_state != null)
+            return "Session: New Session Reply * Key: not derived yet";
         StringBuilder buf = new StringBuilder(64);
-        buf.append("[SessionKeyAndNonce ");
+        buf.append("Session: Established * Key: ");
         if (_data != null)
-            buf.append("Size: ").append(length()).append(" bytes");
-        buf.append(_state != null ? " NSR" : " ES");
-        buf.append(" nonce: ").append(_nonce);
-        buf.append(']');
+            buf.append(length()).append(" bytes");
+        else
+            buf.append("none");
+        buf.append(" * Nonce: ").append(_nonce);
         return buf.toString();
     }
 }

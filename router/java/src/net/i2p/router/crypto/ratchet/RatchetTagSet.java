@@ -744,9 +744,9 @@ class RatchetTagSet implements TagSetHandle {
         else
             buf.append("Outbound ");
         if (_state != null)
-            buf.append("NSR ");
+            buf.append("New Session Reply ");
         else
-            buf.append("ES ");
+            buf.append("Established Session ");
         buf.append("TagSet #").append(_tagSetID)
            .append(" ID #").append(_id)
            .append("\n* Created: ").append(DataHelper.formatTime(_created))

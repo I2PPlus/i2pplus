@@ -1,6 +1,9 @@
 package net.i2p.router.crypto.ratchet;
 
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.mock;
+
+import com.southernstorm.noise.protocol.HandshakeState;
 
 import net.i2p.I2PAppContext;
 import net.i2p.crypto.HKDF;
@@ -59,15 +62,33 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The session key and nonce reports its size and nonce, not the key.
+     * The session key and nonce reports its kind, its size and its nonce, not
+     * the key, and carries no brackets of its own.
      */
     @Test
     public void testSessionKeyAndNonceReportsSize() {
         SessionKeyAndNonce key = keyAndNonce();
         String s = key.toString();
-        assertTrue(s, s.contains("Size: 32 bytes"));
-        assertTrue(s, s.contains("nonce: 7"));
+        assertTrue(s, s.contains("Key: 32 bytes"));
+        assertTrue(s, s.contains("Nonce: 7"));
+        assertTrue(s, s.contains("Session: Established"));
         assertFalse("key bytes leaked: " + s, s.contains(key.toBase64()));
+        assertFalse("bracketed: " + s, s.contains("[") || s.contains("]"));
+        assertFalse("bare abbreviation: " + s, s.contains(" ES"));
+    }
+
+    /**
+     * A New Session Reply holds no AEAD key and no nonce, so the fragments say
+     * what is missing instead of printing a zero the branch makes inevitable.
+     */
+    @Test
+    public void testNewSessionReplySaysWhatItLacks() {
+        SessionKeyAndNonce key = new SessionKeyAndNonce(mock(HandshakeState.class));
+        String s = key.toString();
+        assertTrue(s, s.contains("Session: New Session Reply"));
+        assertTrue(s, s.contains("Key: not derived yet"));
+        assertFalse(s, s.contains("Nonce"));
+        assertFalse("bracketed: " + s, s.contains("[") || s.contains("]"));
     }
 
     /**
@@ -88,7 +109,8 @@ public class RatchetKeySizeToStringTest {
     }
 
     /**
-     * The single-use tag set reports the key size beside its tag.
+     * The single-use tag set names its tag by the eight-character fingerprint
+     * and labels the key size, with no brackets and no live tag.
      */
     @Test
     public void testSingleTagSetReportsSize() {
@@ -106,19 +128,44 @@ public class RatchetKeySizeToStringTest {
                                             System.currentTimeMillis(), 60000L);
         String s = sts.toString();
         SessionKey key = new SessionKey(DATA);
-        assertTrue(s, s.contains("Size: 32 bytes"));
+        assertTrue(s, s.contains("Key: 32 bytes"));
+        assertTrue(s, s.contains("Tag: " + tag.fingerprint()));
+        assertFalse("whole tag printed: " + s, s.contains(tag.toBase64()));
         assertFalse("key bytes leaked: " + s, s.contains(key.toBase64()));
+        assertFalse("bracketed: " + s, s.contains("[") || s.contains("]"));
     }
 
     /**
-     * The entry dump rides on the session key and nonce's own size form.
+     * The entry dump rides on the session key and nonce's own size form, leads
+     * with the tag's fingerprint, and carries no brackets.
      */
     @Test
     public void testRatchetEntryCarriesNoKeyBytes() {
-        RatchetEntry entry = new RatchetEntry(new RatchetSessionTag(7L), keyAndNonce(), 3, 1);
+        RatchetSessionTag tag = new RatchetSessionTag(7L);
+        RatchetEntry entry = new RatchetEntry(tag, keyAndNonce(), 3, 1);
         String s = entry.toString();
         assertFalse("key bytes leaked: " + s, s.contains(keyAndNonce().toBase64()));
-        assertTrue(s, s.contains("Size: 32 bytes"));
+        assertTrue(s, s.contains("Key: 32 bytes"));
+        assertTrue(s, s.startsWith("Tag: " + tag.fingerprint()));
+        assertFalse("bracketed: " + s, s.contains("[") || s.contains("]"));
+        assertTrue("line is " + s.length() + " chars", s.length() <= 100);
+    }
+
+    /**
+     * The tag set dump says which kind of session it belongs to in words - the
+     * bare NSR and ES abbreviations named nothing to a reader with no source
+     * open.
+     */
+    @Test
+    public void testTagSetDumpNamesTheSessionKind() {
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        RatchetTagSet ts = new RatchetTagSet(new HKDF(ctx), null, null, new SessionKey(ROOT),
+                                             new SessionKey(DATA), ctx.clock().now(),
+                                             0, 0, 8, 16);
+        String s = ts.toString();
+        assertTrue(s, s.contains("Established Session TagSet"));
+        assertFalse("bare abbreviation: " + s, s.contains(" ES "));
+        assertFalse("bare abbreviation: " + s, s.contains(" NSR "));
     }
 
     /**

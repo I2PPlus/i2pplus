@@ -49,13 +49,15 @@ class SingleTagSet extends RatchetTagSet {
     }
 
     /**
-     * The tag set as a debug string. Reports the key's size, never its bytes,
-     * so the string can be logged on a path a peer triggers.
+     * The tag set as log fragments: the tag's fingerprint and the key's size,
+     * never the key bytes. The tag is the symmetric key of one message, so all
+     * twelve characters of it in a log line put a live key where anyone with
+     * console access can read it.
      *
-     * @return the debug string
+     * @return the fragments, on one line, never null
      */
     @Override
     public String toString() {
-        return "[SingleTagSet: 0 " + _tag.toBase64() + " Size: " + _key.length() + " bytes]";
+        return "Tag: " + _tag.fingerprint() + " * Key: " + _key.length() + " bytes";
     }
 }
