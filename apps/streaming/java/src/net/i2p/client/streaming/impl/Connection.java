@@ -556,18 +556,23 @@ class Connection {
     private volatile boolean _floorCheckArmed;
 
     /**
-     * Bytes counted toward the sample open at {@link #_floorSampleStart}. Only
-     * the ACK path touches this one; it is volatile with the rest of the group
-     * for cross-thread visibility of each field on its own, not because volatile
-     * keeps the pair consistent - the timer can still read a byte count from one
-     * sample window against a start time from another.
+     * Bytes counted toward the sample open at {@link #_floorSampleStart}.
+     * <p>Only the ACK path touches this pair: {@code ackPackets()} calls
+     * {@link #noteProgress(int, int)}, and that is the only reader and writer of
+     * either field, so the pair is consistent by thread confinement rather than
+     * by volatility. {@link FloorCheckEvent} reads neither of them - it evaluates
+     * the hard-stall rule with no sample at all - so unlike the fields above,
+     * there is no cross-thread reader whose view of these two can be torn.
+     * Volatile still earns its keep on a {@code long}: a non-volatile long read
+     * from another thread is not required to be atomic, and a diagnostic read is
+     * the likely future use.
      * @since 0.9.71+
      */
     private volatile long _floorSampleBytes;
 
     /**
-     * Clock value at which the current goodput sample opened. Volatile for the
-     * same cross-thread reason.
+     * Clock value at which the current goodput sample opened, written and read
+     * only by the ACK path, for the reason given on {@link #_floorSampleBytes}.
      * @since 0.9.71+
      */
     private volatile long _floorSampleStart;
@@ -600,7 +605,11 @@ class Connection {
 
     /**
      * Consecutive sample windows that fell below the floor. Reset by any
-     * at-or-above-floor window. Volatile for the same cross-thread reason.
+     * at-or-above-floor window. Written and read only inside
+     * {@link #evaluateFloor(long, double)}, on the ACK path, so like the sample
+     * pair it needs no cross-thread visibility today - unlike
+     * {@link #_floorSamples} and {@link #_floorBaselineBps}, which the floor
+     * timer reads while building a verdict.
      * @since 0.9.71+
      */
     private volatile int _floorBelowCount;
