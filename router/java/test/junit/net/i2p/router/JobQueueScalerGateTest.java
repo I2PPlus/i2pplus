@@ -180,4 +180,24 @@ public class JobQueueScalerGateTest {
         assertTrue(JobQueueScaler.localResourcesSaturated(false, true, false));
         assertTrue(JobQueueScaler.localResourcesSaturated(false, false, true));
     }
+
+    /**
+     * Congestion bounds a routine scale-up's step and refuses nothing. The
+     * exploratory, profile and LeaseSet jobs that find better paths and rebuild
+     * the tunnels are the queue's own work, so a refused scale-up withheld the
+     * runners that would have run them; the ceiling is what keeps a bad network
+     * from being answered with a burst of runners whose own build attempts make
+     * it worse.
+     */
+    @Test
+    public void congestionBoundsTheStepAndNeverRefusesTheScaleUp() {
+        assertTrue("a routine scale-up on a congested network is bounded",
+                   JobQueueScaler.congestionCapsStep(true, false));
+        assertFalse("a critical queue keeps the full step",
+                    JobQueueScaler.congestionCapsStep(true, true));
+        assertFalse("a healthy network bounds nothing",
+                    JobQueueScaler.congestionCapsStep(false, false));
+        assertFalse("a critical queue on a healthy network needs no ceiling",
+                    JobQueueScaler.congestionCapsStep(false, true));
+    }
 }

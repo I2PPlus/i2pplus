@@ -14,10 +14,11 @@ import org.junit.Test;
  * network congestion as well, in the same pass that had just suppressed a
  * routine scale-up because the network, not the thread count, was the
  * bottleneck. One signal therefore had two opposite readings, and a congested
- * minute could both hold a scale-up back and make it bigger. The step is now
- * sized by the backlog alone, and these pin that, along with the ladder's
- * boundaries — the delay tiers, the proportional path's own cap, and the
- * ceiling every signal together may not pass.
+ * minute could both hold a scale-up back and make it bigger. The step is sized
+ * by the backlog alone, and congestion enters only as a ceiling on it. These
+ * pin that, along with the ladder's boundaries — the delay tiers, the
+ * proportional path's own cap, the ceiling every signal together may not pass,
+ * and the one a congested network may not pass.
  *
  * @since 0.9.72+
  */
@@ -44,7 +45,8 @@ public class JobQueueScalerStepTest {
      * @return runners the pass would add
      */
     private static int stepForLag(long maxLag) {
-        return JobQueueScaler.scaleUpStep(maxLag, QUIET_THRESHOLD, false, 0, false, false, 0);
+        return JobQueueScaler.scaleUpStep(maxLag, QUIET_THRESHOLD, false, 0,
+                                          false, false, 0, false);
     }
 
     /**
@@ -85,10 +87,10 @@ public class JobQueueScalerStepTest {
     @Test
     public void aLateQueueSizesTheStepOnItsOwnScale() {
         // threshold 100ms, so the branch starts above 500ms of lag
-        assertEquals(3, JobQueueScaler.scaleUpStep(600, 100, false, 0, false, false, 0));
-        assertEquals(6, JobQueueScaler.scaleUpStep(1200, 100, false, 0, false, false, 0));
+        assertEquals(3, JobQueueScaler.scaleUpStep(600, 100, false, 0, false, false, 0, false));
+        assertEquals(6, JobQueueScaler.scaleUpStep(1200, 100, false, 0, false, false, 0, false));
         // far past that, the branch's own cap holds it at 6
-        assertEquals(6, JobQueueScaler.scaleUpStep(4000, 100, false, 0, false, false, 0));
+        assertEquals(6, JobQueueScaler.scaleUpStep(4000, 100, false, 0, false, false, 0, false));
     }
 
     /**
@@ -101,7 +103,7 @@ public class JobQueueScalerStepTest {
         // still size the step
         assertEquals(4, stepForLag(5000));
         // one ms past it, 5001/1000/2 sizes the step at 2
-        assertEquals(2, JobQueueScaler.scaleUpStep(5001, 1000, false, 0, false, false, 0));
+        assertEquals(2, JobQueueScaler.scaleUpStep(5001, 1000, false, 0, false, false, 0, false));
     }
 
     /**
@@ -110,8 +112,8 @@ public class JobQueueScalerStepTest {
      */
     @Test
     public void aZeroThresholdNeverDivides() {
-        assertEquals(4, JobQueueScaler.scaleUpStep(5000, 0, false, 0, false, false, 0));
-        assertEquals(4, JobQueueScaler.scaleUpStep(5000, -5, false, 0, false, false, 0));
+        assertEquals(4, JobQueueScaler.scaleUpStep(5000, 0, false, 0, false, false, 0, false));
+        assertEquals(4, JobQueueScaler.scaleUpStep(5000, -5, false, 0, false, false, 0, false));
     }
 
     /**
@@ -120,9 +122,12 @@ public class JobQueueScalerStepTest {
      */
     @Test
     public void queueGrowthAddsItsRatio() {
-        assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 2, false, false, 0));
-        assertEquals(5, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 6, false, false, 0));
-        assertEquals(2, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 1, false, false, 0));
+        assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 2,
+                                                   false, false, 0, false));
+        assertEquals(5, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 6,
+                                                   false, false, 0, false));
+        assertEquals(2, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, true, 1,
+                                                   false, false, 0, false));
     }
 
     /**
@@ -131,7 +136,8 @@ public class JobQueueScalerStepTest {
      */
     @Test
     public void droppedJobsAddTwo() {
-        assertEquals(4, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0, true, false, 0));
+        assertEquals(4, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   true, false, 0, false));
     }
 
     /**
@@ -140,9 +146,12 @@ public class JobQueueScalerStepTest {
      */
     @Test
     public void dominantTestJobsAddAtLeastOne() {
-        assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0, false, true, 1));
-        assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0, false, true, 2));
-        assertEquals(5, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0, false, true, 9));
+        assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   false, true, 1, false));
+        assertEquals(3, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   false, true, 2, false));
+        assertEquals(5, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   false, true, 9, false));
     }
 
     /**
@@ -152,17 +161,48 @@ public class JobQueueScalerStepTest {
      */
     @Test
     public void everySignalTogetherStaysUnderTheCeiling() {
-        assertEquals(8, JobQueueScaler.scaleUpStep(1001, 100, true, 8, true, true, 30));
-        assertEquals(8, JobQueueScaler.scaleUpStep(60_000, 1, true, 1000, true, true, 10_000));
+        assertEquals(8, JobQueueScaler.scaleUpStep(1001, 100, true, 8, true, true, 30, false));
+        assertEquals(8, JobQueueScaler.scaleUpStep(60_000, 1, true, 1000, true,
+                                                   true, 10_000, false));
     }
 
     /**
-     * The step is sized by the backlog alone. A saturation signal that let this
-     * pass through on an emergency override must not also enlarge it: the gate
-     * that suppressed the routine scale-up already read that saturation as
-     * evidence that more threads are not the answer. Pinning the decision's
-     * inputs makes re-adding one fail here, in a message, rather than surfacing
-     * later as a step nobody can attribute.
+     * Congestion bounds the step instead of refusing the scale-up. A congested
+     * minute used to be able to both hold a routine scale-up back and, on an
+     * emergency override, enlarge it; now it never enlarges it and never adds
+     * more than one runner, so the network is re-read before the next one is
+     * added. Each case names the step the same backlog earns on a healthy
+     * network, so the cap is the only difference between the pair.
+     */
+    @Test
+    public void congestionBoundsTheStepAndNeverEnlargesIt() {
+        assertEquals("the base step is bounded, not refused",
+                     1, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   false, false, 0, true));
+        assertEquals("the same backlog adds 2 uncapped",
+                     2, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   false, false, 0, false));
+        assertEquals("a proportional step is bounded too",
+                     1, JobQueueScaler.scaleUpStep(1200, 100, false, 0,
+                                                   false, false, 0, true));
+        assertEquals("the same backlog adds 6 uncapped",
+                     6, JobQueueScaler.scaleUpStep(1200, 100, false, 0,
+                                                   false, false, 0, false));
+        assertEquals("dropped jobs do not lift the cap",
+                     1, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   true, false, 0, true));
+        assertEquals("starved TestJobs do not lift the cap either",
+                     1, JobQueueScaler.scaleUpStep(0, QUIET_THRESHOLD, false, 0,
+                                                   false, true, 9, true));
+    }
+
+    /**
+     * The step is sized by the backlog signals plus one ceiling input. A
+     * saturation signal that let this pass through on an emergency override must
+     * not also enlarge it: the gate that suppressed the routine scale-up already
+     * read that saturation as evidence that more threads are not the answer.
+     * Pinning the decision's inputs makes re-adding one fail here, in a message,
+     * rather than surfacing later as a step nobody can attribute.
      */
     @Test
     public void noSaturationSignalEnlargesTheStep() {
@@ -170,8 +210,9 @@ public class JobQueueScalerStepTest {
         for (Method m : JobQueueScaler.class.getDeclaredMethods()) {
             if ("scaleUpStep".equals(m.getName())) {
                 found++;
-                assertEquals("scaleUpStep() takes the backlog signals only",
-                             7, m.getParameterCount());
+                assertEquals("scaleUpStep() takes the backlog signals and the " +
+                             "congestion ceiling only",
+                             8, m.getParameterCount());
             }
         }
         assertEquals("scaleUpStep() is the decision that sizes a scale-up", 1, found);

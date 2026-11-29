@@ -23,16 +23,26 @@ import net.i2p.util.SystemVersion;
  * <ul>
  * <li>Scale UP when: readyJobs &gt; activeRunners * scaleUpJobsRatio OR maxLag
  * &gt; scaleUpLagThreshold</li>
+ * <li>The transport send delay triggers a scale-up only as a step change past
+ * twice its own 12s median. Its absolute level is not a trigger: a router whose
+ * send delay sits steady above that level added runners on a number no runner
+ * can change, and the idle scale-down rule removed them again. The delay-only
+ * scale-ups that remain are counted in {@code jobQueue.scaleUpDelayOnly}</li>
  * <li>A scale-up then needs SUSTAINED_CHECKS_REQUIRED checks in a row that want
  * it, unless the lag is at the critical multiple, an active job is wedged, or
  * jobs are being dropped — a trend signal starts the count, it does not skip
- * it</li>
+ * it. The critical multiple is read off ready-job lag alone, never off the
+ * send delay, because a critical signal outranks the cooldown, the feedback
+ * window and the circuit breaker at once</li>
  * <li>The queue-growth trend counts only once the backlog is approaching the
  * runner pool, so ordinary jitter in a shallow queue is not a trend</li>
  * <li>Scale DOWN when: readyJobs &lt; activeRunners AND avgLag &lt;
  * scaleDownLagThreshold, sustained over the scale-down check count</li>
  * <li>A scale-down must also wait out a dwell after a scale-up, and may never
- * remove more than that scale-up added, so one quiet interval cannot undo it</li>
+ * remove more than that scale-up added, so one quiet interval cannot undo it.
+ * A scale-down that clears the dwell and still lands within
+ * FLAP_WINDOW_COOLDOWNS cooldowns of the scale-up is counted in
+ * {@code jobQueue.scaleFlaps}</li>
  * <li>Bounds: min runners = max(4, cores) plus any held under lease, max runners
  * = min(2 * {@code router.maxJobRunners}, RAM-based limit, 2 per core), and the
  * configured value is re-read every tenth check rather than once at startup</li>
@@ -48,14 +58,21 @@ import net.i2p.util.SystemVersion;
  * <ul>
  * <li>CPU saturation: {@code router.cpuLoad} &gt; 85%</li>
  * <li>GC storm: {@code router.gcPauseTime} &gt; 50 ms/min</li>
- * <li>Network congestion: {@code tunnel.buildSuccessRate} &lt; 50% — suppresses
- * an ordinary scale-up only. Congestion is what the queue's own exploratory and
- * LeaseSet jobs relieve, so an emergency still acts on it</li>
  * <li>Bandwidth saturation: bwLimiter.outboundDelayedTime &gt; 500ms</li>
  * <li>No saturation signal enlarges the step a scale-up adds: if threads are
  * not the bottleneck, adding more of them because of that bottleneck is
  * contradictory, so the step is sized by the backlog alone</li>
  * </ul>
+ * <p>
+ * <strong>Network congestion:</strong>
+ * {@code tunnel.buildSuccessRate} &lt; 50% is not one of those gates. The
+ * exploratory, profile and LeaseSet jobs that find better paths and rebuild the
+ * tunnels are the queue's own work, so refusing a routine scale-up outright
+ * withheld the runners that would have run them. Congestion bounds the step
+ * instead: a routine scale-up adds CONGESTED_SCALE_UP_STEP_CAP runner and
+ * re-reads the network before adding the next, and a queue that is critically
+ * behind keeps the full step. How often the cap applies is counted in
+ * {@code jobQueue.scaleCongestionCapped}.
  * <p>
  * <strong>Feedback Mechanism:</strong>
  * <ul>
@@ -178,6 +195,12 @@ class JobQueueScaler implements Runnable {
     private static final int MSG_DELAY_HISTORY_SIZE = 6; // samples, 12s window at 2s interval
     /** Delay over the baseline median that triggers action. */
     private static final double BASELINE_MULTIPLIER = 2.0; // trigger when current > 2x baseline median
+    /**
+     * Median send delay below which the spike signal stays off. A median of 0 or
+     * 1ms doubles to a number any check passes, so without a floor an idle router
+     * with no measurable delay reports a step change every time it jitters.
+     */
+    private static final long DELAY_BASELINE_NOISE_FLOOR = 5; // ms
     /** Jobs added per check that count as backlog growth. */
     private static final int QUEUE_GROWTH_RATE_THRESHOLD = 2; // jobs/check interval
 
@@ -190,7 +213,7 @@ class JobQueueScaler implements Runnable {
     private static final int LOAD_EPISODE_LAG_MULTIPLIER = 2;
     /**
      * Multiple of the 12s median send delay at which a load episode starts,
-     * floored at the send delay that justifies scaling up.
+     * floored at the configured load-episode send delay threshold.
      */
     private static final double LOAD_EPISODE_MSG_DELAY_MULTIPLIER = 1.25;
 
@@ -221,8 +244,12 @@ class JobQueueScaler implements Runnable {
     private static final long DEFAULT_SCALE_COOLDOWN = 10000; // 10 seconds (cooldown between scale events)
     /** The default lag that justifies scaling up is 10 ms. */
     private static final int DEFAULT_SCALE_UP_LAG_THRESHOLD = 10; // 10ms (scale up only when lag is significant)
-    /** The default message delay that justifies scaling up is 200 ms. */
-    private static final int DEFAULT_SCALE_UP_MESSAGE_DELAY_THRESHOLD = 200; // 200ms (scale up if message delay exceeds 200ms)
+    /**
+     * Send delay that starts a load episode when the router has no baseline of
+     * its own to compare against, floored at 1 ms so the episode limit stays a
+     * multiple of something. It is no longer a scale-up trigger on its own.
+     */
+    private static final int DEFAULT_SCALE_UP_MESSAGE_DELAY_THRESHOLD = 200; // 200ms
     /** The default lag low enough to scale down is 5 ms. */
     private static final int DEFAULT_SCALE_DOWN_LAG_THRESHOLD = 5; // 5ms (scale down when lag is moderate)
     /** Default backlog ratio needed to scale up. */
@@ -265,6 +292,22 @@ class JobQueueScaler implements Runnable {
      */
     private static final long DWELL_AFTER_SCALE_UP_COOLDOWNS = 2;
     /**
+     * Cooldowns inside which a scale-down counts as undoing the scale-up that
+     * preceded it, rather than answering a change in the queue. The window has
+     * to start past {@link #DWELL_AFTER_SCALE_UP_COOLDOWNS}, because the dwell
+     * is what makes an earlier scale-down impossible; six is three times the
+     * dwell, so a scale-down that clears the dwell and still lands this soon is
+     * the pair the scaler is accused of churning threads for.
+     */
+    private static final int FLAP_WINDOW_COOLDOWNS = 6;
+    /**
+     * Runners a routine scale-up may add while the network is congested. The
+     * backlog is still served, one runner per pass instead of the two to six an
+     * uncongested router gets, so congestion bounds the response instead of
+     * refusing it.
+     */
+    private static final int CONGESTED_SCALE_UP_STEP_CAP = 1;
+    /**
      * Degraded post-scale checks in a row needed to roll back a scale-up. A
      * single sample pair is a coin flip on instantaneous queue depth, and a
      * rollback destroys threads the scale-up had just created.
@@ -283,7 +326,11 @@ class JobQueueScaler implements Runnable {
     private static final String PROP_SCALE_CHECK_INTERVAL = "router.scaleCheckInterval";
     /** Config key for the wait between scale events. */
     private static final String PROP_SCALE_COOLDOWN = "router.scaleCooldown";
-    /** Config key for the message delay that justifies scaling up. */
+    /**
+     * Config key for the send delay that starts a load episode. The name says
+     * "scale up" because it used to be a scale-up trigger as well; the key is
+     * kept for compatibility with existing router.config entries.
+     */
     private static final String PROP_SCALE_UP_MSG_DELAY = "router.scaleUpMessageDelayThreshold";
     /** Config key for the minimum runner count. */
     private static final String PROP_MIN_RUNNERS = "router.minJobRunners";
@@ -451,6 +498,25 @@ class JobQueueScaler implements Runnable {
             new long[] { RateConstants.ONE_MINUTE });
         context.statManager().createRequiredRateStat("jobQueue.loadRecoveryTime",
             "Duration of load episodes (ms)", "JobQueue",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        // How often the transport send delay, and nothing the queue itself
+        // reported, is the only reason a scale-up was opened. PR #1333 removes
+        // that signal on the strength of one captured idle state; this is the
+        // count that settles how often it is load-bearing.
+        context.statManager().createRateStat("jobQueue.scaleUpDelayOnly",
+            "Scale-ups justified only by transport send delay", "JobQueue",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        // A scale-down that landed inside the flap window of a scale-up, the
+        // oscillation the scaler is accused of. Rollbacks have their own stat,
+        // jobQueue.scaleRollback; this one is the up-then-idle-down pair.
+        context.statManager().createRateStat("jobQueue.scaleFlaps",
+            "Scale-downs undoing a scale-up inside the flap window", "JobQueue",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        // Routine scale-ups bounded by congestion rather than refused by it —
+        // the case PR #1332 lifts the suppression for without measuring, so the
+        // cap can be judged against what the veto used to cover.
+        context.statManager().createRateStat("jobQueue.scaleCongestionCapped",
+            "Scale-ups capped by network congestion", "JobQueue",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
     }
 
@@ -661,10 +727,10 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
-     * Message delay threshold for scaling up, floored at 1 ms for the same
-     * reason as the lag threshold: the critical-delay trigger is ten times it.
+     * Send delay that starts a load episode when the router has no baseline of
+     * its own to compare against. It is no longer a scale-up trigger on its own.
      *
-     * @return the scale up message delay threshold, at least 1
+     * @return the load-episode send delay threshold, at least 1
      */
     private int getScaleUpMessageDelayThreshold() {
         return Math.max(1, _context.getProperty(PROP_SCALE_UP_MSG_DELAY, DEFAULT_SCALE_UP_MESSAGE_DELAY_THRESHOLD));
@@ -817,7 +883,7 @@ class JobQueueScaler implements Runnable {
 
         // Trend-derived early warning signals
         boolean rapidQueueGrowth = rapidQueueGrowth(queueGrowth, readyJobs, activeRunners);
-        boolean messageDelaySpike = baselineMsgDelay > 5 && messageDelay > baselineMsgDelay * BASELINE_MULTIPLIER;
+        boolean delaySpike = messageDelaySpike(messageDelay, baselineMsgDelay);
         boolean delayAccelerating = delayDelta > 5 && queueGrowth > 0;
 
         // Mean job duration trend: systemic slowdown (not just one stuck job)
@@ -940,10 +1006,9 @@ class JobQueueScaler implements Runnable {
         double ratioThreshold = getScaleUpJobsRatio();
         double jobsRatio = activeRunners > 0 ? (double) readyJobs / activeRunners : 0;
         boolean highLag = maxLag > lagThreshold;
-        boolean highMessageDelay = messageDelay > msgDelayThreshold;
         boolean highAvgLag = avgLag >= lagThreshold;
         boolean highBacklog = readyJobs > 0 && jobsRatio > ratioThreshold;
-        boolean criticalLag = maxLag > lagThreshold * 10 || messageDelay > msgDelayThreshold * 10;
+        boolean criticalLag = criticalLag(maxLag, lagThreshold);
         boolean slowActiveJobs = activeJobMaxDuration > lagThreshold * 50; // 50x the lag threshold
         boolean criticalSlowJobs = activeJobMaxDuration > lagThreshold * 100; // 100x = wedged
         boolean severeBacklog = severeBacklog(readyJobs, activeRunners, ratioThreshold);
@@ -958,8 +1023,25 @@ class JobQueueScaler implements Runnable {
         boolean testJobsDominant = testJobCount > 2 && activeRunners > 2
             && (double) testJobCount / activeRunners > 0.25;
 
-        boolean hasTrendSignal = rapidQueueGrowth || messageDelaySpike || delayAccelerating ||
+        boolean hasTrendSignal = rapidQueueGrowth || delaySpike || delayAccelerating ||
                                  jobsBeingDropped || jobsSlowing || testJobsDominant;
+
+        // The two halves of the scale-up trigger, kept apart so a check can say
+        // which one opened it. Queue-local pressure is measured on the queue's
+        // own numbers. The transport half is the send delay, which a runner
+        // cannot relieve directly, and whose absolute threshold was dropped in
+        // favour of the median-relative spike: a router whose send delay sits
+        // steady at 400ms has a baseline of 400ms, so it no longer scales up
+        // forever, and one whose delay steps from 5ms to 60ms still does.
+        boolean queueLocalPressure = queueLocalPressure(highBacklog, highLag, highAvgLag,
+                                                        slowActiveJobs, rapidQueueGrowth,
+                                                        jobsBeingDropped, jobsSlowing,
+                                                        testJobsDominant);
+        boolean transportDelayPressure = delaySpike || delayAccelerating;
+        // The send delay opened this and the queue reported nothing: counted,
+        // not argued about.
+        boolean delayOnly = delayOnlyPressure(delaySpike, delayAccelerating,
+                                              queueLocalPressure);
 
         // Anything that says the queue is behind now, not trending that way:
         // these act on the first check and are not held by the feedback window,
@@ -1033,21 +1115,31 @@ class JobQueueScaler implements Runnable {
         boolean canScaleUp = canScaleUp(inCooldown, activeRunners, maxRunners, _scalingUpDisabled,
                                        jobsBeingDropped);
 
-        // Suppress normal scale-up when resource saturation is the bottleneck,
-        // not thread count. Emergency signals override the suppression.
-        boolean suppressNormal = cpuSaturated || gcStorm || networkCongested || bwSaturated;
+        // Suppress normal scale-up when the machine itself is the bottleneck and
+        // not the runner count. Emergency signals override the suppression.
+        // Network congestion is deliberately not in here: the exploratory,
+        // profile and LeaseSet jobs that find better paths and rebuild the
+        // tunnels are the queue's own work, so congestion bounds the step below
+        // instead of refusing the scale-up. This is also the rule the emergency
+        // path has always applied through the same helper.
+        boolean suppressNormal = localResourcesSaturated(cpuSaturated, gcStorm, bwSaturated);
+        // A critical queue is answered at the full step even on a congested
+        // network; only the routine response is bounded.
+        boolean capStep = congestionCapsStep(networkCongested, emergencyNow);
 
         if (canScaleUp) {
-            long effectiveDelay = Math.max(maxLag, messageDelay);
-
             if (emergencyNow || !suppressNormal) {
-                if (highBacklog || highLag || highMessageDelay || highAvgLag || slowActiveJobs ||
-                    rapidQueueGrowth || messageDelaySpike || delayAccelerating || jobsBeingDropped ||
-                    jobsSlowing || testJobsDominant) {
+                if (queueLocalPressure || transportDelayPressure) {
                     _consecutiveScaleUpChecks++;
                     if (sustainedOrEmergency(_consecutiveScaleUpChecks, criticalLag, criticalSlowJobs,
                                              jobsBeingDropped, severeBacklog)) {
                         shouldScaleUp = true;
+                        if (delayOnly && !floorUnmet) {
+                            _context.statManager().addRateData("jobQueue.scaleUpDelayOnly", 1);
+                        }
+                        if (capStep) {
+                            _context.statManager().addRateData("jobQueue.scaleCongestionCapped", 1);
+                        }
                         if (_log.shouldInfo()) {
                             // The continuation line carries the level each signal
                             // was measured against, then the signals that fired,
@@ -1055,7 +1147,7 @@ class JobQueueScaler implements Runnable {
                             StringBuilder info = new StringBuilder(128);
                             info.append(" * Lag threshold: ").append(lagThreshold).append("ms");
                             if (criticalLag)
-                                info.append(" * Critical delay: ").append(effectiveDelay).append("ms");
+                                info.append(" * Critical lag: ").append(maxLag).append("ms");
                             if (criticalSlowJobs)
                                 info.append(" * Active job duration: ").append(activeJobMaxDuration).append("ms");
                             if (hasTrendSignal)
@@ -1070,6 +1162,10 @@ class JobQueueScaler implements Runnable {
                             if (suppressNormal && emergencyNow)
                                 info.append(" * Emergency override * CPU: ").append(cpuLoad).append('%')
                                     .append(" * GC pause: ").append(gcPause).append("ms");
+                            if (capStep)
+                                info.append(" * Step capped by congestion");
+                            if (delayOnly)
+                                info.append(" * Send delay only");
                             _log.info("Scaling up immediately -> Runners: " + activeRunners + '/' + maxRunners +
                                       " * Ready jobs: " + readyJobs + "\n*" + info.substring(3));
                         }
@@ -1078,13 +1174,14 @@ class JobQueueScaler implements Runnable {
                     _consecutiveScaleUpChecks = 0;
                 }
             } else {
-                // Suppressed by resource saturation — don't accumulate scale-up checks
+                // Suppressed by the machine's own saturation — don't accumulate
+                // scale-up checks. Congestion is not one of these reasons: it
+                // caps the step instead of reaching this branch.
                 _consecutiveScaleUpChecks = 0;
                 if (_log.shouldDebug()) {
                     _log.debug("Scale-up suppressed -> CPU load: " + cpuLoad + "%" +
                                " * GC pause: " + DataHelper.formatDuration(gcPause) +
-                               "\n* Bandwidth delay: " + DataHelper.formatDuration(bwDelay) +
-                               " * Network congested: " + networkCongested);
+                               "\n* Bandwidth delay: " + DataHelper.formatDuration(bwDelay));
                 }
             }
         }
@@ -1104,7 +1201,7 @@ class JobQueueScaler implements Runnable {
                 step = Math.min(effectiveMin, maxRunners) - activeRunners;
             } else {
                 step = scaleUpStep(maxLag, lagThreshold, rapidQueueGrowth, queueGrowth,
-                                   jobsBeingDropped, testJobsDominant, testJobCount);
+                                   jobsBeingDropped, testJobsDominant, testJobCount, capStep);
             }
 
             int targetRunners = Math.min(activeRunners + step, maxRunners);
@@ -1151,8 +1248,10 @@ class JobQueueScaler implements Runnable {
         // A scale-down that lands right on the heels of a scale-up undoes it:
         // the lag signal has not had time to respond to the runners that were
         // just added, and the pair destroys threads the previous event created.
-        long dwellMs = getCooldownPeriod() * DWELL_AFTER_SCALE_UP_COOLDOWNS;
-        if (dwellAfterScaleUp(_lastScaleTime, _lastScaleWasUp, _context.clock().now(), dwellMs)) {
+        long now = _context.clock().now();
+        long cooldown = getCooldownPeriod();
+        long dwellMs = cooldown * DWELL_AFTER_SCALE_UP_COOLDOWNS;
+        if (dwellAfterScaleUp(_lastScaleTime, _lastScaleWasUp, now, dwellMs)) {
             if (_log.shouldDebug()) {
                 _log.debug("Scale-down held for dwell after scale-up -> Runners: " + activeRunners
                            + " * Dwell: " + dwellMs + "ms");
@@ -1167,6 +1266,15 @@ class JobQueueScaler implements Runnable {
                     int runnersToRemove = scaleDownStep(activeRunners, minRunners,
                                                         _lastScaleUpCount, DEFAULT_SCALE_DOWN_STEP);
                     if (runnersToRemove > 0) {
+                        if (flapped(_lastScaleTime, _lastScaleWasUp, now,
+                                    cooldown * FLAP_WINDOW_COOLDOWNS)) {
+                            _context.statManager().addRateData("jobQueue.scaleFlaps", 1);
+                            if (_log.shouldDebug()) {
+                                _log.debug("Scale-down undid a scale-up -> Removing: " + runnersToRemove +
+                                           " * Since scale-up: " +
+                                           DataHelper.formatDuration(now - _lastScaleTime));
+                            }
+                        }
                         scaleDown(runnersToRemove, readyJobs, maxLag);
                     }
                 }
@@ -1228,6 +1336,131 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
+     * Pure decision: is the queue's own work behind? Every input is a number the
+     * queue reports about itself — ready depth against the pool that serves it,
+     * how long a ready job has waited, how long the running jobs are taking,
+     * whether work is being shed at all.
+     * <p>
+     * The transport send delay is deliberately not among them. It measures how
+     * long a message waits for the transports; a runner neither sends a message
+     * nor releases that wait, so a scale-up opened by the delay alone cannot be
+     * judged on the queue's numbers either, and the pair of one and its undo is
+     * what the idle-state flap is made of. The delay keeps its median-relative
+     * spike as a separate trigger, and {@code jobQueue.scaleUpDelayOnly} counts
+     * the checks where it stood alone.
+     *
+     * @param highBacklog true when ready work exceeds the runner ratio
+     * @param highLag true when the oldest ready job waits past the lag threshold
+     * @param highAvgLag true when the average queue lag reaches that threshold
+     * @param slowActiveJobs true when a running job has taken unusually long
+     * @param rapidQueueGrowth true when meaningful ready work is accumulating
+     * @param jobsBeingDropped true when the queue is shedding work
+     * @param jobsSlowing true when the average job duration is elevated
+     * @param testJobsDominant true when queued TestJobs are starving shorter work
+     * @return true when the queue itself asks for another runner
+     * @since 0.9.72+
+     */
+    static boolean queueLocalPressure(boolean highBacklog, boolean highLag, boolean highAvgLag,
+                                      boolean slowActiveJobs, boolean rapidQueueGrowth,
+                                      boolean jobsBeingDropped, boolean jobsSlowing,
+                                      boolean testJobsDominant) {
+        return highBacklog || highLag || highAvgLag || slowActiveJobs ||
+               rapidQueueGrowth || jobsBeingDropped || jobsSlowing || testJobsDominant;
+    }
+
+    /**
+     * Pure decision: did the transport send delay open this scale-up with no
+     * help from the queue's own numbers?
+     * <p>
+     * This is the state the idle-state flap is made of, and the one whose
+     * frequency decides whether the delay belongs in the trigger list at all.
+     * Counting it costs one comparison per check; deleting the signal on the
+     * strength of a single captured idle state is the alternative, and it is not
+     * reversible once the signal is gone.
+     *
+     * @param messageDelaySpike true when the send delay passed twice its 12s
+     *                          median
+     * @param delayAccelerating true when the send delay rose while the ready
+     *                          queue grew
+     * @param queueLocalPressure the result of {@link #queueLocalPressure} for
+     *                           this check
+     * @return true when a delay signal fired and no queue-local signal did
+     * @since 0.9.72+
+     */
+    static boolean delayOnlyPressure(boolean messageDelaySpike, boolean delayAccelerating,
+                                     boolean queueLocalPressure) {
+        return (messageDelaySpike || delayAccelerating) && !queueLocalPressure;
+    }
+
+    /**
+     * Pure decision: does congestion bound this scale-up's step?
+     * <p>
+     * Congestion no longer refuses a scale-up, because the exploratory, profile
+     * and LeaseSet jobs that find better paths and rebuild the tunnels are the
+     * queue's own work, and a refused scale-up withheld the runners that would
+     * have run them. What is withheld instead is the size of the step, so a
+     * congested router adds one runner per pass and re-reads the network before
+     * adding the next. A queue that is behind now is the exception: its waiting
+     * work is exactly the work that relieves congestion, so a critical signal
+     * keeps the full step.
+     *
+     * @param networkCongested true when the tunnel build success rate is below
+     *                         its congestion level
+     * @param emergencyNow true when a critical signal is answering at once
+     * @return true when the step has to be bounded
+     * @since 0.9.72+
+     */
+    static boolean congestionCapsStep(boolean networkCongested, boolean emergencyNow) {
+        return networkCongested && !emergencyNow;
+    }
+
+    /**
+     * Pure decision: does this scale-down undo the scale-up that preceded it,
+     * rather than answer a change in the queue?
+     * <p>
+     * The dwell already makes the pair impossible inside
+     * {@link #DWELL_AFTER_SCALE_UP_COOLDOWNS} cooldowns, so a scale-down that
+     * clears the dwell and still lands this soon is the oscillation the churn
+     * count is about: the queue went quiet again on a signal that had nothing to
+     * do with the runners that were added. Counting it is what decides whether
+     * the trigger list or the scale-down rule is the thing to change.
+     *
+     * @param lastScaleTime ms of the last scale event, 0 before the first
+     * @param lastScaleWasUp true when that event added runners
+     * @param now ms of this check
+     * @param flapWindowMs ms after a scale-up in which a scale-down is an undo
+     * @return true when this scale-down undoes the last scale-up
+     * @since 0.9.72+
+     */
+    static boolean flapped(long lastScaleTime, boolean lastScaleWasUp, long now,
+                           long flapWindowMs) {
+        return lastScaleWasUp && flapWindowMs > 0 && now - lastScaleTime < flapWindowMs;
+    }
+
+    /**
+     * Pure decision: has the transport send delay stepped past its own recent
+     * level? Twice the median of the last six checks, and only once that median
+     * is itself past {@link #DELAY_BASELINE_NOISE_FLOOR}.
+     * <p>
+     * This is the send-delay signal that stays. The absolute level it used to sit
+     * beside compared one router's delay against a fixed 200ms, so a router that
+     * legitimately runs above it - a small bandwidth share, a heavy transit
+     * load - asked for runners on every check it could and had them taken back by
+     * the idle rule. A step against the router's own median asks the question the
+     * absolute level never did: did the delay just get worse, which is something
+     * the queue's work can change?
+     *
+     * @param messageDelay ms of transport send delay now
+     * @param baselineMsgDelay ms median of the recent samples, 0 with no data
+     * @return true when the delay has stepped past its own level
+     * @since 0.9.72+
+     */
+    static boolean messageDelaySpike(long messageDelay, long baselineMsgDelay) {
+        return baselineMsgDelay > DELAY_BASELINE_NOISE_FLOOR &&
+               messageDelay > baselineMsgDelay * BASELINE_MULTIPLIER;
+    }
+
+    /**
      * Pure decision: does this check report the queue behind now, rather than
      * trending that way, in a way more runners would answer?
      * <p>
@@ -1238,8 +1471,8 @@ class JobQueueScaler implements Runnable {
      * because the bandwidth limiter is holding its jobs, is answered by neither
      * more threads nor a faster queue.
      *
-     * @param criticalLag true when the worst lag or the send delay is ten times
-     *                    its threshold
+     * @param criticalLag true when the worst ready-job lag is ten times its
+     *                    threshold
      * @param criticalSlowJobs true when an active job has run past the wedged
      *                         multiple of the lag threshold
      * @param severeBacklog true when the ready depth is past the severe ratio
@@ -1265,12 +1498,14 @@ class JobQueueScaler implements Runnable {
      * scale, and each other signal adds to it, all bounded by
      * {@link #MAX_SCALE_UP_STEP}.
      * <p>
-     * Network congestion is deliberately not an input. Congestion already
-     * suppresses a routine scale-up at the trigger, so the only pass that gets
-     * here while the network is congested was forced by critical lag or dropped
-     * jobs. Charging congestion for an extra runner at that point contradicts
-     * the gate above it, which treats congestion as evidence that the bottleneck
-     * is not thread count. One signal gets one response, and it is the gate's.
+     * Congestion enters as a ceiling and nothing else. A low tunnel build
+     * success rate is relieved by the queue's own exploratory, profile and
+     * LeaseSet work, so refusing a routine scale-up outright withheld the very
+     * runners that would have relieved it; what is bounded instead is the size
+     * of the step, so a congested router adds one runner per pass and re-reads
+     * the network before adding the next. Enlarging the step for congestion
+     * would also charge an extra runner to the signal least likely to be
+     * answered by one.
      *
      * @param maxLag ms the oldest ready job has waited
      * @param lagThreshold ms of lag that justifies a scale-up, the configured
@@ -1283,11 +1518,17 @@ class JobQueueScaler implements Runnable {
      * @param testJobsDominant true when queued TestJobs hold enough of the
      *                         runners that the shorter jobs are starved
      * @param testJobCount ready TestJobs in the queue
-     * @return runners to add, at least 2 and at most {@link #MAX_SCALE_UP_STEP}
+     * @param capStep true to bound the result to
+     *                {@link #CONGESTED_SCALE_UP_STEP_CAP}, set when the network
+     *                is congested and the queue is not critically behind
+     * @return runners to add: at least 2 and at most {@link #MAX_SCALE_UP_STEP},
+     *         or at most {@link #CONGESTED_SCALE_UP_STEP_CAP} when
+     *         {@code capStep} is set
      * @since 0.9.72+
      */
     static int scaleUpStep(long maxLag, int lagThreshold, boolean rapidQueueGrowth, int queueGrowth,
-                           boolean jobsBeingDropped, boolean testJobsDominant, int testJobCount) {
+                           boolean jobsBeingDropped, boolean testJobsDominant, int testJobCount,
+                           boolean capStep) {
         int step = Math.max(DEFAULT_SCALE_UP_STEP, 2);
         if (maxLag > 1000) {
             step = Math.max(step, 4);
@@ -1305,6 +1546,9 @@ class JobQueueScaler implements Runnable {
         }
         if (testJobsDominant) {
             step = Math.min(MAX_SCALE_UP_STEP, step + Math.max(1, testJobCount / 3));
+        }
+        if (capStep) {
+            step = Math.min(step, CONGESTED_SCALE_UP_STEP_CAP);
         }
         return step;
     }
@@ -1365,6 +1609,25 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
+     * Pure decision: has a ready job waited long enough to be an emergency? Ten
+     * times the lag that justifies an ordinary scale-up.
+     * <p>
+     * Ready-job lag alone. The transport send delay used to be able to reach
+     * this multiple on its own, and a critical signal outranks the cooldown, the
+     * feedback window and the circuit breaker at once — so a number that measures
+     * how backed up the transports are used to force all three open on a check
+     * where the queue itself reported nothing.
+     *
+     * @param maxLag ms the oldest ready job has waited
+     * @param lagThreshold ms of lag that justifies a scale-up, at least 1
+     * @return true when the wait is past the critical multiple
+     * @since 0.9.72+
+     */
+    static boolean criticalLag(long maxLag, int lagThreshold) {
+        return maxLag > lagThreshold * 10L;
+    }
+
+    /**
      * Pure decision: is the backlog far past the depth the runner pool can
      * serve? Twice the ratio that opens the ordinary backlog trigger. At that
      * depth the queue is not jittering, it is behind, and waiting out the
@@ -1395,8 +1658,8 @@ class JobQueueScaler implements Runnable {
      * skip the count.
      *
      * @param consecutiveChecks checks in a row that wanted a scale-up
-     * @param criticalLag true when the worst lag or the send delay is ten times
-     *                    its threshold
+     * @param criticalLag true when the worst ready-job lag is ten times its
+     *                    threshold
      * @param criticalSlowJobs true when an active job has run past the wedged
      *                         multiple of the lag threshold
      * @param jobsBeingDropped true when the queue dropped jobs in the last minute
