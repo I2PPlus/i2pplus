@@ -1022,6 +1022,49 @@ public class Storage implements Closeable {
     }
 
     /**
+     * The block of zeros a ballooning pass writes at a time: 32 KB, or the
+     * whole file when the file is smaller than that.
+     *
+     * <p>The pass takes the file's monitor once per block rather than once for
+     * the file, so this is also the granularity at which other readers and
+     * writers of the file get to run.
+     *
+     * @param length the file's length in bytes, 0 or more
+     * @return the block size in bytes, 0 for an empty file
+     * @since 0.9.72+
+     */
+    static int balloonBlockSize(long length) {
+        return (int) Math.min(length, 32L * 1024);
+    }
+
+    /**
+     * How many zero blocks a ballooning pass writes for a file of this length.
+     * The last block is short when the length is not a multiple of the block
+     * size, so the blocks cover the file exactly.
+     *
+     * @param length the file's length in bytes, 0 or more
+     * @return the block count, 0 for an empty file
+     * @since 0.9.72+
+     */
+    static int balloonBlockCount(long length) {
+        int size = balloonBlockSize(length);
+        return size <= 0 ? 0 : (int) ((length + size - 1) / size);
+    }
+
+    /**
+     * Whether a ballooning pass over a file of this length is published as an
+     * in-flight allocation. A pass over a small file finishes before anyone can
+     * notice, and the counter is what {@link #isAllocating()} reads.
+     *
+     * @param length the file's length in bytes
+     * @return true when the pass is long enough to report
+     * @since 0.9.72+
+     */
+    static boolean tracksAllocation(long length) {
+        return length > 20L * 1024 * 1024;
+    }
+
+    /**
      * Index to pass to {@link #remaining()}, getPriority(), setPriority().
      *
      * @param file non-canonical path (non-directory)
@@ -2823,55 +2866,95 @@ public class Storage implements Closeable {
                 fc.advance(len, need);
                 continue;
             }
+            // Decide under the file monitor, then balloon outside it. The pass
+            // takes the monitor once per block; holding it here across the
+            // whole file would stall every other read and write of the file for
+            // the length of the pass.
+            boolean balloon = false;
+            boolean awaitPass = false;
+            synchronized (tf) {
+                if (tf.isSparse && shouldPreallocate) {
+                    /*
+                     * If the file is a newly created sparse file, AND we aren't skipping it,
+                     * balloon it with all zeros to un-sparse it by allocating the space.
+                     * Obviously this could take a while. Once we have written to it,
+                     * it isn't empty/sparse any more.
+                     */
+                    if (tf.priority >= 0) {
+                        // Claim the pass before releasing the monitor: a second
+                        // pass over the same file would zero over data the
+                        // first one's writer had already put in.
+                        if (tf._ballooning) {
+                            awaitPass = true;
+                        } else {
+                            tf._ballooning = true;
+                            balloon = true;
+                        }
+                    } else {
+                        tf.isSparse = false;
+                    }
+                } else if (_log.shouldInfo() && !tf._preallocNoticeLogged) {
+                    // once per file, not once per piece written through it
+                    tf._preallocNoticeLogged = true;
+                    String msg = "Not pre-allocating file: " + tf
+                                 + (shouldPreallocate ? " -> File is not sparse"
+                                                      : " -> Disabled by configuration");
+                    _log.info("[Snark] " + msg);
+                    if (!ctx.isRouterContext()) {
+                        System.out.println(" • " + msg);
+                    }
+                }
+            }
+            if (balloon) {
+                if (_log.shouldInfo()) {
+                    String msg = "Pre-allocating file: " + tf;
+                    _log.info("[Snark] " + msg);
+                    if (!ctx.isRouterContext()) {
+                        System.out.println(" • " + msg);
+                    }
+                }
+                try {
+                    tf.balloonFile();
+                } catch (IOException ioe) {
+                    closeAfterFailure(tf, ioe);
+                }
+            } else if (awaitPass) {
+                // Another writer's pass is running on this file; the write
+                // below must not race its zero-fill.
+                tf.awaitBalloon();
+            }
             synchronized (tf) {
                 try {
                     RandomAccessFile raf = tf.checkRAF(forceRW);
-                    if (tf.isSparse && shouldPreallocate) {
-                        /*
-                         * If the file is a newly created sparse file, AND we aren't skipping it,
-                         * balloon it with all zeros to un-sparse it by allocating the space.
-                         * Obviously this could take a while. Once we have written to it,
-                         * it isn't empty/sparse any more.
-                         */
-                        if (tf.priority >= 0) {
-                            if (_log.shouldInfo()) {
-                                String msg = "Pre-allocating file: " + tf;
-                                _log.info("[Snark] " + msg);
-                                if (!ctx.isRouterContext()) {
-                                    System.out.println(" • " + msg);
-                                }
-                            }
-                            tf.balloonFile();
-                        } else {
-                            tf.isSparse = false;
-                        }
-                    } else if (_log.shouldInfo() && !tf._preallocNoticeLogged) {
-                        // once per file, not once per piece written through it
-                        tf._preallocNoticeLogged = true;
-                        String msg = "Not pre-allocating file: " + tf
-                                     + (shouldPreallocate ? " -> File is not sparse"
-                                                          : " -> Disabled by configuration");
-                        _log.info("[Snark] " + msg);
-                        if (!ctx.isRouterContext()) {
-                            System.out.println(" • " + msg);
-                        }
-                    }
                     raf.seek(fc.getOffset());
                     pp.write(raf, written, len);
                 } catch (IOException ioe) {
-                    try {
-                        tf.closeRAF();
-                    } catch (IOException ioe2) { /* ignored */ }
-                    // get the file name in the logs
-                    IOException ioe2 =
-                            new IOException("Error writing " + tf.RAFfile.getAbsolutePath());
-                    ioe2.initCause(ioe);
-                    throw ioe2;
+                    closeAfterFailure(tf, ioe);
                 }
             }
             written += len;
             fc.advance(len, need);
         }
+    }
+
+    /**
+     * Closes the file's handle after a failed write or a failed pre-allocation,
+     * then rethrows with the file named. The original exception rarely carries
+     * the path, and both the log and the caller's recovery need it.
+     *
+     * @param tf the file whose handle is to be closed
+     * @param ioe the failure to report as the cause
+     * @throws IOException always, naming the file and caused by ioe
+     * @since 0.9.72+
+     */
+    private static void closeAfterFailure(TorrentFile tf, IOException ioe) throws IOException {
+        try {
+            tf.closeRAF();
+        } catch (IOException ioe2) { /* ignored */ }
+        // get the file name in the logs
+        IOException ioe2 = new IOException("Error writing " + tf.RAFfile.getAbsolutePath());
+        ioe2.initCause(ioe);
+        throw ioe2;
     }
 
     /**
@@ -3571,6 +3654,14 @@ public class Storage implements Closeable {
         /** Whether the file is empty and sparse; locking: this. */
         public boolean isSparse;
 
+        /**
+         * Whether a pre-allocation zero-fill is running on this file. Locking:
+         * this, and a second caller waits on this monitor while it is set - the
+         * pass writes zeros over the file's whole length, so a second pass
+         * running alongside the first would zero over data already written.
+         */
+        private boolean _ballooning;
+
         /** BEP 47 padding placeholder; hashes as zeros and is never read from or written to disk. */
         public final boolean isPadding;
 
@@ -3808,36 +3899,84 @@ public class Storage implements Closeable {
         }
 
         /**
-         * This "balloons" the file with zeros to eliminate disk fragmentation., Overwrites the
-         * entire file with zeros. Sets isSparse[nr] = false.
+         * This "balloons" the file with zeros to eliminate disk fragmentation.
+         * Overwrites the entire file with zeros, then clears isSparse.
          *
-         * <p>Caller must synchronize and call checkRAF() or {@link #openRAF()}.
+         * <p>Takes the file's monitor once per {@link #balloonBlockSize(long)}
+         * block, so the caller must NOT hold it: a 2 GB preallocation is 65,536
+         * writes, and the monitor is what serializes every read and write
+         * against this file's single RandomAccessFile. Holding it for the whole
+         * pass stalls every serving read for the length of the pass - minutes
+         * on a slow disk. The handle is re-checked per block because another
+         * thread may close it between blocks.
+         *
+         * <p>One pass at a time per file: the caller claims the pass by setting
+         * the in-flight flag under the file monitor, and anyone else waits in
+         * {@link #awaitBalloon()}, because a second pass would zero over data
+         * the first one's writer had already put in.
          *
          * @throws IOException if the file cannot be written
          * @since 0.9.1
          */
-        private synchronized void balloonFile() throws IOException {
+        private void balloonFile() throws IOException {
             long remaining = length;
-            final int ZEROBLOCKSIZE = (int) Math.min(remaining, (long) 32 * 1024);
-            byte[] zeros = new byte[ZEROBLOCKSIZE];
-            raf.seek(0);
-            // don't bother setting flag for small files
-            if (remaining > 20 * 1024 * 1024) {
+            int blockSize = balloonBlockSize(length);
+            // don't bother setting the flag for small files
+            boolean tracked = tracksAllocation(length);
+            if (tracked) {
                 _allocateCount.incrementAndGet();
             }
             try {
-                while (remaining > 0) {
-                    int size = (int) Math.min(remaining, ZEROBLOCKSIZE);
-                    raf.write(zeros, 0, size);
+                // Allocated inside the try: the caller has already claimed the
+                // pass, and this method's finally is what releases it.
+                byte[] zeros = new byte[blockSize];
+                long offset = 0;
+                for (int blocks = balloonBlockCount(length); blocks > 0; blocks--) {
+                    int size = (int) Math.min(remaining, blockSize);
+                    synchronized (this) {
+                        RandomAccessFile r = checkRAF(true);
+                        r.seek(offset);
+                        r.write(zeros, 0, size);
+                    }
+                    offset += size;
                     remaining -= size;
                 }
+                synchronized (this) {
+                    isSparse = false;
+                }
             } finally {
-                remaining = length;
-                if (remaining > 20 * 1024 * 1024) {
+                synchronized (this) {
+                    _ballooning = false;
+                    notifyAll();
+                }
+                if (tracked) {
                     _allocateCount.decrementAndGet();
                 }
             }
-            isSparse = false;
+        }
+
+        /**
+         * Waits while another thread's pre-allocation pass runs on this file.
+         * The pass releases the file monitor once per block, so a waiter gets
+         * in between blocks and this returns as soon as the pass clears the
+         * flag, not after some fixed delay.
+         *
+         * @since 0.9.72+
+         */
+        private void awaitBalloon() {
+            synchronized (this) {
+                while (_ballooning) {
+                    try {
+                        wait(1000L);
+                    } catch (InterruptedException ie) {
+                        // Stop waiting and let the write go ahead: the file
+                        // stays sparse and fragmented, which costs nothing but
+                        // the disk layout.
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+            }
         }
 
         public int compareTo(TorrentFile tf) {
