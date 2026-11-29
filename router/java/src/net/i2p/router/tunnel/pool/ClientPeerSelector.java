@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.SessionKey;
 import net.i2p.router.Banlist;
@@ -85,7 +86,11 @@ class ClientPeerSelector extends TunnelPeerSelector {
     /** Last write time per accepted tier key, for rate limiting. @since 0.9.71+. */
     private final Map<String, Long> _tierLogTime = new ConcurrentHashMap<>(8);
     /** Accepts per tier since the last log line, so volume is visible. @since 0.9.71+. */
-private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
+    private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
+    /** How often one first-hop rejection reason may be written at info. @since 0.9.72+. */
+    static final long FIRST_HOP_LOG_INTERVAL_MS = 60L * 1000;
+    /** Last info write time per first-hop rejection reason, for rate limiting. @since 0.9.72+. */
+    private final Map<String, Long> _firstHopLogTime = new ConcurrentHashMap<>(4);
     /** Pre-connect cooldown: peers connected within this window don't need pre-connect again. */
     private static final long PRECONNECT_COOLDOWN_MS = 5 * 60 * 1000L;
     /**
@@ -1178,10 +1183,7 @@ private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
                 // transient failures; this avoids permanently re-selecting
                 // peers with persistent problems.
                 if (isFirstHopFailing(ctx, firstHop)) {
-                    if (log.shouldInfo()) {
-                        log.info("First hop [" + firstHop.toShortBase64() +
-                                 "] previously failed as first hop -> Selecting a replacement");
-                    }
+                    logFirstHopRejected(ctx, firstHop, "It failed as a first hop before");
                     matches.remove(firstHop);
                     // Refill: re-select a replacement so the slot isn't wasted
                     if (refills < 3 && matches.isEmpty()) {
@@ -1195,10 +1197,7 @@ private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
                 // exclude set (see buildExclusions) — enforce them here,
                 // first hop only, so middle/last hops can still be filled.
                 if (ex.firstHopCooldowns != null && ex.firstHopCooldowns.contains(firstHop)) {
-                    if (log.shouldInfo()) {
-                        log.info("First hop [" + firstHop.toShortBase64() +
-                                 "] is on shared selection cooldown -> Selecting a replacement");
-                    }
+                    logFirstHopRejected(ctx, firstHop, "It is on shared selection cooldown");
                     matches.remove(firstHop);
                     if (refills < 3 && matches.isEmpty()) {
                         ex.exclude.add(firstHop);
@@ -1208,10 +1207,8 @@ private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
                     continue;
                 }
                 if (isStalePeer(ctx, firstHop, activityWindow)) {
-                    if (log.shouldInfo()) {
-                        log.info("First hop [" + firstHop.toShortBase64() +
-                                 "] is stale (no contact >4hrs) -> Retrying selection");
-                    }
+                    logFirstHopRejected(ctx, firstHop,
+                                        "No contact in the last " + DataHelper.formatDuration(activityWindow));
                     matches.remove(firstHop);
                     if (refills < 3 && matches.isEmpty()) {
                         ex.exclude.add(firstHop);
@@ -1521,20 +1518,68 @@ private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
     }
 
     /**
-     * First-hop quality tier for the current attempt: 0 = prefer
-     * established peers, 1 = also accept connecting peers, 2 = accept any
-     * peer that passed the tier filters.  Escalates with attempts. During
-     * the startup grace period the tier never changes.  Note the quirk:
-     * attempts 4-5 downgrade a tier-2 selection to 1 (preserved verbatim).
-     * <p>
-     * Pure decision — no side effects.
+     * The record for a first-hop candidate the quality loop threw away: the peer,
+     * why, and what we do next. All three rejections do the same thing - drop the
+     * candidate and re-select - so the outcome is stated once, in the same words,
+     * and only the reason varies. The peer hash keeps its brackets because it is
+     * the one value the console log viewer resolves.
      *
-     * @param attempts number of quality-check attempts already made
-     * @param inStartup whether the router is in the startup grace period
-     * @param currentTier the tier before this attempt
-     * @return the tier for this attempt
-     * @since 0.9.71+
+     * @param peer the candidate that was dropped
+     * @param reason why it was dropped, in words, with any window it was judged
+     *               against already formatted by the caller
+     * @return the line to log, on one line, never null
+     * @since 0.9.72+
      */
+    static String firstHopRejectedLine(Hash peer, String reason) {
+        return "First hop [" + peer.toShortBase64() + "] rejected -> " + reason +
+               " * Selecting a replacement";
+    }
+
+    /**
+     * Writes one first-hop rejection record. Every rejection is written at debug;
+     * the info tier sees at most one line per reason per
+     * {@link #FIRST_HOP_LOG_INTERVAL_MS}, because one pass of the quality loop can
+     * reject a dozen candidates and the same reason repeats across passes - the
+     * last build logged 2,226 stale-candidate rejections in eleven minutes, each
+     * one naming a four-hour window the code does not use.
+     *
+     * @param ctx the router context, for the clock the limiter ages against
+     * @param peer the candidate that was dropped
+     * @param reason why it was dropped, in words, and the limiter key
+     * @since 0.9.72+
+     */
+    private void logFirstHopRejected(RouterContext ctx, Hash peer, String reason) {
+        if (log.shouldDebug())
+            log.debug(firstHopRejectedLine(peer, reason));
+        if (log.shouldInfo() && shouldLogFirstHopRejection(_firstHopLogTime, reason, ctx.clock().now()))
+            log.info(firstHopRejectedLine(peer, reason));
+    }
+
+    /**
+     * Whether the info tier should see this first-hop rejection reason now, and
+     * when it last did. Package-visible and map-taking so the limiter is testable
+     * without a selector, a pool or a router.
+     * <p>Uses {@code compute} rather than {@code replace(k, old, new)}:
+     * {@code replace} is a no-op returning false when the key is absent, so the
+     * first line for a reason would never be written and the key never inserted.
+     *
+     * @param lastTimes when each reason was last written at info, updated in place
+     * @param reason the rejection reason, used as the limiter key
+     * @param now the router clock value to age the interval against
+     * @return true to write the line now
+     * @since 0.9.72+
+     */
+    static boolean shouldLogFirstHopRejection(Map<String, Long> lastTimes, String reason, long now) {
+        long[] logged = new long[1];
+        lastTimes.compute(reason, (k, last) -> {
+            long prev = last == null ? 0L : last;
+            if (now - prev < FIRST_HOP_LOG_INTERVAL_MS) {return prev;}
+            logged[0] = 1L;
+            return now;
+        });
+        return logged[0] == 1L;
+    }
+
     /**
      * Log the quality tier that actually produced this build's first hop.
      * <p>The first-hop quality ladder relaxes its reachability requirement as
@@ -1594,7 +1639,9 @@ private final Map<String, Long> _tierLogCount = new ConcurrentHashMap<>(8);
      * <p>Tier 0 and 1 require an established or connecting peer; tier 2
      * requires neither.  The ladder reaches tier 2 after
      * {@link #CONNECTING_PREF_ATTEMPTS} rejections, which is the point where
-     * an unreachable gateway stops being filtered out.
+     * an unreachable gateway stops being filtered out.  The two attempts
+     * before that return tier 1 whatever was passed in, so a tier-2 selection
+     * steps back down to 1 mid-loop rather than staying relaxed.
      *
      * @param attempts 1-based quality attempt count
      * @param inStartup whether the router is inside its startup grace period
