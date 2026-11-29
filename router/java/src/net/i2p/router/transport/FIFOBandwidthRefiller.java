@@ -213,10 +213,10 @@ public class FIFOBandwidthRefiller implements Runnable {
     private boolean updateQueues(List<FIFOBandwidthLimiter.Request> buffer, long now) {
         long numMs = (now - _lastRefillTime);
         if (_log.shouldDebug())
-            _log.debug("Updating bandwidth after " + numMs + "ms -> Status: " +
-                       _limiter.getStatus().toString()
-                       + " * Rate in: " + _inboundKBytesPerSecond + "KB/s"
-                       + " * Rate out: " + _outboundKBytesPerSecond + "KB/s");
+            _log.debug("Updating bandwidth after " + numMs + "ms -> Rate in: " +
+                       _inboundKBytesPerSecond + "KB/s" +
+                       " * Rate out: " + _outboundKBytesPerSecond + "KB/s\n* " +
+                       _limiter.getStatus().toString());
         // clock skew
         if (numMs >= _replenishFrequency * 50 || numMs <= 0)
             numMs = _replenishFrequency;
