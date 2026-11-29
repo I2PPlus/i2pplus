@@ -30,6 +30,7 @@ import net.i2p.data.SessionKey;
 import net.i2p.data.SessionTag;
 import net.i2p.router.RouterContext;
 import net.i2p.router.util.DecayingHashSet;
+import net.i2p.stat.StatManager;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 import net.i2p.util.Translate;
@@ -122,8 +123,22 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     /** Shared empty array for zero-length values. */
     private static final byte[] ZEROLEN = new byte[0];
 
-    /** Reporting periods for the rejected-next-session-key count. @since 0.9.72+ */
-    private static final long[] KEY_REJECT_RATES = new long[] {60 * 1000L};
+    /** Reporting periods for the ratchet key counters. @since 0.9.72+ */
+    private static final long[] KEY_RATES = new long[] {60 * 1000L};
+
+    /**
+     * How often a peer's next-session key was refused.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_KEY_REJECTED = "crypto.ratchetKeyRejected";
+
+    /**
+     * How often a next-session key pair was handed to a peer to use.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_KEYS_SENT = "crypto.ratchetKeysSent";
 
     /**
      * For the router SKM only.
@@ -168,12 +183,32 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         _replayFilter = new DecayingHashSet(context, (int) ECIESAEADEngine.MAX_NS_AGE, 32, "Ratchet-NS");
         // start the precalc of Elg2 keys if it wasn't already started
         context.eciesEngine().startup();
-        context.statManager().createFrequencyStat("crypto.ratchetKeyRejected",
-                                                  "How often a peer's next-session key was a Curve25519 " +
-                                                  "point the Diffie-Hellman refuses",
-                                                  "Encryption", KEY_REJECT_RATES);
-         _alive = true;
+        createKeyStats(context.statManager());
+        _alive = true;
         _cleanupEvent = new CleanupEvent();
+    }
+
+    /**
+     * Register the two ratchet key counters. Both are required frequency stats,
+     * so they appear on the stats page even at zero.
+     * <p>
+     * {@code crypto.ratchetKeysSent} is the aggregate behind the "Sending keys"
+     * line: that line runs once per message that rotates a peer's keys - 285
+     * identical records in a single instant on a router pushing a burst of
+     * garlic messages to one destination - so the record goes to debug and this
+     * counter carries the rate.
+     *
+     * @param sm the context's stat manager, not null
+     * @since 0.9.72+
+     */
+    static void createKeyStats(StatManager sm) {
+        sm.createFrequencyStat(STAT_KEY_REJECTED,
+                               "How often a peer's next-session key was a Curve25519 " +
+                               "point the Diffie-Hellman refuses",
+                               "Encryption", KEY_RATES);
+        sm.createFrequencyStat(STAT_KEYS_SENT,
+                               "How often a next-session key pair was handed to a peer to use",
+                               "Encryption", KEY_RATES);
     }
 
     /**
@@ -1264,6 +1299,30 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         return label + ": " + fp + " ID: " + key.getID();
     }
 
+    /**
+     * The line for handing a peer its next-session keys: the tag set they belong
+     * to, then each key's direction, fingerprint and id. A key with no data -
+     * one built for an ack or a request - still gets its id, and a direction the
+     * session does not have is left out rather than printed empty.
+     * <p>
+     * It ran at info until the ring showed what it costs: 285 identical records
+     * in a single instant on a router pushing a burst of messages to one
+     * destination, 419 records in nine minutes across five tag sets. The count
+     * of rotations is the required frequency stat
+     * {@code crypto.ratchetKeysSent}, so the record goes to debug.
+     *
+     * @param setId the tag set, in its id-and-debug-id label form
+     * @param fwd the forward key, null if the session has none
+     * @param rev the reverse key, null if the session has none
+     * @return the line to log, never null, on one line
+     * @since 0.9.72+
+     */
+    static String sendingKeysLine(String setId, NextSessionKey fwd, NextSessionKey rev) {
+        return "Sending keys -> Set: " + setId +
+               (fwd != null ? " * " + keyFingerprint(fwd, "Forward") : "") +
+               (rev != null ? " * " + keyFingerprint(rev, "Reverse") : "");
+    }
+
     /** Row order for the peer/set tables: peer (column 0), then set (column 1). */
     private static final Comparator<String[]> ROW_PEER_SET =
         Comparator.comparing((String[] r) -> r[0]).thenComparing(r -> r[1]);
@@ -1798,7 +1857,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                     PrivateKey priv = nextKeys.getPrivate();
                     PrivateKey sharedSecret = nextKeySecret(priv, key);
                     if (sharedSecret == null) {
-                        _context.statManager().updateFrequency("crypto.ratchetKeyRejected");
+                        _context.statManager().updateFrequency(STAT_KEY_REJECTED);
                         if (_log.shouldDebug())
                             _log.debug("Outbound next-session-key ACK"
                                        + " -> Skipping it, the peer's key is not a usable Curve25519 point" + key);
@@ -1941,7 +2000,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
 
                     PrivateKey sharedSecret = nextKeySecret(_myIBKeys.getPrivate(), key);
                     if (sharedSecret == null) {
-                        _context.statManager().updateFrequency("crypto.ratchetKeyRejected");
+                        _context.statManager().updateFrequency(STAT_KEY_REJECTED);
                         if (_log.shouldDebug())
                             _log.debug("Inbound next-session-key ACK"
                                        + " -> Skipping it, the peer's key is not a usable Curve25519 point" + key);
@@ -2167,11 +2226,12 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                             // recovery across such a peer is not supported.
                             NextSessionKey fwd = _tagSet.getNextKey();
                             NextSessionKey rev = getReverseSendKey();
-                            if ((fwd != null || rev != null) && _log.shouldInfo())
-                                _log.info("Sending keys -> Set: " +
-                                          setIdLabel(_tagSet.getID(), _tagSet.getDebugID()) +
-                                          (fwd != null ? " * " + keyFingerprint(fwd, "Forward") : "") +
-                                          (rev != null ? " * " + keyFingerprint(rev, "Reverse") : ""));
+                            if (fwd != null || rev != null) {
+                                _context.statManager().updateFrequency(STAT_KEYS_SENT);
+                                if (_log.shouldDebug())
+                                    _log.debug(sendingKeysLine(setIdLabel(_tagSet.getID(), _tagSet.getDebugID()),
+                                                               fwd, rev));
+                            }
                             return new RatchetEntry(tag, skn, _tagSet.getID(), 0, fwd,
                                                     rev, getAcksToSend());
                         } else if (_log.shouldInfo()) {

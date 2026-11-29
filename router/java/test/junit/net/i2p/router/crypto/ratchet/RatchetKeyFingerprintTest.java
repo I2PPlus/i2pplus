@@ -124,10 +124,56 @@ public class RatchetKeyFingerprintTest {
     public void testComposedMessageFitsTheLogWidth() {
         NextSessionKey fwd = new NextSessionKey(KEY_DATA, 1, false, false);
         NextSessionKey rev = new NextSessionKey(KEY_DATA, 0, true, false);
-        String line = "Sending keys for Set NSR/1 * " + RatchetSKM.keyFingerprint(fwd, "Forward") +
-                      " * " + RatchetSKM.keyFingerprint(rev, "Reverse");
+        String line = RatchetSKM.sendingKeysLine("NSR/1", fwd, rev);
         assertTrue("line is " + line.length() + " chars: " + line, line.length() <= 100);
         assertFalse(line, line.contains("\n"));
+    }
+
+    /**
+     * The line names the tag set and both directions with their own key ids, so
+     * a reader can tell which set rotated and which key the peer should use
+     * next.
+     */
+    @Test
+    public void testLineNamesTheSetAndBothKeys() {
+        NextSessionKey fwd = new NextSessionKey(KEY_DATA, 3, false, false);
+        NextSessionKey rev = new NextSessionKey(KEY_DATA, 4, true, false);
+        String line = RatchetSKM.sendingKeysLine("NSR/1", fwd, rev);
+        assertTrue(line, line.startsWith("Sending keys -> Set: NSR/1"));
+        assertTrue(line, line.contains("Forward: " + fwd.toBase64().substring(0, 8) + " ID: 3"));
+        assertTrue(line, line.contains("Reverse: " + rev.toBase64().substring(0, 8) + " ID: 4"));
+    }
+
+    /**
+     * A direction the session does not have is left out of the line entirely -
+     * an empty "Reverse: " segment is a value the reader has to decode as
+     * nothing, and the old line built one by concatenating an empty string.
+     */
+    @Test
+    public void testMissingDirectionIsLeftOut() {
+        NextSessionKey fwd = new NextSessionKey(KEY_DATA, 3, false, false);
+        String line = RatchetSKM.sendingKeysLine("NSR/1", fwd, null);
+        assertFalse(line, line.contains("Reverse"));
+        assertFalse(line, line.endsWith(" "));
+        line = RatchetSKM.sendingKeysLine("NSR/1", null, fwd);
+        assertFalse(line, line.contains("Forward"));
+        assertFalse(line, line.endsWith(" "));
+    }
+
+    /**
+     * One arrow, pointing at what the router did, with the keys after it as
+     * segments - and no brackets anywhere, which is what makes the key
+     * fingerprints links to nothing.
+     */
+    @Test
+    public void testLineCarriesOneArrowAndNoBrackets() {
+        NextSessionKey fwd = new NextSessionKey(KEY_DATA, 3, false, false);
+        NextSessionKey rev = new NextSessionKey(KEY_DATA, 4, true, false);
+        String line = RatchetSKM.sendingKeysLine("NSR/1", fwd, rev);
+        assertEquals(line, 1, line.split("->", -1).length - 1);
+        assertFalse(line, line.endsWith("->"));
+        assertFalse(line, line.contains("["));
+        assertFalse(line, line.contains("]"));
     }
 
     /**
