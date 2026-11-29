@@ -574,8 +574,18 @@ public class TrackerClient implements Runnable {
     private volatile boolean started;
     /** Set once the trackers are registered. */
     private volatile boolean _initialized;
-    /** Number of loop runs so far. */
-    private volatile int _runCount;
+    /**
+     * Announce rounds actually dispatched so far, the run the failure backoff
+     * counts against {@link #MAX_CONSEC_FAILS}. Atomic because three threads
+     * touch it: the bump happens on the shared SimpleTimer2 thread when a round
+     * is handed to the announce pool, while the two resets run on a
+     * {@code SnarkAnn} worker (a successful announce) and a {@code SnarkDHT}
+     * worker (a DHT announce). The per-round {@code _roundQueued} CAS serialises
+     * rounds, not those pool paths, so a {@code volatile int} read-modify-write
+     * can read past a reset and put a working torrent back on the failure
+     * cadence - or swallow a failure and park one for an hour.
+     */
+    private final AtomicInteger _runCount = new AtomicInteger();
     /** The running tracker thread, kept for interrupts. */
     private volatile Thread _thread;
     /** True from the moment a round is queued until it finishes; keeps at
@@ -649,6 +659,31 @@ public class TrackerClient implements Runnable {
         this.peerID = urlencode(snark.getID());
         this.trackers = new ArrayList<>(2);
         this.backupTrackers = new ArrayList<>(2);
+    }
+
+    /**
+     * Counts one announce round that was actually handed to the pool, and returns
+     * the run length including this one. Atomic because the bump runs on the
+     * SimpleTimer2 thread while the resets run on announce and DHT pool workers.
+     *
+     * @return the rounds dispatched since the last successful announce or DHT
+     *         announce, which is what the failure backoff compares against
+     *         {@link #MAX_CONSEC_FAILS}
+     * @since 0.9.72+
+     */
+    int noteRoundStarted() {
+        return _runCount.incrementAndGet();
+    }
+
+    /**
+     * How many rounds have been dispatched since the last success, without
+     * changing the count.
+     *
+     * @return the current run length
+     * @since 0.9.72+
+     */
+    int runCount() {
+        return _runCount.get();
     }
 
     /**
@@ -816,7 +851,7 @@ public class TrackerClient implements Runnable {
                 _announcers.execute(TrackerClient.this);
                 // count real rounds only - a rejected or capacity-skipped
                 // retry must not burn the failure-backoff budget
-                ++_runCount;
+                noteRoundStarted();
             } catch (RejectedExecutionException ree) {
                 // pool and queue saturated; release the slot and retry shortly
                 _roundQueued.set(false);
@@ -1351,7 +1386,7 @@ public class TrackerClient implements Runnable {
                     }
                     int delay = nextRoundDelay(completed && runStarted, trackerProblems,
                                                consecutiveFails,
-                                               !runStarted && _runCount < MAX_CONSEC_FAILS,
+                                               !runStarted && runCount() < MAX_CONSEC_FAILS,
                                                hadMeta, r.nextInt(120 * 1000));
 
                     if (delay > 20 * 1000) {
@@ -1805,7 +1840,7 @@ public class TrackerClient implements Runnable {
                     }
                     runStarted = true;
                     // a successful announce ends the consecutive-failure run
-                    _runCount = 0;
+                    _runCount.set(0);
                     tr.started = true;
                     tr.seenPeers = info.getPeerCount();
                     // update rising number quickly
@@ -2402,7 +2437,7 @@ public class TrackerClient implements Runnable {
             }
             if (!hashes.isEmpty()) {
                 runStarted = true;
-                _runCount = 0;
+                _runCount.set(0);
                 lastDHTAnnounce = _util.getContext().clock().now();
                 _dhtPeersSeen = hashes.size();
                 // fast update for UI
