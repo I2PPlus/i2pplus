@@ -690,8 +690,9 @@ class OutboundMessageFragments {
                 _context.statManager().addRateData("udp.peerPacketsRetransmitted", peer.getPacketsTransmitted(), transmitted);
                 _context.statManager().addRateData("udp.packetsRetransmitted", lifetime, transmitted);
                 _context.statManager().addRateData("udp.retransmitEvents", 1);
-                if (_log.shouldInfo()) {
-                    _log.info("Retransmitting [MsgID " + state.getMessageId() + "] to " + peer.toShortString());
+                if (_log.shouldDebug()) {
+                    _log.debug("Retransmitting fragments -> MsgID: " + state.getMessageId() +
+                               " * Peer: " + peer.toShortString());
                 }
                 _context.statManager().addRateData("udp.sendVolleyTime", lifetime, queued);
             }
