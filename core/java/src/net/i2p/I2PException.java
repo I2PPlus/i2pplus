@@ -56,4 +56,24 @@ public class I2PException extends Exception {
     public I2PException(Throwable cause) {
         super(cause);
     }
+
+    /**
+     * Constructs an exception carrying the specified detail message, wrapping the
+     * underlying failure, and deciding whether this exception captures a stack
+     * trace of its own. A rejection raised in the normal course of handling input
+     * from a peer names the reason in its message and is answered by the code that
+     * catches it, so unwinding the frames to the throw site costs a walk of the
+     * stack on every one of them and tells the reader nothing the message does not.
+     * The cause keeps its own trace either way.
+     *
+     * @param msg the detail message describing the failure
+     * @param cause the underlying failure that triggered this exception, or null
+     *              when there is none
+     * @param writableStackTrace false to leave this exception without a trace of
+     *                           its own, true to capture one
+     * @since 0.9.72+
+     */
+    protected I2PException(String msg, Throwable cause, boolean writableStackTrace) {
+        super(msg, cause, true, writableStackTrace);
+    }
 }

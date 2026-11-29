@@ -33,4 +33,21 @@ public class DataFormatException extends I2PException {
     public DataFormatException(String msg) {
         super(msg);
     }
+
+    /**
+     * Detail message, deciding whether this exception captures a stack
+     * trace of its own - see
+     * {@link I2PException#I2PException(String, Throwable, boolean)}.
+     *
+     * @param msg the detail message
+     * @param t the cause, retrievable with {@link #getCause}, or null when
+     *          there is none
+     * @param writableStackTrace false to leave this exception without a
+     *                           trace of its own, true to capture one
+     * @since 0.9.72+
+     */
+    protected DataFormatException(String msg, Throwable t,
+                                  boolean writableStackTrace) {
+        super(msg, t, writableStackTrace);
+    }
 }

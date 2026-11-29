@@ -94,6 +94,11 @@ public class GotRIDecisionTest {
         assertNotNull(sel.mismatchMessage);
     }
 
+    /**
+     * An address whose IP differs from the source the packet arrived on is
+     * selected anyway - the caller bans and rejects - and the message names both
+     * endpoints so the reader can see which side the peer published.
+     */
     @Test
     public void flagsIpv4Mismatch() {
         RouterAddress a = addr(UDPTransport.STYLE2, "5.6.7.8");
@@ -101,7 +106,13 @@ public class GotRIDecisionTest {
             InboundEstablishState2.selectSessionAddress(Arrays.asList(a), false, ip4("1.2.3.4"));
         assertSame(a, sel.ra);
         assertNotNull(sel.mismatchMessage);
-        assertTrue(sel.mismatchMessage.contains("IP mismatch actual IP 1.2.3.4"));
+        // both endpoints are named, so the message stands on its own - the
+        // RouterInfo used to be appended after it, a dump of every address,
+        // transport and option the peer published, on a path a peer chooses to
+        // take us down
+        assertTrue(sel.mismatchMessage, sel.mismatchMessage.contains("advertises 5.6.7.8:"));
+        assertTrue(sel.mismatchMessage, sel.mismatchMessage.contains("arrived from 1.2.3.4"));
+        assertFalse(sel.mismatchMessage, sel.mismatchMessage.endsWith(": "));
     }
 
     @Test

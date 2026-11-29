@@ -12,9 +12,7 @@ import java.net.SocketAddress;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import net.i2p.crypto.HKDF;
 import net.i2p.crypto.EncType;
 import net.i2p.crypto.KeyFactory;
@@ -85,6 +83,13 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     private static final long MAX_SKEW = 2*60*1000L;
     /** First version supporting SSU2 relays. */
     private static final String MIN_RELAY_VERSION = "0.9.57"; // SSU2 fixes (2.1.0)
+    /**
+     * Message fragments whose rejections are routine enough that the stack trace
+     * is noise: a peer we have already decided is old and slow, and a RouterInfo
+     * store failure we already report. Built once - the check runs on every
+     * rejected handshake, and a hostile peer decides how often.
+     */
+    private static final String[] SUPPRESS_PATTERNS = {"Old and slow", "RouterInfo store fail"};
 
     /**
      * Start a new handshake with the given incoming packet,
@@ -495,8 +500,13 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 } else {
                     if (DataHelper.eq(aliceIP, infoIP)) {continue;}
                 }
-                // We will ban and throw below after checking signature
-                mismatchMessage = "IP mismatch actual IP ".concat(Addresses.toString(aliceIP)).concat(" in RouterInfo: ");
+                // We will ban and throw below after checking signature.
+                // Name both endpoints instead of appending the RouterInfo: its
+                // toString() dumps every address, transport and option, and the
+                // ban log already records the whole thing.
+                mismatchMessage = "IP mismatch -> RouterInfo advertises " + host + ':' +
+                                  addr.getPort() + ", the session arrived from " +
+                                  Addresses.toString(aliceIP);
             }
             return new AddressSelection(addr, mismatchMessage);
         }
@@ -668,7 +678,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             if (ri.verifySignature()) {
                 _context.blocklist().add(_aliceIP);
             }
-            throw new RIException(mismatchMessage + ri, REASON_BANNED);
+            throw new RIException(mismatchMessage, REASON_BANNED);
         }
 
         if (!"2".equals(ra.getOption("v"))) {
@@ -1558,15 +1568,10 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * @since 0.9.68+
      */
     private boolean shouldSuppressException(Throwable t) {
-        Set<String> suppressionPatterns = new HashSet<>(Arrays.asList(
-            "Old and slow",
-            "RouterInfo store fail"
-        ));
-
         while (t != null) {
             String message = t.getMessage();
             if (message != null) {
-                for (String pattern : suppressionPatterns) {
+                for (String pattern : SUPPRESS_PATTERNS) {
                     if (message.contains(pattern)) {
                         return true;
                     }
@@ -1617,21 +1622,31 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         private final int rsn;
         /**
          * Creates the RI exception.
+         * <p>
+         * Every rejection here is raised while handling a packet from a peer that
+         * has not proved itself yet, the message names the reason, and the catch
+         * site answers with a SessionDestroy carrying {@link #getReason()}, so the
+         * stack trace this exception would capture is a walk of the establish job's
+         * frames on every attempt. A hostile peer decides how many of them we pay
+         * for, so none of them capture one; a cause keeps its own.
+         *
          * @param msg the detail message
          * @param reason the reason code reported by {@link #getReason()}
          */
         public RIException(String msg, int reason) {
-            super(msg);
+            super(msg, null, false);
             rsn = reason;
         }
         /**
-         * Creates the RI exception.
+         * Creates the RI exception wrapping a cause, without a stack trace of its
+         * own - see the other constructor.
+         *
          * @param msg the detail message
          * @param reason the reason code reported by getReason()
-         * @param t the cause of the rejection
+         * @param t the cause of the rejection, keeping its own trace
          */
         public RIException(String msg, int reason, Throwable t) {
-            super(msg, t);
+            super(msg, t, false);
             rsn = reason;
         }
         /**
