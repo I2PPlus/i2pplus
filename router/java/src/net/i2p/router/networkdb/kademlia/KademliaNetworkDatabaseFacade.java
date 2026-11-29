@@ -3092,7 +3092,13 @@ return false;
                 String ipPort = TransportImpl.getRouterIPPort(routerInfo);
                 String version = routerInfo.getVersion();
                 String reason = version != null ? "LU Router (" + version + ")" : "LU Router";
-                _log.warn("Banning Router [" + routerId + "] -> " + reason);
+                // One line per ban put 3,467 warnings in a 24-minute window. The
+                // full record - hash, IP:port, caps, version, country - is in the
+                // ban log file already, so the console gets the first ban and then
+                // one line a minute carrying how many were collapsed.
+                _log.warnThrottled("lu-ban", "Banning Router [" + routerId +
+                                             "] -> Low-tier unreachable peer (LU Router)" +
+                                             (version != null ? " * Version: " + version : ""));
                 _banLogger.logBan(h, ipPort, reason, 60*60*1000L, routerInfo);
                 _context.banlist().banlistRouter(h, reason, null, null, _context.clock().now() + 60*60*1000);
             }
