@@ -4,6 +4,8 @@ package org.klomp.snark.dht;
  *  From zzzot, modded and relicensed to GPLv2
  */
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import net.i2p.crypto.SHA1Hash;
 import net.i2p.util.Clock;
 
@@ -40,10 +42,15 @@ public class NID extends SHA1Hash {
     private volatile long lastSeen;
 
     /**
-     * Number of consecutive timeouts or failures.
-     * Volatile - updated from listener and lookup threads.
+     * Number of consecutive timeouts or failures, counted atomically because
+     * {@link #timeout()} decides the eviction bar from the value it increments
+     * to. Written from the walk threads (a query that went unanswered) and from
+     * the receiver thread (an error reply), and reset from the receiver and the
+     * routing-table loader, so a plain {@code volatile int} with {@code ++}
+     * loses updates here: two threads read the same count, both write back
+     * {@code + 1}, and a node that has failed six times is still in the table.
      */
-    private volatile int fails;
+    private final AtomicInteger fails = new AtomicInteger();
 
     /**
      * Consecutive unanswered queries before a node is taken out of the routing table.
@@ -90,7 +97,7 @@ public class NID extends SHA1Hash {
      */
     public void setLastSeen() {
         lastSeen = Clock.getInstance().now();
-        fails = 0;
+        fails.set(0);
     }
 
     /**
@@ -99,7 +106,7 @@ public class NID extends SHA1Hash {
      * @return the current failure count
      */
     public int getFailCount() {
-        return fails;
+        return fails.get();
     }
 
     /**
@@ -112,9 +119,14 @@ public class NID extends SHA1Hash {
      * moment the node reached the bar, so it had to fail six more times before it was
      * marked again.
      *
+     * <p>The increment and the comparison are one step, so two threads
+     * recording a failure at the same moment cannot both be told they crossed
+     * the bar, and the node leaves the routing table on its sixth failure
+     * rather than on whichever count happens to survive the race.
+     *
      * @return true if the run of unanswered queries now exceeds {@link #MAX_FAILS}
      */
     public boolean timeout() {
-        return ++fails > MAX_FAILS;
+        return fails.incrementAndGet() > MAX_FAILS;
     }
 }
