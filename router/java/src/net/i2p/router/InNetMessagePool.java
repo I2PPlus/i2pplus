@@ -172,8 +172,8 @@ public class InNetMessagePool implements Service {
 
         if (_log.shouldDebug()) {
             _log.debug("Received " + messageBody.getClass().getSimpleName() +
-                " [MsgID " + messageBody.getUniqueId() + "] " +
-                " [XOR MsgID " + messageBody.getUniqueId(msgIDBloomXor) + "]" +
+                " -> MsgID: " + messageBody.getUniqueId() +
+                " * XOR MsgID: " + messageBody.getUniqueId(msgIDBloomXor) +
                 expiryClause(exp, _context.clock().now()));
         }
 
@@ -258,6 +258,33 @@ public class InNetMessagePool implements Service {
     }
 
     /**
+     * The drop as a subject phrase: the validator's reason folded into what is
+     * being dropped rather than repeated after an arrow. "Dropping duplicate
+     * DatabaseLookupMessage" says the same thing as "Dropping DatabaseLookupMessage
+     * -&gt; Duplicate message" in fewer words, and it leaves the one duration the
+     * reason carried to {@link #expiryClause}, so the entry stays on a single
+     * line instead of running to two or three.
+     * <p>
+     * The reasons are the fixed set {@link MessageValidator} returns, capitalized
+     * by the caller. An unrecognised reason keeps the arrow form - a new reason is
+     * reported in full rather than dropped.
+     *
+     * @param simpleName the message class being dropped
+     * @param reason the validator's reason, capitalized
+     * @return the phrase naming the drop and its cause, never null
+     * @since 0.9.72+
+     */
+    static String dropPhrase(String simpleName, String reason) {
+        if (reason.startsWith("Duplicate"))
+            return "Dropping duplicate " + simpleName;
+        if (reason.startsWith("Expired"))
+            return "Dropping expired " + simpleName;
+        if (reason.startsWith("Expires too far"))
+            return "Dropping " + simpleName + " dated far ahead";
+        return "Dropping " + simpleName + " -> " + reason;
+    }
+
+    /**
      * Handles invalid or duplicate messages by logging, statistics updates,
      * and history recording.
      *
@@ -274,18 +301,30 @@ public class InNetMessagePool implements Service {
         long msgID = messageBody.getUniqueId(msgIDBloomXor);
         long exp = messageBody.getMessageExpiration();
         long now = _context.clock().now();
-        if (_log.shouldInfo()) {
-            _log.info("Dropping DbLookupMessage [XOR MsgID " + msgID + "] -> " + reason
-                      + "\n* " + messageBody.getClass().getSimpleName()
-                      + expiryClause(exp, now));
-        } else if (_log.shouldWarn()) {
-            // Name the message by its class, not its toString(): a
-            // TunnelGatewayMessage's toString is multi-line and carries the wrapped
-            // message's own expiry note, so the reason was printed twice and the
-            // line ran to three.
-            _log.warn("Dropping DbLookupMessage for " + messageBody.getClass().getSimpleName()
-                      + " -> " + reason
-                      + "\n* MsgID: " + msgID + expiryClause(exp, now));
+        // The class goes on the first line: this path drops any invalid message,
+        // and the line used to claim every one of them was a DbLookupMessage.
+        // The name is the class, not toString() - a TunnelGatewayMessage's
+        // toString is multi-line and carries the wrapped message's own expiry.
+        String name = messageBody.getClass().getSimpleName();
+        String phrase = dropPhrase(name, reason);
+        if (_log.shouldInfo() || _log.shouldWarn()) {
+            String line = phrase + " * XOR MsgID: " + msgID + expiryClause(exp, now);
+            if (reason.startsWith("Duplicate")) {
+                // A full filter calls a message a duplicate without having seen
+                // it, so the running count and the collision rate qualify the
+                // claim. They used to be a second entry from the validator, on
+                // every duplicate, with a message id the reader could not line up
+                // with this one - the pool's id is the XOR'd one.
+                MessageValidator validator = _context.messageValidator();
+                double fp = validator.getFalsePositiveRate();
+                line += "\n* Duplicates: " + validator.getDuplicateCount() +
+                        (fp > 0 ? " * False positive rate: " + fp : "");
+            }
+            if (_log.shouldInfo()) {
+                _log.info(line);
+            } else {
+                _log.warn(line);
+            }
         }
         _context.statManager().addRateData("inNetPool.dropped", 1);
         _context.statManager().addRateData("inNetPool.droppedDbLookupResponseMessage", 1);

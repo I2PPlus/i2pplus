@@ -54,8 +54,10 @@ public class MessageValidator {
 
         boolean isDuplicate = noteReception(messageId, expiration);
         if (isDuplicate) {
-            if (_log.shouldInfo())
-                _log.info("Rejecting message " + messageId + " duplicate");
+            // No log line here: the caller that supplied the id reports the same
+            // drop itself, naming the message class and the expiry as well -
+            // InNetMessagePool for every message reaching the pool, and this is
+            // the only caller passing an id. The stat keeps the count.
             _context.statManager().addRateData("router.duplicateMessageId", 1);
             return "Duplicate message";
         } else {
@@ -73,9 +75,9 @@ public class MessageValidator {
     public String validateMessage(long expiration) {
         long now = _context.clock().now();
         if (now - (Router.CLOCK_FUDGE_FACTOR * 3 / 2) >= expiration) {
-            if (_log.shouldInfo())
-                _log.info("Rejecting message -> Expired " +
-                          DataHelper.formatDuration(now - expiration) + " ago");
+            // No log line here either: both callers report the rejection they
+            // were handed - the message pool names the class and the expiry, the
+            // garlic receiver names the clove - and the stat keeps the count.
             _context.statManager().addRateData("router.invalidMessageTime", (now-expiration));
             return "Expired " + DataHelper.formatDuration(now - expiration) + " ago";
         } else if (now + 4*Router.CLOCK_FUDGE_FACTOR < expiration) {
@@ -109,22 +111,35 @@ public class MessageValidator {
      */
     private boolean noteReception(long messageId, long messageExpiration) {
         long val = messageId;
-        double fp = _filter.getFalsePositiveRate();
         // tweak phe high order bits with the message expiration /seconds/
         ////val ^= (messageExpiration & TIME_MASK) << 16;
         val ^= (messageExpiration & TIME_MASK);
-        boolean dup = _filter.add(val);
-        if (dup && _log.shouldWarn()) {
-            // The filter's occupancy is not a fact about this duplicate - it is the
-            // same number on every duplicate line, and the filter reports its own
-            // shape at startup. What matters is the id, how many duplicates we have
-            // seen, and the false-positive rate: a full filter calls a message a
-            // duplicate without having seen it, so that rate qualifies the claim.
-            _log.warn("Duplicate message -> MsgID: " + messageId
-                      + " * Duplicates: " + _filter.getCurrentDuplicateCount()
-                      + (fp > 0 ? " * False positive rate: " + fp : ""));
-        }
-        return dup;
+        return _filter.add(val);
+    }
+
+    /**
+     * How many duplicates this filter has reported since startup, for the caller
+     * that reports the drop. A duplicate is only a finding while the filter is
+     * nearly empty - a full one calls a message a duplicate without having seen
+     * it - so the count travels with the drop rather than being its own entry.
+     *
+     * @return the running duplicate count, 0 before startup
+     * @since 0.9.72+
+     */
+    public long getDuplicateCount() {
+        return _filter != null ? _filter.getCurrentDuplicateCount() : 0;
+    }
+
+    /**
+     * The filter's collision probability, which qualifies every duplicate claim
+     * this class makes.
+     *
+     * @return the false-positive rate, 0 before startup or for a filter too small
+     *         to measure
+     * @since 0.9.72+
+     */
+    public double getFalsePositiveRate() {
+        return _filter != null ? _filter.getFalsePositiveRate() : 0;
     }
 
     /**

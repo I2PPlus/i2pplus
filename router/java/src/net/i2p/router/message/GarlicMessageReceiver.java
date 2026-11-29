@@ -305,16 +305,18 @@ public class GarlicMessageReceiver {
         final boolean valid = invalidReason == null;
 
         if (!valid) {
-            final String howLongAgo = DataHelper.formatDuration(_context.clock().now() - clove.getExpiration());
+            // The validator's words carry the duration already, and subtracting
+            // the expiry from now is arithmetic this tree bans anyway - for a
+            // clove dated ahead of our clock it produced a negative duration and
+            // read as "expired -5m ago".
             if (_log.shouldDebug()) {
-                _log.debug("Clove [" + clove.getCloveId() + "] is not valid -> Expired " + howLongAgo + " ago");
+                _log.debug("Clove [" + clove.getCloveId() + "] rejected -> " + invalidReason);
             } else if (_log.shouldInfo()) {
-                _log.info("Clove [" + clove.getCloveId() + "] is not valid -> Expired " + howLongAgo + " ago * " +
-                          invalidReason);
+                _log.info("Clove [" + clove.getCloveId() + "] rejected -> " + invalidReason);
             }
             _context.messageHistory().messageProcessingError(clove.getCloveId(),
                     clove.getData().getClass().getSimpleName(),
-                    "Clove is not valid (expired " + howLongAgo + " ago)");
+                    "Clove rejected -> " + invalidReason);
         }
 
         return valid;

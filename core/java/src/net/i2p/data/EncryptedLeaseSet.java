@@ -1015,7 +1015,7 @@ public class EncryptedLeaseSet extends LeaseSet2 {
         buf.append("Encrypted LeaseSet: ");
         if (_signingKey != null) {
             Hash h = getHash();
-            buf.append("\n* Blinded Key: ").append(_signingKey).append("\n* Hash: ").append(h).append("\n* B32: ").append(h.toBase32()).append(!(_log.shouldInfo() && _log.shouldDebug()) && !decrypted ? "\n* Status: Not decrypted" : "");
+            buf.append("\n* Blinded Key: ").append(_signingKey).append("\n* Hash: ").append(h).append("\n* B32: ").append(h.toBase32()).append(!_log.shouldDebug() && !decrypted ? "\n* Status: Not decrypted" : "");
         }
         if (_log.shouldInfo()) {
             if (isOffline()) {

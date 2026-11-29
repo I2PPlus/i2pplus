@@ -1290,12 +1290,24 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
                                 if (id.equals(_sessionId)) {
                                     // shouldnt happen
                                     sess.setSessionId(null);
-                                    if (_log.shouldWarn()) {_log.warn("Duplicate or our SessionID " + id);}
+                                    // The id is printed as its number, not by
+                                    // concatenating SessionId: its toString is
+                                    // "[SessionID 123]", so the word appeared twice
+                                    // and the brackets read as a broken link.
+                                    if (_log.shouldWarn()) {
+                                        _log.warn(getPrefix() + "Subsession rejected -> " +
+                                                  "Session ID duplicates ours" +
+                                                  " * Session ID: " + id.getSessionId());
+                                    }
                                 } else {
                                     SubSession old = _subsessionMap.putIfAbsent(id, sess);
                                     if (old != null) { // shouldnt happen
                                         sess.setSessionId(null);
-                                        if (_log.shouldWarn()) {_log.warn("Duplicate SessionID " + id);}
+                                        if (_log.shouldWarn()) {
+                                            _log.warn(getPrefix() + "Subsession rejected -> " +
+                                                      "Session ID already in use" +
+                                                      " * Session ID: " + id.getSessionId());
+                                        }
                                     }
                                 }
                             }
