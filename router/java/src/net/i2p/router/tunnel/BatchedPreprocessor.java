@@ -275,8 +275,10 @@ class BatchedPreprocessor extends TrivialPreprocessor {
      * @return true if messages remain queued for a later flush
      */
     private boolean preprocessAndSend(List<PendingGatewayMessage> pending, TunnelGateway.Sender sender, TunnelGateway.Receiver rec) {
-        if (_log.shouldInfo())
-            display(0, pending, "Starting batching preprocessor...");
+        // An empty queue is the normal state of a gateway pass and there is
+        // nothing to report about it.
+        if (_log.shouldDebug() && !pending.isEmpty())
+            display(0, pending, "Starting the batching preprocessor");
         StringBuilder timingBuf;
         long start;
         if (_log.shouldDebug()) {
@@ -344,8 +346,8 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                         afterSend = System.currentTimeMillis();
                     else
                         afterSend = 0;
-                    if (_log.shouldInfo())
-                        display(allocated, pending, "Sent the message with " + (i+1) + " fragments");
+                    if (_log.shouldDebug())
+                        display(allocated, pending, "Flushed a full batch * Fragments: " + (i + 1));
 
                     // Remove what we sent from the pending queue. The list is
                     // the gateway's ArrayList, so remove(0) moves every entry
@@ -395,8 +397,9 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                     timingBuf.append("\n* After pending loop: ").append(System.currentTimeMillis()-beforePendingLoop);
             }  // for
 
-            if (_log.shouldInfo())
-                display(allocated, pending, "After looping to clear: " + (beforeLooping - pending.size()));
+            if (_log.shouldDebug())
+                display(allocated, pending, "Finished a pass over the queue * Cleared: " +
+                                            (beforeLooping - pending.size()) + " messages");
             long afterDisplayed;
             if (timingBuf != null)
                 afterDisplayed = System.currentTimeMillis();
@@ -444,8 +447,9 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                         _pendingSince = _context.clock().now();
                         _pendingDelay = computePendingDelay(allocated, pending.size());
                         _context.statManager().addRateData(STAT_BATCH_FLUSH_REMAINING, pending.size(), beforeSize);
-                        if (_log.shouldInfo())
-                            display(allocated, pending, "\n* Flushed pending messages in buffer, some remain...");
+                        if (_log.shouldDebug())
+                            display(allocated, pending, "Flushed the buffer with messages left * Remaining: " +
+                                                        pending.size());
 
                         if (timingBuf != null) {
                             long now = System.currentTimeMillis();
@@ -462,8 +466,9 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                         }
                         if (batchCount > 1)
                             _context.statManager().addRateData(STAT_BATCH_COUNT, batchCount);
-                        if (_log.shouldInfo())
-                            display(allocated, pending, "Flushed messages: " + (beforeSize) + ", none remaining after " + delayAmount + "ms");
+                        if (_log.shouldDebug())
+                            display(allocated, pending, "Flushed the buffer after waiting * Messages: " +
+                                                        beforeSize + " * Waited: " + delayAmount + "ms");
 
                         if (timingBuf != null) {
                             long now = System.currentTimeMillis();
@@ -484,8 +489,8 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                     if (batchCount > 1)
                         _context.statManager().addRateData(STAT_BATCH_COUNT, batchCount);
                     // not yet time to send the delayed flush
-                    if (_log.shouldInfo())
-                        display(allocated, pending, "Not flushing pending messages in buffer (too early)");
+                    if (_log.shouldDebug())
+                        display(allocated, pending, "Holding the pending messages until the flush timer");
 
                     if (timingBuf != null) {
                         long now = System.currentTimeMillis();
@@ -518,34 +523,92 @@ class BatchedPreprocessor extends TrivialPreprocessor {
     }
 
     /**
-     * Logs the state of the queue, only if Log.INFO.
-     * Format: title: allocated: X pending: X (delay: X)
-     * [0]:offset/length/lifetime [1]:etc.
+     * Logs one pass through the send queue. Every caller reports what the pass
+     * just did to a queue that is normally either empty or normally full, so
+     * the whole trace is debug: the counts worth reading without the source
+     * open are already in {@code tunnel.batchFull}, {@code tunnel.batchMultiple},
+     * {@code tunnel.batchDelaySent}, {@code tunnel.batchSmall} and
+     * {@code tunnel.batchFlushRemaining}.
+     * <p>
+     * The line is {@code hop -> event} with the measurements on the house
+     * separator, then one segment per queued message.
      *
      * @param allocated bytes already allocated to the batch
      * @param pending the messages still queued
-     * @param title a label for what triggered the display
+     * @param event what the pass just did, in the house event form
      */
-    private void display(long allocated, List<PendingGatewayMessage> pending, String title) {
-        if (_log.shouldInfo() || _log.shouldDebug()) {
-            long highestDelay = 0;
-            StringBuilder buf = new StringBuilder(128);
-            buf.append(_name).append(": ");
-            buf.append(title);
-            buf.append("\n* Allocated: ").append(allocated).append(" bytes");
-            buf.append("; Pending messages: ").append(pending.size());
-            if (_pendingSince > 0) {buf.append("; Delay: ").append(getDelayAmount(false)).append("ms");}
-            if (_log.shouldDebug()) {
-                for (int i = 0; i < pending.size(); i++) {
-                    PendingGatewayMessage curPending = pending.get(i);
-                    buf.append("; [").append(i).append("] - ");
-                    buf.append(curPending.getOffset()).append(" / ").append(curPending.getData().length).append(" / ");
-                    buf.append(curPending.getLifetime());
-                    if (curPending.getLifetime() > highestDelay) {highestDelay = curPending.getLifetime();}
-                }
-            }
-            _log.info(buf.toString());
+    private void display(long allocated, List<PendingGatewayMessage> pending, String event) {
+        if (_log.shouldDebug()) {
+            _log.debug(statusLine(_name, event, allocated, pending.size(),
+                                  _pendingSince > 0 ? getDelayAmount(false) : -1) +
+                       pendingDump(pending));
         }
+    }
+
+    /**
+     * One queue-state line: the hop, an arrow, what the pass did, then the
+     * measurements. Split out and package-visible so the presentation is
+     * testable without a gateway running.
+     *
+     * @param name the hop this preprocessor serves
+     * @param event what the pass just did, in the house event form
+     * @param allocated bytes already allocated to the batch
+     * @param pendingCount messages still queued
+     * @param delayMs ms until the queued batch is flushed regardless of size,
+     *                negative for no flush pending
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String statusLine(String name, String event, long allocated, int pendingCount, long delayMs) {
+        StringBuilder buf = new StringBuilder(128);
+        buf.append(name).append(" -> ").append(event);
+        buf.append("\n* Allocated: ").append(allocated).append(" bytes");
+        buf.append(" * Pending messages: ").append(pendingCount);
+        if (delayMs >= 0) {
+            buf.append(" * Flush in: ").append(delayMs).append("ms");
+        }
+        return buf.toString();
+    }
+
+    /**
+     * The queued messages, one house segment each, so a reader can see how much
+     * of each message the batch took and how long it has been waiting. The
+     * bracketed {@code [0] - 0 / 1400 / 1234} form it replaces named nothing.
+     *
+     * @param pending the messages still queued
+     * @return the segments to append, empty if nothing is queued
+     * @since 0.9.72+
+     */
+    static String pendingDump(List<PendingGatewayMessage> pending) {
+        StringBuilder buf = new StringBuilder(pending.size() * 48);
+        for (int i = 0; i < pending.size(); i++) {
+            PendingGatewayMessage curPending = pending.get(i);
+            buf.append(" * Message ").append(i).append(": sent ").append(curPending.getOffset())
+               .append(" of ").append(curPending.getData().length)
+               .append(" bytes, waiting ").append(curPending.getLifetime()).append("ms");
+        }
+        return buf.toString();
+    }
+
+    /**
+     * A batch that came back with nothing written to it. The range is dropped -
+     * the caller removes it from the pending list after send() returns - so the
+     * line says that, then names the range and the messages it lost. The old
+     * line opened with "uh?" and named nothing.
+     *
+     * @param startAt first pending entry the batch was built from
+     * @param sendThrough last pending entry the batch was built from
+     * @param written bytes writeFragments() reported
+     * @param pending the entries the batch covered
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String emptyBatchLine(int startAt, int sendThrough, int written,
+                                 List<PendingGatewayMessage> pending) {
+        return "Batching wrote no fragments -> Dropping the batch" +
+               "\n* Range: " + startAt + " through " + sendThrough +
+               " * Bytes written: " + written +
+               pendingDump(pending);
     }
 
     /**
@@ -576,13 +639,10 @@ class BatchedPreprocessor extends TrivialPreprocessor {
         // generate the final preprocessed data
 
         if (offset <= 0) {
-            StringBuilder buf = new StringBuilder(128);
-            buf.append("uh? written offset is ").append(offset);
-            buf.append(" for ").append(startAt).append(" through ").append(sendThrough);
-            for (int i = startAt; i <= sendThrough; i++) {
-                buf.append(" ").append(pending.get(i).toString());
-            }
-            _log.log(Log.CRIT, buf.toString());
+            // The caller removes this range from the pending list whatever
+            // send() did, so an empty batch is a dropped batch, not a retry.
+            _log.log(Log.CRIT, emptyBatchLine(startAt, sendThrough, offset,
+                                              pending.subList(startAt, sendThrough + 1)));
             return;
         }
 

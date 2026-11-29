@@ -59,39 +59,41 @@ class BatchedRouterPreprocessor extends BatchedPreprocessor {
     }
 
     /**
-     * Names a hop for the log.
+     * Names a hop for the log. The role leads and the tunnel id follows, so the
+     * pair never reads as one of the bracketed hash forms the console parses.
+     * Package-visible so the presentation is testable.
      *
      * @param cfg the hop's configuration
      * @return the name to show
      */
-    private static String getName(HopConfig cfg) {
-        if (cfg == null) return "[Inbound ??]";
+    static String getName(HopConfig cfg) {
+        if (cfg == null) return "Inbound gateway unknown";
         long id = cfg.getReceiveTunnelId();
         if (id != 0)
-            return "[Inbound " + id + "]";
+            return "Inbound gateway " + id;
         id = cfg.getSendTunnelId();
         if (id != 0)
-            return "[Inbound " + id + "]";
+            return "Inbound gateway " + id;
         else
-            return "[Inbound ??]";
+            return "Inbound gateway unknown";
     }
 
     /**
-     * Names a tunnel for the log.
+     * Names a tunnel for the log, in the same role-then-id form.
      *
      * @param cfg the tunnel's configuration
      * @return the name to show
      */
-    private static String getName(TunnelCreatorConfig cfg) {
-        if (cfg == null) return "[Outbound ??]";
+    static String getName(TunnelCreatorConfig cfg) {
+        if (cfg == null) return "Outbound tunnel unknown";
         long id = cfg.getConfig(0).getReceiveTunnelId();
         if (id != 0)
-            return "[Outbound " + id + "]";
+            return "Outbound tunnel " + id;
         id = cfg.getConfig(0).getSendTunnelId();
         if (id != 0)
-            return "[Outbound " + id + "]";
+            return "Outbound tunnel " + id;
         else
-            return "[Outbound ??]";
+            return "Outbound tunnel unknown";
     }
 
     /**
