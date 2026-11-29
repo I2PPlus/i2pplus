@@ -364,9 +364,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             boolean rv = addSession(sess, true);
             if (_log.shouldInfo()) {
                 if (rv)
-                    _log.info("New outbound session as Bob [" + state.hashCode() + "] -> Peer: " + toString(target));
+                    _log.info(sessionOpenedLine(target, state.hashCode()));
                 else
-                    _log.info("Duplicate outbound session as Bob [" + state.hashCode() + "] -> Peer: " + toString(target));
+                    _log.info(sessionDuplicateLine(target, state.hashCode()));
             }
             return rv;
         } else {
@@ -376,14 +376,13 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                 if (pending != null) {
                     pending.add(sess);
                     if (_log.shouldInfo())
-                        _log.info("Another new outbound session as Alice [" + state.hashCode() + "] -> Peer: " +
-                                  toString(target) + " * Total pending: " + pending.size());
+                        _log.info(sessionQueuedLine(target, state.hashCode(), pending.size()));
                 } else {
                     pending = new ArrayList<>(4);
                     pending.add(sess);
                     _pendingOutboundSessions.put(target, pending);
                     if (_log.shouldInfo())
-                        _log.info("First new outbound session as Alice [" + state.hashCode() + "] -> Peer: " + toString(target));
+                        _log.info(sessionFirstLine(target, state.hashCode()));
                 }
             }
             return true;
@@ -410,8 +409,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         boolean isInbound = state.getRole() == HandshakeState.RESPONDER;
         if (isInbound) {
             // we are Bob, NSR sent
-            if (_log.shouldInfo())
-                _log.info("Handshake " + state.hashCode() + " completed as Bob, NSR sent -> Peer: " + toString(target));
+            if (_log.shouldDebug())
+                _log.debug(handshakeDoneLine(true, target, state.hashCode(), state.hashCode()));
             OutboundSession sess = getSession(target);
             if (sess == null) {
                 // Not recoverable, and no recovery is needed. The session is
@@ -422,22 +421,21 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                 // handshake state and returns no cloves; the next message to
                 // the peer starts a fresh handshake.
                 if (_log.shouldWarn())
-                    _log.warn("Bob session update -> No session found for peer: " + toString(target));
+                    _log.warn("Bob session update -> No session found for peer: " + peerKeyLabel(target));
                 return false;
             }
             sess.updateSession(state, callback, split);
         } else {
             // we are Alice, NSR received
-            if (_log.shouldInfo())
-                _log.info("Handshake " + oldState.hashCode() + " -> " + state.hashCode() +
-                          " completed as Alice, NSR received * Peer: " + toString(target));
+            if (_log.shouldDebug())
+                _log.debug(handshakeDoneLine(false, target, state.hashCode(), oldState.hashCode()));
             OutboundSession sess;
             List<OutboundSession> stale;
             synchronized (_pendingOutboundSessions) {
                 List<OutboundSession> pending = _pendingOutboundSessions.get(target);
                 if (pending == null) {
                     if (_log.shouldDebug())
-                        _log.debug("Alice session update -> No pending sessions for peer: " + toString(target));
+                        _log.debug("Alice session update -> No pending sessions for peer: " + peerKeyLabel(target));
                     // Normal case for multiple NSRs, was already removed
                     return false;
                 }
@@ -452,8 +450,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                     // and returns no cloves. Retrying cannot help: the old
                     // state this reply belongs to is gone.
                     if (_log.shouldDebug())
-                        _log.debug("Alice session update -> No matching session (of " + pending.size() +
-                                   ") for peer: " + toString(target));
+                        _log.debug("Alice session update -> No session matched it * Sessions waiting: " +
+                                   pending.size() + " * Peer: " + peerKeyLabel(target));
                     return false;
                 }
                 // Whatever is still queued for this target came from a handshake
@@ -470,9 +468,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             boolean ok = addSession(sess, false);
             if (_log.shouldDebug()) {
                 if (ok)
-                    _log.debug("Alice session updated from NSR to ES -> Peer: " + toString(target));
+                    _log.debug("Alice session updated -> Promoted it to Existing Session mode * Peer: " + peerKeyLabel(target));
                 else
-                    _log.debug("Alice session already updated from NSR to ES -> Peer: " + toString(target));
+                    _log.debug("Alice session updated -> It was already in Existing Session mode * Peer: " + peerKeyLabel(target));
             }
             if (!stale.isEmpty()) {
                 for (OutboundSession other : stale) {
@@ -485,7 +483,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                     }
                 }
                 if (_log.shouldDebug())
-                    _log.debug("Cleaned up " + stale.size() + " stale pending sessions -> Peer: " + toString(target));
+                    _log.debug("Cleaned up stale pending sessions -> Another handshake won * Sessions: " +
+                               stale.size() + " * Peer: " + peerKeyLabel(target));
             }
         }
         return true;
@@ -598,9 +597,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         RatchetEntry rv = sess.consumeNext();
         if (_log.shouldDebug()) {
             if (rv != null)
-                _log.debug("Using tag " + rv + " to " + toString(target));
+                _log.debug("Using tag " + rv + " to " + peerKeyLabel(target));
             else
-                _log.debug("No more tags in Outbound session to " + toString(target));
+                _log.debug("No more tags in Outbound session to " + peerKeyLabel(target));
         }
         return rv;
     }
@@ -789,15 +788,17 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                             sess.tagConsumed(tagSet);
                     } else {
                         if (_log.shouldDebug())
-                            _log.debug("Tag consumed but session is gone");
+                            _log.debug("Tag consumed -> The session it belonged to is already gone");
                     }
                 } // else null for SingleTagSets
             }
             if (_log.shouldDebug()) {
                 if (state != null)
-                    _log.debug("Inbound NSR Tag " + key.getNonce() + " consumed: " + tag.toBase64() + "\n* " + tagSet);
+                    _log.debug("Inbound NextSessionReply tag consumed -> Advanced the chain" +
+                               " * Tag: " + tagFingerprint(tag) + " * Nonce: " + key.getNonce() + "\n* " + tagSet);
                 else
-                    _log.debug("Inbound ES Tag " + key.getNonce() + " consumed: " + tag.toBase64() + "\n* " + tagSet);
+                    _log.debug("Inbound Existing Session tag consumed -> Advanced the chain" +
+                               " * Tag: " + tagFingerprint(tag) + " * Nonce: " + key.getNonce() + "\n* " + tagSet);
             }
             if (state != null) {
                 _inboundCompleted.increment();
@@ -813,7 +814,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             }
         } else {
             if (_log.shouldInfo())
-                _log.info("Tag " + tag.toBase64() + " not found in session tag set" +
+                _log.info("Consuming a tag -> It is not in the tag set's window * Tag: " + tagFingerprint(tag) +
                           "\n* " + tagSet);
         }
         return key;
@@ -1259,6 +1260,24 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         return label + ": " + fp + " ID: " + key.getID();
     }
 
+    /**
+     * The ratchet session tag as the logs name it: an eight-character
+     * fingerprint of its Base 64, in brackets, never the tag itself.
+     * <p>
+     * The tag is the symmetric key of a single message - consuming it is what
+     * discards the key - so printing all eight bytes put a live key in a log the
+     * console shows to anyone who can open the router. Eight characters of the
+     * Base 64 is enough to match one tag across lines and to spot a replay.
+     *
+     * @param tag the ratchet session tag, not null
+     * @return a bracketed fingerprint like {@code [AbCdEfGh]}, never null
+     * @since 0.9.72+
+     */
+    static String tagFingerprint(RatchetSessionTag tag) {
+        String b64 = tag.toBase64();
+        return '[' + b64.substring(0, Math.min(8, b64.length())) + ']';
+    }
+
     /** Row order for the peer/set tables: peer (column 0), then set (column 1). */
     private static final Comparator<String[]> ROW_PEER_SET =
         Comparator.comparing((String[] r) -> r[0]).thenComparing(r -> r[1]);
@@ -1351,15 +1370,113 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * For debugging.
+     * The peer's ratchet public key as it is named in every ratchet log line:
+     * the first 12 characters of its Base 64, with no brackets and no ellipsis.
+     * <p>
+     * No brackets, because the console log viewer turns a bracketed short string
+     * into a link to a router or a lease set, and a ratchet key is neither - a
+     * bracketed key came out as a dead link. No ellipsis, because the prefix is
+     * always the same length, so the dots carry no information. Distinct from
+     * {@link #keyLabel(PublicKey)}, which renders the full Base 64 key hash for
+     * the debug console table, where the cell is turned into a router reference.
      *
-     * @param target the public key to abbreviate, null renders "null"
-     * @return the first 20 characters of the base64 key with an ellipsis
+     * @param target the peer's ratchet key, null renders "unknown"
+     * @return the label, never null
+     * @since 0.9.72+
      */
-    private static String toString(PublicKey target) {
+    static String peerKeyLabel(PublicKey target) {
         if (target == null)
-            return "null";
-        return target.toBase64().substring(0, 20) + "...";
+            return "unknown";
+        String b64 = target.toBase64();
+        return b64.substring(0, Math.min(12, b64.length()));
+    }
+
+    /**
+     * The line for a NewSession that arrived and opened a session for us as Bob.
+     * <p>The old line put the handshake's identity hash in square brackets - the
+     * one form the console linkifier reads as a truncated hash - and aimed its
+     * arrow at the peer, which is the subject, not the outcome.
+     *
+     * @param target the peer's ratchet key
+     * @param handshakeId the handshake state's identity hash, to correlate the
+     *                    lines of one handshake
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String sessionOpenedLine(PublicKey target, int handshakeId) {
+        return "New session as Bob -> Opened it * Peer: " + peerKeyLabel(target) +
+               " * Handshake: " + handshakeId;
+    }
+
+    /**
+     * The line for a NewSession that arrived for a peer we already have a
+     * session with - the duplicate is refused, and that is worth a record.
+     *
+     * @param target the peer's ratchet key
+     * @param handshakeId the handshake state's identity hash
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String sessionDuplicateLine(PublicKey target, int handshakeId) {
+        return "New session as Bob -> Refused it, a session for this peer is already open" +
+               " * Peer: " + peerKeyLabel(target) + " * Handshake: " + handshakeId;
+    }
+
+    /**
+     * The line for a NewSession we sent, as Alice, when one is already waiting.
+     *
+     * @param target the peer's ratchet key
+     * @param handshakeId the handshake state's identity hash
+     * @param pending sessions of ours waiting on this peer's reply
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String sessionQueuedLine(PublicKey target, int handshakeId, int pending) {
+        return "New session as Alice -> Queued it beside another waiting session" +
+               " * Peer: " + peerKeyLabel(target) + " * Handshake: " + handshakeId +
+               " * Sessions waiting: " + pending;
+    }
+
+    /**
+     * The line for the first NewSession we sent to a peer, as Alice.
+     *
+     * @param target the peer's ratchet key
+     * @param handshakeId the handshake state's identity hash
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String sessionFirstLine(PublicKey target, int handshakeId) {
+        return "New session as Alice -> Queued it for the reply * Peer: " + peerKeyLabel(target) +
+               " * Handshake: " + handshakeId;
+    }
+
+    /**
+     * The line for a handshake that finished, in either direction.
+     * <p>It ran at info once per completed handshake - 5,278 records in an
+     * 18-minute ring, the largest producer left at the default level - and said
+     * "NSR", an abbreviation for the NextSessionReply that a reader skimming the
+     * log at 3am has no way to expand. A handshake completing is the ordinary
+     * end of the session the opening line already reported, and the totals stay
+     * on the ratchet console page through {@link #getDebugSummary()}, so the
+     * per-handshake record goes to debug.
+     *
+     * @param responder true for us as Bob, who sent the reply, false for us as
+     *                  Alice, who received it
+     * @param target the peer's ratchet key
+     * @param handshakeId the finished handshake state's identity hash
+     * @param oldHandshakeId the state it grew out of, the same value for Bob,
+     *                       who never clones the state
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String handshakeDoneLine(boolean responder, PublicKey target, int handshakeId,
+                                    int oldHandshakeId) {
+        if (responder) {
+            return "Handshake completed as Bob -> Sent the NextSessionReply * Peer: " + peerKeyLabel(target) +
+                   " * Handshake: " + handshakeId;
+        }
+        return "Handshake completed as Alice -> Received the NextSessionReply * Peer: " + peerKeyLabel(target) +
+               " * Handshake: " + oldHandshakeId + " now " + handshakeId;
     }
 
     /**
