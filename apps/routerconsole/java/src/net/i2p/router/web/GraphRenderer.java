@@ -1080,7 +1080,7 @@ class GraphRenderer {
                 title = title + ' ' + _t("events in {0}", p);
             }
             title = CAMEL_CASE_PATTERN.matcher(title).replaceAll(" $1");
-            title = title.substring(0, 1).toUpperCase() + title.substring(1);
+            title = title.substring(0, 1).toUpperCase(Locale.ROOT) + title.substring(1);
             title = title.replace("[Tunnel] [Tunnel]", "[Tunnel]")
                     .replace("Uild Success Avg", "Build Success Average")
                     .replace(" Avg", "Average")

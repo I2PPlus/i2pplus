@@ -4,12 +4,15 @@ import static org.junit.Assert.*;
 
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpSession;
 import javax.servlet.http.HttpSessionContext;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 public class CSSHelperTest {
@@ -167,5 +170,67 @@ public class CSSHelperTest {
     public void testValidateNonce_invalidSession() {
         assertFalse(CSSHelper.validateNonce(new InvalidSession(), "CN123"));
         assertFalse(CSSHelper.validateNonce(new InvalidSession(), "CN123", true));
+    }
+
+    /** The JVM's default locale, put back after any case that changes it. */
+    private Locale _saved;
+
+    /** Remembers the default locale before a case changes it. */
+    @Before
+    public void saveLocale() {
+        _saved = Locale.getDefault();
+    }
+
+    /** Restores the default locale. */
+    @After
+    public void restoreLocale() {
+        Locale.setDefault(_saved);
+    }
+
+    /**
+     * The capitalised word is ASCII whatever the JVM's default locale is. The
+     * fold used the default locale, so under tr and az a lower-case ASCII
+     * {@code i} folds to a dotted capital {@code İ} (U+0130) and a graph title
+     * built from a stat name renders as "Configure İ2p" - a character no stat
+     * name contains, in a title the console shows to every user regardless of
+     * the console's own language.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void testCapitalizeWord_StaysAsciiInTurkish() {
+        Locale.setDefault(Locale.US);
+        String inEnglish = CSSHelper.StringFormatter.capitalizeWord("configure i2p");
+        Locale.setDefault(new Locale("tr"));
+        assertEquals(inEnglish, CSSHelper.StringFormatter.capitalizeWord("configure i2p"));
+        assertEquals("Configure I2p", CSSHelper.StringFormatter.capitalizeWord("configure i2p"));
+        assertEquals("I2p Tunnel", CSSHelper.StringFormatter.capitalizeWord("i2p tunnel"));
+    }
+
+    /**
+     * Azerbaijani folds the same way as Turkish, and an upper-case word must not
+     * gain a dot over its own first letter either.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void testCapitalizeWord_StaysAsciiInAzerbaijani() {
+        Locale.setDefault(new Locale("az"));
+        assertEquals("I2cp Stats 2024", CSSHelper.StringFormatter.capitalizeWord("i2cp stats 2024"));
+        assertEquals("Idle Peers", CSSHelper.StringFormatter.capitalizeWord("idle peers"));
+    }
+
+    /**
+     * A word that is already capitalised is unchanged, in either locale - the
+     * fold only ever sets the first letter, it does not touch the rest.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void testCapitalizeWord_LeavesAnUpperCaseWordAloneInBothLocales() {
+        Locale.setDefault(Locale.US);
+        assertEquals("Router Console", CSSHelper.StringFormatter.capitalizeWord("Router Console"));
+        Locale.setDefault(new Locale("tr"));
+        assertEquals("Router Console", CSSHelper.StringFormatter.capitalizeWord("Router Console"));
     }
 }

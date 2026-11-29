@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import net.i2p.client.streaming.I2PSocket;
@@ -381,7 +382,7 @@ public class StreamHelper extends HelperBase {
                     if (sock == null || sock.isClosed()) continue;
                     out.write(ROW_OPEN);
                     out.write(TD_OPEN);
-                    out.write("<span class=" + taskType.toLowerCase() + ">" + taskType + "</span>");
+                    out.write("<span class=" + taskType.toLowerCase(Locale.ROOT) + ">" + taskType + "</span>");
                     out.write(TD_CLOSE);
                     out.write(TD_OPEN);
                     String namePrefix = "";
@@ -485,7 +486,7 @@ public class StreamHelper extends HelperBase {
                     if (sock == null || sock.isClosed()) continue;
                     out.write(ROW_OPEN);
                     out.write(TD_OPEN);
-                    out.write("<span class=" + taskType.toLowerCase() + ">" + taskType + "</span>");
+                    out.write("<span class=" + taskType.toLowerCase(Locale.ROOT) + ">" + taskType + "</span>");
                     out.write(TD_CLOSE);
                     out.write(TD_OPEN);
                     out.write(esc(tunnelName));
