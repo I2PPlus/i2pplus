@@ -784,12 +784,33 @@ class OutboundMessageFragments {
         peer.packetsTransmitted(sent);
         peer.clearWantedACKSendSince();
         if (_log.shouldDebug()) {
-            _log.debug("Sent " + toSend.size() + " fragments of " + states.size() +
-                       " messages in " + sent + " packets (" + volleyDataSize +
-                       " bytes) to " + peer.toShortString());
+            _log.debug(volleySummary(toSend.size(), states.size(), sent, volleyDataSize,
+                                     peer.toShortString()));
         }
 
         return rv;
+    }
+
+    /**
+     * What one send volley put on the wire, each count agreeing with the noun it
+     * counts. The three counts move independently - one message in one packet,
+     * three fragments of two messages in one packet, one fragment split across
+     * two - so the agreement cannot be taken from any of the others. It used to
+     * be taken from the byte count, which agreed with nothing.
+     *
+     * @param fragments fragments the volley carried
+     * @param messages messages those fragments came from
+     * @param packets packets built for them
+     * @param bytes data bytes across those packets
+     * @param peer the peer they went to, in the short house form
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String volleySummary(int fragments, int messages, int packets, long bytes, String peer) {
+        return "Sent " + fragments + (fragments != 1 ? " fragments" : " fragment") +
+               " of " + messages + (messages != 1 ? " messages" : " message") +
+               " in " + packets + (packets != 1 ? " packets" : " packet") +
+               " (" + bytes + " bytes) to " + peer;
     }
 
 /**
