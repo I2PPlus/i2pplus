@@ -865,8 +865,8 @@ class ClientManager {
             }
             ClientConnectionRunner runner = getRunner(destHash);
             if (runner == null) {
-                if (_log.shouldLog(Log.INFO)) {
-                    _log.info("ClientManager received a NULL runner for [" + destHash.toShortBase32() + "]");
+                if (_log.shouldDebug()) {
+                    _log.debug(noRunnerLine(destHash));
                 }
                 return null;
             }
@@ -876,6 +876,24 @@ class ClientManager {
             return runner.getFloodfillNetworkDatabaseFacade();
         }
         return null;
+    }
+
+    /**
+     * The line for a destination whose client runner is gone, so its own netDb
+     * segment cannot be used and the lookup falls back to the main netDb.
+     * <p>
+     * "ClientManager received a NULL runner for [xxxxx]" was written at info,
+     * 2,647 records in an 18-minute ring, for a routine consequence of a client
+     * tunnel going away: the caller handles the null, and the line named neither
+     * the condition nor what the router did next.
+     *
+     * @param destHash the destination whose runner is missing
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String noRunnerLine(Hash destHash) {
+        return "No client runner for that destination -> Using the main netDb for it" +
+               " * Destination: [" + destHash.toShortBase32() + "]";
     }
 
     /**
