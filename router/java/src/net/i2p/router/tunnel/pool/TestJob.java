@@ -3981,7 +3981,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
 
         // Update success history for adaptive testing frequency
-        updateSuccessHistory(true);
+        _successWindow.record(true);
         updateTestDuration(ms, true);
 
         ctx.statManager().addRateData("tunnel.testSuccessLength", _cfg.getLength());
@@ -4161,27 +4161,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * @return the success fraction
      */
     private float getSuccessRate() {
-        if (_successCount == 0) return DEFAULT_SUCCESS_RATE;
-        return (float) _successCount / SUCCESS_HISTORY_SIZE;
-    }
-
-    /**
-     * Records one test result in the rolling window.
-     *
-     * @param success true if the test passed
-     */
-    private void updateSuccessHistory(boolean success) {
-        // Remove old success from count if it exists
-        if (_successHistory[_successHistoryIndex]) {
-            _successCount--;
-        }
-        // Add new success to count
-        if (success) {
-            _successCount++;
-        }
-        // Update history
-        _successHistory[_successHistoryIndex] = success;
-        _successHistoryIndex = (_successHistoryIndex + 1) % SUCCESS_HISTORY_SIZE;
+        return _successWindow.rate();
     }
 
     /**
@@ -4220,12 +4200,85 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
 
-    /** Rolling window of recent test results. */
-    private volatile boolean _successHistory[] = new boolean[SUCCESS_HISTORY_SIZE];
-    /** Write index into the success history. */
-    private volatile int _successHistoryIndex = 0;
-    /** Successes held in the success history. */
-    private volatile int _successCount = 0;
+    /**
+     * The rolling window of recent test results the success rate is read from.
+     * A nested class rather than three fields, because the count is derived
+     * state and only stays consistent if the three updates are one step — see
+     * {@link SuccessWindow}.
+     */
+    private final SuccessWindow _successWindow = new SuccessWindow(SUCCESS_HISTORY_SIZE);
+
+    /**
+     * The recent test results the pool's success rate is computed from: a ring
+     * buffer of the last {@code size} rounds plus the successes among them.
+     * <p>
+     * The count is derived state — it must always equal the number of
+     * {@code true} entries in the buffer — so reading the entry being pushed
+     * out, writing the new one and adjusting the count have to happen together.
+     * Two different completion jobs reach this from different job-queue
+     * threads: the reply job and the timeout job each claim their round and
+     * then release the claim <em>before</em> recording, so a late reply to an
+     * earlier round records while the next round is already under way. Left
+     * unsynchronized, a lost increment or decrement left the count and the
+     * buffer disagreeing for the rest of the tunnel's life, and
+     * {@link TestJob#getDelay()} retested it on a rate it had never earned.
+     *
+     * @since 0.9.72+
+     */
+    static final class SuccessWindow {
+
+        /** The results, oldest at the write index once the buffer is full. */
+        private final boolean[] _history;
+
+        /** Position the next result is written to. */
+        private int _index;
+
+        /** How many of the buffered results are successes. */
+        private int _count;
+
+        /**
+         * Start with an empty window.
+         *
+         * @param size how many results the window keeps
+         */
+        SuccessWindow(int size) {
+            _history = new boolean[size];
+        }
+
+        /**
+         * Record one round's result, dropping the oldest result the window
+         * still holds.
+         *
+         * @param success true if the round passed
+         */
+        synchronized void record(boolean success) {
+            if (_history[_index]) {_count--;}
+            if (success) {_count++;}
+            _history[_index] = success;
+            _index = (_index + 1) % _history.length;
+        }
+
+        /**
+         * The fraction of the window that passed, or the neutral rate while
+         * nothing has been recorded, so an untested tunnel is neither trusted
+         * nor condemned.
+         *
+         * @return the success fraction, from 0 to 1
+         */
+        synchronized float rate() {
+            if (_count == 0) {return DEFAULT_SUCCESS_RATE;}
+            return (float) _count / _history.length;
+        }
+
+        /**
+         * How many of the buffered results are successes.
+         *
+         * @return the success count, from 0 to the window size
+         */
+        synchronized int successes() {
+            return _count;
+        }
+    }
 
     /**
      * Base removal bar for data-carrying and client/exploratory tunnels.
@@ -4904,7 +4957,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
 
         // Record the failed round so getSuccessRate() reflects reality and
         // getDelay() retests a failing tunnel sooner rather than slower.
-        updateSuccessHistory(false);
+        _successWindow.record(false);
 
         // Charge the hop the round was sent through, at the point the round is
         // ours: the partner and reply-leg deferrals above have already returned
