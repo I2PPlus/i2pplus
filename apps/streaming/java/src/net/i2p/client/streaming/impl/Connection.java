@@ -64,8 +64,16 @@ class Connection {
      * allows the first re-send.
      */
     private volatile long _lastSynAckSentOn;
-    /** Count of SYN-ACK re-sends triggered by retransmitted SYNs for this connection. */
-    private volatile int _synAckResends;
+    /**
+     * Count of SYN-ACK re-sends triggered by retransmitted SYNs for this
+     * connection. Atomic because the duplicate-SYN path runs on whichever accept
+     * worker took the SYN off the shared queue, and two workers can hold
+     * retransmitted SYNs for the same connection at once. The count is what
+     * {@link #handshakeAbandoned(long)} compares against the re-send cap, so a
+     * lost update is a stalled handshake that keeps its connection one SYN
+     * longer than the cap allows.
+     */
+    private final AtomicInteger _synAckResends = new AtomicInteger();
     /** Whether the regenerated SYN-ACK WARN has been logged for this connection (rate limit). */
     private volatile boolean _synAckWarnLogged;
     /** Whether the connection is currently established and usable. */
@@ -1344,7 +1352,7 @@ class Connection {
      */
     boolean shouldResendSynAck(long now) {
         int spacing = getSynRetransmitInterval();
-        return shouldResendSynAck(_lastSynAckSentOn, _synAckResends, now, spacing,
+        return shouldResendSynAck(_lastSynAckSentOn, _synAckResends.get(), now, spacing,
                                   computeSynAckResendCap(getEffectiveConnectWindow(), spacing));
     }
 
@@ -1360,7 +1368,7 @@ class Connection {
      */
     void recordSynAckResend(long now) {
         _lastSynAckSentOn = now;
-        _synAckResends++;
+        _synAckResends.incrementAndGet();
     }
 
     /**
@@ -1417,7 +1425,7 @@ class Connection {
     boolean handshakeAbandoned(long now) {
         if (!_isInbound) {return false;}
         int spacing = getSynRetransmitInterval();
-        return handshakeAbandoned(_synAckResends, getEffectiveConnectWindow(), spacing,
+        return handshakeAbandoned(_synAckResends.get(), getEffectiveConnectWindow(), spacing,
                                   _lastReceivedOn, now);
     }
 
@@ -1429,7 +1437,7 @@ class Connection {
      * @since 0.9.72+
      */
     int synAckResendCount() {
-        return _synAckResends;
+        return _synAckResends.get();
     }
 
     /**
