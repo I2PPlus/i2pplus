@@ -58,6 +58,15 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     private static final int MESSAGE_PRIORITY = OutNetMessage.PRIORITY_NETDB_REPLY;
 
     /**
+     * Replies we encrypted with the requester's reply tag before sending them
+     * back through the reply tunnel. The rate of this is the only place the
+     * encrypted-reply path stays visible once its per-reply record moved to
+     * debug, since the floodfill handler's own reply line does not say whether
+     * the reply was wrapped.
+     */
+    public static final String STAT_REPLIES_ENCRYPTED = "netDb.lookupRepliesEncrypted";
+
+    /**
      * If a routerInfo structure isn't this recent, don't send it out.
      * Equal to KNDF.ROUTER_INFO_EXPIRATION_FLOODFILL.
      */
@@ -333,18 +342,20 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
                     if (tag != null) {
                         // Never log the reply session key - it is key material, and
                         // anyone reading the log could decrypt the reply.
-                        if (_log.shouldInfo()) {
-                            _log.info("Sending AES reply -> To [" + toPeer.toShortBase64() + "]"
-                                      + "\n* MsgID: " + message.getUniqueId() + " * Session Tag: " + tag.fingerprint());
+                        if (_log.shouldDebug()) {
+                            _log.debug(encryptedReplyLine("AES", "Session", toPeer,
+                                                          message.getUniqueId(), tag.fingerprint()));
                         }
+                        getContext().statManager().addRateData(STAT_REPLIES_ENCRYPTED, 1);
                         message = MessageWrapper.wrap(getContext(), message, replyKey, tag);
                     } else {
                         RatchetSessionTag rtag = _message.getRatchetReplyTag();
                         // Never log the reply session key - it is key material.
-                        if (_log.shouldInfo()) {
-                            _log.info("Sending AEAD reply -> To [" + toPeer.toShortBase64() + "]"
-                                      + "\n* MsgID: " + message.getUniqueId() + " * Ratchet Tag: " + rtag.fingerprint());
+                        if (_log.shouldDebug()) {
+                            _log.debug(encryptedReplyLine("AEAD", "Ratchet", toPeer,
+                                                          message.getUniqueId(), rtag.fingerprint()));
                         }
+                        getContext().statManager().addRateData(STAT_REPLIES_ENCRYPTED, 1);
                         message = MessageWrapper.wrap(getContext(), message, replyKey, rtag);
                     }
                     if (message == null) {
@@ -361,6 +372,29 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
             SendMessageDirectJob j = new SendMessageDirectJob(getContext(), m, toPeer, 10*1000, MESSAGE_PRIORITY, _msgIDBloomXor);
             j.runJob();
         }
+    }
+
+    /**
+     * The record for a reply we encrypted with the requester's reply tag on its
+     * way back through the reply tunnel. Both reply paths build the same line,
+     * differing only in the cipher and the kind of tag, so the shape lives here
+     * once. The peer hash keeps its brackets because it is the one value the
+     * console log viewer resolves; the tag is named by eight characters of its
+     * Base 64 because the full tag is longer than the line budget and the reply
+     * key itself is never logged at all.
+     *
+     * @param replyKind the cipher used, AES for a session tag or AEAD for a ratchet tag
+     * @param tagKind what kind of tag carried the key, Session or Ratchet
+     * @param toPeer the peer the reply goes to
+     * @param msgId the id of the message being wrapped
+     * @param tagFingerprint eight characters of the reply tag's Base 64
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String encryptedReplyLine(String replyKind, String tagKind, Hash toPeer, long msgId,
+                                     String tagFingerprint) {
+        return "Sending " + replyKind + " reply -> To [" + toPeer.toShortBase64() + ']' +
+               "\n* MsgID: " + msgId + " * " + tagKind + " Tag: " + tagFingerprint;
     }
 
     @Override

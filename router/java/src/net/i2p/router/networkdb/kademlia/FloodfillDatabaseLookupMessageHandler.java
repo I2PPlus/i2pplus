@@ -14,6 +14,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
 import net.i2p.data.i2np.DatabaseLookupMessage;
 import net.i2p.stat.RateConstants;
+import net.i2p.stat.StatManager;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.router.RouterIdentity;
 import net.i2p.data.router.RouterInfo;
@@ -21,6 +22,7 @@ import net.i2p.data.router.RouterAddress;
 import net.i2p.router.HandlerJobBuilder;
 import net.i2p.router.Job;
 import net.i2p.router.RouterContext;
+import net.i2p.router.networkdb.HandleDatabaseLookupMessageJob;
 import net.i2p.router.BanLogger;
 import net.i2p.util.Log;
 import net.i2p.util.RandomSource;
@@ -63,13 +65,29 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
         _log = context.logManager().getLog(FloodfillDatabaseLookupMessageHandler.class);
         _banLogger = new BanLogger();
         _banLogger.initialize(context);
-        _context.statManager().createRateStat("netDb.lookupsReceived", "NetDb lookups we have received", "NetworkDatabase", RATES);
-        _context.statManager().createRateStat("netDb.lookupsDropped", "NetDb lookups we dropped (throttled)", "NetworkDatabase", RATES);
+        registerLookupStats(_context.statManager());
+    }
+
+    /**
+     * Registers the lookup statistics - the ones this handler reports and the ones
+     * the lookup jobs it creates report. The handled, matched and encrypted-reply
+     * counts are required so they render as a zero rather than as a missing graph
+     * before the router has answered anything.
+     *
+     * @param stats the stat manager to register the lookup stats with
+     * @since 0.9.72+
+     */
+    static void registerLookupStats(StatManager stats) {
+        stats.createRateStat("netDb.lookupsReceived", "NetDb lookups we have received", "NetworkDatabase", RATES);
+        stats.createRateStat("netDb.lookupsDropped", "NetDb lookups we dropped (throttled)", "NetworkDatabase", RATES);
         // following are for ../HDLMJ
-        _context.statManager().createRequiredRateStat("netDb.lookupsHandled", "NetDb lookups we have handled", "NetworkDatabase", RATES);
-        _context.statManager().createRequiredRateStat("netDb.lookupsMatched", "Successful NetDb lookups", "NetworkDatabase", RATES);
-        _context.statManager().createRequiredRateStat("netDb.lookupsMatchedLeaseSet", "Successful NetDb LeaseSet lookups", "NetworkDatabase", RATES);
-        _context.statManager().createRateStat("netDb.lookupsMatchedReceivedPublished", "Successful NetDb lookups (published to us)", "NetworkDatabase", RATES);
+        stats.createRequiredRateStat("netDb.lookupsHandled", "NetDb lookups we have handled", "NetworkDatabase", RATES);
+        stats.createRequiredRateStat("netDb.lookupsMatched", "Successful NetDb lookups", "NetworkDatabase", RATES);
+        stats.createRequiredRateStat("netDb.lookupsMatchedLeaseSet", "Successful NetDb LeaseSet lookups", "NetworkDatabase", RATES);
+        stats.createRequiredRateStat(HandleDatabaseLookupMessageJob.STAT_REPLIES_ENCRYPTED,
+                                     "NetDb lookup replies we encrypted with the requester's reply tag",
+                                     "NetworkDatabase", RATES);
+        stats.createRateStat("netDb.lookupsMatchedReceivedPublished", "Successful NetDb lookups (published to us)", "NetworkDatabase", RATES);
         // Removed: netDb.lookupsMatchedLocalClosest (no emission; sendClosest delegates to super and the caller does not distinguish). It was never emitted, so it read as an
         // absent stat rather than a zero one, and every graph, Tuner rule and health
         // check that referenced it silently no-oped. Nothing here was measured.
