@@ -1558,17 +1558,22 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
     /**
      * Short human-readable identifier for this HTTP server tunnel, e.g.
-     * "[skank / 8charB32]", matching the outbound tunnel log format
-     * "[nickname / b32prefix]" so related warnings can be correlated across
-     * the router and the i2ptunnel logs.  A trailing ".i2p" on the configured
-     * nickname is stripped to match that format.
+     * "skank [8charB32]" - the configured nickname, then this tunnel's own
+     * destination prefix bracketed on its own. A trailing ".i2p" on the
+     * configured nickname is stripped so the label matches the outbound tunnel
+     * logs and related warnings can be correlated across them.
+     * <p>
+     * The brackets sit around the address alone, not the whole label: the
+     * console log viewer turns a bracketed eight-character base32 string into a
+     * link, and "[skank / 8charB32]" is neither a hash nor anything it can link,
+     * so the address came out as dead text.
      * <p>
      * The label is constant for the tunnel's lifetime, so it is cached: the
      * nickname is refreshed by optionsUpdated, and the label is rebuilt when
      * that nickname or the local destination changes.
      *
      * @param localDest this tunnel's own destination, may be null
-     * @return the "[nickname / prefix]" label, never null
+     * @return the "nickname [prefix]" label, never null
      */
     private String getTunnelLogId(Destination localDest) {
         String id = _tunnelLogId;
@@ -1576,7 +1581,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         if (id != null && (localDest == cached || (localDest != null && localDest.equals(cached)))) {
             return id;
         }
-        id = "[" + _logNickname + " / " + destPrefix(localDest) + "]";
+        String prefix = destPrefix(localDest);
+        id = prefix.isEmpty() ? _logNickname : _logNickname + " [" + prefix + "]";
         _tunnelLogIdDest = localDest;
         _tunnelLogId = id;
         return id;
@@ -1611,6 +1617,26 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         if (localDest == null) {return "";}
         String b32 = localDest.toBase32();
         return b32.substring(0, Math.min(8, b32.length()));
+    }
+
+    /**
+     * The line for a request being handed to the local web server: what was
+     * asked for, and which tunnel it arrived on.
+     * <p>
+     * INFO used to dump the whole header block for every request - three or four
+     * lines each, 2,132 records in an 18-minute ring - the same text debug
+     * already carried, with the tunnel named twice in the head line and the
+     * request itself buried below it in the dump. One line at info now says what
+     * the request was; the headers stay debug detail.
+     *
+     * @param tunnelId the tunnel label, "nickname [prefix]"
+     * @param command the request line, e.g. "GET /index.html HTTP/1.1"
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String requestLine(String tunnelId, CharSequence command) {
+        return "[HTTPServer] Forwarding the request -> Handing it to the backend" +
+               " * Request: " + command + " * Tunnel: " + tunnelId;
     }
 
     /**
@@ -1746,23 +1772,21 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 if (alt) {headers.remove("X-Accept-Encoding");}
 
                 String modifiedHeader = HttpHeaderFormatter.formatHeaders(headers, command);
-                // What is dumped here is the map after our own rewrites - the
+                // What is dumped at debug is the map after our own rewrites - the
                 // destination headers added and the alternate encoding header
                 // dropped - so it is not what the browser sent, and nothing has
                 // been written yet: the request goes out in the
-                // CompressedRequestor below. Both levels report the same thing
-                // in the same words, so a request reads the same at INFO as it
-                // does at DEBUG. The tunnel is on the head line and the client
-                // rides as the X-I2P-DestB32 pair, so no separate line names
-                // either of them.
+                // CompressedRequestor below. INFO used to dump the same block, so
+                // every request cost three or four lines at the default level -
+                // 2,132 records in an 18-minute ring - with the tunnel named twice
+                // in the head line and the request itself buried below it. INFO now
+                // writes one line naming the request and the tunnel; the headers are
+                // debug detail.
                 if (_log.shouldDebug()) {
                     _log.debug("[HTTPServer] Forwarding request headers -> Tunnel: " + tunnelId +
                                HttpHeaderFormatter.formatHeadersForLog(headers, command));
-                }
-                else if (_log.shouldInfo() &&
-                         !command.toString().toLowerCase(Locale.US).contains("head")) {
-                    _log.info("[HTTPServer] Forwarding request headers -> Tunnel: " + tunnelId +
-                              HttpHeaderFormatter.formatHeadersForLog(headers, command));
+                } else if (_log.shouldInfo()) {
+                    _log.info(requestLine(tunnelId, command));
                 }
 
                 boolean compress = allowGZIP && useGZIP;
