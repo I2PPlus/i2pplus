@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>JSON-RPC handler tests</title>
+</head>
+<body>
+<p>
+    The decisions the I2PControl JSON-RPC 2.0 handlers make, tested without a
+    server: {@code AutoIpValueLocaleTest} for the fold an auto-IP parameter goes
+    through before it is compared against the accepted set and written to
+    <code>router.config</code>. The fold has to stay ASCII, because the
+    comparison is an {@code equals()} against fixed literals and the saved value
+    is compared again by the transport. Run by <code>ant test</code> in
+    <code>apps/i2pcontrol</code>.
+</p>
+</body>
+</html>

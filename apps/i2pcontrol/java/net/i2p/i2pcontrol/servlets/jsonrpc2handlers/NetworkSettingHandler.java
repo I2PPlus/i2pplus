@@ -8,6 +8,7 @@ import com.thetransactioncompany.jsonrpc2.server.RequestHandler;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
@@ -155,7 +156,7 @@ public class NetworkSettingHandler implements RequestHandler {
         if (inParams.containsKey("i2p.router.net.ntcp.autoip")) {
             String oldNTCPAutoIP = _context.getProperty(NTCPTransport.PROP_I2NP_NTCP_AUTO_IP);
             if ((inParam = (String) inParams.get("i2p.router.net.ntcp.autoip")) != null) {
-                inParam = inParam.trim().toLowerCase();
+                inParam = autoIpValue(inParam);
                 if (oldNTCPAutoIP == null || !oldNTCPAutoIP.equals(inParam)) {
                     if ("always".equals(inParam) || "true".equals(inParam) || "false".equals(inParam)) {
                         _context.router().saveConfig(NTCPTransport.PROP_I2NP_NTCP_AUTO_IP, inParam);
@@ -218,7 +219,7 @@ public class NetworkSettingHandler implements RequestHandler {
         if (inParams.containsKey("i2p.router.net.ssu.autoip")) {
             String oldSSUAutoIP =  _context.getProperty(UDPTransport.PROP_SOURCES);
             if ((inParam = (String) inParams.get("i2p.router.net.ssu.autoip")) != null) {
-                inParam = inParam.trim().toLowerCase();
+                inParam = autoIpValue(inParam);
                 if (oldSSUAutoIP == null || !oldSSUAutoIP.equals(inParam)) {
                     if (inParam.equals("ssu") || inParam.equals("local,ssu") || inParam.equals("upnp,ssu") || inParam.equals("local,upnp,ssu")) {
                         _context.router().saveConfig(UDPTransport.PROP_SOURCES, inParam);
@@ -362,5 +363,24 @@ public class NetworkSettingHandler implements RequestHandler {
         outParams.put("SettingsSaved", settingsSaved);
         outParams.put("RestartNeeded", restartNeeded);
         return new JSONRPC2Response(outParams, req.getID());
+    }
+
+    /**
+     * The form an auto-IP parameter is compared and saved in: trimmed and
+     * folded to lower case with ROOT rather than the JVM's default locale. The
+     * result is compared with {@code equals()} against ASCII literals here and
+     * then written to {@code router.config}, where the transport compares it
+     * again, so both sides have to use one fold and it has to stay ASCII. No
+     * accepted value carries an ASCII {@code I} today, so this changes nothing
+     * as the code stands; it is the house form, and it stops whoever widens
+     * either set from inheriting a dotless {@code ı} under tr or az.
+     * Package-visible so the fold can be pinned by test.
+     *
+     * @param value the parameter as the JSON-RPC client sent it
+     * @return the value to compare against the accepted set and to save
+     * @since 0.9.72+
+     */
+    static String autoIpValue(String value) {
+        return value.trim().toLowerCase(Locale.ROOT);
     }
 }
