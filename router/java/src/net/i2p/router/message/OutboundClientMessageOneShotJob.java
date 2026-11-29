@@ -1781,9 +1781,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                         getContext().clock().now() - startTime.longValue() < MIN_TUNNEL_USAGE) {
                         return tunnel;
                     }
-                    if (_log.shouldWarn()) {
-                        _log.warn("Switching from " + (stalled ? "stalled" : "backlogged") +
-                                  " [Tunnel " + tunnel + "] for " + _toString);
+                    if (_log.shouldInfo()) {
+                        _log.info("Switching from " + (stalled ? "stalled" : "backlogged") +
+                                  " tunnel -> " + _toString + " * Tunnel: " + tunnel);
                     }
                     if (stalled) {
                         _cache.stalledTunnelCache.put(_hashPair, tunnel);
