@@ -227,17 +227,12 @@ class OutboundMessageFragments {
         // Without this, removeAll() could remove a peer that just got a new
         // message. {@link PeerPool#add} does the un-queue and the membership
         // test in one step, copying the ordered array only for a genuinely
-        // new peer.
+        // new peer. Nothing logged here: an outbound message is queued several
+        // times a second per peer - 233,824 of these two lines in one 24-minute
+        // DEBUG window - and the volley line in preparePackets() names the peer
+        // when the bytes actually go out, while the pool-size stat below already
+        // reports membership changes.
         boolean added = _pool.add(peer);
-        if (added) {
-            if (_log.shouldDebug()) {
-                _log.debug("Adding a new message to new peer [" + peer.getRemotePeer().toShortBase64() + "]");
-            }
-        } else {
-            if (_log.shouldDebug()) {
-                _log.debug("Adding a new message to an existing peer [" + peer.getRemotePeer().toShortBase64() + "]");
-            }
-        }
         // One size read for both stats; they always sample the same value.
         // The memory stat is a slow-moving gauge rather than an event counter, so
         // emit it on a lower cadence to halve the CHM lookups per outbound message.
