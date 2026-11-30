@@ -1161,7 +1161,11 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                         String header = getErrorPage("dnfb", ERR_DESTINATION_UNKNOWN);
                                         writeErrorMessage(header, out, targetRequest, false, destination);
                                     } else {
-                                        String trustedURL = requestURI.toASCIIString();
+                                        // Escaped for the page: URI keeps the quotes and the angles out
+                                        // of the value it hands us, but the ampersand survives, and an
+                                        // unescaped one in a query string is read by the browser as an
+                                        // entity, sending the link somewhere else.
+                                        String trustedURL = DataHelper.escapeHTML(requestURI.toASCIIString());
                                         URI conflictURI;
                                         try {
                                             conflictURI = changeURI(requestURI, alias, 0, null);
@@ -1171,7 +1175,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                             method = null;
                                             break;
                                         }
-                                        String conflictURL = conflictURI.toASCIIString();
+                                        String conflictURL = DataHelper.escapeHTML(conflictURI.toASCIIString());
                                         String header = getErrorPage("ahelper-conflict", ERR_AHELPER_CONFLICT);
                                         out.write(header.getBytes(StandardCharsets.UTF_8));
                                         out.write("<p>".getBytes(StandardCharsets.UTF_8));
@@ -1185,7 +1189,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                             String conURL = _context.portMapper().getConsoleURL();
                                             out.write(("\n<table id=destConflict><tr><th class=center>" +
                                                        "<a href=\"" + trustedURL + "\">").getBytes(StandardCharsets.UTF_8));
-                                            out.write(_t("Destination for {0} in addressbook", requestURI.getHost()).getBytes(StandardCharsets.UTF_8));
+                                            out.write(_t("Destination for {0} in addressbook",
+                                                        DataHelper.escapeHTML(requestURI.getHost()))
+                                                    .getBytes(StandardCharsets.UTF_8));
                                             out.write(("</a></th>\n<th class=center>" +
                                                        "<a href=\"" + conflictURL + "\">").getBytes(StandardCharsets.UTF_8));
                                             out.write(_t("Conflicting address helper destination").getBytes(StandardCharsets.UTF_8));
@@ -3110,7 +3116,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         out.write("<tr><td class=right>" + _t("Destination") + "</td><td><span id=b64 style=user-select:all>" + DataHelper.escapeHTML(ahelperKey) +
                   "</span></td></tr>\n</table>\n" + "<hr>\n" +
 
-                   "<form method=GET action=\"" + targetRequest + "\">\n<hr>\n<div class=option>" +
+                   "<form method=GET action=\"" + DataHelper.escapeHTML(targetRequest) + "\">\n<hr>\n<div class=option>" +
                   "<h4>" + _t("Continue to {0} without saving", DataHelper.escapeHTML(idn)) + "</h4>\n<p>" +
                   _t("You can browse to the site without saving it to the addressbook. The address will be remembered until you restart your I2P router.") +
                   "</p>\n<div class=formaction><button type=submit class=go>" + _t("Continue without saving") + "</button></div>" + "\n</div>\n</form>\n" +
