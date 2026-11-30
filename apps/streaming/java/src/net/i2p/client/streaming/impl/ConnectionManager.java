@@ -3903,7 +3903,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                 if (_notifier != null)
                     _notifier.pingComplete(false);
                 _log.infoThrottled("streaming-ping-failed",
-                                   "Ping for [MsgID " + _id + "] timed out -> No pong");
+                                   "Ping timed out -> No pong * MsgID: " + _id);
             }
         }
     }
