@@ -643,7 +643,9 @@ public class ParticipatingThrottler {
         if (VersionComparator.comp(version, "0.9.57") < 0 && isCompressible) {
             if (shouldDisconnect) {context.simpleTimer2().addEvent(new Disconnector(h, version), 11*60*1000L);}
             if (!isBanned && _log.shouldWarn()) {
-                _log.warn("Banning Router [" + h.toShortBase64() + "] for 24h -> Compressible RouterInfo / " + version);
+                _log.warn("Banning Router [" + h.toShortBase64() + "] for 24h ->" +
+                          " Compressible RouterInfo below 0.9.57" +
+                          "\n* Version: " + version);
             }
             String ipPort = TransportImpl.getRouterIPPort(ri);
             String banReason = "Compressible RouterInfo & older than 0.9.57";
@@ -676,7 +678,9 @@ public class ParticipatingThrottler {
             }
             if (!isBanned && _log.shouldWarn()) {
                 _log.warn("Banning Router [" + h.toShortBase64() + "] for " + (bantime / 60000) +
-                          "m -> " + version + (caps.isEmpty() ? "" : " / " + caps));
+                          "m -> Below the version floor and low share" +
+                          "\n* Version: " + version + " * Minimum: " + MIN_VERSION +
+                          (caps.isEmpty() ? "" : " * Caps: " + caps));
             }
             if (context.banlist().isLuBanEnabled()) {
                 String ipPort = TransportImpl.getRouterIPPort(ri);
