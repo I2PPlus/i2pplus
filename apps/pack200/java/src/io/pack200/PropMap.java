@@ -27,8 +27,10 @@ package io.pack200;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStreamWriter;
 import java.io.PrintStream;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -215,7 +217,11 @@ final class PropMap implements SortedMap<String, String>  {
     }
 
     void list(PrintStream out) {
-        PrintWriter outw = new PrintWriter(out);
+        // UTF-8, as PackageReader's dump streams already are: a layout line names a
+        // class, and a class name is not limited to ASCII, which the platform default
+        // would write as '?' on an ASCII machine.
+        PrintWriter outw =
+                new PrintWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8));
         list(outw);
         outw.flush();
     }
