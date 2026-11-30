@@ -52,6 +52,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.jar.JarFile;
@@ -1090,7 +1091,7 @@ class Package {
     }
     void stripAttributeKind(String what) {
         if (verbose > 0)
-            Utils.log.info("Stripping "+what.toLowerCase()+" data and attributes...");
+            Utils.log.info("Stripping "+what.toLowerCase(Locale.ROOT)+" data and attributes...");
         switch (what) {
             case "Debug":
                 strip("SourceFile");
