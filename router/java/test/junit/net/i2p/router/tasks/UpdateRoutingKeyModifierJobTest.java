@@ -120,7 +120,12 @@ public class UpdateRoutingKeyModifierJobTest {
 
         long requeueAt = job.getTiming().getStartAfter();
         assertTrue("the job was not requeued", requeueAt > before);
-        assertTrue("the requeue is later than the job's own failsafe window: " + (requeueAt - before),
-                   requeueAt - before <= MAX_DELAY_FAILSAFE);
+        // Measured from a reading taken after runJob() returned: the job adds its
+        // 15 min to the clock it reads while scheduling, so a tick between the
+        // reading above and that call put the delta at 900001 ms and failed this
+        // assertion under suite load, where the same test passes on its own.
+        long requeueDelay = requeueAt - ctx.clock().now();
+        assertTrue("the requeue is later than the job's own failsafe window: " + requeueDelay,
+                   requeueDelay <= MAX_DELAY_FAILSAFE);
     }
 }
