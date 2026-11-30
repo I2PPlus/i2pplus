@@ -56,10 +56,21 @@ class I2CPMessageProducer {
     private final I2PAppContext _context;
     /** The send rate limit, zero for none. */
     private volatile int _maxBytesPerSecond;
-    /** Bytes allowed in the current send period. */
-    private volatile int _sendPeriodBytes;
-    /** When the current send period began. */
-    private volatile long _sendPeriodBeginTime;
+    /**
+     * Bytes used in the current send period, counted against
+     * {@link #_maxBytesPerSecond}.
+     * <p>Not volatile and needs no atomic update: every read and write is inside
+     * {@link #_lock}, taken for the whole throttle decision in
+     * {@code updateBps()}, so the compound updates there cannot lose bytes and the
+     * lock supplies the visibility.
+     */
+    private int _sendPeriodBytes;
+    /**
+     * When the current send period began, in milliseconds.
+     * <p>Guarded by {@link #_lock} with {@link #_sendPeriodBytes} - the two move
+     * together, so they are read and written under the same lock.
+     */
+    private long _sendPeriodBeginTime;
     /** The lock guarding the send state. */
     private final ReentrantLock _lock;
     /** Signalled when the send period refills. */
