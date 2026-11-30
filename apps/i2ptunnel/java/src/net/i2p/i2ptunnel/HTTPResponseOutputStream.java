@@ -57,7 +57,13 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     protected String _contentEncoding;
     /** Callback invoked when the stream finishes. */
     private final DoneCallback _callback;
-    /** Entity-body bytes delivered after the first header block (Range resume offset). */
+    /**
+     * Entity-body bytes delivered after the first header block
+     * (Range resume offset).
+     * <p>One writer: only {@code writeBody()} adds, and one response is copied by
+     * one thread, so the compound update cannot lose bytes. The {@code volatile}
+     * is for the readers - the resume and stall paths on the other forwarder.
+     */
     private volatile long _bodyReceived;
     /** Swallow the next header block (mid-body Range resume); do not emit to the browser. */
     private volatile boolean _suppressHeaderOutput;
