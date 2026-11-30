@@ -128,6 +128,9 @@ public class FIFOBandwidthLimiter {
         _lastTotalReceived = _totalAllocatedInboundBytes.get();
         _lastStatsUpdated = now();
         _refiller = new FIFOBandwidthRefiller(_context, this);
+        // The refiller reads the limiter's pending lists and its counters, all
+        // assigned above, so handing it {@code this} and starting it here
+        // publishes nothing that is still unset.
         _refillerThread = new I2PThread(_refiller, "BWRefiller", true);
         _refillerThread.setPriority(Thread.MAX_PRIORITY);
         _refillerThread.start();
@@ -302,9 +305,9 @@ public class FIFOBandwidthLimiter {
      * Request some bytes, reusing the given request if possible.
      * Does not block.
      * <p>
-     * If the candidate is a SimpleRequest that is complete (fully
-     * allocated and not aborted), it is reset and re-queued, avoiding a new
-     * allocation. If the candidate is the shared no-op request and the
+     * If the candidate is a SimpleRequest that is complete
+     * (fully allocated and not aborted), it is reset and re-queued, avoiding a
+     * new allocation. If the candidate is the shared no-op request and the
      * shortcut still applies, it is returned as-is.
      * <p>The reuse check, reset, and re-queue are serialized on the pending
      * inbound queue so the SimpleRequest is never doubled up by concurrent
@@ -402,9 +405,9 @@ public class FIFOBandwidthLimiter {
      * Request some bytes, reusing the given request if possible.
      * Does not block.
      * <p>
-     * If the candidate is a SimpleRequest that is complete (fully
-     * allocated and not aborted), it is reset and re-queued, avoiding a new
-     * allocation. If the candidate is the shared no-op request and the
+     * If the candidate is a SimpleRequest that is complete
+     * (fully allocated and not aborted), it is reset and re-queued, avoiding a
+     * new allocation. If the candidate is the shared no-op request and the
      * shortcut still applies, it is returned as-is.
      *
      * @param candidate the request from a previous allocation for this
@@ -670,8 +673,8 @@ public class FIFOBandwidthLimiter {
     }
 
     /**
-     * Go through the queue, satisfying as many requests as possible (notifying
-     * each one satisfied that the request has been granted).
+     * Go through the queue, satisfying as many requests as possible
+     * (notifying each one satisfied that the request has been granted).
      *
      * @param buffer Out parameter, returned with the satisfied outbound requests only
      */
