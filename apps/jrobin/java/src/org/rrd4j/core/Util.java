@@ -546,7 +546,10 @@ public class Util {
             return Util.getCalendar(timestamp);
         } catch (NumberFormatException e) { /* ignored */ }
         // not a long timestamp, try to parse it as data
-        SimpleDateFormat df = new SimpleDateFormat(ISO_DATE_FORMAT);
+        // ROOT: the pattern is ISO 8601, read back as a Gregorian instant, and a
+        // default of another calendar (Thai Buddhist, Hijra) parses the same digits
+        // to a different date.
+        SimpleDateFormat df = new SimpleDateFormat(ISO_DATE_FORMAT, Locale.ROOT);
         df.setLenient(false);
         try {
             Date date = df.parse(timeStr);

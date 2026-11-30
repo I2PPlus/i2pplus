@@ -289,7 +289,7 @@ public class Archive {
         int pdpStep = db.header.pdpStep;
         NumberFormat numberFormat =
                 new DecimalFormat("0.0000000000E0", DecimalFormatSymbols.getInstance(Locale.US));
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z");
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.ROOT);
 
         while (counter++ < rowCount) {
             row++;
