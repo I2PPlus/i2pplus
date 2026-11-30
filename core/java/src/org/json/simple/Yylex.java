@@ -351,7 +351,9 @@ int getPosition(){
    * @param   in  the java.io.Inputstream to read input from.
    */
   Yylex(java.io.InputStream in) {
-    this(new java.io.InputStreamReader(in));
+    // RFC 8259 makes UTF-8 the JSON interchange encoding; the platform default
+    // would turn every non-ASCII byte in the stream into a different character.
+    this(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
   }
 
   /**
