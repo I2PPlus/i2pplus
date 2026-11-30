@@ -339,9 +339,27 @@ public class ConfigNetHelper extends HelperBase {
      * @return the share bandwidth in megabits per second, to two decimal places
      */
     public String getShareRateMegabits() {
-        float megabits = getShareBandwidth() / 1024f * 8;
-        String rounded = String.format("%.02f", megabits).replace(".00", "");
-        return rounded;
+        return formatShareRate(getShareBandwidth() / 1024f * 8);
+    }
+
+    /**
+     * Formats a share rate for the console, carrying the fraction only when the
+     * rate has one.
+     *
+     * <p>The fraction used to be removed by matching the text {@code ".00"} in
+     * the formatted output, which is the shape {@code Locale.US} writes. The
+     * console formats in the reader's own locale, and a German or Russian
+     * console renders the same value with a comma, so the match found nothing
+     * and a whole-number share rate was shown as {@code 12,00}. Deciding it on
+     * the value works in every locale.
+     *
+     * @param megabits the share rate in megabits per second
+     * @return the rate to show, with two decimals only when it has a fraction
+     * @since 0.9.72+
+     */
+    static String formatShareRate(float megabits) {
+        return megabits == Math.floor(megabits) ? String.format("%.0f", megabits)
+                                                : String.format("%.02f", megabits);
     }
 
     /**
