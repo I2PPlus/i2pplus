@@ -1793,7 +1793,10 @@ public class Router implements RouterClock.ClockShiftListener {
         catch (Throwable t) {_log.error("[ClientManager] " + t.getMessage());} // NOSONAR shutdown path
         if (waitForClients) {
             // Give time for the disconnect messages to get to them
-            // so they can shut down correctly before the JVM goes away
+            // so they can shut down correctly before the JVM goes away.
+            // Held under the Router monitor: shutdown() is one-shot, and the
+            // monitor keeps a second caller out of the sequence while this wait
+            // and the subsystem teardown below run.
             try {Thread.sleep(delay);} catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
             if (_log.shouldWarn()) {
                 _log.warn("Done waiting " + delay + "ms for clients to disconnect, terminating subsystems");
@@ -1925,6 +1928,10 @@ public class Router implements RouterClock.ClockShiftListener {
         _context.getFinalShutdownTasks().clear();
 
         if (_killVMOnEnd) {
+            // Let the runtime shutdown hooks run before the JVM goes away.
+            // finalShutdown() holds the Router monitor for the whole sequence,
+            // which is what keeps a second shutdown caller from re-entering a
+            // context that is already being torn down.
             try {Thread.sleep(1000);}
             catch (InterruptedException ie) {
                 Thread.currentThread().interrupt();
