@@ -112,7 +112,14 @@ public class EepGet {
     protected long _bytesTransferred;
     /** Remaining bytes on the current attempt, -1 if unknown (chunked or no Content-Length). */
     protected long _bytesRemaining;
-    /** Zero-based attempt counter for the current fetch; read by the watchdog command. */
+    /**
+     * Zero-based attempt counter for the current fetch; read by the watchdog
+     * command.
+     * <p>One writer: {@code fetch()} resets and increments it on the fetching
+     * thread, one fetch at a time per instance, so the increment cannot race
+     * itself. The {@code volatile} is for the timeout command that compares it on
+     * a timer thread.
+     */
     protected volatile int _currentAttempt;
     /** HTTP response status code, -1 if no response received. */
     protected volatile int _responseCode = -1;
