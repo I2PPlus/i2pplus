@@ -776,9 +776,19 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     private SuccessCallback _onSuccess;
     /** Optional reconnect callback for the empty-response retry; null = never retry. */
     private ReconnectCallback _reconnectCallback;
-    /** Total bytes sent to I2P. */
+    /**
+     * Total bytes sent to I2P.
+     * <p>One writer: the two forwarder threads each hold a fixed {@code _toI2P},
+     * so the {@code _toI2P} branch gives this field exactly one writer thread and
+     * {@link #totalReceived} the other, and neither increment can race itself. The
+     * {@code volatile} is for the readers on the completion and failure paths.
+     */
     private volatile long totalSent;
-    /** Total bytes received from I2P. */
+    /**
+     * Total bytes received from I2P.
+     * <p>One writer, the forwarder whose {@code _toI2P} is false - see
+     * {@link #totalSent} for how the two forwarders split the fields.
+     */
     private volatile long totalReceived;
     /**
      * Epoch-ms the receive forward last went silent mid-body, 0 when no stall
