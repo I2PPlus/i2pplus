@@ -731,6 +731,11 @@ class ConnectionHandler {
             for (int i = 0; i < count; i++) {
                 _synQueue.offer(new PoisonPacket());
             }
+            // The 50ms drain is taken under this handler's monitor on purpose: a
+            // stop/start switch must not let a new listening period's workers be
+            // shut down by the previous period's cleanup. Bounded at 50ms, and no
+            // packet path takes this monitor - only setActive() and
+            // setRestartPending() do.
             try { Thread.sleep(50); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             shutdownAcceptWorkers();
         }
