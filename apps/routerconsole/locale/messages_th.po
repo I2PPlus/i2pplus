@@ -7817,8 +7817,8 @@ msgstr "จำนวนครั้งที่จะตอบสนองต่
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "การตั้งค่านี้เมื่อเปิดใช้งานจะเพิ่มความหน่วงpongแบบสุ่มได้สูงสุด50msสำหรับเซิร์ฟเวอร์ที่เปิดใช้งานpingทั้งหมดที่เราเตอร์ให้บริการค่าเริ่มต้นคือปิดใช้งานโดยมีผลกับpongใหม่ทันทีโดยไม่ต้องเริ่มใหม่."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "ขนาดหน้าต่างการแออัดเริ่มต้น(เป็นแพ็กเก็ต)สำหรับการเชื่อมต่อสตรีมมิ่งใหม่หน้าต่างที่ใหญ่กว่าจะเริ่มการเชื่อมต่อได้เร็วกว่าแต่อาจทำให้มีการส่งซ้ำมากขึ้นบนเส้นทางที่แออัด[ค่าเริ่มต้นคือ64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "ขนาดหน้าต่างการแออัดเริ่มต้น(เป็นแพ็กเก็ต)สำหรับการเชื่อมต่อสตรีมมิ่งใหม่หน้าต่างที่ใหญ่กว่าจะเริ่มการเชื่อมต่อได้เร็วกว่าแต่อาจทำให้มีการส่งซ้ำมากขึ้นบนเส้นทางที่แออัด[ค่าเริ่มต้นคือ128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "การจำกัดขอบบนของเวลาหมดเวลาเชื่อมต่อสตรีมมิ่งป้องกันไม่ให้เวลาหมดเวลาต่อการเชื่อมต่อเกินเพดานนี้เพิ่มค่าสำหรับการเข้าถึงระยะไกลที่มีความล่าช้าสูงมากอาจถูกแทนที่ในระดับต่อการเชื่อมต่อได้โดยการตั้งค่าคุณสมบัติเดียวกันในตัวเลือกไคลเอนต์ขั้นสูงของอุโมงคมไคลเอนต์(เช่นอุโมงคมไคลเอนต์IRCมีค่าเริ่มต้น300000) [ค่าเริ่มต้นคือ75000(75วินาที)]"
@@ -7835,13 +7835,13 @@ msgstr "จำนวนสูงสุดของการเชื่อมต
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "ความล่าช้าสูงสุดของการส่งซ้ำเป็นมิลลิวินาทีโดยช่วงหน่วงระหว่างการส่งซ้ำจะไม่เกินค่านี้ไม่ว่าการถอยหลังจะเป็นอย่างไรเพิ่มค่าเพื่อให้มีช่วงห่างนานขึ้นระหว่างการลองใหม่บนเส้นทางที่แออัด[ค่าเริ่มต้นคือ30000(30s)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "จำนวนสูงสุดของการส่งแพ็กเก็ตซ้ำก่อนที่จะเลิกลองการเชื่อมต่อนั้นค่าที่สูงขึ้นช่วยเพิ่มความน่าเชื่อถือบนลิงก์ที่มีการสูญหายแต่ทำให้การตรวจจับความล้มเหลวช้าลง[ค่าเริ่มต้นคือ32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "เวลาหมดอายุสูงสุดของการส่งซ้ำเป็นมิลลิวินาทีหลังจากการถอยหลังแบบเอกซ์โพเนนเชียลที่เพิ่มขึ้นเป็นสองเท่าจำกัดว่าผู้ส่งจะรอนานเท่าใดก่อนพยายามส่งซ้ำในช่วงที่แออัดอย่างหนัก[ค่าเริ่มต้นคือ30000(30s)]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "เวลาหมดอายุสูงสุดของการส่งซ้ำเป็นมิลลิวินาทีหลังจากการถอยหลังแบบเอกซ์โพเนนเชียลที่เพิ่มขึ้นเป็นสองเท่าจำกัดว่าผู้ส่งจะรอนานเท่าใดก่อนพยายามส่งซ้ำในช่วงที่แออัดอย่างหนัก[ค่าเริ่มต้นคือ8000(8s)]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "เวลาเดินทางไปกลับสูงสุดเป็นมิลลิวินาทีสำหรับการเชื่อมต่อสตรีมมิ่งจำกัดค่าRTTที่คำนวณได้เพื่อป้องกันค่าหมดเวลาที่ผิดปกติหลังจากเครือข่ายมีปัญหา[ค่าเริ่มต้นคือ10000(10วินาที)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

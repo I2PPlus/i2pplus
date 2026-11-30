@@ -7795,8 +7795,8 @@ msgstr "在默默丟棄多餘封包之前，對受節流的目的地回應的次
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "啟用此設定後，路由器代管的所有已啟用ping的伺服器都會加入最多50ms的隨機pong延遲。預設為停用。會立即套用至新的pong，無需重新啟動。"
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "新串流連線的初始壅塞視窗大小（以封包計）。視窗越大，連線建立越快，但在壅塞路徑上可能造成更多重傳。[預設為64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "新串流連線的初始壅塞視窗大小（以封包計）。視窗越大，連線建立越快，但在壅塞路徑上可能造成更多重傳。[預設為128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "串流連線逾時的上限值。可避免各連線的逾時時間超過此上限。若需以高延遲從遠端存取，請提高此值。可在客戶端隧道的進階客戶端選項中設定同名屬性，逐連線覆寫此值（例如IRC客戶端隧道預設為300000）。[預設為75000（75秒）]"
@@ -7813,13 +7813,13 @@ msgstr "伺服器接受佇列中待處理連線（SYN與不完整封包）的最
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "最大重傳延遲（毫秒）。無論退避計算結果為何，重傳間隔都不會超過此值。若要讓壅塞路徑上的重試間隔拉長，請提高此值。[預設為30000（30秒）]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "放棄連線之前最多可重傳封包的次數。值越高，在有損失的連結上可靠性越高，但也會延後偵測到失敗的時間。[預設為32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "指數退避（倍增）後的最大重傳逾時時間（毫秒）。限制嚴重壅塞時傳送端在嘗試重傳前等待的最長時間。[預設為30000（30秒）]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "指數退避（倍增）後的最大重傳逾時時間（毫秒）。限制嚴重壅塞時傳送端在嘗試重傳前等待的最長時間。[預設為8000（8秒）]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "串流連線的最大往返時間（毫秒）。限制計算出的RTT，避免網路受干擾後產生異常的逾時值。[預設為10000（10秒）]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

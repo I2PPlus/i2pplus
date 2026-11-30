@@ -542,7 +542,7 @@
 <tr><td><%=intl._t("This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required.")%></td></tr>
 
 <tr class=config><th>i2p.streaming.initialWindowSize={n}</th></tr>
-<tr><td><%=intl._t("Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]")%></td></tr>
+<tr><td><%=intl._t("Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]")%></td></tr>
 
 <tr class=config><th>i2p.streaming.maxConcurrentStreamsPerDest={n} <span class=plus>I2P+</span></th></tr>
 <tr><td><%=intl._t("Caps how many concurrent streams a single destination may hold, independently of the overall limit in <code>i2p.streaming.maxConcurrentStreams</code>, which bounds all destinations together. Set this to keep one destination from using up every stream: the lower of the two caps applies, and 0 means no per-destination limit. Unlike the Tuner's reactive cap, this is never raised automatically, and a destination refused this often is temporarily prevented from opening more streams. Takes effect within a minute, no restart required. [Default is 0]")%></td></tr>
@@ -566,13 +566,13 @@
 <tr><td><%=intl._t("The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]")%></td></tr>
 
 <tr class=config><th>i2p.streaming.maxRetransmissions={n} <span class=plus>I2P+</span></th></tr>
-<tr><td><%=intl._t("Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]")%></td></tr>
+<tr><td><%=intl._t("Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]")%></td></tr>
 
 <tr class=config><th>i2p.streaming.maxRTO={n} <span class=plus>I2P+</span></th></tr>
-<tr><td><%=intl._t("The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]")%></td></tr>
+<tr><td><%=intl._t("The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]")%></td></tr>
 
 <tr class=config><th>i2p.streaming.maxRtt={n} <span class=plus>I2P+</span></th></tr>
-<tr><td><%=intl._t("Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]")%></td></tr>
+<tr><td><%=intl._t("Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]")%></td></tr>
 
 <tr class=config><th>i2p.streaming.maxSlowStartWindow={n} <span class=plus>I2P+</span></th></tr>
 <tr><td><%=intl._t("Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]")%></td></tr>

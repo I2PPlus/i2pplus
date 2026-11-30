@@ -7817,8 +7817,8 @@ msgstr "د ورو شوی تاریب ته ځواب ورکولو تعداد، چې
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "دا ترتیب، کله چې فعال وی، د راوټر لخوا میزبانی کېږی ټولو هغو سرورونو لپاره چې ping فعال دی، په pong ځوابونو کې تر 50ms پورې یو تصادفی ځنډ پیدا کوی۔ په ابدۍ توګه غیر فعال دی۔ سمدستی په نویو pong ځوابونو کې پلی کېږی، د بیا پیل ته اړتیا نشته۔"
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "د نویو سټریمینګ اړیکو د پیل کژغ کژ اندازه (په پکټونو کې)۔ لوړ کژ د اړیکو پیل چټکوی خو کاید پکښه لارو کې زیاتې بیا لېږنې واچوپی۔ [ابدی 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "د نویو سټریمینګ اړیکو د پیل کژغ کژ اندازه (په پکټونو کې)۔ لوړ کژ د اړیکو پیل چټکوی خو کاید پکښه لارو کې زیاتې بیا لېږنې واچوپی۔ [ابدی 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "د سټریمینګ د وصل د وخت پې لوړ حد۔ دا هر د اړیکې وخت پې له دې حد څخه لوړېدو څخه خوندی کوی۔ د ډېر لوړې لیټنسی لرونکی لرې لاسرسنې حالتونو لپاره لوږرئ۔ کولای شئ هر اړیکه بېله والې څخه بیا ترتیب کړئ، چې د کلآینټ ټونل د پیشرفتو کلآینټو انتخابونو کې همدا property ترتیب کړئ (مثال: د IRC کلآینټ ټونل ابدی 300000 دی)۔ [ابدی 75000 (75 ثانیې)]"
@@ -7835,13 +7835,13 @@ msgstr "د سرور د منلو صف کې د پاتو اړیکو (SYNs) او ن�
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "د بیا لېږلو تر ټولو لوړ ځنډ په ملی ثانیو کې۔ د بیا لېږلو وېره به پرته له backoff تر دې ارزښت نه اوښته شی۔ د کژغ شویو لارو کې د بیا هڅانو ترمنځ د نورو وقفې لپاره لوږرئ۔ [ابدی 30000 (30s)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "د پکټونو د بیا لېږلو تر ټولو لوړ شمېر، چې پیژته له یوې اړیکې وتلېږو۔ لوړ ارزښتونه په له ډیټا ډکو لینکونو کې اعتبار ښه کوی خو د ناکامۍ د کشف ځنډ زیاتوی۔ [ابدی 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "د بیا لېږلو تر ټولو لوړ TimeOut په ملی ثانیو کې، له exponential backoff (دوه وړی) وروسته۔ دا محدودوی چې په شدید کژغ کې لېږونکی څومره وخت انتظار کوی پیژته بیا لېږلو هڅه وکړی۔ [ابدی 30000 (30s)]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "د بیا لېږلو تر ټولو لوړ TimeOut په ملی ثانیو کې، له exponential backoff (دوه وړی) وروسته۔ دا محدودوی چې په شدید کژغ کې لېږونکی څومره وخت انتظار کوی پیژته بیا لېږلو هڅه وکړی۔ [ابدی 8000 (8s)]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "د سټریمینګ اړیکو د ګرځ وړلو تر ټولو لوړ وخت په ملی ثانیو کې۔ دا محاسبه شوی RTT محدودوی ترڅو د نټورک د خرابۍ وروسته غیر منطقی وخت پې ارزښتونه رامنځته نه شی۔ [ابدی 10000 (10 ثانیې)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

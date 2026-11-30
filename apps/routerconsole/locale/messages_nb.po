@@ -7883,8 +7883,8 @@ msgstr "Antall ganger å svare på en strupt destinasjon før du stille dropper 
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "Denne innstillingen introduserer en tilfeldig pong-forsinkelse på opptil 50 ms for alle ping-aktiverte servere som er vert av ruteren. Standard er deaktivert. Tas i bruk umiddelbart for nye ponger, ingen omstart nødvendig."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "Startstørrelse for overbelastningsvindu (i pakker) for nye strømmetilkoblinger. Et større vindu starter tilkoblinger raskere, men kan gi flere omsendinger på overbelastede stier. [Standard er 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "Startstørrelse for overbelastningsvindu (i pakker) for nye strømmetilkoblinger. Et større vindu starter tilkoblinger raskere, men kan gi flere omsendinger på overbelastede stier. [Standard er 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "Øvre grense for strømmetilkoblingens tidsavbrudd. Hindrer at tidsavbrudd per tilkobling overstiger dette taket. Øk for fjerntilgang med svært høy forsinkelse. Kan overstyres per tilkobling ved å sette samme egenskap i de avanserte klientalternativene for en klienttunnel (f.eks. er standard for IRC-klienttunnelen 300000). [Standard er 75000 (75 sekunder)]"
@@ -7901,13 +7901,13 @@ msgstr "Maksimalt antall ventende tilkoblinger (SYN-er og delvise pakker) i tjen
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "Maksimal overføringsforsinkelse i millisekunder. Overføringsintervall vil ikke overstige denne verdien uavhengig av tilbakeslag. Øk for å tillate lengre tid mellom forsøk på overbelastede stier. [Standard 30000 (30s)"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "Maksimalt antall pakkeomsendinger før du gir opp en tilkobling. Høyere verdier forbedrer påliteligheten på tapte lenker, men forsinker feildeteksjonen. [Standard er 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "Maksimal overføringstidsavbrudd i millisekunder etter eksponentielt tilbakeslag (dobling). Begrenser hvor lenge avsenderen venter før den forsøker overføring under alvorlig overbelastning. [Standard 30000 (30s)"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "Maksimal overføringstidsavbrudd i millisekunder etter eksponentielt tilbakeslag (dobling). Begrenser hvor lenge avsenderen venter før den forsøker overføring under alvorlig overbelastning. [Standard 8000 (8s)"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "Maksimal tur-retur-tid i millisekunder for strømmetilkoblinger. Begrenser den beregnede RTT-en for å unngå patologiske tidsavbruddsverdier etter nettverksforstyrrelser. [Standard er 10000 (10 sekunder)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

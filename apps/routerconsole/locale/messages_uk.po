@@ -7819,8 +7819,8 @@ msgstr "Кількість разів відповідати обмеженій 
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "Це налаштування, коли увімкнено, додає випадкову затримку відгуку до 50ms для всіх серверів із підтримкою ping, які розміщує маршрутизатор. Типово вимкнено. Застосовується негайно до нових відгуків, перезапуск не потрібен."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "Початковий розмір вікна затору (у пакетах) для нових потокових з'єднань. Більше вікно пришвидшує встановлення з'єднань, але може спричинити більше повторних передач на перевантажених шляхах. [Стандартно 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "Початковий розмір вікна затору (у пакетах) для нових потокових з'єднань. Більше вікно пришвидшує встановлення з'єднань, але може спричинити більше повторних передач на перевантажених шляхах. [Стандартно 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "Затиск верхньої межі для часу очікування з'єднання в потокових з'єднаннях. Не дає часовим обмеженням окремих з'єднань перевищити цю стелю. Збільште для дуже віддаленого доступу з високою затримкою. Може бути перевизначено для окремого з'єднання шляхом встановлення тієї самої властивості в розширених параметрах клієнта тунелю (наприклад, клієнтський тунель IRC за замовчуванням має 300000). [Стандартно 75000 (75 секунд)]"
@@ -7837,13 +7837,13 @@ msgstr "Максимальна кількість очікуючих з'єдна
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "Максимальна затримка повторної передачі в мілісекундах. Інтервал повторної передачі не перевищить це значення незалежно від відступу. Збільште, щоб дозволити довші інтервали між спробами на перевантажених шляхах. [Стандартно 30000 (30с)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "Максимальна кількість повторних передач пакетів, перш ніж відмовитися від з'єднання. Вищі значення підвищують надійність на каналах із втратами, але затримують виявлення невдачі. [Стандартно 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "Максимальний тайм-аут повторної передачі в мілісекундах після експоненційного відступу (подвоєння). Обмежує, як довго відправник чекає перед спробою повторної передачі під час сильної перевантаженості. [Стандартно 30000 (30с)]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "Максимальний тайм-аут повторної передачі в мілісекундах після експоненційного відступу (подвоєння). Обмежує, як довго відправник чекає перед спробою повторної передачі під час сильної перевантаженості. [Стандартно 8000 (8с)]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "Максимальний час round-trip у мілісекундах для потокових з'єднань. Обмежує обчислений RTT, щоб запобігти патологічним значенням часу очікування після мережевих збоїв. [Стандартно 10000 (10 секунд)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

@@ -7797,8 +7797,8 @@ msgstr "조절된 대상에 응답하는 횟수 이후 초과 패킷은 자동�
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "이 설정은 활성화하면 라우터가 호스팅하는 모든 ping 사용 가능 서버에 최대 50ms의 임의 pong 지연을 도입합니다. 기본적으로 비활성화입니다. 새로운 pong에 즉시 적용되며 재시작은 필요하지 않습니다."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "새로운 스트리밍 연결의 초기 혼잡 창 크기(패킷). 창이 클수록 연결이 더 빨리 시작되지만 혼잡된 경로에서 재전송이 늘어날 수 있습니다. [기본값 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "새로운 스트리밍 연결의 초기 혼잡 창 크기(패킷). 창이 클수록 연결이 더 빨리 시작되지만 혼잡된 경로에서 재전송이 늘어날 수 있습니다. [기본값 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "스트리밍 연결 제한 시간의 상한 클램핑. 연결별 제한 시간이 이 한도를 넘지 않도록 합니다. 지연 시간이 매우 긴 원격 액세스에서는 증가시킵니다. 클라이언트 터널의 고급 클라이언트 옵션에서 동일한 속성을 설정하면 연결별로 재정의할 수 있습니다(예: IRC 클라이언트 터널의 기본값은 300000). [기본값 75000(75초)]"
@@ -7815,13 +7815,13 @@ msgstr "서버 승인 대기열에서 보류 중인 연결(SYN 및 부분 패킷
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "최대 재전송 지연(밀리초). 백오프와 관계없이 재전송 간격이 이 값을 초과하지 않습니다. 혼잡 경로에서 재시도 간 더 긴 시간을 허용하려면 증가시킵니다. [기본값 30000(30초)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "연결을 포기하기 전 최대 패킷 재전송 횟수. 값이 높을수록 손실이 많은 링크에서 신뢰성이 향상되지만 실패 감지가 지연됩니다. [기본값 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "지수 백오프(두 배) 후 최대 재전송 시간 제한(밀리초). 심각한 혼잡 중 재전송을 시도하기 전 발신자가 기다리는 시간을 제한합니다. [기본값 30000(30초)]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "지수 백오프(두 배) 후 최대 재전송 시간 제한(밀리초). 심각한 혼잡 중 재전송을 시도하기 전 발신자가 기다리는 시간을 제한합니다. [기본값 8000(8초)]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "스트리밍 연결의 최대 왕복 시간(밀리초). 네트워크 방해 이후 비정상적인 제한 시간 값이 발생하지 않도록 계산된 RTT를 제한합니다. [기본값 10000(10초)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

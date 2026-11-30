@@ -7809,8 +7809,8 @@ msgstr "Mitu korda piiratud sihtkohale vastata enne üleliigsete pakettide vaiks
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "Kui see seade on lubatud, lisab kõigile ruuteri majutatud ping lubatud serveritele kuni 50 ms juhusliku pongi viivituse. Vaikimisi on keelatud. Rakendatakse kohe uutele pongidele, taaskäivitamine ei ole vajalik."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "Uute voogedastusühenduste algne ummikumina akna suurus (pakettides). Suurem aken alustab ühendusi kiiremini, kuid võib põhjustada rohkem uuesti edastamisi ülekoormatud teedel. [Vaikimisi on 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "Uute voogedastusühenduste algne ummikumina akna suurus (pakettides). Suurem aken alustab ühendusi kiiremini, kuid võib põhjustada rohkem uuesti edastamisi ülekoormatud teedel. [Vaikimisi on 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "Voogedastuse ühenduse aegumise ülempiiri piirang. Takistab ühenduse aegumiste ületamist sellest ülempiirist. Suurenda väga kõrge latentsusega kaugjuurdepääsu jaoks. Võidakse ühenduse kaupa üle kirjutada, määrates sama omaduse klienditunneli täpsemates kliendisätetes (nt IRC klienditunneli vaikeväärtus on 300000). [Vaikimisi on 75000 (75 sekundit)]"
@@ -7827,13 +7827,13 @@ msgstr "Maksimaalne ootelolevate ühenduste arv (SYN-id ja osalised paketid) ser
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "Maksimaalne edastusviivitus millisekundites. Edastusintervall ei üheta seda väärtust. [Vaikeväärtus 30000 (30s)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "Maksimaalne pakettide uuesti edastamiste arv enne ühendusest loobumist. Suuremad väärtused parandavad kaduühenduste töökindlust, kuid lükkavad ebaõnnestumise tuvastamise edasi. [Vaikimisi on 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "Maksimaalne edastuse aegumine millisekundites pärast eksponentsiaalset tagasilöõki (kahekordistamist). Piirab, kui kaua saatja ootab. [Vaikeväärtus 30000 (30s)]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "Maksimaalne edastuse aegumine millisekundites pärast eksponentsiaalset tagasilöõki (kahekordistamist). Piirab, kui kaua saatja ootab. [Vaikeväärtus 8000 (8s)]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "Maksimaalne edasi-tagasi aeg millisekundites voogedastusühendustele. Piirab arvutatud RTT-d, et vältida ebanormaalseid aegumisväärtusi pärast võrguhäireid. [Vaikimisi on 10000 (10 sekundit)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

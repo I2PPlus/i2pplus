@@ -7797,8 +7797,8 @@ msgstr "Số lần trả lời cho một đích bị điều tiết trước khi
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "Thiết lập này, khi được bật, sẽ áp dụng độ trễ pong ngẫu nhiên tối đa 50ms cho mọi máy chủ có hỗ trợ ping do bộ định tuyến lưu trữ. Mặc định là tắt. Được áp dụng ngay cho các pong mới, không cần khởi động lại."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "Kích thước cửa sổ tắc nghẽn ban đầu (tính bằng gói tin) cho các kết nối truyền phát mới. Cửa sổ lớn hơn sẽ khởi động kết nối nhanh hơn nhưng có thể gây truyền lại nhiều hơn trên các đường dẫn bị tắc nghẽn. [Mặc định 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "Kích thước cửa sổ tắc nghẽn ban đầu (tính bằng gói tin) cho các kết nối truyền phát mới. Cửa sổ lớn hơn sẽ khởi động kết nối nhanh hơn nhưng có thể gây truyền lại nhiều hơn trên các đường dẫn bị tắc nghẽn. [Mặc định 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "Giới hạn trên cho thời gian chờ kết nối truyền phát. Ngăn thời gian chờ của từng kết nối vượt quá trần này. Tăng giá trị này cho việc truy cập từ xa có độ trễ rất cao. Có thể ghi đè theo từng kết nối bằng cách đặt cùng thuộc tính này trong tùy chọn khách nâng cao của một đường hầm khách (ví dụ đường hầm khách IRC mặc định là 300000). [Mặc định 75000 (75 giây)]"
@@ -7815,13 +7815,13 @@ msgstr "Số kết nối đang chờ tối đa (SYN và các gói tin dở dang)
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "Độ trễ truyền lại tối đa tính bằng mili giây. Khoảng thời gian truyền lại sẽ không vượt quá giá trị này bất kể backoff. Tăng để cho phép thời gian dài hơn giữa các lần thử trên các đường bị tắc nghẽn. [Mặc định 30000 (30gi)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "Số lần truyền lại gói tin tối đa trước khi từ bỏ một kết nối. Giá trị cao hơn giúp cải thiện độ tin cậy trên các liên kết mất gói nhưng lại làm chậm việc phát hiện thất bại. [Mặc định 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "Thời gian chờ truyền lại tối đa tính bằng mili giây sau backoff theo cấp số nhân (nhân đôi). Giới hạn thời gian người gửi chờ trước khi cố gắng truyền lại trong tình trạng tắc nghẽn nghiêm trọng. [Mặc định 30000 (30gi)]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "Thời gian chờ truyền lại tối đa tính bằng mili giây sau backoff theo cấp số nhân (nhân đôi). Giới hạn thời gian người gửi chờ trước khi cố gắng truyền lại trong tình trạng tắc nghẽn nghiêm trọng. [Mặc định 8000 (8gi)]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "Thời gian khứ hồi tối đa tính bằng mili giây cho các kết nối truyền phát. Giới hạn RTT được tính toán để tránh các giá trị thời gian chờ bất thường sau khi mạng bị gián đoạn. [Mặc định 10000 (10 giây)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

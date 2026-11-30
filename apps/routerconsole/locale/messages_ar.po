@@ -7852,8 +7852,8 @@ msgstr "عدد المرات للرد على وجهة مقيدة قبل إسقا�
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "عند تمكين هذا الإعداد، يضيف تأخير pong عشوائيًا يصل إلى 50 مللي ثانية لجميع الخوادم التي تدعم ping والمضافة بواسطة جهاز التوجيه. وهو معطّل افتراضيًا. ويُطبَّق فورًا على الردود الجديدة، دون حاجة إلى إعادة تشغيل."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "حجم نافذة الازدحام الأولية (بالحزم) لاتصالات البث الجديدة. تبدأ النافذة الأكبر الاتصالات بشكل أسرع لكنها قد تسبب إعادة إرسال أكثر على المسارات المزدحمة. [الافتراضي 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "حجم نافذة الازدحام الأولية (بالحزم) لاتصالات البث الجديدة. تبدأ النافذة الأكبر الاتصالات بشكل أسرع لكنها قد تسبب إعادة إرسال أكثر على المسارات المزدحمة. [الافتراضي 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "قيد الحد الأعلى لمهلة اتصال البث. يمنع مهل كل اتصال من تجاوز هذا السقف. زِدها للوصول البعيد شديد الكمون. ويمكن تجاوزه لكل اتصال عبر تعيين الخاصية نفسها في خيارات العميل المتقدمة لنفق عميل (مثلًا نفق عميل IRC افتراضه 300000). [الافتراضي 75000 (75 ثانية)]"
@@ -7870,13 +7870,13 @@ msgstr "الحد الأقصى لعدد الاتصالات المعلّقة (SYNs
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "الحد الأقصى لتأخير إعادة الإرسال بالميلي ثانية. لن يتجاوز فاصل إعادة الإرسال هذه القيمة بغض النظر عن التراجع. [الافتراضي 60000]. [الافتراضي 30000 (30s)]. [الافتراضي 30000 (30s)]. [الافتراضي هو 30000 (30 ثانية)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "الحد الأقصى لعدد عمليات إعادة إرسال الحزم قبل الاستسلام عن الاتصال. القيم الأعلى تحسّن الموثوقية على الروابط ذات الفقدان لكنها تؤخر اكتشاف الفشل. [الافتراضي 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "الحد الأقصى لمهلة إعادة الإرسال بالميلي ثانية بعد التراجع الأسي (المضاعفة). يحد من مدة انتظار المرسل قبل إعادة إرسال الحزمة غير المؤكدة. [الافتراضي 120000]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "الحد الأقصى لمهلة إعادة الإرسال بالميلي ثانية بعد التراجع الأسي (المضاعفة). يحد من مدة انتظار المرسل قبل إعادة إرسال الحزمة غير المؤكدة. [الافتراضي 8000]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "أقصى وقت ذهاب وإياب بالمللي ثانية لاتصالات البث. يحد من RTT المحسوب لمنع قيم المهلة غير المعقولة بعد اضطرابات الشبكة. [الافتراضي 10000 (10 ثوانٍ)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

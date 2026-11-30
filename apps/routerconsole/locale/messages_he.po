@@ -7817,8 +7817,8 @@ msgstr "מספר הפעמים שבהן להגיב ליעד מוגבל לפני �
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "הגדרה זו, כאשר מופעלת, מוסיפה השהיית pong אקראית של עד 50ms עבור כל השרתים המאוחסנים על ידי הנתב שבהם ping מופעל. ברירת המחדל היא מושבת. חלה מיד על pongs חדשים, אין צורך בהפעלה מחדש."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "גודל חלון העומס ההתחלתי (במנות) עבור חיבורי הזרמה חדשים. חלון גדול יותר מתחיל חיבורים מהר יותר אך עלול לגרום ליותר שידורים חוזרים בנתיבים עמוסים. [ברירת המחדל היא 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "גודל חלון העומס ההתחלתי (במנות) עבור חיבורי הזרמה חדשים. חלון גדול יותר מתחיל חיבורים מהר יותר אך עלול לגרום ליותר שידורים חוזרים בנתיבים עמוסים. [ברירת המחדל היא 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "הגבלת התקרה העליונה על זמן הקצוב של חיבור הזרמה. מונעת מפסקי זמן לכל חיבור לחרוג מתקרה זו. הגדל עבור גישה מרוחקת בהשהייה גבוהה מאוד. ניתן לדרוס על בסיס כל חיבור על ידי הגדרת אותו מאפיין באפשרויות הלקוח המתקדמות של מנהור לקוח (לדוגמה, מנהור הלקוח של IRC מוגדר כ-300000). [ברירת המחדל היא 75000 (75 שניות)]"
@@ -7835,13 +7835,13 @@ msgstr "המספר המרבי של חיבורים ממתינים (SYN ומנות
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "השהיית השידור החוזר המרבית במילישניות. מרווח השידור החוזר לא יעבור את הערך הזה ללא קשר לנסיגה. הגדל כדי לאפשר פער ארוך יותר בין ניסיונות בנתיבים עמוסים. [ברירת המחדל היא 30000 (30s)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "המספר המרבי של שידורים חוזרים של מנות לפני ויתור על חיבור. ערכים גבוהים יותר משפרים את האמינות בקישורים אובדניים אך מעכבים את זיהוי הכשל. [ברירת המחדל היא 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "זמן הקצוב המרבי לשידור חוזר (RTO) במילישניות לאחר נסיגה אקספוננציאלית (הכפלה). מגביל כמה זמן השולח ממתין לפני ניסיון לשידור חוזר במהלך עומס חמור. [ברירת המחדל היא 30000 (30s)]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "זמן הקצוב המרבי לשידור חוזר (RTO) במילישניות לאחר נסיגה אקספוננציאלית (הכפלה). מגביל כמה זמן השולח ממתין לפני ניסיון לשידור חוזר במהלך עומס חמור. [ברירת המחדל היא 8000 (8s)]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "זמן הלוך וחזור מרבי במילישניות עבור חיבורי הזרמה. מגביל את ה-RTT המחושב כדי למנוע ערכי פסק זמן חריגים לאחר הפרעות ברשת. [ברירת המחדל היא 10000 (10 שניות)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

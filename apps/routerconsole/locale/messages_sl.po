@@ -7830,8 +7830,8 @@ msgstr "Število odgovorov dušenemu cilju, preden se presežni paketi tiho spus
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "Ta nastavitev, ko je omogočena, uvede naključno zakasnitev odgovora pong do 50 ms za vse strežnike s podporo za ping, ki jih gosti usmerjevalnik. Privzeto je onemogočeno. Takoj se uporabi za nove odzove pong, ponovni zagon ni potreben."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "Začetna velikost okna zasedenosti (v paketih) za nove pretočne povezave. Večje okno hitreje zažene povezave, vendar lahko povzroči več ponovnih prenosov na zasedenih poteh. [Privzeto je 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "Začetna velikost okna zasedenosti (v paketih) za nove pretočne povezave. Večje okno hitreje zažene povezave, vendar lahko povzroči več ponovnih prenosov na zasedenih poteh. [Privzeto je 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "Zgornja meja časovne omejitve povezave za pretakanje. Preprečuje, da bi časovne omejitve posameznih povezav presegle to mejo. Povečajte za zelo oddaljen dostop z visoko zakasnitvijo. Lahko jo prepišete za posamezno povezavo tako, da nastavite isto lastnost v naprednih možnostih odjemalca odjemalskega predora (npr. odjemalski predor IRC ima privzeto 300000). [Privzeto je 75000 (75 sekund)]"
@@ -7848,13 +7848,13 @@ msgstr "Največje število čakajočih povezav (SYN in delnih paketov) v čakaln
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "Največji zamik ponovnega prenosa v milisekundah. Interval ponovnega prenosa ne bo presegel te vrednosti ne glede na umik. Povečajte za daljši čas med poskusi na zamašenih poteh. [Privzeto 30000 (30s)"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "Največje število ponovnih prenosov paketov, preden se odpovemo povezavi. Višje vrednosti izboljšajo zanesljivost na izgubljivih povezavah, vendar odlašajo zaznavanje neuspeha. [Privzeto je 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "Največja časovna omejitev ponovnega prenosa v milisekundah po eksponentnem umiku (podvojitev). Omejuje, kako dolgo pošiljatelj čaka, preden poskusi ponovni prenos med resnim zastojem. [Privzeto 30000 (30s)"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "Največja časovna omejitev ponovnega prenosa v milisekundah po eksponentnem umiku (podvojitev). Omejuje, kako dolgo pošiljatelj čaka, preden poskusi ponovni prenos med resnim zastojem. [Privzeto 8000 (8s)"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "Največji čas odziva v milisekundah za pretočne povezave. Omejuje izračunani RTT, da se po motnjah v omrežju preprečijo patološke vrednosti časovne omejitve. [Privzeto je 10000 (10 sekund)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"

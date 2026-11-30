@@ -7808,8 +7808,8 @@ msgstr "Boğulmuş ünvana cavab vermə sayı, artıq paketləri səssizcə atma
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "Bu parametr aktiv olduqda router tərəfindən qonaqlanan, pingə imkan verən bütün serverlər üçün 50ms-ə qədər təsadüfi pong gecikməsi tətbiq edir. Standart olaraq deaktivdir. Yeni ponglara dərhal tətbiq edilir, yenidən başlatma tələb olunmur."
 
-msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. [Default is 64]"
-msgstr "Yeni axın qoşulmaları üçün ilkin tıxac pəncərəsinin ölçüsü (paketlərdə). Daha böyük pəncərə qoşulmaları daha sürətli başladır, lakin tıxaclı yollarda daha çox yenidən göndərməyə səbəb ola bilər. [Standart 64]"
+msgid "Initial congestion window size (in packets) for new streaming connections. A larger window starts connections faster but may cause more retransmissions on congested paths. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Initial Congestion Window control on the <a href=/tuning>Tuning page</a>. [Default is 128]"
+msgstr "Yeni axın qoşulmaları üçün ilkin tıxac pəncərəsinin ölçüsü (paketlərdə). Daha böyük pəncərə qoşulmaları daha sürətli başladır, lakin tıxaclı yollarda daha çox yenidən göndərməyə səbəb ola bilər. [Standart 128]"
 
 msgid "The upper bound clamp on streaming connect timeout. Prevents per-connection timeouts from exceeding this ceiling. Increase for very high-latency remote access. May be overridden on a per-connection basis by setting the same property in a client tunnel's advanced client options (e.g. the IRC client tunnel defaults to 300000). [Default is 75000 (75 seconds)]"
 msgstr "Axın qoşulma vaxt aşımı üçün yuxarı hədd məhdudiyyəti. Hər qoşulma vaxt aşımının bu tavanı aşmasına mane olur. Çox yüksək gecikməli uzaq girişlər üçün artırın. Müştəri tunelinin qabaqcıl müştəri seçimlərində eyni xüsusiyyəti təyin etməklə hər qoşulma üzərə də dəyişdirilə bilər (məsələn, IRC müştəri tuneli standart 300000 təyin edir). [Standart 75000 (75 saniyə)]"
@@ -7826,13 +7826,13 @@ msgstr "Server qəbul növbəsində gözləyən qoşulmaların (SYN-lər və qis
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
 msgstr "Maksimum yenidən göndərmə gecikməsi millisaniyələrlə. Geri çəkilmədən asılı olmayaraq yenidən göndərmə intervalı bu dəyəri keçməyəcək. [Standart 60000]. [Standart 30000 (30s)]. [Standart 30000 (30s)]. [Defolt 30000 (30s)]"
 
-msgid "Maximum number of packet retransmissions before giving up on a connection. Higher values improve reliability on lossy links but delay failure detection. [Default is 32]"
+msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "Qoşulmadan əl götürмəzdən əvvəl paket yenidən göndərmələrinin maksimum sayı. Daha yüksək dəyərlər itkili bağlantılarda etibarlılığı artırır, lakin uğursuzluğun aşkarlanmasını gecikdirir. [Standart 32]"
 
-msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. [Default is 30000 (30s)]"
-msgstr "Eksponensial geri çəkilmədən sonra maksimum Yenidən Göndərmə Vaxt Aşımı millisaniyələrlə (ikiqat artırma). Təsdiqlənməmiş paketi yenidən göndərməzdən əvvəl göndəricinin nə qədər gözlədiyini məhdudlaşdırır. [Standart 120000]"
+msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
+msgstr "Eksponensial geri çəkilmədən sonra maksimum Yenidən Göndərmə Vaxt Aşımı millisaniyələrlə (ikiqat artırma). Təsdiqlənməmiş paketi yenidən göndərməzdən əvvəl göndəricinin nə qədər gözlədiyini məhdudlaşdırır. [Standart 8000]"
 
-msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. [Default is 10000 (10 seconds)]"
+msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "Axın qoşulmaları üçün millisaniyələrlə maksimum gediş-gəliş vaxtı. şəbəkə pozulmalarından sonra patoloji vaxt aşımı dəyərlərinin qarşısını alaraq hesablanmış RTT-ni məhdudlaşdırır. [Standart 10000 (10 saniyə)]"
 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
