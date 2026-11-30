@@ -665,7 +665,14 @@ public class TrackerClient implements Runnable {
     private volatile SimpleTimer2.TimedEvent _event;
     /** Set while the loop body is running. */
     private volatile boolean runStarted;
-    /** Consecutive failed requests in the loop. */
+    /**
+     * Consecutive failed announce rounds for this client.
+     * <p>One writer at a time: {@code loop()} and the tracker walk it calls are
+     * the only sites that increment it, and they run on the announce round's own
+     * thread, while {@code start()} zeroes it only on the {@code stop} path, when
+     * no round is in flight. The {@code volatile} is for the readers on the
+     * console and manager threads, not to make the increment atomic.
+     */
     private volatile int consecutiveFails;
     /**
      * The cadence the last requeue line named - retry, steady or seeding. Null until the
