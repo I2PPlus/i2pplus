@@ -155,7 +155,11 @@ public class UDPSender {
         UDPPacket poison = UDPPacket.acquire(_context, false);
         poison.setMessageType(TYPE_POISON);
         _outboundQueue.offer(poison); // NOSONAR false positive S899
-        // Wait briefly for queue processing to complete
+        // Bounded drain: at most 150ms, and the queue is cleared afterwards
+        // whatever is left. The monitor is the sender's own lifecycle lock -
+        // startup() and shutdown() are the only takers, and the send path offers
+        // to the queue without it - so holding it across the drain cannot stall
+        // a send.
         for (int i = 1; i <= 5 && !_outboundQueue.isEmpty(); i++) {
             try {
                 Thread.sleep(i * 10L);
