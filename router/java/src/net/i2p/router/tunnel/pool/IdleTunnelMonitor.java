@@ -130,7 +130,7 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
         TunnelDispatcher dispatcher = getDispatcher();
         if (dispatcher == null) {
             if (_log.shouldDebug()) {
-                _log.debug("TunnelDispatcher not yet initialized -> Skipping idle tunnel scan...");
+                _log.debug("TunnelDispatcher not yet initialized -> Skipping idle tunnel scan");
             }
             return;
         }

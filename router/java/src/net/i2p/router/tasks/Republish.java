@@ -95,12 +95,12 @@ public class Republish extends SimpleTimer2.TimedEvent {
                 long published = ri.getDate();
                 long diff = Math.abs(now - published);
                 if (diff > 60*1000) {
-                    log.logAlways(Log.WARN, "Large clock shift detected (" + DataHelper.formatDuration(diff) + "), rebuilding local RouterInfo...");
+                    log.logAlways(Log.WARN, "Large clock shift detected (" + DataHelper.formatDuration(diff) + "), rebuilding local RouterInfo");
                     _context.router().rebuildRouterInfo(); // let's just try this again and hope for better results
                     return;
                 }
             }
-            log.log(Log.CRIT, "Local RouterInfo is invalid - rebuilding a new identity...", iae);
+            log.log(Log.CRIT, "Local RouterInfo is invalid - rebuilding a new identity", iae);
             _context.router().rebuildNewIdentity();
         }
     }

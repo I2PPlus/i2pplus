@@ -393,7 +393,7 @@ public class TunnelHistory {
      * (10-minute and 1-hour windows) and by selection gates.
      */
     public void coalesceStats() {
-        if (_log.shouldDebug()) {_log.debug("Coalescing Profile Manager stats...");}
+        if (_log.shouldDebug()) {_log.debug("Coalescing Profile Manager stats");}
         _rejectRate.coalesceStats();
         _failRate.coalesceStats();
 
@@ -522,12 +522,12 @@ public class TunnelHistory {
         try {
             _rejectRate.load(props, "tunnelHistory.rejectRate", true);
         } catch (IllegalArgumentException iae) {
-            _log.warn("TunnelHistory reject rate is corrupt, resetting...", iae);
+            _log.warn("TunnelHistory reject rate is corrupt, resetting", iae);
         }
         try {
             _failRate.load(props, "tunnelHistory.failRate", true);
         } catch (IllegalArgumentException iae) {
-            _log.warn("TunnelHistory fail rate is corrupt, resetting...", iae);
+            _log.warn("TunnelHistory fail rate is corrupt, resetting", iae);
         }
     }
 

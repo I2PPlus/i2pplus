@@ -179,7 +179,7 @@ public class VMCommSystem extends CommSystemFacade {
 
                 _ctx.inNetMessagePool().add(msg, null, _from, 0);
             } catch (I2NPMessageException e) {
-                _log.error("Error reading/formatting a VM message? Something is not right...", e);
+                _log.error("Error reading/formatting a VM message? Something is not right", e);
             }
         }
         /** Return the name. */

@@ -547,7 +547,7 @@ public class PluginStarter implements Runnable {
                         String enabled = wprops.getProperty(RouterConsoleRunner.PREFIX + warName + ENABLED);
                         if (! "false".equals(enabled)) {
                             if (log.shouldInfo())
-                                log.info("Starting webapp: " + warName + "...");
+                                log.info("Starting webapp: " + warName);
                             String path = files[i].getCanonicalPath();
                             WebAppStarter.startWebApp(ctx, server, warName, path, appName);
                             pluginWars.get(appName).add(warName);

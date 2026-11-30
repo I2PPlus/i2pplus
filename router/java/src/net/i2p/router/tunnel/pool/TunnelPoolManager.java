@@ -1518,7 +1518,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 return;
             }
             if (_mgr._log.shouldInfo()) {
-                _mgr._log.info("Running Refresh LeaseSets Job...");
+                _mgr._log.info("Running Refresh LeaseSets Job");
             }
             List<TunnelPool> pools = new ArrayList<>();
             _mgr.listPools(pools);

@@ -123,8 +123,8 @@ class OutboundMessageDistributor {
             }
             if (_log.shouldInfo())
                 _log.info("Outbound distributor to [" + target.toShortBase64()
-                           + "]" + (tunnel != null ? "." + tunnel.getTunnelId() + "" : "")
-                           + " -> No local info, searching...");
+                           + "]" + (tunnel != null ? "." + tunnel.getTunnelId() : "")
+                           + " -> No local info, searching");
             // TODO - should we set the search timeout based on the message timeout,
             // or is that a bad idea due to clock skews?
             _context.netDb().lookupRouterInfo(target, new DistributeJob(_context, msg, target, tunnel), null, MAX_DISTRIBUTE_TIME);

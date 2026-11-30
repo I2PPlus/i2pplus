@@ -2425,7 +2425,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
 
         if (filtered.isEmpty() && !peers.isEmpty()) {
             if (log.shouldWarn()) {
-                log.warn("All selected peers were ghosts -> Returning empty to allow fallback selection...");
+                log.warn("All selected peers were ghosts -> Returning empty to allow fallback selection");
             }
             return new ArrayList<Hash>(0);
         }

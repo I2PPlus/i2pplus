@@ -71,7 +71,7 @@ class FloodfillMonitorJob extends JobImpl {
         if (!getContext().commSystem().isRunning()) {
             // Avoid deadlock in the transports through here via Router.rebuildRouterInfo() at startup
             if (_log.shouldWarn()) {
-                _log.warn("Attempted to initialize Floodfill Monitor before comm system started, requeuing...");
+                _log.warn("Attempted to initialize Floodfill Monitor before comm system started, requeuing");
             }
             requeue(100);
             return;
@@ -102,7 +102,7 @@ class FloodfillMonitorJob extends JobImpl {
                 }
             } else {
                 routerInfoFlood.runJob();
-                if (_log.shouldDebug()) {_log.logAlways(Log.DEBUG, "Running FloodfillRouterInfoFloodJob...");}
+                if (_log.shouldDebug()) {_log.logAlways(Log.DEBUG, "Running FloodfillRouterInfoFloodJob");}
             }
         }
         if (autoff && _log.shouldInfo()) {_log.info("Should we be a Floodfill? " + ff);}
@@ -331,7 +331,7 @@ class FloodfillMonitorJob extends JobImpl {
         if (good < MIN_FF && happy) {
             if (!wasFF) {
                 _lastChanged = now;
-                _log.logAlways(Log.INFO, "We only have " + good + " good floodfill peers and we want at least " + MIN_FF + ", enrolling as a floodfill...");
+                _log.logAlways(Log.INFO, "We only have " + good + " good floodfill peers and we want at least " + MIN_FF + ", enrolling as a floodfill");
             }
             return true;
         }
@@ -341,9 +341,9 @@ class FloodfillMonitorJob extends JobImpl {
             if (wasFF && happy) {
                 _lastChanged = now;
                 _log.logAlways(Log.INFO, "We already have " + good + " good floodfill peers and we need only " + MIN_FF + " to " + MAX_FF +
-                               ", disabling floodfill role...");
+                               ", disabling floodfill role");
             } else if (wasFF && !happy) {
-                _log.logAlways(Log.INFO, "We are no longer reachable, disabling floodfill role...");
+                _log.logAlways(Log.INFO, "We are no longer reachable, disabling floodfill role");
             }
             return false;
         }

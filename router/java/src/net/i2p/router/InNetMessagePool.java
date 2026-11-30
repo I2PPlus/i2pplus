@@ -451,7 +451,7 @@ public class InNetMessagePool implements Service {
                 break;
             case DatabaseLookupMessage.MESSAGE_TYPE:
                 if (_log.shouldDebug())
-                    _log.debug("Dropping NetDb lookup due to throttling...");
+                    _log.debug("Dropping NetDb lookup due to throttling");
                 break;
             default:
                 if (_log.shouldWarn()) {

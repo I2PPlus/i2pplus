@@ -905,7 +905,7 @@ public class JobQueue {
             }
         } else if (_log.shouldWarn()) {
             if (_queueRunners.size() == numThreads) {_log.warn("Already have " + numThreads + " threads");}
-            else {_log.warn("Already have " + _queueRunners.size() + " threads, not decreasing...");}
+            else {_log.warn("Already have " + _queueRunners.size() + " threads, not decreasing");}
         }
     }
 

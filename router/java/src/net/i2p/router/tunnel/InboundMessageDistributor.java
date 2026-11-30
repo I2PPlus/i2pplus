@@ -70,7 +70,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
             _clientNickname = "NULL/EXPL";
             _msgIDBloomXor = RandomSource.getInstance().nextLong(I2NPMessage.MAX_ID_VALUE);
             if (_log.shouldLog(Log.DEBUG))
-                _log.debug("Initializing NULL or Exploratory InboundMessageDistributor...");
+                _log.debug("Initializing NULL or Exploratory InboundMessageDistributor");
         }
     }
 

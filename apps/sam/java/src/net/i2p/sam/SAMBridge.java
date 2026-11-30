@@ -515,7 +515,7 @@ public class SAMBridge implements Runnable, ClientApp {
         if (handlers != null) {
             for (Handler handler : handlers) {
                 if (_log.shouldDebug())
-                    _log.debug("Stopping " + handler + "...");
+                    _log.debug("Stopping " + handler);
                 handler.stopHandling();
             }
         }

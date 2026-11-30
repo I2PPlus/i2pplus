@@ -1726,7 +1726,7 @@ public class BuildHandler implements Runnable {
         if (timeDiff > maxAge) {
             _context.statManager().addRateData("tunnel.rejectTooOld", 1);
             if (_log.shouldWarn()) {
-                _log.warn("Dropping HOSTILE Tunnel Request -> Too old... replay attack? " + DataHelper.formatDuration(timeDiff) + req);
+                _log.warn("Dropping HOSTILE Tunnel Request -> Too old, a possible replay attack * Age: " + DataHelper.formatDuration(timeDiff) + req);
             }
             if (from != null) {
                 _context.commSystem().mayDisconnect(from);

@@ -44,18 +44,18 @@ public class Restarter implements Runnable {
         long start = System.currentTimeMillis();
         _context.router().eventLog().addEvent(EventLog.SOFT_RESTART);
         Log log = _context.logManager().getLog(Router.class);
-        log.warn("Performing a soft restart...");
-        log.logAlways(Log.WARN, "Stopping the Client Manager...");
+        log.warn("Performing a soft restart");
+        log.logAlways(Log.WARN, "Stopping the Client Manager");
         // NOTE: DisconnectMessageHandler keys off "restart"
         try {_context.clientManager().shutdown("Router restart");}
         catch (Throwable t) {log.log(Log.CRIT, "Error stopping the Client Manager -> " + t.getMessage());} // NOSONAR restart path
-        log.logAlways(Log.WARN, "Stopping the Comm system...");
+        log.logAlways(Log.WARN, "Stopping the Comm system");
         _context.bandwidthLimiter().reinitialize();
         try {_context.messageRegistry().restart();}
         catch (Throwable t) {log.log(Log.CRIT, "Error restarting the Message Registry -> " + t.getMessage());} // NOSONAR restart path
         try {_context.commSystem().restart();}
         catch (Throwable t) {log.log(Log.CRIT, "Error restarting the Comm System -> " + t.getMessage());} // NOSONAR restart path
-        log.logAlways(Log.WARN, "Stopping the Tunnel Manager...");
+        log.logAlways(Log.WARN, "Stopping the Tunnel Manager");
         try {_context.tunnelManager().restart();}
         catch (Throwable t) {log.log(Log.CRIT, "Error restarting the Tunnel Manager -> " + t.getMessage());} // NOSONAR restart path
         log.logAlways(Log.WARN, "Restarted the tunnel manager");
@@ -63,7 +63,7 @@ public class Restarter implements Runnable {
         try {Thread.sleep(10*1000L);} catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
         _context.router().setEstimatedDowntime(System.currentTimeMillis() - start);
 
-        log.logAlways(Log.WARN, "Restarting the Client Manager...");
+        log.logAlways(Log.WARN, "Restarting the Client Manager");
         try {_context.clientMessagePool().restart();}
         catch (Throwable t) {log.log(Log.CRIT, "Error restarting the ClientMessagePool -> " + t.getMessage());} // NOSONAR restart path
         try {_context.clientManager().startup();}

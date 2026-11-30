@@ -390,18 +390,18 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         super.publish(localRouterInfo);
         // Wait until we've read in the RI's so we can find the closest floodfill
         if (!isInitialized()) {
-            if (_log.shouldInfo()) {_log.info("Attempted to publish our RouterInfo before NetDb initialized, will retry shortly...");}
+            if (_log.shouldInfo()) {_log.info("Attempted to publish our RouterInfo before NetDb initialized, will retry shortly");}
             return;
         }
         // No use sending if we have no addresses, unless maybe we used to have addresses? Not worth it...
         if (localRouterInfo.getAddresses().isEmpty()) {return;}
         if (_context.router().getUptime() > PUBLISH_JOB_DELAY) {
-            _log.info("Publishing our RouterInfo...");
+            _log.info("Publishing our RouterInfo");
             sendStore(localRouterInfo.getIdentity().calculateHash(), localRouterInfo, null, null, PUBLISH_TIMEOUT, null);
         } else {
             // Transports may rapidly force republishes at startup as they collect addresses and reachability status from UPnP,
             // peers, and peer testing so "debounce" them by delaying slightly
-            _log.info("Delaying slightly before publishing our RouterInfo...");
+            _log.info("Delaying slightly before publishing our RouterInfo");
             DelayedPublish dp = new DelayedPublish(localRouterInfo);
             dp.schedule(3*1000L);
         }
@@ -430,13 +430,13 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             // Clock may skew during startup so we do an exact == check, not <=
             if (latest.getDate() == localRouterInfo.getDate()) {
                 if (shouldLog) {
-                    _log.warn("Publishing our RouterInfo after delay" + (_log.shouldInfo() ? ": " + localRouterInfo : "..."));
+                    _log.warn("Publishing our RouterInfo after delay" + (_log.shouldInfo() ? ": " + localRouterInfo : ""));
                 }
                 sendStore(localRouterInfo.getIdentity().calculateHash(), localRouterInfo, null, null, PUBLISH_TIMEOUT, null);
             } else {
                 // Do nothing, there's another one of these right behind us
                 if (shouldLog) {
-                    _log.warn("RouterInfo changed, not publishing old one" + (_log.shouldInfo() ? ": " + localRouterInfo : "..."));
+                    _log.warn("RouterInfo changed, not publishing old one" + (_log.shouldInfo() ? ": " + localRouterInfo : ""));
                 }
             }
         }
@@ -790,7 +790,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             _context.commSystem().processMessage(m);
             flooded++;
             if (_log.shouldDebug()) {
-                _log.debug("Flooding the entry for [" + key.toShortBase32() + "] to [" + peer.toShortBase64() + "]...");
+                _log.debug("Flooding the entry for [" + key.toShortBase32() + "] to [" + peer.toShortBase64() + "]");
             }
             if (flooded >= MAX_TO_FLOOD) {break;}
         }
@@ -971,7 +971,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         // Client sub-DBs cannot use exploratory tunnels (reply routing needs the
         // client's session); those searches are delegated to the main NetDb.
         if (key == null) {
-            if (_log.shouldWarn()) {_log.warn("NULL key search requested -> Failing callbacks...");}
+            if (_log.shouldWarn()) {_log.warn("NULL key search requested -> Failing callbacks");}
             failSearchCallbacks(onFindJob, onFailedLookupJob);
             return null;
         } else if (fromLocalDest == null && isClientDb()) {
@@ -1031,7 +1031,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             } else {
                 if (_log.shouldDebug()) {
                     _log.debug("Deferred Search for [" + key.toShortBase32() + "] with " +
-                               _activeFloodQueries.size() + " in progress...");
+                               _activeFloodQueries.size() + " in progress");
                 }
                 searchJob.addDeferred(onFindJob, onFailedLookupJob, timeoutMs, isLease);
                 // not necessarily LS
@@ -1327,7 +1327,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Initiating Floodfill Lookup of [" + peer.toShortBase64() + "] before dropping..." +
+            _log.debug("Initiating Floodfill Lookup of [" + peer.toShortBase64() + "] before dropping" +
                        "\n* Published: " + new Date(info.getPublished()));
         }
         search(peer, new DropLookupFoundJob(_context, peer, info), new DropLookupFailedJob(_context, peer, info), 8*1000L, false);

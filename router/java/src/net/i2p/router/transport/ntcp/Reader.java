@@ -190,7 +190,7 @@ public class Reader {
         public void stop() { _stop = true; }
 
         public void run() {
-            if (_log.shouldInfo()) _log.info("Starting NTCP Reader...");
+            if (_log.shouldInfo()) _log.info("Starting NTCP Reader");
             NTCPConnection con = null;
             while (!_stop) {
                 Tuner.adjustHandlerPriority();
@@ -244,7 +244,7 @@ public class Reader {
                     if (_log.shouldDebug()) {_log.debug("End read for " + con);}
                 }
             }
-            if (_log.shouldInfo()) {_log.info("Stopping NTCP Reader...");}
+            if (_log.shouldInfo()) {_log.info("Stopping NTCP Reader");}
         }
     }
 

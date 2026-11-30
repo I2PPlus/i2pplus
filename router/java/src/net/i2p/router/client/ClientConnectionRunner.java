@@ -1169,7 +1169,7 @@ class ClientConnectionRunner {
                 if ((requested != null) && (requested.getEarliestLeaseDate() > ours)) {
                     // theirs is newer
                     if (_log.shouldDebug())
-                        _log.debug("Already requesting, theirs is newer -> Doing nothing... " + state);
+                        _log.debug("Already requesting, theirs is newer -> Doing nothing * " + state);
                 } else {
                     // ours is newer, so wait a few secs and retry
                     if (set.getDestination() == null)
@@ -1182,7 +1182,7 @@ class ClientConnectionRunner {
                     sp.rerequestTimer = timer;
                     timer.schedule(3*1000L);
                     if (_log.shouldDebug())
-                        _log.debug("Already requesting, ours is newer -> Waiting for 3 sec... " + state);
+                        _log.debug("Already requesting, ours is newer -> Waiting 3s before retrying * " + state);
                 }
                 // fire onCreated?
                 return; // already requesting
@@ -1197,7 +1197,7 @@ class ClientConnectionRunner {
                     sp.rerequestTimer = timer;
                     timer.schedule(1000);
                     if (_log.shouldDebug())
-                        _log.debug("No current LeaseSet and no Outbound tunnels -> Waiting 1 sec to request [" + h.toShortBase32() + "]...");
+                        _log.debug("No current LeaseSet and no Outbound tunnels -> Waiting 1 sec to request [" + h.toShortBase32() + "]");
                     return;
                 } else {
                     // so the timer won't fire off with an older LS request

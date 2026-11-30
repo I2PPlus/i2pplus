@@ -226,7 +226,7 @@ public class PeerTestJob extends JobImpl {
      */
     public synchronized void stopTesting() {
         _keepTesting = false;
-        if (_log.shouldInfo()) {_log.info("Ending peer tests...");}
+        if (_log.shouldInfo()) {_log.info("Ending peer tests");}
     }
 
     /**

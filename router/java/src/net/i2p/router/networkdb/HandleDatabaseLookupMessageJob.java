@@ -151,7 +151,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
                  * they do not require special handling and are handled here.
                  */
                 if (_log.shouldInfo()) {
-                    _log.info("We have the published LeaseSet [" + searchKey.toShortBase64() + "] -> Answering query...");
+                    _log.info("We have the published LeaseSet [" + searchKey.toShortBase64() + "] -> Answering query");
                 }
                 getContext().statManager().addRateData("netDb.lookupsMatchedReceivedPublished", 1);
                 sendData(searchKey, ls, fromKey, toTunnel);

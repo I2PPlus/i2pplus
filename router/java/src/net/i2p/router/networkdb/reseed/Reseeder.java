@@ -399,7 +399,7 @@ public class Reseeder {
             _isRunning = true;
             _checker.setError("");
             _checker.setStatus(_t("Initiating Reseed") + "&hellip;");
-            _log.info("Starting Reseed process...");
+            _log.info("Starting Reseed process");
             int total;
             if (_url != null) {
                 String lc = _url.getPath().toLowerCase(Locale.US);
@@ -690,7 +690,7 @@ public class Reseeder {
 
             for (int i = 0; i < urlList.size() && _isRunning; i++) {
                 if (_context.router().gracefulShutdownInProgress()) {
-                    _log.info("Reseed aborted, shutdown in progress...");
+                    _log.info("Reseed aborted, shutdown in progress");
                     return total;
                 }
                 URI url = urlList.get(i);

@@ -87,7 +87,7 @@ final class MuxedPQEngine {
                 return rv;
             }
             if (debug)
-                _log.debug("Ratchet tag not found before PQ -> Attempting to use PQ tag...");
+                _log.debug("Ratchet tag not found before PQ -> Attempting to use PQ tag");
         }
 
         // PQ Tag
@@ -98,7 +98,7 @@ final class MuxedPQEngine {
             return rv;
         }
         if (debug)
-            _log.debug("PQ tag not found -> Attempting fallback to ratchet tag...");
+            _log.debug("PQ tag not found -> Attempting fallback to ratchet tag");
 
         if (!preferRatchet) {
             // Ratchet Tag
@@ -109,7 +109,7 @@ final class MuxedPQEngine {
                 return rv;
             }
             if (debug)
-                _log.debug("Fallback ratchet tag not found -> Attempting to create a new session...");
+                _log.debug("Fallback ratchet tag not found -> Attempting to create a new session");
         }
 
         // New Session attempts
@@ -124,7 +124,7 @@ final class MuxedPQEngine {
                 return rv;
             }
             if (debug)
-                _log.debug("Ratchet new session decryption failed before PQ -> Attempting PQ new session...");
+                _log.debug("Ratchet new session decryption failed before PQ -> Attempting PQ new session");
         }
 
         // PQ DH

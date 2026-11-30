@@ -2297,7 +2297,7 @@ class PeerTestManager {
             if (ri.getPublished() < 0) {
                 if (_log.shouldWarn()) {
                     _log.warn("Invalid publication date in RouterInfo [" +
-                              ri.getIdentity().calculateHash().toShortBase64() + "] -> Banning...");
+                              ri.getIdentity().calculateHash().toShortBase64() + "] -> Banning");
                 }
                 return;
             }

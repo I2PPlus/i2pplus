@@ -999,7 +999,7 @@ public class Router implements RouterClock.ClockShiftListener {
             }
         }
         if (changed && _context.netDb().isInitialized()) {
-            if (_log.shouldWarn()) {_log.warn("NetDb ready -> Publishing our RouterInfo...");}
+            if (_log.shouldWarn()) {_log.warn("NetDb ready -> Publishing our RouterInfo");}
 
             // Any previous calls to netdb().publish() did not actually publish, because netdb init was not complete
             Republish r = new Republish(_context);
@@ -1726,7 +1726,7 @@ public class Router implements RouterClock.ClockShiftListener {
         else if (exitCode == 4) {exitString = "hard restart";}
         else if (exitCode == 5) {exitString = "graceful restart";}
         else if (exitCode == 10) {exitString = "forced restart (Out of Memory error)";}
-        if (exitCode >= 2) {_log.log(Log.CRIT, "Initiating " + exitString + "...");}
+        if (exitCode >= 2) {_log.log(Log.CRIT, "Initiating " + exitString);}
         // So we can get all the way to the end
         // No, you can't do Thread.currentThread.setDaemon(false)
         if (_killVMOnEnd) {
@@ -1788,7 +1788,7 @@ public class Router implements RouterClock.ClockShiftListener {
         // we will wait below for the I2CP disconnect messages to get to them.
         boolean waitForClients = _killVMOnEnd && !_context.clientManager().listClients().isEmpty();
         int delay = 2000;
-        if (_log.shouldWarn()) {_log.warn("Stopping ClientManager...");}
+        if (_log.shouldWarn()) {_log.warn("Stopping ClientManager");}
         try {_context.clientManager().shutdown();}
         catch (Throwable t) {_log.error("[ClientManager] " + t.getMessage());} // NOSONAR shutdown path
         if (waitForClients) {
@@ -1796,7 +1796,7 @@ public class Router implements RouterClock.ClockShiftListener {
             // so they can shut down correctly before the JVM goes away
             try {Thread.sleep(delay);} catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
             if (_log.shouldWarn()) {
-                _log.warn("Done waiting " + delay + "ms for clients to disconnect, terminating subsystems...");
+                _log.warn("Done waiting " + delay + "ms for clients to disconnect, terminating subsystems");
             }
         }
 

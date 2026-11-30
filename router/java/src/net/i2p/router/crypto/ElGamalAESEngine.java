@@ -382,7 +382,7 @@ public final class ElGamalAESEngine {
         if (decrypted == null) {
             // it begins with a valid session tag, but thats just a coincidence.
             if (_log.shouldWarn())
-                _log.warn("Decrypting looks negative (existing key fails with existing tag) - let's try as a new one...");
+                _log.warn("Decrypting looks negative (existing key fails with existing tag) - let's try as a new one");
             byte[] rv = decryptNewSession(data, targetPrivateKey, foundTags, usedKey, foundKey);
             if (_log.shouldWarn()) {
                 if (rv == null)

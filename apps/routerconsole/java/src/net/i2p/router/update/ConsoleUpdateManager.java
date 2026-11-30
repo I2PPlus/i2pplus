@@ -1450,7 +1450,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
             _context.router().saveConfig(NewsHelper.PROP_LAST_UPDATE_TIME, Long.toString(modtime));
 
             if ("install".equals(policy)) {
-                _log.log(Log.CRIT, "Update was downloaded and verified, restarting to install it...");
+                _log.log(Log.CRIT, "Update was downloaded and verified, restarting to install it");
                 updateStatus("<b class=volatile>" + _t("Update verified") + "</b><br>" + _t("Restarting") + "...");
                 restart();
             } else {

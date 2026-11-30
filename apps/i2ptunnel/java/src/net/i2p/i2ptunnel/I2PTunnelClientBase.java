@@ -598,7 +598,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                         // Only log after multiple consecutive failures (3+) to avoid noise during normal startup
                         // Users don't need to see "retrying" messages - they'll see "Tunnel started" on success
                         if (retries >= 3 && log != null) {
-                            log.log("Tunnel build struggling (" + retries + "/" + MAX_RETRIES + "), continuing...");
+                            log.log("Tunnel build struggling (" + retries + "/" + MAX_RETRIES + "), continuing");
                         }
                     } else {
                         String msg;
@@ -988,7 +988,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                     // outcome is reported once, after the walk.
                     if (_log.shouldDebug()) {
                         _log.debug("Connect failed (tunnel " + i + "/" + tunnelCount + "): " +
-                                   e.getMessage() + (more ? ", retrying..." : ", giving up"));
+                                   e.getMessage() + (more ? ", retrying" : ", giving up"));
                     }
                     if (!more) {break;}
                 }
@@ -1751,7 +1751,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                     try {Thread.sleep(500);}
                     catch (InterruptedException ie) {Thread.currentThread().interrupt(); /* ignored */ }
                     if (!open) {
-                        _log.info("Tunnel on " + address + ":" + localPort + " restarting...");
+                        _log.info("Tunnel on " + address + ":" + localPort + " restarting");
                         notifyEvent("openBaseClientResult", "started");
                         return;
                     }

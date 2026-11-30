@@ -190,7 +190,7 @@ class TransientDataStore implements DataStore {
         if (_log.shouldDebug()) {
             _log.debug((isRI ? "Sending RouterInfo" : "Saving LeaseSet") + " [" +
                        (isRI ? key.toShortBase64() : key.toShortBase32()) + "] to persistent datastore" +
-                       (isRI ? " for processing" : "") + "...");
+                       (isRI ? " for processing" : ""));
         }
         DatabaseEntry old = _data.putIfAbsent(key, data);
         boolean rv = false;

@@ -120,9 +120,9 @@ class RefreshRoutersJob extends JobImpl {
     private void logSuspendedReason() {
         RouterContext ctx = getContext();
         if (ctx.jobQueue().getMaxLag() > 500)
-            _log.info("Job lag over 500ms, suspending Refresh Routers job...");
+            _log.info("Job lag over 500ms, suspending Refresh Routers job");
         else if (ctx.commSystem().getStatus() == Status.DISCONNECTED)
-            _log.info("Network disconnected, suspending Refresh Routers job...");
+            _log.info("Network disconnected, suspending Refresh Routers job");
     }
 
     /**

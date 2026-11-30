@@ -1323,7 +1323,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                         // an IPv6 bracket, so nothing above resolved it. The proxy
                         // does no name resolution of its own; deny rather than guess.
                         if (_log.shouldWarn()) {
-                            _log.warn("[HTTPClient] Malformed hostname " + request + " - aborting...");
+                            _log.warn("[HTTPClient] Malformed hostname " + request + " - aborting");
                         }
                         writeErrorPage(out, reader, "denied", ERR_REQUEST_DENIED);
                         return;
@@ -1588,9 +1588,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             if (result != AuthResult.AUTH_GOOD) {
                 if (_log.shouldWarn()) {
                     if (authorization != null) {
-                        _log.warn(getPrefix(requestId) + "Auth failed, sending 407 again...");
+                        _log.warn(getPrefix(requestId) + "Auth failed, sending 407 again");
                     } else {
-                        _log.warn(getPrefix(requestId) + "Auth required, sending 407...");
+                        _log.warn(getPrefix(requestId) + "Auth required, sending 407");
                     }
                 }
                 try {
@@ -1814,7 +1814,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                     if (destination != null && destination.length() > 20) {
                         destName = destination.substring(0,15) + "...";
                     }
-                    _log.warn("[HTTPClient] Unable to resolve " + destName + "..." +
+                    _log.warn("[HTTPClient] Unable to resolve " + destName +
                               (usingWWWProxy ? " (Outproxy)" : "") + "\n* Request: " + targetRequest);
                 }
                 String header;

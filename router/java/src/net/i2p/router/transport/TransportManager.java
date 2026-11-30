@@ -647,7 +647,7 @@ public class TransportManager implements TransportEventListener {
             _upnpRefresher.schedule(UPNP_REFRESH_TIME);
         }
         configTransports();
-        _log.debug("Starting up the Transport Manager...");
+        _log.debug("Starting up the Transport Manager");
         // Let's do this in a predictable order to make testing easier
         // Start NTCP first so it can get notified from SSU
         List<Transport> tps = new ArrayList<>();

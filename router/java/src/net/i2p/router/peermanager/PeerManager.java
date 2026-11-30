@@ -190,7 +190,7 @@ class PeerManager {
             else if (start - _lastStore > STORE_TIME) {
                 _lastStore = start;
                 try {
-                    _log.info("Started writing peer profiles to disk...");
+                    _log.info("Started writing peer profiles to disk");
                     storeProfiles();
                     long finished = System.currentTimeMillis();
 
@@ -220,7 +220,7 @@ class PeerManager {
         long cutoff = now - EXPIRE_AGE;
         // lock in case shutdown bumps into periodic store
         if (!_storeLock.compareAndSet(false, true)) {
-            _log.error("Cannot write profiles to disk, storelock is enabled...");
+            _log.error("Cannot write profiles to disk, storelock is enabled");
             return;
         }
         int i = 0;

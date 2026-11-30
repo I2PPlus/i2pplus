@@ -179,7 +179,7 @@ class SAMStreamSession implements SAMMessageSess {
 
         _isOwnSession = true;
         if (_log.shouldDebug())
-            _log.debug("Creating I2PSocketManager...");
+            _log.debug("Creating I2PSocketManager");
         try {
             // we do it this way so we get exceptions
             socketMgr = I2PSocketManagerFactory.createDisconnectedManager(destStream,
@@ -324,7 +324,7 @@ class SAMStreamSession implements SAMMessageSess {
             opts.setConnectTimeout((long) 60 * 1000);
 
         if (_log.shouldDebug())
-            _log.debug("Connecting new I2PSocket...");
+            _log.debug("Connecting new I2PSocket");
 
 	// blocking connection (SAMv1)
 

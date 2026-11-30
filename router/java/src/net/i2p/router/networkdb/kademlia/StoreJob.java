@@ -655,7 +655,7 @@ abstract class StoreJob extends JobImpl {
         }
         if (replyTunnel == null) {
             if (_log.shouldWarn()) {
-                _log.warn("No Inbound Exploratory tunnels for reply - delaying...");
+                _log.warn("No Inbound Exploratory tunnels for reply - delaying");
             }
             // continueSending() above did an addPending() so remove it here.
             // This means we will skip the peer next time, can't be helped for now
@@ -703,7 +703,7 @@ abstract class StoreJob extends JobImpl {
             ctx.tunnelDispatcher().dispatchOutbound(sent, outTunnel.getSendTunnelId(0), null, to);
         } else {
             if (_log.shouldWarn()) {
-                _log.warn("No Outbound Exploratory tunnels to send a DbStore out - delaying...");
+                _log.warn("No Outbound Exploratory tunnels to send a DbStore out - delaying");
             }
             // continueSending() above did an addPending() so remove it here.
             // This means we will skip the peer next time, can't be helped for now

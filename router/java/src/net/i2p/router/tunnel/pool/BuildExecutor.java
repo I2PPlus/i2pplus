@@ -2817,7 +2817,7 @@ public class BuildExecutor implements Runnable {
                         if (!_repoll) {
                             if (_log.shouldDebug()) {
                                 _log.debug("No tunnel to build with (Allowed / Requested: " + allowed + " / " +
-                                           wanted.size() + ") -> Waiting for a moment...");
+                                           wanted.size() + ") -> Waiting for a moment");
                             }
                             try {
                                 int noTunnelWait = 250 + _context.random().nextInt(250);

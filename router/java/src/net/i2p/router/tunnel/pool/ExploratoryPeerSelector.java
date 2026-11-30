@@ -289,7 +289,7 @@ import net.i2p.util.SystemVersion;
 
                 if (closest.isEmpty() && ctx.commSystem().getEstablished().isEmpty()) {
                     if (log.shouldWarn()) {
-                        log.warn("Firewalled router with no established connections -> Allowing 0-hop exploratory tunnel...");
+                        log.warn("Firewalled router with no established connections -> Allowing 0-hop exploratory tunnel");
                     }
                     return new ArrayList<>(1); // Empty list = 0-hop tunnel
                 }

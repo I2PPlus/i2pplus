@@ -226,7 +226,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
         final boolean verbose = !Boolean.parseBoolean(props.getProperty("SILENT"));
 
-        if (_log.shouldDebug()) _log.debug("Dispatching async STREAM CONNECT...");
+        if (_log.shouldDebug()) _log.debug("Dispatching async STREAM CONNECT");
 
         // Unregister from pool before handing off so the selector stops
         // reading from this handler's socket immediately.
@@ -455,7 +455,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                 }
                 if (i2ps != null) break;
                 if (_log.shouldDebug())
-                    _log.debug("Accept poll timeout for " + nick + " —> Re-polling...");
+                    _log.debug("Accept poll timeout for " + nick + " —> Re-polling");
             }
             if (verbose)
                 handler.notifyStreamIncomingConnection(i2ps.getPeerDestination(), i2ps.getPort(), i2ps.getLocalPort());

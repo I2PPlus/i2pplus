@@ -379,10 +379,10 @@ class TunnelParticipant {
         long expiration = now + 20_000;
         if (shouldLogInfo) {
             if (originalExpiration <= 0) {
-                _log.info(msg + " had no expiration set -> Resetting to 20s...");
+                _log.info(msg + " had no expiration set -> Resetting to 20s");
             } else if (originalExpiration < now) {
                 long age = now - originalExpiration;
-                _log.info(msg + " expired " + age + "ms ago -> Resetting to 20s...");
+                _log.info(msg + " expired " + age + "ms ago -> Resetting to 20s");
             }
         }
 

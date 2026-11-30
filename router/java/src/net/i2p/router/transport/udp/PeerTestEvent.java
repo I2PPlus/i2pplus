@@ -105,7 +105,7 @@ import net.i2p.util.SimpleTimer2;
                     delay /= 2;
             }
             if (_log.shouldDebug())
-                _log.debug("Rescheduling test to run in " + net.i2p.data.DataHelper.formatDuration(delay) + "...");
+                _log.debug("Rescheduling test to run in " + net.i2p.data.DataHelper.formatDuration(delay));
             schedule(delay);
         }
     }

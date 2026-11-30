@@ -110,12 +110,12 @@ public class ReseedChecker {
 
         // Logging reseed reason
         if (known <= 1) {
-            _log.logAlways(Log.INFO, "Downloading peer RouterInfos for a new I2P installation...");
+            _log.logAlways(Log.INFO, "Downloading peer RouterInfos for a new I2P installation");
         } else if (uptime > tenMinutes) {
             if (downtime > RESEED_MIN_DOWNTIME) {
-                _log.logAlways(Log.WARN, "Router has been offline for a while - refreshing NetDb...");
+                _log.logAlways(Log.WARN, "Router has been offline for a while - refreshing NetDb");
             } else if (known < MINIMUM) {
-                _log.logAlways(Log.WARN, "Less than " + MINIMUM + " RouterInfos stored on disk -> Initiating reseed...");
+                _log.logAlways(Log.WARN, "Less than " + MINIMUM + " RouterInfos stored on disk -> Initiating reseed");
             }
         }
 
@@ -224,7 +224,7 @@ public class ReseedChecker {
             }
         } else {
             if (_log.shouldWarn())
-                _log.warn("Reseed already in progress...");
+                _log.warn("Reseed already in progress -> Skipping the request");
             return false;
         }
     }
@@ -263,7 +263,7 @@ public class ReseedChecker {
             }
         } else {
             if (_log.shouldWarn())
-                _log.warn("Reseed already in progress");
+                _log.warn("Reseed already in progress -> Skipping the reseed from " + url);
             return false;
         }
     }

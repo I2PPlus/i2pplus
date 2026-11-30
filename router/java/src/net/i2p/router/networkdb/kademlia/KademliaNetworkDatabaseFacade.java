@@ -577,7 +577,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      */
     public void queueForExploration(Collection<Hash> keys) {
         if (!_initialized || isClientDb()) {
-            if (_log.shouldInfo() && !_initialized) {_log.info("Datastore not initialized -> Cannot queue keys for exploration...");}
+            if (_log.shouldInfo() && !_initialized) {_log.info("Datastore not initialized -> Cannot queue keys for exploration");}
             return;
         }
         // MAX_EXPLORE_QUEUE enforced in loop below
@@ -3367,11 +3367,11 @@ return false;
         if (!routerInfo.isCurrent(ROUTER_INFO_EXPIRATION_SHORT)) {
             for (RouterAddress ra : routerInfo.getAddresses()) {
                 if (routerInfo.getTargetAddresses("NTCP", "NTCP2").isEmpty() && ra.getOption("ihost0") == null && !isUs) {
-                    return caps + " Router [" + routerId + "] -> SSU only without Introducers and published over 15m ago";
+                    return caps + " Router [" + routerId + "]\n* SSU only without Introducers and published over 15m ago";
                 } else {
                     boolean isUnreachable = routerInfo.getCapabilities().indexOf(Router.CAPABILITY_REACHABLE) < 0;
                     if (isUnreachable && !isUs) {
-                        return caps + " Router [" + routerId + "] -> Unreachable on any transport and published over 15m ago";
+                        return caps + " Router [" + routerId + "]\n* Unreachable on any transport and published over 15m ago";
                     }
                 }
             }
@@ -3409,7 +3409,7 @@ return false;
                 return "Published " + DataHelper.formatDuration(age) + " ago";
             }
             if (_log.shouldWarn()) {
-                _log.warn("Even though RouterInfo [" + routerId + "] is STALE, we have only " + existing + " peers left - not dropping...");
+                _log.warn("Even though RouterInfo [" + routerId + "] is STALE, we have only " + existing + " peers left - not dropping");
             }
         }
         return null;

@@ -203,7 +203,7 @@ class ClientManager {
      */
     public synchronized void shutdown(String msg) {
         _isStarted = false;
-        _log.info("Shutting down the ClientManager...");
+        _log.info("Shutting down the ClientManager");
         for (ClientListenerRunner listener : _listeners) {listener.stopListening();}
         _listeners.clear();
         // CHM values() iterator is thread-safe, no external sync needed
@@ -280,7 +280,7 @@ class ClientManager {
             runner.startRunning();
             synchronized (_pendingRunners) {_pendingRunners.add(runner);}
         } catch (IOException ioe) {
-            _log.error("Error starting up the ClientConnection Runner...", ioe);
+            _log.error("Error starting up the ClientConnection Runner", ioe);
             runner.stopRunning();
         }
     }

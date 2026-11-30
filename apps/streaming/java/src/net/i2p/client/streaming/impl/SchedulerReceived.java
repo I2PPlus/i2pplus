@@ -1,6 +1,7 @@
 package net.i2p.client.streaming.impl;
 
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 
 /**
  * Scheduler used after receiving an inbound connection but before
@@ -46,7 +47,7 @@ class SchedulerReceived extends SchedulerImpl {
         if (timeTillSend <= 0) {
             if (con.getNextSendTime() > 0) {
                 if (_log.shouldDebug())
-                    _log.debug("Received connection... send a packet");
+                    _log.debug("Send time passed for a received connection -> Sending the packet");
                 con.sendAvailable();
                 con.setNextSendTime(-1);
             } else {
@@ -55,7 +56,8 @@ class SchedulerReceived extends SchedulerImpl {
             }
         } else {
             if (_log.shouldDebug())
-                _log.debug("Received connection... time until next send: " + timeTillSend);
+                _log.debug("Rescheduling a received connection's send"
+                           + " -> Next send in: " + DataHelper.formatDuration(timeTillSend));
             reschedule(timeTillSend, con);
         }
     }

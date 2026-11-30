@@ -1159,7 +1159,7 @@ public class TunnelController implements Logging {
                 }
             }
             if (_state != TunnelState.STOPPED && _log.shouldWarn())
-                _log.warn("Tunnel [" + getName() + "] didn't stop after 10s -> Forcing restart...");
+                _log.warn("Tunnel [" + getName() + "] didn't stop after 10s -> Forcing restart");
         }
         startTunnel();
     }

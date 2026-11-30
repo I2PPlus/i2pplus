@@ -1706,7 +1706,7 @@ public class ProfileOrganizer {
         if (stillSelecting(howMany, matches)) {
             if (_log.shouldDebug()) {
                 _log.debug("Need " + howMany + " Fast peers in tier -> " + matches.size() +
-                           " found, selecting remainder from High Capacity tier...");
+                           " found, selecting remainder from High Capacity tier");
             }
             selectHighCapacityPeers(remainingToSelect(howMany, matches), exclude, matches, mask, ipSet);
         }
@@ -1738,7 +1738,7 @@ public class ProfileOrganizer {
         if (stillSelecting(howMany, matches)) {
             if (_log.shouldDebug())
                 _log.debug("Need " + howMany + " Fast peers in tier -> " + matches.size() +
-                           " found, selecting remainder from High Capacity tier...");
+                           " found, selecting remainder from High Capacity tier");
             selectHighCapacityPeers(remainingToSelect(howMany, matches), exclude, matches, mask, ipSet);
         }
     }
@@ -1822,7 +1822,7 @@ public class ProfileOrganizer {
         if (stillSelecting(howMany, matches)) {
             if (_log.shouldDebug()) {
                 _log.debug("Need " + (howMany > 1 ? "High Capacity peers" : "High Capacity peer") +
-                           " in tier -> " + matches.size() + " found, selecting from non-failing peers...");
+                           " in tier -> " + matches.size() + " found, selecting from non-failing peers");
             }
             selectNotFailingPeers(remainingToSelect(howMany, matches), exclude, matches, mask, ipSet);
         }
@@ -2200,7 +2200,7 @@ public class ProfileOrganizer {
     private void selectRemainderFromAllPeers(int howMany, Set<Hash> exclude, Set<Hash> matches, double buildSuccess) {
         if (_log.shouldDebug()) {
             _log.debug("Need " + howMany + " Not Failing peers -> " + matches.size() +
-                       " found, selecting remainder from general peers...");
+                       " found, selecting remainder from general peers");
         }
 
         Set<Hash> allPeers = selectAllPeers();
@@ -4313,7 +4313,7 @@ public class ProfileOrganizer {
 
         if (_log.shouldInfo()) {
             _log.info("Profiles stored in RAM (" + _notFailingPeers.size() +
-                      ") exceeds hard limit of " + maxProfiles + " -> Evicting lowest quality profiles...");
+                      ") exceeds hard limit of " + maxProfiles + " -> Evicting lowest quality profiles");
         }
 
         // Build list of profiles eligible for eviction (not in critical tiers)

@@ -1401,7 +1401,7 @@ public int getEstimatedRTT(Hash peer) {
      */
     public synchronized void startListening() {
         if (_pumper.isAlive()) return;
-        if (_log.shouldWarn()) _log.warn("Starting NTCP transport listening...");
+        if (_log.shouldWarn()) _log.warn("Starting NTCP transport listening");
 
         startIt();
         RouterAddress addr = configureLocalAddress();
@@ -1821,7 +1821,7 @@ public int getEstimatedRTT(Hash peer) {
      * Caller must sync.
      */
     private void stopWaitAndRestart() {
-        if (_log.shouldWarn()) {_log.warn("Halting NTCP to change address...");}
+        if (_log.shouldWarn()) {_log.warn("Halting NTCP to change address");}
         stopListening();
         // Wait for NTCP Pumper to stop so we don't end up with two...
         while (isAlive()) {
@@ -1830,7 +1830,7 @@ public int getEstimatedRTT(Hash peer) {
                 Thread.currentThread().interrupt();
             }
         }
-        if (_log.shouldWarn()) {_log.warn("Restarting NTCP transport listener...");}
+        if (_log.shouldWarn()) {_log.warn("Restarting NTCP transport listener");}
         startIt();
     }
 
@@ -2869,7 +2869,7 @@ public int getEstimatedRTT(Hash peer) {
      * before calling startListening() or {@link #restartListening}.
      */
     public synchronized void stopListening() {
-        if (_log.shouldWarn()) _log.warn("Stopping NTCP transport...");
+        if (_log.shouldWarn()) _log.warn("Stopping NTCP transport");
         stopCleanupJob();
         _pumper.stopPumping();
         _writer.stopWriting();

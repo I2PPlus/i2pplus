@@ -146,7 +146,7 @@ public class SendMessageDirectJob extends JobImpl {
         _targetHash = toPeer;
         if (timeoutMs < 5*1000) {
             if (_log.shouldWarn())
-                _log.warn("Very little time (" + timeoutMs + "ms) allocated to send direct message -> Setting to 10s...");
+                _log.warn("Very little time (" + timeoutMs + "ms) allocated to send direct message -> Setting to 10s");
             _expiration = ctx.clock().now() + 10*1000;
         } else {
             _expiration = timeoutMs + ctx.clock().now();
@@ -196,7 +196,7 @@ public class SendMessageDirectJob extends JobImpl {
 
         if (_router != null) {
             if (_log.shouldDebug())
-                _log.debug("Router specified, sending direct message...");
+                _log.debug("Router specified, sending direct message");
             send();
         } else {
             _router = getContext().netDb().lookupRouterInfoLocally(_targetHash);
@@ -207,7 +207,7 @@ public class SendMessageDirectJob extends JobImpl {
             } else {
                 if (!_alreadySearched) {
                     if (_log.shouldDebug())
-                        _log.debug("Router not specified, so we're looking for it...");
+                        _log.debug("Router not specified, so we're looking for it");
                     getContext().netDb().lookupRouterInfo(_targetHash, this, this,
                                                           _expiration - getContext().clock().now());
                     _searchOn = getContext().clock().now();

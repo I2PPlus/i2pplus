@@ -1559,7 +1559,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
             if (STATES_CLOSED_OR_CLOSING.contains(_state)) {return;}
             changeState(State.CLOSING);
         }
-        if (_log.shouldInfo()) {_log.info(getPrefix() + "-> Destroying the session...");}
+        if (_log.shouldInfo()) {_log.info(getPrefix() + "-> Destroying the session");}
         clearPendingLookups();
         clearCache();
         if (_availableMessages != null)
@@ -1601,7 +1601,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
      * Close the socket carefully.
      */
     private void closeSocket() {
-        if (_log.shouldInfo()) {_log.info(getPrefix() + "-> Closing the socket...");}
+        if (_log.shouldInfo()) {_log.info(getPrefix() + "-> Closing the socket");}
         // maybe not the right place for this, but let's be sure
         Destination d = _myDestination;
         if (d != null) {_context.keyRing().remove(d.calculateHash());}
@@ -1670,7 +1670,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
             if (_log.shouldError()) {_log.error(getPrefix() + "-> I2CP reconnection failed");}
         }
 
-        if (_log.shouldError()) {_log.error(getPrefix() + "-> Disconnected from the router, not trying to reconnect...");}
+        if (_log.shouldError()) {_log.error(getPrefix() + "-> Disconnected from the router, not trying to reconnect");}
 
         closeSocket();
         changeState(State.CLOSED);
@@ -1695,7 +1695,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
      */
     protected boolean reconnect() {
         closeSocket();
-        if (_log.shouldInfo()) {_log.info(getPrefix() + "-> Reconnecting...");}
+        if (_log.shouldInfo()) {_log.info(getPrefix() + "-> Reconnecting");}
         int i = 0;
         while (true) {
             long delay = BASE_RECONNECT_DELAY << i;
@@ -2363,7 +2363,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
     @Override
     public void sendBlindingInfo(BlindData bd) throws I2PSessionException {
         if (!_routerSupportsBlindingInfo) {throw new I2PSessionException("Router does not support BlindingInfo");}
-        if (_log.shouldInfo()) {_log.info("Sending BlindingInfo...");}
+        if (_log.shouldInfo()) {_log.info("Sending BlindingInfo");}
         SessionId id = _sessionId;
         if (id == null) {id = DUMMY_SESSION;}
         sendMessage_unchecked(new BlindingInfoMessage(bd, id));

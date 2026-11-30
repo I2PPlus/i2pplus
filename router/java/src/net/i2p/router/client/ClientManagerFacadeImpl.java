@@ -67,7 +67,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
      */
     @Override
     public synchronized void startup() {
-        _log.info("Starting up the Router Client Manager...");
+        _log.info("Starting up the Router Client Manager");
         int port = _context.getProperty(PROP_CLIENT_PORT, DEFAULT_PORT);
         _manager = new ClientManager(_context, port);
         _manager.start();
@@ -189,7 +189,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
                 // At least one lease is still valid, but we're within renewal window
                 if (_log.shouldInfo()) {
                     _log.info("Client [" + dest.toBase32().substring(0,8) + "] leases expiring in " +
-                              DataHelper.formatDuration(timeToExpiration) + " -> Requesting renewal...");
+                              DataHelper.formatDuration(timeToExpiration) + " -> Requesting renewal");
                 }
                 if (_manager != null) {
                     _manager.requestLeaseSet(dest.calculateHash(), null);

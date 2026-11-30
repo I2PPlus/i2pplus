@@ -56,11 +56,11 @@ public class GracefulShutdown implements Runnable {
 
                     if (log.shouldWarn()) {
                         if (exitCode == Router.EXIT_HARD)
-                            log.warn("Shutting down after a brief delay...");
+                            log.warn("Shutting down after a brief delay");
                         else if (exitCode == Router.EXIT_HARD_RESTART)
-                            log.warn("Restarting after a brief delay...");
+                            log.warn("Restarting after a brief delay");
                         else
-                            log.warn("Graceful shutdown progress: No more tunnels, starting final shutdown...");
+                            log.warn("Graceful shutdown progress: No more tunnels, starting final shutdown");
                     }
 
                     // Brief pause for UI/state cleanup, then finalize shutdown/restart

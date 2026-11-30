@@ -182,7 +182,7 @@ public final class ByteCache extends TryCache<ByteArray> {
             bc.clear();
         }
         if (_log.shouldWarn()) {
-            _log.warn("WARNING: Low memory, clearing byte caches...");
+            _log.warn("WARNING: Low memory, clearing byte caches");
         }
     }
 

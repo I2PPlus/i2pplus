@@ -66,7 +66,7 @@ public class GarlicMessageParser {
         boolean warn = _log.shouldWarn();
         try {
             if (debug) {
-                _log.debug("Decrypting with " + encryptionKey + "...");
+                _log.debug("Decrypting with " + encryptionKey);
             }
             EncType type = encryptionKey.getType();
             if (type == EncType.ELGAMAL_2048) {
@@ -238,7 +238,7 @@ public class GarlicMessageParser {
             long expiration = DataHelper.fromLong(data, offset, 8);
             return new CloveSet(cloves, cert, msgId, expiration);
         } catch (IndexOutOfBoundsException e) {
-            throw new DataFormatException("corrupt clove set", e);
+            throw new DataFormatException("Corrupt clove set", e);
         }
     }
 

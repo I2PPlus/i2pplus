@@ -542,7 +542,7 @@ class SOCKS5Server extends SOCKSServer {
         try {
             destSock = connectToDestination(t, out);
             confirmConnection();
-            _log.debug("Connection confirmed - exchanging data...");
+            _log.debug("Connection confirmed - exchanging data");
             return destSock;
         } catch (DataFormatException e) {
             if (_log.shouldWarn())
@@ -603,7 +603,7 @@ class SOCKS5Server extends SOCKSServer {
                 throw new SOCKSException("Host not found");
             }
             if (_log.shouldDebug())
-                _log.debug("Connecting to " + logSafe(connHostName) + "...");
+                _log.debug("Connecting to " + logSafe(connHostName));
             Properties overrides = new Properties();
             I2PSocketOptions sktOpts = t.buildOptions(overrides);
             sktOpts.setPort(connPort);

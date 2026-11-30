@@ -311,7 +311,7 @@ public class ShellService implements ClientApp {
         changeState(ClientAppState.STOPPING, "ShellService: " + getName() + " stopping");
         if (_p != null) {
             if (_log.shouldDebug())
-                _log.debug("ShellService: Stopping " + getName() + "process started with ShellService " + getName() + "...");
+                _log.debug("ShellService: Stopping -> Destroying the process started with ShellService " + getName());
             _p.destroy();
         }
         changeState(ClientAppState.STOPPED, "ShellService: " + getName() + " stopped");

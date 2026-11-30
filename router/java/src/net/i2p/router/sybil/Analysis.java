@@ -280,11 +280,11 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
      */
     public void run() {
         long now = _context.clock().now();
-        _log.info("Running Sybil analysis...");
+        _log.info("Running Sybil analysis");
         Map<Hash, Points> points = backgroundAnalysis(_context.getBooleanProperty(PROP_NONFF));
         if (!points.isEmpty()) {
             try {
-                _log.info("Storing Sybil analysis...");
+                _log.info("Storing Sybil analysis");
                 _persister.store(now, points);
                 _persister.removeOld();
                 _log.info("Store complete");

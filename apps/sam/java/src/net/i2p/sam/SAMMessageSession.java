@@ -314,7 +314,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
             _session = client.createSession(destStream, props);
 
             if (_log.shouldDebug())
-                _log.debug("Connecting I2P session...");
+                _log.debug("Connecting I2P session");
             _session.connect();
             if (_log.shouldDebug())
                 _log.debug("I2P session connected");
@@ -381,7 +381,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
             if (_isOwnSession) {
                 try {
                     if (_log.shouldDebug())
-                        _log.debug("Destroying I2P session...");
+                        _log.debug("Destroying I2P session");
                     session.destroySession();
                     if (_log.shouldDebug())
                         _log.debug("I2P session destroyed");

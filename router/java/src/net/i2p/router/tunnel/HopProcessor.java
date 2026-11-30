@@ -86,7 +86,7 @@ class HopProcessor {
         boolean okIV = _validator.receiveIV(orig, offset, orig, offset + IV_LENGTH);
         if (!okIV) {
             if (_log.shouldInfo())
-                _log.info("Invalid IV, dropping at hop... " + _config);
+                _log.info("Invalid IV -> Dropping the message at a hop * " + _config);
             return false;
         }
 

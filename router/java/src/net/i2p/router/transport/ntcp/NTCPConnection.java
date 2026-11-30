@@ -1416,7 +1416,7 @@ void noteEstablishmentRtt(int rttMs) {
             size += block.getTotalLength();
             _nextMetaTime = now + (META_FREQUENCY / 2) + _context.random().nextInt(META_FREQUENCY / 2);
             if (_log.shouldDebug())
-                _log.debug("Sending NTCP2 datetime block...");
+                _log.debug("Sending NTCP2 datetime block");
         }
         // 1024 is an estimate, do final check below
         if (canSendRouterInfoBlock(size, _nextInfoTime, now)) {
@@ -1428,7 +1428,7 @@ void noteEstablishmentRtt(int rttMs) {
                 size += sz;
                 _nextInfoTime = now + (INFO_FREQUENCY / 2) + _context.random().nextInt(INFO_FREQUENCY);
                 if (_log.shouldDebug())
-                    _log.debug("Sending NTCP2 RouterInfo block...");
+                    _log.debug("Sending NTCP2 RouterInfo block");
             } // else wait until next time
         }
         int availForPad = BUFFER_SIZE - (size + NTCP2Payload.BLOCK_HEADER_SIZE);
@@ -2271,7 +2271,7 @@ void noteEstablishmentRtt(int rttMs) {
         byte[] ip = getRemoteIP();
         if (ip != null && _context.blocklist().isBlocklisted(ip)) {
                 if (_log.shouldInfo()) {
-                    _log.info("IP address " + Addresses.toString(ip) + " is blocklisted -> Closing connection...");
+                    _log.info("IP address " + Addresses.toString(ip) + " is blocklisted -> Closing connection");
                 }
                 _banned = true;
                 close();
@@ -2280,7 +2280,7 @@ void noteEstablishmentRtt(int rttMs) {
 
         if (_context.banlist().isBanlisted(peerHash)) {
             if (_log.shouldInfo()) {
-                _log.info("Router [" + peerHash.toShortBase64() + "] is banned -> Closing connection...");
+                _log.info("Router [" + peerHash.toShortBase64() + "] is banned -> Closing connection");
             }
             _banned = true;
             close();

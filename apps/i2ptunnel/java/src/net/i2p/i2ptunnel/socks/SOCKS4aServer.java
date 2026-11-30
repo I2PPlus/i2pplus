@@ -264,7 +264,7 @@ class SOCKS4aServer extends SOCKSServer {
                     throw new SOCKSException("Host not found");
                 }
                 if (_log.shouldDebug())
-                    _log.debug("Connecting to " + logSafe(connHostName) + "...");
+                    _log.debug("Connecting to " + logSafe(connHostName));
                 Properties overrides = new Properties();
                 I2PSocketOptions sktOpts = t.buildOptions(overrides);
                 sktOpts.setPort(connPort);
@@ -301,7 +301,7 @@ class SOCKS4aServer extends SOCKSServer {
                     }
                     String proxy = selectProxy(proxies, connHostName);
                     if (_log.shouldDebug())
-                        _log.debug("Connecting to port " + connPort + " proxy " + proxy + " for " + logSafe(connHostName) + "...");
+                        _log.debug("Connecting to port " + connPort + " proxy " + proxy + " for " + logSafe(connHostName));
                     try {
                         destSock = outproxyConnect(t, proxy);
                     } catch (SOCKSException se) {
@@ -314,7 +314,7 @@ class SOCKS4aServer extends SOCKSServer {
                 }
             }
             confirmConnection();
-            _log.debug("Connection confirmed - exchanging data...");
+            _log.debug("Connection confirmed - exchanging data");
         } catch (DataFormatException e) {
             closeDestSocket(destSock);
             try {

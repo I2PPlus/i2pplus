@@ -628,7 +628,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
             }
             if (_DCCServer == null) {
                 if (_log.shouldInfo())
-                    _log.info("[IRC Client] Starting DCC Server...");
+                    _log.info("[IRC Client] Starting DCC Server");
                 _DCCServer = new I2PTunnelDCCServer(sockMgr, l, I2PTunnelIRCClient.this, getTunnel());
                 String to = getTunnel().getClientOptions().getProperty(I2PClient.PROP_TUNNEL_BUILD_TIMEOUT);
                 if (to == null) getTunnel().getClientOptions().setProperty(I2PClient.PROP_TUNNEL_BUILD_TIMEOUT, "60");
@@ -654,7 +654,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
             }
             if (_DCCClientManager == null) {
                 if (_log.shouldInfo())
-                    _log.info("[IRC Client] Starting DCC Client...");
+                    _log.info("[IRC Client] Starting DCC Client");
                 _DCCClientManager = new DCCClientManager(sockMgr, l, I2PTunnelIRCClient.this, getTunnel());
             }
             tracker = _DCCClientManager;

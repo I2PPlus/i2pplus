@@ -51,7 +51,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
      * Start the peer manager and begin testing peers.
      */
     public synchronized void startup() {
-        _log.info("Starting Peer Manager...");
+        _log.info("Starting Peer Manager");
         _manager = new PeerManager(_context);
         _persistenceHelper.setUs(_context.routerHash());
         if (_testJob != null) {_testJob.startTesting(_manager);}
@@ -61,7 +61,7 @@ public class PeerManagerFacadeImpl implements PeerManagerFacade {
      * Shut down the peer manager, storing and clearing the profiles.
      */
     public synchronized void shutdown() {
-        _log.info("Shutting down Peer Manager...");
+        _log.info("Shutting down Peer Manager");
         if (_testJob != null) {_testJob.stopTesting();}
         if (_manager != null) {
             _manager.storeProfiles();

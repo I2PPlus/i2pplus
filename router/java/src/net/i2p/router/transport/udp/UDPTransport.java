@@ -751,7 +751,7 @@ public class UDPTransport extends TransportImpl {
         UDPPacket.clearCache();
 
         if (_log.shouldInfo())
-            _log.info("Starting SSU transport listener...");
+            _log.info("Starting SSU transport listener");
     }
 
     /**
@@ -1768,7 +1768,7 @@ public class UDPTransport extends TransportImpl {
                 if (!eq(_lastOurIPv4, _lastOurPortv4, ourIP, ourPort)) {
                     if (_log.shouldInfo())
                         _log.info("Router [" + from.toShortBase64() + "] told us we have a new IP/port ("
-                                  + Addresses.toString(ourIP, ourPort) + ") -> Waiting for a second opinion...");
+                                  + Addresses.toString(ourIP, ourPort) + ") -> Waiting for a second opinion");
                 } else {
                     if (!DataHelper.eq(_lastFromIPv4, 0, hisIP, 0, 2)) {
                         changeIt = true;
@@ -1785,7 +1785,7 @@ public class UDPTransport extends TransportImpl {
                 if (!eq(_lastOurIPv6, _lastOurPortv6, ourIP, ourPort)) {
                     if (_log.shouldInfo())
                         _log.info("Router [" + from.toShortBase64() + "] told us we have a new IP/port ("
-                                  + Addresses.toString(ourIP, ourPort) + ") -> Waiting for a second opinion...");
+                                  + Addresses.toString(ourIP, ourPort) + ") -> Waiting for a second opinion");
                 } else {
                     if (!DataHelper.eq(_lastFromIPv6, 0, hisIP, 0, 4)) {
                         changeIt = true;

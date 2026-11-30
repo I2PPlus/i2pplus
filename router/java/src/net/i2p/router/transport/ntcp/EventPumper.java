@@ -328,7 +328,7 @@ class EventPumper implements Runnable {
      */
     public synchronized void startPumping() {
         if (_log.shouldInfo())
-            _log.info("Starting NTCP Pumper...");
+            _log.info("Starting NTCP Pumper");
         try {
             _selector = Selector.open();
             _alive = true;
@@ -369,7 +369,7 @@ class EventPumper implements Runnable {
      */
     public void register(ServerSocketChannel chan) {
         if (_log.shouldDebug())
-            _log.debug("Registering ServerSocketChannel...");
+            _log.debug("Registering ServerSocketChannel");
         _wantsRegister.offer(chan);
         _selector.wakeup();
     }
@@ -381,7 +381,7 @@ class EventPumper implements Runnable {
      */
     public void registerConnect(NTCPConnection con) {
         if (_log.shouldDebug()) {
-            _log.debug("Registering " + con + "...");
+            _log.debug("Registering " + con);
         }
         RouterIdentity remote = con.getRemotePeer();
         if (remote != null) {

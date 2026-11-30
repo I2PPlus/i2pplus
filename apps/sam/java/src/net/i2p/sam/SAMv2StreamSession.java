@@ -103,7 +103,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         I2PSocketOptions opts = socketMgr.buildOptions(props);
         if (props.getProperty(I2PSocketOptions.PROP_CONNECT_TIMEOUT) == null) opts.setConnectTimeout((long) 60 * 1000);
 
-        if (_log.shouldDebug()) _log.debug("Connecting new I2PSocket...");
+        if (_log.shouldDebug()) _log.debug("Connecting new I2PSocket");
 
         // non-blocking connection (SAMv2)
         StreamConnector connector = new StreamConnector(id, d, opts);

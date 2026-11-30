@@ -537,7 +537,7 @@ class OutboundEstablishState {
             _remoteHostId = new RemoteHostId(bobIP, bobPort);
         }
         if (_log.shouldInfo())
-            _log.info("Introduced to " + _remoteHostId + ", attempting to establish connection...");
+            _log.info("Introduced to " + _remoteHostId + ", attempting to establish connection");
     }
 
     /**

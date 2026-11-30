@@ -76,7 +76,7 @@ class InboundEndpointProcessor {
         boolean ok = _validator.receiveIV(orig, offset, orig, offset + HopProcessor.IV_LENGTH);
         if (!ok) {
             if (_log.shouldInfo())
-                _log.info("Invalid IV, dropping at Inbound Endpoint... " + _config);
+                _log.info("Invalid IV -> Dropping the message at the inbound endpoint * " + _config);
             return false;
         }
 

@@ -122,7 +122,7 @@ class FloodfillStoreJob extends StoreJob {
         Set<Hash> attempted = _state.getAttempted();
         Job verifyJob = new FloodfillVerifyStoreJob(ctx, key, client, published, type, sentTo, attempted, _facade);
 
-        if (shouldLog) {_log.info("Succeeded sending key [" + keyB32 + "] -> Queueing Verify Store Job...");}
+        if (shouldLog) {_log.info("Succeeded sending key [" + keyB32 + "] -> Queueing Verify Store Job");}
 
         ctx.jobQueue().addJob(verifyJob);
     }
@@ -143,7 +143,7 @@ class FloodfillStoreJob extends StoreJob {
 
         RouterContext ctx = getContext();
         if (ctx.router().gracefulShutdownInProgress()) {
-            if (shouldLog) {_log.info("Skipping verify of [" + keyB64 + "] -> Shutdown/Restart in progress...");}
+            if (shouldLog) {_log.info("Skipping verify of [" + keyB64 + "] -> Shutdown/Restart in progress");}
             return true;
         }
 

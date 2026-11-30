@@ -195,7 +195,7 @@ public class HostChecker {
     private void loadConfiguration() {
         if (!_configFile.exists()) {
             if (_log.shouldInfo()) {
-                _log.info("No addressbook config.txt found -> Using default interval and concurrency values...");
+                _log.info("No addressbook config.txt found -> Using default interval and concurrency values");
             }
             return;
         }
@@ -727,7 +727,7 @@ public class HostChecker {
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Stopping HostChecker...");
+            _log.debug("Stopping HostChecker");
         }
 
         _running.set(false);
@@ -897,7 +897,7 @@ public class HostChecker {
             }
 
             if (_log.shouldInfo()) {
-                _log.info("HostChecker LeaseSet [SUCCESS] -> " + leaseSetResult.leaseSetTypes + " found for " + hostname + ", continuing with ping...");
+                _log.info("HostChecker LeaseSet [SUCCESS] -> " + leaseSetResult.leaseSetTypes + " found for " + hostname + ", continuing with ping");
             }
 
             PingResult pingResult = pingDestination(hostname, destination, leaseSetResult.leaseSetTypes, false);
@@ -1260,7 +1260,7 @@ public class HostChecker {
                 PingResult result = createPingResult(false, startTime, -1, hostname, leaseSetTypes);
                 if (saveResult) {
                     if (_log.shouldInfo()) {
-                        _log.info("HostChecker ping [FAILURE] -> No response from " + displayHostname + " " + leaseSetTypes + ", trying eephead...");
+                        _log.info("HostChecker ping [FAILURE] -> No response from " + displayHostname + " " + leaseSetTypes + ", trying eephead");
                     }
                     synchronized (_pingResults) {
                         _pingResults.put(hostname, result);
@@ -1670,7 +1670,7 @@ public class HostChecker {
             // This prevents removing all hosts during startup when naming service might not be ready
             if (currentHostnames.isEmpty() && !cachedHostnames.isEmpty()) {
                 if (_log.shouldDebug()) {
-                    _log.debug("HostChecker cleanup skipped: no current hosts available...");
+                    _log.debug("HostChecker cleanup skipped: no current hosts available");
                 }
                 return;
             }
@@ -1715,7 +1715,7 @@ public class HostChecker {
 
             // Wait for HTTP proxy to be ready
             if (_log.shouldInfo()) {
-                _log.info("Waiting " + (CATEGORY_DOWNLOAD_DELAY_MS/1000) + "s before downloading categories from " + categoryUrl + "...");
+                _log.info("Waiting " + (CATEGORY_DOWNLOAD_DELAY_MS/1000) + "s before downloading categories from " + categoryUrl);
             }
             Thread.sleep(CATEGORY_DOWNLOAD_DELAY_MS);
 
@@ -1798,7 +1798,7 @@ public class HostChecker {
                 }
             } else {
                 if (_log.shouldWarn()) {
-                    _log.warn("Failed to download categories from notbob.i2p -> Retrying...");
+                    _log.warn("Failed to download categories from notbob.i2p -> Retrying");
                 }
             }
         } catch (Exception e) {
@@ -2042,7 +2042,7 @@ public class HostChecker {
             if (!_categoriesDownloadSuccessful.get()) {
                 _categoryRetryCount++;
                 if (_log.shouldInfo()) {
-                    _log.info("Retrying category download (attempt " + _categoryRetryCount + ")...");
+                    _log.info("Retrying category download (attempt " + _categoryRetryCount + ")");
                 }
 
                 boolean retrySuccess = attemptCategoryDownload();
@@ -2181,7 +2181,7 @@ public class HostChecker {
             String categoryUrl = "http://notbob.i2p/graphs/cats.txt";
 
             if (_log.shouldInfo()) {
-                _log.info("Refreshing categories from " + categoryUrl + "...");
+                _log.info("Refreshing categories from " + categoryUrl);
             }
 
             // Delete any existing temp file
@@ -2415,7 +2415,7 @@ public class HostChecker {
                         // Check for graceful shutdown in progress
                         if (isShuttingDown || isRestarting) {
                             if (_log.shouldInfo()) {
-                                _log.info("HostChecker stopping -> Router is " + (isShuttingDown ? "shutting down" : "restarting") + "...");
+                                _log.info("HostChecker stopping -> Router is " + (isShuttingDown ? "shutting down" : "restarting"));
                             }
                             break;
                         }
@@ -2435,7 +2435,7 @@ public class HostChecker {
                                     // Limit concurrent pings
                                     _pingSemaphore.acquire();
                                     if (_log.shouldInfo()) {
-                                        _log.info("Starting HostChecker for " + hostname + "...");
+                                        _log.info("Starting HostChecker for " + hostname);
                                     }
                                     testDestination(hostname);
                                     return null;

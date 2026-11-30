@@ -1195,7 +1195,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     void requeueRepublish() {
         if (_retryInProgress.putIfAbsent(_dest, Boolean.TRUE) != null) {
             if (_log.shouldDebug()) {
-                _log.debug("Retry already in progress for " + shortHash() + "] -> Skipping...");
+                _log.debug("Retry already in progress for " + shortHash() + "] -> Skipping");
             }
             return;
         }
@@ -1214,7 +1214,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         String name = !tunnelName.isEmpty() ? "'" + tunnelName + "'" + " [" + b32 + "]" : "[" + b32 + "]";
         String countStr = count > 1 ? " (Attempt: " + count + ")" : "";
         if (_log.shouldInfo() && count > 3) {
-            _log.info("Failed to publish LeaseSet for " + name + " -> Retrying..." + countStr);
+            _log.info("Failed to publish LeaseSet for " + name + " -> Retrying" + countStr);
         }
         getContext().statManager().addRateData("netDb.republishLeaseSetFail", 1);
 
@@ -1412,7 +1412,7 @@ public class RepublishLeaseSetJob extends JobImpl {
                 }
                 if (_log.shouldInfo() && (lastVerifyLog == null || (now - lastVerifyLog > 10L * 1000))) {
                     _log.info("Verifying LeaseSet publication" + name + " [" +
-                              _ls.getHash().toShortBase32() + "] via floodfill...");
+                              _ls.getHash().toShortBase32() + "] via floodfill");
                     _lastVerifyLogTime.put(_ls.getHash(), now);
                 }
                 cleanupStaleEntries();
@@ -1444,7 +1444,7 @@ public class RepublishLeaseSetJob extends JobImpl {
                         }
                     } else {
                         if (_log.shouldInfo()) {
-                            _log.info("Valid LeaseSet" + name + " not confirmed via floodfill -> Retrying...");
+                            _log.info("Valid LeaseSet" + name + " not confirmed via floodfill -> Retrying");
                         }
                         requeueRepublish();
                     }
@@ -1457,7 +1457,7 @@ public class RepublishLeaseSetJob extends JobImpl {
                     _lookupInProgress.set(false);
                     clearRetryInProgress();
                     if (_log.shouldInfo()) {
-                        _log.info("Valid LeaseSet" + name + " not found via floodfill -> Retrying...");
+                        _log.info("Valid LeaseSet" + name + " not found via floodfill -> Retrying");
                     }
                     requeueRepublish();
                 }

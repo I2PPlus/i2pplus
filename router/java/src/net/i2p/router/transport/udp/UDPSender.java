@@ -271,7 +271,7 @@ public class UDPSender {
         @Override
         public void run() {
             if (_log.shouldDebug()) {
-                _log.debug("Running the UDP sender...");
+                _log.debug("Running the UDP sender");
             }
             while (_keepRunning) {
                 UDPPacket packet = getNextPacket();
