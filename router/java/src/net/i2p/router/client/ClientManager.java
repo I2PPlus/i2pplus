@@ -186,7 +186,14 @@ class ClientManager {
         if (_log.shouldInfo()) {_log.info("Started the ClientManager");}
     }
 
-    /** Restart the client manager, disconnecting and reconnecting all clients. */
+    /**
+     * Restart the client manager, disconnecting and reconnecting all clients.
+     * <p>The two-second wait for the old listener to die is taken under this
+     * object's monitor so a start, shutdown or another restart cannot interleave
+     * with the disconnect-and-relisten sequence. That also holds up
+     * {@link #isAlive()} for the duration, which is the trade: a health check
+     * that saw a half-restarted manager would report a state that never exists.
+     */
     public synchronized void restart() {
         shutdown("Router restart");
 
