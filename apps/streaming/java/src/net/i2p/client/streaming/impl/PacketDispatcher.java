@@ -307,6 +307,11 @@ class PacketDispatcher {
          * processing yet; raised in the claim block under the worker monitor,
          * so it is nonzero for the whole window in which the worker holds an
          * entry. Read by awaitIdle() to prove the shard is idle.
+         * <p>One writer: this worker's own thread raises it and the {@code
+         * finally} block of {@code run()} lowers it, so the two compound updates
+         * cannot race each other or another thread. The monitor on the raise is
+         * there to make the claim atomic with the retire check, not to protect
+         * the count.
          */
         volatile int _busy;
 
