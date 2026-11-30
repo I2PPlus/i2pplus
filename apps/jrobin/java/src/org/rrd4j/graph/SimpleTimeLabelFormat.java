@@ -41,7 +41,9 @@ public class SimpleTimeLabelFormat implements TimeLabelFormat {
             // strftime like format string
             return String.format(locale, format, calendar);
         } else {
-            SimpleDateFormat sdf = new SimpleDateFormat(format);
+            // the caller's locale, as the strftime branch above uses: a label's month
+            // and weekday names must not come from a different locale per branch
+            SimpleDateFormat sdf = new SimpleDateFormat(format, locale);
             sdf.setCalendar(calendar);
             return sdf.format(calendar.getTime());
         }
