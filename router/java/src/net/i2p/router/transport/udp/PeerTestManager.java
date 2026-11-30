@@ -522,7 +522,8 @@ class PeerTestManager {
         return ACTION_NONE;
     }
 
-    /** Has the given test (which may be null) run past its time budget?
+    /**
+     * Has the given test (which may be null) run past its time budget?
      *
      * @param state the test being tracked, or null when no test is running
      * @return true if the test is null or expired
@@ -807,8 +808,8 @@ class PeerTestManager {
     }
 
     /**
-     * Depending upon the status, fire off different events (using received port/ip/etc as
-     * necessary).
+     * Depending upon the status, fire off different events
+     * (using received port/ip/etc as necessary).
      *
      * @param status the test outcome to report to the transport
      * @param isIPv6 Is the change an IPv6 change?
@@ -963,7 +964,14 @@ class PeerTestManager {
         private final Hash hash;
         /** The relayed payload. */
         private final byte[] data;
-        /** Relays already sent for this request. */
+        /**
+         * Relays already sent for this request.
+         * <p>One writer: only {@code timeReached()} reads or writes it, and the
+         * event reschedules itself from inside that run, so two runs of one
+         * instance never overlap and the increment cannot race itself. The
+         * {@code volatile} is for the timer pool, whose successive runs of one
+         * event may be handed to different threads.
+         */
         private volatile int count;
         /** Delay between relay retries. */
         private static final long DELAY = 50;
