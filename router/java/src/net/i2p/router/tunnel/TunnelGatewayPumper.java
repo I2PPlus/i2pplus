@@ -246,6 +246,9 @@ class TunnelGatewayPumper implements Runnable {
         _instance = this;
 
         for (int i = 0; i < _pumpers; i++) {
+            // Every field a pump thread reads - the wants queue, the waiting and
+            // backlogged sets, the thread list - is assigned above, so starting
+            // the pumpers from the constructor publishes nothing unset.
             Thread t = _threadNames.i2pThread(this, "TunGWPmp");
             t.setPriority(Thread.MAX_PRIORITY);
             _threads.add(t);
