@@ -1785,19 +1785,27 @@ public class EstablishmentManager {
 
         try {state.receiveSessionConfirmed(packet);}
         catch (RuntimeException e) {
-            if (state != null && !isPeerBanned(state)) {
-                if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
-                    long suppressed = getCorruptConfirmSuppressed();
-                    _log.warn("[SSU] Corrupt SessionConfirmed received from " + state.toShortString()
-                              + "\n* " + corruptConfirmReason(e)
-                              + (suppressed > 0 ? " (suppressed " + suppressed + ")" : ""));
-                }
-                // Track probing attempts, keyed on the bare address: the
-                // blocklist takes no port, and one tracker entry per port would
-                // let a probe flood outrun the tracker before it could ban.
-                RemoteHostId probe = state.getRemoteHostId();
-                if (probe.getIP() != null) {
-                    _context.banlist().badPacket(Addresses.toString(probe.getIP()), null);
+            boolean policyRejection = isCapabilityPolicyRejection(e);
+            if (!isPeerBanned(state)) {
+                if (policyRejection) {
+                    if (_log.shouldDebug()) {
+                        _log.debug("[SSU] SessionConfirmed rejected by RouterInfo capability policy -> " +
+                                   state.toShortString());
+                    }
+                } else {
+                    if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
+                        long suppressed = getCorruptConfirmSuppressed();
+                        _log.warn("[SSU] Corrupt SessionConfirmed received from " + state.toShortString()
+                                  + "\n* " + corruptConfirmReason(e)
+                                  + (suppressed > 0 ? " (suppressed " + suppressed + ")" : ""));
+                    }
+                    // Track probing attempts, keyed on the bare address: the
+                    // blocklist takes no port, and one tracker entry per port would
+                    // let a probe flood outrun the tracker before it could ban.
+                    RemoteHostId probe = state.getRemoteHostId();
+                    if (probe.getIP() != null) {
+                        _context.banlist().badPacket(Addresses.toString(probe.getIP()), null);
+                    }
                 }
             }
             _inboundStates.remove(state.getRemoteHostId());
@@ -4292,6 +4300,32 @@ public class EstablishmentManager {
                         return true;
                     }
                 }
+            }
+            t = t.getCause();
+        }
+        return false;
+    }
+
+    /**
+     * Is this a local LU/XG RouterInfo capability-policy rejection rather than
+     * malformed SessionConfirmed traffic?
+     *
+     * The NetDb exception may be wrapped several times before it reaches the
+     * establishment manager. Require both the store-rejection wrapper and the
+     * explicit capability-policy reason so unrelated RouterInfo store failures
+     * retain corrupt-packet accounting.
+     *
+     * @param t throwable and cause chain to inspect
+     * @return true only for an explicit LU or XG NetDb store rejection
+     * @since 0.9.72+
+     */
+    static boolean isCapabilityPolicyRejection(Throwable t) {
+        while (t != null) {
+            String message = t.getMessage();
+            if (message != null &&
+                message.contains("Invalid NetDbStore attempt") &&
+                (message.contains("LU Router") || message.contains("XG Router"))) {
+                return true;
             }
             t = t.getCause();
         }
