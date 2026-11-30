@@ -7542,13 +7542,13 @@ msgid "To determine peer latency, this setting allocates the maximum time a peer
 msgstr "Enimmäisaika vertaistestille ennen epäonnistumiseksi katsomista. Jos aikakatkaisu on alempi kuin onnistuneiden testien keskiarvo, käytetään keskiarvoa. [Oletus on 5000"
 
 msgid "Minimum number of peers to retain in the fast tier during profile reorganization. A higher value ensures more peers are available for tunnel building, at the cost of potentially including slower peers. If more than 3000 routers are known, the default scales to <code>knownRouters / 15</code>. [Default is 1000]"
-msgstr "Vähimmäismäärä vertaisia nopeassa tasossa profiilien uudelleenjärjestelyn aikana. Jos tunnetaan yli 3000 reititintä, oletus skaalautuu arvoon <code>knownRouters / 15</code>. [Oletus on 400] [Default is 400] [Oletusarvo on 400] [Oletusarvo on 400] [Oletusarvo on 400]. [Oletusarvo on 400"
+msgstr "Vähimmäismäärä vertaisia nopeassa tasossa profiilien uudelleenjärjestelyn aikana. Jos tunnetaan yli 3000 reititintä, oletus skaalautuu arvoon <code>knownRouters / 15</code>. [Oletusarvo on 1000]"
 
 msgid "Minimum number of peers to retain in the high-capacity tier. These are the peers with the highest measured throughput and greatest ability to relay traffic. If more than 3000 routers are known, the default scales to <code>knownRouters / 15</code>. [Default is 1000]"
-msgstr "Vähimmäismäärä vertaisia suuren kapasiteetin tasossa. Jos tunnetaan yli 3000 reititintä, oletus skaalautuu arvoon <code>knownRouters / 15</code>. [Oletus on 500] [Default is 500] [Oletusarvo on 500] [Oletusarvo on 500] [Oletusarvo on 500]. [Oletus on 500"
+msgstr "Vähimmäismäärä vertaisia suuren kapasiteetin tasossa. Jos tunnetaan yli 3000 reititintä, oletus skaalautuu arvoon <code>knownRouters / 15</code>. [Oletusarvo on 1000]"
 
 msgid "Maximum number of peer profiles to retain in memory. Older, inactive profiles are expired first when this limit is reached. Values below 100 are clamped to 100. [Default is 8000, or 800 on slow systems]"
-msgstr "Muistissa säilytettävien vertaisprofiilien enimmäismäärä. Arvot alle 100 rajataan 100:aan. [Oletus on 8000 tai 800 hitailla] [Default is 8000, or 800 on slow systems] [Oletusarvo on 8000 tai 800 hitaissa järjestelmissä] [Oletusarvo on 8000 tai 800 hitaissa järjestelmissä] [Oletusarvo on 8000 tai 800 hitaissa järjestelmissä]. [Oletus on 8000 tai 800 hitaissa järjestelmissä"
+msgstr "Muistissa säilytettävien vertaisprofiilien enimmäismäärä. Arvot alle 100 rajataan 100:aan. [Oletusarvo on 8000 tai 800 hitaissa järjestelmissä]"
 
 msgid "Maximum age of a RouterInfo (in hours) for a peer to be considered selectable for tunnel building. Peers with RouterInfos older than this threshold are excluded from selection unless they have an active connection. This is particularly relevant for floodfill routers that do not actively explore the NetDB, as their RouterInfos may become stale without periodic refresh. [Default is 2]"
 msgstr "RouterInfon enimmäisikä (tunteina), jonka vertaiskumppanin katsotaan olevan valittavissa tunnelin rakentamiseen. Peers, joiden RouterInfos on tätä kynnystä vanhempi, suljetaan pois valinnasta, ellei heillä ole aktiivista yhteyttä. Tämä on erityisen tärkeää tulvasolmureitittimille, jotka eivät aktiivisesti tutki NetDB:tä, koska niiden RouterInfos voi vanhentua ilman säännöllistä päivitystä. [Oletus on 3]"
@@ -7587,10 +7587,10 @@ msgid "When set to true, this setting will relax the conditions required for you
 msgstr "Kun on asetettu tosioksi, tämä asetus lieventää reitittimen ehtoja, kun reititin on määritetty julkaisemaan ruuhkapien, erityisesti kun on määritetty, että kaistanakaan käyttö on korkea. Muut ehdot, kuten korkea työviive tai reititin, joka on luokiteltu hitaaksi, aiheuttavat yhä ruuhkapien julkaisemista. [Oletusarvo on false"
 
 msgid "The period in milliseconds to check for idle tunnels. Tunnels with no traffic for this period may be dropped. [Default is 300000 (5 min)]"
-msgstr "Aika tarkistaa joutilaita tunneleita. [Oletus 60000] [Default is 60000] [Oletusarvo on 60 000] [Oletusarvo on 60 000] [Oletusarvo on 60 000]. [Oletus on 60 000"
+msgstr "Aika tarkistaa joutilaita tunneleita. [Oletusarvo on 300 000 (5 minuuttia)]"
 
 msgid "The minimum number of messages a tunnel must have processed in the detection period to be considered active. Tunnels below this threshold are candidates for removal. [Default is 1]"
-msgstr "Vähimmäisviestit tunnelin käsiteltäväksi aktiiviseksi katsomiseen. [Oletus 3] [Default is 3] [Oletusarvo on 3] [Oletusarvo on 3] [Oletusarvo on 3]. [Oletus on 3"
+msgstr "Vähimmäisviestit tunnelin käsiteltäväksi aktiiviseksi katsomiseen. [Oletus on 1]"
 
 msgid "The interval in milliseconds between scans for idle transit tunnels. [Default is 60000 (1 min)]"
 msgstr "Väli joutilaiden transiittitunnelien skannausten välillä. [Oletus 180000"
@@ -7608,7 +7608,7 @@ msgid "When configured, this sets a hard limit for the number of tunnels the rou
 msgstr "Kova raja samanaikaisesti rakennettaville tunneleille. Dynaaminen, voimaan ilman uudelleenkäynnistystä. This setting is dynamic and takes effect without restart Tämä asetus on dynaaminen ja tulee voimaan ilman uudelleenkäynnistystä Tämä asetus on dynaaminen ja tulee voimaan ilman uudelleenkäynnistystä Tämä asetus on dynaaminen ja tulee voimaan ilman uudelleenkäynnistystä. Tämä asetus on dynaaminen ja tulee voimaan ilman uudelleenkäynnistyst"
 
 msgid "When set to true, the router uses the older peer selection algorithm when building tunnels (prefer fast peers directly, without the multi-tier HighCap → Fast → Active fallback chain). May be useful for troubleshooting peer selection issues. [Default is false. This setting is dynamic and takes effect immediately.]"
-msgstr "Kun todeksi, reititin käyttää vanhempaa vertaisvalinta-algoritmia (suosii nopeita suoraan, ilman HighCap→Fast→Active-ketjua). [Oletus epätosi, dynaaminen, heti voimaan] [Default is false This setting is dynamic and takes effect immediately ] [Oletusarvo on epätosi Tämä asetus on dynaaminen ja tulee voimaan välittömästi ] [Oletusarvo on epätosi Tämä asetus on dynaaminen ja tulee voimaan välittömästi ] [Oletusarvo on epätosi Tämä asetus on dynaaminen ja tulee voimaan välittömästi ]. [Oletusarvo on epätosi Tämä asetus on dynaaminen ja tulee voimaan välittömästi "
+msgstr "Kun todeksi, reititin käyttää vanhempaa vertaisvalinta-algoritmia (suosii nopeita suoraan, ilman HighCap→Fast→Active-ketjua). [Oletusarvo on epätosi Tämä asetus on dynaaminen ja tulee voimaan välittömästi ]"
 
 msgid "Growth factor used by the router's transit tunnel throttle. Higher values make the router accept tunnel build requests more aggressively relative to the 10-minute average. Lower values make it probabalistically reject sooner when tunnel counts are rising rapidly. [Default is 2.0]"
 msgstr "Reitittimen liikennetunnelin kaasun käyttämä kasvutekijä. Korkeammat arvot saavat reitittimen hyväksymään tunnelinrakennuspyynnöt aggressiivisemmin verrattuna 10 minuutin keskiarvoon. Pienemmät arvot saavat sen todennäköisesti hylkäämään nopeammin, kun tunnelimäärät kasvavat nopeasti. [Oletus on 2.0]"
@@ -7617,7 +7617,7 @@ msgid "Growth factor for tunnel test time acceptance rate limiting. If the 1-min
 msgstr "Tunnelin testiajan hyväksymisasteen rajoittamisen kasvutekijä. Jos 1 minuutin keskimääräinen testiaika ylittää 1 tunnin keskiarvon kerrottuna tällä kertoimella, reititin alkaa todennäköisesti hylätä. [Oletus on 1,5]"
 
 msgid "Controls the steepness of the rejection probability curve when bandwidth usage approaches capacity. Lower values give a smoother transition (less aggressive rejection at moderate load). [Default is 10]"
-msgstr "Hylkäystodennäköisyyskäyrän jyrkkyys kaistan lähestyessä kapasiteettia. [Oletus 10] [Default is 10] [Oletusarvo on 10] [Oletusarvo on 10] [Oletusarvo on 10]. [Oletus on 10"
+msgstr "Hylkäystodennäköisyyskäyrän jyrkkyys kaistan lähestyessä kapasiteettia. [Oletusarvo on 10]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes a 'D' congestion cap (moderate congestion). Higher values reduce the peer's effective capacity more aggressively. [Default is 2.5]"
 msgstr "Rangaistuskerroin, jota sovelletaan vertaislaitteen kapasiteettiarvoon, kun vertaiskumppani julkaisee \"D\"-ruuhkarajan (kohtalainen ruuhka). Korkeammat arvot heikentävät vertaishenkilön tehollista kapasiteettia aggressiivisemmin. [Oletusarvo on 2,5]"
@@ -7626,55 +7626,55 @@ msgid "Penalty multiplier applied to a peer's capacity value when the peer publi
 msgstr "Rangaistuskerroin 'E' ruuhkakapasiteetille. [Oletus 4.75]"
 
 msgid "Time in milliseconds before expiration when pruned tunnels are marked for early expiry, giving replacement tunnels time to build. Higher values allow more overlap between old and new tunnels. [Default is 120000 (2 minutes)]"
-msgstr "Aika ennen vanhenemista karsituille tunneleille. [Oletus 120000 (2 min)] [Default is 120000 (2 minutes)] [Oletusarvo on 120 000 (2 minuuttia)] [Oletus on 120000 (2 minuuttia)] [Oletus on 120000 (2 minuuttia)]. [Oletus on 120000 (2 minuuttia)"
+msgstr "Aika ennen vanhenemista karsituille tunneleille. [Oletus on 120000 (2 minuuttia)]"
 
 msgid "The latency threshold in milliseconds for removing slow tunnels from <a href=/tunnels>local tunnel pools</a>. Tunnels with latency above this threshold will be removed if the pool exceeds the minimum tunnel count. Set to 0 to use 1 second or the lowest recorded latency from all pools, whichever is higher. [Default is 0]"
-msgstr "Viivekynnys hitaiden tunnelien poistolle <a href=/tunnels>paikallisista pooleista</a>. [Oletus 0] Set to 0 to use 1 second or the lowest recorded latency from all pools, whichever is higher [Default is 0] Aseta arvoksi 0, jos haluat käyttää yhtä sekuntia tai alinta tallennettua viivettä kaikista pooleista sen mukaan, kumpi on korkeampi [Oletusarvo on 0] Aseta arvoksi 0, jos haluat käyttää yhtä sekuntia tai alinta tallennettua viivettä kaikista pooleista sen mukaan, kumpi on korkeampi [Oletusarvo on 0] Aseta arvoksi 0, jos haluat käyttää yhtä sekuntia tai alinta tallennettua viivettä kaikista pooleista sen mukaan, kumpi on korkeampi [Oletusarvo on 0]. Aseta arvoksi 0, jos haluat käyttää yhtä sekuntia tai alinta tallennettua viivettä kaikista pooleista sen mukaan, kumpi on korkeampi [Oletus on 0"
+msgstr "Viivekynnys hitaiden tunnelien poistolle <a href=/tunnels>paikallisista pooleista</a>. Aseta arvoksi 0, jos haluat käyttää yhtä sekuntia tai alinta tallennettua viivettä kaikista pooleista sen mukaan, kumpi on korkeampi. [Oletusarvo on 0]"
 
 msgid "The minimum number of tunnels to keep in each pool when removing slow tunnels (minimum 2), overriding the configured tunnel quantity. Set to 0 to use the configured quantity per pool. [Default is 0]"
-msgstr "Vähimmäistunnelit poolia kohden hitaita poistettaessa. [Oletus 0] [Default is 0] [Oletusarvo on 0] [Oletusarvo on 0] [Oletusarvo on 0]. [Oletus on 0"
+msgstr "Vähimmäistunnelit poolia kohden hitaita poistettaessa. [Oletusarvo on 0]"
 
 msgid "The interval in milliseconds between runs of the Remove Slow Tunnels job. Higher values reduce tunnel churn but may keep slow tunnels longer. [Default is 60000 (60s)]"
-msgstr "Väli Hitaiden Tunnelien Poisto -työn suorituskertojen välillä. [Oletus 90000 (90s)] [Default is 90000 (90s), or 120000 (120s) if under load] [Oletusarvo on 90000 (90s) tai 120000 (120s), jos kuormitettu] [Oletusarvo on 90000 (90s) tai 120000 (120s), jos kuormitettu] [Oletusarvo on 90000 (90s) tai 120000 (120s), jos kuormitettu]. [Oletus on 90000 (90s) tai 120000 (120s), jos kuormitettu"
+msgstr "Väli Hitaiden Tunnelien Poisto -työn suorituskertojen välillä. [Oletus on 60000 (60s)]"
 
 msgid "The time in milliseconds before expiration to mark tunnels for early expiry when the Remove Slow Tunnels job prunes slow or excess tunnels. Higher values allow more time for new tunnels to build. [Default is 30000]"
-msgstr "Aika ennen vanhenemista merkitä tunnelit aikaistetulle vanhenemiselle. [Oletus 30000] [Default is 30000] [Oletusarvo on 30 000] [Oletusarvo on 30 000] [Oletusarvo on 30 000]. [Oletus on 30 000"
+msgstr "Aika ennen vanhenemista merkitä tunnelit aikaistetulle vanhenemiselle. [Oletusarvo on 30 000]"
 
 msgid "Hard limit on total tunnel test jobs (queued + active). Prevents runaway test backlogs from causing job queue lag. Once reached, no new tests are scheduled until the count drops. [Default is 128 (96 on slower systems)]"
-msgstr "Kova raja tunnelitestien kokonaismäärälle (jonossa+aktiiviset). [Oletus 128 (96 hitaammilla)] Once reached, no new tests are scheduled until the count drops [Default is 128 (96 on slower systems)] Kun se on saavutettu, uusia testejä ei ajoiteta, ennen kuin määrä laskee [Oletusarvo on 128 (96 hitaammissa järjestelmissä)] Kun se on saavutettu, uusia testejä ei ajoiteta, ennen kuin määrä laskee [Oletusarvo on 128 (96 hitaammissa järjestelmissä)] Kun se on saavutettu, uusia testejä ei ajoiteta, ennen kuin määrä laskee [Oletusarvo on 128 (96 hitaammissa järjestelmissä)]. Kun se on saavutettu, uusia testejä ei ajoiteta, ennen kuin määrä laskee [Oletusarvo on 128 (96 hitaammissa järjestelmissä)"
+msgstr "Kova raja tunnelitestien kokonaismäärälle (jonossa+aktiiviset). Kun se on saavutettu, uusia testejä ei ajoiteta, ennen kuin määrä laskee. [Oletusarvo on 128 (96 hitaammissa järjestelmissä)]"
 
 msgid "Base adaptive queue limit for tunnel test jobs. The router scales this up/down by 2-3x based on job queue lag and failure rates. [Default is 48 (32 on slower systems)]"
-msgstr "Mukautuva jonon perusraja tunnelitesteille. [Oletus 48 (32 hitaammilla)] [Default is 48 (32 on slower systems)] [Oletusarvo on 48 (32 hitaammissa järjestelmissä)] [Oletusarvo on 48 (32 hitaammissa järjestelmissä)] [Oletusarvo on 48 (32 hitaammissa järjestelmissä)]. [Oletusarvo on 48 (32 hitaammissa järjestelmissä)"
+msgstr "Mukautuva jonon perusraja tunnelitesteille. [Oletusarvo on 48 (32 hitaammissa järjestelmissä)]"
 
 msgid "Maximum number of tunnel tests that can execute simultaneously. Caps concurrent test throughput to prevent overwhelming the router. [Default is 64 (32 on slower systems)]"
-msgstr "Samanaikaisten tunnelitestien enimmäismäärä. [Oletus 64 (32 hitaammilla)] [Default is 64 (32 on slower systems)] [Oletusarvo on 64 (32 hitaammissa järjestelmissä)] [Oletusarvo on 64 (32 hitaammissa järjestelmissä)] [Oletusarvo on 64 (32 hitaammissa järjestelmissä)]. [Oletusarvo on 64 (32 hitaammissa järjestelmissä)"
+msgstr "Samanaikaisten tunnelitestien enimmäismäärä. [Oletusarvo on 64 (32 hitaammissa järjestelmissä)]"
 
 msgid "Maximum consecutive client tunnel build timeouts before forcing exploratory tunnels for build reply delivery. Higher values keep the router trying paired tunnels longer; lower values fall back to exploratory sooner. [Default is 3]"
-msgstr "Peräkkäisten asiakastunnelien rakennusaikakatkaisujen enimmäismäärä ennen tutkivien pakottamista. [Oletus 3] [Default is 3] [Oletusarvo on 3] [Oletusarvo on 3] [Oletusarvo on 3]. [Oletus on 3"
+msgstr "Peräkkäisten asiakastunnelien rakennusaikakatkaisujen enimmäismäärä ennen tutkivien pakottamista. [Oletusarvo on 3]"
 
 msgid "How long to wait for a tunnel build reply before trying a different pool or different peers. The BuildExecutor adaptively increases this when success rates are low. [Default is 5000 (5s), 10000 (10s) on slow systems]"
-msgstr "Kuinka kauan odottaa rakennusvastausta ennen vaihtoa. [Oletus 5000 (5s), 10000 (10s) hitailla] [Default is 5000 (5s), 10000 (10s) on slow systems] [Oletus on 5000 (5s), 10000 (10s) hitaissa järjestelmissä] [Oletus on 5000 (5s), 10000 (10s) hitaissa järjestelmissä] [Oletus on 5000 (5s), 10000 (10s) hitaissa järjestelmissä]. [Oletus on 5000 (5s), 10000 (10s) hitaissa järjestelmissä"
+msgstr "Kuinka kauan odottaa rakennusvastausta ennen vaihtoa. [Oletus on 5000 (5s), 10000 (10s) hitaissa järjestelmissä]"
 
 msgid "Timeout in milliseconds for the first-hop OutNetMessage before firing TunnelBuildFirstHopFailJob. Should be >= requestTimeout for proper sequencing. [Default is 10000 (10 seconds)]"
-msgstr "Aikakatkaisu ensimmäisen hypyn OutNetMessageille. [Oletus 10000 (10s)] [Default is 10000 (10 seconds)] [Oletus on 10 000 (10 sekuntia)] [Oletus on 10 000 (10 sekuntia)] [Oletus on 10 000 (10 sekuntia)]. [Oletus on 10 000 (10 sekuntia)"
+msgstr "Aikakatkaisu ensimmäisen hypyn OutNetMessageille. [Oletus on 10 000 (10 sekuntia)]"
 
 msgid "Timeout in milliseconds for RouterInfo lookup of the next hop during tunnel build processing. If the lookup times out, the build request is rejected. [Default is 8000 (8 seconds)]"
-msgstr "Aikakatkaisu seuraavan hypyn RouterInfo-hakulle. [Oletus 8000 (8s)] [Default is 8000 (8 seconds)] [Oletus on 8000 (8 sekuntia)] [Oletus on 8000 (8 sekuntia)] [Oletus on 8000 (8 sekuntia)]. [Oletus on 8000 (8 sekuntia)"
+msgstr "Aikakatkaisu seuraavan hypyn RouterInfo-hakulle. [Oletus on 8000 (8 sekuntia)]"
 
 msgid "Backoff delay in milliseconds between exploratory tunnel build retries. Higher values reduce build request rate during failures; lower values retry faster. [Default is 200]"
-msgstr "Viive tutkivien tunnelienrakennuksen uudelleenyritysten välillä. [Oletus 200] [Default is 200] [Oletusarvo on 200] [Oletusarvo on 200] [Oletusarvo on 200]. [Oletusarvo on 200"
+msgstr "Viive tutkivien tunnelienrakennuksen uudelleenyritysten välillä. [Oletusarvo on 200]"
 
 msgid "Backoff delay in milliseconds between client tunnel build retries. Lower values rebuild failed client tunnels faster. [Default is 50]"
-msgstr "Viive asiakastunnelienrakennuksen uudelleenyritysten välillä. [Oletus 50] [Default is 50] [Oletusarvo on 50] [Oletusarvo on 50] [Oletusarvo on 50]. [Oletus on 50"
+msgstr "Viive asiakastunnelienrakennuksen uudelleenyritysten välillä. [Oletusarvo on 50]"
 
 msgid "Grace period in milliseconds to accept late tunnel build replies after the router has given up waiting. Prevents wasting valid tunnel builds that arrive just after timeout. [Default is 60000 (60 seconds)]"
-msgstr "Armoaika myöhästyneiden rakennusvastausten hyväksymiseen. [Oletus 60000 (60s)] [Default is 60000 (60 seconds)] [Oletus on 60 000 (60 sekuntia)] [Oletus on 60 000 (60 sekuntia)] [Oletus on 60 000 (60 sekuntia)]. [Oletus on 60 000 (60 sekuntia)"
+msgstr "Armoaika myöhästyneiden rakennusvastausten hyväksymiseen. [Oletus on 60 000 (60 sekuntia)]"
 
 msgid "Minimum target tunnels per pool before triggering urgent rebuild logic. When the number of good tunnels drops below this threshold, the pool escalates to urgent rebuild mode. [Default is 2]"
-msgstr "Vähimmäistunnelit poolia kohden ennen kiireellistä uudelleenrakennusta. [Oletus 2] [Default is 2] [Oletusarvo on 2] [Oletusarvo on 2] [Oletusarvo on 2]. [Oletus on 2"
+msgstr "Vähimmäistunnelit poolia kohden ennen kiireellistä uudelleenrakennusta. [Oletusarvo on 2]"
 
 msgid "Floor on concurrent next-hop RouterInfo lookups during tunnel build processing. Ensures a minimum level of lookup concurrency even when few tunnels are participating. [Default is 10 (4 on slow systems)]"
-msgstr "Lattia samanaikaisille RouterInfo-hauille. [Oletus 10 (4 hitailla)] [Default is 10 (4 on slow systems)] [Oletusarvo on 10 (4 hitaissa järjestelmissä)] [Oletusarvo on 10 (4 hitaissa järjestelmissä)] [Oletusarvo on 10 (4 hitaissa järjestelmissä)]. [Oletusarvo on 10 (4 hitaissa järjestelmissä)"
+msgstr "Lattia samanaikaisille RouterInfo-hauille. [Oletusarvo on 10 (4 hitaissa järjestelmissä)]"
 
 msgid "Ceiling on concurrent next-hop RouterInfo lookups during tunnel build processing. Slots count distinct next hops, not individual requests: builds sharing a next hop reuse one search. Not cores-scaled; lookups are network-bound waits. [Default is 64 (32 on slow systems)]"
 msgstr "Seuraavan hypyn RouterInfo-hakujen enimmäismäärä tunnelinrakennuksen käsittelyn aikana. Paikat lasketaan erillisinä seuraavina hyppeinä, ei yksittäisinä pyynnöinä: saman seuraavan hypyn jakamat rakennukset käyttävät samaa hakua. Ei skaalata ytinten mukaan; haut ovat verkkorajoitteisia odotuksia. [Oletus on 64 (32 hitaissa järjestelmissä)]"
@@ -7686,43 +7686,43 @@ msgid "Depth of the queue holding tunnel builds whose next hop is being resolved
 msgstr "Jonon syvyys, joka sisältää tunnelinrakennukset, joiden seuraavaa hyppää ratkaistaan kaikkien hakupaikkojen ollessa varattuina. Koko on valittu niin, että täysi jono tyhjenee alkuperäisen rakennuksen aikakatkaisun puitteissa; tämän budjetin vanhemmat merkinnät hylätään vanhentuneina syvyydestä riippumatta. [Oletus on 256]"
 
 msgid "Maximum allowable future skew for tunnel build request timestamps. Requests with timestamps farther in the future than this are rejected as potential replay attacks. [Default is 300000 (5 minutes)]"
-msgstr "Sallittu enimmäispoikkeama tulevaisuuteen aikaleimoille. [Oletus 300000 (5 min)] [Default is 300000 (5 minutes)] [Oletusarvo on 300 000 (5 minuuttia)] [Oletusarvo on 300 000 (5 minuuttia)] [Oletusarvo on 300 000 (5 minuuttia)]. [Oletus on 300000 (5 minuuttia)"
+msgstr "Sallittu enimmäispoikkeama tulevaisuuteen aikaleimoille. [Oletusarvo on 300 000 (5 minuuttia)]"
 
 msgid "Maximum age in milliseconds for tunnel build requests (ElGamal). Requests older than this are rejected as potential replay attacks. Must be >1 hour due to rounding in the protocol. [Default is 3900000 (65 minutes)]"
-msgstr "Enimmäisikä tunnelienrakennuspyynnöille (ElGamal). [Oletus 3900000 (65 min)] Must be >1 hour due to rounding in the protocol [Default is 3900000 (65 minutes)] Sen on oltava yli 1 tunti pöytäkirjan pyöristyksen vuoksi [Oletus on 3900000 (65 minuuttia)] Sen on oltava yli 1 tunti pöytäkirjan pyöristyksen vuoksi [Oletus on 3900000 (65 minuuttia)] Sen on oltava yli 1 tunti pöytäkirjan pyöristyksen vuoksi [Oletus on 3900000 (65 minuuttia)]. Sen on oltava yli 1 tunti pöytäkirjan pyöristyksen vuoksi [Oletus on 3900000 (65 minuuttia)"
+msgstr "Enimmäisikä tunnelienrakennuspyynnöille (ElGamal). Sen on oltava yli 1 tunti pöytäkirjan pyöristyksen vuoksi. [Oletus on 3900000 (65 minuuttia)]"
 
 msgid "Maximum age in milliseconds for tunnel build requests (ECIES). ECIES timestamps are rounded to minutes so the tolerance is tighter. [Default is 480000 (8 minutes)]"
-msgstr "Enimmäisikä tunnelienrakennuspyynnöille (ECIES). [Oletus 480000 (8 min)] [Default is 480000 (8 minutes)] [Oletus on 480000 (8 minuuttia)] [Oletus on 480000 (8 minuuttia)] [Oletus on 480000 (8 minuuttia)]. [Oletus on 480000 (8 minuuttia)"
+msgstr "Enimmäisikä tunnelienrakennuspyynnöille (ECIES). [Oletus on 480000 (8 minuuttia)]"
 
 msgid "Job lag threshold in milliseconds that triggers tunnel build limiting. When router job lag exceeds this value, tunnel build requests are throttled to reduce queue pressure. [Default is 800 (500 on slow systems)]"
-msgstr "Työviivekynnys joka laukaisee tunnelirakennuksen rajoituksen. [Oletus 800 (500 hitailla)] [Default is 800 (500 on slow systems)] [Oletusarvo on 800 (500 hitaissa järjestelmissä)] [Oletusarvo on 800 (500 hitaissa järjestelmissä)] [Oletusarvo on 800 (500 hitaissa järjestelmissä)]. [Oletusarvo on 800 (500 hitaissa järjestelmissä)"
+msgstr "Työviivekynnys joka laukaisee tunnelirakennuksen rajoituksen. [Oletusarvo on 800 (500 hitaissa järjestelmissä)]"
 
 msgid "Minimum delay in milliseconds before scheduling a tunnel test. The router will not test a tunnel that was recently tested within this window. [Default is 30000 (30 seconds)]"
-msgstr "Vähimmäisviive ennen tunnelitestin ajoittamista. [Oletus 30000 (30s)] [Default is 30000 (30 seconds)] [Oletus on 30 000 (30 sekuntia)] [Oletus on 30 000 (30 sekuntia)] [Oletus on 30 000 (30 sekuntia)]. [Oletus on 30 000 (30 sekuntia)"
+msgstr "Vähimmäisviive ennen tunnelitestin ajoittamista. [Oletus on 30 000 (30 sekuntia)]"
 
 msgid "Maximum delay in milliseconds before scheduling a tunnel test. The router will not defer a tunnel test beyond this limit. [Default is 90000 (90 seconds)]"
-msgstr "Enimmäisviive ennen tunnelitestin ajoittamista. [Oletus 90000 (90s)] [Default is 90000 (90 seconds)] [Oletus on 90 000 (90 sekuntia)] [Oletus on 90 000 (90 sekuntia)] [Oletus on 90 000 (90 sekuntia)]. [Oletus on 90000 (90 sekuntia)"
+msgstr "Enimmäisviive ennen tunnelitestin ajoittamista. [Oletus on 90 000 (90 sekuntia)]"
 
 msgid "Maximum concurrent tunnel test jobs per exploratory pool. Caps how many exploratory tunnels are tested simultaneously. [Default is 12]"
-msgstr "Samanaikaiset tunnelitestit per tutkiva pooli. [Oletus 12] [Default is 12] [Oletusarvo on 12] [Oletusarvo on 12] [Oletusarvo on 12]. [Oletus on 12"
+msgstr "Samanaikaiset tunnelitestit per tutkiva pooli. [Oletusarvo on 12]"
 
 msgid "Maximum concurrent tunnel test jobs per client pool. Caps how many client tunnels are tested simultaneously. [Default is 24]"
-msgstr "Samanaikaiset tunnelitestit per asiakaspooli. [Oletus 24] [Default is 24] [Oletusarvo on 24] [Oletusarvo on 24] [Oletusarvo on 24]. [Oletus on 24"
+msgstr "Samanaikaiset tunnelitestit per asiakaspooli. [Oletusarvo on 24]"
 
 msgid "Ratio of tunnels tested vs total pool size that triggers pool coverage heuristics. When fewer than this fraction of tunnels have recent test results, the pool prioritises testing over building. [Default is 0.95]"
 msgstr "Testattujen tunnelien suhde altaan kokoon, joka laukaisee altaan peiton heuristiikan. Kun vähemmän kuin tällä osalla tunneleista on tuoreita testituloksia, pooli asettaa testauksen etusijalle rakentamisen sijaan. [Oletusarvo on 0,95]"
 
 msgid "Cooldown period in milliseconds for client peer selection. Peers selected for a client tunnel are excluded from selection in other client pools for this duration, ensuring peer diversity. [Default is 15000 (15 seconds)]"
-msgstr "Jäähdytysaika asiakasvertaisvalinnalle. [Oletus 15000 (15s)] [Default is 15000 (15 seconds)] [Oletus on 15 000 (15 sekuntia)] [Oletus on 15 000 (15 sekuntia)] [Oletus on 15 000 (15 sekuntia)]. [Oletus on 15000 (15 sekuntia)"
+msgstr "Jäähdytysaika asiakasvertaisvalinnalle. [Oletus on 15 000 (15 sekuntia)]"
 
 msgid "Client peer selection strategy: 'default' (balanced, preferred), 'reliability' (prioritise proven peers with high tunnel acceptance ratio), or 'diversity' (lower cooldowns, explores broader peer set). Changes apply dynamically. [Default is 'default']"
-msgstr "Asiakasvertaisvalintastrategia: default, reliability, diversity. [Oletus 'default'] [Default is 'default'] [Oletus on \"oletus\"] [Oletus on \"oletus\"] [Oletus on \"oletus\"]. [Oletus on \"oletus\"]"
+msgstr "Asiakasvertaisvalintastrategia: default, reliability, diversity. [Oletus on \"oletus\"]"
 
 msgid "Tunnel lifetime in milliseconds. Tunnels expire after this period and are replaced with fresh builds. Lower values increase churn but may improve freshness; higher values reduce build overhead but may accumulate stale tunnels. [Default is 600000 (10 minutes)]"
-msgstr "Tunnelin elinaika. [Oletus 600000 (10 min)] Lower values increase churn but may improve freshness; higher values reduce build overhead but may accumulate stale tunnels [Default is 600000 (10 minutes)] Pienemmät arvot lisäävät vaihtuvuutta, mutta voivat parantaa tuoreutta; korkeammat arvot vähentävät rakennuskustannuksia, mutta voivat kerääntyä vanhentuneita tunneleita [Oletus on 600 000 (10 minuuttia)] Pienemmät arvot lisäävät vaihtuvuutta, mutta voivat parantaa tuoreutta; korkeammat arvot vähentävät rakennuskustannuksia, mutta voivat kerääntyä vanhentuneita tunneleita [Oletus on 600 000 (10 minuuttia)] Pienemmät arvot lisäävät vaihtuvuutta, mutta voivat parantaa tuoreutta; korkeammat arvot vähentävät rakennuskustannuksia, mutta voivat kerääntyä vanhentuneita tunneleita [Oletus on 600 000 (10 minuuttia)]. Pienemmät arvot lisäävät vaihtuvuutta, mutta voivat parantaa tuoreutta;korkeammat arvot vähentävät rakennuskustannuksia, mutta voivat kerääntyä vanhentuneita tunneleita [Oletusarvo on 600000 (10 minuuttia)"
+msgstr "Tunnelin elinaika. Pienemmät arvot lisäävät vaihtuvuutta, mutta voivat parantaa tuoreutta; korkeammat arvot vähentävät rakennuskustannuksia, mutta voivat kerääntyä vanhentuneita tunneleita. [Oletus on 600 000 (10 minuuttia)]"
 
 msgid "Startup suppression period in milliseconds. Warnings and tunnel reduction logic are suppressed during initial router startup to avoid premature decisions. [Default is 300000 (5 minutes)]"
-msgstr "Käynnistyksen vaimennusaika. [Oletus 300000 (5 min)] [Default is 300000 (5 minutes)] [Oletusarvo on 300 000 (5 minuuttia)] [Oletusarvo on 300 000 (5 minuuttia)] [Oletusarvo on 300 000 (5 minuuttia)]. [Oletus on 300000 (5 minuuttia)"
+msgstr "Käynnistyksen vaimennusaika. [Oletusarvo on 300 000 (5 minuuttia)]"
 
 msgid "Minimum interval in milliseconds between LeaseSet publishes. Prevents rapid publish storms during tunnel churn. [Default is 120000 (2 minutes)]"
 msgstr "LeaseSet-julkaisujen välinen vähimmäisväli millisekunteina. Estää nopeat julkaisumyrskyt tunnelin vaihtuessa. [Oletus on 120000 (2 minuuttia)]"
@@ -7734,22 +7734,22 @@ msgid "Maximum lease duration in milliseconds for published LeaseSets. Lease end
 msgstr "Julkaistujen LeaseSettien vuokrauksen enimmäiskesto millisekunteina. Vuokrasopimuksen päättymispäivät rajoitetaan tästä lähtien tähän arvoon, joten vertaiskumppanit hakevat uudelleen nopeammin, kun ne on asetettu tunnelin käyttöikää lyhyemmäksi. Yhdyskäytävä käsittelee edelleen viestejä koko tunnelin käyttöiän ajan; vain välimuistissa oleva LeaseSet pyytävällä puolella vanhenee aikaisemmin, mikä käynnistää uusimman version uudelleenhaun. Oletusarvo lasketaan automaattisesti arvosta i2p.netdb.republishInterval + 60 sekuntia (6 minuuttia vakioasetuksella)."
 
 msgid "Maximum number of concurrent tunnel builds per direction. Higher values accelerate pool recovery but may overload the network. [Default is 6]"
-msgstr "Samanaikaiset tunnelirakennukset per suunta. [Oletus 6] [Default is 6] [Oletusarvo on 6] [Oletusarvo on 6] [Oletusarvo on 6]. [Oletus on 6"
+msgstr "Samanaikaiset tunnelirakennukset per suunta. [Oletusarvo on 6]"
 
 msgid "If exploratory tunnel build success rate falls below 1 in this many attempts, tunnel quantity is reduced. Higher values make quantity reduction less likely. [Default is 12]"
-msgstr "Jos tutkivan tunnelin onnistuminen alle 1/N, tunnelimäärää vähennetään. [Oletus 12] [Default is 12] [Oletusarvo on 12] [Oletusarvo on 12] [Oletusarvo on 12]. [Oletus on 12"
+msgstr "Jos tutkivan tunnelin onnistuminen alle 1/N, tunnelimäärää vähennetään. [Oletusarvo on 12]"
 
 msgid "Extra tunnels to maintain beyond the configured pool quantity. A positive value keeps spare tunnels ready so the pool doesn't drain when tunnels expire simultaneously. [Default is 0]"
-msgstr "Ylimääräiset tunnelit poolin määrän yli. [Oletus 0] [Default is 0] [Oletusarvo on 0] [Oletusarvo on 0] [Oletusarvo on 0]. [Oletus on 0"
+msgstr "Ylimääräiset tunnelit poolin määrän yli. [Oletusarvo on 0]"
 
 msgid "Minimum interval in milliseconds between GOOD-tunnel deficit rebuilds for non-critical pools. Prevents rapid build-retry loops when the pool has enough FAILING tunnels to satisfy the numerical target. [Default is 30000 (30 seconds)]"
-msgstr "Vähimmäisväli HYVIEN tunnelien alijäämärakennuksille. [Oletus 30000 (30s)] [Default is 30000 (30 seconds)] [Oletus on 30 000 (30 sekuntia)] [Oletus on 30 000 (30 sekuntia)] [Oletus on 30 000 (30 sekuntia)]. [Oletus on 30 000 (30 sekuntia)"
+msgstr "Vähimmäisväli HYVIEN tunnelien alijäämärakennuksille. [Oletus on 30 000 (30 sekuntia)]"
 
 msgid "Minimum tunnel test period in milliseconds. Tunnel tests always wait at least this long for a reply before timing out. [Default is 45000 (45 seconds)]"
-msgstr "Vähimmäis tunnelitestausaika. [Oletus 45000 (45s)] [Default is 45000 (45 seconds)] [Oletus on 45 000 (45 sekuntia)] [Oletus on 45 000 (45 sekuntia)] [Oletus on 45 000 (45 sekuntia)]. [Oletus on 45000 (45 sekuntia)"
+msgstr "Vähimmäis tunnelitestausaika. [Oletus on 45 000 (45 sekuntia)]"
 
 msgid "Maximum tunnel test period in milliseconds. Tunnel tests never wait longer than this for a reply, even on high-latency paths. [Default is 50000 (50 seconds)]"
-msgstr "Enimmäis tunnelitestausaika. [Oletus 50000 (50s)] [Default is 50000 (50 seconds)] [Oletus on 50 000 (50 sekuntia)] [Oletus on 50 000 (50 sekuntia)] [Oletus on 50 000 (50 sekuntia)]. [Oletus on 50 000 (50 sekuntia)"
+msgstr "Enimmäis tunnelitestausaika. [Oletus on 50 000 (50 sekuntia)]"
 
 msgid "Number of tunnel build timeouts before a peer is marked as a ghost (excluded from tunnel participation). Higher values tolerate more transient failures. [Default is 1]"
 msgstr "Rakennusaikakatkaisujen lukumäärä, ennen kuin vertainen merkitään kummitukseksi (suljetaan tunneliyhteistyöstä). Suuremmat arvot sietävät enemmän hetkellisiä virheitä. [Oletus on 1]"
@@ -7758,34 +7758,34 @@ msgid "Cooldown period in milliseconds before a ghost-marked peer can be promote
 msgstr "Jäähdytysaika millisekunteina, ennen kuin kummitukseksi merkitty vertainen voidaan nostaa takaisin tunnelin vertaistasoille. Lyhyemmät arvot palauttavat parantuneet vertaiset palveluun nopeammin. [Oletus on 90000 (90 sekuntia)]"
 
 msgid "Minimum number of incoming tunnel build requests accepted per peer per clean window. Prevents starving peers during low-traffic periods. [Default is 10]"
-msgstr "Vähimmäismäärä saapuvia rakennuspyyntöjä per vertainen per ikkuna. [Oletus 10] [Default is 10] [Oletusarvo on 10] [Oletusarvo on 10] [Oletusarvo on 10]. [Oletus on 10"
+msgstr "Vähimmäismäärä saapuvia rakennuspyyntöjä per vertainen per ikkuna. [Oletusarvo on 10]"
 
 msgid "Maximum number of incoming tunnel build requests accepted per peer per clean window. Caps request volume to prevent DoS. [Default is 300]"
-msgstr "Enimmäismäärä saapuvia rakennuspyyntöjä per vertainen per ikkuna. [Oletus 300] [Default is 300] [Oletusarvo on 300] [Oletusarvo on 300] [Oletusarvo on 300]. [Oletusarvo on 300"
+msgstr "Enimmäismäärä saapuvia rakennuspyyntöjä per vertainen per ikkuna. [Oletusarvo on 300]"
 
 msgid "Number of tunnel build requests from a single peer in 1 second that triggers an immediate ban. Protects against rapid-fire DoS attacks. [Default is 10]"
-msgstr "Pyyntöjen määrä 1 sekunnissa joka laukaisee välittömän eston. [Oletus 10] [Default is 10] [Oletusarvo on 10] [Oletusarvo on 10] [Oletusarvo on 10]. [Oletusarvo on 10"
+msgstr "Pyyntöjen määrä 1 sekunnissa joka laukaisee välittömän eston. [Oletusarvo on 10]"
 
 msgid "Percentage of participating tunnels used to dynamically scale the per-peer request throttle limit. The effective maxLimit is adjusted based on this percentage of current participating tunnel count. [Default is 20]"
-msgstr "Prosenttiosuus tunneleista vertaiskohtaisen rajoituksen skaalaamiseen. [Oletus 20] [Default is 20] [Oletusarvo on 20] [Oletusarvo on 20] [Oletusarvo on 20]. [Oletusarvo on 20"
+msgstr "Prosenttiosuus tunneleista vertaiskohtaisen rajoituksen skaalaamiseen. [Oletusarvo on 20]"
 
 msgid "Minimum number of participating tunnel build requests accepted per clean window. Ensures a baseline acceptance rate even when the router is under load. [Default is 80 (40 on slow systems)]"
-msgstr "Vähimmäis osallistuvat rakennuspyynnöt per ikkuna. [Oletus 80 (40 hitailla)] [Default is 80 (40 on slow systems)] [Oletusarvo on 80 (hitaissa järjestelmissä 40)] [Oletusarvo on 80 (hitaissa järjestelmissä 40)] [Oletusarvo on 80 (hitaissa järjestelmissä 40)]. [Oletusarvo on 80 (40 hitaissa järjestelmissä)"
+msgstr "Vähimmäis osallistuvat rakennuspyynnöt per ikkuna. [Oletusarvo on 80 (hitaissa järjestelmissä 40)]"
 
 msgid "Maximum number of participating tunnel build requests accepted per clean window. Caps acceptance to prevent overload. [Default is 300 (150 on slow systems)]"
-msgstr "Enimmäis osallistuvat rakennuspyynnöt per ikkuna. [Oletus 300 (150 hitailla)] [Default is 300 (150 on slow systems)] [Oletusarvo on 300 (150 hitaissa järjestelmissä)] [Oletusarvo on 300 (150 hitaissa järjestelmissä)] [Oletusarvo on 300 (150 hitaissa järjestelmissä)]. [Oletusarvo on 300 (150 hitaissa järjestelmissä)"
+msgstr "Enimmäis osallistuvat rakennuspyynnöt per ikkuna. [Oletusarvo on 300 (150 hitaissa järjestelmissä)]"
 
 msgid "Percentage of current participating tunnels used to scale the participating throttle limits. Higher values allow more build requests relative to tunnel count. [Default is 10]"
-msgstr "Prosenttiosuus tunneleista osallistuvien rajoitusten skaalaamiseen. [Oletus 10] [Default is 10] [Oletusarvo on 10] [Oletusarvo on 10] [Oletusarvo on 10]. [Oletusarvo on 10"
+msgstr "Prosenttiosuus tunneleista osallistuvien rajoitusten skaalaamiseen. [Oletusarvo on 10]"
 
 msgid "Minimum percentage of non-failing peer profiles required before the router broadens exploratory peer selection. When below this threshold, only the most reliable peers are used. [Default is 15]"
-msgstr "Vähimmäisprosentti ei-epäonnistuvia profiileja ennen valinnan laajentamista. [Oletus 15] [Default is 15] [Oletusarvo on 15] [Oletusarvo on 15] [Oletusarvo on 15]. [Oletusarvo on 15"
+msgstr "Vähimmäisprosentti ei-epäonnistuvia profiileja ennen valinnan laajentamista. [Oletusarvo on 15]"
 
 msgid "Minimum number of active (non-failing) peers required for normal exploratory peer selection. Below this threshold, selection logic becomes more permissive. [Default is 12]"
-msgstr "Vähimmäismäärä aktiivisia vertaisia normaalille valinnalle. [Oletus 12] [Default is 12] [Oletusarvo on 12] [Oletusarvo on 12] [Oletusarvo on 12]. [Oletus on 12"
+msgstr "Vähimmäismäärä aktiivisia vertaisia normaalille valinnalle. [Oletusarvo on 12]"
 
 msgid "Minimum number of active peers required during router startup before restricting exploratory peer selection. During early startup the router is more lenient about peer quality. [Default is 6]"
-msgstr "Vähimmäismäärä aktiivisia vertaisia käynnistyksen aikana. [Oletus 6] [Default is 6] [Oletusarvo on 6] [Oletusarvo on 6] [Oletusarvo on 6]. [Oletus on 6"
+msgstr "Vähimmäismäärä aktiivisia vertaisia käynnistyksen aikana. [Oletusarvo on 6]"
 
 msgid "Maximum time in milliseconds a received SYN may wait in the accept queue before accept() pulls it. If accept() is delayed (busy hosted server) the connection is refused after this window, so a higher value tolerates brief stalls. The configured value is applied without a restart. [Default is 60000 (60 seconds)]"
 msgstr "Enimmäisaika millisekunneissa, jonka vastaanotettu SYN voi odottaa hyväksymisjonossa ennen kuin accept() poimii sen. Jos accept() viivästyy (kuormitettu isännöity palvelin), yhteys hylätään tämän ikkunan päätyttyä, joten suurempi arvo sietää lyhyet pysähdykset. Määritetty arvo otetaan käyttöön ilman uudelleenkäynnistystä. [Oletus on 60000 (60 sekuntia)]"
@@ -7803,7 +7803,7 @@ msgid "The TIME-WAIT duration in milliseconds after a streaming connection disco
 msgstr "TIME-WAIT-kesto millisekunneissa suoratoistoyhteyden katkaisun jälkeen, jonka aikana myöhäiset paketit vielä kuittataan. Lisää suuren viiveen reiteillä, joissa lopulliset ACK:t voivat viivästyä. [Oletus on 120000 (2 minuuttia)]"
 
 msgid "Number of times to respond to a throttled destination before silently dropping excess packets. Prevents connection storms from overwhelming the router. [Default is 3]"
-msgstr "Kuinka monta kertaa vastata rajoitetulle kohteelle ennen hiljaista hylkäämistä. [Oletus 3] [Default is 3] [Oletusarvo on 3] [Oletusarvo on 3] [Oletusarvo on 3]. [Oletus on 3"
+msgstr "Kuinka monta kertaa vastata rajoitetulle kohteelle ennen hiljaista hylkäämistä. [Oletusarvo on 3]"
 
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "Kun tämä asetus on käytössä, reitittimen isännöimille kaikille ping-käytössä oleville palvelimille otetaan käyttöön enintään 50 ms:n satunnainen pong-viive. Oletuksena pois käytöstä. Otetaan käyttöön heti uusiin pongeihin, uudelleenkäynnistystä ei tarvita."
@@ -7824,7 +7824,7 @@ msgid "Maximum number of pending connections (SYNs and partial packets) in the s
 msgstr "Palvelimen hyväksymisjonossa odottavien yhteyksien (SYN:ien ja osittaisten pakettien) enimmäismäärä. Kun jono on täynnä, uusille SYN:eille lähetetään RESET (asiakas voi yrittää uudelleen) sen sijaan, että ne hylättäisiin hiljaa, mikä pitää asiakkaan tietoisena hylkäyksestä. [Oletus on 4096 (256 hitaissa järjestelmissä)]"
 
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
-msgstr "Enimmäis uudelleenlähetysviive. [Oletus 30000 (30s)] Increase to allow longer between retries on congested paths [Default is 30000 (30s)] Kasvata, jotta ruuhkaisilla reiteillä olevien uudelleenyritysten välillä on pidempi aika [Oletusarvo on 30 000 (30 s)] Kasvata, jotta ruuhkaisilla reiteillä olevien uudelleenyritysten välillä on pidempi aika [Oletusarvo on 30 000 (30 s)] Kasvata, jotta ruuhkaisilla reiteillä olevien uudelleenyritysten välillä on pidempi aika [Oletusarvo on 30 000 (30 s)]. Kasvata, jotta ruuhkaisilla reiteillä olevien uudelleenyritysten välillä on pidempi aika [Oletusarvo on 30000 (30s)"
+msgstr "Enimmäis uudelleenlähetysviive. Kasvata, jotta ruuhkaisilla reiteillä olevien uudelleenyritysten välillä on pidempi aika. [Oletus on 20000 (20s)]"
 
 msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "Paketin uudelleenlähetysten enimmäismäärä ennen yhteyden luovuttamista. Suuremmat arvot parantavat luotettavuutta hävikkillisillä yhteyksillä, mutta viivästyttävät epäonnistumisen tunnistamista. [Oletus on 32]"
@@ -7842,7 +7842,7 @@ msgid "Maximum congestion window size (in packets) for streaming connections. Ca
 msgstr "Suoratoistoyhteyksien ruuhkaikkunan enimmäiskoko (paketeissa). Rajoittaa yksittäisen suoratoiston enimmäissiirtonopeutta. [Oletus on 2048 (1024 hitaissa järjestelmissä)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
-msgstr "Vähimmäis uudelleenlähetysviive. [Oletus 100ms] Lower values allow faster recovery on lossy connections [Default is 100ms] Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä [Oletusarvo on 100 ms] Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä [Oletusarvo on 100 ms] Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä [Oletusarvo on 100 ms]. Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä [Oletus on 100 ms"
+msgstr "Vähimmäis uudelleenlähetysviive. Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä. [Oletusarvo on 100 ms]"
 
 msgid "Duration in minutes for a temporary autoban imposed on remote destinations that exceed the stream request thresholds below. Banned destinations are refused all new inbound connections for the ban period. The sweeper re-reads this value every 60 seconds, so it may be changed at runtime via the <a href=/configadvanced>Advanced Configuration page</a>. Set to 0 to disable the autoban entirely. [Default is 5 (5 minutes)]"
 msgstr "Kesto minuuteina väliaikaiselle automaattiselle estoille, joka kohdistetaan etäisiin määränpäihin, jotka ylittävät alla olevat suorituspyyntökynnykset. Estetyille määränpäille hylätään kaikki uudet saapuvat yhteydet estoaikana. Siivooja lukee arvon uudelleen joka 60 sekunti, joten sitä voidaan muuttaa ajon aikana <a href=/configadvanced>Lisäasetussivulla</a>. Aseta arvoksi 0 poistaaksesi automaattisen eston kokonaan käytöstä. [Oletus on 5 (5 minuuttia)]"
@@ -7860,10 +7860,10 @@ msgid "Upper ceiling for the Tuner's reactive concurrent-stream cap. The router'
 msgstr "Tunerin reaktiivisen rinnakkaisuusrajan yläkatto. Reitittimen Tuner säätää automaattisesti määränpään rinnakkaisen suoratoiston rajan kysynnän, hylkäysten ja reitittimen kunnon perusteella, mutta ei voi koskaan nostaa määränpäätä yli oman tunnelikohtaisen <code>i2p.streaming.maxConcurrentStreams</code>-asetuksensa. Tämä arvo rajoittaa, kuinka korkealle Tuner saa nostaa ohituksen. Lisää tätä, jos isännöit paljon liikennettä tuottavia palveluita et Tuner pysty skaalaamaan rajaa riittävästi. [Oletus on 1024, väli 64–8192, uudelleenkäynnistys vaaditaan]"
 
 msgid "Interval in milliseconds between automated LeaseSet republishes. Higher values reduce netdb traffic but may cause stale lease info. [Default is 300000 (5 minutes)]"
-msgstr "Väli automaattisten LeaseSet-uudelleenjulkaisujen välillä. [Oletus 300000 (5 min)] [Default is 300000 (5 minutes)] [Oletusarvo on 300 000 (5 minuuttia)] [Oletusarvo on 300 000 (5 minuuttia)] [Oletusarvo on 300 000 (5 minuuttia)]. [Oletus on 300000 (5 minuuttia)"
+msgstr "Väli automaattisten LeaseSet-uudelleenjulkaisujen välillä. [Oletusarvo on 300 000 (5 minuuttia)]"
 
 msgid "Threshold in milliseconds for proactive LeaseSet republish. If a lease is expiring within this window, the LeaseSet is republished immediately rather than waiting for the next periodic cycle. [Default is 180000 (3 minutes)]"
-msgstr "Kynnys ennakoivalle LeaseSet-uudelleenjulkaisulle. [Oletus 180000 (3 min)] [Default is 180000 (3 minutes)] [Oletus on 180000 (3 minuuttia)] [Oletus on 180000 (3 minuuttia)] [Oletus on 180000 (3 minuuttia)]. [Oletus on 180000 (3 minuuttia)"
+msgstr "Kynnys ennakoivalle LeaseSet-uudelleenjulkaisulle. [Oletus on 180000 (3 minuuttia)]"
 
 msgid "The maximum number of simultaneous I2CP client sessions the router will accept. [Default is 16384 (4096 on slow systems), used as 2048 at most]"
 msgstr "Reitittimen hyväksymien samanaikaisten I2CP-asiakasistuntojen enimmäismäärä. [Oletus on 1536 (768 hitaissa järjestelmissä)]"
@@ -7881,16 +7881,16 @@ msgid "This setting determines which transport takes priority when communicating
 msgstr "Tämä asetus määrittää, mikä siirto vie etusijan tiedon siirtämisessä vertaisverkoille. Oletusarvoisesti NTCP: tä suositaan UDP: n (SSU) sijaan. Asettamalla arvon todeksi UDP: tä suositaan, ellei aiemmin käytössä ole oleva NTCP-yhteys ole olemassa; kun asetetaan arvoon always, UDP: tä käytetään aina riippumatta mahdollisesta aiemmasta NTCP-yhteydestä. [Oletusarvo on epätosi"
 
 msgid "The connect timeout in milliseconds for eepget HTTP requests (time to wait for initial response headers). Increase for high-latency remote access scenarios. [Default is 90000 (90s)]"
-msgstr "Yhteyden aikakatkaisu eepget-pyynnöille. [Oletus 90000 (90s)] [Default is 90000 (90s)] [Oletus on 90000 (90s)] [Oletus on 90000 (90s)] [Oletus on 90000 (90s)]. [Oletus on 90000 (90s)"
+msgstr "Yhteyden aikakatkaisu eepget-pyynnöille. [Oletus on 90000 (90s)]"
 
 msgid "Default number of retries for eepget when the <code>-n</code> flag is not specified. [Default is 10]"
 msgstr "Oletus uudelleenyritysten määrä eepgetille. [Oletus 10]"
 
 msgid "The inactivity timeout in milliseconds for eepget transfers (max idle time during data phase). Increase for slow connections experiencing stalls. [Default is 300000 (5min)]"
-msgstr "Passiivisuuden aikakatkaisu eepget-siirroille. [Oletus 300000 (5min)] [Default is 300000 (5min)] [Oletus on 300 000 (5 min)] [Oletus on 300 000 (5 min)] [Oletus on 300 000 (5 min)]. [Oletus on 300 000 (5 min)"
+msgstr "Passiivisuuden aikakatkaisu eepget-siirroille. [Oletus on 300 000 (5 min)]"
 
 msgid "Maximum number of consecutive zero-data transfer failures before eepget gives up, even if retries remain. Increase if transfers fail without receiving any data. [Default is 20]"
-msgstr "Peräkkäisten nolladata-siirtovirheiden enimmäismäärä. [Oletus 20] [Default is 20] [Oletusarvo on 20] [Oletusarvo on 20] [Oletusarvo on 20]. [Oletusarvo on 20"
+msgstr "Peräkkäisten nolladata-siirtovirheiden enimmäismäärä. [Oletusarvo on 20]"
 
 msgid "Fixed delay in milliseconds between eepget retry attempts. Use -1 for a jittered delay (base 5s plus up to 10s of jitter) to spread load on a flaky source. Values of 0 cause an immediate retry. [Default is -1]"
 msgstr "Kiinteä viive millisekunneissa eepgetin uudelleenyritysten välillä. Käytä arvoa -1 vaihtelevalla viiveellä (perusta 5 s ja enintään 10 s:n vaihtelu), jotta kuorma jakautuu epävakaalle lähteelle. Arvo 0 aiheuttaa välittömän uudelleenyrityksen. [Oletus on -1]"

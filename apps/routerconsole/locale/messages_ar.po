@@ -7445,7 +7445,7 @@ msgid "This setting, in milliseconds, overrides the default message processing t
 msgstr "يتجاوز هذا الإعداد، بالمللي ثانية، الحد الافتراضي لوقت معالجة الرسائل (المشار إليه باسم <i>تأخير الرسالة</i> في قسم الشريط الجانبي للازدحام) قبل تحديد أن جهاز التوجيه مزدحم ويتم رفض طلبات نفق النقل. "
 
 msgid "Periodically test tunnels to determine the average lag, and display the results in the Congestion sidepanel section. To enable, set this value to false. [Default is false]"
-msgstr "اختبر الأنفاق بشكل دوري لتحديد متوسط ​​التأخر، وعرض النتائج في قسم اللوحة الجانبية للازدحام. للتمكين، اضبط هذه القيمة على خطأ [Default is false]. للتمكين، اضبط هذه القيمة على خطأ [Default is false]. للتمكين، قم بتعيين هذه القيمة إلى خطأ [الافتراضي خطأ]"
+msgstr "اختبر الأنفاق بشكل دوري لتحديد متوسط ​​التأخر، وعرض النتائج في قسم اللوحة الجانبية للازدحام. للتمكين، اضبط هذه القيمة على خطأ. [الافتراضي خطأ]"
 
 msgid "When set to true, the router will change its identity and UDP port every time the router restarts. [Default is false]"
 msgstr "عند التعيين على \"صحيح\"، سيقوم جهاز التوجيه بتغيير هويته ومنفذ UDP في كل مرة يتم فيها إعادة تشغيل جهاز التوجيه. "
@@ -7541,7 +7541,7 @@ msgid "Multiplier applied to the base tunnel build concurrency. The effective co
 msgstr "المضاعف المطبق على التزامن الأساسي لبناء النفق. التزامن الفعال هو baseBuildRate * المضاعف، محصور بين 1 والحد الأقصى. [الافتراضي 8.0]. 0]. 0]. 0]"
 
 msgid "Determines the maximum number of participating tunnels the router can build. To disable participation completely, set to 0. [Default is 8000, or 2000 if running on Arm or Android]"
-msgstr "تحديد الحد الأقصى لعدد الأنفاق المشاركة التي يمكن لجهاز التوجيه إنشاؤها. لتعطيل المشاركة تمامًا، اضبط على 0 [Default is 8000, or 2000 if running on Arm or Android]. لتعطيل المشاركة تمامًا، اضبط على 0 [Default is 8000, or 2000 if running on Arm or Android]. لتعطيل المشاركة بشكل كامل، اضبط على 0 [الافتراضي هو 8000، أو 2000 إذا كان يعمل على Arm أو Android]"
+msgstr "تحديد الحد الأقصى لعدد الأنفاق المشاركة التي يمكن لجهاز التوجيه إنشاؤها. لتعطيل المشاركة تمامًا، اضبط على 0. [الافتراضي هو 8000، أو 2000 إذا كان يعمل على Arm أو Android]"
 
 msgid "Defines the maximum percentage of active local tunnels (client and exploratory) that a peer will be used for. [Default is 10% in I2P+, 33% in I2P]"
 msgstr "يحدد النسبة المئوية القصوى للأنفاق المحلية النشطة (العميل والاستكشافية) التي سيتم استخدام النظير لها. "
@@ -7664,7 +7664,7 @@ msgid "Controls the steepness of the rejection probability curve when bandwidth 
 msgstr "يتحكم في انحدار منحنى احتمالية الرفض عندما يقترب استخدام النطاق الترددي من السعة. القيم المنخفضة تعطي منحنى أكثر تدريجية. [الافتراضي 2.0]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes a 'D' congestion cap (moderate congestion). Higher values reduce the peer's effective capacity more aggressively. [Default is 2.5]"
-msgstr "مضاعف الجزاء المطبق على قيمة سعة الأقران عندما ينشر الأقران حد الازدحام 'D' (ازدحام معتدل)... القيم الأعلى تقلل السعة الفعلية للقرين بشكل أكثر عدوانية [Default is 2 5]. القيم الأعلى تقلل السعة الفعلية للقرين بشكل أكثر عدوانية [Default is 2 5]. إن القيم الأعلى تقلل من القدرة الفعالة للأقران بشكل أكثر قوة [الافتراضي هو 2 5]"
+msgstr "مضاعف الجزاء المطبق على قيمة سعة الأقران عندما ينشر الأقران حد الازدحام 'D' (ازدحام معتدل)... القيم الأعلى تقلل السعة الفعلية للقرين بشكل أكثر عدوانية. [الافتراضي هو 2 5]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes an 'E' congestion cap (severe congestion). [Default is 4.75]"
 msgstr "مضاعف الجزاء المطبق على قيمة سعة الأقران عندما ينشر الأقران حد الازدحام 'E' (ازدحام شديد)... [الافتراضي 4 75]. [الافتراضي 4 75]. [الافتراضي هو 4 75]"
@@ -7760,7 +7760,7 @@ msgid "Cooldown period in milliseconds for client peer selection. Peers selected
 msgstr "فترة التهدئة بالميلي ثانية لاختيار أقران العميل. يتم استبعاد الأقران المختارين لنفق عميل من الاختيار لهذه المدة. [الافتراضي 60000]"
 
 msgid "Client peer selection strategy: 'default' (balanced, preferred), 'reliability' (prioritise proven peers with high tunnel acceptance ratio), or 'diversity' (lower cooldowns, explores broader peer set). Changes apply dynamically. [Default is 'default']"
-msgstr "استراتيجية اختيار أقران العميل: 'default' (متوازن، مفضل)، 'reliability' (إعطاء الأولوية للأقران المثبتين مع نجاح عالٍ للنفق)... تسري التغييرات ديناميكيًا [Default is 'default']. تسري التغييرات ديناميكيًا [Default is 'default']. يتم تطبيق التغييرات بشكل ديناميكي [الافتراضي هو \"الافتراضي\"]"
+msgstr "استراتيجية اختيار أقران العميل: 'default' (متوازن، مفضل)، 'reliability' (إعطاء الأولوية للأقران المثبتين مع نجاح عالٍ للنفق)... تسري التغييرات ديناميكيًا. [الافتراضي هو \"الافتراضي\"]"
 
 msgid "Tunnel lifetime in milliseconds. Tunnels expire after this period and are replaced with fresh builds. Lower values increase churn but may improve freshness; higher values reduce build overhead but may accumulate stale tunnels. [Default is 600000 (10 minutes)]"
 msgstr "عمر النفق بالميلي ثانية. تنتهي صلاحية الأنفاق بعد هذه الفترة ويتم استبدالها ببناءات جديدة. القيم المنخفضة تزيد من تكرار البناء وعبء الإعداد. [الافتراضي 600000]"

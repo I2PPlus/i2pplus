@@ -7631,7 +7631,7 @@ msgid "Controls the steepness of the rejection probability curve when bandwidth 
 msgstr "Řídí strmost křivky pravděpodobnosti odmítnutí, když se využití šířky pásma blíží kapacitě. Nižší hodnoty poskytují pozvolnější křivku. [Výchozí je 2.0]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes a 'D' congestion cap (moderate congestion). Higher values reduce the peer's effective capacity more aggressively. [Default is 2.5]"
-msgstr "Penalizační násobitel aplikovaný na hodnotu kapacity peeru, když peer zveřejní omezení přetížení 'D' (mírné přetížení)... Vyšší hodnoty snižují efektivní kapacitu protějšku agresivněji [Default is 2 5]. Vyšší hodnoty snižují efektivní kapacitu protějšku agresivněji [Default is 2 5]. Vyšší hodnoty agresivněji snižují efektivní kapacitu protějšku [Výchozí je 2 5]"
+msgstr "Penalizační násobitel aplikovaný na hodnotu kapacity peeru, když peer zveřejní omezení přetížení 'D' (mírné přetížení)... Vyšší hodnoty snižují efektivní kapacitu protějšku agresivněji. [Výchozí je 2 5]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes an 'E' congestion cap (severe congestion). [Default is 4.75]"
 msgstr "Penalizační násobitel aplikovaný na hodnotu kapacity peeru, když peer zveřejní omezení přetížení 'E' (závažné přetížení)... [Výchozí je 4 75]. [Výchozí je 4 75]. [Výchozí nastavení je 4 75]"
@@ -7727,7 +7727,7 @@ msgid "Cooldown period in milliseconds for client peer selection. Peers selected
 msgstr "Doba ochlazení v milisekundách pro výběr klientských peerů. Peerové vybraní pro klientský tunel jsou vyloučeni z výběru po tuto dobu. [Výchozí je 60000]"
 
 msgid "Client peer selection strategy: 'default' (balanced, preferred), 'reliability' (prioritise proven peers with high tunnel acceptance ratio), or 'diversity' (lower cooldowns, explores broader peer set). Changes apply dynamically. [Default is 'default']"
-msgstr "Strategie výběru klientských peerů: 'default' (vyvážená, preferovaná), 'reliability' (upřednostnit osvědčené peer-y s vysokou úspěšností tunelu)... Změny se projeví dynamicky [Default is 'default']. Změny se projeví dynamicky [Default is 'default']. Změny se uplatňují dynamicky [Výchozí je 'výchozí']"
+msgstr "Strategie výběru klientských peerů: 'default' (vyvážená, preferovaná), 'reliability' (upřednostnit osvědčené peer-y s vysokou úspěšností tunelu)... Změny se projeví dynamicky. [Výchozí je 'výchozí']"
 
 msgid "Tunnel lifetime in milliseconds. Tunnels expire after this period and are replaced with fresh builds. Lower values increase churn but may improve freshness; higher values reduce build overhead but may accumulate stale tunnels. [Default is 600000 (10 minutes)]"
 msgstr "Životnost tunelu v milisekundách. Tunely vyprší po této době a jsou nahrazeny novými stavbami. Nižší hodnoty zvyšují frekvenci a režii stavby. [Výchozí je 600000]"

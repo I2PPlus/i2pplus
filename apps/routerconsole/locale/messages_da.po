@@ -7695,7 +7695,7 @@ msgid "Controls the steepness of the rejection probability curve when bandwidth 
 msgstr "Styrer stejlheden af afvisningssandsynlighedskurven når båndbreddeforbrug nærmer sig kapacitet. Lavere værdier giver en mere gradvis kurve. [Standard er 2.0]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes a 'D' congestion cap (moderate congestion). Higher values reduce the peer's effective capacity more aggressively. [Default is 2.5]"
-msgstr "Strafmultiplikator anvendt på en peers kapacitetsværdi når peer''en publicerer et ''D'' overbelastningsloft (moderat overbelastning)... Højere værdier reducerer peerens effektive kapacitet mere aggressivt [Default is 2 5]. Højere værdier reducerer peerens effektive kapacitet mere aggressivt [Default is 2 5]. Højere værdier reducerer peers effektive kapacitet mere aggressivt [Standard er 2 5]"
+msgstr "Strafmultiplikator anvendt på en peers kapacitetsværdi når peer''en publicerer et ''D'' overbelastningsloft (moderat overbelastning)... Højere værdier reducerer peerens effektive kapacitet mere aggressivt. [Standard er 2 5]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes an 'E' congestion cap (severe congestion). [Default is 4.75]"
 msgstr "Strafmultiplikator anvendt på en peers kapacitetsværdi når peer''en publicerer et ''E'' overbelastningsloft (svær overbelastning)... [Standard er 4 75]. [Standard er 4 75]. [Standard er 4 75]"
@@ -7791,7 +7791,7 @@ msgid "Cooldown period in milliseconds for client peer selection. Peers selected
 msgstr "Nedkølingsperiode i millisekunder for klientpeer-udvælgelse. Peers valgt til en klienttunnel udelukkes fra udvælgelse i denne varighed. [Standard er 60000]"
 
 msgid "Client peer selection strategy: 'default' (balanced, preferred), 'reliability' (prioritise proven peers with high tunnel acceptance ratio), or 'diversity' (lower cooldowns, explores broader peer set). Changes apply dynamically. [Default is 'default']"
-msgstr "Klientpeer-udvælgelsesstrategi: ''default'' (afbalanceret, foretrukket), ''reliability'' (prioriter dokumenterede peers med høj tunnelsucces)... Ændringer anvendes dynamisk [Default is ''default'']. Ændringer anvendes dynamisk [Default is ''default'']. Ændringer gælder dynamisk [Standard er ''standard'']"
+msgstr "Klientpeer-udvælgelsesstrategi: ''default'' (afbalanceret, foretrukket), ''reliability'' (prioriter dokumenterede peers med høj tunnelsucces)... Ændringer anvendes dynamisk. [Standard er ''standard'']"
 
 msgid "Tunnel lifetime in milliseconds. Tunnels expire after this period and are replaced with fresh builds. Lower values increase churn but may improve freshness; higher values reduce build overhead but may accumulate stale tunnels. [Default is 600000 (10 minutes)]"
 msgstr "Tunnellevetid i millisekunder. Tunneller udløber efter denne periode og erstattes af nye bygninger. Lavere værdier øger byggefrekvens og overhead. [Standard er 600000]"

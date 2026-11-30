@@ -7470,10 +7470,10 @@ msgid "Enable dynamic scaling of job runners based on queue load. When enabled, 
 msgstr "A feladatfutók dinamikus skálázásának engedélyezése a sorterhelés alapján. Ha engedélyezve van, az útválasztó automatikusan felfelé vagy lefelé skálázza a jobfutó szálak számát a kész feladatok száma és a késleltetés alapján. [Az alapértelmezett érték igaz]"
 
 msgid "The job queue lag threshold in milliseconds that triggers scaling up job runners. When max lag exceeds this value, additional runners are started. [Default is 10]"
-msgstr "A feladatsor késleltetési küszöbértéke ezredmásodpercben, amely elindítja a feladatfuttatók felskálázását. [Alapértelmezés 1] [Default is 1]"
+msgstr "A feladatsor késleltetési küszöbértéke ezredmásodpercben, amely elindítja a feladatfuttatók felskálázását. [Alapértelmezés 10]"
 
 msgid "The job queue lag threshold in milliseconds that allows scaling down job runners. When max lag stays below this value, excess runners are stopped. [Default is 5]"
-msgstr "A feladatsor késleltetési küszöbértéke ezredmásodpercben, amely lehetővé teszi a feladatfuttatók leskálázását. [Alapértelmezés 1] [Default is 1]"
+msgstr "A feladatsor késleltetési küszöbértéke ezredmásodpercben, amely lehetővé teszi a feladatfuttatók leskálázását. [Alapértelmezés 5]"
 
 msgid "The ratio of ready jobs to active runners that triggers scaling up. If readyJobs > activeRunners * ratio, additional runners are started. [Default is 1.2]"
 msgstr "A kész munkák és az aktív futók aránya, amely kiváltja a bővítést. Ha readyJobs > activeRunners * arány, további futók indulnak el. [Az alapértelmezett 1.2]"
@@ -7485,7 +7485,7 @@ msgid "The cooldown period in milliseconds between scale operations. [Default is
 msgstr "A skálázási műveletek közötti lehűlési idő ezredmásodpercben. [Alapértelmezés 5000]"
 
 msgid "Enable the feedback mechanism that automatically rolls back ineffective scale-up operations. If lag increases after adding runners, they will be removed. [Default is true]"
-msgstr "A visszacsatolási mechanizmus engedélyezése, amely automatikusan visszavonja a hatástalan felskálázásokat. [Alapértelmezés igaz] [Default is true]"
+msgstr "A visszacsatolási mechanizmus engedélyezése, amely automatikusan visszavonja a hatástalan felskálázásokat. [Alapértelmezés igaz]"
 
 msgid "The maximum number of waiting jobs in the queue before aggressive job dropping is triggered. When exceeded, non-critical jobs are dropped to reduce queue pressure. [Default is 48, or 24 on slow systems]"
 msgstr "A várakozó jobok maximális száma a sorban, mielőtt agresszív jobledobásra kerülne sor. Ha túllépi, a nem kritikus feladatokat a rendszer eldobja, hogy csökkentse a sornyomást. [Alapértelmezett: 48]"
@@ -7542,13 +7542,13 @@ msgid "To determine peer latency, this setting allocates the maximum time a peer
 msgstr "A peer késleltetés meghatározásához ez a beállítás ezredmásodpercben adja meg azt a maximális időt, ameddig a peer tesztnek el kell telnie, mielőtt meghibásodásnak minősülne. Abban az esetben, ha az időtúllépés az átlagos sikeres tesztnél alacsonyabbra van konfigurálva, az átlagos sikeres tesztérték kerül felhasználásra. [Az alapértelmezett 5000]"
 
 msgid "Minimum number of peers to retain in the fast tier during profile reorganization. A higher value ensures more peers are available for tunnel building, at the cost of potentially including slower peers. If more than 3000 routers are known, the default scales to <code>knownRouters / 15</code>. [Default is 1000]"
-msgstr "A gyors szinten megtartandó társak minimális száma a profilátszervezés során. Ha több mint 3000 útválasztó ismert, az alapértelmezés <code>knownRouters / 15</code> lesz. [Alapértelmezés 400] [Default is 400]"
+msgstr "A gyors szinten megtartandó társak minimális száma a profilátszervezés során. Ha több mint 3000 útválasztó ismert, az alapértelmezés <code>knownRouters / 15</code> lesz. [Alapértelmezett: 1000]"
 
 msgid "Minimum number of peers to retain in the high-capacity tier. These are the peers with the highest measured throughput and greatest ability to relay traffic. If more than 3000 routers are known, the default scales to <code>knownRouters / 15</code>. [Default is 1000]"
 msgstr "A nagy kapacitású szinten megtartandó társak minimális száma. [Alapértelmezés 500] Ha több mint 3000 router ismert, az alapértelmezés a knownRouters/15 értékre skálázódik. [Alapértelmezés 500]"
 
 msgid "Maximum number of peer profiles to retain in memory. Older, inactive profiles are expired first when this limit is reached. Values below 100 are clamped to 100. [Default is 8000, or 800 on slow systems]"
-msgstr "A memóriában megtartandó társ profilok maximális száma. A 100 alatti értékek 100-ra vannak szorítva. [Alapértelmezés 8000, vagy 800 lassú rendszereken] [Default is 8000, or 800 on slow systems]"
+msgstr "A memóriában megtartandó társ profilok maximális száma. A 100 alatti értékek 100-ra vannak szorítva. [Alapértelmezés 8000, vagy 800 lassú rendszereken]"
 
 msgid "Maximum age of a RouterInfo (in hours) for a peer to be considered selectable for tunnel building. Peers with RouterInfos older than this threshold are excluded from selection unless they have an active connection. This is particularly relevant for floodfill routers that do not actively explore the NetDB, as their RouterInfos may become stale without periodic refresh. [Default is 2]"
 msgstr "A RouterInfo maximális életkora (órában), hogy a társ alagútépítéshez választhatónak tekinthető. Az ennél a küszöbértéknél régebbi RouterInfos szolgáltatással rendelkező társak ki vannak zárva a kiválasztásból, hacsak nincs aktív kapcsolatuk. Ez különösen fontos azokra az árvízcsomópont-útválasztókra, amelyek nem fedezik fel aktívan a NetDB-t, mivel a RouterInfojuk időnkénti frissítés nélkül elavulttá válhat. [Alapértelmezett: 3]"
@@ -7587,10 +7587,10 @@ msgid "When set to true, this setting will relax the conditions required for you
 msgstr "Ha igazra van állítva, ez a beállítás fellazgatja a router számára a torlódési sapkák közzétételéhez szükséges feltételeket, különösen akkor is, ha megállapítást, hogy a sávszélesség használata magas. Egyéb feltételek, mint például magas munka késés vagy a router lassúnak minősítése, továbbra is okozzák a sapkák közzétételét. [Alapértelmezett false]"
 
 msgid "The period in milliseconds to check for idle tunnels. Tunnels with no traffic for this period may be dropped. [Default is 300000 (5 min)]"
-msgstr "Az időtartam ezredmásodpercben az inaktív alagutak ellenőrzéséhez. [Alapértelmezés 60000] [Default is 60000]"
+msgstr "Az időtartam ezredmásodpercben az inaktív alagutak ellenőrzéséhez. [Alapértelmezés 300000 (5 perc)]"
 
 msgid "The minimum number of messages a tunnel must have processed in the detection period to be considered active. Tunnels below this threshold are candidates for removal. [Default is 1]"
-msgstr "Az üzenetek minimális száma, amelyet egy alagútnak fel kell dolgoznia az észlelési időszakban ahhoz, hogy aktívnak minősüljön. [Alapértelmezés 3] [Default is 3]"
+msgstr "Az üzenetek minimális száma, amelyet egy alagútnak fel kell dolgoznia az észlelési időszakban ahhoz, hogy aktívnak minősüljön. [Alapértelmezett: 1]"
 
 msgid "The interval in milliseconds between scans for idle transit tunnels. [Default is 60000 (1 min)]"
 msgstr "Az időköz ezredmásodpercben az inaktív tranzitalagutak vizsgálata között. [Alapértelmezés 180000]"
@@ -7617,7 +7617,7 @@ msgid "Growth factor for tunnel test time acceptance rate limiting. If the 1-min
 msgstr "Növekedési tényező az alagútvizsgálati idő elfogadási arányának korlátozásához. Ha az 1 perces átlagos tesztidő meghaladja az 1 órás átlagot ezzel a tényezővel szorozva, az útválasztó megkezdi a valószínűségi elutasítást. [Az alapértelmezett 1,5]"
 
 msgid "Controls the steepness of the rejection probability curve when bandwidth usage approaches capacity. Lower values give a smoother transition (less aggressive rejection at moderate load). [Default is 10]"
-msgstr "Az elutasítási valószínűségi görbe meredekségét szabályozza, amikor a sávszélesség-használat közelíti a kapacitást. [Alapértelmezés 10] [Default is 10]"
+msgstr "Az elutasítási valószínűségi görbe meredekségét szabályozza, amikor a sávszélesség-használat közelíti a kapacitást. [Alapértelmezés 10]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes a 'D' congestion cap (moderate congestion). Higher values reduce the peer's effective capacity more aggressively. [Default is 2.5]"
 msgstr "Büntetési szorzót alkalmaznak a partner kapacitásértékére, amikor a partner „D” torlódási korlátot tesz közzé (mérsékelt torlódás). A magasabb értékek agresszívebben csökkentik a társ effektív kapacitását. [Alapértelmezett: 2,5]"
@@ -7626,55 +7626,55 @@ msgid "Penalty multiplier applied to a peer's capacity value when the peer publi
 msgstr "Büntető szorzó 'E' torlódási képességhez. [Alapértelmezés 4.75]"
 
 msgid "Time in milliseconds before expiration when pruned tunnels are marked for early expiry, giving replacement tunnels time to build. Higher values allow more overlap between old and new tunnels. [Default is 120000 (2 minutes)]"
-msgstr "Idő ezredmásodpercben a lejárat előtt, amikor a kivágott alagutak korai lejáratra vannak jelölve. [Alapértelmezés 120000 (2 perc)] [Default is 120000 (2 minutes)]"
+msgstr "Idő ezredmásodpercben a lejárat előtt, amikor a kivágott alagutak korai lejáratra vannak jelölve. [Alapértelmezés 120000 (2 perc)]"
 
 msgid "The latency threshold in milliseconds for removing slow tunnels from <a href=/tunnels>local tunnel pools</a>. Tunnels with latency above this threshold will be removed if the pool exceeds the minimum tunnel count. Set to 0 to use 1 second or the lowest recorded latency from all pools, whichever is higher. [Default is 0]"
-msgstr "A késleltetési küszöb ezredmásodpercben a lassú alagutak eltávolításához a <a href=/tunnels>helyi alagútmedencékből</a>. [Alapértelmezés 0] Set to 0 to use 1 second or the lowest recorded latency from all pools, whichever is higher [Default is 0]"
+msgstr "A késleltetési küszöb ezredmásodpercben a lassú alagutak eltávolításához a <a href=/tunnels>helyi alagútmedencékből</a>. [Alapértelmezés 0]"
 
 msgid "The minimum number of tunnels to keep in each pool when removing slow tunnels (minimum 2), overriding the configured tunnel quantity. Set to 0 to use the configured quantity per pool. [Default is 0]"
 msgstr "Az egyes készletekben megtartandó alagutak minimális száma lassú alagutak eltávolításakor (legalább 2), felülírva a konfigurált alagútmennyiséget. Állítsa 0-ra a készletenkénti konfigurált mennyiség használatához. [Alapértelmezett: 0]"
 
 msgid "The interval in milliseconds between runs of the Remove Slow Tunnels job. Higher values reduce tunnel churn but may keep slow tunnels longer. [Default is 60000 (60s)]"
-msgstr "A Lassú Alagutak Eltávolítása feladat futtatásai közötti időköz ezredmásodpercben. [Alapértelmezés 90000 (90 mp)] [Default is 90000 (90s), or 120000 (120s) if under load]"
+msgstr "A Lassú Alagutak Eltávolítása feladat futtatásai közötti időköz ezredmásodpercben. [Alapértelmezett: 60000 (60s)]"
 
 msgid "The time in milliseconds before expiration to mark tunnels for early expiry when the Remove Slow Tunnels job prunes slow or excess tunnels. Higher values allow more time for new tunnels to build. [Default is 30000]"
 msgstr "Ez az idő ezredmásodpercben a lejárat előtt az alagutak korai lejárati jelzéséhez, amikor a Lassú alagutak eltávolítása feladat levágja a lassú vagy felesleges alagutakat. A magasabb értékek több időt hagynak az új alagutak építésére. [Alapértelmezett: 30000]"
 
 msgid "Hard limit on total tunnel test jobs (queued + active). Prevents runaway test backlogs from causing job queue lag. Once reached, no new tests are scheduled until the count drops. [Default is 128 (96 on slower systems)]"
-msgstr "Kemény korlát az összes alagútteszt-feladatra (sorban + aktív). [Alapértelmezés 128 (96 lassúbb rendszereken)] Once reached, no new tests are scheduled until the count drops [Default is 128 (96 on slower systems)]"
+msgstr "Kemény korlát az összes alagútteszt-feladatra (sorban + aktív). [Alapértelmezés 128 (96 lassúbb rendszereken)]"
 
 msgid "Base adaptive queue limit for tunnel test jobs. The router scales this up/down by 2-3x based on job queue lag and failure rates. [Default is 48 (32 on slower systems)]"
-msgstr "Alap adaptív sor korlát alagútteszt-feladatokhoz. [Alapértelmezés 48 (32 lassúbb rendszereken)] [Default is 48 (32 on slower systems)]"
+msgstr "Alap adaptív sor korlát alagútteszt-feladatokhoz. [Alapértelmezés 48 (32 lassúbb rendszereken)]"
 
 msgid "Maximum number of tunnel tests that can execute simultaneously. Caps concurrent test throughput to prevent overwhelming the router. [Default is 64 (32 on slower systems)]"
-msgstr "Az egyidejűleg végrehajtható alagúttesztek maximális száma. [Alapértelmezés 64 (32 lassúbb rendszereken)] [Default is 64 (32 on slower systems)]"
+msgstr "Az egyidejűleg végrehajtható alagúttesztek maximális száma. [Alapértelmezés 64 (32 lassúbb rendszereken)]"
 
 msgid "Maximum consecutive client tunnel build timeouts before forcing exploratory tunnels for build reply delivery. Higher values keep the router trying paired tunnels longer; lower values fall back to exploratory sooner. [Default is 3]"
 msgstr "Maximális egymást követő ügyfélalagút-felépítési időtúllépések, mielőtt feltáró alagutakra kényszerítenék a build-válasz kézbesítését. A magasabb értékek miatt az útválasztó hosszabb ideig próbálkozik páros alagutakkal; az alacsonyabb értékek hamarabb esnek vissza felfedezőre. [Alapértelmezett: 3]"
 
 msgid "How long to wait for a tunnel build reply before trying a different pool or different peers. The BuildExecutor adaptively increases this when success rates are low. [Default is 5000 (5s), 10000 (10s) on slow systems]"
-msgstr "Mennyi ideig várjon alagútépítési válaszra, mielőtt másik medencét vagy társakat próbálna. [Alapértelmezés 5000 (5 mp), 10000 (10 mp) lassú rendszereken] [Default is 5000 (5s), 10000 (10s) on slow systems]"
+msgstr "Mennyi ideig várjon alagútépítési válaszra, mielőtt másik medencét vagy társakat próbálna. [Alapértelmezés 5000 (5 mp), 10000 (10 mp) lassú rendszereken]"
 
 msgid "Timeout in milliseconds for the first-hop OutNetMessage before firing TunnelBuildFirstHopFailJob. Should be >= requestTimeout for proper sequencing. [Default is 10000 (10 seconds)]"
-msgstr "Időtúllépés ezredmásodpercben az első ugró OutNetMessage számára a TunnelBuildFirstHopFailJob elindítása előtt. [Alapértelmezés 10000 (10 mp)] [Default is 10000 (10 seconds)]"
+msgstr "Időtúllépés ezredmásodpercben az első ugró OutNetMessage számára a TunnelBuildFirstHopFailJob elindítása előtt. [Alapértelmezés 10000 (10 mp)]"
 
 msgid "Timeout in milliseconds for RouterInfo lookup of the next hop during tunnel build processing. If the lookup times out, the build request is rejected. [Default is 8000 (8 seconds)]"
-msgstr "Időtúllépés ezredmásodpercben a következő ugró RouterInfo kereséséhez alagútépítés során. [Alapértelmezés 8000 (8 mp)] [Default is 8000 (8 seconds)]"
+msgstr "Időtúllépés ezredmásodpercben a következő ugró RouterInfo kereséséhez alagútépítés során. [Alapértelmezés 8000 (8 mp)]"
 
 msgid "Backoff delay in milliseconds between exploratory tunnel build retries. Higher values reduce build request rate during failures; lower values retry faster. [Default is 200]"
-msgstr "Visszalépési késleltetés ezredmásodpercben a feltáró alagútépítési újrapróbálkozások között. [Alapértelmezés 200] [Default is 200]"
+msgstr "Visszalépési késleltetés ezredmásodpercben a feltáró alagútépítési újrapróbálkozások között. [Alapértelmezés 200]"
 
 msgid "Backoff delay in milliseconds between client tunnel build retries. Lower values rebuild failed client tunnels faster. [Default is 50]"
-msgstr "Visszalépési késleltetés ezredmásodpercben a kliens alagútépítési újrapróbálkozások között. [Alapértelmezés 50] [Default is 50]"
+msgstr "Visszalépési késleltetés ezredmásodpercben a kliens alagútépítési újrapróbálkozások között. [Alapértelmezés 50]"
 
 msgid "Grace period in milliseconds to accept late tunnel build replies after the router has given up waiting. Prevents wasting valid tunnel builds that arrive just after timeout. [Default is 60000 (60 seconds)]"
-msgstr "Türelmi idő ezredmásodpercben a késői alagútépítési válaszok elfogadásához, miután az útválasztó feladta a várakozást. [Alapértelmezés 60000 (60 mp)] [Default is 60000 (60 seconds)]"
+msgstr "Türelmi idő ezredmásodpercben a késői alagútépítési válaszok elfogadásához, miután az útválasztó feladta a várakozást. [Alapértelmezés 60000 (60 mp)]"
 
 msgid "Minimum target tunnels per pool before triggering urgent rebuild logic. When the number of good tunnels drops below this threshold, the pool escalates to urgent rebuild mode. [Default is 2]"
 msgstr "Minimális célalagutak készletenként a sürgős újraépítési logika elindítása előtt. Amikor a jó alagutak száma e küszöb alá csökken, a készlet sürgős újraépítési módba lép. [Alapértelmezett: 2]"
 
 msgid "Floor on concurrent next-hop RouterInfo lookups during tunnel build processing. Ensures a minimum level of lookup concurrency even when few tunnels are participating. [Default is 10 (4 on slow systems)]"
-msgstr "Padló az egyidejű következő-ugró RouterInfo keresésekhez alagútépítés során. [Alapértelmezés 10 (4 lassú rendszereken)] [Default is 10 (4 on slow systems)]"
+msgstr "Padló az egyidejű következő-ugró RouterInfo keresésekhez alagútépítés során. [Alapértelmezés 10 (4 lassú rendszereken)]"
 
 msgid "Ceiling on concurrent next-hop RouterInfo lookups during tunnel build processing. Slots count distinct next hops, not individual requests: builds sharing a next hop reuse one search. Not cores-scaled; lookups are network-bound waits. [Default is 64 (32 on slow systems)]"
 msgstr "Az egyidejű következő ugrási RouterInfo keresések felső korlátja az alagútépítés feldolgozása során. A helyek a különböző következő ugrásokat számolják, nem az egyedi kéréseket: az azonos következő ugrást használó építések ugyanazt a keresést használják. Nem a magok számával arányos; a keresések hálózati várakozások. [Alapértelmezés 64 (32 lassú rendszereken)]"
@@ -7689,25 +7689,25 @@ msgid "Maximum allowable future skew for tunnel build request timestamps. Reques
 msgstr "Maximális megengedett jövőbeli eltérés az alagútépítési kérések időbélyegeihez. [Alapértelmezés 300000 (5 perc)] [Alapértelmezés 300000 (5 perc)]"
 
 msgid "Maximum age in milliseconds for tunnel build requests (ElGamal). Requests older than this are rejected as potential replay attacks. Must be >1 hour due to rounding in the protocol. [Default is 3900000 (65 minutes)]"
-msgstr "Maximális kor ezredmásodpercben az alagútépítési kérésekhez (ElGamal). [Alapértelmezés 3900000 (65 perc)] Must be >1 hour due to rounding in the protocol [Default is 3900000 (65 minutes)]"
+msgstr "Maximális kor ezredmásodpercben az alagútépítési kérésekhez (ElGamal). [Alapértelmezés 3900000 (65 perc)]"
 
 msgid "Maximum age in milliseconds for tunnel build requests (ECIES). ECIES timestamps are rounded to minutes so the tolerance is tighter. [Default is 480000 (8 minutes)]"
-msgstr "Maximális kor ezredmásodpercben az alagútépítési kérésekhez (ECIES). [Alapértelmezés 480000 (8 perc)] [Default is 480000 (8 minutes)]"
+msgstr "Maximális kor ezredmásodpercben az alagútépítési kérésekhez (ECIES). [Alapértelmezés 480000 (8 perc)]"
 
 msgid "Job lag threshold in milliseconds that triggers tunnel build limiting. When router job lag exceeds this value, tunnel build requests are throttled to reduce queue pressure. [Default is 800 (500 on slow systems)]"
-msgstr "Feladatkésleltetési küszöb ezredmásodpercben, amely elindítja az alagútépítés korlátozását. [Alapértelmezés 800 (500 lassú rendszereken)] [Default is 800 (500 on slow systems)]"
+msgstr "Feladatkésleltetési küszöb ezredmásodpercben, amely elindítja az alagútépítés korlátozását. [Alapértelmezés 800 (500 lassú rendszereken)]"
 
 msgid "Minimum delay in milliseconds before scheduling a tunnel test. The router will not test a tunnel that was recently tested within this window. [Default is 30000 (30 seconds)]"
-msgstr "Minimális késleltetés ezredmásodpercben az alagútteszt ütemezése előtt. [Alapértelmezés 30000 (30 mp)] [Default is 30000 (30 seconds)]"
+msgstr "Minimális késleltetés ezredmásodpercben az alagútteszt ütemezése előtt. [Alapértelmezés 30000 (30 mp)]"
 
 msgid "Maximum delay in milliseconds before scheduling a tunnel test. The router will not defer a tunnel test beyond this limit. [Default is 90000 (90 seconds)]"
-msgstr "Maximális késleltetés ezredmásodpercben az alagútteszt ütemezése előtt. [Alapértelmezés 90000 (90 mp)] [Default is 90000 (90 seconds)]"
+msgstr "Maximális késleltetés ezredmásodpercben az alagútteszt ütemezése előtt. [Alapértelmezés 90000 (90 mp)]"
 
 msgid "Maximum concurrent tunnel test jobs per exploratory pool. Caps how many exploratory tunnels are tested simultaneously. [Default is 12]"
-msgstr "Maximális egyidejű alagútteszt-feladatok feltáró medencénként. [Alapértelmezés 12] [Default is 12]"
+msgstr "Maximális egyidejű alagútteszt-feladatok feltáró medencénként. [Alapértelmezés 12]"
 
 msgid "Maximum concurrent tunnel test jobs per client pool. Caps how many client tunnels are tested simultaneously. [Default is 24]"
-msgstr "Maximális egyidejű alagútteszt-feladatok kliens medencénként. [Alapértelmezés 24] [Default is 24]"
+msgstr "Maximális egyidejű alagútteszt-feladatok kliens medencénként. [Alapértelmezés 24]"
 
 msgid "Ratio of tunnels tested vs total pool size that triggers pool coverage heuristics. When fewer than this fraction of tunnels have recent test results, the pool prioritises testing over building. [Default is 0.95]"
 msgstr "A tesztelt alagutak és a teljes medenceméret aránya, amely a medence lefedettségi heurisztikáját váltja ki. Ha az alagutak ennél kevesebb része rendelkezik a közelmúltban végzett vizsgálati eredményekkel, a medence a tesztelést részesíti előnyben az építéssel szemben. [Alapértelmezett: 0,95]"
@@ -7737,7 +7737,7 @@ msgid "Maximum number of concurrent tunnel builds per direction. Higher values a
 msgstr "Az egyidejű alagútépítések maximális száma irányonként. A magasabb értékek felgyorsítják a készlet helyreállítását, de túlterhelhetik a hálózatot. [Alapértelmezett: 6]"
 
 msgid "If exploratory tunnel build success rate falls below 1 in this many attempts, tunnel quantity is reduced. Higher values make quantity reduction less likely. [Default is 12]"
-msgstr "Ha a feltáró alagútépítés sikerességi aránya 1 alá esik ennyi próbálkozásból, az alagutak száma csökken. [Alapértelmezés 12] [Default is 12]"
+msgstr "Ha a feltáró alagútépítés sikerességi aránya 1 alá esik ennyi próbálkozásból, az alagutak száma csökken. [Alapértelmezés 12]"
 
 msgid "Extra tunnels to maintain beyond the configured pool quantity. A positive value keeps spare tunnels ready so the pool doesn't drain when tunnels expire simultaneously. [Default is 0]"
 msgstr "A konfigurált készletmennyiségen túlmenően karbantartható extra alagutak. A pozitív érték készenlétben tartja a tartalék alagutakat, így a medence nem ürül ki, amikor az alagutak egyidejűleg lejárnak. [Alapértelmezett: 0]"
@@ -7746,7 +7746,7 @@ msgid "Minimum interval in milliseconds between GOOD-tunnel deficit rebuilds for
 msgstr "Minimális intervallum ezredmásodpercben a GOOD-alagút-hiányos újraépítések között a nem kritikus készleteknél. Megakadályozza a gyors felépítési-újrapróbálkozási hurkokat, amikor a készletnek elegendő FAILING alagútja van a számszerű cél teljesítéséhez. [Alapértelmezett: 30000 (30 másodperc)]"
 
 msgid "Minimum tunnel test period in milliseconds. Tunnel tests always wait at least this long for a reply before timing out. [Default is 45000 (45 seconds)]"
-msgstr "Minimális alagútteszt idő ezredmásodpercben. [Alapértelmezés 45000 (45 mp)] [Default is 45000 (45 seconds)]"
+msgstr "Minimális alagútteszt idő ezredmásodpercben. [Alapértelmezés 45000 (45 mp)]"
 
 msgid "Maximum tunnel test period in milliseconds. Tunnel tests never wait longer than this for a reply, even on high-latency paths. [Default is 50000 (50 seconds)]"
 msgstr "Az alagútteszt maximális időtartama ezredmásodpercben. Az alagúttesztek soha nem várnak ennél tovább a válaszra, még nagy késleltetésű útvonalakon sem. [Az alapértelmezett 50000 (50 másodperc)]"
@@ -7758,28 +7758,28 @@ msgid "Cooldown period in milliseconds before a ghost-marked peer can be promote
 msgstr "Lehűlési idő ezredmásodpercben, mielőtt egy szellemnek jelölt társ újra szintre léphetne az alagút társ-szintjeire. Rövidebb értékek gyorsabb visszaállítják a meggyógyult társokat a szolgálatba. [Az alapértelmezés 90000 (90 másodperc)]"
 
 msgid "Minimum number of incoming tunnel build requests accepted per peer per clean window. Prevents starving peers during low-traffic periods. [Default is 10]"
-msgstr "Minimális számú bejövő alagútépítési kérés elfogadva társanként tisztítási ablakonként. [Alapértelmezés 10] [Default is 10]"
+msgstr "Minimális számú bejövő alagútépítési kérés elfogadva társanként tisztítási ablakonként. [Alapértelmezés 10]"
 
 msgid "Maximum number of incoming tunnel build requests accepted per peer per clean window. Caps request volume to prevent DoS. [Default is 300]"
-msgstr "Maximális számú bejövő alagútépítési kérés elfogadva társanként tisztítási ablakonként. [Alapértelmezés 300] [Default is 300]"
+msgstr "Maximális számú bejövő alagútépítési kérés elfogadva társanként tisztítási ablakonként. [Alapértelmezés 300]"
 
 msgid "Number of tunnel build requests from a single peer in 1 second that triggers an immediate ban. Protects against rapid-fire DoS attacks. [Default is 10]"
-msgstr "Alagútépítési kérések száma egyetlen társról 1 másodperc alatt, amely azonnali tiltást vált ki. [Alapértelmezés 10] [Default is 10]"
+msgstr "Alagútépítési kérések száma egyetlen társról 1 másodperc alatt, amely azonnali tiltást vált ki. [Alapértelmezés 10]"
 
 msgid "Percentage of participating tunnels used to dynamically scale the per-peer request throttle limit. The effective maxLimit is adjusted based on this percentage of current participating tunnel count. [Default is 20]"
 msgstr "A résztvevő alagutak százalékos aránya a peer-kérelem fojtószelep-korlátjának dinamikus skálázásához. Az effektív maxLimit az aktuális résztvevő alagútszám ezen százaléka alapján kerül beállításra. [Alapértelmezett: 20]"
 
 msgid "Minimum number of participating tunnel build requests accepted per clean window. Ensures a baseline acceptance rate even when the router is under load. [Default is 80 (40 on slow systems)]"
-msgstr "Minimális számú résztvevő alagútépítési kérés elfogadva tisztítási ablakonként. [Alapértelmezés 80 (40 lassú rendszereken)] [Default is 80 (40 on slow systems)]"
+msgstr "Minimális számú résztvevő alagútépítési kérés elfogadva tisztítási ablakonként. [Alapértelmezés 80 (40 lassú rendszereken)]"
 
 msgid "Maximum number of participating tunnel build requests accepted per clean window. Caps acceptance to prevent overload. [Default is 300 (150 on slow systems)]"
-msgstr "Maximális számú résztvevő alagútépítési kérés elfogadva tisztítási ablakonként. [Alapértelmezés 300 (150 lassú rendszereken)] [Default is 300 (150 on slow systems)]"
+msgstr "Maximális számú résztvevő alagútépítési kérés elfogadva tisztítási ablakonként. [Alapértelmezés 300 (150 lassú rendszereken)]"
 
 msgid "Percentage of current participating tunnels used to scale the participating throttle limits. Higher values allow more build requests relative to tunnel count. [Default is 10]"
 msgstr "A részt vevő fojtószelep-korlátok skálázásához használt jelenlegi részt vevő alagutak százalékos aránya. A magasabb értékek több felépítési kérést tesznek lehetővé az alagútszámhoz képest. [Alapértelmezett: 10]"
 
 msgid "Minimum percentage of non-failing peer profiles required before the router broadens exploratory peer selection. When below this threshold, only the most reliable peers are used. [Default is 15]"
-msgstr "A nem hibás társ profilok minimális százaléka, mielőtt az útválasztó kiterjesztené a feltáró társ-kiválasztást. [Alapértelmezés 15] [Default is 15]"
+msgstr "A nem hibás társ profilok minimális százaléka, mielőtt az útválasztó kiterjesztené a feltáró társ-kiválasztást. [Alapértelmezés 15]"
 
 msgid "Minimum number of active (non-failing) peers required for normal exploratory peer selection. Below this threshold, selection logic becomes more permissive. [Default is 12]"
 msgstr "A normál felfedező társkiválasztáshoz szükséges aktív (nem sikertelen) társak minimális száma. E küszöb alatt a kiválasztási logika megengedőbbé válik. [Alapértelmezett: 12]"
@@ -7803,7 +7803,7 @@ msgid "The TIME-WAIT duration in milliseconds after a streaming connection disco
 msgstr "A TIME-WAIT időtartama ezredmásodpercben egy streaming kapcsolat lekapcsolódása után, amíg a későn érkező csomagokat még nyugtázzuk. Növelje nagy késleltetésű útvonalakon, ahol a végső ACK-k késhetnek. [Alapértelmezés 120000 (2 perc)]"
 
 msgid "Number of times to respond to a throttled destination before silently dropping excess packets. Prevents connection storms from overwhelming the router. [Default is 3]"
-msgstr "Hányszor válaszoljon egy korlátozott célpontra, mielőtt csendben eldobja a túlzó csomagokat. [Alapértelmezés 3] [Default is 3]"
+msgstr "Hányszor válaszoljon egy korlátozott célpontra, mielőtt csendben eldobja a túlzó csomagokat. [Alapértelmezés 3]"
 
 msgid "This setting, when enabled, introduces a random pong delay of up to 50ms for all ping-enabled servers hosted by the router. Default is disabled. Applied immediately to new pongs, no restart required."
 msgstr "Ha ez a beállítás engedélyezve van, legfeljebb 50 ms véletlen pong késleltetést vezet be az útválasztó által üzemeltetett összes pinget támogató kiszolgálóhoz. Alapértelmezés szerint letiltva. Azonnal alkalmazódik az új pongokra, újraindítás nem szükséges."
@@ -7824,7 +7824,7 @@ msgid "Maximum number of pending connections (SYNs and partial packets) in the s
 msgstr "A függőben lévő kapcsolatok (SYN-ek és részleges csomagok) maximális száma a kiszolgáló fogadási sorában. Ha tele van, az új SYN-ek RESETet kapnak (a kliens újrapróbálhat) ahelyett, hogy csendben eldobnánk őket, így a kliens értesül az elutasításról. [Alapértelmezés 4096 (256 lassú rendszereken)]"
 
 msgid "The maximum retransmission delay in milliseconds. Retransmit interval will not exceed this value regardless of backoff. Increase to allow longer between retries on congested paths. [Default is 20000 (20s)]"
-msgstr "A maximális újraküldési késleltetés ezredmásodpercben. [Alapértelmezés 30000 (30 mp)] Increase to allow longer between retries on congested paths [Default is 30000 (30s)]"
+msgstr "A maximális újraküldési késleltetés ezredmásodpercben. [Alapértelmezett: 20000 (20s)]"
 
 msgid "Maximum number of packets retransmitted in one retransmit pass. This is not how many times a packet is resent before the connection is given up: that per-connection limit is <code>i2p.streaming.maxResends</code>, set in a client tunnel's advanced client options. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 32]"
 msgstr "A csomagújraküldések maximális száma, mielőtt feladja a kapcsolatot. A magasabb értékek javítják a megbízhatóságot a veszteséges kapcsolatokon, de késleltetik a hiba észlelését. [Alapértelmezés 32]"
@@ -7842,7 +7842,7 @@ msgid "Maximum congestion window size (in packets) for streaming connections. Ca
 msgstr "A streaming kapcsolatok maximális torlódási ablak mérete (csomagokban). Korlátozza egyetlen stream maximális átviteli sebességét. [Alapértelmezés 2048 (1024 lassú rendszereken)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
-msgstr "A minimális újraküldési késleltetés ezredmásodpercben. [Alapértelmezés 100 ms] Lower values allow faster recovery on lossy connections [Default is 100ms]"
+msgstr "A minimális újraküldési késleltetés ezredmásodpercben. [Alapértelmezés 100 ms]"
 
 msgid "Duration in minutes for a temporary autoban imposed on remote destinations that exceed the stream request thresholds below. Banned destinations are refused all new inbound connections for the ban period. The sweeper re-reads this value every 60 seconds, so it may be changed at runtime via the <a href=/configadvanced>Advanced Configuration page</a>. Set to 0 to disable the autoban entirely. [Default is 5 (5 minutes)]"
 msgstr "A távoli célállomásokra a következő stream kérési küszöbértékeket meghaladó ideiglenes automatikus tiltás időtartama percben. A letiltott célállomások minden új bejövő kapcsolatot elutasítanak a tiltás ideje alatt. A tisztító folyamat 60 másodpercenként újraolvassa ezt az értéket, így futásidőben módosítható a <a href=/configadvanced>Haladó konfigurációs oldalon</a>. Állítsa 0-ra az automatikus tiltás teljes letiltásához. [Alapértelmezés 5 (5 perc)]"
@@ -7881,13 +7881,13 @@ msgid "This setting determines which transport takes priority when communicating
 msgstr "Ez a beállítás meghatározza, hogy melyik átviteli mód kap előnyt a többi résztvevővel való kommunikáció során. Alapértelmezés szerint az NTCP kedvez a UDP (SSU) előtt. Az érték true-ra állításával az UDP lesz az elsődleges, hacsak nem létezik előre meghatározott NTCP kapcsolat; ha mindigre van állítva, mindig az UDP-t használja, függetlenül az előre meghatározott NTCP kapcsolattól. [Az alapérték false]"
 
 msgid "The connect timeout in milliseconds for eepget HTTP requests (time to wait for initial response headers). Increase for high-latency remote access scenarios. [Default is 90000 (90s)]"
-msgstr "A kapcsolódási időtúllépés ezredmásodpercben az eepget HTTP kérésekhez. [Alapértelmezés 90000 (90 mp)] [Default is 90000 (90s)]"
+msgstr "A kapcsolódási időtúllépés ezredmásodpercben az eepget HTTP kérésekhez. [Alapértelmezés 90000 (90 mp)]"
 
 msgid "Default number of retries for eepget when the <code>-n</code> flag is not specified. [Default is 10]"
 msgstr "Az eepget alapértelmezett újrapróbálkozási száma, ha a <code>-n</code> kapcsoló nincs megadva. [Alapértelmezés 10]"
 
 msgid "The inactivity timeout in milliseconds for eepget transfers (max idle time during data phase). Increase for slow connections experiencing stalls. [Default is 300000 (5min)]"
-msgstr "Az inaktivitási időtúllépés ezredmásodpercben az eepget átvitelekhez. [Alapértelmezés 300000 (5 perc)] [Default is 300000 (5min)]"
+msgstr "Az inaktivitási időtúllépés ezredmásodpercben az eepget átvitelekhez. [Alapértelmezés 300000 (5 perc)]"
 
 msgid "Maximum number of consecutive zero-data transfer failures before eepget gives up, even if retries remain. Increase if transfers fail without receiving any data. [Default is 20]"
 msgstr "Az egymást követő nulla adatátviteli hibák maximális száma, mielőtt az eepget feladná, még akkor is, ha maradnak az újrapróbálkozások. Növelje, ha az átvitelek adatok fogadása nélkül meghiúsulnak. [Alapértelmezett: 20]"

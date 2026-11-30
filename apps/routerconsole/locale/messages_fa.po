@@ -7704,10 +7704,10 @@ msgid "Maximum delay in milliseconds before scheduling a tunnel test. The router
 msgstr "حداکثر تأخیر برحسب میلی‌ثانیه قبل از برنامه‌ریزی آزمایش تونل. مسیریاب آزمایش را بیش از این حد به تعویق نمی‌اندازد. [پیش‌فرض 90000 (90 ثانیه)]"
 
 msgid "Maximum concurrent tunnel test jobs per exploratory pool. Caps how many exploratory tunnels are tested simultaneously. [Default is 12]"
-msgstr "حداکثر کارهای آزمایش تونل همزمان به ازای حوضه اکتشافی. [پیش‌فرض 12] [Default is 12] [پیش فرض 12 است] [پیش فرض 12 است] [پیش فرض 12 است]. [پیش‌فرض 12 است]"
+msgstr "حداکثر کارهای آزمایش تونل همزمان به ازای حوضه اکتشافی. [پیش فرض 12 است]"
 
 msgid "Maximum concurrent tunnel test jobs per client pool. Caps how many client tunnels are tested simultaneously. [Default is 24]"
-msgstr "حداکثر کارهای آزمایش تونل همزمان به ازای حوضه کلینت. [پیش‌فرض 24] [Default is 24] [پیش فرض 24 است] [پیش فرض 24 است] [پیش فرض 24 است]. [پیش‌فرض 24 است]"
+msgstr "حداکثر کارهای آزمایش تونل همزمان به ازای حوضه کلینت. [پیش فرض 24 است]"
 
 msgid "Ratio of tunnels tested vs total pool size that triggers pool coverage heuristics. When fewer than this fraction of tunnels have recent test results, the pool prioritises testing over building. [Default is 0.95]"
 msgstr "نسبت تونل‌های آزمایش‌شده به اندازه کل حوضه که اکتشافی‌های پوشش حوضه را فعال می‌کند. وقتی کمتر از این کسر تونل‌ها نتایج آزمایش اخیر دارند، حوضه آزمایش را اولویت می‌دهد. [پیش‌فرض 0.95]"

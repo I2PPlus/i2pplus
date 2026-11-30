@@ -7620,7 +7620,7 @@ msgid "Controls the steepness of the rejection probability curve when bandwidth 
 msgstr "Bant genişliyi istifadəsi tutuma yaxınlaşdıqda rədd etmə ehtimalı əyrisinin dikliyini idarə edir. Aşağı dəyərlər daha tədrici bir əyri verir. [Standart 2.0]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes a 'D' congestion cap (moderate congestion). Higher values reduce the peer's effective capacity more aggressively. [Default is 2.5]"
-msgstr "Həmyaşıd 'D' sıxlıq həddi (orta sıxlıq) dərc etdikdə həmyaşıdın tutum dəyərinə tətbiq edilən cərimə çarpanı... Daha yüksək dəyərlər həmkarın effektiv tutumunu daha aqressiv şəkildə azaldır [Default is 2 5]. Daha yüksək dəyərlər həmkarın effektiv tutumunu daha aqressiv şəkildə azaldır [Default is 2 5]. Daha yüksək dəyərlər həmyaşıdının effektiv qabiliyyətini daha aqressiv şəkildə azaldır [Defolt 2-dir 5]"
+msgstr "Həmyaşıd 'D' sıxlıq həddi (orta sıxlıq) dərc etdikdə həmyaşıdın tutum dəyərinə tətbiq edilən cərimə çarpanı... Daha yüksək dəyərlər həmkarın effektiv tutumunu daha aqressiv şəkildə azaldır. [Standart 2 5]"
 
 msgid "Penalty multiplier applied to a peer's capacity value when the peer publishes an 'E' congestion cap (severe congestion). [Default is 4.75]"
 msgstr "Həmyaşıd 'E' sıxlıq həddi (şiddətli sıxlıq) dərc etdikdə həmyaşıdın tutum dəyərinə tətbiq edilən cərimə çarpanı... [Standart 4 75]. [Standart 4 75]. [Defolt 4-dür 75]"
@@ -7716,7 +7716,7 @@ msgid "Cooldown period in milliseconds for client peer selection. Peers selected
 msgstr "Müştəri həmyaşıd seçimi üçün soyutma dövrü millisaniyələrlə. Müştəri tunneli üçün seçilən həmyaşıdlar bu müddət ərzində seçimdən xaric edilir. [Standart 60000]"
 
 msgid "Client peer selection strategy: 'default' (balanced, preferred), 'reliability' (prioritise proven peers with high tunnel acceptance ratio), or 'diversity' (lower cooldowns, explores broader peer set). Changes apply dynamically. [Default is 'default']"
-msgstr "Müştəri həmyaşıd seçim strategiyası: 'default' (balanslaşdırılmış, üstünlük verilən), 'reliability' (yüksək tunnel uğuru olan sübut edilmiş həmyaşıdlara üstünlük ver)... Dəyişikliklər dinamik olaraq tətbiq olunur [Default is 'default']. Dəyişikliklər dinamik olaraq tətbiq olunur [Default is 'default']. Dəyişikliklər dinamik şəkildə tətbiq olunur [Defolt 'defolt'dur]"
+msgstr "Müştəri həmyaşıd seçim strategiyası: 'default' (balanslaşdırılmış, üstünlük verilən), 'reliability' (yüksək tunnel uğuru olan sübut edilmiş həmyaşıdlara üstünlük ver)... Dəyişikliklər dinamik olaraq tətbiq olunur. [Defolt 'defolt'dur]"
 
 msgid "Tunnel lifetime in milliseconds. Tunnels expire after this period and are replaced with fresh builds. Lower values increase churn but may improve freshness; higher values reduce build overhead but may accumulate stale tunnels. [Default is 600000 (10 minutes)]"
 msgstr "Tunnel ömrü millisaniyələrlə. Tunellər bu müddətdən sonra bitir və təzə qurmalarla əvəz olunur. Aşağı dəyərlər qurma tezliyini və yükünü artırır. [Standart 600000]"
