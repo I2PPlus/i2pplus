@@ -32,6 +32,13 @@ import net.i2p.update.UpdateType;
  */
 public class ConsoleUpdateManagerRowsTest {
 
+    /**
+     * Runs the row-building checks; it holds no state.
+     *
+     * @since 0.9.72+
+     */
+    public ConsoleUpdateManagerRowsTest() {}
+
     private static class FakeChecker implements net.i2p.update.Checker {
         @Override
         public UpdateTask check(UpdateType type, UpdateMethod method, String id, String currentVersion, long maxTime) {
@@ -82,6 +89,10 @@ public class ConsoleUpdateManagerRowsTest {
         public String getID() {return "id";}
     }
 
+    /**
+     * An item that is only installed, with nothing downloaded or available, is one row
+     * carrying the installed version and a dash where the available one would go.
+     */
     @Test
     public void installedOnlyIsGreenInstalled() {
         ConsoleUpdateManager.UpdateItem item = new ConsoleUpdateManager.UpdateItem(UpdateType.API, "");
@@ -97,6 +108,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("green", ConsoleUpdateManager.dotClass(rows.get(0)[0]));
     }
 
+    /**
+     * An item that is installed and also available is one row, not two: the status says
+     * Available, both versions are shown, and the dot turns yellow.
+     */
     @Test
     public void availableUpdateMergesIntoOneRow() {
         ConsoleUpdateManager.UpdateItem item = new ConsoleUpdateManager.UpdateItem(UpdateType.PLUGIN, "zzzot");
@@ -113,6 +128,11 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("yellow", ConsoleUpdateManager.dotClass(rows.get(0)[0]));
     }
 
+    /**
+     * A download in progress outranks the available update for the same item: one row,
+     * status Downloaded, a blue dot, and the reason it has not installed stays in the
+     * available column.
+     */
     @Test
     public void downloadedBeatsAvailableAndIsBlue() {
         ConsoleUpdateManager.UpdateItem item = new ConsoleUpdateManager.UpdateItem(UpdateType.ROUTER_SIGNED_SU3, "");
@@ -127,12 +147,20 @@ public class ConsoleUpdateManagerRowsTest {
         assertTrue(rows.get(0)[4].contains("no room"));
     }
 
+    /**
+     * Null for any of the four inputs reads as an empty map, and the result is an empty
+     * row list rather than a null one.
+     */
     @Test
     public void nullMapsTreatedAsEmpty() {
         List<String[]> rows = ConsoleUpdateManager.buildItemRows(null, null, null, null);
         assertEquals(0, rows.size());
     }
 
+    /**
+     * Rows come back ordered by display name through a collator, so a plugin named api
+     * precedes the news feed and both precede zzzot.
+     */
     @Test
     public void itemsSortedByDisplayName() {
         Map<ConsoleUpdateManager.UpdateItem, ConsoleUpdateManager.Version> installed = new HashMap<>();
@@ -146,6 +174,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("zzzot", rows.get(2)[2]);
     }
 
+    /**
+     * A 13-digit version string is a build date and is reformatted as one; any other
+     * version is echoed exactly as the feed wrote it.
+     */
     @Test
     public void numericVersionDatesFormatted() {
         assertEquals("0.9.70", ConsoleUpdateManager.fmtVersion("0.9.70"));
@@ -160,6 +192,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertTrue(formatted, formatted.matches(".*\\b\\d{4}\\b.*"));
     }
 
+    /**
+     * A registered checker is Active only while a task of its own type and method is
+     * running; with nothing running it is Idle and its dot is grey.
+     */
     @Test
     public void checkerActiveOnlyWithMatchingTask() {
         ConsoleUpdateManager.RegisteredChecker rc = new ConsoleUpdateManager.RegisteredChecker(
@@ -181,6 +217,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("grey", ConsoleUpdateManager.dotClass(idle.get(0)[0]));
     }
 
+    /**
+     * An updater is Active when the downloaders map names it as the owner of a running
+     * task, and its dot is green.
+     */
     @Test
     public void updaterActiveViaDownloaders() {
         ConsoleUpdateManager.RegisteredUpdater ru = new ConsoleUpdateManager.RegisteredUpdater(
@@ -197,6 +237,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("green", ConsoleUpdateManager.dotClass(rows.get(0)[0]));
     }
 
+    /**
+     * A registered post-processor has no state to report: its status is a dash, its role
+     * is PostProcessor, and its type column carries the file type it handles.
+     */
     @Test
     public void postProcessorRowHasNoState() {
         Map<Integer, UpdatePostProcessor> pps = new HashMap<>();
@@ -210,6 +254,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("4", rows.get(0)[3]);
     }
 
+    /**
+     * Worker rows are ordered by role, then by class: Checker, then PostProcessor, then
+     * Updater, whichever order they were registered in.
+     */
     @Test
     public void workersSortedByRoleThenClass() {
         ConsoleUpdateManager.RegisteredChecker rc = new ConsoleUpdateManager.RegisteredChecker(
@@ -227,6 +275,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("Updater", rows.get(2)[1]);
     }
 
+    /**
+     * A worker's version column carries the installed version recorded for its type, so
+     * the row cross-references the item it updates.
+     */
     @Test
     public void workerShowsInstalledVersionForItsType() {
         ConsoleUpdateManager.RegisteredChecker rc = new ConsoleUpdateManager.RegisteredChecker(
@@ -239,6 +291,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("0.9.62.1", rows.get(0)[5]);
     }
 
+    /**
+     * An item with no id of its own is named for its type, and the sort follows that
+     * readable name rather than the enum.
+     */
     @Test
     public void unnamedItemsGetDisplayNamesAndSortByName() {
         Map<ConsoleUpdateManager.UpdateItem, ConsoleUpdateManager.Version> installed = new HashMap<>();
@@ -253,6 +309,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("Unsigned Update", rows.get(2)[2]);
     }
 
+    /**
+     * Every update type has exactly one readable name, and it is the one the console
+     * shows wherever the type appears.
+     */
     @Test
     public void displayNamesPerType() {
         assertEquals("Signed Update", ConsoleUpdateManager.itemDisplayName(UpdateType.ROUTER_SIGNED, ""));
@@ -270,6 +330,10 @@ public class ConsoleUpdateManagerRowsTest {
         assertEquals("susi", ConsoleUpdateManager.itemDisplayName(UpdateType.PLUGIN, "susi"));
     }
 
+    /**
+     * The method column names the update methods of the checkers registered for that type,
+     * sorted, and a dash for a type nobody registered a checker for.
+     */
     @Test
     public void methodsComeFromRegisteredCheckers() {
         Map<ConsoleUpdateManager.UpdateItem, ConsoleUpdateManager.Version> installed = new HashMap<>();
@@ -289,6 +353,10 @@ public class ConsoleUpdateManagerRowsTest {
         }
     }
 
+    /**
+     * Both sections render in one table under the same seven-column header, with the status
+     * last as a coloured dot whose tooltip carries the state.
+     */
     @Test
     public void updateTableSharesOneColumnGrid() {
         List<String[]> items = new ArrayList<>();
@@ -312,5 +380,30 @@ public class ConsoleUpdateManagerRowsTest {
         assertTrue(html, html.contains("<tr><td>router</td><td>Router</td><td>HTTP</td><td>—</td><td>0.9.62</td><td>—</td><td>"));
         // worker row: class, type, method, role lead, installed version cross-referenced
         assertTrue(html, html.contains("<tr><td>HttpUpdateChecker</td><td>Router</td><td>HTTP</td><td>Checker</td><td>0.9.62</td><td>—</td><td>"));
+    }
+
+    /**
+     * A version string arrives from the update feed and a constraint is appended to it
+     * verbatim, so both are remote text, and the status word is written into a quoted
+     * tooltip. None of them may open a tag of its own or close the attribute it sits in.
+     */
+    @Test
+    public void updateTableEscapesRemoteValues() {
+        List<String[]> items = new ArrayList<>();
+        items.add(new String[] {"Installed", "Router", "<img src=x>", "1.0<b>", "2.0 (a&b)", "HT<TP>"});
+        items.add(new String[] {"Installed\" onmouseover=x", "Router", "router", "1", "—", "HTTP"});
+        List<String[]> workers = new ArrayList<>();
+        workers.add(new String[] {"Active", "Checker<img>", "HttpUpdateChecker", "Router", "HTTP",
+                                  "1.0\" onmouseover=x"});
+        String html = ConsoleUpdateManager.buildUpdateTable(items, workers);
+        assertTrue(html, html.contains("<td>1.0&lt;b&gt;</td>"));
+        assertTrue(html, html.contains("<td>2.0 (a&amp;b)</td>"));
+        assertTrue(html, html.contains("<td>HT&lt;TP&gt;</td>"));
+        assertTrue(html, html.contains("<td>Checker&lt;img&gt;</td>"));
+        assertTrue(html, html.contains("<td>1.0&quot; onmouseover=x</td>"));
+        // the tooltip carries the status, and a quote in it cannot end the attribute
+        assertTrue(html, html.contains("title=\"Installed&quot; onmouseover=x\""));
+        // nothing the data supplied opened a tag
+        assertFalse(html, html.contains("<img"));
     }
 }

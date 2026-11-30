@@ -2069,24 +2069,26 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
             append(headers).append("</thead>\n<tbody>\n");
         for (String[] row : items) {
             buf.append("<tr><td>").append(DataHelper.escapeHTML(row[2]))
-               .append("</td><td>").append(row[1])
+               .append("</td><td>").append(DataHelper.escapeHTML(row[1]))
                .append("</td><td>").append(DataHelper.escapeHTML(row[5]))
                .append("</td><td>—</td><td>").append(DataHelper.escapeHTML(row[3]))
                .append("</td><td>").append(DataHelper.escapeHTML(row[4]))
                .append("</td><td><span class=\"appdot ").append(dotClass(row[0]))
-               .append("\" title=\"").append(row[0]).append("\"></span></td></tr>\n");
+               .append("\" title=\"").append(DataHelper.escapeHTML(row[0]))
+               .append("\"></span></td></tr>\n");
         }
         buf.append("</tbody>\n");
         buf.append("<thead>\n<tr><th colspan=7>Update Workers (").append(workers.size()).append(")</th></tr>\n").
             append(headers).append("</thead>\n<tbody>\n");
         for (String[] row : workers) {
             buf.append("<tr><td>").append(DataHelper.escapeHTML(row[2]))
-               .append("</td><td>").append(row[3])
-               .append("</td><td>").append(row[4])
-               .append("</td><td>").append(row[1])
+               .append("</td><td>").append(DataHelper.escapeHTML(row[3]))
+               .append("</td><td>").append(DataHelper.escapeHTML(row[4]))
+               .append("</td><td>").append(DataHelper.escapeHTML(row[1]))
                .append("</td><td>").append(DataHelper.escapeHTML(row[5]))
                .append("</td><td>—</td><td><span class=\"appdot ").append(dotClass(row[0]))
-               .append("\" title=\"").append(row[0]).append("\"></span></td></tr>\n");
+               .append("\" title=\"").append(DataHelper.escapeHTML(row[0]))
+               .append("\"></span></td></tr>\n");
         }
         buf.append("</tbody>\n</table>\n");
         return buf.toString();
