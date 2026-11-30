@@ -101,6 +101,7 @@ class I2PSocketFull implements I2PSocket {
             log.debug(resetLine(c, false));
         }
         if (connected) {
+            c.setDisconnectCause("Closed by the application");
             c.disconnect(false);
             // this will cause any thread waiting in Connection.packetSendChoke()
             // to throw an IOE

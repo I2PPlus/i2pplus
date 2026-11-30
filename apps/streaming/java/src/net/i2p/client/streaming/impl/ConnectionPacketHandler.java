@@ -287,6 +287,7 @@ class ConnectionPacketHandler {
                 if (_log.shouldDebug())
                     _log.debug("Dropped a packet after local close -> " +
                                packet.streamTag() + packet.formatInline());
+                con.setDisconnectCause("Data received after local close");
                 con.disconnect(false);
             } else {
                 _log.warnThrottled("streaming-inbound-buffer-exceeded",

@@ -3233,6 +3233,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         try {
             for (Iterator<Connection> iter = _connectionByInboundId.values().iterator(); iter.hasNext(); ) {
                 Connection con = iter.next();
+                con.setDisconnectCause("Connection manager shutting down");
                 con.disconnect(false, false);
                 iter.remove();
                 // disconnect(false, false) never reaches removeConnection(), so this
@@ -3368,6 +3369,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                 if (_log.shouldDebug()) {
                     _log.debug("Evicting stale pooled connection to [" + destHash.toShortBase32() + "]");
                 }
+                pc.connection.setDisconnectCause("Pooled stream idle too long");
                 pc.connection.disconnect(false, false);
                 continue;
             }
@@ -3420,6 +3422,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (pool.size() >= maxPerDest) {
             PooledConnection oldest = pool.pollFirst();
             if (oldest != null) {
+                oldest.connection.setDisconnectCause("Stream pool limit for the destination reached");
                 oldest.connection.disconnect(false, false);
             }
         }
@@ -3448,6 +3451,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
             PooledConnection pc;
             while ((pc = pool.peekFirst()) != null && pc.isStale(maxIdle, now)) {
                 pool.pollFirst();
+                pc.connection.setDisconnectCause("Pooled stream idle too long");
                 pc.connection.disconnect(false, false);
             }
         }

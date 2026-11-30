@@ -1,0 +1,99 @@
+package net.i2p.client.streaming.impl;
+
+import static org.junit.Assert.*;
+
+import org.junit.Test;
+
+/**
+ * Whether the hard-disconnect line can be left without a reason (§R-03).
+ * The line used to read {@code Hard disconnecting from [x] -> Removed from
+ * Connection Manager} - the arrow pointed at what the router did next and never
+ * said why the stream was being killed, although the give-up path had usually
+ * recorded the reason on the connection a moment earlier. These cases pin that
+ * the recorded reason reaches the line, that a caller naming a reason of its own
+ * wins, and that the application-facing prefixes the {@code ERR_} constants carry
+ * are dropped so the arrow does not say "connection failed" twice.
+ */
+public class HardDisconnectCauseTest {
+
+    /**
+     * Runs the cause-selection cases; the helper under test is static and pure.
+     */
+    public HardDisconnectCauseTest() {
+    }
+
+    /**
+     * A give-up path that recorded nothing says so instead of leaving the arrow
+     * pointing at the connection-manager clause.
+     */
+    @Test
+    public void nothingRecordedSaysSo() {
+        assertEquals("No cause recorded on the connection",
+                     Connection.hardDisconnectCause(null, null));
+        assertEquals("No cause recorded on the connection",
+                     Connection.hardDisconnectCause("", ""));
+    }
+
+    /**
+     * The error recorded on the connection is the reason when the caller does not
+     * name one - every retransmit, SYN and connect-timeout path records it just
+     * before it disconnects.
+     */
+    @Test
+    public void theRecordedErrorIsTheReason() {
+        assertEquals("Retransmission limit reached",
+                     Connection.hardDisconnectCause(null, Connection.ERR_RETRANSMIT_LIMIT));
+        assertEquals("SYN not acknowledged",
+                     Connection.hardDisconnectCause(null, Connection.ERR_SYN_NOT_ACKNOWLEDGED));
+        assertEquals("Closed by remote before establishment",
+                     Connection.hardDisconnectCause(null, Connection.ERR_CONNECTION_REFUSED));
+        assertEquals("Timed out while connecting",
+                     Connection.hardDisconnectCause(null, Connection.ERR_CONNECTION_TIMED_OUT));
+    }
+
+    /**
+     * A caller that decided the reason - a pooled stream evicted for age, the
+     * manager shutting down - names it, and that name wins over whatever error is
+     * still on the connection, because the error is what the application sees and
+     * may predate this decision.
+     */
+    @Test
+    public void aNamedCauseWinsOverTheRecordedError() {
+        assertEquals("Pooled stream idle too long",
+                     Connection.hardDisconnectCause("Pooled stream idle too long",
+                                                    Connection.ERR_RETRANSMIT_LIMIT));
+        assertEquals("Connection manager shutting down",
+                     Connection.hardDisconnectCause("Connection manager shutting down", null));
+    }
+
+    /**
+     * A reason that is not one of the four constants passes through unchanged -
+     * the message-status paths record an {@code I2PSocketException} message, whose
+     * words are already the finding.
+     */
+    @Test
+    public void anUnlistedReasonPassesThrough() {
+        assertEquals("Connection failed: Message status failure (4)",
+                     Connection.hardDisconnectCause(null, "Connection failed: Message status failure (4)"));
+    }
+
+    /**
+     * No mapped reason repeats the word "connection" - the subject of the line
+     * already says the connection is being disconnected, so a mapped reason that
+     * restated it would spend the arrow on the same fact twice.
+     */
+    @Test
+    public void noMappedReasonRestatesTheSubject() {
+        String[] mapped = {
+            Connection.hardDisconnectCause(null, Connection.ERR_RETRANSMIT_LIMIT),
+            Connection.hardDisconnectCause(null, Connection.ERR_SYN_NOT_ACKNOWLEDGED),
+            Connection.hardDisconnectCause(null, Connection.ERR_CONNECTION_REFUSED),
+            Connection.hardDisconnectCause(null, Connection.ERR_CONNECTION_TIMED_OUT),
+        };
+        for (String s : mapped) {
+            assertNotNull(s);
+            assertTrue(s, !s.toLowerCase().contains("connection"));
+            assertTrue(s, !s.isEmpty());
+        }
+    }
+}

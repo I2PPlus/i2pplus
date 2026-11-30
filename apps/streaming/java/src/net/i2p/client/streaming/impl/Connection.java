@@ -153,8 +153,21 @@ class Connection {
      * through {@link #getSocket}.
      */
     private volatile I2PSocketFull _socket;
-    /** Error cause if the connection could not be established. */
+    /**
+     * Why the connection failed or gave up, in the words an application reads
+     * through {@link #getConnectionError()}. Set by the give-up paths just before
+     * they disconnect; null while the connection is live.
+     */
     private volatile String _connectionError;
+    /**
+     * Why a caller is disconnecting the stream, named by that caller and read
+     * only by the disconnect log line. Most give-up paths record the reason on
+     * {@link #_connectionError} anyway; the ones that do not - a pooled stream
+     * evicted for age, the manager shutting down, the application closing a
+     * socket it still thinks is live - name it here instead, so the line never
+     * reports only that the connection was removed.
+     */
+    private volatile String _disconnectCause;
     /** Timestamp a disconnect was scheduled at, or 0. */
     private final AtomicLong _disconnectScheduledOn = new AtomicLong();
     /**
@@ -4523,13 +4536,15 @@ class Connection {
                 // buried everything else and drove log rotation. The reported line still
                 // names a peer and states how many were collapsed.
                 _log.warnThrottled("connHardDisconnectReset",
-                                   "Hard disconnecting, sending RESET to " + getRemotePeerString() +
-                                   " -> " + disconnectManagerClause(removeFromConMgr));
+                                   "Hard disconnect from " + getRemotePeerString() +
+                                   " -> " + hardDisconnectCause(_disconnectCause, _connectionError) +
+                                   "\n* Sending RESET * " + disconnectManagerClause(removeFromConMgr));
                 sendReset();
             } else {
                 _log.warnThrottled("connHardDisconnect",
-                                   "Hard disconnecting from " + getRemotePeerString() +
-                                   " -> " + disconnectManagerClause(removeFromConMgr));
+                                   "Hard disconnect from " + getRemotePeerString() +
+                                   " -> " + hardDisconnectCause(_disconnectCause, _connectionError) +
+                                   " * " + disconnectManagerClause(removeFromConMgr));
             }
             _outputStream.streamErrorOccurred(new IOException("Hard disconnect"));
         }
@@ -4876,18 +4891,33 @@ class Connection {
     public int getLocalPort() {return _localPort;}
 
     /**
-     * Connection error message, if any.
+     * Why this connection failed or gave up, in the words an application reads
+     * back after a failed connect.
      *
-     * @return error message, or null if no error
+     * @return the recorded reason, or null while no failure has been recorded
      */
     public String getConnectionError() {return _connectionError;}
 
     /**
-     * Connection error message.
+     * Records why this connection failed or gave up. The give-up paths call this
+     * just before {@link #disconnect(boolean)} so the disconnect line can name the
+     * rule that fired; an application reading it after a failed connect gets the
+     * same words.
      *
-     * @param err the error message
+     * @param err the reason, in words the application can show
      */
     public void setConnectionError(String err) {_connectionError = err;}
+
+    /**
+     * Names the reason a caller is disconnecting the stream, for the disconnect
+     * log line only. Use it where no application-facing error is recorded - a
+     * pooled stream evicted for age, the manager shutting down - so the line does
+     * not have to fall back to saying nothing was recorded.
+     *
+     * @param cause the reason, in words; the last caller to name one wins
+     * @since 0.9.72+
+     */
+    void setDisconnectCause(String cause) {_disconnectCause = cause;}
 
     /**
      * Lifetime of this connection in milliseconds.
@@ -5463,6 +5493,30 @@ class Connection {
         return label + " -> No forward ACK progress for " + DataHelper.formatDuration(ageMs) +
                " across " + firings + " retransmit firings" +
                "\n* Rotating the next send to a fresh outbound tunnel";
+    }
+
+    /**
+     * The words for why a stream is being hard-disconnected, for the arrow of the
+     * disconnect line. A caller that decided the reason names it; otherwise the
+     * error recorded on the connection is the reason, with the
+     * {@code "Connection failed: "} or {@code "Connection timed out: "} prefix the
+     * {@code ERR_} constants carry for the application dropped - the arrow already
+     * says the connection failed. Without either, the line says so rather than
+     * naming a rule nobody recorded.
+     *
+     * @param cause a reason named by the caller that decided to disconnect, may be null
+     * @param error the error recorded on the connection, may be null
+     * @return the reason to log, never null
+     * @since 0.9.72+
+     */
+    static String hardDisconnectCause(String cause, String error) {
+        String rv = cause != null && !cause.isEmpty() ? cause : error;
+        if (rv == null || rv.isEmpty()) {return "No cause recorded on the connection";}
+        if (ERR_RETRANSMIT_LIMIT.equals(rv)) {return "Retransmission limit reached";}
+        if (ERR_SYN_NOT_ACKNOWLEDGED.equals(rv)) {return "SYN not acknowledged";}
+        if (ERR_CONNECTION_REFUSED.equals(rv)) {return "Closed by remote before establishment";}
+        if (ERR_CONNECTION_TIMED_OUT.equals(rv)) {return "Timed out while connecting";}
+        return rv;
     }
 
     /**
@@ -6317,6 +6371,7 @@ class Connection {
                             _log.debug(shortLabel() + " -> Too many close resends, closing");
                         }
                         packet.cancelled();
+                        setDisconnectCause("CLOSE packet not acknowledged");
                         disconnect(false);
                         return;
                     }
