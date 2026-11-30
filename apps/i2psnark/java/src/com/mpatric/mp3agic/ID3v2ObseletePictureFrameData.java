@@ -1,6 +1,7 @@
 package com.mpatric.mp3agic;
 
 import java.io.UnsupportedEncodingException;
+import java.util.Locale;
 
 /** A picture frame in the older APIC layout. */
 public class ID3v2ObseletePictureFrameData extends ID3v2PictureFrameData {
@@ -52,7 +53,10 @@ public class ID3v2ObseletePictureFrameData extends ID3v2PictureFrameData {
         } catch (UnsupportedEncodingException e) {
             filetype = "unknown";
         }
-        mimeType = "image/" + filetype.toLowerCase();
+        // ROOT: the tag's format field is ASCII ("JPG", "GIF"), and a default locale
+        // that folds an ASCII letter outside ASCII makes "GIF" into "gıf" in Turkish
+        // and yields a MIME type with a non-ASCII subtype.
+        mimeType = "image/" + filetype.toLowerCase(Locale.ROOT);
         pictureType = bytes[4];
         int marker = BufferTools.indexOfTerminatorForEncoding(bytes, 5, bytes[0]);
         if (marker >= 0) {
