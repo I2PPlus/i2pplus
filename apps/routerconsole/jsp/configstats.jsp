@@ -30,14 +30,14 @@
     while (statshelper.hasMoreStats()) {
         while (statshelper.groupRequired()) {
 %>
-<tr class=statgroup><th class=left colspan=2 id="<%=statshelper.getCurrentGroupName().replace(" ", "_").replace("[", "").replace("]", "")%>"><b><%=statshelper.getCurrentGroupName()%></b></th></tr>
+<tr class=statgroup><th class=left colspan=2 id="<%=statshelper.getCurrentGroupId()%>"><b><%=statshelper.getCurrentGroupName()%></b></th></tr>
 <tr class=graphableStat><td colspan=2>
 <%
         } // end iterating over required groups for the current stat
         if (statshelper.getCurrentCanBeGraphed() && !statshelper.getCurrentGraphName().contains("Ping")) {
 %>
-<input hidden type=checkbox class=optbox id="<%=statshelper.getCurrentStatName().replace(" ", "_").replace("[", "").replace("]", "")%>" name="graphList" value="<%=statshelper.getCurrentGraphName()%>"<% if (statshelper.getCurrentIsGraphed()){%> checked<%} %>>
-<label for="<%=statshelper.getCurrentStatName().replace(" ", "_").replace("[", "").replace("]", "")%>" data-tooltip="<%=statshelper.getCurrentStatDescription()%>">
+<input hidden type=checkbox class=optbox id="<%=statshelper.getCurrentStatId()%>" name="graphList" value="<%=statshelper.getCurrentGraphName()%>"<% if (statshelper.getCurrentIsGraphed()){%> checked<%} %>>
+<label for="<%=statshelper.getCurrentStatId()%>" data-tooltip="<%=statshelper.getCurrentStatDescription()%>">
 <div class=stattograph><b><%=statshelper.getCurrentStatLabel()%></b><br><span class=statdesc><%=statshelper.getCurrentStatDescription()%></span></div>
 </label>
 <%

@@ -136,10 +136,11 @@ public class StatsGenerator {
                 if (!anyMatch) continue;
             }
             String g = entry.getKey();
+            String gid = elementId(g);
             buf.append("<label class=\"togglestat tab\" id=\"")
-               .append(g.replace(" ", "_").replace("[", "").replace("]", ""))
+               .append(gid)
                .append("\" for=\"toggle_")
-               .append(g.replace(" ", "_").replace("[", "").replace("]", ""))
+               .append(gid)
                .append("\">").append(_t(g)).append("</label>");
             out.append(buf);
             buf.setLength(0);
@@ -169,7 +170,7 @@ public class StatsGenerator {
                 if (!anyMatch) continue;
             }
             buf.append("<input name=statgroup type=radio class=toggle_input id=\"toggle_")
-               .append(group.replace(" ", "_").replace("[", "").replace("]", "")).append("\"");
+               .append(elementId(group)).append("\"");
             if (group.equals("Router")) {buf.append(" checked");}
             buf.append(" hidden>\n");
             buf.append("<h3>").append(group).append("</h3>\n");
@@ -178,7 +179,7 @@ public class StatsGenerator {
             buf.setLength(0);
             for (String stat : stats) {
                 if (hasFilter && !matchesFilter(stat, lcFilter)) continue;
-                buf.append("<li class=statsName id=\"").append(stat.replace(" ", "_").replace("[", "").replace("]", ""))
+                buf.append("<li class=statsName id=\"").append(elementId(stat))
                    .append("\"><b>").append(stat).append("</b> ");
                 if (_context.statManager().isFrequency(stat)) {renderFrequency(stat, buf);}
                 else {renderRate(stat, buf, showAll);}
@@ -350,6 +351,26 @@ public class StatsGenerator {
      */
     static String downloadName(String name) {
         return DataHelper.escapeHTML(name.replace('.', '_').replace(' ', '_'));
+    }
+
+    /**
+     * The DOM id for a stat or stat-group name, as written into the id and for
+     * attributes of the stats pages.
+     *
+     * <p>Spaces become underscores and the brackets around a per-tunnel nickname
+     * are dropped - the form the page's label/for pairing is built in - and the
+     * result is then escaped, so a name holding a quote cannot close the
+     * attribute it is written into. Both halves of a label/for pair go through
+     * this method, so the escaping cannot pull them apart. A plain name such as
+     * {@code router.fastPeers} comes back unchanged; {@code [skank.i2p] InBps}
+     * becomes {@code skank.i2p_InBps}.
+     *
+     * @param name the stat or group name as registered, not null
+     * @return the text to write inside a quoted id or for attribute
+     * @since 0.9.72+
+     */
+    static String elementId(String name) {
+        return DataHelper.escapeHTML(name.replace(" ", "_").replace("[", "").replace("]", ""));
     }
 
     /**

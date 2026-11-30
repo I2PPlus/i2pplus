@@ -167,6 +167,22 @@ public class ConfigStatsHelper extends HelperBase {
      */
     public String getCurrentStatLabel() { return statLabel(_currentStatName); }
     /**
+     * The id attribute for the current group's row, in the form the stats pages
+     * use to pair a label with the control it labels.
+     *
+     * @return the id for {@link #getCurrentGroupName()}, escaped for an attribute
+     * @since 0.9.72+
+     */
+    public String getCurrentGroupId() { return StatsGenerator.elementId(_currentGroup); }
+    /**
+     * The id attribute for the current stat's checkbox, and the value its
+     * label's for attribute has to carry to reach it.
+     *
+     * @return the id for {@link #getCurrentStatName()}, escaped for an attribute
+     * @since 0.9.72+
+     */
+    public String getCurrentStatId() { return StatsGenerator.elementId(_currentStatName); }
+    /**
      * The short name shown beside a stat's checkbox on the configstats page.
      * <p>An ordinary stat name is a dotted subsystem path such as
      * {@code tunnel.buildTimeout}, and the subsystem is dropped because the section
