@@ -3097,7 +3097,7 @@ return false;
                 // ban log file already, so the console gets the first ban and then
                 // one line a minute carrying how many were collapsed.
                 _log.warnThrottled("lu-ban", "Banning Router [" + routerId +
-                                             "] -> Low-tier unreachable peer (LU Router)" +
+                                             "] -> LU Router" +
                                              (version != null ? " * Version: " + version : ""));
                 _banLogger.logBan(h, ipPort, reason, 60*60*1000L, routerInfo);
                 _context.banlist().banlistRouter(h, reason, null, null, _context.clock().now() + 60*60*1000);
