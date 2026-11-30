@@ -2791,13 +2791,13 @@ void noteEstablishmentRtt(int rttMs) {
         if (remaining > 0) {
             if (_log.shouldWarn())
                 _log.warn("Delayed close, AEAD failure after " + validFramesRcvd +
-                          " good frames, to read: " + toRead + " on " + this); //, new Exception("I did it"));
+                          " good frames, to read: " + toRead + " on " + this);
             _curReadState = new NTCP2FailState(toRead, validFramesRcvd);
             _curReadState.receive(buf);
         } else {
             if (_log.shouldWarn())
                 _log.warn("Immediate close, AEAD failure after " + validFramesRcvd +
-                          " good frames and reading " + toRead + " on " + this); //, new Exception("I did it"));
+                          " good frames and reading " + toRead + " on " + this);
             sendTermination(REASON_AEAD, validFramesRcvd);
         }
     }
