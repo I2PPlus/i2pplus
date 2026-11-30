@@ -2,6 +2,7 @@ package org.rrd4j.data;
 
 import java.io.Serializable;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import org.rrd4j.core.Util;
@@ -334,7 +335,9 @@ public abstract class Variable {
         /** toString. */
         @Override
         public String toString() {
-            return String.format("[%d, %f]", timestamp, value);
+            // ROOT: %f takes the decimal separator from the locale, and a locale that
+            // writes 1,5 turns the pair into three fields.
+            return String.format(Locale.ROOT, "[%d, %f]", timestamp, value);
         }
     }
 
