@@ -76,7 +76,7 @@ public class Archive {
         headerOffset = file.getFilePointer();
         type =
                 ConsolidationFunctionType.valueOf(
-                        file.readString(Constants.CF_NAM_SIZE).toUpperCase());
+                        file.readString(Constants.CF_NAM_SIZE).toUpperCase(Locale.ROOT));
         file.align(file.getBits() / 8);
         rowCount = file.readLong();
         pdpCount = file.readLong();

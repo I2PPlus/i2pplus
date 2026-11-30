@@ -2,6 +2,7 @@ package org.rrd4j.core.jrrd;
 
 import java.io.PrintStream;
 import java.text.NumberFormat;
+import java.util.Locale;
 
 /**
  * Instances of this class model a data source in an RRD file.
@@ -53,7 +54,10 @@ public class DataSource {
 
         offset = file.getFilePointer();
         name = file.readString(Constants.DS_NAM_SIZE);
-        type = DataSourceType.valueOf(file.readString(Constants.DST_SIZE).toUpperCase());
+        // ROOT: the file holds ASCII keywords, and a default locale that folds an
+        // ASCII letter outside ASCII ("min" to "MİN" in Turkish) fails the lookup.
+        type = DataSourceType.valueOf(
+                file.readString(Constants.DST_SIZE).toUpperCase(Locale.ROOT));
 
         UnivalArray par = file.getUnivalArray(10);
         minimumHeartbeat = (int) par.getLong(ds_param_en.DS_mrhb_cnt);
