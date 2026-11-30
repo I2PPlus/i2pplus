@@ -319,20 +319,15 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                 rec.startThread(new I2PAppThread(
                     new Pipe(fromI2P, toClient, bridge, nick), "SAMPipeI2C"));
             } catch (NoRouteToHostException e) {
-                _log.log(Log.INFO, "STREAM CONNECT: NoRouteToHostException to [" + hashPrefix + "]: " + e.getMessage());
-                reportError("CANT_REACH_PEER", e);
+                reportError("CANT_REACH_PEER", e, hashPrefix);
             } catch (ConnectException e) {
-                _log.log(Log.INFO, "STREAM CONNECT: ConnectException to [" + hashPrefix + "]: " + e.getMessage());
-                reportError("CONNECTION_REFUSED", e);
+                reportError("CONNECTION_REFUSED", e, hashPrefix);
             } catch (InterruptedIOException e) {
-                _log.log(Log.INFO, "STREAM CONNECT: InterruptedIOException to [" + hashPrefix + "]: " + e.getMessage());
-                reportError("TIMEOUT", e);
+                reportError("TIMEOUT", e, hashPrefix);
             } catch (I2PException e) {
-                _log.log(Log.WARN, "STREAM CONNECT: " + e.getClass().getName() + " to [" + hashPrefix + "]: " + e.getMessage());
-                reportError("I2P_ERROR", e);
+                reportError("I2P_ERROR", e, hashPrefix);
             } catch (IOException e) {
-                _log.log(Log.WARN, "STREAM CONNECT: " + e.getClass().getName() + " to [" + hashPrefix + "]: " + e.getMessage());
-                reportError("I2P_ERROR", e);
+                reportError("I2P_ERROR", e, hashPrefix);
             } catch (RuntimeException e) {
                 _log.log(Log.CRIT, "STREAM CONNECT: RuntimeException to [" + hashPrefix + "]", e);
                 try {
@@ -343,19 +338,45 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
 
         /**
-         * Sends an error reply to the client.
+         * Logs the failed connect once, then sends the error reply to the client.
+         * <p>
+         * One line, not two: each catch used to log the exception itself and then
+         * log it again here, and the destination appeared only on the first of the
+         * pair - the one the default WARN level hides.
          *
-         * @param status the error status to send
-         * @param e the exception to log, may be null
+         * @param status the SAM result code to send, kept in the line as the
+         *               greppable name of the failure
+         * @param e the exception to log, not null
+         * @param hashPrefix the destination's 6-character base64 hash
          */
-        private void reportError(String status, Exception e) {
+        private void reportError(String status, Exception e, String hashPrefix) {
             if (_log.shouldWarn())
-                _log.warn("STREAM CONNECT failed: " + status + " - " + e.getClass().getName() + ": " + e.getMessage());
+                _log.warn(connectFailureLine(status, e, hashPrefix));
             try {
                 handler.notifyStreamResult(verbose, status, e.getMessage());
             } catch (IOException ioe) { /* client gone */ }
             handler.stopHandling();
         }
+    }
+
+    /**
+     * The one line written for a failed STREAM CONNECT: what was attempted, to
+     * whom, why it failed, and the SAM result code the client was handed. The
+     * exception's own class name is left out - the message says what happened,
+     * and the class adds a package the reader has to decode.
+     *
+     * @param status the SAM result code sent to the client, e.g. CANT_REACH_PEER
+     * @param e the failure, not null; its message is the reason, and its simple
+     *          class name is used when there is no message
+     * @param hashPrefix the destination's 6-character base64 hash
+     * @return the log line, under 100 characters for a typical reason
+     * @since 0.9.72+
+     */
+    static String connectFailureLine(String status, Exception e, String hashPrefix) {
+        String reason = e.getMessage();
+        if (reason == null || reason.isEmpty())
+            reason = e.getClass().getSimpleName();
+        return "STREAM CONNECT to [" + hashPrefix + "] failed -> " + reason + " (" + status + ')';
     }
 
     /**
