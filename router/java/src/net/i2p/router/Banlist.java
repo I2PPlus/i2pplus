@@ -862,6 +862,38 @@ public class Banlist {
     }
 
     /**
+     * The record for putting a peer on the banlist: which transports the ban
+     * covers, how long it runs, and why.
+     * <p>
+     * The line written before this one read "Banning [x] for 60 minutes LU Router
+     * (0.9.68)" - no arrow, the cause glued to the duration with no label, and
+     * when the ban named a transport the two ran together as
+     * "on transport SSU2Blocklist: …". It counted the ban in minutes by dividing
+     * the ms difference twice, so a blocklist ban of 181 days read as
+     * "260640 minutes", and it was written before the merge below, so a re-ban
+     * that kept an older, longer expiry reported the expiry it had thrown away.
+     *
+     * @param peerTag the peer's log tag, from
+     *                {@link net.i2p.router.util.PeerLogFormatter#routerHashTag}
+     * @param transports the transports the ban stands on, null for every transport
+     * @param durationMs how long the ban runs, in ms
+     * @param reason the cause stored with the ban
+     * @param wasAlready true when this peer was already on the list and the merge
+     *                   kept the older ban's expiry or cause
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String banMintedLine(String peerTag, Set<String> transports, long durationMs, String reason,
+                                boolean wasAlready) {
+        String scope = (transports == null || transports.isEmpty()) ? "every transport"
+                                                                   : String.join(", ", transports);
+        return "Ban recorded for " + peerTag + " -> " +
+               (wasAlready ? "Joined the ban already standing, covering " + scope
+                           : "Covers " + scope) +
+               "\n* Duration: " + DataHelper.formatDuration(durationMs) + " * Reason: " + reason;
+    }
+
+    /**
      * How long a ban has run, or was minted to run: from the moment the banlist
      * first recorded the peer to the furthest expiry it is holding. An entry
      * whose start time is unknown, from before the field existed, is measured
@@ -1413,8 +1445,8 @@ public class Banlist {
      * @since 0.9.18
      */
     public boolean banlistRouter(Hash peer, String reason, String reasonCode, String transport, long expireOn) {
-        long banDuration =  ((expireOn - _context.clock().now()) / 1000) / 60;
-        if (expireOn < _context.clock().now()) {
+        long now = _context.clock().now();
+        if (expireOn < now) {
             if (expireOn < BuildTime.getEarliestTime()) {
                 throw new IllegalArgumentException("Bad expiration: " + DataHelper.formatTime(expireOn)); // catch errors where we were passed a duration
             }
@@ -1429,15 +1461,10 @@ public class Banlist {
             return false;
         }
         boolean wasAlready = false;
-        String logReason = reason.replace("<b>➜</b>", "->");
-        if (_log.shouldInfo()) {
-            _log.info("Banning [" + peer.toShortBase64() + "] for " + banDuration + " minutes " +
-               ((transport != null) ? "on transport " + transport : "") + logReason);
-        }
 
         Entry e = new Entry();
         e.expireOn = expireOn;
-        e.addedOn = _context.clock().now();
+        e.addedOn = now;
         e.cause = reason;
         e.causeCode = reasonCode;
         e.transports = null;
@@ -1480,6 +1507,15 @@ public class Banlist {
             return false;
         }
         _entries.put(peer, e);
+
+        // After the merge, so the record states the ban the peer is actually
+        // serving - the expiry, transports and cause this call may have just
+        // replaced with the older, longer ones already standing.
+        if (_log.shouldInfo()) {
+            _log.info(banMintedLine(PeerLogFormatter.routerHashTag(peer, _context.routerHash()),
+                                    e.transports, e.expireOn - now,
+                                    banReason(e).replace("<b>➜</b>", "->"), wasAlready));
+        }
 
         if (transport == null) {
             // we hate the peer on *any* transport
