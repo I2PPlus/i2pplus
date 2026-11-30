@@ -26,6 +26,18 @@ public interface TunnelInfo {
     public String toShortName();
 
     /**
+     * The nickname the operator gave the destination this tunnel belongs to, if
+     * any. A log line names a tunnel by this rather than by its destination when
+     * the destination is our own - a reply going back out the tunnel it arrived
+     * on belongs to us, and our own hash in a shared log is a permanent
+     * identifier that names nothing to the reader.
+     *
+     * @return the nickname, or null if the tunnel's destination has none
+     * @since 0.9.72+
+     */
+    public String getDestinationNickname();
+
+    /**
      * How many peers are there in the tunnel (including the creator)?
      *
      * @return the number of hops, counting ourselves if we are the gateway

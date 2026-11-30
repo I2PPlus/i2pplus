@@ -1,0 +1,173 @@
+package net.i2p.router.message;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import org.junit.Test;
+
+import net.i2p.crypto.SHA256Generator;
+import net.i2p.data.Hash;
+import net.i2p.router.TunnelInfo;
+
+/**
+ * Unit tests for how {@link OutboundClientMessageOneShotJob} names the tunnel it
+ * takes back after setting it aside for a backlogged peer -
+ * {@link OutboundClientMessageOneShotJob#tunnelLabel(TunnelInfo)} and
+ * {@link OutboundClientMessageOneShotJob#switchBackMessage(TunnelInfo, String)}.
+ * <p>The line used to interpolate the tunnel's own {@code toString()}, which for a
+ * reply going back out the tunnel the message arrived on names <em>our own</em>
+ * destination: one router printed {@code Switching back to [Tunnel Outbound
+ * Client tunnel [ZzzOT / by7luzwh]] for [x]} 56 times in 68 seconds, putting a
+ * permanent identifier for itself in a log that gets pasted into bug reports, and
+ * nesting a second bracket pair inside a first.
+ *
+ * @since 0.9.72+
+ */
+public class OutboundClientSwitchBackLogTest {
+
+    /**
+     * Tests how the job names the tunnel it takes back from a backlogged peer.
+     */
+    public OutboundClientSwitchBackLogTest() {}
+
+    /** A destination hash, standing in for our own in these lines. */
+    private static final Hash OURS =
+        SHA256Generator.getInstance().calculateHash("our own destination".getBytes());
+
+    /** The peer the message is going to, as the job renders it. */
+    private static final String TO =
+        "[" + SHA256Generator.getInstance().calculateHash("the peer".getBytes()).toShortBase32() + ']';
+
+    /**
+     * A tunnel is named by its role and the nickname of the session it belongs to,
+     * which is what an operator recognises on the tunnels page.
+     */
+    @Test
+    public void labelNamesTheRoleAndTheSession() {
+        assertEquals("Outbound client tunnel ZzzOT", tunnelLabel(false, OURS, "ZzzOT"));
+        assertEquals("Inbound client tunnel ZzzOT", tunnelLabel(true, OURS, "ZzzOT"));
+    }
+
+    /**
+     * An exploratory tunnel has no destination and no nickname, and the label says
+     * so rather than trailing a separator with nothing after it.
+     */
+    @Test
+    public void anExploratoryTunnelIsNamedByItsRoleAlone() {
+        assertEquals("Outbound exploratory tunnel", tunnelLabel(false, null, null));
+        assertEquals("Inbound exploratory tunnel", tunnelLabel(true, null, "ZzzOT"));
+    }
+
+    /**
+     * A client tunnel with no nickname still gets a readable label - no dangling
+     * space, and no fall-back to the destination hash, which for these tunnels is
+     * our own.
+     */
+    @Test
+    public void aTunnelWithNoNicknameStillGetsALabel() {
+        assertEquals("Outbound client tunnel", tunnelLabel(false, OURS, null));
+        assertEquals("Outbound client tunnel", tunnelLabel(false, OURS, ""));
+    }
+
+    /**
+     * The line never carries our own destination. This is the anonymity probe: the
+     * old line interpolated {@code tunnel.toString()}, which ends with the
+     * destination's short Base 32, and for a reply tunnel that is ours.
+     */
+    @Test
+    public void theLineNeverCarriesOurOwnDestination() {
+        String msg = OutboundClientMessageOneShotJob.switchBackMessage(tunnel(OURS, "ZzzOT"), TO);
+        String ourHash = OURS.toShortBase32();
+        assertFalse("own destination in a shared log: " + msg, msg.contains(ourHash));
+        assertFalse("own destination in a shared log: " + msg, msg.contains(OURS.toString()));
+    }
+
+    /**
+     * One bracket pair in the line, the peer's hash. A nickname in brackets reads
+     * as a hash to the console log viewer, and the old line nested a second pair
+     * inside the first.
+     */
+    @Test
+    public void theLineCarriesOneBracketPairNamingThePeer() {
+        String msg = OutboundClientMessageOneShotJob.switchBackMessage(tunnel(OURS, "ZzzOT"), TO);
+        assertEquals(msg, 1, countChar(msg, '['));
+        assertEquals(msg, 1, countChar(msg, ']'));
+        assertFalse("nested tunnel brackets: " + msg, msg.contains("[Tunnel"));
+        assertFalse("nickname links as a hash: " + msg, msg.contains("[ZzzOT]"));
+    }
+
+    /**
+     * The arrow points at what the job did, and the peer is named beside it, so
+     * the line reads without the source open.
+     */
+    @Test
+    public void theLinePointsAtTheOutcomeAndNamesThePeer() {
+        String msg = OutboundClientMessageOneShotJob.switchBackMessage(tunnel(OURS, "ZzzOT"), TO);
+        assertTrue(msg, msg.startsWith("Reusing a tunnel set aside as backlogged -> "));
+        assertTrue(msg, msg.endsWith(" * To: " + TO));
+        assertTrue(msg, msg.contains("Outbound client tunnel ZzzOT"));
+    }
+
+    /**
+     * A tunnel whose session has no nickname still produces a line that fits on
+     * one rendered row.
+     */
+    @Test
+    public void theLineStaysShortEnoughToOneRow() {
+        String msg = OutboundClientMessageOneShotJob.switchBackMessage(tunnel(OURS, null), TO);
+        assertTrue("emitted line is " + msg.length() + " chars: " + msg, msg.length() <= 100);
+    }
+
+    /**
+     * The label for a tunnel with the given role, destination and nickname.
+     *
+     * @param inbound true for an inbound tunnel, false for outbound
+     * @param dest the tunnel's destination hash, null for an exploratory tunnel
+     * @param nickname the session nickname, null when there is none
+     * @return the label as the job renders it
+     */
+    private static String tunnelLabel(boolean inbound, Hash dest, String nickname) {
+        TunnelInfo tunnel = mock(TunnelInfo.class);
+        when(tunnel.isInbound()).thenReturn(inbound);
+        when(tunnel.getDestination()).thenReturn(dest);
+        when(tunnel.getDestinationNickname()).thenReturn(nickname);
+        return OutboundClientMessageOneShotJob.tunnelLabel(tunnel);
+    }
+
+    /**
+     * A tunnel replying back out the tunnel the message arrived on, so its
+     * destination is our own.
+     *
+     * @param dest our own destination hash
+     * @param nickname the session nickname, null when there is none
+     * @return the tunnel as the job sees it
+     */
+    private static TunnelInfo tunnel(Hash dest, String nickname) {
+        TunnelInfo tunnel = mock(TunnelInfo.class);
+        when(tunnel.isInbound()).thenReturn(false);
+        when(tunnel.getDestination()).thenReturn(dest);
+        when(tunnel.getDestinationNickname()).thenReturn(nickname);
+        // what the old line interpolated
+        when(tunnel.toString()).thenReturn("Outbound Client tunnel [ZzzOT / " +
+                                           dest.toShortBase32() + ']');
+        return tunnel;
+    }
+
+    /**
+     * How many times a character appears in a string.
+     *
+     * @param s the string to scan
+     * @param c the character to count
+     * @return the number of occurrences
+     */
+    private static int countChar(String s, char c) {
+        int n = 0;
+        for (int i = 0; i < s.length(); i++)
+            if (s.charAt(i) == c)
+                n++;
+        return n;
+    }
+}

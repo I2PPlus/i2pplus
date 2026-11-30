@@ -301,8 +301,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * <p>
      * If the client's config specifies shouldBundleReplyInfo=true, messages sent from
      * that client to any peers will periodically include the sending destination's
-     * current LeaseSet (allowing the recipient to reply without having to do a full
-     * netDb lookup).  This should improve performance during the initial negotiations.
+     * current LeaseSet, allowing the recipient to reply without a full netDb lookup.
+     * This should improve performance during the initial negotiations.
      * <p>
      * For clients that do not publish their LeaseSet, this option must be true
      * for any reply to be possible.
@@ -796,11 +796,60 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      *
      * @param dest the target as this job renders it, in brackets
      * @param condition a fixed name for the recurring fact, never a per-message value
-     * @return the key to hand to {@link Log#debugThrottled(String, String)}
+     * @return the key to hand to the {@code *Throttled} log methods
      * @since 0.9.72+
      */
     static String debugKey(String dest, String condition) {
         return "outbound-client-msg-" + dest + '-' + condition;
+    }
+
+    /**
+     * The tunnel this job is routing a message through, named by its role and the
+     * nickname of the session it belongs to, with no destination and no brackets.
+     * <p>No destination: a reply that goes back out the tunnel the message arrived
+     * on belongs to us, so the tunnel's destination is our own, and our own hash
+     * in a log line is a permanent identifier that travels with every pasted log
+     * and names nothing to the reader. The peer the message is going to is already
+     * on the line. No brackets: the console log viewer reads a bracketed token as
+     * a hash and links it into the netdb, and a nickname is not a hash.
+     *
+     * @param tunnel the tunnel being used, never null
+     * @return the role and nickname, e.g. "Outbound client tunnel ZzzOT", or the
+     *         role alone for an exploratory or unnicknamed tunnel
+     * @since 0.9.72+
+     */
+    static String tunnelLabel(TunnelInfo tunnel) {
+        StringBuilder buf = new StringBuilder(32);
+        buf.append(tunnel.isInbound() ? "Inbound" : "Outbound");
+        if (tunnel.getDestination() == null) {
+            buf.append(" exploratory tunnel");
+        } else {
+            buf.append(" client tunnel");
+            String nick = tunnel.getDestinationNickname();
+            if (nick != null && !nick.isEmpty())
+                buf.append(' ').append(nick);
+        }
+        return buf.toString();
+    }
+
+    /**
+     * The line for taking back a tunnel this job had set aside because the peer
+     * was backlogging it, now that the backlog is gone.
+     * <p>Throttled per destination by the caller: one router logged 56 of these in
+     * 68 seconds while a pool flapped. The line used to interpolate the tunnel's
+     * own {@code toString()}, which named our own destination inside a second
+     * pair of brackets nested in a first.
+     *
+     * @param tunnel the tunnel being reused, never null
+     * @param dest the peer the message is going to, as this job renders it, in
+     *             brackets
+     * @return the message, with no nested brackets and no hash of our own
+     *         destination
+     * @since 0.9.72+
+     */
+    static String switchBackMessage(TunnelInfo tunnel, String dest) {
+        return "Reusing a tunnel set aside as backlogged -> " + tunnelLabel(tunnel) +
+               " * To: " + dest;
     }
 
     /**
@@ -1728,8 +1777,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         synchronized (_cache.tunnelCache) {
             /**
              * First message of a new connection: prefer a different outbound
-             * tunnel than the one the previous connection used (if an
-             * alternative exists), so a retry does not ride the same - possibly
+             * tunnel than the one the previous connection used, when an
+             * alternative exists, so a retry does not ride the same - possibly
              * sick - tunnel that stalled the prior connection.  Best-effort:
              * when no alternative or no cached tunnel exists, fall through to
              * the normal logic which reuses the cached tunnel.
@@ -1749,9 +1798,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             if (tunnel != null) {
                 if (getContext().tunnelManager().isValidTunnel(_from.calculateHash(), tunnel)) {
                     if (!getContext().commSystem().isBacklogged(tunnel.getPeer(1))) {
-                        if (_log.shouldWarn()) {
-                            _log.warn("Switching back to [Tunnel " + tunnel + "] for " + _toString);
-                        }
+                        _log.warnThrottled(debugKey(_toString, "switch-back"),
+                                           switchBackMessage(tunnel, _toString));
                         _cache.backloggedTunnelCache.remove(_hashPair);
                         _cache.tunnelCache.put(_hashPair, tunnel);
                         _wantACK = true;
@@ -1935,10 +1983,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * @return the rotated tunnel, or null when there is no cached tunnel or it
      *         is no longer valid, or when the client's outbound pool is too small
      *         for a rotation to have anywhere to go - the caller then falls
-     *         through to normal selection logic.  When rotation is saturated (the
-     *         pool offered no tunnel distinguishable from the previously-used one),
-     *         the cached entry is evicted before returning null, so the
-     *         fall-through re-selects fresh instead of riding the tunnel that
+     *         through to normal selection logic.  When rotation is saturated,
+     *         meaning the pool offered no tunnel distinguishable from the one
+     *         already used, the cached entry is evicted before returning null, so
+     *         the fall-through re-selects fresh instead of riding the tunnel that
      *         stalled the previous connection.
      */
     private TunnelInfo selectFreshConnectionTunnel() {
@@ -2164,12 +2212,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Whether the failure status means the destination's pools were empty
-     * or starved when the send needed them: 14 (expired while queued —
-     * nothing carried it before the deadline) and 16 (no tunnels
-     * available).  These do not blame the outbound tunnel (see
-     * {@link #isTunnelRelatedFailure}). They trigger a pool-level ensure
-     * nudge instead (see dieFatal).
+     * Whether the failure status means the destination's pools were empty or
+     * starved when the send needed them: 14, expired while queued with nothing
+     * carrying it before the deadline, and 16, no tunnels available.  These do
+     * not blame the outbound tunnel, see {@link #isTunnelRelatedFailure}, and
+     * trigger a pool-level ensure nudge instead, see dieFatal.
      *
      * @param status the I2CP MessageStatusMessage failure code
      * @return true for pool-starvation statuses only
@@ -2218,8 +2265,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * target and the starvation signal silently evaporates.
      *
      * @param sourceHash the local sending destination's hash, or null when unknown
-     * @param destHash the remote destination's hash (unused — kept so the
-     *                 source-vs-dest choice is pinned by tests rather than implicit)
+     * @param destHash the remote destination's hash, unused and kept so the
+     *                 source-vs-dest choice is pinned by tests rather than implicit
      * @return the pool-map key to nudge, or null when the source is unknown
      * @since 0.9.71+
      */
