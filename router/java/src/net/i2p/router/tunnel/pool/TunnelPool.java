@@ -7665,8 +7665,10 @@ public class TunnelPool {
         TunnelPeerSelector.setWindowMultiplier(allowed);
         TunnelPeerSelector.publishWindowMultiplier(ctx);
         if (_log.shouldWarn()) {
-            _log.warn(toString() + " -> Zero usable tunnels, raising the peer activity window multiplier to " +
-                      TunnelPeerSelector.getWindowMultiplier() + " from " + before);
+            _log.warn(toString() + " -> Zero usable tunnels" +
+                      "\n* Widening the peer activity window" +
+                      " * Multiplier: " + TunnelPeerSelector.getWindowMultiplier() +
+                      " * Previous: " + before);
         }
     }
 
@@ -7708,13 +7710,14 @@ public class TunnelPool {
             return;
         }
         if (_log.shouldWarn()) {
-            String boost = _consecutiveEmergencies > 0 ?
-                " (dynamic target " + effectiveTarget + ", collapse #" + _consecutiveEmergencies + ")" : "";
-            // Two lines kept: the second carries three values that belong
-            // together. No shout-case - the arrow carries the urgency.
+            // One flat segment per value - what this pass forces, what the pool is
+            // configured for, what the boost raised that to, and how many collapses
+            // in a row this is. No shout-case: the arrow carries the urgency.
             _log.warnThrottled("pool-emergency",
-                               toString() + " -> Zero usable tunnels\n* Forcing " + needed +
-                               " replacement builds" + boost);
+                               toString() + " -> Zero usable tunnels" +
+                               "\n* Forcing " + needed + " replacement builds" +
+                               " * Target: " + target + " * Boosted target: " + effectiveTarget +
+                               " * Collapse streak: " + _consecutiveEmergencies);
         }
         buildReplacementTunnels(needed, true);
     }
