@@ -3438,7 +3438,12 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         private final Log _log;
         /** The failure that ended the copy, if any. */
         private volatile IOException _failure;
-        /** Total bytes transferred successfully (read from _in, written to _out). */
+        /**
+         * Total bytes transferred successfully (read from _in, written to _out).
+         * <p>One writer: the copy loop below adds to it, one send per thread, so
+         * the compound update cannot lose a read. The {@code volatile} is for the
+         * stall watchdogs that read it from another thread.
+         */
         private volatile long _bytesTransferred;
         /** NanoTime of the last successful read from _in. Used for stall detection. */
         private volatile long _lastReadNanos;
