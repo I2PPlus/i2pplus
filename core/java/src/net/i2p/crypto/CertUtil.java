@@ -247,7 +247,8 @@ public final class CertUtil {
      */
     private static String getValue(X500Principal p, String type) {
         if (SystemVersion.isAndroid()) {
-            error("Don't call this in Android", new UnsupportedOperationException("I did it"));
+            error("Reading a value from a X500Principal is not supported on Android " +
+                  "(no javax.naming)", new UnsupportedOperationException());
             return null;
         }
         if (p == null) {
@@ -580,7 +581,7 @@ public final class CertUtil {
         try {
             return CertStore.getInstance("Collection", ccsp);
         } catch (GeneralSecurityException gse) {
-            error("CertStore", gse); // shouldn't happen
+            error("Building the CRL CertStore failed", gse); // shouldn't happen
             throw new UnsupportedOperationException(gse);
         }
     }
@@ -712,7 +713,7 @@ public final class CertUtil {
         try {
             store = CertStore.getInstance("Collection", ccsp);
         } catch (GeneralSecurityException gse) {
-            error("CertStore", gse); // shouldn't happen
+            error("Building the CRL CertStore failed", gse); // shouldn't happen
             throw new UnsupportedOperationException(gse);
         }
         long now = System.currentTimeMillis();
