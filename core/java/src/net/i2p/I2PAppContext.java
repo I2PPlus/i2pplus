@@ -31,6 +31,7 @@ import net.i2p.util.FortunaRandomSource;
 import net.i2p.util.I2PProperties;
 import net.i2p.util.I2PProperties.I2PPropertyCallback;
 import net.i2p.util.KeyRing;
+import net.i2p.util.Log;
 import net.i2p.util.LogManager;
 import net.i2p.util.PortMapper;
 import net.i2p.util.RandomSource;
@@ -219,9 +220,34 @@ public class I2PAppContext {
                 return true;
             }
         }
-        System.out.println("Warning - New context not replacing old one, you now have a second one");
-        new Exception("I did it").printStackTrace();
+        // The call stack is the only thing that names who tried to install the
+        // second context, so it is kept - but as the throwable of a real warning
+        // on the log of the context still in force, not as a marker exception
+        // printed to stdout, where it landed outside the router's logs and its
+        // message ("I did it") said nothing.
+        Log log = _globalAppContext.logManager().getLog(I2PAppContext.class);
+        if (log.shouldWarn()) {
+            log.warn(contextRejectedLine(ctx), new IllegalStateException("Context rejected: " +
+                     (ctx != null ? ctx.getClass().getName() : "no context")));
+        }
         return false;
+    }
+
+    /**
+     * The record for a context that was not installed because one already was.
+     * <p>
+     * The text written before this one went to stdout as "Warning - New context
+     * not replacing old one, you now have a second one" - it did not say which
+     * context was rejected, or that the first one stays in force, and a reader
+     * of the router log never saw it at all.
+     *
+     * @param ctx the context that was rejected, null if there was none to install
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String contextRejectedLine(I2PAppContext ctx) {
+        return "Second context rejected -> Keeping the context already in force" +
+               "\n* Rejected: " + (ctx != null ? ctx.getClass().getName() : "no context");
     }
 
     /**
