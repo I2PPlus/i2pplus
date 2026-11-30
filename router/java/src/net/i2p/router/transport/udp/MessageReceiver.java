@@ -167,6 +167,10 @@ class MessageReceiver {
             InboundMessageState ims = new InboundMessageState(_context, POISON_IMS, null);
             _completeMessages.offer(ims);
         }
+        // Bounded drain: at most 150ms, and the queue is cleared afterwards
+        // whatever is left. The monitor is the receiver's own lifecycle lock -
+        // only startup() and shutdown() take it, no packet path does - so holding
+        // it across the drain cannot stall a runner.
         for (int i = 1; i <= 5 && !_completeMessages.isEmpty(); i++) {
             try {Thread.sleep(i * 10L);}
             catch (InterruptedException ie) {
