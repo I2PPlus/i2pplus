@@ -72,6 +72,7 @@ import net.i2p.router.MessageSelector;
 import net.i2p.router.OutNetMessage;
 import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.stat.RateConstants;
 import net.i2p.util.Addresses;
 import net.i2p.util.ConcurrentHashSet;
@@ -558,7 +559,7 @@ public abstract class TransportImpl implements Transport {
         if (msToSend > 1500 && debug && lifetime <= 3000) {
             _log.debug("[" + style + "] Slow send -> " + (sendSuccessful ? "Succeeded" : "Failed")
                        + "\n* " + msg.getMessageSize() + " byte " + msg.getMessageType()
-                       + " [MsgID " + msg.getMessageId() + "] to [" + peerHash
+                       + " (MsgID " + msg.getMessageId() + ") to [" + peerHash
                        + "] took " + DataHelper.formatDuration(msToSend));
         }
 
@@ -571,12 +572,12 @@ public abstract class TransportImpl implements Transport {
                            + durationClause("Time taken", sendTime)
                            + " * Queued: " + DataHelper.formatDuration(queueTime)
                            + "\n* " + msg.getMessageSize() + " byte " + msg.getMessageType()
-                           + " [MsgID " + msg.getMessageId() + "] from [" + routerHash + "] to [" + peerHash + "]");
+                           + " (MsgID " + msg.getMessageId() + ") from [" + routerHash + "] to [" + peerHash + "]");
             }
         } else if (debug) {
             _log.debug("[" + style + "] Send completed -> " + (sendSuccessful ? "Succeeded" : "Failed")
                        + "\n* " + msg.getMessageSize() + " byte " + msg.getMessageType()
-                       + " [MsgID " + msg.getMessageId() + "] from [" + routerHash + "] to [" + peerHash + "]");
+                       + " (MsgID " + msg.getMessageId() + ") from [" + routerHash + "] to [" + peerHash + "]");
         }
 
         if (sendSuccessful) {
@@ -602,7 +603,7 @@ public abstract class TransportImpl implements Transport {
                     // (the old new Date(...)) printed 1970 and an age would be absurd
                     long exp = msg.getExpiration();
                     _log.debug("[" + style + "] Failed to send the " + msg.getMessageType()
-                               + " [MsgID " + msg.getMessageId() + "] to [" + peerHash + "] -> Out of time"
+                               + " (MsgID " + msg.getMessageId() + ") to [" + peerHash + "] -> Out of time"
                                + "\n* " + (exp > 0 ? "Expired " + DataHelper.formatDuration(now - exp) + " ago"
                                                    : "No expiration, requeue not allowed"));
                 }
@@ -622,11 +623,10 @@ public abstract class TransportImpl implements Transport {
                        + (sendSuccessful ? " * Succeeded on: " + style : ""));
         }
         if (allTime > 60000 && sendSuccessful && _log.shouldWarn()) {
-            String head = "Severe send latency -> " + DataHelper.formatDuration(allTime) +
-                          " from creation to completion" +
-                          "\n* Type: " + msg.getMessageType() + " * MsgID: " + msg.getMessageId() +
-                          durationClause("Send", sendTime) + queueWaitClause(allTime, queueTime);
-            _log.warn(head + outboundQueueClause(head, msg));
+            Hash to = msg.getTarget().getIdentity().calculateHash();
+            String head = severeLatencyHead(allTime, to, _context.routerHash(), msg.getMessageType(),
+                                            msg.getMessageId(), sendTime, queueTime);
+            _log.warnThrottled(severeLatencyKey(to), head + outboundQueueClause(head, msg));
             _context.messageHistory().messageProcessingError(msg.getMessageId(), msg.getMessageType(),
                                                              "Took too long to send (" +
                                                              DataHelper.formatDuration(allTime) + ')');
@@ -812,6 +812,53 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
+     * The throttle key for one peer's severe-latency lines.
+     * <p>Keyed per peer rather than globally: the collapsed count the suppressor
+     * prints is then that peer's own, which is the per-peer stall attribution the
+     * transport has nowhere else - {@code transport.expiredOnQueue*} is a single
+     * router-wide number with no peer in it. A peer that stalls once is a
+     * curiosity; a peer whose line repeats with a growing suppression count is the
+     * finding. Keys are capped and evicted by the suppressor, and an evicted key
+     * simply starts reporting again.
+     *
+     * @param peer the ident hash of the peer the send went to
+     * @return the key to pass to the {@code Log.warnThrottled} method
+     * @since 0.9.72+
+     */
+    static String severeLatencyKey(Hash peer) {
+        return "severe-send-latency-" + peer.toShortBase64();
+    }
+
+    /**
+     * The first two lines of the severe-send-latency report.
+     * <p>It names the peer the message was going to. A live router logged 476 of
+     * these in five hours and not one of them said who the slow peer was, so the
+     * reader could see that sends stalled and nothing about where; the peer is the
+     * only part of the finding they can act on. Our own hash stands in as
+     * {@code [Us]} like everywhere else in the tunnel and transport logs.
+     *
+     * @param allTime the creation-to-completion duration, in ms
+     * @param peer the ident hash of the peer the message went to
+     * @param us this router's own ident hash, to keep our own hash out of the line
+     * @param type the message type name, as the message reports it
+     * @param msgId the I2NP message id
+     * @param sendTime how long the transfer itself took, in ms, or -1 when the
+     *                 transport never timed it
+     * @param queueTime the part of allTime spent in the transport's outbound
+     *                  queue, in ms
+     * @return the message, with the peer named on the second line
+     * @since 0.9.72+
+     */
+    static String severeLatencyHead(long allTime, Hash peer, Hash us, String type, long msgId,
+                                    long sendTime, long queueTime) {
+        return "Severe send latency -> " + DataHelper.formatDuration(allTime) +
+               " from creation to completion" +
+               "\n* To: " + PeerLogFormatter.routerHashTag(peer, us) +
+               " * Type: " + type + " * MsgID: " + msgId +
+               durationClause("Send", sendTime) + queueWaitClause(allTime, queueTime);
+    }
+
+    /**
      * Renders one transport's outbound packet queue for the log.
      * <p>An empty queue is not a finding, so it contributes nothing: the depth
      * and the delay are only worth a reader's eye when packets are actually
@@ -969,7 +1016,7 @@ public abstract class TransportImpl implements Transport {
         int level = Log.DEBUG;
         if (_log.shouldLog(level)) {
             StringBuilder buf = new StringBuilder(128);
-            buf.append("Received ").append(inMsg.getClass().getSimpleName()).append(" [MsgID ").append(inMsg.getUniqueId()).append("]")
+            buf.append("Received ").append(inMsg.getClass().getSimpleName()).append(" (MsgID ").append(inMsg.getUniqueId()).append(")")
                .append(" (").append(bytesReceived).append(" bytes)").append(" in ").append(msToReceive).append("ms")
                .append(" from [");
             if (remoteIdentHash != null) {buf.append(remoteIdentHash.toShortBase64()).append("]");}
