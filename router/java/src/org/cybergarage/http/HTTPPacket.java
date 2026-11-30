@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
+import java.util.Locale;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import org.cybergarage.net.HostInterface;
@@ -814,7 +815,9 @@ public class HTTPPacket {
     public String getCharSet() {
         String contentType = getContentType();
         if (contentType == null) return "";
-        contentType = contentType.toLowerCase();
+        // ROOT, not the default locale: in Turkish "CHARSET" folds to "charseı",
+        // which does not match the "charset" the search below looks for.
+        contentType = contentType.toLowerCase(Locale.ROOT);
         int charSetIdx = contentType.indexOf(HTTP.CHARSET);
         if (charSetIdx < 0) return "";
         int charSetEndIdx = charSetIdx + HTTP.CHARSET.length() + 1;
