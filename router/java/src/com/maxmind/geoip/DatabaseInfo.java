@@ -3,6 +3,7 @@ package com.maxmind.geoip;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 /**
  * Encapsulates metadata about the GeoIP database. The database has a date, is a
@@ -66,8 +67,14 @@ public class DatabaseInfo {
     /** Net speed edition revision 1 IPv6 */
     public static final int NETSPEED_EDITION_REV1_V6 = 33;
 
-    /** Parses the database build date. */
-    private static final SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMdd");
+    /**
+     * Parses the database build date.
+     * <p>
+     * ROOT: the eight digits are read back as a Gregorian date, and a default of another
+     * calendar (Thai Buddhist, Hijra) turns the same digits into a different year.
+     */
+    private static final SimpleDateFormat formatter =
+            new SimpleDateFormat("yyyyMMdd", Locale.ROOT);
 
     /** The info string stored in the database. */
     private String info;
