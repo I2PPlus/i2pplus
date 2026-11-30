@@ -960,7 +960,8 @@ void noteEstablishmentRtt(int rttMs) {
         if (!_outbound.offer(msg)) {
             if (_log.shouldInfo())
                 _log.info("Outbound queue full on " + toShortString() +
-                          " -> Dropping message [MsgID " + msg.getMessageId() + ' ' + msg.getMessageType() + ']');
+                          " -> Dropping the message * MsgID: " + msg.getMessageId() +
+                          " * Type: " + msg.getMessageType());
             _transport.getContext().statManager().addRateData("ntcp.sendBacklogTime", msg.getLifetime());
             _transport.afterSend(msg, false, false, msg.getLifetime());
             return;
@@ -1368,8 +1369,9 @@ void noteEstablishmentRtt(int rttMs) {
                 break;
             // Throttled: once per write cycle while the queue is backed up.
             _log.infoThrottled("ntcp2-ob-first-expired",
-                               "Expired message in the send queue [MsgID " + msg.getMessageId() +
-                               ' ' + msg.getMessageType() + "] -> Dropping it * " + toShortString());
+                               "Expired message in the send queue -> Dropping it" +
+                               " * MsgID: " + msg.getMessageId() + " * Type: " + msg.getMessageType() +
+                               " * " + toShortString());
             _transport.afterSend(msg, false, false, msg.getLifetime());
         }
         _currentOutbound.add(msg);
@@ -1404,8 +1406,9 @@ void noteEstablishmentRtt(int rttMs) {
                 } else {
                     // Throttled: once per write cycle while the queue is backed up.
                     _log.infoThrottled("ntcp2-ob-packed-expired",
-                                       "Expired message in the send queue [MsgID " + msg.getMessageId() +
-                                       ' ' + msg.getMessageType() + "] -> Dropping it * " + toShortString());
+                                       "Expired message in the send queue -> Dropping it" +
+                                       " * MsgID: " + msg.getMessageId() + " * Type: " + msg.getMessageType() +
+                                       " * " + toShortString());
                     _transport.afterSend(msg, false, false, msg.getLifetime());
                 }
             }

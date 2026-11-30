@@ -1033,9 +1033,9 @@ public class PeerState {
                 msg.timestamp("Expired in the active pool");
                 _transport.failed(state);
                 if (logInfo)
-                    _log.info("[" + _shortHash + "] Message expired [MsgID " + state.getMessageId() + "] -> Failing it");
+                    _log.info("[" + _shortHash + "] Message expired (MsgID " + state.getMessageId() + ") -> Failing it");
             } else if (logWarn) {
-                _log.warn("[" + _shortHash + "] Unable to send a direct message [MsgID " + state.getMessageId() + "] -> Dropping it");
+                _log.warn("[" + _shortHash + "] Unable to send a direct message (MsgID " + state.getMessageId() + ") -> Dropping it");
             }
         }
 
@@ -2441,7 +2441,7 @@ public class PeerState {
                 _log.debug("Allocation for [" + _shortHash + "] rejected -> Window too small"
                           + "\n* Window: " + getSendWindowBytes() + " bytes"
                           + " * Available: " + getSendWindowBytesRemaining() + " bytes"
-                          + "\n* Message [MsgID " + state.getMessageId() + ']' + state);
+                          + "\n* Message (MsgID " + state.getMessageId() + ')' + state);
             }
             return false;
         }
@@ -2512,11 +2512,11 @@ public class PeerState {
             _transport.succeeded(state);
             if (_log.shouldDebug()) {
                 if (state.getFragmentCount() > 1) {
-                    _log.debug("Received partial ACK of [MsgID " + state.getMessageId() + "] from [" +
+                    _log.debug("Received partial ACK of MsgID " + state.getMessageId() + " from [" +
                                _shortHash + "] -> Newly acked " + ackedSize + " bytes, now complete"
                                + "\n* " + state);
                 } else {
-                    _log.debug("Received ACK of [MsgID " + state.getMessageId() + "] from [" +
+                    _log.debug("Received ACK of MsgID " + state.getMessageId() + " from [" +
                                _shortHash + "] after " + lifetime +
                                " and " + numSends + " sends");
                 }

@@ -233,16 +233,15 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
         if (fragmented) {
             DataHelper.toLong(target, offset, 4, msg.getMessageId());
             if (_log.shouldDebug())
-                _log.debug("Writing [MsgID " + msg.getMessageId() + "] at offset: " + offset);
+                _log.debug("Writing MsgID " + msg.getMessageId() + " at offset: " + offset);
             offset += 4;
         }
         DataHelper.toLong(target, offset, 2, payloadLength);
         offset += 2;
         System.arraycopy(msg.getData(), msg.getOffset(), target, offset, payloadLength);
         if (_log.shouldDebug())
-            _log.debug("Initial fragment [" + msg.getMessageId() + "/" + msg.getFragmentNumber()+ "/"
-                       + (PREPROCESSED_SIZE - offset - payloadLength) + "/" + payloadLength + "]: "
-                       );
+            _log.debug("Initial fragment with MsgID " + msg.getMessageId() + " / " + msg.getFragmentNumber() + " / "
+                       + (PREPROCESSED_SIZE - offset - payloadLength) + " / " + payloadLength);
 
         offset += payloadLength;
 

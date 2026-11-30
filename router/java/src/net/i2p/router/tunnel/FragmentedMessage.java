@@ -90,7 +90,8 @@ class FragmentedMessage {
         }
         if (offset + length > payload.length) {
             if (_log.shouldWarn())
-                _log.warn("Length is impossible (" + length + "/" + offset + " out of " + payload.length + ") for [MsgID " + _messageId + "]");
+                _log.warn("Length is impossible -> " + length + '/' + offset + " out of " + payload.length +
+                          " bytes (MsgID " + _messageId + ')');
             return false;
         }
         if (_log.shouldDebug())
@@ -125,16 +126,17 @@ class FragmentedMessage {
     public boolean receive(byte[] payload, int offset, int length, boolean isLast, Hash toRouter, TunnelId toTunnel) {
         if (length <= 0 || length > MAX_FRAGMENT_SIZE) {
             if (_log.shouldWarn())
-                _log.warn("Invalid length (" + length + ") for [MsgID " + _messageId + "]");
+                _log.warn("Invalid length -> " + length + " bytes (MsgID " + _messageId + ')');
             return false;
         }
         if (offset + length > payload.length) {
             if (_log.shouldWarn())
-                _log.warn("Invalid length (" + length + "/" + offset + " out of " + payload.length + ") for [MsgID " + _messageId + "]");
+                _log.warn("Invalid length -> " + length + '/' + offset + " out of " + payload.length +
+                          " bytes (MsgID " + _messageId + ')');
             return false;
         }
         if (_log.shouldDebug())
-            _log.debug("Receiving " + (isLast ? "last ": "") + length + " bytes message [MsgID " + _messageId + "]" +
+            _log.debug("Receiving " + (isLast ? "last ": "") + length + " bytes message (MsgID " + _messageId + ")" +
                        (toRouter != null ? "\n* Target Router: [" + toRouter.toShortBase64() + "]" : "") +
                        " on tunnel: " + toTunnel + " with " + offset + " bytes offset");
         ByteArray ba = _cache.acquire(); // new ByteArray(payload, offset, length); // new byte[length]);

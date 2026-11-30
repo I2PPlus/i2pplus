@@ -145,8 +145,8 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                             _log.errorThrottled("imd-ls-reply-token-client-tunnel",
                                                 "Dropping a LeaseSet DatabaseStore message with a reply token, it came down a client tunnel -> Key: [" +
                                                 dsm.getKey().toShortBase32() + "]" +
-                                                " * Destination: [" + _client.toShortBase32() + "] [MsgID " +
-                                                msg.getUniqueId() + "]");
+                                                " * Destination: [" + _client.toShortBase32() + "] * MsgID: " +
+                                                msg.getUniqueId());
                         }
                         return;
                     } else {
@@ -172,7 +172,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                     if (_log.shouldError()) {
                         _log.errorThrottled("imd-drop-client-tunnel-message",
                                             "Dropping a message that must not come down a client tunnel -> Type: " + type +
-                                            " [MsgID " + msg.getUniqueId() + "]" +
+                                            " * MsgID: " + msg.getUniqueId() +
                                             " * Destination: [" + _client.toShortBase32() + "]");
                     }
                     return;
@@ -188,7 +188,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                         if (_log.shouldError()) {
                             _log.errorThrottled("imd-dsm-reply-token-exploratory-tunnel",
                                                 "Dropping a DatabaseStore message with a reply token, it came down an exploratory tunnel -> Key: [" +
-                                                dsm.getKey().toShortBase32() + "] [MsgID " + msg.getUniqueId() + "]");
+                                                dsm.getKey().toShortBase32() + "] * MsgID: " + msg.getUniqueId());
                         }
                         return;
                     }
@@ -210,7 +210,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                     if (_log.shouldError()) {
                         _log.errorThrottled("imd-drop-exploratory-tunnel-message",
                                             "Dropping a message that must not come down an exploratory tunnel -> Type: " + type +
-                                            " [MsgID " + msg.getUniqueId() + "]");
+                                            " * MsgID: " + msg.getUniqueId());
                     }
                     return;
             } // switch
@@ -250,7 +250,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                 if (_log.shouldLog(Log.ERROR)) {
                     _log.errorThrottled("imd-no-send-tunnel-id",
                                         "Outbound tunnel has no send tunnel ID -> Cannot distribute the message"
-                                        + "\n* Type: " + msg.getType() + " [MsgID " + msg.getUniqueId() + "]"
+                                        + "\n* Type: " + msg.getType() + " * MsgID: " + msg.getUniqueId()
                                         + " * Tunnel length: " + out.getLength() + " hops");
                 }
                 return;

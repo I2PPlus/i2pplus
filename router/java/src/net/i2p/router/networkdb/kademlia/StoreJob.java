@@ -380,7 +380,8 @@ abstract class StoreJob extends JobImpl {
      */
     private void sendDirect(DatabaseStoreMessage msg, RouterInfo peer, long expiration) {
         if (_facade.isClientDb()) {
-            _log.error("Direct DatabaseStoreMessage attempted in client context [MsgID " + msg.getUniqueId() + ']');
+            _log.error("Direct DatabaseStoreMessage attempted in client context -> Not sent" +
+                       " * MsgID: " + msg.getUniqueId());
             return;
         }
 

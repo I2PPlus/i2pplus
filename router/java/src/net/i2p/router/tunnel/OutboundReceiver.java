@@ -95,7 +95,7 @@ class OutboundReceiver implements TunnelGateway.Receiver {
      */
     private void send(TunnelDataMessage msg, RouterInfo ri) {
         if (_log.shouldDebug())
-            _log.debug("Forwarding encrypted message via " + _config + " [MsgID" + msg.getUniqueId() + "]");
+            _log.debug("Forwarding encrypted message via " + _config + " (MsgID " + msg.getUniqueId() + ")");
         OutNetMessage m = new OutNetMessage(_context, msg, msg.getMessageExpiration(), _priority, ri);
         // set a job to fail the tunnel if we can't send the message
         m.setOnFailedSendJob(_sendFailJob);

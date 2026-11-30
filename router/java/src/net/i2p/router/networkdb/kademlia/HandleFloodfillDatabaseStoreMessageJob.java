@@ -746,7 +746,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
         }
         if (toUs) {
             if (_facade.isClientDb()) {
-                _log.error("[" + _facade + "] -> SendMessageDirectJob (toUs) attempted in the client NetDb [MsgID " + msg.getUniqueId() + ']');
+                _log.error("[" + _facade + "] -> SendMessageDirectJob (toUs) attempted in the client NetDb" +
+                           " * MsgID: " + msg.getUniqueId());
                 return;
             }
             Job send = new SendMessageDirectJob(getContext(), msg, toPeer, REPLY_TIMEOUT, MESSAGE_PRIORITY, _msgIDBloomXor);

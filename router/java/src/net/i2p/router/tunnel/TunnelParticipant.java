@@ -261,8 +261,9 @@ class TunnelParticipant {
     private void logDispatchFailure(TunnelDataMessage msg) {
         if (_log.shouldWarn()) {
             _log.warnThrottled("tp-dispatch-failure",
-                               "Failed to dispatch a tunnel data message [MsgID " + msg.getUniqueId() + "]" +
-                               " -> " + (_processor != null ? "The endpoint rejected it" : "No tunnel"));
+                               "Failed to dispatch a tunnel data message -> " +
+                               (_processor != null ? "The endpoint rejected it" : "No tunnel") +
+                               " * MsgID: " + msg.getUniqueId());
         }
     }
 

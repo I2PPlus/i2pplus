@@ -313,9 +313,10 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                 instructionsSize += getInstructionAugmentationSize(msg, allocated, instructionsSize);
                 int curWanted = msg.getData().length - msg.getOffset() + instructionsSize;
                 if (_log.shouldDebug())
-                    _log.debug("Pending " + i + "/" + pending.size()
-                               + " [MsgID " + msg.getMessageId() + "] CurWanted: " + curWanted
-                               + "; InstructionSize: " + instructionsSize + "; Allocated: " + allocated);
+                    _log.debug("Pending " + i + '/' + pending.size() + " messages -> Building the batch" +
+                               " (MsgID " + msg.getMessageId() + ')' +
+                               "\n* Wanted: " + curWanted + " * Instruction size: " + instructionsSize +
+                               " * Allocated: " + allocated);
                 allocated += curWanted;
                 if (allocated >= FULL_SIZE) {
                     if (allocated - curWanted + instructionsSize >= FULL_SIZE) {
@@ -666,7 +667,7 @@ class BatchedPreprocessor extends TrivialPreprocessor {
             }
         }
         if (_log.shouldDebug())
-            _log.debug("Sent " + startAt + ":" + sendThrough + " out of " + pending + " messages in [MsgID " + msgId + "]");
+            _log.debug("Sent " + startAt + ":" + sendThrough + " out of " + pending + " messages (MsgID " + msgId + ")");
     }
 
     /**

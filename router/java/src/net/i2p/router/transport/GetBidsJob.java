@@ -89,8 +89,8 @@ class GetBidsJob {
         Hash us = context.routerHash();
         if (to.equals(us)) {
             if (log.shouldError())
-                log.error("Refusing to send a message to ourselves [MsgID " + msg.getMessageId() +
-                          ' ' + msg.getMessageType() + ']');
+                log.error("Refusing to send a message to ourselves (MsgID " + msg.getMessageId() +
+                          ' ' + msg.getMessageType() + ')');
             context.statManager().addRateData("transport.bidFailSelf", msg.getLifetime());
             fail(context, msg);
             return;

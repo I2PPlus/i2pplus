@@ -1131,7 +1131,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         if (_transport.getInboundFragments().messageReceived(messageId)) {
             _context.statManager().addRateData("udp.ignoreRecentDuplicate", 1);
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Received duplicate message [MsgID " + messageId + "]" + this);
+                _log.debug("[SSU] Received duplicate message (MsgID " + messageId + ")" + this);
             }
             return;
         }
@@ -1221,7 +1221,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             if (_transport.getInboundFragments().messageReceived(messageId)) {
                 _context.statManager().addRateData("udp.ignoreRecentDuplicate", 1);
                 if (shouldLogDebug()) {
-                    _log.debug("[SSU] Received duplicate message [MsgID " + messageId + "]" + this);
+                    _log.debug("[SSU] Received duplicate message (MsgID " + messageId + ")" + this);
                 }
                 return;
             }
@@ -1234,7 +1234,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         } else if (messageExpired) {
             messagePartiallyReceived();
             if (_log.shouldInfo()) {
-                _log.info("[SSU] Message expired while only partially received [MsgID " + state.getMessageId() + ']');
+                _log.info("[SSU] Message expired while only partially received (MsgID " + state.getMessageId() + ')');
             }
             _context.messageHistory().droppedInboundMessage(state.getMessageId(), state.getFrom(),
                 "expired while partially read");
@@ -1483,17 +1483,17 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             // remote junk, triggerable per packet. The debug branch called
             // _log.warn(), so enabling debug attached a stack trace to it.
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Invalid message [MsgID " + state.getMessageId() + "] from " + toShortString() +
+                _log.debug("[SSU] Invalid message (MsgID " + state.getMessageId() + ") from " + toShortString() +
                            " -> " + DataHelper.messageOf(ime), ime);
             }
         } catch (RuntimeException e) {
             // e.g. AIOOBE - ours, not the peer's, so the frames are the point.
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Error handling a message [MsgID " + state.getMessageId() + "] from " +
+                _log.debug("[SSU] Error handling a message (MsgID " + state.getMessageId() + ") from " +
                            toShortString() + " -> " + DataHelper.messageOf(e), e);
             } else if (_log.shouldWarn()) {
                 _log.warnThrottled("ssu-message-handler",
-                                   "[SSU] Error handling a message [MsgID " + state.getMessageId() + "] from " +
+                                   "[SSU] Error handling a message (MsgID " + state.getMessageId() + ") from " +
                                    toShortString() + " -> " + DataHelper.messageOf(e));
             }
         } finally {state.releaseResources();}

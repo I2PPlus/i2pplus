@@ -561,9 +561,9 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
             if (request == ReceiveRequest.UNKNOWN_SESSION) {
                 if (_log.shouldDebug())
                     _log.debug("ReceiveBegin for unknown session " + message.sessionId() +
-                               " [MsgID " + message.getMessageId() + "] -> Message ignored");
+                               " (MsgID " + message.getMessageId() + ") -> Message ignored");
             } else if (_log.shouldWarn()) {
-                _log.warn("Payload for [MsgID " + message.getMessageId() + "] is null -> Message ignored");
+                _log.warn("Payload for MsgID " + message.getMessageId() + " is null -> Message ignored");
             }
             return;
         }
@@ -593,7 +593,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
         if (request == ReceiveRequest.UNKNOWN_SESSION) {
             if (_log.shouldDebug()) {
                 _log.debug("ReceiveEnd for unknown session " + message.sessionId() +
-                           " [MsgID " + message.getMessageId() + "] -> Payload not released");
+                           " (MsgID " + message.getMessageId() + ") -> Payload not released");
             }
             return;
         }

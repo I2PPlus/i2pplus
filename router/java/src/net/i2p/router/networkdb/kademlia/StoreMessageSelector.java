@@ -61,7 +61,8 @@ class StoreMessageSelector implements MessageSelector {
             DeliveryStatusMessage msg = (DeliveryStatusMessage)message;
             if (msg.getMessageId() == _waitingForId) {
                 if (_log.shouldInfo())
-                    _log.info("[Job " + _storeJobId + "] Found match for the key we're waiting for [MsgID " + _waitingForId  + "]");
+                    _log.info("Found the delivery status we were waiting for -> Store confirmed" +
+                              " * Job: " + _storeJobId + " * MsgID: " + _waitingForId);
                 _found = true;
                 return true;
             }
@@ -71,7 +72,7 @@ class StoreMessageSelector implements MessageSelector {
 
     @Override
     public String toString() {
-        return "Waiting for NetDb confirm from " + _peer + ", found? " + _found + " waiting for [MsgID " + _waitingForId + "]";
+        return "Waiting for NetDb confirm from " + _peer + ", found? " + _found + " waiting for MsgID " + _waitingForId;
     }
 }
 

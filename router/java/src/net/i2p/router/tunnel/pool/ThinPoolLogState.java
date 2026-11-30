@@ -51,7 +51,7 @@ public class ThinPoolLogState {
      * @since 0.9.71+
      */
     public static String formatThinPool(String poolName, int healthy, int target) {
-        return "Pool is thin -> Pre-building on the fast path * Tunnels: " +
+        return "Pool is thin -> Building on the fast path * Tunnels: " +
                healthy + '/' + target + " healthy\n* " + poolName;
     }
 }

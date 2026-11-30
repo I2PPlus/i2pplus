@@ -147,7 +147,7 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
      */
     @Override
     public String toString() {
-        return " [MsgID " + getMessageId() + "] received " +
+        return " MsgID " + getMessageId() + " received " +
                DataHelper.formatDuration(_context.clock().now() - _arrival) + " ago";
     }
 }

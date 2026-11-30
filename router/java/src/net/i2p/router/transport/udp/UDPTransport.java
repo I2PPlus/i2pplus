@@ -3980,7 +3980,7 @@ public class UDPTransport extends TransportImpl {
             int consecutive = msg.getPeer().incrementConsecutiveFailedSends();
             if (_log.shouldInfo())
                 _log.info("Consecutive failure #" + consecutive
-                          + " [MsgID " + msg.getMessageId() + "] to " + msg.getPeer().toShortString());
+                          + " (MsgID " + msg.getMessageId() + ") to " + msg.getPeer().toShortString());
             // Relaxed: only drop after more consecutive failures AND longer timeouts,
             // to handle NAT port churn without prematurely dropping peers
             long now = _context.clock().now();
@@ -4010,7 +4010,7 @@ public class UDPTransport extends TransportImpl {
     public void failed(OutNetMessage msg, String reason) {
         if (msg == null) return;
         if (_log.shouldInfo())
-            _log.info("Send failed: " + reason + " [MsgID " + msg.getMessageId() + ' ' + msg.getMessageType() + ']');
+            _log.info("Send failed -> " + reason + " (MsgID " + msg.getMessageId() + ' ' + msg.getMessageType() + ')');
 
         if (_context.messageHistory().getDoLog())
             _context.messageHistory().sendMessage(msg.getMessageType(), msg.getMessageId(), msg.getExpiration(),

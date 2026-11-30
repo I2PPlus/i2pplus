@@ -185,7 +185,8 @@ class BuildMessageProcessor {
                         boolean isDup = _filter.add(sk.getData(), 0, 32);
                         if (isDup) {
                             if (log.shouldWarn())
-                                log.warn("[MsgID " + msg.getUniqueId() + "] Duplicate " + privKey.getType() + " record received " + rv);
+                                log.warn("Duplicate " + privKey.getType() + " record received -> Request already answered" +
+                                         " * MsgID: " + msg.getUniqueId() + ' ' + rv);
                             ctx.statManager().addRateData(STAT_REQUEST_DUP, 1);
                             return null;
                         }
@@ -194,7 +195,8 @@ class BuildMessageProcessor {
                         boolean isBad = SessionKey.INVALID_KEY.equals(rv.readReplyKey());
                         if (isBad) {
                             if (log.shouldWarn())
-                                log.warn("[MsgID " + msg.getUniqueId() + "] Bad reply key (i2pd bug) " + rv);
+                                log.warn("Bad reply key -> The peer sent an invalid key, an i2pd bug" +
+                                         " * MsgID: " + msg.getUniqueId() + ' ' + rv);
                             ctx.statManager().addRateData(STAT_REQUEST_BAD_REPLY_KEY, 1);
                             return null;
                         }
@@ -207,14 +209,16 @@ class BuildMessageProcessor {
                         boolean isDup = _filter.add(rv.getData(), off, 32);
                         if (isDup) {
                             if (log.shouldWarn())
-                                log.warn("[MsgID " + msg.getUniqueId() + "] Duplicate " + privKey.getType() + " record received " + rv);
+                                log.warn("Duplicate " + privKey.getType() + " record received -> Request already answered" +
+                                         " * MsgID: " + msg.getUniqueId() + ' ' + rv);
                             ctx.statManager().addRateData(STAT_REQUEST_DUP, 1);
                             return null;
                         }
                     }
 
                     if (log.shouldDebug())
-                        log.debug("[MsgID " + msg.getUniqueId() + "] Matching " + privKey.getType() + " record found " + rv + rv.toKeyString());
+                        log.debug("Matching " + privKey.getType() + " record found -> Handling the request" +
+                                  " * MsgID: " + msg.getUniqueId() + ' ' + rv + rv.toKeyString());
                     ourHop = i;
                     // TODO should we keep looking for a second match and fail if found?
                     break;
@@ -222,8 +226,8 @@ class BuildMessageProcessor {
                     // For ECIES routers, this is relatively common due to old routers that don't
                     // check enc type sending us ElG requests
                     if (log.shouldWarn())
-                        log.warn("[MsgID " + msg.getUniqueId() + "] Matching " + privKey.getType() +
-                                 " record decryption failure\n* Error: " + dfe.getMessage());
+                        log.warn("Matching " + privKey.getType() + " record decryption failure -> Trying the next record" +
+                                 " * MsgID: " + msg.getUniqueId() + "\n* Error: " + dfe.getMessage());
                     // on the microscopic chance that there's another router
                     // out there with the same first 16 bytes, go around again
                 }

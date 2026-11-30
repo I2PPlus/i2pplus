@@ -2866,7 +2866,7 @@ public class TunnelPool {
         if (nowMs - _lastPreBuildTime < PRE_BUILD_THROTTLE_MS) {return;}
         _lastPreBuildTime = nowMs;
         if (_log.shouldWarn())
-            _log.warn(toString() + " -> Pre-building tunnel replacement before slow/failed cleanup");
+            _log.warn(toString() + " -> Building tunnel replacement before slow/failed cleanup");
         _manager.tunnelFailed();
     }
 

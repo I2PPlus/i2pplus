@@ -877,8 +877,8 @@ public class BuildHandler implements Runnable {
         boolean highLoad = SystemVersion.getCPULoadAvg() > 98 && isLagged;
         if (state.recvTime <= dropBefore) {
             if (_log.shouldWarn()) {
-                _log.warn("Not processing stale tunnel build request [MsgID " + state.msg.getUniqueId() + "]" +
-                          " -> Request received " + (now - state.recvTime) + "ms ago");
+                _log.warn("Not processing stale tunnel build request -> Request received " +
+                          (now - state.recvTime) + "ms ago * MsgID: " + state.msg.getUniqueId());
             }
             _context.statManager().addRateData("tunnel.dropLoadDelay", now - state.recvTime);
             if (maxTunnels > 0) {
@@ -916,7 +916,7 @@ public class BuildHandler implements Runnable {
         PooledTunnelCreatorConfig cfg = _exec.removeFromBuilding(replyMessageId);
         if (cfg == null) { // cannot handle - not pending... took too long?
             if (_log.shouldWarn()) {
-                _log.warn("Reply [MsgID " + replyMessageId + "] did not match any pending tunnels");
+                _log.warn("Reply did not match any pending tunnels -> Dropping it * MsgID: " + replyMessageId);
             }
             _context.statManager().addRateData("tunnel.buildReplyTooSlow", 1);
         } else {handleReply(state.msg, cfg, System.currentTimeMillis() - state.recvTime);}
@@ -943,8 +943,8 @@ public class BuildHandler implements Runnable {
         long rtt = System.currentTimeMillis() - requestedOn;
         if (rtt < 0) {rtt = 0;}
         if (_log.shouldInfo()) {
-            _log.info("Handled reply [MsgID " + msg.getUniqueId() + "] in " + rtt + "ms -> " +
-                      (delay > 0 ? "Waited " + delay + "ms for config\n* " : "") + cfg);
+            _log.info("Handled reply in " + rtt + "ms * MsgID: " + msg.getUniqueId() +
+                      (delay > 0 ? " -> Waited " + delay + "ms for config" : "") + "\n* " + cfg);
         }
         List<Integer> order = cfg.getReplyOrder();
         BuildReplyHandler.Result statuses[] = _buildReplyHandler.decrypt(msg, cfg, order);
@@ -1015,8 +1015,8 @@ public class BuildHandler implements Runnable {
                     TunnelPeerSelector._peerCooldowns.put(peer, _context.clock().now());
                     _context.messageHistory().tunnelParticipantRejected(peer, "peer rejected after " + rtt + " with " + howBad + ": " + cfg.toString());
                     if (_log.shouldInfo()) {
-                        _log.info("Received reply from [" + peer.toShortBase64() + "] for [MsgID " + msg.getUniqueId() +
-                                      "] -> Request rejected (Reason: " + reason + ")");
+                        _log.info("Received reply from [" + peer.toShortBase64() + "] -> Request rejected" +
+                                  " * MsgID: " + msg.getUniqueId() + " * Reason: " + reason);
                     }
                 }
             }
@@ -1077,7 +1077,8 @@ public class BuildHandler implements Runnable {
             }
         } else {
             if (_log.shouldWarn()) {
-                _log.warn("Tunnel reply [MsgID " + msg.getUniqueId() + "] could not be decrypted for tunnel " + cfg.toShortString());
+                _log.warn("Tunnel reply could not be decrypted -> Bad response" +
+                          " * Tunnel: " + cfg.toShortString() + " * MsgID: " + msg.getUniqueId());
             }
             _context.statManager().addRateData("tunnel.corruptBuildReply", 1);
             _exec.buildComplete(cfg, BAD_RESPONSE); // don't leak
@@ -1160,8 +1161,9 @@ public class BuildHandler implements Runnable {
                 _context.commSystem().mayDisconnect(from);
                 // no records matched, or the decryption failed. bah
                 if (_log.shouldInfo()) {
-                    _log.info("Request [MsgID " + (state.msg != null ? String.valueOf(state.msg.getUniqueId()) : "null") + "] could not be decrypted from [" +
-                              from.toShortBase64() + "]");
+                    _log.info("Request could not be decrypted -> Dropping the build" +
+                              " * From: [" + from.toShortBase64() + "]" +
+                              " * MsgID: " + (state.msg != null ? String.valueOf(state.msg.getUniqueId()) : "unknown"));
                 }
             }
             return -1;
@@ -1233,7 +1235,9 @@ public class BuildHandler implements Runnable {
                     // queue and its stale window keep these drops rare.
                     _context.statManager().addRateData("tunnel.dropLookupThrottle", 1);
                     if (_log.shouldInfo()) {
-                        _log.info("Dropping tunnel build [MsgID " + (state.msg != null ? String.valueOf(state.msg.getUniqueId()) : "null") + "] -> Lookup queue full (" + _pendingLookups.size() + ")");
+                        _log.info("Dropping tunnel build -> Lookup queue full" +
+                                  " * MsgID: " + (state.msg != null ? String.valueOf(state.msg.getUniqueId()) : "unknown") +
+                                  " * Lookups queued: " + _pendingLookups.size());
                     }
                 }
                 return -1;
@@ -1250,7 +1254,7 @@ public class BuildHandler implements Runnable {
                 String fromHash = from != null ? from.toString() : "Unknown";
                 if (handleTime > 0) {
                     _log.debug(String.format(
-                        "Build tunnel request MsgID %s handled in %s %s -> Decrypted in: %s" +
+                        "Build tunnel request (MsgID %s) handled in %s %s -> Decrypted in: %s" +
                         " * Elapsed since received: %s" +
                         (from != null ? "\n* From: %s" : "") +
                         "\n* %s",
@@ -1259,7 +1263,7 @@ public class BuildHandler implements Runnable {
                         fromHash, req));
                 } else {
                     _log.debug(String.format(
-                        "Build tunnel request [MsgID: %s] handled %s" +
+                        "Build tunnel request (MsgID %s) handled %s" +
                         (from != null ? "\n* From: %s" : "") +
                         "\n* %s",
                         msgId, nextHop, fromHash, req));
@@ -1437,8 +1441,8 @@ public class BuildHandler implements Runnable {
                     }
                     handleReq(ri, _state, _req, _nextPeer);
                 } else if (_log.shouldInfo()) {
-                    _log.info("Lookup for [" + _nextPeer.toShortBase64() + "] completed after timeout fired, ignoring [MsgID " +
-                              _state.msg.getUniqueId() + "]");
+                    _log.info("Lookup for [" + _nextPeer.toShortBase64() + "] completed after the timeout fired" +
+                              " -> Ignoring the reply * MsgID: " + _state.msg.getUniqueId());
                 }
             } else if (shouldRetryLookup(_retriesLeft, _state.getLookupStartTime(),
                                          System.currentTimeMillis(),
@@ -1447,7 +1451,7 @@ public class BuildHandler implements Runnable {
                 getContext().statManager().addRateData("tunnel.buildLookupRetry", 1);
                 if (_log.shouldInfo()) {
                     _log.info("Retrying lookup for next hop [" + _nextPeer.toShortBase64() +
-                              "], " + (_retriesLeft - 1) + " left [MsgID " + _state.msg.getUniqueId() + "]");
+                              "] -> " + (_retriesLeft - 1) + " attempts left * MsgID: " + _state.msg.getUniqueId());
                 }
                 // State stays unclaimed and the lookup key held — the shared
                 // deadline was scheduled for the full attempt chain.
@@ -1467,14 +1471,15 @@ public class BuildHandler implements Runnable {
                     String how = elapsed >= 0 ? "after " + elapsed + "ms"
                                               : "within the " +
                                                 DataHelper.formatDuration(getNextHopLookupTimeout(_context)) + " budget";
-                    _log.info("Lookup for next hop failed " + how + " " + _req +
-                              "\n* From: [" + (from != null ? from.toShortBase64() : "null") +
-                              "] [MsgID " + _state.msg.getUniqueId() + "]");
+                    _log.info("Lookup for next hop failed -> Rejecting the build" +
+                              " * Waited: " + how + " * Request: " + _req +
+                              "\n* From: [" + (from != null ? from.toShortBase64() : "none") + "]" +
+                              " * MsgID: " + _state.msg.getUniqueId());
                 }
                 _context.messageHistory().tunnelRejected(_state.fromHash, new TunnelId(_req.readReceiveTunnelId()), _nextPeer, "lookup fail");
             } else if (_log.shouldInfo()) {
-                _log.info("Lookup for [" + _nextPeer.toShortBase64() + "] completed after timeout fired, ignoring [MsgID " +
-                          _state.msg.getUniqueId() + "]");
+                _log.info("Lookup for [" + _nextPeer.toShortBase64() + "] completed after the timeout fired" +
+                          " -> Ignoring the reply * MsgID: " + _state.msg.getUniqueId());
             }
 
             if (!_decremented.getAndSet(true)) {
@@ -1921,9 +1926,10 @@ public class BuildHandler implements Runnable {
             }
         } else if (isInGW && from != null) {_context.commSystem().mayDisconnect(from);} // we're the start of the tunnel, no use staying connected
         if (_log.shouldDebug()) {
-            _log.debug("Responding to [MsgID " + state.msg.getUniqueId()
-                       + "] after " + (recvDelay >= 1 ? recvDelay + "ms" : "") + " with response [#" + response
-                       + "] from " + (from != null ? "[" + fromPeer + "]" : "tunnel") + req);
+            _log.debug("Responding to MsgID " + state.msg.getUniqueId() +
+                       (recvDelay >= 1 ? " after " + recvDelay + "ms" : "") +
+                       " with response #" + response + " from " +
+                       (from != null ? "[" + fromPeer + "]" : "tunnel") + req);
         }
         countNextHopOutcome(NEXT_HOP_REPLIED, _log, _context.clock().now());
         int records = state.msg.getRecordCount();
@@ -1948,7 +1954,7 @@ public class BuildHandler implements Runnable {
         }
         state.msg.setRecord(ourSlot, reply);
         if (_log.shouldDebug()) {
-            _log.debug("Read slot [#" + ourSlot + "] containing reply [MsgID " + req.readReplyMessageId() + "] -> " +
+            _log.debug("Read slot #" + ourSlot + " containing reply MsgID " + req.readReplyMessageId() + " -> " +
                        (response == 0 ? "Rejected" : "Accepted?") + (recvDelay >= 1 ? " in " + recvDelay + "ms" : "") + req);
         }
         // now actually send the response

@@ -2069,7 +2069,7 @@ public class BuildExecutor implements Runnable {
 
     /**
      * Append the build request's I2NP message ID, when known.
-     * <p>This is the join key to the {@code [MsgID ...]} emitted by
+     * <p>This is the join key to the {@code (MsgID ...)} emitted by
      * {@code BuildRequestor} on send. With it, an expiring build can be traced
      * to a specific send and the "hop never answered" and "reply lost" cases
      * become separable; without it both look identical as {@code established,

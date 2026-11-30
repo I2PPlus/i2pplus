@@ -257,7 +257,7 @@ class BuildReplyHandler {
                 if (log.shouldWarn())
                     log.warnThrottled("build-reply-hash-mismatch",
                                       "Tunnel build reply hash check failed -> Calculated hash does not match the record" +
-                                      "\n* Record: " + recordNum + '/' + hop + " [MsgID " + reply.getUniqueId() + "]" +
+                                      "\n* Record: " + recordNum + '/' + hop + " (MsgID " + reply.getUniqueId() + ")" +
                                       " * Calculated: " + Base64.encode(h, 0, 6) +
                                       " * Expected: " + Base64.encode(data, 0, 6));
                 SimpleByteCache.release(h);

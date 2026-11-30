@@ -1651,7 +1651,7 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
             if (_lastTransferredTime > 0)
                 buf.append("\n* Last traffic: ").append(DataHelper.formatTime(_lastTransferredTime));
             buf.append("\n* Expires: ").append(DataHelper.formatTime(_expiration));
-            if (_replyMessageId > 0) {buf.append("; [ReplyMsgID ").append(_replyMessageId).append("]");}
+            if (_replyMessageId > 0) {buf.append(" * Reply MsgID: ").append(_replyMessageId);}
             int msgs = _messagesProcessed.get();
             if (msgs > 0) {
                 buf.append(" with ").append(msgs).append(" messages (")

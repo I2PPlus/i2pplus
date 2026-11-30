@@ -168,7 +168,7 @@ class PendingGatewayMessage implements CDQEntry {
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(64);
-        buf.append("[MsgID ").append(_messageId).append("]");
+        buf.append("MsgID ").append(_messageId);
         //buf.append(TunnelGateway.this.toString());
         if (_toRouter != null) {
             buf.append(" targeting [");

@@ -489,7 +489,7 @@ public class OutNetMessage implements CDPQEntry {
         else {
             buf.append("with ").append(_messageSize).append(" byte ");
             buf.append(getMessageType());
-            buf.append(" [MsgID ").append(_messageId).append("]");
+            buf.append(" (MsgID ").append(_messageId).append(")");
         }
         if (_failedTransports != null) {
             buf.append("\n* Delivery failure on transports ").append(_failedTransports);

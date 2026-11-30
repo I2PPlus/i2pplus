@@ -85,6 +85,6 @@ public class ThinPoolLogStateTest {
         String msg = ThinPoolLogState.formatThinPool("Outbound Client Pool", 2, 8);
         assertTrue(msg, msg.contains("2/8"));
         assertTrue(msg, msg.contains("thin"));
-        assertTrue(msg, msg.contains("Pre-building"));
+        assertTrue(msg, msg.contains("Building"));
     }
 }

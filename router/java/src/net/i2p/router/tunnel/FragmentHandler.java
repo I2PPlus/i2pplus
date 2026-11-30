@@ -549,7 +549,7 @@ class FragmentHandler {
                         if (_log.shouldDebug())
                             _log.debug("The fragments will be dropped in " +
                                        DataHelper.formatDuration(MAX_DEFRAGMENT_TIME) +
-                                       " [MsgID " + messageId + "]");
+                                       " (MsgID " + messageId + ")");
                         evt.schedule(MAX_DEFRAGMENT_TIME);
                     }
                     boolean ok = msg.receive(preprocessed, offset, size, false, router, tunnelId);
@@ -708,7 +708,7 @@ class FragmentHandler {
                 if (_log.shouldDebug())
                     _log.debug("The fragments will be dropped in " +
                                DataHelper.formatDuration(MAX_DEFRAGMENT_TIME) +
-                               " [MsgID " + msg.getMessageId() + "/" + fragmentNum + "]");
+                               " (MsgID " + msg.getMessageId() + "/" + fragmentNum + ")");
                 evt.schedule(MAX_DEFRAGMENT_TIME);
             }
             boolean ok = msg.receive(fragmentNum, preprocessed, offset, size, isLast);
@@ -891,7 +891,7 @@ class FragmentHandler {
                     if (_log.shouldDebug())
                         _log.debug("Dropping incomplete fragmented message " + _msg);
                     else if (_log.shouldInfo())
-                        _log.info("Dropping incomplete fragmented message [MsgID " + _msg.getMessageId() + "]");
+                        _log.info("Dropping incomplete fragmented message (MsgID " + _msg.getMessageId() + ")");
                     _context.statManager().addRateData("tunnel.fragmentedDropped", _msg.getFragmentCount(), _msg.getLifetime());
                     _msg.failed();
                 } else {

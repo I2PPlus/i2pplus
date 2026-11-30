@@ -284,7 +284,7 @@ class OutboundEstablishState {
         if (!_queuedMessages.contains(msg))
             _queuedMessages.offer(msg);
         else if (_log.shouldDebug())
-             _log.debug("Attempt to add duplicate msg to queue [MsgID " + msg.getMessageId() + ']');
+             _log.debug("Attempt to add duplicate message to queue -> Already queued (MsgID " + msg.getMessageId() + ')');
     }
 
     /**
