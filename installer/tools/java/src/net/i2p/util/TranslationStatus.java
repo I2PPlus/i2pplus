@@ -331,7 +331,9 @@ public class TranslationStatus {
                                                       flag, lang, country, s, missing, 100f * counts.count(loc) / grandtot,
                                                       100f * counts.count(loc) / grandtot));
             } else {
-                buf2.append(String.format("%s\t%5.1f%%\t%s %s%n", s, 100f * counts.count(loc) / grandtot, missing, lang, country));
+                buf2.append(String.format(Locale.US, "%s\t%5.1f%%\t%s %s%n", s,
+                                          100f * counts.count(loc) / grandtot, missing,
+                                          lang, country));
             }
         }
         if (_html) {
@@ -457,7 +459,8 @@ public class TranslationStatus {
                                                     "<span class=percentBarInner style=\"width:%5.1f%%\"></span></span></td></tr>%n",
                                                      row, flag, dlang, country, lang, tot, 100f * tot / ref, 100f * tot / ref));
             } else {
-                buf.append(String.format("%s\t%4d\t%5.1f%%\t%s %s%n", lang, tot, 100f * tot / ref, dlang, country));
+                buf.append(String.format(Locale.US, "%s\t%4d\t%5.1f%%\t%s %s%n", lang, tot,
+                                         100f * tot / ref, dlang, country));
             }
         }
         buf.append("</tbody>");
@@ -585,13 +588,14 @@ public class TranslationStatus {
      *
      * <p>Used only for reporting. Do NOT pass the result to
      * {@link ResourceBundle#getBundle}: on JDK 1.8 {@code new Locale("he")}
-     * canonicalises to {@code iw} (the ISO 639 code Java used before the 639-1
-     * revision), so the bundle lookup would search for {@code MessagesBundle_iw}
+     * canonicalises to {@code iw}, the ISO 639 code Java used before the 639-1
+     * revision, so the bundle lookup would search for {@code MessagesBundle_iw}
      * while the file on disk is {@code MessagesBundle_he}. JDK 17 and later
      * canonicalise the other way. Load bundles by explicit name instead, via
      * {@link #bundleName}.
      *
-     * @param s locale code
+     * @param s a language code, or a language and country joined by an underscore,
+     *          as spelled in a MessagesBundle file name
      * @return Locale, for display only
      */
     static Locale localeFromString(String s) {
