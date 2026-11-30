@@ -55,7 +55,13 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     private static final long OVERFLOW_LOG_INTERVAL_MS = 5000;
     /** When the session overflow was last logged. */
     private volatile long _lastOverflowLog;
-    /** Sessions over the limit since the last log. */
+    /**
+     * Sessions rejected by a full accept queue since the last log.
+     * <p>One writer: only {@code messageReceived()} increments, and I2P delivers
+     * a session's messages to its listener from that session's own receive
+     * thread, so the increment cannot race itself. The {@code volatile} is for
+     * the readers on the SAM command thread.
+     */
     private volatile int _overflowCount;
 
     /**
@@ -114,8 +120,8 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
      * @param nick unique nickname for this subsession
      * @param style protocol style: "STREAM", "DATAGRAM", "DATAGRAM2",
      *              "DATAGRAM3" or "RAW"
-     * @param props session properties (PORT required for DATAGRAM/RAW;
-     *              LISTEN_PORT, LISTEN_PROTOCOL optional)
+     * @param props session properties
+     *              (PORT required for DATAGRAM/RAW; LISTEN_PORT, LISTEN_PROTOCOL optional)
      * @return null on success, or a descriptive error message
      */
     public synchronized String add(String nick, String style, Properties props) {
