@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -762,9 +763,11 @@ public class Banlist {
     }
 
     /**
-     * The reason a ban was recorded, in the words stored with the entry. An entry
-     * with no reason stored - one read back from an older banlist file, or one
-     * made by a caller with nothing to say - says so rather than printing null.
+     * The reason a ban was recorded, in the words stored with the entry, with the
+     * console's markup and any leading arrow marker stripped - a reason is stored
+     * for the banlist page and read back here as a value inside a log line. An
+     * entry with no reason stored - one read back from an older banlist file, or
+     * one made by a caller with nothing to say - says so rather than printing null.
      *
      * @param entry the ban being reported, or null for a ban that was never stored
      * @return the reason to log, never null
@@ -772,7 +775,7 @@ public class Banlist {
      */
     static String banReason(Entry entry) {
         if (entry == null || entry.cause == null || entry.cause.isEmpty()) {return "no reason recorded";}
-        return entry.cause;
+        return banCauseWords(entry.cause);
     }
 
     /**
@@ -896,6 +899,79 @@ public class Banlist {
     }
 
     /**
+     * Markup a ban reason carries for the console's banlist page - the `<b>`
+     * around the arrow that separates the reason from the subject in a table
+     * cell, and the escaped form of the same thing.
+     */
+    private static final Pattern BAN_CAUSE_MARKUP =
+        Pattern.compile("</?[a-zA-Z][^>]*>|&lt;/?[a-zA-Z][^&]*&gt;");
+
+    /**
+     * A leading arrow on a ban reason, in every form the tree writes one: the
+     * ASCII spine, the heavy arrows the console renders, and the character
+     * references they arrive as once something has escaped them.
+     */
+    private static final Pattern BAN_CAUSE_ARROW =
+        Pattern.compile("^(?:\\s*(?:->|\u279c|\u2192|&#8594;|&#x2192;|&rarr;))+\\s*");
+
+    /**
+     * A parenthetical that carries a version, a date or a count instead of a
+     * different cause. `Old and slow (0.9.56 / LU)` and the same cause at
+     * `Old and slow (0.9.61 / LU)` are one rule firing on peers of two ages, and
+     * a `RouterInfo from the future` ban names the timestamp it tripped on, which
+     * differs every time. A qualifier with no digit in it, like the `(Floodfill)`
+     * on one of the lookup limits, says something the head does not: it stays.
+     */
+    private static final Pattern BAN_CAUSE_QUALIFIER = Pattern.compile("\\s*\\([^()]*\\d[^()]*\\)$");
+
+    /**
+     * The cause of a ban in words fit to log: the console's markup and any
+     * leading arrow marker gone, and runs of whitespace collapsed.
+     * <p>
+     * A reason is stored for the console's banlist page, where the arrow in
+     * front of it sets it apart from the subject in a table cell. In a log
+     * message the reason is a value inside a line that already carries its own
+     * `Event -> Result` spine, so that marker reads as a broken arrow, and the
+     * markup around it reads as angle brackets.
+     *
+     * @param reason the cause as the caller stored it, may be null
+     * @return the cause in words, "No cause recorded" when there are none
+     * @since 0.9.72+
+     */
+    static String banCauseWords(String reason) {
+        if (reason == null || reason.isEmpty()) {return "No cause recorded";}
+        String s = BAN_CAUSE_MARKUP.matcher(reason).replaceAll(" ");
+        s = BAN_CAUSE_ARROW.matcher(s).replaceFirst("").replaceAll("\\s+", " ").trim();
+        return s.isEmpty() ? "No cause recorded" : s;
+    }
+
+    /**
+     * The two version-floor bans under one name. `LU Router (0.9.68)` is the
+     * RouterInfo check and `Old and slow (0.9.56 / LU)` is the handshake check,
+     * and both are the same finding - a peer below the version floor - reached
+     * from two directions, with the version and bandwidth qualifier varying on
+     * every row. The banlist page keeps each cause in full; the tally row names
+     * the finding once.
+     */
+    private static final Pattern BAN_CAUSE_ALIAS =
+        Pattern.compile("^(?:LU Router|Old and slow)(?!\\w)");
+
+    /**
+     * The cause as the tally counts it: {@link #banCauseWords} with a trailing
+     * version, date or count folded away, so one rule firing on peers of many
+     * ages is one row about that rule rather than one row per version.
+     *
+     * @param reason the cause as the caller stored it, may be null
+     * @return the cause's tally key, never empty
+     * @since 0.9.72+
+     */
+    static String banCauseKey(String reason) {
+        String s = BAN_CAUSE_ALIAS.matcher(banCauseWords(reason)).replaceFirst("LU Router");
+        String folded = BAN_CAUSE_QUALIFIER.matcher(s).replaceAll("");
+        return folded.isEmpty() ? s : folded;
+    }
+
+    /**
      * Bans minted since the last tally line, by cause.
      */
     private final ConcurrentHashMap<String, MintedBans> _mintedByCause =
@@ -907,8 +983,22 @@ public class Banlist {
     /** At most one ban tally line a minute, whatever the rate. */
     private static final long MINT_TALLY_INTERVAL_MS = 60 * 1000L;
 
-    /** Causes named on a tally line before the rest are collapsed into one. */
-    private static final int MINT_TALLY_TOP_N = 5;
+    /**
+     * Causes named on a tally line before the rest are collapsed into one. Three
+     * is what fits on the one line the breakdown gets, alongside the collapsed
+     * remainder, and a ban flood is almost always driven by two or three rules.
+     */
+    private static final int MINT_TALLY_TOP_N = 3;
+
+    /**
+     * How long the cause line may run before the remaining causes are collapsed
+     * into it. The breakdown sits on one ` * `-separated line, so the house
+     * limit for an emitted line is what caps how many causes get named.
+     */
+    private static final int MINT_TALLY_LINE_MAX = 90;
+
+    /** The segment that carries the causes too many or too small to name. */
+    private static final String MINT_TALLY_REMAINDER = "Remaining causes: ";
 
     /** Cause keys kept before the zero-count ones are pruned. */
     private static final int MINT_TALLY_PRUNE_AT = 64;
@@ -918,14 +1008,16 @@ public class Banlist {
      */
     private static class MintedBans {
 
-        /** The cause in words, taken from the first ban recorded under this key. */
+        /** The cause in words, markup and arrow stripped, from the first ban under this key. */
         private final String _words;
 
         /** Bans this cause accounts for since the last tally. */
         private final AtomicLong _count = new AtomicLong();
 
         /**
-         * @param words the cause as the caller that minted the first ban described it
+         * @param words the cause as the first ban recorded under this key described
+         *              it, already stripped of the console's markup and any leading
+         *              arrow - see {@link #banCauseWords(String)}
          */
         MintedBans(String words) {
             _words = words;
@@ -934,38 +1026,62 @@ public class Banlist {
 
     /**
      * The bans minted since the last tally line: how many peers were banned, then
-     * the causes, busiest first.
+     * the causes, busiest first, on one ` * `-separated line.
      * <p>
      * A ban is a per-peer event and a router mints hundreds a minute, so the
      * per-peer records - which name the peer - are not a view of what is happening.
      * This line is: it says which rule is firing and how often, which is the part
-     * an operator can act on.
+     * an operator can act on. The causes are folded together first - see
+     * {@link #banCauseKey(String)} - because `Old and slow (0.9.56 / LU)` and
+     * `Old and slow (0.9.61 / LU)` are one rule firing on peers of two ages, and
+     * three rows for it spend the one line the other causes get. The banlist
+     * page still shows every cause in full.
      *
      * @param counts cause in words to bans minted, non-empty
-     * @return the line to log, wrapped onto one line per cause, never null
+     * @return the line to log: the total, then the causes on one line, never null
      * @since 0.9.72+
      */
     static String banMintedTally(Map<String, Long> counts) {
+        Map<String, Long> merged = new LinkedHashMap<String, Long>(counts.size() + 2);
         long total = 0;
-        for (Long c : counts.values())
-            total += c.longValue();
-        List<Map.Entry<String, Long>> sorted = new ArrayList<Map.Entry<String, Long>>(counts.entrySet());
+        for (Map.Entry<String, Long> e : counts.entrySet()) {
+            long bans = e.getValue().longValue();
+            total += bans;
+            String cause = banCauseKey(e.getKey());
+            Long seen = merged.get(cause);
+            merged.put(cause, Long.valueOf(bans + (seen != null ? seen.longValue() : 0)));
+        }
+        List<Map.Entry<String, Long>> sorted = new ArrayList<Map.Entry<String, Long>>(merged.entrySet());
         Collections.sort(sorted, (a, b) -> Long.compare(b.getValue().longValue(), a.getValue().longValue()));
-        StringBuilder buf = new StringBuilder(160);
-        buf.append("Bans recorded -> ").append(total).append(total == 1 ? " peer" : " peers");
+        StringBuilder causes = new StringBuilder(128);
         long unnamed = 0;
+        long namedBans = 0;
         int named = 0;
         for (Map.Entry<String, Long> e : sorted) {
-            if (named >= MINT_TALLY_TOP_N) {
-                unnamed += e.getValue().longValue();
-                continue;
+            long bans = e.getValue().longValue();
+            String seg = e.getKey() + ": " + bans;
+            // Room for the remainder this cause may end up in, counted before the
+            // cause is named rather than appended after it - the line the reader
+            // gets is the one that has to fit, collapsed segment included.
+            long rest = total - namedBans - bans;
+            int tail = rest > 0 ?
+                       MINT_TALLY_REMAINDER.length() + Long.toString(rest).length() + 3 : 0;
+            // The busiest cause is always named, however long it is - a row that
+            // names nothing is not a tally. The rest stop at the line limit.
+            if (named < MINT_TALLY_TOP_N &&
+                (named == 0 || causes.length() + seg.length() + 3 + tail <= MINT_TALLY_LINE_MAX)) {
+                if (named++ > 0) {causes.append(" * ");}
+                causes.append(seg);
+                namedBans += bans;
+            } else {
+                unnamed += bans;
             }
-            buf.append("\n* ").append(e.getKey()).append(": ").append(e.getValue().longValue());
-            named++;
         }
-        if (unnamed > 0)
-            {buf.append("\n* Remaining causes: ").append(unnamed);}
-        return buf.toString();
+        if (unnamed > 0) {
+            if (named > 0) {causes.append(" * ");}
+            causes.append(MINT_TALLY_REMAINDER).append(unnamed);
+        }
+        return "Bans recorded -> " + total + (total == 1 ? " peer" : " peers") + "\n* " + causes;
     }
 
     /**
@@ -973,7 +1089,8 @@ public class Banlist {
      * once a minute.
      * <p>
      * The cause code is the key when the caller supplied one, so the same rule
-     * firing under two wordings, or in two languages, is counted once. Each cause's
+     * firing under two wordings, or in two languages, is counted once; without a
+     * code the key is the cause with its version folded away. Each cause's
      * count is drained as it is read, so a ban recorded while the line was being
      * built is carried into the next window instead of being reported twice.
      *
@@ -981,12 +1098,12 @@ public class Banlist {
      * @param reasonCode the caller's separate cause code, may be null
      */
     private void tallyMintedBan(String reason, String reasonCode) {
-        String key = (reasonCode != null && !reasonCode.isEmpty()) ? reasonCode : reason;
+        String key = (reasonCode != null && !reasonCode.isEmpty()) ? reasonCode : banCauseKey(reason);
         if (key == null)
             {key = "No cause recorded";}
         MintedBans m = _mintedByCause.get(key);
         if (m == null) {
-            _mintedByCause.putIfAbsent(key, new MintedBans(reason != null ? reason : "No cause recorded"));
+            _mintedByCause.putIfAbsent(key, new MintedBans(banCauseWords(reason)));
             m = _mintedByCause.get(key);
         }
         m._count.incrementAndGet();
@@ -1640,7 +1757,7 @@ public class Banlist {
         if (_log.shouldInfo()) {
             _log.info(banMintedLine(PeerLogFormatter.routerHashTag(peer, _context.routerHash()),
                                     e.transports, e.expireOn - now,
-                                    banReason(e).replace("<b>➜</b>", "->"), wasAlready));
+                                    banReason(e), wasAlready));
         }
 
         if (transport == null) {

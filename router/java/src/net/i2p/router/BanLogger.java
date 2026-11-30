@@ -659,9 +659,10 @@ public class BanLogger {
      */
     private void writeLog(String hashStr, String ip, String reason, String durationStr,
                           String caps, String version, String country, String host) {
-        // Strip HTML formatting from reason for plain text log file
+        // Strip the console's markup and any leading arrow from the reason for
+        // the plain text log file - see Banlist.banCauseWords()
         if (reason != null) {
-            reason = reason.replace("<b>➜</b>", "").replace("  ", " ").trim();
+            reason = Banlist.banCauseWords(reason);
         }
         // Skip if this hash is already banlisted
         if (_context != null && !"UNKNOWN".equals(hashStr)) {
