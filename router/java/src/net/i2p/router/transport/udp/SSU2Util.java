@@ -340,6 +340,94 @@ final class SSU2Util {
     /** Rejected by Charlie: unknown Alice. */
     public static final int RELAY_REJECT_CHARLIE_UNKNOWN_ALICE = 70;
 
+    /**
+     * The words for a peer-test response code, or null for a value this router
+     * does not define.
+     *
+     * <p>A peer test reports why it stopped as a one-byte code, and the code is
+     * meaningless without the words: {@code Status: 66} does not say that Charlie
+     * had already introduced too many peers, which is the one reason an operator
+     * can act on. The Bob codes (1-5) and the Charlie codes (64-70) share their
+     * numbering with the relay family below but not their meanings, so the two
+     * families are mapped separately.
+     *
+     * @param code the response code from a PeerTest message
+     * @return the reason in words, or null if this code is not one we define
+     * @since 0.9.72+
+     */
+    static String testCodeToString(int code) {
+        switch (code) {
+            case TEST_ACCEPT:                         return "Accepted";
+            case TEST_REJECT_BOB_UNSPEC:              return "Rejected by Bob, no reason given";
+            case TEST_REJECT_BOB_NO_CHARLIE:          return "Rejected by Bob, no introducer available";
+            case TEST_REJECT_BOB_LIMIT:               return "Rejected by Bob, peer test limit reached";
+            case TEST_REJECT_BOB_SIGFAIL:             return "Rejected by Bob, signature failed";
+            case TEST_REJECT_BOB_ADDRESS:             return "Rejected by Bob, address mismatch";
+            case TEST_REJECT_CHARLIE_UNSPEC:          return "Rejected by the introducer, no reason given";
+            case TEST_REJECT_CHARLIE_ADDRESS:         return "Rejected by the introducer, address mismatch";
+            case TEST_REJECT_CHARLIE_LIMIT:           return "Rejected by the introducer, introduction limit reached";
+            case TEST_REJECT_CHARLIE_SIGFAIL:         return "Rejected by the introducer, signature failed";
+            case TEST_REJECT_CHARLIE_CONNECTED:       return "Rejected by the introducer, already connected";
+            case TEST_REJECT_CHARLIE_BANNED:          return "Rejected by the introducer, peer is banned";
+            case TEST_REJECT_CHARLIE_UNKNOWN_ALICE:   return "Rejected by the introducer, unknown requester";
+            default:                                  return null;
+        }
+    }
+
+    /**
+     * The peer-test response code in words with the raw byte beside it for
+     * grepping, the form every record that names a code uses.
+     *
+     * @param code the response code from a PeerTest message
+     * @return the words and the number, never null
+     * @since 0.9.72+
+     */
+    static String testCodeLabel(int code) {
+        String words = testCodeToString(code);
+        return (words != null ? words : "Not a defined code") + " (" + code + ')';
+    }
+
+    /**
+     * The words for a relay (hole punch) response code, or null for a value this
+     * router does not define. See {@link #testCodeToString(int)} for why the code
+     * has to travel with its words.
+     *
+     * @param code the response code from a RelayResponse block
+     * @return the reason in words, or null if this code is not one we define
+     * @since 0.9.72+
+     */
+    static String relayCodeToString(int code) {
+        switch (code) {
+            case RELAY_ACCEPT:                        return "Accepted";
+            case RELAY_REJECT_BOB_UNSPEC:             return "Rejected by the relay, no reason given";
+            case RELAY_REJECT_BOB_BANNED_CHARLIE:     return "Rejected by the relay, target is banned";
+            case RELAY_REJECT_BOB_LIMIT:              return "Rejected by the relay, relay limit reached";
+            case RELAY_REJECT_BOB_SIGFAIL:            return "Rejected by the relay, signature failed";
+            case RELAY_REJECT_BOB_NO_TAG:             return "Rejected by the relay, no relay tag found";
+            case RELAY_REJECT_BOB_UNKNOWN_ALICE:      return "Rejected by the relay, unknown requester";
+            case RELAY_REJECT_CHARLIE_UNSPEC:         return "Rejected by the introducer, no reason given";
+            case RELAY_REJECT_CHARLIE_ADDRESS:        return "Rejected by the introducer, address mismatch";
+            case RELAY_REJECT_CHARLIE_LIMIT:          return "Rejected by the introducer, introduction limit reached";
+            case RELAY_REJECT_CHARLIE_SIGFAIL:        return "Rejected by the introducer, signature failed";
+            case RELAY_REJECT_CHARLIE_CONNECTED:      return "Rejected by the introducer, already connected";
+            case RELAY_REJECT_CHARLIE_BANNED:         return "Rejected by the introducer, peer is banned";
+            case RELAY_REJECT_CHARLIE_UNKNOWN_ALICE:  return "Rejected by the introducer, unknown requester";
+            default:                                  return null;
+        }
+    }
+
+    /**
+     * The relay response code in words with the raw byte beside it for grepping.
+     *
+     * @param code the response code from a RelayResponse block
+     * @return the words and the number, never null
+     * @since 0.9.72+
+     */
+    static String relayCodeLabel(int code) {
+        String words = relayCodeToString(code);
+        return (words != null ? words : "Not a defined code") + " (" + code + ')';
+    }
+
     /** Unspecified reason. */
     public static final int REASON_UNSPEC = 0;
     /** Termination requested by remote. */

@@ -995,6 +995,28 @@ class PeerTestManager {
     }
 
     /**
+     * Not a protocol code: what this router records when a PeerTest message
+     * carries no status at all, so that a missing status is not reported as an
+     * accepted test.
+     */
+    static final int STATUS_NONE = 999;
+
+    /**
+     * A PeerTest status in words for the log, keeping the raw byte beside them
+     * for grepping.
+     *
+     * @param status the status from the message, or {@link #STATUS_NONE} when the
+     *               message carried none
+     * @return the words and the number, never null
+     * @since 0.9.72+
+     */
+    static String statusCode(int status) {
+        if (status == STATUS_NONE)
+            return "No status in the message (999)";
+        return SSU2Util.testCodeLabel(status);
+    }
+
+    /**
      * Called from above for in-session 1-4 or the PTCallback via processPayload() for out-of-session 5-7
      * <p>
      * SSU 2 only.
@@ -1063,8 +1085,8 @@ class PeerTestManager {
         } else {
             testPort = 0;
             testIP = null;
-            if (status == 0)
-                status = 999;
+            if (status == SSU2Util.TEST_ACCEPT)
+                status = STATUS_NONE;
         }
         Long lNonce = Long.valueOf(nonce);
         PeerTestState state;
@@ -1077,7 +1099,7 @@ class PeerTestManager {
             _log.debug("Received PeerTest message from [" + fromPeer + "] -> " +
                        "Time: " + DataHelper.formatTime(time) +
                        " * Message: " + msg +
-                       " * Status: " + status +
+                       " * Status: " + statusCode(status) +
                        "\n* Hash: " + (h != null ? "[" + h.toShortBase64() + "]" : "None") +
                        " * Nonce: " + nonce +
                        " * IP/Port: " + Addresses.toString(testIP, testPort) +
@@ -1394,7 +1416,8 @@ class PeerTestManager {
                 try {
                     UDPPacket packet = _packetBuilder2.buildPeerTestToBob(rcode, data, fromPeer);
                     if (_log.shouldDebug())
-                        _log.debug("Sending message #3 response " + rcode + " nonce " + lNonce + " to " + fromPeer);
+                        _log.debug("Sending message #3 response " + SSU2Util.testCodeLabel(rcode) +
+                                   " nonce " + lNonce + " to " + fromPeer);
                     _transport.send(packet);
                     fromPeer.setLastSendTime(now);
                 } catch (IOException ioe) {
@@ -1439,7 +1462,8 @@ class PeerTestManager {
                                     state.setLastSendTime(now);
                                     sendRIandPT(aliceRI, -1, alice, state.getTestData(), (PeerState2) charlie, now);
                                     if (_log.shouldInfo())
-                                        _log.info("Charlie response " + status + " -> Picked a new Charlie [" +
+                                        _log.info("Charlie response " + SSU2Util.testCodeLabel(status) +
+                                                  " -> Picked a new Charlie [" +
                                                   charlie.toShortString() + "] * " + state.toShortString());
                                     break;
                                 } catch (IOException ioe) {
@@ -1450,7 +1474,8 @@ class PeerTestManager {
                     }
                 }
                 if (status != SSU2Util.TEST_ACCEPT && _log.shouldWarn())
-                    _log.warn("Charlie response " + status + " -> No more Charlie to choose from * " + state.toShortString());
+                    _log.warn("Charlie response " + SSU2Util.testCodeLabel(status) +
+                              " -> No more Charlie to choose from * " + state.toShortString());
                 state.setLastSendTime(now);
                 PeerState2 alice = state.getAlice();
                 if (fromPeer == null) return;
@@ -1475,7 +1500,7 @@ class PeerTestManager {
                 // packet as the test message, so the status can reach Alice
                 // before the RI does when the two are routed differently.
                 if (_log.shouldDebug())
-                    _log.debug("Sending message #4 status " + status + " to Alice on " + state);
+                    _log.debug("Sending message #4 status " + SSU2Util.testCodeLabel(status) + " to Alice on " + state);
                 try {
                     sendRIandPT(charlieRI, status, charlie, data, alice, now);
                     // overwrite alice-signed test data with charlie-signed data in case we need to retransmit
@@ -1506,7 +1531,7 @@ class PeerTestManager {
                 PeerState cps = _transport.getPeerState(h);
                 if (status != 0) {
                     if (_log.shouldInfo())
-                        _log.info("Message #4 status " + status + ' ' + test);
+                        _log.info("Message #4 status " + SSU2Util.testCodeLabel(status) + ' ' + test);
                     // Tracked limitation: the signature on Charlie's
                     // rejection is not validated, so a spoofed message 4 could
                     // make us record Charlie as unreachable. Status 69 (banned)

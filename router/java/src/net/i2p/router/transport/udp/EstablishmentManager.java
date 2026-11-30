@@ -2814,6 +2814,28 @@ public class EstablishmentManager {
     }
 
     /**
+     * Not a protocol code: what {@link HPCallback} holds when the HolePunch payload
+     * never carried a RelayResponse block at all, so there is no peer-supplied
+     * reason to report.
+     */
+    static final int RESP_CODE_NONE = 999;
+
+    /**
+     * Why a HolePunch response was refused, in words a console reader can act on -
+     * the introducer's own reason, or the fact that the payload carried none.
+     *
+     * @param code the response code from the RelayResponse block, or
+     *             {@link #RESP_CODE_NONE} when no block was present
+     * @return the reason, never null
+     * @since 0.9.72+
+     */
+    static String holePunchReason(int code) {
+        if (code == RESP_CODE_NONE)
+            return "No relay response in the payload (999)";
+        return SSU2Util.relayCodeLabel(code);
+    }
+
+    /**
      * Validate the decrypted HolePunch payload: response code, clock skew,
      * the nonce echoing the receiving connection ID, the response time, and
      * the version.
@@ -2825,8 +2847,8 @@ public class EstablishmentManager {
      * @return true if all checks pass
      */
     private boolean isValidHolePunchResponse(HPCallback cb, long rcvConnID, long now, RemoteHostId id) {
-        if (cb._respCode != 0) {
-            if (_log.shouldWarn()) {_log.warn("[SSU] BAD HolePunch response: " + cb._respCode);}
+        if (cb._respCode != SSU2Util.RELAY_ACCEPT) {
+            if (_log.shouldWarn()) {_log.warn("[SSU] Hole Punch rejected -> " + holePunchReason(cb._respCode));}
             return false;
         }
         long skew = cb._timeReceived - now;
@@ -3948,7 +3970,7 @@ public class EstablishmentManager {
         /** Alice's port from the Address block. */
         public int _alicePort;
         /** Response code from the RelayResponse block. */
-        public int _respCode = 999;
+        public int _respCode = RESP_CODE_NONE;
         /** Payload from the RelayResponse block. */
         public byte[] _respData;
 

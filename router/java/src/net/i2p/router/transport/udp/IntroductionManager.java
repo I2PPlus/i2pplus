@@ -609,7 +609,7 @@ class IntroductionManager {
                 return;
             }
             if (_log.shouldInfo()) {
-                _log.info("Send Relay Response rejection as Bob -> Reason: " + rcode +
+                _log.info("Send Relay Response rejection as Bob -> Reason: " + SSU2Util.relayCodeLabel(rcode) +
                           " * Alice: " + alice.toShortString());
             }
             UDPPacket packet = _builder2.buildRelayResponse(data, alice);
@@ -691,7 +691,7 @@ class IntroductionManager {
         try {
             UDPPacket packet = _builder2.buildRelayResponse(rdata, bob);
             if (_log.shouldInfo())
-                _log.info("Send relay limit response as Charlie -> Reason: " + rcode +
+                _log.info("Send relay limit response as Charlie -> Reason: " + SSU2Util.relayCodeLabel(rcode) +
                           " * Bob: " + bob.toShortString() + " * Nonce: " + nonce);
             _transport.send(packet);
             bob.setLastSendTime(_context.clock().now());
@@ -910,7 +910,7 @@ class IntroductionManager {
         try {
             UDPPacket packet = _builder2.buildRelayResponse(data, bob);
             if (_log.shouldInfo()) {
-                _log.info("Send Relay Response as Charlie -> Reason: " + rcode +
+                _log.info("Send Relay Response as Charlie -> Reason: " + SSU2Util.relayCodeLabel(rcode) +
                           " * Bob: " + bob.toShortString() + " * Nonce: " + nonce + " * Token: " + token +
                           "\n* Alice: [" + alice.toShortBase64() + "]" +
                           " * Address: [" + Addresses.toString(testIP, testPort) + "]");
@@ -992,7 +992,8 @@ class IntroductionManager {
             try {
                 UDPPacket packet = _builder2.buildRelayResponse(idata, alice);
                 if (_log.shouldDebug())
-                    _log.debug("Received Relay Response " + status + " as Bob, forwarding " + " nonce " + nonce + " to Alice " + alice);
+                    _log.debug("Received Relay Response " + SSU2Util.relayCodeLabel(status) +
+                               " as Bob, forwarding nonce " + nonce + " to Alice " + alice);
                 _transport.send(packet);
                 alice.setLastSendTime(now);
             } catch (IOException ioe) { /* ignored */ }
@@ -1006,7 +1007,8 @@ class IntroductionManager {
             }
             // We are Alice, give to EstablishmentManager to check sig and process
             if (_log.shouldDebug())
-                _log.debug("Received Relay Response " + status + " as Alice " + " nonce " + nonce + " from " + peer);
+                _log.debug("Received Relay Response " + SSU2Util.relayCodeLabel(status) +
+                           " as Alice, nonce " + nonce + " from " + peer);
             _transport.getEstablisher().receiveRelayResponse(peer, nonce, status, data);
         }
     }
