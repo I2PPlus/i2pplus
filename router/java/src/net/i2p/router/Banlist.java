@@ -10,12 +10,14 @@ package net.i2p.router;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
@@ -894,6 +896,126 @@ public class Banlist {
     }
 
     /**
+     * Bans minted since the last tally line, by cause.
+     */
+    private final ConcurrentHashMap<String, MintedBans> _mintedByCause =
+        new ConcurrentHashMap<String, MintedBans>(16);
+
+    /** Wall clock of the last ban tally line, 0 before the first one. */
+    private final AtomicLong _lastMintTally = new AtomicLong();
+
+    /** At most one ban tally line a minute, whatever the rate. */
+    private static final long MINT_TALLY_INTERVAL_MS = 60 * 1000L;
+
+    /** Causes named on a tally line before the rest are collapsed into one. */
+    private static final int MINT_TALLY_TOP_N = 5;
+
+    /** Cause keys kept before the zero-count ones are pruned. */
+    private static final int MINT_TALLY_PRUNE_AT = 64;
+
+    /**
+     * One cause's share of the bans minted since the last tally line.
+     */
+    private static class MintedBans {
+
+        /** The cause in words, taken from the first ban recorded under this key. */
+        private final String _words;
+
+        /** Bans this cause accounts for since the last tally. */
+        private final AtomicLong _count = new AtomicLong();
+
+        /**
+         * @param words the cause as the caller that minted the first ban described it
+         */
+        MintedBans(String words) {
+            _words = words;
+        }
+    }
+
+    /**
+     * The bans minted since the last tally line: how many peers were banned, then
+     * the causes, busiest first.
+     * <p>
+     * A ban is a per-peer event and a router mints hundreds a minute, so the
+     * per-peer records - which name the peer - are not a view of what is happening.
+     * This line is: it says which rule is firing and how often, which is the part
+     * an operator can act on.
+     *
+     * @param counts cause in words to bans minted, non-empty
+     * @return the line to log, wrapped onto one line per cause, never null
+     * @since 0.9.72+
+     */
+    static String banMintedTally(Map<String, Long> counts) {
+        long total = 0;
+        for (Long c : counts.values())
+            total += c.longValue();
+        List<Map.Entry<String, Long>> sorted = new ArrayList<Map.Entry<String, Long>>(counts.entrySet());
+        Collections.sort(sorted, (a, b) -> Long.compare(b.getValue().longValue(), a.getValue().longValue()));
+        StringBuilder buf = new StringBuilder(160);
+        buf.append("Bans recorded -> ").append(total).append(total == 1 ? " peer" : " peers");
+        long unnamed = 0;
+        int named = 0;
+        for (Map.Entry<String, Long> e : sorted) {
+            if (named >= MINT_TALLY_TOP_N) {
+                unnamed += e.getValue().longValue();
+                continue;
+            }
+            buf.append("\n* ").append(e.getKey()).append(": ").append(e.getValue().longValue());
+            named++;
+        }
+        if (unnamed > 0)
+            {buf.append("\n* Remaining causes: ").append(unnamed);}
+        return buf.toString();
+    }
+
+    /**
+     * Count a minted ban under its cause and publish the running tally at most
+     * once a minute.
+     * <p>
+     * The cause code is the key when the caller supplied one, so the same rule
+     * firing under two wordings, or in two languages, is counted once. Each cause's
+     * count is drained as it is read, so a ban recorded while the line was being
+     * built is carried into the next window instead of being reported twice.
+     *
+     * @param reason the cause as the caller described it, may be null
+     * @param reasonCode the caller's separate cause code, may be null
+     */
+    private void tallyMintedBan(String reason, String reasonCode) {
+        String key = (reasonCode != null && !reasonCode.isEmpty()) ? reasonCode : reason;
+        if (key == null)
+            {key = "No cause recorded";}
+        MintedBans m = _mintedByCause.get(key);
+        if (m == null) {
+            _mintedByCause.putIfAbsent(key, new MintedBans(reason != null ? reason : "No cause recorded"));
+            m = _mintedByCause.get(key);
+        }
+        m._count.incrementAndGet();
+
+        long now = _context.clock().now();
+        long last = _lastMintTally.get();
+        if (last != 0 && now - last < MINT_TALLY_INTERVAL_MS)
+            return;
+        if (!_lastMintTally.compareAndSet(last, now))
+            return;
+
+        Map<String, Long> window = new HashMap<String, Long>(32);
+        for (Map.Entry<String, MintedBans> e : _mintedByCause.entrySet()) {
+            long c = e.getValue()._count.getAndSet(0);
+            if (c > 0)
+                {window.put(e.getValue()._words, c);}
+        }
+        if (window.isEmpty())
+            return;
+        _log.warn(banMintedTally(window));
+        if (_mintedByCause.size() > MINT_TALLY_PRUNE_AT) {
+            for (Iterator<Map.Entry<String, MintedBans>> i = _mintedByCause.entrySet().iterator(); i.hasNext();) {
+                if (i.next().getValue()._count.get() == 0)
+                    {i.remove();}
+            }
+        }
+    }
+
+    /**
      * How long a ban has run, or was minted to run: from the moment the banlist
      * first recorded the peer to the furthest expiry it is holding. An entry
      * whose start time is unknown, from before the field existed, is measured
@@ -1507,6 +1629,10 @@ public class Banlist {
             return false;
         }
         _entries.put(peer, e);
+
+        // Counted here, at the one place a ban is minted, so a flood of bans is
+        // one row about causes rather than one row per peer.
+        tallyMintedBan(reason, reasonCode);
 
         // After the merge, so the record states the ban the peer is actually
         // serving - the expiry, transports and cause this call may have just
