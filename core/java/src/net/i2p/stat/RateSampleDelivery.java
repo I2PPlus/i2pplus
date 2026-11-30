@@ -135,6 +135,9 @@ class RateSampleDelivery {
         _queue = new LinkedBlockingDeque<>(_capacity);
         _thread = new Thread(this::run, "StatSample");
         _thread.setDaemon(true);
+        // run() reads only _queue and _capacity, both assigned above, so
+        // starting the thread from the constructor publishes nothing that is
+        // still unset.
         _thread.start();
         if (context != null)
             context.addShutdownTask(new Shutdown());
