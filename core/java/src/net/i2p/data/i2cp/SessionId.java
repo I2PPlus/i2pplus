@@ -115,6 +115,6 @@ public class SessionId {
     /** Returns a string representation of this session ID. */
     @Override
     public String toString() {
-        return "[SessionID " + _sessionId + "]";
+        return "SessionID " + _sessionId;
     }
 }

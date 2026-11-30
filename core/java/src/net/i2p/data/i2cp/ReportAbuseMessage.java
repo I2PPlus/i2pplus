@@ -174,7 +174,7 @@ public class ReportAbuseMessage extends I2CPMessageImpl {
     public String toString() {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation
         buf.append("ReportAbuseMessage ");
-        buf.append(" [MsgID ").append(getMessageId()).append("]");
+        buf.append(" (MsgID ").append(getMessageId()).append(")");
         buf.append("\n* SessionID: ").append(getSessionId());
         buf.append(" * Severity: ").append(getSeverity());
         buf.append(" * Reason: ").append(getReason());

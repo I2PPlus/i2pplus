@@ -101,6 +101,6 @@ public class MessageId {
     /** {@inheritDoc} */
     @Override
     public String toString() {
-        return "[MsgID " + _messageId + "]";
+        return "(MsgID " + _messageId + ")";
     }
 }
