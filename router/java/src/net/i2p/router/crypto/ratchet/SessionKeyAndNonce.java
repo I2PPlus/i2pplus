@@ -55,10 +55,22 @@ class SessionKeyAndNonce extends SessionKey {
      * @param state the noise handshake state carried over into the new session
      */
     public SessionKeyAndNonce(HandshakeState state) {
+        this(state, null);
+    }
+
+    /**
+     * For New Session Replies.
+     *
+     * @param state the noise handshake state carried over into the new session
+     * @param remoteKey the static key of the peer we asked, known to us from the
+     *                  session we started, or null if it is not known
+     * @since 0.9.72+
+     */
+    public SessionKeyAndNonce(HandshakeState state, PublicKey remoteKey) {
         super();
         _id = 0;
         _nonce = 0;
-        _remoteKey = null;
+        _remoteKey = remoteKey;
         _state = state;
     }
 
@@ -82,10 +94,12 @@ class SessionKeyAndNonce extends SessionKey {
     }
 
     /**
-     * For inbound ES, else null.
-     * For NSR, use {@link #getHandshakeState()}.getRemotePublicKey().getPublicKey().
+     * The peer's static key. Set for inbound ES, and for an NSR from the session
+     * we started - the reply has not proved a key of its own yet, so this is what
+     * we asked. The remote <i>ephemeral</i> key of a handshake is on
+     * {@link #getHandshakeState()}.getRemotePublicKey() instead.
      *
-     * @return the remote key
+     * @return the remote key, or null if it is not known
      * @since 0.9.46
      */
     public PublicKey getRemoteKey() {

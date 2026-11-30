@@ -51,9 +51,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     /** Map allowing us to go from a SessionTag to the containing RatchetTagSet. */
     private final ConcurrentHashMap<RatchetSessionTag, RatchetTagSet> _inboundTagSets;
     /**
-     * Lifetime counters for the debug page, incremented only at
-     * low-frequency events (session add/replace, inbound set completion,
-     * tag lookup miss), never per tag.
+     * Lifetime counters for the debug page, incremented only at low-frequency
+     * events (session add/replace, inbound set completion, tag lookup miss),
+     * never per tag.
      */
     private final LongAdder _sessionsCreated = new LongAdder();
     /** Sessions replaced by a newer one. */
@@ -1141,9 +1141,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Render a peer cell as a router-info reference (flag, netdb link,
-     * bandwidth) when the label is a base64 hash; the label itself is the
-     * fallback for the "null" key.
+     * Render a peer cell as a router-info reference
+     * (flag, netdb link, bandwidth) when the label is a base64 hash; the label
+     * itself is the fallback for the "null" key.
      *
      * @param hashLabel the peer cell from a debug row
      * @return the cell html
@@ -1242,9 +1242,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Label a peer by the base64 hash of its public key, so the debug
-     * console can turn the cell into a router-info reference (flag, link,
-     * bandwidth) via {@code commSystem().renderPeerHTML()}.
+     * Label a peer by the base64 hash of its public key, so the debug console
+     * can turn the cell into a router-info reference
+     * (flag, link, bandwidth) via {@code commSystem().renderPeerHTML()}.
      *
      * @param key the peer's public key, may be null
      * @return the base64 key hash, or "null", never null
@@ -1255,8 +1255,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * Label a tag set as its id (NSR for a new-session-request set, ES for a
-     * single established-session set) followed by its debug id.
+     * Label a tag set as its id
+     * (NSR for a new-session-request set, ES for a single established-session set)
+     * followed by its debug id.
      *
      * @param id the tag set id, one of the RatchetTagSet DEBUG constants or a session number
      * @param debugID the per-set debug sequence number
@@ -1649,7 +1650,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             } else {
                 // We are Alice
                 // This is an OUTBOUND NS, we make an INBOUND tagset for the NSR
-                RatchetTagSet tagset = new RatchetTagSet(_hkdf, RatchetSKM.this, state, rk, tk, _established, MIN_RCV_WINDOW_NSR, MAX_RCV_WINDOW_NSR);
+                RatchetTagSet tagset = new RatchetTagSet(_hkdf, RatchetSKM.this, state, _target, rk, tk, _established,
+                                                         MIN_RCV_WINDOW_NSR, MAX_RCV_WINDOW_NSR);
                 // store the state so we can find the right session when we receive the NSR
                 _state = state;
                 if (_log.shouldDebug())

@@ -187,6 +187,28 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
+     * Inbound NSR Tagset for a session we started, which knows the peer's static
+     * key. Carrying it here is what lets a NewSessionReply that will not decrypt
+     * name the peer it came from - the reply itself has proved no key yet.
+     *
+     * @param hkdf the HKDF used to derive the next root, tag and symmetric keys
+     * @param lsnr the session tag listener
+     * @param state the handshake state
+     * @param remoteKey the static key of the peer we asked, or null if unknown
+     * @param rootKey the root key
+     * @param data the data key
+     * @param date For inbound: creation time
+     * @param minSize the minimum tag set size
+     * @param maxSize the maximum tag set size
+     * @since 0.9.72+
+     */
+    public RatchetTagSet(HKDF hkdf, SessionTagListener lsnr, HandshakeState state, PublicKey remoteKey,
+                         SessionKey rootKey, SessionKey data,
+                         long date, int minSize, int maxSize) {
+        this(hkdf, lsnr, state, remoteKey, rootKey, data, date, RatchetSKM.SESSION_PENDING_DURATION_MS, DEBUG_IB_NSR, -2, true, minSize, maxSize);
+    }
+
+    /**
      * Inbound ES Tagset.
      *
      * @param hkdf the HKDF used to derive the next root, tag and symmetric keys
@@ -538,7 +560,10 @@ class RatchetTagSet implements TagSetHandle {
         // NSR
         if (_state != null) {
             addTags(tagnum);
-            return new SessionKeyAndNonce(_state);
+            // Carry the peer's static key through: an NSR that will not decrypt
+            // proves nothing about its sender, so the key of the session we
+            // started is the only way to name the peer on the failure line.
+            return new SessionKeyAndNonce(_state, _remoteKey);
         }
 
         // ES

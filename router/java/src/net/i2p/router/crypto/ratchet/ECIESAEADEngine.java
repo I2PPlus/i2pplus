@@ -387,24 +387,65 @@ public final class ECIESAEADEngine {
                     _log.debug("Decrypting a NewSessionReply -> Tag: " + st.fingerprint() +
                                " * Nonce: " + key.getNonce() + " * Size: " + data.length + " bytes");
                 }
-                decrypted = decryptNewSessionReply(tag, data, state, keyManager);
+                decrypted = decryptNewSessionReply(tag, st, data, key, state, keyManager);
             } else {
                 decrypted = null;
                 if (_log.shouldWarn()) {
-                    _log.warn("NewSessionReply decryption failed -> The handshake state for the tag is gone" +
-                              "\n* Tag: " + st.fingerprint() + " * Data size: " + data.length +
-                              " bytes * Minimum: " + min + " bytes");
+                    _log.warn(nsrTooSmallLine(st, key, data.length, min));
                 }
             }
             if (decrypted == null) {
                 _context.statManager().updateFrequency("crypto.eciesAEAD.decryptFailed");
-                if (_log.shouldWarn()) {
-                    _log.warn("ECIES decryption failed -> The MAC check failed on a known tag" +
-                              " * Tag: " + st.fingerprint() + " * Nonce: " + key.getNonce());
-                }
             }
         }
         return decrypted;
+    }
+
+    /**
+     * Name the peer a NewSessionReply decryption was for. An undecrypted reply
+     * proves nothing about its sender, so this is the static key of the session we
+     * started, carried in from the tag set - the only identity available before the
+     * payload opens. It is not a router hash, so it is deliberately not bracketed.
+     *
+     * @param key the key and nonce the tag was consumed with
+     * @return 8 characters of the peer's Base 64 static key, or unknown
+     */
+    static String peerKeyOf(SessionKeyAndNonce key) {
+        PublicKey remote = key.getRemoteKey();
+        return remote != null ? remote.fingerprint() : "unknown";
+    }
+
+    /**
+     * The one line for a NewSessionReply that will not decrypt, so a failed
+     * handshake is a single event: the reason, then the tag we issued and the peer
+     * we asked. The caller used to add a second line claiming a MAC failure for
+     * every null return, including the ones whose reason was something else.
+     *
+     * @param reason what failed, capitalized, after the arrow
+     * @param st the session tag from the message
+     * @param key the key and nonce the tag was consumed with
+     * @return the line, on the house segments
+     */
+    static String nsrFailureLine(String reason, RatchetSessionTag st, SessionKeyAndNonce key) {
+        return "NewSessionReply did not decrypt -> " + reason +
+               " * Tag: " + st.fingerprint() + " * Peer key: " + peerKeyOf(key);
+    }
+
+    /**
+     * The line for a NewSessionReply too short to attempt - a different finding
+     * from one that failed to decrypt, and the handshake state is still there to
+     * be used, which the old wording got backwards by blaming a state that was gone.
+     *
+     * @param st the session tag from the message
+     * @param key the key and nonce the tag was consumed with
+     * @param size the message size, in bytes
+     * @param min the minimum size for this encryption type, in bytes
+     * @return the line, wrapped onto the house segments
+     */
+    static String nsrTooSmallLine(RatchetSessionTag st, SessionKeyAndNonce key, int size, int min) {
+        return "NewSessionReply too short to decrypt -> Below the minimum for the type" +
+               "\n* Tag: " + st.fingerprint() + " * Peer key: " + peerKeyOf(key) +
+               "\n* Data size: " + size + " bytes * Minimum: " + min + " bytes";
     }
 
     /**
@@ -976,7 +1017,9 @@ public final class ECIESAEADEngine {
      * </pre>
      *
      * @param tag 8 bytes, same as first 8 bytes of data
+     * @param st the session tag object built from those 8 bytes, for the log lines
      * @param data 72 bytes minimum
+     * @param key the key and nonce the tag was consumed with, for the log lines
      * @param oldState will be cloned here, then destroyed on failure
      * @param keyManager the session key manager for this handshake
      * @return the decrypted cloves, null if the state clone, the Elligator2 decode
@@ -984,14 +1027,15 @@ public final class ECIESAEADEngine {
      *         payload has no garlic block
      * @throws DataFormatException if the decrypted payload blocks cannot be parsed
      */
-    private CloveSet decryptNewSessionReply(byte[] tag, byte[] data, HandshakeState oldState, RatchetSKM keyManager)
-                                          throws DataFormatException {
+    private CloveSet decryptNewSessionReply(byte[] tag, RatchetSessionTag st, byte[] data,
+                                            SessionKeyAndNonce key, HandshakeState oldState,
+                                            RatchetSKM keyManager) throws DataFormatException {
         HandshakeState state;
         try {
             state = oldState.clone();
         } catch (CloneNotSupportedException e) {
             if (_log.shouldWarn())
-                _log.warn("ECIES decryption failure: Unable to clone handshake state for NewSessionReply", e);
+                _log.warn(nsrFailureLine("State clone failed", st, key), e);
             return null;
         }
 
@@ -1003,8 +1047,8 @@ public final class ECIESAEADEngine {
         PublicKey k = Elligator2.decode(yy);
         if (k == null) {
             // very unlikely
-            if (_log.shouldDebug())
-                _log.debug("ElGamal2 decryption failed for NewSessionReply");
+            if (_log.shouldWarn())
+                _log.warn(nsrFailureLine("Ephemeral key did not decode", st, key));
             data[TAGLEN + KEYLEN - 1] = yy31;
             state.destroy();
             return null;
@@ -1025,9 +1069,12 @@ public final class ECIESAEADEngine {
             state.readMessage(data, 8, tmplen, ZEROLEN, 0);
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn()) {
-                boolean gseNotNull = gse.getMessage() != null && !gse.getMessage().equals("null");
-                _log.warn("Decryption failure of NewSessionReply part 1" +
-                          (gseNotNull ? " (General Security Exception: " + gse.getMessage() + ")" : ""));
+                // The AEAD tag exception carries no message on most JDKs, so the
+                // reason is written here and the message is only added when it says
+                // something.
+                String why = gse.getMessage() != null && !gse.getMessage().isEmpty()
+                             ? "\n* Error: " + gse.getMessage() : "";
+                _log.warn(nsrFailureLine("MAC check failed on part 1", st, key) + why);
                 if (_log.shouldDebug()) {_log.debug("State at failure: " + state);}
             }
             // restore original data for subsequent ElG attempt
