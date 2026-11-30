@@ -285,8 +285,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private final Map<String, StageCpu> _stageCpu = new HashMap<String, StageCpu>();
     /** Per-thread stage and previous CPU time, keyed by thread id. */
     private final ThreadCpuTable _threadCpu = new ThreadCpuTable();
-    /** Scratch buffer for the name lookups that resolve newly seen threads. */
-    private long[] _unseenThreadIds = new long[16];
     /** Wall clock of the previous CPU sample cycle. */
     private long _lastCpuSampleMs;
 
@@ -402,23 +400,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *              than ids.length
      */
     private void resolveThreadNames(long[] ids, int count) {
-        int unseen = 0;
-        for (int i = 0; i < count; i++) {
-            // Thread ids are 1-based; the bean throws on 0, so never hand it one.
-            if (ids[i] < 1) {continue;}
-            if (_threadCpu.stageOf(ids[i]) == ThreadCpuTable.UNRESOLVED) {
-                if (unseen == _unseenThreadIds.length)
-                    _unseenThreadIds = new long[_unseenThreadIds.length * 2];
-                _unseenThreadIds[unseen++] = ids[i];
-            }
-        }
-        if (unseen == 0) return;
-        // Pass only the filled prefix: _unseenThreadIds grows to the high-water
-        // mark and never shrinks, so passing it whole makes every cycle call into
-        // the thread bean once per stale slot as well.
-        long[] unseenIds = (unseen == _unseenThreadIds.length)
-                           ? _unseenThreadIds
-                           : Arrays.copyOf(_unseenThreadIds, unseen);
+        long[] unseenIds = nameBatch(ids, count, _threadCpu);
+        if (unseenIds.length == 0) return;
         ThreadInfo[] infos;
         try {
             infos = _threadMXBean.getThreadInfo(unseenIds, 0);
@@ -429,12 +412,45 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _log.warn("Skipping per-thread CPU attribution this cycle: " + iae);
             return;
         }
-        for (int i = 0; i < unseen; i++) {
-            long id = unseenIds[i];
+        for (int i = 0; i < unseenIds.length; i++) {
             ThreadInfo info = infos[i];
             String name = (info != null) ? info.getThreadName() : null;
-            _threadCpu.setStage(id, (name != null) ? stageFor(name) : ThreadCpuTable.NO_STAGE);
+            _threadCpu.setStage(unseenIds[i], (name != null) ? stageFor(name) : ThreadCpuTable.NO_STAGE);
         }
+    }
+
+    /**
+     * The thread ids whose stage is not known yet, as one exact-length batch for
+     * {@link ThreadMXBean#getThreadInfo(long[], int)}.
+     * <p>The batch is allocated here rather than filled into a reused field,
+     * because a tune cycle is not single-threaded with respect to itself:
+     * {@link #timeReached()} schedules the next cycle before running this one, so
+     * two cycles can be inside the sample at once. A shared scratch buffer then
+     * hands {@code getThreadInfo} slots the other cycle never wrote, and the bean
+     * rejects an id of 0 by voiding the whole batch - one cycle loses every
+     * thread it was about to name.
+     * <p>Thread ids are 1-based and the bean throws on anything else, so an id
+     * below 1 is dropped here rather than passed on and caught.
+     *
+     * @param ids thread ids sampled this cycle, in any order
+     * @param count how many entries at the start of ids are valid, never more
+     *              than ids.length
+     * @param table the cycle's stage table, read for each id's state
+     * @return the ids needing a name, in input order, empty if every id is
+     *         already classified
+     * @since 0.9.72+
+     */
+    static long[] nameBatch(long[] ids, int count, ThreadCpuTable table) {
+        long[] batch = new long[count];
+        int unseen = 0;
+        for (int i = 0; i < count; i++) {
+            long id = ids[i];
+            if (id < 1)
+                continue;
+            if (table.stageOf(id) == ThreadCpuTable.UNRESOLVED)
+                batch[unseen++] = id;
+        }
+        return unseen == count ? batch : Arrays.copyOf(batch, unseen);
     }
 
     /**
@@ -8855,7 +8871,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @param current the cap as it stands
      * @param min range minimum, reachable only under heap pressure
      * @param defaultValue the cap the operator configured
-     * @param max range maximum
+     * @param max range maximum, the ceiling the cap may be raised to
      * @param step size of one move
      * @param tunnelCount transit tunnels in use, from the ten-minute average
      * @param networkHealthy true if builds are succeeding
@@ -8913,7 +8929,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * what this router can carry. The next session starts from the configured
          * value and raises it again if the transit is really there.
          *
-         * @return false
+         * @return false, so the cap a previous session persisted is skipped and
+         *         this one starts from the configured value
          * @since 0.9.72+
          */
         protected boolean restorePersistedValue() {
@@ -16261,7 +16278,8 @@ protected int computeTarget(double observed) {
          * session: the throttle starts from the configured value and the
          * measurements raise it again if the transit load is really there.
          *
-         * @return false
+         * @return false, so the limit a previous session persisted is skipped and
+         *         this one starts from the configured value
          * @since 0.9.72+
          */
         protected boolean restorePersistedValue() {
