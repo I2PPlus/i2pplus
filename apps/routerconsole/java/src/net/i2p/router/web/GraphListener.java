@@ -81,7 +81,14 @@ public class GraphListener implements RateSummaryListener {
      * now only ever the heal ladder's explicit REBUILD.
      */
     private static final int MAX_CONSECUTIVE_ERRORS = 10;
-    /** Current consecutive error count. */
+    /**
+     * Consecutive RRD write failures counted against {@link #MAX_CONSECUTIVE_ERRORS}.
+     * <p>One writer, so no lock: it is zeroed and incremented only from
+     * {@link #add(double, long, double, long)}, which {@code RateSampleDelivery} calls
+     * for this listener from its single delivery thread, so the increment cannot race
+     * with itself. The {@code volatile} is for the readers off that thread — the heal
+     * ladder's {@link #getConsecutiveErrors()} — not to make the increment atomic.
+     */
     private volatile int _consecutiveErrors;
     /** Wall-clock ms of the last successful RRD write, or 0 if none has succeeded. */
     private volatile long _lastUpdateSuccess;
@@ -100,7 +107,13 @@ public class GraphListener implements RateSummaryListener {
     private volatile long _updateCount;
     /** Wall-clock ms of the newest step stored, live or backfilled; 0 if none. */
     private volatile long _lastStoredTimeMs;
-    /** Steps written by {@link #backfill(List)} since this listener attached. */
+    /**
+     * Steps written by {@link #backfill(List)} since this listener attached.
+     * <p>One writer, so no lock: only {@code backfill()} adds to it, and that runs on
+     * the graph generator's own thread, one heal pass at a time, so the compound
+     * update cannot lose a step. Readers off that thread see it through the
+     * {@code volatile}.
+     */
     private volatile long _backfillCount;
     /**
      * Coalesce count of the Rate when this listener attached.
@@ -1034,9 +1047,10 @@ public class GraphListener implements RateSummaryListener {
 
     /**
      * Render this stat with any number of extra series, every series drawn as a line.
-     * <p>Identical to {@link #renderGraph(OutputStream, int, int, boolean, boolean, boolean,
-     * boolean, int, int, boolean, List, String, boolean)} except that the primary is a line
-     * rather than a filled area, so no member of the group is hidden behind another.
+     * <p>Identical to
+     * {@link #renderGraph(OutputStream, int, int, boolean, boolean, boolean, boolean, int, int, boolean, List, String, boolean)}
+     * except that the primary is a line rather than a filled area, so no member of the
+     * group is hidden behind another.
      *
      * @param out the output stream to write the graph to
      * @param width image width in pixels
