@@ -745,7 +745,14 @@ class IntroductionManager {
         private final Hash alice;
         /** The relay request data. */
         private final byte[] data;
-        /** Relays sent for this request so far. */
+        /**
+         * Relays sent for this request so far.
+         * <p>One writer: only {@code timeReached()} reads or writes it, and the
+         * event reschedules itself from inside that run, so two runs of one
+         * instance never overlap and the increment cannot race itself. The
+         * {@code volatile} is for the timer pool, whose successive runs of one
+         * event may be handed to different threads.
+         */
         private volatile int count;
         /** Delay between relay retries, in ms. */
         private static final long DELAY = 50;
