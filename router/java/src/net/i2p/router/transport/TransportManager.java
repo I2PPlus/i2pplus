@@ -1327,9 +1327,8 @@ public class TransportManager implements TransportEventListener {
                         // misbehaviour we never observed. The stat on the line above is
                         // already recorded, so the case remains visible in the aggregate.
                         if (_log.shouldWarn())
-                            _log.warn("Unreachable on any transport -> Not banned" +
-                                      " (no ghost manager yet) [" +
-                                                          peer.toShortBase64() + "]");
+                            _log.warn("Unreachable on any transport -> Not banning"
+                                      + " [" + peer.toShortBase64() + "] (No ghost manager yet)");
                     }
                 }
             }
