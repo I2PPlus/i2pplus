@@ -345,6 +345,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         } else if (_context.banlist().isBanlistedHostile(aliceHash) || _context.banlist().isBanlisted(aliceHash)) {
             _context.commSystem().mayDisconnect(aliceHash);
             // Already banned - don't log info (just skip validation silently)
+            _msg3p2FailReason = NTCPConnection.REASON_BANNED;
             return false;
         }
 
@@ -697,6 +698,33 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
+     * The condition that stopped the inbound verification, in the words the
+     * message #3 payload line reports it with.
+     *
+     * <p>{@link #verifyInbound(Hash)} records a reason byte, and the line used to
+     * print the method's name instead - {@code NTCP2 verifyInbound() fail} says
+     * which statement ran, not what was wrong with the peer. The two conditions
+     * that byte can name are both things a reader can act on, so they go on the
+     * arrow; the byte itself stays internal, it is never sent on the wire and
+     * nothing greps for it.
+     *
+     * @param reason the byte recorded by {@link #verifyInbound(Hash)}, negative
+     *               when nothing was recorded
+     * @return the condition in words, never null
+     * @since 0.9.72+
+     */
+    static String verifyFailWords(int reason) {
+        switch (reason) {
+            case NTCPConnection.REASON_BANNED:
+                return "Peer already banlisted";
+            case NTCPConnection.REASON_SKEW:
+                return "Clock skew too large";
+            default:
+                return "Peer verification failed";
+        }
+    }
+
+    /**
      * Message 2 of the NTCP 2 handshake, built and queued for sending to Alice.
      * <p>Message 2 contains:
      * <ul>
@@ -916,7 +944,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         Hash h = _aliceIdent.calculateHash();
         // this sets the reason
         boolean ok = verifyInbound(h);
-        if (!ok) {throw new DataFormatException("NTCP2 verifyInbound() fail");}
+        if (!ok) {throw new DataFormatException(verifyFailWords(_msg3p2FailReason));}
 
         boolean isBanned = _context.banlist().isBanlisted(h) ||
                            _context.banlist().isBanlistedHostile(h) ||

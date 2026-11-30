@@ -1,6 +1,7 @@
 package net.i2p.router.transport.ntcp;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import net.i2p.data.router.RouterInfo;
 
@@ -66,5 +67,38 @@ public class NTCP2Msg3FailReasonTest {
     public void noMessageIsNotASignatureFailure() {
         assertEquals(NTCPConnection.REASON_FRAMING, reason(null));
         assertEquals(NTCPConnection.REASON_FRAMING, reason(""));
+    }
+
+    /**
+     * A verification failure is reported as the condition that stopped the
+     * handshake. The line used to carry {@code NTCP2 verifyInbound() fail} - the
+     * name of the method that returned false, which says nothing about the peer.
+     */
+    @Test
+    public void aVerificationFailureIsReportedInWords() {
+        assertEquals("Peer already banlisted",
+                     InboundEstablishState.verifyFailWords(NTCPConnection.REASON_BANNED));
+        assertEquals("Clock skew too large",
+                     InboundEstablishState.verifyFailWords(NTCPConnection.REASON_SKEW));
+        // nothing recorded, or a byte from another stage of the handshake
+        assertEquals("Peer verification failed", InboundEstablishState.verifyFailWords(-1));
+        assertEquals("Peer verification failed",
+                     InboundEstablishState.verifyFailWords(NTCPConnection.REASON_FRAMING));
+    }
+
+    /**
+     * No verification wording is empty or a method reference - a reader skimming
+     * the log has no source open, and a name like {@code verifyInbound()} is not
+     * a finding.
+     */
+    @Test
+    public void noVerificationWordingNamesAMethod() {
+        int[] reasons = {-1, NTCPConnection.REASON_BANNED, NTCPConnection.REASON_SKEW,
+                         NTCPConnection.REASON_SIGFAIL};
+        for (int r : reasons) {
+            String s = InboundEstablishState.verifyFailWords(r);
+            assertTrue(s, !s.isEmpty());
+            assertTrue(s, !s.contains("()"));
+        }
     }
 }
