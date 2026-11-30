@@ -7860,8 +7860,8 @@ msgstr "Največji čas odziva v milisekundah za pretočne povezave. Omejuje izra
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Največja velikost okna počasnega zagona za pretočne povezave. Omejuje okno zasedenosti med počasnim zagonom, da se omrežje ne preobremeni. [Privzeto je 256 (32 na počasnih sistemih)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Največja velikost okna zasedenosti (v paketih) za pretočne povezave. Omejuje največjo prepustnost posameznega pretoka. [Privzeto je 512 (384 na počasnih sistemih)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Največja velikost okna zasedenosti (v paketih) za pretočne povezave. Omejuje največjo prepustnost posameznega pretoka. [Privzeto je 2048 (1024 na počasnih sistemih)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Najmanjši zamik ponovnega prenosa v milisekundah. Paketi ne bodo ponovno poslani hitreje od tega intervala. Nižje vrednosti omogočajo hitrejšo obnovitev na izgubljivih povezavah. [Privzeto 100ms"

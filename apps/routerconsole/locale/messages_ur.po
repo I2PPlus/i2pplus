@@ -7847,8 +7847,8 @@ msgstr "streaming کنکشنز کے لیے گول ٹرپ ٹائم ملی سیک�
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "streaming کنکشنز کے لیے سست آغاز کی کھڑکی کا زیادہ سے زیادہ حجم۔ نیٹ ورک کو بے قابو نہ کرنے کے لیے سست آغاز کے دوران رمپ کھڑکی کو محدود کرتا ہے۔ [طے شدہ 256 (سست نظاموں پر 32)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "streaming کنکشنز کے لیے رمپ کھڑکی کا زیادہ سے زیادہ حجم (پیکٹس میں)۔ ایک stream کی زیادہ سے زیادہ تھروٹ پٹ کو محدود کرتا ہے۔ [طے شدہ 512 (سست نظاموں پر 384)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "streaming کنکشنز کے لیے رمپ کھڑکی کا زیادہ سے زیادہ حجم (پیکٹس میں)۔ ایک stream کی زیادہ سے زیادہ تھروٹ پٹ کو محدود کرتا ہے۔ [طے شدہ 2048 (سست نظاموں پر 1024)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "دوبارہ ترسیل کی کم سے کم تاخیر ملی سیکنڈ میں۔ پیکٹس اس وقفے سے تیزی سے دوبارہ نہیں بھیجے جائیں گے۔ کم قدریں ایسے کنکشنز پر جہاں پیکٹس ضائع ہوتے ہیں تیزی سے بحالی کی اجازت دیتی ہیں۔ [طے شدہ 100ms]"

@@ -7838,8 +7838,8 @@ msgstr "Akış bağlantıları için milisaniye cinsinden azami gidiş-dönüş 
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Akış bağlantıları için azami yavaş başlangıç penceresi boyutu. Ağın aşırı yüklenmesini önlemek için yavaş başlangıç sırasındaki tıkanıklık penceresini sınırlar. [Varsayılan 256 (yavaş sistemlerde 32)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Akış bağlantıları için azami tıkanıklık penceresi boyutu (paket olarak). Tek bir akışın azami verimini sınırlar. [Varsayılan 512 (yavaş sistemlerde 384)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Akış bağlantıları için azami tıkanıklık penceresi boyutu (paket olarak). Tek bir akışın azami verimini sınırlar. [Varsayılan 2048 (yavaş sistemlerde 1024)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Minimum yeniden iletim gecikmesi (milisaniye). Paketler bu aralıktan daha hızlı yeniden gönderilmez. Düşük değerler kayıplı bağlantılarda daha hızlı kurtarmaya izin verir. [Varsayılan 100ms]"

@@ -7838,8 +7838,8 @@ msgstr "Maximal rundresetid i millisekunder för strömmanslutningar. Begränsar
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Maximal storlek på fönstret för långsam start för strömmanslutningar. Begränsar överbelastningsfönstret under långsam start för att förhindra att nätverket överbelastas. [Standard är 256 (32 på långsamma system)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Maximal storlek på överbelastningsfönstret (i paket) för strömmanslutningar. Begränsar den maximala genomströmningen för en enda ström. [Standard är 512 (384 på långsamma system)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Maximal storlek på överbelastningsfönstret (i paket) för strömmanslutningar. Begränsar den maximala genomströmningen för en enda ström. [Standard är 2048 (1024 på långsamma system)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Minsta återsändningsfördröjning i millisekunder. Paket kommer inte att skickas om snabbare än detta intervall. Lägre värden möjliggör snabbare återhämtning på förlustbehäftade anslutningar. [Standard är 100ms"

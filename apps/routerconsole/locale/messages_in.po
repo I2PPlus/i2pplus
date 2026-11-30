@@ -7827,8 +7827,8 @@ msgstr "Waktu tempuh bolak-balik maksimum dalam milidetik untuk koneksi streamin
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Ukuran jendela slow start maksimum untuk koneksi streaming. Membatasi jendela kemacetan selama slow start untuk mencegah membebani jaringan. [Default adalah 256 (32 pada sistem lambat)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Ukuran jendela kemacetan maksimum (dalam paket) untuk koneksi streaming. Membatasi throughput maksimum dari satu stream. [Default adalah 512 (384 pada sistem lambat)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Ukuran jendela kemacetan maksimum (dalam paket) untuk koneksi streaming. Membatasi throughput maksimum dari satu stream. [Default adalah 2048 (1024 pada sistem lambat)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Penundaan transmisi ulang minimum dalam milidetik. Paket tidak akan dikirim ulang lebih cepat dari interval ini. Nilai lebih rendah memungkinkan pemulihan lebih cepat pada koneksi lossy. [Default 100ms"

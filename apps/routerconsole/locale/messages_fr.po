@@ -7838,8 +7838,8 @@ msgstr "Temps d'aller-retour maximal en millisecondes pour les connexions de str
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Taille maximale de la fenêtre de démarrage lent pour les connexions de streaming. Plafonne la fenêtre de congestion pendant le démarrage lent afin de ne pas submerger le réseau. [Par défaut : 256 (32 sur les systèmes lents)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Taille maximale de la fenêtre de congestion (en paquets) pour les connexions de streaming. Limite le débit maximal d'un seul flux. [Par défaut : 512 (384 sur les systèmes lents)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Taille maximale de la fenêtre de congestion (en paquets) pour les connexions de streaming. Limite le débit maximal d'un seul flux. [Par défaut : 2048 (1024 sur les systèmes lents)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Taille maximale de la fenêtre de congestion (en paquets) pour les connexions de streaming. Limite le débit maximum d''un seul flux. [Par défaut : 128] [Default is 100ms] [La valeur par défaut est 100 ms] [La valeur par défaut est 100 ms] [La valeur par défaut est 100 ms]. [La valeur par défaut est 100 ms]"

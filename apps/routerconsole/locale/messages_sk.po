@@ -7849,8 +7849,8 @@ msgstr "Maximálny čas cesty tam a späť v milisekundách pre streamingové pr
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Maximálna veľkosť okna pomalého štartu pre streamingové pripojenia. Obmedzuje okno preťaženia počas pomalého štartu, aby sa sieť nepreťažila. [Predvolené je 256 (32 na pomalých systémoch)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Maximálna veľkosť okna preťaženia (v paketoch) pre streamingové pripojenia. Obmedzuje maximálnu priepustnosť jedného streamu. [Predvolené je 512 (384 na pomalých systémoch)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Maximálna veľkosť okna preťaženia (v paketoch) pre streamingové pripojenia. Obmedzuje maximálnu priepustnosť jedného streamu. [Predvolené je 2048 (1024 na pomalých systémoch)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "A minimális újraküldési késleltetés ezredmásodpercben. [Alapértelmezés 100 ms] Lower values allow faster recovery on lossy connections [Default is 100ms]"

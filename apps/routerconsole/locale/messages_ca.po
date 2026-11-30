@@ -7838,8 +7838,8 @@ msgstr "Temps d’anada i tornada màxim en mil·lisegons per a les connexions d
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Mida màxima de la finestra d’arrencada lenta per a les connexions de flux. Limita la finestra de congestió durant l’arrencada lenta per no sobrecarregar la xarxa. [Per defecte: 256 (32 en sistemes lents)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Mida màxima de la finestra de congestió (en paquets) per a les connexions de flux. Limita el rendiment màxim d’un únic flux. [Per defecte: 512 (384 en sistemes lents)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Mida màxima de la finestra de congestió (en paquets) per a les connexions de flux. Limita el rendiment màxim d’un únic flux. [Per defecte: 2048 (1024 en sistemes lents)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "El retard mínim de retransmissió en mil·lisegons. Els paquets no es tornaran a enviar més ràpidament que aquest interval. Els valors més baixos permeten una recuperació més ràpida en connexions amb pèrdues. [Per defecte: 100 ms]"

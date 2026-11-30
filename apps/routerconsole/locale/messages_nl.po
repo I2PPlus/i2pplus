@@ -7838,8 +7838,8 @@ msgstr "Maximale heen-en-teruittijd in milliseconden voor streamverbindingen. Be
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Maximale venstergrootte voor slow start bij streamverbindingen. Begrenst het congestievenster tijdens slow start om overbelasting van het netwerk te voorkomen. [Standaard 256 (32 op trage systemen)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Maximale grootte van het congestievenster (in pakketten) voor streamverbindingen. Begrenst de maximale doorvoer van een enkele stream. [Standaard 512 (384 op trage systemen)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Maximale grootte van het congestievenster (in pakketten) voor streamverbindingen. Begrenst de maximale doorvoer van een enkele stream. [Standaard 2048 (1024 op trage systemen)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "De minimale hertransmissievertraging in milliseconden. Pakketten worden niet sneller dan dit interval opnieuw verzonden. Lagere waarden staan sneller herstel op verliesgevoelige verbindingen toe. [Standaard 100ms]"

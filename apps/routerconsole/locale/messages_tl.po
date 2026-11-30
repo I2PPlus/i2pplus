@@ -7847,8 +7847,8 @@ msgstr "Max na round-trip time sa millisecond para sa koneksyon sa streaming. Ni
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Max na laki ng slow start window para sa koneksyon sa streaming. Nililimit nito ang congestion window habang dahan-dahang nagsisimula upang hindi pumuno ang network. [Default ay 256 (32 sa mababang sistema)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Max na laki ng congestion window (sa packet) para sa koneksyon sa streaming. Nililimit nito ang max na throughput ng iisang stream. [Default ay 512 (384 sa mababang sistema)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Max na laki ng congestion window (sa packet) para sa koneksyon sa streaming. Nililimit nito ang max na throughput ng iisang stream. [Default ay 2048 (1024 sa mababang sistema)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Ang min na retransmission delay sa millisecond. Hindi mas mabilis ipinapadala muli ang mga packet kaysa sa interval na ito. Mas mabilis ang pagbangon sa mga koneksyong may nawawalang datos kapag mas mababa ang halaga. [Default ay 100ms]"

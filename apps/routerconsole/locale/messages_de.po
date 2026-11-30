@@ -7838,8 +7838,8 @@ msgstr "Maximale Rundlaufzeit in Millisekunden für Streaming-Verbindungen. Begr
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Maximale Slow-Start-Fenstergröße für Streaming-Verbindungen. Begrenzt das Stau-Fenster während des langsamen Starts, um eine Überlastung des Netzwerks zu verhindern. [Standard ist 256 (32 auf langsamen Systemen)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Maximale Stau-Fenstergröße (in Paketen) für Streaming-Verbindungen. Begrenzt den maximalen Durchsatz eines einzelnen Streams. [Standard ist 512 (384 auf langsamen Systemen)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Maximale Stau-Fenstergröße (in Paketen) für Streaming-Verbindungen. Begrenzt den maximalen Durchsatz eines einzelnen Streams. [Standard ist 2048 (1024 auf langsamen Systemen)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Die minimale Neuübertragungsverzögerung in Millisekunden. Pakete werden nicht schneller als dieses Intervall erneut gesendet. Niedrigere Werte ermöglichen schnellere Wiederherstellung bei verlustbehafteten Verbindungen. [Standard ist 100ms]"

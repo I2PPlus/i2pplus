@@ -7825,8 +7825,8 @@ msgstr "串流連線的最大往返時間（毫秒）。限制計算出的RTT，
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "串流連線的慢啟動視窗大小上限。限制慢啟動期間的壅塞視窗，避免使網路不堪負荷。[預設為256（慢速系統為32）]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "串流連線的壅塞視窗大小上限（以封包計）。限制單一串流的最大傳輸量。[預設為512（慢速系統為384）]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "串流連線的壅塞視窗大小上限（以封包計）。限制單一串流的最大傳輸量。[預設為2048（慢速系統為1024）]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "最小重傳延遲（毫秒）。封包不會以快於此間隔的頻率重傳。值越低，有損失的連線就能越快回到正常狀態。[預設為100ms]"

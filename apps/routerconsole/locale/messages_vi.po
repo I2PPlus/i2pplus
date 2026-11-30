@@ -7827,8 +7827,8 @@ msgstr "Thời gian khứ hồi tối đa tính bằng mili giây cho các kết
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Kích thước cửa sổ khởi động chậm tối đa cho các kết nối truyền phát. Giới hạn cửa sổ tắc nghẽn trong quá trình khởi động chậm để tránh làm quá tải mạng. [Mặc định 256 (32 trên hệ thống chậm)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Kích thước cửa sổ tắc nghẽn tối đa (tính bằng gói tin) cho các kết nối truyền phát. Giới hạn thông lượng tối đa của một luồng đơn lẻ. [Mặc định 512 (384 trên hệ thống chậm)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Kích thước cửa sổ tắc nghẽn tối đa (tính bằng gói tin) cho các kết nối truyền phát. Giới hạn thông lượng tối đa của một luồng đơn lẻ. [Mặc định 2048 (1024 trên hệ thống chậm)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Độ trễ truyền lại tối thiểu tính bằng mili giây. Các gói tin sẽ không được gửi lại nhanh hơn khoảng thời gian này. Giá trị thấp hơn cho phép phục hồi nhanh hơn trên các kết nối mất gói. [Mặc định 100ms]"

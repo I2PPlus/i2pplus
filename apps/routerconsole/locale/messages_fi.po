@@ -7838,8 +7838,8 @@ msgstr "Suoratoistoyhteyksien edestakaisen matka-ajan enimmäisaika millisekunne
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Suoratoistoyhteyksien hitaan aloituksen ikkunan enimmäiskoko. Rajoittaa ruuhkaikkunaa hitaan aloituksen aikana estääkseen verkon ylikuormittumisen. [Oletus on 256 (32 hitaissa järjestelmissä)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Suoratoistoyhteyksien ruuhkaikkunan enimmäiskoko (paketeissa). Rajoittaa yksittäisen suoratoiston enimmäissiirtonopeutta. [Oletus on 512 (384 hitaissa järjestelmissä)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Suoratoistoyhteyksien ruuhkaikkunan enimmäiskoko (paketeissa). Rajoittaa yksittäisen suoratoiston enimmäissiirtonopeutta. [Oletus on 2048 (1024 hitaissa järjestelmissä)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Vähimmäis uudelleenlähetysviive. [Oletus 100ms] Lower values allow faster recovery on lossy connections [Default is 100ms] Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä [Oletusarvo on 100 ms] Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä [Oletusarvo on 100 ms] Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä [Oletusarvo on 100 ms]. Pienemmät arvot mahdollistavat nopeamman palautumisen häviöllisissä yhteyksissä [Oletus on 100 ms"

@@ -7847,8 +7847,8 @@ msgstr "זמן הלוך וחזור מרבי במילישניות עבור חיב
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "גודל חלון Slow Start מרבי עבור חיבורי הזרמה. מגביל את חלון העומס במהלך Slow Start כדי למנוע עומס על הרשת. [ברירת המחדל היא 256 (32 במערכות איטיות)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "גודל חלון עומס מרבי (במנות) עבור חיבורי הזרמה. מגביל את התפוקה המרבית של זרם בודד. [ברירת המחדל היא 512 (384 במערכות איטיות)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "גודל חלון עומס מרבי (במנות) עבור חיבורי הזרמה. מגביל את התפוקה המרבית של זרם בודד. [ברירת המחדל היא 2048 (1024 במערכות איטיות)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "השהיית השידור החוזר המזערית במילישניות. מנות לא יישלחו מחדש מהר יותר ממרווח זה. ערכים נמוכים יותר מאפשרים התאוששות מהירה יותר בחיבורים אובדניים. [ברירת המחדל היא 100ms]"

@@ -7838,8 +7838,8 @@ msgstr "Μέγιστος χρόνος μετ' επιστροφής σε χιλι
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Μέγιστο μέγεθος παραθύρου αργής εκκίνησης για συνδέσεις ροής. Περιορίζει το παράθυρο συμφόρησης κατά την αργή εκκίνηση, ώστε να μην κατακλύζεται το δίκτυο. [Προεπιλογή 256 (32 σε αργά συστήματα)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Μέγιστο μέγεθος παραθύρου συμφόρησης (σε πακέτα) για συνδέσεις ροής. Περιορίζει τη μέγιστη ρυθμαπόδοση μιας μεμονωμένης ροής. [Προεπιλογή 512 (384 σε αργά συστήματα)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Μέγιστο μέγεθος παραθύρου συμφόρησης (σε πακέτα) για συνδέσεις ροής. Περιορίζει τη μέγιστη ρυθμαπόδοση μιας μεμονωμένης ροής. [Προεπιλογή 2048 (1024 σε αργά συστήματα)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Η ελάχιστη καθυστέρηση επαναμετάδοσης σε χιλιοστά του δευτερολέπτου. Τα πακέτα δεν θα αποσταλούν ξανά γρηγορότερα από αυτό το διάστημα. Χαμηλότερες τιμές επιτρέπουν ταχύτερη ανάκτηση. [Προεπιλογή 100ms]"

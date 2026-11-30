@@ -7827,8 +7827,8 @@ msgstr "流式连接的最大往返时间（毫秒）。对计算出的 RTT 设�
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "流式连接的最大慢启动窗口大小。限制慢启动期间的拥塞窗口，以防压垮网络。[默认为 256（慢速系统上为 32）]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "流式连接的最大拥塞窗口大小（以数据包计）。限制单个流的最大吞吐量。[默认为 512（慢速系统上为 384）]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "流式连接的最大拥塞窗口大小（以数据包计）。限制单个流的最大吞吐量。[默认为 2048（慢速系统上为 1024）]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "最小重传延迟（毫秒）。包不会比此间隔更快地被重传。较低的值允许在有损连接上更快恢复。[默认为100ms]"

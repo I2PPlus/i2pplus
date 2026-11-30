@@ -7847,8 +7847,8 @@ msgstr "Muda mkubwa zaidi wa safari kamili ya kurudi kwa ms kwa muunganisho wa s
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Ukubwa mkubwa zaidi wa dirisha la kuanza polepole kwa muunganisho wa streaming. Inakomoza dirisha la msongamano wakati wa kuanza polepole ili kuzuia kupendezwa kwa mtandao. [Default ni 256 (32 kwenye mifumo polepole)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Ukubwa mkubwa zaidi wa dirisha la msongamano (kwa pakiti) kwa muunganisho wa streaming. Inakomoza uwezo mkubwa zaidi wa stream moja. [Default ni 512 (384 kwenye mifumo polepole)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Ukubwa mkubwa zaidi wa dirisha la msongamano (kwa pakiti) kwa muunganisho wa streaming. Inakomoza uwezo mkubwa zaidi wa stream moja. [Default ni 2048 (1024 kwenye mifumo polepole)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Muda wa chini wa kusubiri kwa ms kabla ya kutuma tena. Pakiti hazitatumwa tena kwa kasi zaidi kuliko kipindi hiki. Thamani ndogo zinaruhusu kuponya haraka zaidi kwenye muunganisho unaopoteza pakiti. [Default ni 100ms]"

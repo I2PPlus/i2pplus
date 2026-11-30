@@ -7849,8 +7849,8 @@ msgstr "Maximální doba odezvy v milisekundách pro streamová připojení. Ome
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Maximální velikost okna pomalého startu pro streamová připojení. Omezuje okno přetížení během pomalého startu, aby nedošlo k přetížení sítě. [Výchozí je 256 (32 na pomalých systémech)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Maximální velikost okna přetížení (v paketech) pro streamová připojení. Omezuje maximální propustnost jediného streamu. [Výchozí je 512 (384 na pomalých systémech)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Maximální velikost okna přetížení (v paketech) pro streamová připojení. Omezuje maximální propustnost jediného streamu. [Výchozí je 2048 (1024 na pomalých systémech)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Minimální zpoždění opakovaného přenosu v milisekundách. Pakety nebudou znovu odeslány rychleji než tento interval. Nižší hodnoty umožňují rychlejší opakovaný přenos. [Výchozí je 500]"

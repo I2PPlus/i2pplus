@@ -7838,8 +7838,8 @@ msgstr "حداکثر زمان رفت و برگشت برحسب میلی‌ثان�
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "حداکثر اندازه پنجره شروع آهسته برای اتصال‌های جریان. پنجره ازدحام را در طول شروع آهسته محدود می‌کند تا شبکه تحت فشار قرار نگیرد. [پیش‌فرض 256 (32 در سیستم‌های کند)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "حداکثر اندازه پنجره ازدحام (برحسب بسته) برای اتصال‌های جریان. حداکثر توان عملیاتی یک جریان را محدود می‌کند. [پیش‌فرض 512 (384 در سیستم‌های کند)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "حداکثر اندازه پنجره ازدحام (برحسب بسته) برای اتصال‌های جریان. حداکثر توان عملیاتی یک جریان را محدود می‌کند. [پیش‌فرض 2048 (1024 در سیستم‌های کند)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "حداقل تأخیر ارسال مجدد برحسب میلی‌ثانیه. بسته‌ها سریعتر از این فاصله دوباره ارسال نمی‌شوند. [پیش‌فرض 100ms]"

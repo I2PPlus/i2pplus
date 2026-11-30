@@ -7838,8 +7838,8 @@ msgstr "स्ट्रीमिंग कनेक्शनों के लि
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "स्ट्रीमिंग कनेक्शनों के लिए अधिकतम स्लो स्टार्ट विंडो आकार। यह स्लो स्टार्ट के दौरान भीड़ विंडो को सीमित करता है ताकि नेटवर्क पर बोझ न पड़े। [डिफ़ॉल्ट 256 है (धीमे सिस्टम पर 32)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "स्ट्रीमिंग कनेक्शनों के लिए अधिकतम भीड़ विंडो का आकार (पैकेटों में)। यह एकल स्ट्रीम की अधिकतम थ्रूपुट को सीमित करता है। [डिफ़ॉल्ट 512 है (धीमे सिस्टम पर 384)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "स्ट्रीमिंग कनेक्शनों के लिए अधिकतम भीड़ विंडो का आकार (पैकेटों में)। यह एकल स्ट्रीम की अधिकतम थ्रूपुट को सीमित करता है। [डिफ़ॉल्ट 2048 है (धीमे सिस्टम पर 1024)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "मिलीसेकंड में न्यूनतम पुनर्प्रेषण विलंब। पैकेट इस अंतराल से तेज़ पुनर्प्रेषित नहीं किए जाएंगे। कम मान लॉसी कनेक्शनों पर तेज़ रिकवरी की अनुमति देते हैं। [डिफ़ॉल्ट 100ms]"

@@ -7847,8 +7847,8 @@ msgstr "เวลาเดินทางไปกลับสูงสุดเ
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "ขนาดสูงสุดของหน้าต่างช่วงเริ่มช้าสำหรับการเชื่อมต่อสตรีมมิ่งจำกัดหน้าต่างการแออัดในช่วงเริ่มช้าเพื่อป้องกันการทำให้เครือข่ายรับมือไม่ไหว[ค่าเริ่มต้นคือ256(32บนระบบที่ช้า)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "ขนาดสูงสุดของหน้าต่างการแออัด(เป็นแพ็กเก็ต)สำหรับการเชื่อมต่อสตรีมมิ่งจำกัดปริมาณงานสูงสุดของสตรีมเดียว[ค่าเริ่มต้นคือ512(384บนระบบที่ช้า)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "ขนาดสูงสุดของหน้าต่างการแออัด(เป็นแพ็กเก็ต)สำหรับการเชื่อมต่อสตรีมมิ่งจำกัดปริมาณงานสูงสุดของสตรีมเดียว[ค่าเริ่มต้นคือ2048(1024บนระบบที่ช้า)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "ความล่าช้าต่ำสุดของการส่งซ้ำเป็นมิลลิวินาทีแพ็กเก็ตจะไม่ถูกส่งซ้ำเร็วกว่าช่วงเวลานี้ค่าที่ต่ำกว่าช่วยให้กู้คืนได้เร็วขึ้นบนการเชื่อมต่อที่มีการสูญหาย[ค่าเริ่มต้นคือ100ms]"

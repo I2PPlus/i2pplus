@@ -7839,8 +7839,8 @@ msgstr "Maksimaalne edasi-tagasi aeg millisekundites voogedastusühendustele. Pi
 msgid "Maximum slow start window size for streaming connections. Caps the congestion window during slow start to prevent overwhelming the network. [Default is 2048 (1024 on slow systems)]"
 msgstr "Maksimaalne aeglase käivituse akna suurus voogedastusühendustele. Piirab ummikumina akent aeglase käivituse ajal, et vältida võrgu ülekoormamist. [Vaikimisi on 256 (32 aeglastel süsteemidel)]"
 
-msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. [Default is 2048 (1024 on slow systems)]"
-msgstr "Maksimaalne ummikumina akna suurus (pakettides) voogedastusühendustele. Piirab üksiku voogu maksimaalset läbilaskevõimet. [Vaikimisi on 512 (384 aeglastel süsteemidel)]"
+msgid "Maximum congestion window size (in packets) for streaming connections. Caps the maximum throughput of a single stream. Set this in a client tunnel's advanced client options to change it for one destination only; the router-wide value is the Tuner's Streaming max window size control on the <a href=/tuning>Tuning page</a>. [Default is 2048 (1024 on slow systems)]"
+msgstr "Maksimaalne ummikumina akna suurus (pakettides) voogedastusühendustele. Piirab üksiku voogu maksimaalset läbilaskevõimet. [Vaikimisi on 2048 (1024 aeglastel süsteemidel)]"
 
 msgid "The minimum retransmission delay in milliseconds. Packets will not be resent faster than this interval. Lower values allow faster recovery on lossy connections. [Default is 100ms]"
 msgstr "Minimaalne edastusviivitus millisekundites. Pakette ei saadeta uuesti kiiremini kui see intervall. [Vaikeväärtus 100ms]"
