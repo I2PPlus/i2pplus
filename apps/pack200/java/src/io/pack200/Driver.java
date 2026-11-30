@@ -44,6 +44,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.ResourceBundle;
@@ -231,9 +232,9 @@ class Driver {
             // The first argument is the target JAR file.
             // (Note:  *.pac is nonstandard, but may be necessary
             // if a host OS truncates file extensions.)
-            if (packfile.toLowerCase().endsWith(".pack") ||
-                packfile.toLowerCase().endsWith(".pac") ||
-                packfile.toLowerCase().endsWith(".gz")) {
+            if (packfile.toLowerCase(Locale.ROOT).endsWith(".pack") ||
+                packfile.toLowerCase(Locale.ROOT).endsWith(".pac") ||
+                packfile.toLowerCase(Locale.ROOT).endsWith(".gz")) {
                 System.err.println(MessageFormat.format(
                         RESOURCE.getString(DriverResource.BAD_REPACK_OUTPUT),
                         packfile));
@@ -255,8 +256,8 @@ class Driver {
         if (!av.isEmpty()
             // Accept jarfiles ending with .jar or .zip.
             // Accept jarfile of "-" (stdout), but only if unpacking.
-            || !(jarfile.toLowerCase().endsWith(".jar")
-                 || jarfile.toLowerCase().endsWith(".zip")
+            || !(jarfile.toLowerCase(Locale.ROOT).endsWith(".jar")
+                 || jarfile.toLowerCase(Locale.ROOT).endsWith(".zip")
                  || (jarfile.equals("-") && !doPack))) {
             printUsage(doPack, false, System.err);
             System.exit(2);
@@ -306,8 +307,8 @@ class Driver {
                     out = new BufferedOutputStream(out);
                     out = new GZIPOutputStream(out);
                 } else {
-                    if (!packfile.toLowerCase().endsWith(".pack") &&
-                            !packfile.toLowerCase().endsWith(".pac")) {
+                    if (!packfile.toLowerCase(Locale.ROOT).endsWith(".pack") &&
+                            !packfile.toLowerCase(Locale.ROOT).endsWith(".pac")) {
                         System.err.println(MessageFormat.format(RESOURCE.getString(DriverResource.WRITE_PACKGZ_FILE),packfile));
                         printUsage(doPack, false, System.err);
                         System.exit(2);
