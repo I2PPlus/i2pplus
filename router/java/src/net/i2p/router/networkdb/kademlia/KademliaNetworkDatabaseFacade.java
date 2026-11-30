@@ -1397,9 +1397,20 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         // are directly connected to. Security screening below (permanent and
         // hostile blocklists) is unconditional.
         boolean policyBanAllowed = allowPolicyBan(key);
-        if (policyBanAllowed && shouldBanlistBasedOnCountry(ri, key)) {handleBanlistAndRemove(ri, key, onFailedLookupJob);}
-        else if (policyBanAllowed && shouldBanlistXG(ri)) {handleBanlistAndRemove(ri, key, onFailedLookupJob);}
-        else if (policyBanAllowed && shouldBanlistLU(ri)) {handleBanlistAndRemove(ri, key, onFailedLookupJob);}
+        if (policyBanAllowed && shouldBanlistBasedOnCountry(ri, key)) {
+            // Two different rules share that test: the peer is in one of the strict
+            // countries, or i2np.blockMyCountry is set. Say which one fired.
+            boolean strict = _context.commSystem().isInStrictCountry(key);
+            handleBanlistAndRemove(ri, key, strict ? "Strict country" : "Own country",
+                                   strict ? "Published an address in a strict country"
+                                          : "i2np.blockMyCountry is set", onFailedLookupJob);
+        }
+        else if (policyBanAllowed && shouldBanlistXG(ri)) {
+            handleBanlistAndRemove(ri, key, "XG Router", "Unlimited bandwidth and no transit tunnels", onFailedLookupJob);
+        }
+        else if (policyBanAllowed && shouldBanlistLU(ri)) {
+            handleBanlistAndRemove(ri, key, "LU Router", "Low bandwidth tier and unreachable", onFailedLookupJob);
+        }
         else if (policyBanAllowed && shouldBanlistByCapability(ri)) {handleCustomCapabilityBan(ri, key, onFailedLookupJob);}
         else if (policyBanAllowed && shouldBanlistIntroducers(ri)) {handleIntroducerBan(ri, key, onFailedLookupJob);}
         else if (isPermanentlyBlocklisted(key)) {handlePermanentBlocklist(ri, key, onFailedLookupJob);}
@@ -1800,8 +1811,16 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 } else if (shouldBanlistIntroducers(ri)) {
                     handleIntroducerBan(ri, key, null);
                     _purged++;
-                } else if (shouldBanlistLU(ri) || shouldBanlistXG(ri) || shouldBanlistByCapability(ri)) {
-                    handleBanlistAndRemove(ri, key, null);
+                } else if (shouldBanlistLU(ri)) {
+                    handleBanlistAndRemove(ri, key, "LU Router", "Low bandwidth tier and unreachable", null);
+                    _purged++;
+                } else if (shouldBanlistXG(ri)) {
+                    handleBanlistAndRemove(ri, key, "XG Router", "Unlimited bandwidth and no transit tunnels", null);
+                    _purged++;
+                } else if (shouldBanlistByCapability(ri)) {
+                    String cap = _context.banlist().shouldBanlistByCapability(ri.getCapabilities());
+                    handleBanlistAndRemove(ri, key, "Custom ban: " + cap + " Router",
+                                           "Advertises the banned capability " + cap, null);
                     _purged++;
                 }
             }
@@ -1831,29 +1850,33 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
-     * Banlist a router for one hour as an unreachable low-bandwidth peer
-     * older than {@link #MIN_VERSION}, then drop it from the data store,
-     * the routing buckets and the unverified queue.
+     * Banlist a router for one hour for one of the policy rules - a peer in our own
+     * country, the unlimited-bandwidth / no-transit pair, or the low-tier
+     * unreachable condition - then drop it from the data store, the routing buckets
+     * and the unverified queue.
      *
      * @param ri router info being banned, source of the IP:port in the log
      * @param key router hash to banlist and drop from the netdb
+     * @param cause the rule that fired, stored with the ban entry and named by the ban tally
+     * @param finding what that rule found, in words, for the log line
      * @param onFailedLookupJob requeued as the lookup's failure, or null
      */
-    private void handleBanlistAndRemove(RouterInfo ri, Hash key, Job onFailedLookupJob) {
+    private void handleBanlistAndRemove(RouterInfo ri, Hash key, String cause, String finding,
+                                        Job onFailedLookupJob) {
         String caps = ri.getCapabilities();
         String routerId = key.toShortBase64();
-        boolean isFF = ri.getCapabilities().contains("F");
+        boolean isFF = caps.indexOf(FloodfillNetworkDatabaseFacade.CAPABILITY_FLOODFILL) >= 0;
 
         if (_log.shouldWarn()) {
-            _log.warn("Banning " + (!caps.isEmpty() ? caps : "") + ' ' + (isFF ? "Floodfill" : "Router") +
-                      " [" + routerId + "] for 1h -> LU and older than " + MIN_VERSION);
+            _log.warn("Banning " + (isFF ? "Floodfill" : "Router") + " [" + routerId + "] for 1h -> " +
+                      finding + "\n* Caps: " + (caps.isEmpty() ? "none" : caps));
         }
 
-        _context.banlist().banlistRouter(key, "➜ LU and older than " + MIN_VERSION, null, null,
+        _context.banlist().banlistRouter(key, cause, null, null,
                                          _context.clock().now() + 60 * 60 * 1000);
         // Log to sessionbans.txt with IP address
         String ipPort = TransportImpl.getRouterIPPort(ri);
-        _banLogger.logBan(key, ipPort, "LU and older than " + MIN_VERSION, 60 * 60 * 1000L, ri);
+        _banLogger.logBan(key, ipPort, cause, 60 * 60 * 1000L, ri);
 
         _ds.remove(key);
         _kb.remove(key);
@@ -3097,7 +3120,7 @@ return false;
                 // ban log file already, so the console gets the first ban and then
                 // one line a minute carrying how many were collapsed.
                 _log.warnThrottled("lu-ban", "Banning Router [" + routerId +
-                                             "] -> LU Router" +
+                                             "] -> Low bandwidth tier and unreachable" +
                                              (version != null ? " * Version: " + version : ""));
                 _banLogger.logBan(h, ipPort, reason, 60*60*1000L, routerInfo);
                 _context.banlist().banlistRouter(h, reason, null, null, _context.clock().now() + 60*60*1000);
