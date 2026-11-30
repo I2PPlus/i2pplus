@@ -121,7 +121,13 @@ public class UDPTransport extends TransportImpl {
     private volatile Status _reachabilityStatus;
     /** A new reachability awaiting confirmation. */
     private volatile Status _reachabilityStatusPending;
-    /** Loops the reachability has been unchanged, logging only. */
+    /**
+     * Loops the reachability has been unchanged, logging only.
+     * <p>Guarded, not atomic: the only writer is {@code locked_setReachabilityStatus()},
+     * and its single caller holds {@code _rebuildLock} across the call, so the
+     * increment and the reset cannot race each other. The {@code volatile} is for
+     * the readers on other threads.
+     */
     private volatile int _reachabilityStatusUnchanged;
     /** Time the IPv4 introducer set was last chosen. */
     private long _v4IntroducersSelectedOn;
