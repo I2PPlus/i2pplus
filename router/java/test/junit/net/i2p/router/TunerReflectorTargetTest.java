@@ -1,6 +1,9 @@
 package net.i2p.router;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URL;
@@ -102,6 +105,151 @@ public class TunerReflectorTargetTest {
     public void unboundNameHasNoTarget() {
         assertFalse(Tuner.reflectorTargets().containsKey("setNotBoundAnywhere"));
         assertNull(Tuner.reflectorTargetClass("setNotBoundAnywhere"));
+    }
+
+    /**
+     * The pool count the per-tunnel handler-thread ceiling divides the budget by
+     * must be bound.
+     * <p>{@code Tuner.perTunnelThreadCap()} divides the summed handler-thread
+     * budget by the number of live server handler pools, and it reads that count
+     * through the reflector. Unbound, the lookup returns the sentinel for "no
+     * data", the divisor is zero, and the cap becomes the whole budget for every
+     * tunnel rather than each one's share - the param tunes, and nothing limits
+     * the total.
+     * <p>Pinned by name because the general check below can only see a method on
+     * the module class this environment can load, and a jar older than the source
+     * tree does not declare a method the tree just added.
+     */
+    @Test
+    public void theServerHandlerPoolCountIsBound() {
+        Map<String, String> targets = Tuner.reflectorTargets();
+        assertEquals("net.i2p.i2ptunnel.TunnelControllerGroup",
+                     targets.get("getServerHandlerPoolCount"));
+    }
+
+    /**
+     * Every target-shaped static of a bound class that the tuner's own constant
+     * pool names must be bound.
+     * <p>A call site that names a method the table never bound tunes nothing: the
+     * lookup reports the miss the same way it reports a module that is not
+     * installed, and the getter hands back a sentinel the caller cannot tell off.
+     * {@code getServerHandlerPoolCount} shipped that way, so the per-tunnel
+     * handler-thread ceiling was computed from a pool count of zero - the whole
+     * summed budget for every tunnel instead of its share.
+     * <p>The names are read out of the compiled {@code Tuner.class}, not out of
+     * the source, so the check needs no source tree and cannot be fooled by a
+     * comment. Only statics that look like reflector calls - a getter taking
+     * nothing and returning a primitive or a String, a setter taking one argument
+     * and returning nothing - are considered, and only on a class the table
+     * already binds to. A module class this environment loads from an older jar
+     * does not declare a method the source tree just added, so that name is
+     * invisible here; {@link #theServerHandlerPoolCountIsBound()} pins such a
+     * name directly.
+     */
+    @Test
+    public void everyNamedStaticIsBound() throws IOException {
+        Map<String, String> targets = Tuner.reflectorTargets();
+        List<String> skipped = new ArrayList<String>();
+        Map<String, Class<?>> classes = loadTargets(targets, skipped);
+        byte[] tuner = readTunerClass();
+        List<String> problems = new ArrayList<String>();
+        for (Class<?> c : classes.values()) {
+            for (Method m : c.getDeclaredMethods()) {
+                if (!Modifier.isStatic(m.getModifiers()) || !isTargetShape(m))
+                    continue;
+                String name = m.getName();
+                if (targets.containsKey(name) || !namesConstant(tuner, name))
+                    continue;
+                problems.add(name + " is called by the tuner on " + c.getName() +
+                             " but is not bound in the target table");
+            }
+        }
+        if (!skipped.isEmpty())
+            System.out.println("TunerReflectorTargetTest partial, module not built: " + skipped);
+        if (!problems.isEmpty())
+            fail("Tuner calls a static the reflector table does not bind:" + join(problems));
+    }
+
+    /**
+     * Whether a method has the shape the tuner reflects: a getter taking nothing
+     * and returning a value a reflector can read back (a primitive, or a String),
+     * or a setter taking one argument and returning nothing.
+     * <p>The return type is what keeps the check honest. A class the table names
+     * declares other zero-argument getters - {@code TunnelControllerGroup
+     * .getInstance()} is one - and their names sit in the tuner's constant pool
+     * for entirely unrelated calls, so matching on the name alone reports a call
+     * that is not a reflector call at all.
+     *
+     * @param m a static method of a class the target table names
+     * @return true if a reflector could be calling it
+     */
+    private static boolean isTargetShape(Method m) {
+        Class<?> ret = m.getReturnType();
+        return (m.getName().startsWith("get") && m.getParameterCount() == 0 &&
+                (ret.isPrimitive() || ret == String.class)) ||
+               (m.getName().startsWith("set") && m.getParameterCount() == 1 &&
+                ret == void.class);
+    }
+
+    /**
+     * The bytes of the compiled {@code Tuner}, so its string constants can be read
+     * without a source tree.
+     *
+     * @return the class file bytes
+     * @throws IOException if the running build does not carry its own class file
+     */
+    private static byte[] readTunerClass() throws IOException {
+        InputStream in = Tuner.class.getResourceAsStream("Tuner.class");
+        if (in == null)
+            throw new IOException("Tuner.class not found on the test classpath");
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream(262144);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0)
+                out.write(buf, 0, n);
+            return out.toByteArray();
+        } finally {
+            in.close();
+        }
+    }
+
+    /**
+     * Whether the class file holds that exact string as a constant. A constant
+     * pool entry is a whole string, so the match has to be bounded on both sides -
+     * otherwise a longer name that merely contains it reads as a call.
+     *
+     * @param bytes the compiled Tuner's class file
+     * @param name the method name to look for, ASCII only
+     * @return true if the name appears as its own token
+     */
+    private static boolean namesConstant(byte[] bytes, String name) {
+        byte[] needle = name.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        search:
+        for (int i = 0; i + needle.length <= bytes.length; i++) {
+            for (int j = 0; j < needle.length; j++) {
+                if (bytes[i + j] != needle[j])
+                    continue search;
+            }
+            int before = i - 1, after = i + needle.length;
+            if (before >= 0 && isWordByte(bytes[before]))
+                continue;
+            if (after < bytes.length && isWordByte(bytes[after]))
+                continue;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether a byte continues an identifier - used to bound a constant-pool match.
+     *
+     * @param b one byte of the class file
+     * @return true if the byte is a letter, digit or underscore
+     */
+    private static boolean isWordByte(byte b) {
+        return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') ||
+               (b >= '0' && b <= '9') || b == '_' || b == '$';
     }
 
     /**
