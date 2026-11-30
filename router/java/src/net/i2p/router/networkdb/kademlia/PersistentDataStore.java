@@ -134,6 +134,9 @@ public class PersistentDataStore extends TransientDataStore {
         ctx.statManager().createRateStat("netDb.writeTime", "Total time used for NetDb writes ", "NetworkDatabase", RATES);
         ctx.statManager().createRateStat("netDb.luBanKTier", "How many LU bans were earned by a K-tier peer, " +
                                           "the bandwidth class the unified predicate newly covers", "NetworkDatabase", RATES);
+        // The writer thread reads only fields assigned above, and the read job
+        // added earlier never touches _writer, so starting it here publishes no
+        // half-built state to a second thread.
         _writer = new Writer();
         I2PThread writer = new I2PThread(_writer, "DBWriter");
         writer.start();
