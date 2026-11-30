@@ -46,12 +46,25 @@ import org.junit.Test;
  */
 public class ProfileOrganizerBanFilterTest {
 
+    /**
+     * Runs the ban-filter cases; it holds only the peers one test banned.
+     *
+     * @since 0.9.72+
+     */
+    public ProfileOrganizerBanFilterTest() {}
+
     private static RouterContext _ctx;
     private static ProfileOrganizer _org;
 
     /** Peers banned by a test, so a shared RouterContext is left clean. */
     private final Set<Hash> _banned = new HashSet<>();
 
+    /**
+     * Grabs the router context and the organizer under test, and skips the class
+     * entirely when the suite runs without a context.
+     *
+     * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
+     */
     @BeforeClass
     public static void setUpClass() throws Exception {
         _ctx = RouterTestHelper.getContext();
@@ -59,6 +72,10 @@ public class ProfileOrganizerBanFilterTest {
         _org = new ProfileOrganizer(_ctx);
     }
 
+    /**
+     * Lifts every ban a case minted, so a banlisted peer cannot leak into the
+     * next case through the shared context.
+     */
     @After
     public void tearDown() {
         for (Hash h : _banned) {
@@ -239,6 +256,21 @@ public class ProfileOrganizerBanFilterTest {
         Hash peer = register(0xB009);
         ban(peer, "cause-for-test");
         assertEquals("cause-for-test", _ctx.banlist().getBanCause(peer));
+    }
+
+    /**
+     * A cause written for translation carries {@code {0}} and keeps its value in
+     * the entry's code, so the diagnostic fills the placeholder rather than
+     * reporting the bare code - "1m" on its own says nothing about the ban.
+     *
+     * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
+     */
+    @Test
+    public void banCauseFillsATranslationPlaceholder() throws Exception {
+        Hash peer = register(0xB00C);
+        _ctx.banlist().banlistRouter("1m", peer, " <b>\u279c</b> Excessive clock skew ({0})");
+        _banned.add(peer);
+        assertEquals("Excessive clock skew (1m)", _ctx.banlist().getBanCause(peer));
     }
 
     /**

@@ -763,11 +763,30 @@ public class Banlist {
     }
 
     /**
+     * A cause written for translation carries `{0}` and keeps the value in the
+     * entry's code - the console's banlist page fills it with `_t(cause, code)`.
+     * Everywhere else the placeholder has to be filled by hand, or the reader is
+     * shown `Excessive clock skew ({0})` where a duration belongs.
+     *
+     * @param entry the ban being described, its cause and code already stored
+     * @return the cause with its placeholder filled, "" when there is no cause
+     * @since 0.9.72+
+     */
+    static String banCauseWithCode(Entry entry) {
+        String cause = entry.cause;
+        if (cause == null || cause.isEmpty()) {return "";}
+        String code = entry.causeCode;
+        return code != null && !code.isEmpty() ? cause.replace("{0}", code) : cause;
+    }
+
+    /**
      * The reason a ban was recorded, in the words stored with the entry, with the
      * console's markup and any leading arrow marker stripped - a reason is stored
-     * for the banlist page and read back here as a value inside a log line. An
-     * entry with no reason stored - one read back from an older banlist file, or
-     * one made by a caller with nothing to say - says so rather than printing null.
+     * for the banlist page and read back here as a value inside a log line. A
+     * `{0}` written for translation is filled from the entry's code, the same way
+     * the banlist page fills it. An entry with no reason stored - one read back
+     * from an older banlist file, or one made by a caller with nothing to say -
+     * says so rather than printing null.
      *
      * @param entry the ban being reported, or null for a ban that was never stored
      * @return the reason to log, never null
@@ -775,7 +794,7 @@ public class Banlist {
      */
     static String banReason(Entry entry) {
         if (entry == null || entry.cause == null || entry.cause.isEmpty()) {return "no reason recorded";}
-        return banCauseWords(entry.cause);
+        return banCauseWords(banCauseWithCode(entry));
     }
 
     /**
@@ -1928,7 +1947,8 @@ public class Banlist {
      * temporary logging to each caller.
      *
      * @param peer the router hash to check
-     * @return the recorded cause code or reason, or null when the peer is not
+     * @return the recorded cause code or reason, with a `{0}` written for
+     * translation filled from the code, or null when the peer is not
      * currently banlisted or no cause was recorded
      * @since 0.9.71+
      */
@@ -1936,6 +1956,12 @@ public class Banlist {
         if (peer == null) {return null;}
         Entry entry = _entries.get(peer);
         if (entry == null || entry.expireOn <= _context.clock().now()) {return null;}
+        // A cause written with {0} keeps its value in the code, so the code alone
+        // is a fragment - "1m" for a clock-skew ban. Fill the placeholder first.
+        if (entry.cause != null && entry.cause.contains("{0}")) {
+            String filled = banCauseWords(banCauseWithCode(entry));
+            if (!"No cause recorded".equals(filled)) {return filled;}
+        }
         if (entry.causeCode != null && !entry.causeCode.isEmpty()) {return entry.causeCode;}
         return entry.cause;
     }

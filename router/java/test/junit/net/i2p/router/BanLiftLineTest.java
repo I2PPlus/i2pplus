@@ -127,6 +127,24 @@ public class BanLiftLineTest {
     }
 
     /**
+     * A cause written for translation carries `{0}` and keeps the value in the
+     * entry's code, so a log line or a build-rejection diagnostic fills it the
+     * way the console's banlist page does - the operator does not read `{0}`.
+     */
+    @Test
+    public void aTranslatedCauseFillsItsPlaceholder() {
+        Banlist.Entry e = entry(" <b>\u279c</b> Excessive clock skew ({0})");
+        e.causeCode = "1m";
+        assertEquals("Excessive clock skew (1m)", Banlist.banReason(e));
+        // no code stored: the placeholder is all there is, and it stays
+        assertEquals("Excessive clock skew ({0})", Banlist.banReason(entry("Excessive clock skew ({0})")));
+        // a code that is not a placeholder value stays a code
+        Banlist.Entry f = entry("Floodfill overload");
+        f.causeCode = "FLOOD";
+        assertEquals("Floodfill overload", Banlist.banReason(f));
+    }
+
+    /**
      * The cleanup pass reports what it did to the list as a whole - how many bans
      * it cleared and how many stand - with both counts naming what they count.
      * This one record replaces the 754 the pass used to write.
