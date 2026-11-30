@@ -141,14 +141,11 @@ public final class DSAEngine {
         if (type != SigType.DSA_SHA1) {
             try {
                 rv = altVerifySig(signature, signedData, offset, size, verifyingKey);
-                if (!rv && _log.shouldWarn())
-                    _log.warn(type + " sig verify failed -> Signed data " + size +
-                              "B * Key [" + verifyingKey.calculateHash().toShortBase64() + ']');
+                if (!rv)
+                    logVerifyFailure(type, size, verifyingKey, null);
                 return rv;
             } catch (GeneralSecurityException gse) {
-                if (_log.shouldWarn())
-                    _log.warn(type + " sig verify failed -> Signed data " + size +
-                              "B * Key [" + verifyingKey.calculateHash().toShortBase64() + ']', gse);
+                logVerifyFailure(type, size, verifyingKey, gse);
                 return false;
             }
         }
@@ -166,6 +163,69 @@ public final class DSAEngine {
         rv = verifySignature(signature, calculateHash(signedData, offset, size), verifyingKey);
         if (!rv && _log.shouldWarn()) _log.warn("TheCrypto DSA Signature verification failure");
         return rv;
+    }
+
+    /**
+     * Report a signature that did not verify.
+     * <p>Plain failures are collapsed by signature type. A peer that cannot verify
+     * one signature usually cannot verify thousands, and a line per key is not
+     * collapsible by the log viewer because every line names a different key - one
+     * router logged 131 of them in 19 minutes, none suppressed. A provider failure
+     * carries the exception and stays on its own line, since the reason is in the
+     * trace and those are rare.
+     *
+     * @param type the signature type that was checked
+     * @param size the number of signed bytes, in bytes
+     * @param verifyingKey the public key the signature was checked against
+     * @param gse the provider failure, or null when the signature simply did not verify
+     * @since 0.9.72+
+     */
+    private void logVerifyFailure(SigType type, int size, SigningPublicKey verifyingKey,
+                                  GeneralSecurityException gse) {
+        String msg = verifyFailureMessage(type, size, verifyingKey);
+        if (gse != null) {
+            if (_log.shouldWarn())
+                _log.warn(msg, gse);
+        } else {
+            _log.warnThrottled("sig-verify-" + type, msg);
+        }
+    }
+
+    /**
+     * The log line for a signature that did not verify.
+     * <p>No bracketed token in it: the console log viewer links a bracketed six
+     * characters as a router and a bracketed eight as a lease set, and a signing
+     * key is neither, so the bracketed form this line used to carry sent every
+     * reader who clicked it to a netdb page for an object that does not exist.
+     *
+     * @param type the signature type that was checked
+     * @param size the number of signed bytes, in bytes
+     * @param verifyingKey the public key the signature was checked against
+     * @return the message, never bracketed
+     * @since 0.9.72+
+     */
+    static String verifyFailureMessage(SigType type, int size, SigningPublicKey verifyingKey) {
+        return type + " signature verification failed -> Key hash: " +
+               keyFingerprint(verifyingKey) + " * Signed data: " + size + 'B';
+    }
+
+    /**
+     * The verifying key as eight characters of the Base 64 of its SHA-256, the form
+     * a log line names a key by - enough to see that two failures name the same key
+     * and to tell two keys apart.
+     * <p>Unbracketed, deliberately: the console log viewer turns any bracketed six
+     * characters into a router-info link and any bracketed eight into a lease-set
+     * link, and this is neither. It is the hash of the key bytes alone, not the
+     * router hash and not the destination hash, so the bracketed form linked every
+     * one of these lines to an object that does not exist.
+     *
+     * @param key the public key a signature was checked against
+     * @return eight characters of Base 64, or "unknown" for a key with no data
+     * @since 0.9.72+
+     */
+    static String keyFingerprint(SigningPublicKey key) {
+        Hash hash = key.calculateHash();
+        return (hash != null) ? hash.toBase64().substring(0, 8) : "unknown";
     }
 
     /**
