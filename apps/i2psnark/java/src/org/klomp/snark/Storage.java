@@ -2132,6 +2132,66 @@ public class Storage implements Closeable {
     }
 
     /**
+     * Delete the staging directories a completed file left behind, working up from
+     * the directory the file used to sit in and stopping at the torrent's staging
+     * root, which the caller removes with {@link #deleteIfEmpty(File)}.
+     *
+     * <p>A multi-file torrent's staging tree mirrors the torrent's directory
+     * layout, so copying the last file out of a subdirectory leaves that
+     * subdirectory, and every one above it, sitting in the staging folder for the
+     * life of the router. Only empty directories are removed, so a subdirectory
+     * still holding an unfinished file is left alone.
+     *
+     * @param dir the directory to start at - the parent of the file just moved out
+     * @param root the torrent's staging root, never deleted here
+     * @return how many directories were removed, 0 if none were
+     * @since 0.9.72+
+     */
+    static int pruneEmptyDirs(File dir, File root) {
+        int removed = 0;
+        File current = dir;
+        while (current != null && !current.equals(root) &&
+               current.toPath().startsWith(root.toPath())) {
+            if (!deleteIfEmpty(current)) {
+                break;
+            }
+            removed++;
+            current = current.getParentFile();
+        }
+        return removed;
+    }
+
+    /**
+     * Remove the staging folders a completed file left behind: the folders that
+     * held it, then the torrent's own staging folder once nothing is staged in it.
+     * This is what {@code copyOnce()} calls after it deletes the staging copy of a
+     * file it has moved to the data directory.
+     *
+     * @param workFile the staging file that was just deleted
+     * @param base the torrent's staging root
+     * @return true if the torrent's staging folder itself was removed
+     * @since 0.9.72+
+     */
+    static boolean pruneStagingTree(File workFile, File base) {
+        pruneEmptyDirs(workFile.getParentFile(), base);
+        return deleteIfEmpty(base);
+    }
+
+    /**
+     * Delete a directory, but only when it holds nothing. A directory that is
+     * missing, unreadable, or still holds an entry is left in place, which is what
+     * makes this safe to call from several copy threads over the same tree.
+     *
+     * @param dir the directory to remove
+     * @return true if the directory is gone
+     * @since 0.9.72+
+     */
+    static boolean deleteIfEmpty(File dir) {
+        String[] entries = dir.list();
+        return entries != null && entries.length == 0 && dir.delete();
+    }
+
+    /**
      * Blocking. Holds lock. Recommend running only when stopped. Caller should thread. Calls
      * listener.setWantedPieces() on completion if anything changed.
      *
@@ -3312,13 +3372,22 @@ public class Storage implements Closeable {
             if (!tmp.renameTo(finalFile)) {
                 return false;
             }
+            boolean deleted;
             synchronized (tf) {
-                if (!workFile.delete()) {
+                deleted = workFile.delete();
+                if (!deleted) {
                     _log.warn("[Snark] Unable to delete staging file: " + workFile);
                 }
                 tf.RAFfile = finalFile;
                 tf.isSparse = false;
                 tf.movedToDataDir = true;
+            }
+            // The staging tree mirrors the torrent's folders, so the folders the last
+            // file copied out of are pruned here, and the torrent's own staging folder
+            // with them once nothing is left staged in it.
+            if (deleted && _stagingBase != null && pruneStagingTree(workFile, _stagingBase) &&
+                _log.shouldInfo()) {
+                _log.info("[Snark] Deleted the empty staging folder: " + _stagingBase);
             }
             if (_log.shouldInfo()) {
                 _log.info("[Snark] Moved " + tf.name + " to " + finalFile);
