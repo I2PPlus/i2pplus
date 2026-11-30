@@ -226,6 +226,11 @@ public class TunnelPool {
      * increase the effective tunnel count. More parallel tunnels = more
      * resilience against individual tunnel failures. LeaseSet publication
      * picks the best tunnels, so excess is fine.
+     * <p>One writer at a time: {@code decayEmergencyCounter()} is the only site
+     * that resets or decrements it, and it runs inside
+     * {@code ensureSufficientTunnelsNow()}, entered only by the thread that wins
+     * the {@code _ensuringTunnels} compare-and-set. The {@code volatile} is for
+     * the readers that compute the effective target elsewhere.
      */
     private volatile int _consecutiveEmergencies = 0;
     /** Most tunnels an emergency pass may add. */
