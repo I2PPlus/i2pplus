@@ -899,13 +899,14 @@ public class UDPTransport extends TransportImpl {
      * messages queued between 60s and 5m. So the peer the message is going to is
      * named by the message, and its queue is reported beside the sender's.
      *
+     * @param head the log line as built so far
      * @param msg the message whose slow send is being reported
-     * @return a {@code \n* } continuation line with the queue segments, empty
-     *         when nothing of this transport's own is queued for that message
+     * @return the queue segments, inline or on a continuation line, empty when
+     *         nothing of this transport's own is queued for that message
      * @since 0.9.72+
      */
     @Override
-    protected String outboundQueueClause(OutNetMessage msg) {
+    protected String outboundQueueClause(String head, OutNetMessage msg) {
         int packets = 0;
         long delay = 0;
         for (UDPEndpoint endpoint : _endpoints) {
@@ -924,7 +925,7 @@ public class UDPTransport extends TransportImpl {
                                       peer.getOldestOutboundLifetime());
             }
         }
-        return queueReport(rv);
+        return queueReport(head, rv);
     }
 
     /**

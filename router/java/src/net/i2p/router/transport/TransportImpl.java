@@ -622,13 +622,14 @@ public abstract class TransportImpl implements Transport {
                        + (sendSuccessful ? " * Succeeded on: " + style : ""));
         }
         if (allTime > 60000 && sendSuccessful && _log.shouldWarn()) {
-            _log.warn("Severe send latency -> " + DataHelper.formatDuration(allTime) + " from creation to completion"
-                      + "\n* Type: " + msg.getMessageType() + " * MsgID: " + msg.getMessageId()
-                      + durationClause("Send", sendTime)
-                      + " * Queued: " + DataHelper.formatDuration(queueTime)
-                      + outboundQueueClause(msg));
+            String head = "Severe send latency -> " + DataHelper.formatDuration(allTime) +
+                          " from creation to completion" +
+                          "\n* Type: " + msg.getMessageType() + " * MsgID: " + msg.getMessageId() +
+                          durationClause("Send", sendTime) + queueWaitClause(allTime, queueTime);
+            _log.warn(head + outboundQueueClause(head, msg));
             _context.messageHistory().messageProcessingError(msg.getMessageId(), msg.getMessageType(),
-                                                             "Took too long to send [" + allTime + "ms]");
+                                                             "Took too long to send (" +
+                                                             DataHelper.formatDuration(allTime) + ')');
         }
 
         if (sendSuccessful) {
@@ -766,8 +767,9 @@ public abstract class TransportImpl implements Transport {
      * The transport's own outbound queue, as log segments, for a subclass that
      * holds packets before the wire.
      * <p>The base transport has no such queue: an {@link OutNetMessage} waits in
-     * the router's send pool, and that wait is already on the line as
-     * {@code Queued}. SSU adds two waits below it - the per-peer message queue,
+     * the router's send pool, and that wait is on the line as {@code Queued}
+     * whenever the pool accounts for less than 90% of the total. SSU adds two
+     * waits below it - the per-peer message queue,
      * and the per-endpoint packet queue - and a backlog in either delays transit
      * traffic, so the severe-latency line has to say which of them it found.
      * <p>The message is passed because the two queues are not global: the one that
@@ -775,14 +777,38 @@ public abstract class TransportImpl implements Transport {
      * endpoint-wide queue after the send has already completed reports an empty
      * queue for a message that waited a minute elsewhere - measured on a live
      * router, 79 severe-latency lines and not one of them carried the clause.
+     * <p>The line built so far is passed so the segments can be joined inline when
+     * they fit and wrapped only when they do not.
      *
+     * @param head the log line as built so far
      * @param msg the message whose send is being reported
-     * @return {@code " * key: value"} segments, or an empty string when nothing
-     *         of this transport's own is queued for that message
+     * @return {@code " * key: value"} segments, inline or on a continuation line,
+     *         or an empty string when nothing of this transport's own is queued
+     *         for that message
      * @since 0.9.72+
      */
-    protected String outboundQueueClause(OutNetMessage msg) {
+    protected String outboundQueueClause(String head, OutNetMessage msg) {
         return "";
+    }
+
+    /**
+     * The wait in the router's send pool, only when it is not simply the whole
+     * send again.
+     * <p>The line already opens with the creation-to-completion duration, and on a
+     * live router every one of 62 severe-latency records printed the same value
+     * twice - 80s total, 80s queued - because the send pool holds the message for
+     * essentially all of that time. A repeated number is a line spent twice, so it
+     * is dropped unless the pool accounts for less than 90% of the wait, in which
+     * case the difference is the finding.
+     *
+     * @param allTime the creation-to-completion duration, in ms
+     * @param queueTime the part of that spent waiting in the send pool, in ms
+     * @return the segment to concatenate, or an empty string when it repeats
+     *         the total
+     * @since 0.9.72+
+     */
+    static String queueWaitClause(long allTime, long queueTime) {
+        return queueTime < allTime * 0.9 ? " * Queued: " + DataHelper.formatDuration(queueTime) : "";
     }
 
     /**
@@ -825,19 +851,30 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
-     * Puts a transport's queue segments on their own log line.
-     * <p>The severe-latency line already carries the message type, the message id
-     * and the wait in the router's send pool; the queue report is a second set of
-     * measurements, and four more segments on the first line would put it past the
-     * log column. Nothing is queued, nothing is added.
+     * Joins a transport's queue segments to the line built so far, wrapping them
+     * onto a continuation line only when the joined line would run past the log
+     * column.
+     * <p>One row is the goal: the queue segments are the same kind of measurement
+     * as the ones the line already carries, and a continuation holding a single
+     * {@code Peer queue: 61 messages} spends a line for six words. Nothing queued
+     * adds nothing.
      *
+     * @param head the line as built so far - the join is measured against its
+     *             last line
      * @param clauses the {@code " * key: value"} segments from the queue builders
-     * @return a {@code \n* } continuation line, or an empty string
+     * @return the segments inline, or on a continuation line when the joined
+     *         line would run past the log column; empty when nothing is queued
      * @since 0.9.72+
      */
-    protected static String queueReport(String clauses) {
-        return clauses.isEmpty() ? "" : "\n* " + clauses.substring(3);
+    protected static String queueReport(String head, String clauses) {
+        if (clauses.isEmpty()) {return "";}
+        int lastLine = head.lastIndexOf('\n');
+        int width = (lastLine < 0 ? head.length() : head.length() - lastLine - 1) + clauses.length();
+        return width <= LOG_LINE_LIMIT ? clauses : "\n* " + clauses.substring(3);
     }
+
+    /** The width an emitted log line is kept to. */
+    static final int LOG_LINE_LIMIT = 100;
 
     /**
      * Runs the job if the context has a job queue.

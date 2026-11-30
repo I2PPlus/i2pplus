@@ -426,7 +426,7 @@ public class TunnelPoolLeaseAssemblyTest {
     public void poolSizeIsPrintedOnlyWhenKnown() {
         Map<TunnelPool.LeaseRejection, Integer> none =
             new EnumMap<>(TunnelPool.LeaseRejection.class);
-        assertEquals("\n* Pool tunnels: 9", TunnelPool.shortfallDetail(none, 9));
+        assertEquals(" * Pool tunnels: 9", TunnelPool.shortfallDetail(none, 9));
         assertEquals("", TunnelPool.shortfallDetail(none, -1));
     }
 

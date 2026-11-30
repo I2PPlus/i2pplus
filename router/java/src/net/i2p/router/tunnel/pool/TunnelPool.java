@@ -4529,23 +4529,26 @@ public class TunnelPool {
     }
 
     /**
-     * Why the pool came out short, as one continuation line: what it was
+     * Why the pool came out short, as inline segments: what it was
      * choosing from, and what it turned away for each reason.
      * <p>"Have 3 of 8" cannot be acted on by itself. It is the same string
      * whether the pool holds three tunnels or eight tunnels it cannot
      * advertise, and those two need opposite fixes - build more tunnels, or
      * stop disqualifying the ones that exist. The tally says which, and it
      * names each reason in prose rather than as an enum constant a reader
-     * would have to look up.
+     * would have to look up. It stays on the row that already says what is
+     * short - a continuation carrying only "Pool tunnels: 1" spends a line
+     * for three words, which is what the measured records did.
      *
      * @param rejected tunnels turned away, by reason; empty when unknown
      * @param poolTunnels how many tunnels the pool was choosing from, negative
      *                    when unknown
-     * @return the continuation line, empty when there is nothing to say
+     * @return the {@code " * key: value"} segments, empty when there is nothing
+     *         to say
      * @since 0.9.72+
      */
     static String shortfallDetail(Map<LeaseRejection, Integer> rejected, int poolTunnels) {
-        StringBuilder buf = new StringBuilder("\n* ");
+        StringBuilder buf = new StringBuilder(" * ");
         boolean any = false;
         for (LeaseRejection why : LeaseRejection.values()) {
             Integer count = rejected.get(why);
@@ -9061,6 +9064,9 @@ public class TunnelPool {
      * repeat it. An exploratory pool has no destination to name, so its
      * direction is the only thing that tells its two pools apart, and it stays
      * in the prefix.
+     *
+     * @return the prefix every message about this pool leads with, never null
+     * @since 0.9.72+ the nickname is no longer bracketed
      */
     @Override
     public String toString() {
@@ -9068,16 +9074,36 @@ public class TunnelPool {
             if (_settings.isInbound()) {return "Inbound exploratory pool";}
             else {return "Outbound exploratory pool";}
         } else {
-            StringBuilder rv = new StringBuilder(32);
-            rv.append("Client pool ");
-            if (_settings.getDestinationNickname() != null) {
-                rv.append("[").append(_settings.getDestinationNickname()).append("]");
-            } else {
-                Hash d = _settings.getDestination();
-                rv.append("[").append(d != null ? d.toShortBase32() : "null").append("]");
-            }
-            return rv.toString();
+            return poolPrefix(_settings.getDestinationNickname(), _settings.getDestination());
         }
+    }
+
+    /**
+     * The log prefix for a client pool: its destination nickname when it has
+     * one, its destination hash otherwise.
+     * <p>The nickname is deliberately not bracketed. Brackets in a log line are
+     * reserved for hashes, and the console linkifier reads any bracketed
+     * 8-character token as a lease set, so a nickname like {@code ZzzOTtra}
+     * becomes a link to a destination that does not exist. The hash form is
+     * bracketed because there the link is the right one.
+     *
+     * @param nickname the client's destination nickname, or null
+     * @param dest the client's destination hash, or null before it is known
+     * @return the prefix, never null; "unknown destination" when neither name
+     *         is known
+     * @since 0.9.72+
+     */
+    static String poolPrefix(String nickname, Hash dest) {
+        StringBuilder rv = new StringBuilder(32);
+        rv.append("Client pool ");
+        if (nickname != null) {
+            rv.append(nickname);
+        } else if (dest != null) {
+            rv.append('[').append(dest.toShortBase32()).append(']');
+        } else {
+            rv.append("unknown destination");
+        }
+        return rv.toString();
     }
 
     /**

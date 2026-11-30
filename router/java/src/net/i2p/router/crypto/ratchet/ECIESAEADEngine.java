@@ -400,7 +400,7 @@ public final class ECIESAEADEngine {
                 _context.statManager().updateFrequency("crypto.eciesAEAD.decryptFailed");
                 if (_log.shouldWarn()) {
                     _log.warn("ECIES decryption failed -> The MAC check failed on a known tag" +
-                              "\n* Tag: " + st.fingerprint() + " * Nonce: " + key.getNonce());
+                              " * Tag: " + st.fingerprint() + " * Nonce: " + key.getNonce());
                 }
             }
         }

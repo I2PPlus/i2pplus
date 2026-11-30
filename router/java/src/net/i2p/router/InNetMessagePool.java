@@ -322,8 +322,8 @@ public class InNetMessagePool implements Service {
                 // with this one - the pool's id is the XOR'd one.
                 MessageValidator validator = _context.messageValidator();
                 double fp = validator.getFalsePositiveRate();
-                line += "\n* Duplicates: " + validator.getDuplicateCount() +
-                        (fp > 0 ? " * False positive rate: " + fp : "");
+                line += " * Duplicates: " + validator.getDuplicateCount() +
+                        (fp > 0 ? "\n* False positive rate: " + fp : "");
             }
             if (_log.shouldInfo()) {
                 _log.info(line);

@@ -22,8 +22,9 @@ import org.junit.Test;
  * because a slow send is normally held by the peer it is going to - window
  * closed, packets awaiting ACKs, or a peer still being established - while
  * every sender queue is empty. So the peer's own queue is reported too, via
- * {@link TransportImpl#peerQueueClause(int, long)}, and the two queues share a
- * continuation line so the line stays inside the log column.
+ * {@link TransportImpl#peerQueueClause(int, long)}, and the two queues join the
+ * line inline when they fit, wrapping only when the joined line would run past
+ * the log column.
  *
  * @since 0.9.72+
  */
@@ -88,7 +89,7 @@ public class SendQueueClauseTest {
         String clause = TransportImpl.queueClause(674, 62_000);
         String line = "Severe send latency -> 111s from creation to completion"
                       + "\n* Type: TunnelDataMessage * MsgID: 705976933"
-                      + " * Queued: 62s" + clause;
+                      + TransportImpl.queueWaitClause(111_000, 62_000) + clause;
         assertTrue("joined as key-value segments: " + line,
                    line.contains(" * Queued: 62s * Sender queue: 674"));
         assertFalse("no brackets: " + line, line.contains("["));
@@ -158,29 +159,66 @@ public class SendQueueClauseTest {
      */
     @Test
     public void testEmptyReportAddsNoLine() {
-        assertEquals("", TransportImpl.queueReport(""));
+        assertEquals("", TransportImpl.queueReport("Severe send latency -> 80s", ""));
     }
 
     /**
-     * Both queues together stay inside the log column: the report is its own
-     * continuation line, not four more segments on the line that already
-     * carries the type, the message id and the send-pool wait.
+     * A queue report that fits joins the line it belongs to: a continuation
+     * holding one segment spends a line for six words, and the measured records
+     * did exactly that - 62 of them carried a lone "Peer queue: N messages"
+     * under a line that had room beside it.
      */
     @Test
-    public void testBothQueuesGetTheirOwnLine() {
+    public void testQueueReportStaysInlineWhenItFits() {
+        String head = "Severe send latency -> 80s from creation to completion" +
+                      "\n* Type: TunnelDataMessage * MsgID: 705976933";
+        String report = TransportImpl.queueReport(head, TransportImpl.peerQueueClause(61, 0));
+        assertTrue("joined inline: " + report, report.startsWith(" * Peer queue: 61 messages"));
+        String last = head.substring(head.lastIndexOf('\n') + 1) + report;
+        assertTrue("within the log column: " + last.length(), last.length() <= 100);
+    }
+
+    /**
+     * A report that would run the row past the column is wrapped onto its own
+     * continuation line, and the wrapped line still fits in it - the segments
+     * are re-joined after the wrap to check that, not assumed.
+     */
+    @Test
+    public void testLongReportWraps() {
+        String head = "Severe send latency -> 5m 12s from creation to completion" +
+                      "\n* Type: TunnelDataMessage * MsgID: 705976933 * Send: 5m 12s";
         String clauses = TransportImpl.queueClause(1024, 62_000) +
                          TransportImpl.peerQueueClause(12, 302_000);
-        String report = TransportImpl.queueReport(clauses);
+        String report = TransportImpl.queueReport(head, clauses);
         assertTrue("opens its own line: " + report, report.startsWith("\n* "));
-        String line = "Severe send latency -> 5m 12s from creation" +
-                      "\n* Type: TunnelDataMessage * MsgID: 705976933" +
-                      " * Queued: 5m 12s" + report;
-        for (String s : line.split("\n")) {
-            assertTrue("within the log column: " + s, s.length() <= 100);
-        }
+        String last = head.substring(head.lastIndexOf('\n') + 1) + report.substring(3);
+        assertTrue("joined inline it would run to " + last.length() + " columns",
+                   last.length() > 100);
+        String wrapped = report.substring(3);
+        assertTrue("the wrapped line fits: " + wrapped.length(), wrapped.length() <= 100);
         assertTrue("both queues present: " + report,
                    report.contains("Sender queue: 1024 packets") &&
                    report.contains("Peer queue: 12 messages"));
         assertFalse("no brackets: " + report, report.contains("["));
+    }
+
+    /**
+     * The send-pool wait is dropped when it repeats the total: every one of 62
+     * measured records printed "80s from creation to completion" and then
+     * "Queued: 80s", the same number twice on one row.
+     */
+    @Test
+    public void testQueuedIsDroppedWhenItRepeatsTheTotal() {
+        assertEquals("", TransportImpl.queueWaitClause(80_000, 80_000));
+        assertEquals("", TransportImpl.queueWaitClause(80_000, 79_000));
+    }
+
+    /**
+     * Where the pool is not the whole wait, the difference is the finding and
+     * stays on the line with its unit.
+     */
+    @Test
+    public void testQueuedSurvivesWhenItDiffers() {
+        assertEquals(" * Queued: 12s", TransportImpl.queueWaitClause(80_000, 12_000));
     }
 }

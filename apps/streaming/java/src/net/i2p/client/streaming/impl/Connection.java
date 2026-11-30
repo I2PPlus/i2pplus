@@ -6550,10 +6550,9 @@ synchronized boolean checkRetransmitStall() {
                 _log.warnThrottled("connStalled",
                                    "Oldest unacked packet stalled -> Forcing disconnect for " +
                                    getRemotePeerString() +
-                                   "\n* Stalled on this path: " +
-                                   DataHelper.formatDuration(now - anchor) +
+                                   " * Stalled on this path: " + DataHelper.formatDuration(now - anchor) +
                                    (anchor == createdOn ? "" :
-                                    " * Packet unacked for: " +
+                                    "\n* Packet unacked for: " +
                                     DataHelper.formatDuration(now - createdOn)));
                 return true;
             }
