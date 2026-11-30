@@ -123,8 +123,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /** Period for long-term bandwidth stats. */
     static final long STAT_PERIOD_LONG = RateConstants.TEN_MINUTES;
     /**
-     * Max history samples for sparklines (120 samples @ 15s = 30min; transport thread params sample
-     * every 5s = 10min).
+     * Max history samples for sparklines. 120 samples at the 15s cycle is 30
+     * minutes of history; the transport thread params sample every 5s, so the
+     * same 120 samples cover 10 minutes.
      */
     static final int MAX_HISTORY = 120;
 
@@ -3292,8 +3293,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * Recent streaming retransmission rate for this tuning cycle.
          * <p>One place to compute the rate so every streaming param asks the
          * same question with the same units, instead of each one re-inventing
-         * a threshold against {@code sendDuplicateSize} (a mean message size
-         * in bytes, not a rate — see {@code STREAM_LOSSY_RATE}).
+         * a threshold against {@code sendDuplicateSize}, a mean message size
+         * in bytes and not a rate — see {@code STREAM_LOSSY_RATE}.
          *
          * @param ctx the router context
          * @return retransmission rate in [0.0, 1.0], or NaN when there is no signal
@@ -3320,8 +3321,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * <em>not</em> an event count delta — event count always increments by 1 per call.
          * {@link #getAdditionalStat} returns {@code getAverageValue()} = average of emitted
          * rates, which is the correct success percentage. Do NOT use
-         * {@link #getAdditionalEventCount} here — it returns the call count (always 1.0
-         * when all three stats are emitted together), not the rate value.
+         * {@link #getAdditionalEventCount} here — it returns the call count,
+         * always 1.0 when all three stats are emitted together, not the rate value.
          *
          * @param ctx the router context
          * @return success rate as 0.0–1.0, or NaN if no build events
@@ -3621,8 +3622,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         /**
          * Auto-revert to the factory default when system health is severely degraded.
-         * <p>Uses {@link #_factoryDefault} (the code-level default captured at
-         * construction time) rather than {@link #_defaultValue} which may have
+         * <p>Uses {@link #_factoryDefault}, the code-level default captured at
+         * construction time, rather than {@link #_defaultValue} which may have
          * been overwritten by stale persisted values from {@link #refreshDefault}.
          * The reverted value is persisted to autotune.config so that
          * {@link #refreshDefault} will not undo it on subsequent cycles.
@@ -5529,8 +5530,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * busy-spin: the pumper enforces a minimum idle iteration time, so lowering
      * the rate curbs busy-spin even when selector wakeups defeat the select()
      * timeout. Target: raise the ceiling when real I/O is flowing so work is
-     * never throttled, hold when idle (observed rate tracks the cap while the
-     * limiter is engaged), and settle back to default.
+     * never throttled, hold when idle - the observed rate tracks the cap while
+     * the limiter is engaged - and settle back to default.
      */
     private class PumperIdleLpsParam extends BaseParam {
 
@@ -6039,13 +6040,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes inbound packet receive worker shards ({@code i2p.streaming.receiveWorkerThreads}).
-     * Grows the per-destination dispatch pool while producers are blocked on a full
-     * receive shard queue (throughput: a slow connection no longer stalls the session
-     * notifier, more connections are processed in parallel), and reclaims threads when
-     * the shard queue stays near-empty (latency: only as many threads as the traffic
-     * needs). Refuses to shrink while the path is lossy so retransmission traffic keeps
-     * its dispatch capacity (reliability). Live dispatchers are resized immediately via
+     * Tunes the count of inbound packet receive worker shards, the
+     * {@code i2p.streaming.receiveWorkerThreads} setting. Grows the
+     * per-destination dispatch pool while producers are blocked on a full receive
+     * shard queue - throughput, since a slow connection then no longer stalls the
+     * session notifier and more connections are processed in parallel - and
+     * reclaims threads while the shard queue stays near-empty, so the pool holds
+     * only as many threads as the traffic needs. Refuses to shrink while the path
+     * is lossy, so retransmission traffic keeps its dispatch capacity. Live
+     * dispatchers are resized immediately via
      * {@code I2PSocketManagerFull.resizeReceiveWorkers}.
      * Primary signal: {@code stream.receiveBacklogged}. Cross-refs: {@code stream.receiveQueueDepth},
      * {@code stream.rtxRatio}, {@code jobQueue.jobLag}.
@@ -6714,11 +6717,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * bandwidth-delay product fell below current, but that bandwidth is measured
      * <i>through</i> the current ceiling: on a capped connection a low average
      * is an artifact of the cap, not evidence the cap should drop, and ratcheting
-     * the cap down on that artifact produced a down-only spiral (a sub-ceiling
+     * the cap down on that artifact produced a down-only spiral: a sub-ceiling
      * bandwidth read-out justifies shrinking the cap, which lowers the read-out
-     * further, ...).
-     * <p>The ceiling therefore shrinks ONLY on hard negative signals (duplicate
-     * retransmits, gateway congestion, memory pressure) and climbs on a clean
+     * further, and so on.
+     * <p>The ceiling therefore shrinks ONLY on hard negative signals - duplicate
+     * retransmits, gateway congestion, memory pressure - and climbs on a clean
      * path, bounded upward and gated on heap headroom so a large jump can never
      * be the event that pushes the heap into pressure.
      * <p>The clean-path climb is hyper-responsive: with strong headroom
@@ -7040,13 +7043,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Tunes the global max window size ceiling for all streaming connections.
      * Higher = more in-flight data, higher peak throughput, but more memory
      * and worse loss recovery when congestion hits.  Adjusted based on loss,
-     * congestion, and memory pressure so the cap lifts off clean paths (letting
-     * a fast pipe actually reach it) and only comes back down under hard
+     * congestion, and memory pressure so the cap lifts off clean paths, letting
+     * a fast pipe actually reach it, and only comes back down under hard
      * negative signals, without over-committing memory on constrained routers.
-     * The ceiling spans the full streaming range up to the absolute cap (8192,
-     * mirroring streaming's ABSOLUTE_MAX_WINDOW) so that on low-RTT,
-     * high-bandwidth paths the window can reach ~15.7 MB/s
-     * (8192 messages &times; 1730 bytes / 0.89 s RTT).
+     * The ceiling spans the full streaming range up to the absolute cap of 8192,
+     * mirroring streaming's ABSOLUTE_MAX_WINDOW, so that on a low-RTT,
+     * high-bandwidth path the window can reach ~15.7 MB/s - 8192 messages
+     * &times; 1730 bytes over a 0.89 s RTT.
      */
     private class TimerThreadsParam extends BaseParam {
 
@@ -7984,8 +7987,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>Primary signal: {@code ntcp.sendTime} (ms). Cross-refs:
      * {@code ntcp.writeQueueFull}, {@code ntcp.sendQueueSize},
      * {@code jobQueue.jobLag}.
-     * <p>Increases when send path is congested (high send time + queue
-     * buildup). Decreases when send path is fast and queue is empty.
+     * <p>Increases when the send path is congested - high send time plus queue
+     * buildup. Decreases when the send path is fast and the queue is empty.
      *
      * @since 0.9.70+
      */
@@ -8054,8 +8057,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * UDP packet handler thread count. Dynamically adjusts based on
      * packet processing latency and transit load.
-     * <p>Primary signal: {@code udp.pushTime} (ms, time to push packet
-     * to handler). Cross-refs: {@code tunnel.participating InBps},
+     * <p>Primary signal: {@code udp.pushTime}, the milliseconds to push a packet
+     * to a handler. Cross-refs: {@code tunnel.participating InBps},
      * {@code jobQueue.jobLag}, system load, memory pressure.
      * <p>Increases when push time is high and CPU/system have headroom.
      * Decreases when push time is low and no heavy transit. Supports
@@ -8578,10 +8581,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * the 1-minute sendProcessingTime average stays above this for the sustain
      * window, tunnel requests are rejected as transient overload.
      * <p>
-     * The target tracks the router's *stable* processing baseline (10-minute
-     * average), not the live spiking value, so a router that routinely runs at
+     * The target tracks the router's *stable* processing baseline, the 10-minute
+     * average, not the live spiking value, so a router that routinely runs at
      * higher latency raises its own threshold instead of throttling on its
-     * normal (recoverable) load — while a router under genuine, sustained
+     * normal recoverable load — while a router under genuine, sustained
      * congestion still trips the throttle. Floor/ceiling keep protection on.
      */
     private class MessageProcessingThrottleParam extends BaseParam {
@@ -8617,9 +8620,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          *
          * <p>This exists because the units of the Tuner's raw integers were only
          * ever inferred: the logged clamp showed target 1500 against min 2000, and
-         * observed 38-55 ms, and those two are consistent with 0.1 ms units (making
-         * the min 200 ms) or with ms units and a different reading, but not with
-         * both at once. A stat whose value is the target as computed settles it
+         * observed 38-55 ms, and those two are consistent with 0.1 ms units, which
+         * make the min 200 ms, or with ms units and a different reading, but not
+         * with both at once. A stat whose value is the target as computed settles it
          * from the next window instead of another round of inference.
          *
          * @since 0.9.71+
@@ -9491,11 +9494,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /**
      * Congestion avoidance growth rate factor.
-     * Higher Tuner value = faster window growth (maps to lower code factor,
-     * i.e. fewer ACKs per window increment). Range [1,4] limits code factors
-     * 1-4 so growth is never slower than 1/4th per ACK, which avoids the
-     * pathologically slow settings the old [1,16] range allowed.
-     * Primary signal: {@code stream.con.sendDuplicateSize} (retransmit pressure).
+     * Higher Tuner value = faster window growth, since a higher value maps to a
+     * lower code factor, meaning fewer ACKs per window increment. Range [1,4]
+     * limits code factors 1-4 so growth is never slower than 1/4th per ACK,
+     * which avoids the pathologically slow settings the old [1,16] range allowed.
+     * Primary signal: {@code stream.con.sendDuplicateSize}, retransmit pressure.
      */
     private class CongestionAvoidanceGrowthParam extends BaseParam {
 
@@ -10249,10 +10252,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /**
      * Maximum SYN sends before giving up on a handshake.
-     * SYN retransmission uses a fixed RTO interval (no exponential backoff
-     * — there's no congestion to manage before the connection establishes),
-     * so the total SYN budget equals maxSynResends * the inter-SYN interval and
-     * should roughly fill the connect() timeout (30s by default).
+     * SYN retransmission uses a fixed RTO interval - there is no congestion to
+     * manage before the connection establishes - so the total SYN budget equals
+     * maxSynResends * the inter-SYN interval and should roughly fill the
+     * connect() timeout, 30s by default.
      * Raise when connects are failing on slow/lossy paths.
      *
      * @since 0.9.70+
@@ -10326,10 +10329,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * Elastic, demand-following cap on concurrent streams shared by the streaming
      * subsystem. Normally the streaming jar uses the user-configured
-     * {@code i2p.streaming.maxConcurrentStreams} (captured at init); this param
-     * pushes the override UP as legitimate demand or cap-refusals appear (so bursts
-     * on locally hosted services and the HTTP proxy are not dropped), and only steps
-     * it DOWN under true router starvation (job-lag + congestion). The
+     * {@code i2p.streaming.maxConcurrentStreams}, captured at init; this param
+     * pushes the override UP as legitimate demand or cap-refusals appear, so
+     * bursts on locally hosted services and the HTTP proxy are not dropped, and
+     * only steps it DOWN under true router starvation - job lag plus congestion.
+     * The
      * <em>effective</em> cap in the streaming jar is {@code min(configured, override)},
      * so the Tuner can never exceed a user ceiling. Malicious floods are handled at
      * the refusal layer (SYN-rate gate + 24h auto-ban), not by crippling this cap.
@@ -10373,10 +10377,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         /**
          * Read the current effective override the Tuner believes is in force.
-         * <p>An override of 0 means the Tuner has never armed (the user's configured
-         * per-host maxConcurrent ceiling governs). The framework derives the persisted
-         * default from this value and force-applies it on the first tick, so reporting
-         * 0 here would clamp the default to {@code _min} (16) and silently cripple a
+         * <p>An override of 0 means the Tuner has never armed, so the user's
+         * configured per-host maxConcurrent ceiling governs. The framework derives
+         * the persisted default from this value and force-applies it on the first
+         * tick, so reporting 0 here would clamp the default to {@code _min} at 16
+         * and silently cripple a
          * healthy tracker to 16 concurrent streams. Instead we report the top of the
          * working range ({@code ConnectionOptions#getMaxMaxConcurrentStreams()}):
          * first tick then sees initial == runtime == ceiling and the Tuner stays
@@ -10404,9 +10409,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * job is to keep legitimate streams flowing on locally hosted services and the
          * HTTP proxy while the router stays responsive. Refusals and rising demand
          * therefore push the ceiling UP toward the user's configured {@code maxConcurrent}
-         * ceiling (the streaming layer {@code min(user, override)} never lets us exceed
-         * it); only genuine latency/distress pulls it DOWN, and only one step at a time.
-         * <p>Signals consumed (all registered live streaming / system stats):
+         * ceiling, since the streaming layer's {@code min(user, override)} never
+         * lets us exceed it; only genuine latency or distress pulls it DOWN, and
+         * only one step at a time.
+         * <p>Signals consumed, all registered live streaming or system stats:
          * <ul>
          *   <li>{@code stream.con.throttledHour}/{@code stream.con.throttledMinute} —
          *       streams turned away by the "Dropped for conn limit" guard in the last
@@ -10705,8 +10711,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * Idle target for the NetDB max concurrent searches param.
      * <p>Mirrors the untuned default in
-     * {@link net.i2p.router.networkdb.kademlia.IterativeSearchJob} (16, or 4 on a
-     * slow router). A quiet router settles here rather than at the hard
+     * {@link net.i2p.router.networkdb.kademlia.IterativeSearchJob}: 16, or 4 on
+     * a slow router. A quiet router settles here rather than at the hard
      * {@code min}, so the router keeps enough search capacity to resolve a cold
      * destination without ramping up from the floor one slot per cycle.
      *
@@ -10855,12 +10861,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * LeaseSet lookup deadline cap (ms).
+     * LeaseSet lookup deadline cap, in ms.
      * Adaptive: targets ~4x the observed client.leaseSetFoundRemoteTime so client
-     * connects don't stall behind a doomed LeaseSet search (streaming retransmits
-     * paper over the miss). RouterInfo lookups are unaffected.
-     * Grows toward the ceiling when failing lookups run up against the deadline
-     * (client.leaseSetFailedRemoteTime near the cap), and won't shrink while
+     * connects don't stall behind a doomed LeaseSet search, which streaming
+     * retransmits paper over. RouterInfo lookups are unaffected.
+     * Grows toward the ceiling when failing lookups run up against the deadline,
+     * meaning client.leaseSetFailedRemoteTime near the cap, and won't shrink while
      * LeaseSet lookups are failing or the system is congested.
      */
     private class LsLookupTimeoutParam extends BaseParam {
@@ -10961,17 +10967,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * RouterInfo lookup deadline cap (ms), used for transit next-hop lookups.
-     * Adaptive: targets ~6x the observed {@code netDb.successTime} (average time for a
-     * successful NetDb lookup, RouterInfo AND LeaseSet) so transit messages don't
+     * RouterInfo lookup deadline cap, in ms, used for transit next-hop lookups.
+     * Adaptive: targets ~6x the observed {@code netDb.successTime}, the average
+     * time of a successful NetDb lookup of a RouterInfo or a LeaseSet, so transit
+     * messages don't
      * stall behind a doomed search for a missing/unreachable peer. A shorter cap
      * lets the source reroute instead of holding the message for the full window.
      * Grows toward the ceiling when failing RI lookups run up against the deadline
      * ({@code netDb.lookupsFailedRouterInfo} elevated and {@code netDb.failedTime} near the cap),
      * and won't shrink while lookups are failing or the system is congested.
      * Range widened to 8s: BuildHandler drops transit builds when the next-hop
-     * lookup exceeds the cap (no reject is sent, so the originator burns its full
-     * request timeout), and a truncated-but-viable search directly inflates the
+     * lookup exceeds the cap - no reject is sent, so the originator burns its full
+     * request timeout - and a truncated-but-viable search directly inflates the
      * network-wide build timeout rate.
      */
     private class RiLookupTimeoutParam extends BaseParam {
@@ -11739,10 +11746,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /**
      * Build request reply timeout.
-     * <p>Primary signal: {@code tunnel.buildTimeoutRate} (0-100, 1-minute average
-     * timeout percentage).  The ratio is volume-independent — 5 timeouts in 10
-     * builds (50%) correctly triggers a ramp, while 5 timeouts in 200 builds
-     * (2.5%) does not.  The raw expire count ({@code tunnel.buildClientExpire})
+     * <p>Primary signal: {@code tunnel.buildTimeoutRate}, a 1-minute average
+     * timeout percentage from 0 to 100.  The ratio is volume-independent — 5
+     * timeouts in 10 builds, 50%, correctly triggers a ramp, while 5 timeouts in
+     * 200 builds, 2.5%, does not.  The raw expire count
+     * {@code tunnel.buildClientExpire}
      * inflates with build volume and causes the tuner to over-react at scale.
      * <p>Secondary signals: concurrentBuilds (storm detection),
      * buildSuccessRate (overall health), testSuccessTime (actual tunnel latency),
@@ -11949,11 +11957,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * {@code jobQueue.jobLag}, {@code udp.avgSendWindow}, {@code udp.congestionOccurred},
      * {@code tunnel.buildRequestTime}, {@code tunnel.buildHandler.queueSize},
      * {@code tunnel.nextHopLookupSuccessTime}, {@code router.tunnelBacklog}.
-     * <p>Increases when builds fail or hit banned/rejected peers (need more
-     * attempts to find cooperative peers). Decreases only under transport
-     * congestion, CPU pressure, or handler backup.  The old death-spiral
-     * path (decrease on low success + slow builds) is replaced with an
-     * increase — when success is low, we need more volume to find good peers.
+     * <p>Increases when builds fail or hit banned or rejected peers, since more
+     * attempts are needed to find cooperative ones. Decreases only under
+     * transport congestion, CPU pressure, or handler backup.  The old
+     * death-spiral path - decrease on low success plus slow builds - is replaced
+     * with an increase: when success is low, we need more volume to find good peers.
      * Uses 2x step for aggressive increase during ban-hit cascades.
      *
      * @since 0.9.70+
@@ -12304,8 +12312,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * responsive netdb means demand exceeds concurrency, so the limit rises
      * aggressively — lowering it there ratchets toward the floor and converts
      * resolvable lookups into build drops. The limit only falls when lookups
-     * are genuinely slow while nothing is queued (netdb overload, spare
-     * vetting is pure cost).
+     * are genuinely slow while nothing is queued - netdb overload, where spare
+     * vetting is pure cost.
      *
      * @since 0.9.70+
      */
@@ -13386,8 +13394,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * window below the anti-ratchet idle floor (the stable default) — the 64KB
      * floor that previously froze CWIN is only reachable via memory pressure,
      * and growth always wins under congestion. The stale-ratchet recovery
-     * climbs any value parked below the idle floor back up (a leftover low
-     * ratchet cannot permanently cap the CWIN), and the clean-path pre-ramp
+     * climbs any value parked below the idle floor back up, so a leftover low
+     * ratchet cannot permanently cap the CWIN, and the clean-path pre-ramp
      * climbs a healthy, non-idle window toward the ceiling so a fast pipe is
      * never capped by the transport window.
      *
@@ -13480,9 +13488,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * matching the pattern of {@link #sendWindowTarget}.
      * <p>Clean-path increases are exponential: a cycle adds
      * {@code max(step, current / 4)}, so a healthy cap climbs from the
-     * recovery floor to {@code max} in ~8 cycles (~2 minutes on the 15s
-     * slow cycle) instead of one linear {@code step} per cycle (48 cycles,
-     * 12 minutes), unlocking slow start's exponential ramp on high-BDP paths
+     * recovery floor to {@code max} in ~8 cycles, about 2 minutes on the 15s
+     * slow cycle, instead of one linear {@code step} per cycle - 48 cycles,
+     * 12 minutes - unlocking slow start's exponential ramp on high-BDP paths
      * much sooner. Near {@code min} the term degenerates to the linear
      * {@code step}, and shrink branches are untouched: loss still pulls the
      * cap back fast. Health dampening in {@code BaseParam.update()} still
@@ -14295,8 +14303,8 @@ protected int computeTarget(double observed) {
      * While most rounds fail the window grows instead — the successful-test RTT
      * only samples the rounds that already finished inside it, so it cannot
      * describe the rounds that did not. See {@link #testWindowCeilingTarget}.
-     * Cross-refs: {@code tunnel.testFailedTime} (failing tests), {@code tunnel.testPeriod} (the
-     * window actually applied by TestJob).
+     * Cross-refs: {@code tunnel.testFailedTime} for failing tests, and
+     * {@code tunnel.testPeriod} for the window actually applied by TestJob.
      */
     private class TestJobMaxPeriodParam extends BaseParam {
 
@@ -14538,8 +14546,8 @@ protected int computeTarget(double observed) {
 
     /**
      * Pure decision logic for the Tuner-managed inbound receive-worker default
-     * ({@code i2p.streaming.receiveWorkerThreads}). Extracted (package-visible,
-     * static) so unit tests can exercise the policy without a live
+     * {@code i2p.streaming.receiveWorkerThreads}. Extracted as package-visible
+     * static methods so unit tests can exercise the policy without a live
      * {@link RouterContext}.
      * <p>Signals:
      * <ul>
@@ -14558,10 +14566,10 @@ protected int computeTarget(double observed) {
      * so parallelize the inflow (throughput).
      * <li>Never shrink while the path is lossy ({@code rtxRatio > 50}): the
      * retransmission burst still needs its dispatch capacity, and shrinking
-     * under loss risks re-backlogging a just-relieved queue (reliability).
-     * <li>Slowly reclaim a shard when the queue holds near-empty ({@code queueDepth
-     * <= 0.25}) with no growth veto active — a leaner pool keeps the same
-     * latency (latency). The probe requires real (non-NaN) observations, so a
+     * under loss risks re-backlogging a just-relieved queue.
+     * <li>Slowly reclaim a shard when the queue holds near-empty,
+     * {@code queueDepth <= 0.25}, with no growth veto active — a leaner pool
+     * keeps the same latency. The probe requires real observations, not NaN, so a
      * genuinely idle manager is left alone rather than churned.
      * </ul>
      *
@@ -14608,11 +14616,12 @@ protected int computeTarget(double observed) {
      * A non-zero rate means the accept loop is closing excess inbound
      * connections (zero bytes) because the cap is too low; this is the primary
      * "raise" signal and the direct observable of the empty-response symptom.</li>
-     * <li>{@code activeThreads} — {@code i2ptunnel.clientRunner.activeThreads} (60s avg
-     * of true executor load). When it pins near {@code maxRunner} the executor is
+     * <li>{@code activeThreads} — {@code i2ptunnel.clientRunner.activeThreads},
+     * a 60s average of true executor load. When it pins near {@code maxRunner} the
+     * executor is
      * saturated, so raising the connection cap would only pile onto a busy pool.</li>
-     * <li>{@code current}/{@code min}/{@code max} — the current default (per-tunnel
-     * overrides are untouched), floor, and ceiling.</li>
+     * <li>{@code current}/{@code min}/{@code max} — the current default, leaving
+     * per-tunnel overrides untouched, plus the floor and the ceiling.</li>
      * </ul>
      * <p>Policy: any shed (admission-gate overflow or executor-full rejection) is the
      * unambiguous overload signal — grow the gate decisively and fast so excess
@@ -14675,9 +14684,9 @@ protected int computeTarget(double observed) {
      * Tunes the Tuner-managed default per-tunnel cap on server handler threads.
      * Primary signal: serverHandler.queueDepth (tasks waiting for a handler thread).
      * Cross-refs: {@code jobQueue.jobLag} (CPU pressure), serverHandler.blockingHandleTime.
-     * <p>Each server tunnel owns a private handler pool sized at most this cap
-     * (unless the tunnel sets an explicit {@code i2ptunnel.server.threads}
-     * override); the pools are summed under the global budget tuned by
+     * <p>Each server tunnel owns a private handler pool sized at most this cap,
+     * unless the tunnel sets an explicit {@code i2ptunnel.server.threads}
+     * override; the pools are summed under the global budget tuned by
      * {@link I2PTunnelServerHandlerThreadsParam}. The cap is that budget divided
      * across the server tunnels which have to share it, so the ceilings sum to
      * the budget instead of every tunnel being allowed all of it - see
@@ -14738,8 +14747,8 @@ protected int computeTarget(double observed) {
      * I2PSocket per queued task; too small a buffer rejects connections under
      * load even though the handler pool is not yet saturated.
      * <p>
-     * Policy: grow toward the ceiling as the observed backlog (queueDepth, 60s
-     * avg) approaches the current capacity, grow a little when backlog &gt;50 but
+     * Policy: grow toward the ceiling as the observed backlog, queueDepth over
+     * 60s, approaches the current capacity, grow a little when backlog &gt;50 but
      * still clear of the cap and no CPU pressure, and shrink back toward the
      * floor when the backlog is consistently near-empty.
      */
@@ -15679,8 +15688,8 @@ protected int computeTarget(double observed) {
          * ≤1s → 1.0, 4s → 0.5, ≥10s → 0.0.
          * <p>Anchored on what the router itself treats as normal versus
          * congested: {@code RouterThrottleImpl} documents ~25ms for NTCP and
-         * ~1000ms for SSU as ordinary (SSU includes ack time and can be much
-         * more than RTT), and starts refusing participating tunnel requests once
+         * ~1000ms for SSU as ordinary, since SSU includes ack time and can be
+         * much more than RTT, and starts refusing participating tunnel requests once
          * the smoothed average passes {@code maxProcessingTime} — 2000ms, 3000ms
          * on slow systems.  {@code BuildExecutor} likewise backs builds off above
          * a 2000ms average.  The old mapping reached 0.0 at 5000ms, only 2.5×
@@ -15715,8 +15724,8 @@ protected int computeTarget(double observed) {
          * pool tunnel builds actually draw from.  Up to
          * {@link #GHOST_TIER_FREE} of the tier excluded is free; the factor then
          * ramps to 0.0 at {@link #GHOST_TIER_ZERO}.
-         * <p>Fraction, not absolute count: marks accrue routinely (a few per
-         * minute against multi-minute cooldowns), expire on their own, and clear
+         * <p>Fraction, not absolute count: marks accrue routinely, a few per
+         * minute against multi-minute cooldowns, expire on their own, and clear
          * the moment the peer answers, so any fixed count threshold fires on every
          * healthy router — which is what pinned the composite to 0%. Scaling by the
          * tier keeps a large router free while still catching the case that
@@ -16712,8 +16721,8 @@ protected int computeTarget(double observed) {
 
     /**
      * Tunes the high-load CPU threshold in RequestThrottler.
-     * <p>Intentionally static — CPU threshold is system-dependent (depends on
-     * core count and hardware), not load-reactive.  Autotuning is present for
+     * <p>Intentionally static — the CPU threshold depends on core count and
+     * hardware and is not load-reactive.  Autotuning is present for
      * UI consistency with other params.
      *
      * @since 0.9.70+
@@ -16742,10 +16751,10 @@ protected int computeTarget(double observed) {
     /**
      * Tunes the moderate-load job lag threshold in RequestThrottler.
      * Controls when low-share peers start being disconnected.
-     * <p>Independently tunes based on observed jobLag (not derived from
-     * {@link RequestThrottler#getHighLoadLagMs}) to avoid lockstep
-     * oscillation with {@link RequestHighLoadLagParam}.  Uses a secondary
-     * signal ({@code jobQueue.readyJobs}) to break coupling when both params
+     * <p>Independently tunes based on observed jobLag, not derived from
+     * {@link RequestThrottler#getHighLoadLagMs}, to avoid lockstep
+     * oscillation with {@link RequestHighLoadLagParam}.  Uses the secondary
+     * signal {@code jobQueue.readyJobs} to break coupling when both params
      * share the same primary lag signal.
      * <p>Hysteresis dead-band: tighten when avg jobLag &gt; 100ms OR
      * readyJobs &gt; 20; loosen when avg jobLag &lt; 30ms AND readyJobs &lt; 5.
