@@ -949,10 +949,12 @@ class FloodfillVerifyStoreJob extends JobImpl {
             if (_log.shouldWarn()) {
                 LeaseSet ls = _facade.lookupLeaseSetLocally(_key);
                 String tunnelName = ls != null ? _facade.getTunnelName(ls.getDestination()) : "";
-                String name = !tunnelName.isEmpty() ? " for \'" + tunnelName + "\'" : "";
-                _log.warn("Floodfill Verify timed out -> Ignoring [" + _target.toShortBase64() +
-                          "] and selecting a different floodfill" +
-                          "\n* LeaseSet: [" + _key.toShortBase32() + "]" + name);
+                // The lease set hash is what this store was for and the only part of the
+                // line the console links; the tunnel name is a convenience beside it, when known.
+                String what = tunnelName.isEmpty() ? '[' + _key.toShortBase32() + ']'
+                                                   : '\'' + tunnelName + "' [" + _key.toShortBase32() + ']';
+                _log.warn("Floodfill Verify of " + what + " timed out -> Ignoring [" +
+                          _target.toShortBase64() + "] and trying another floodfill");
             }
             if (_attempted < MAX_PEERS_TO_TRY) {
                 // Don't resend, simply rerun FVSJ.this inline and chose somebody besides _target for verification
