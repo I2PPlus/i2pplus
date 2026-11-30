@@ -7830,7 +7830,7 @@ msgid "Maximum number of packets retransmitted in one retransmit pass. This is n
 msgstr "Paketin uudelleenlähetysten enimmäismäärä ennen yhteyden luovuttamista. Suuremmat arvot parantavat luotettavuutta hävikkillisillä yhteyksillä, mutta viivästyttävät epäonnistumisen tunnistamista. [Oletus on 32]"
 
 msgid "The maximum Retransmission TimeOut in milliseconds after exponential backoff (doubling). Caps how long the sender waits before attempting retransmission during severe congestion. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 8000 (8s)]"
-msgstr "Enimmäis uudelleenlähetysaikakatkaisu eksponentiaalisen backoffin jälkeen. [Oletus 30000 (30s)] [Default is 30000 (30s)] [Oletusarvo on 30 000 (30 s)] [Oletusarvo on 30 000 (30 s)] [Oletusarvo on 30 000 (30 s)]. [Oletusarvo on 8000 (8s)"
+msgstr "Enimmäis uudelleenlähetysaikakatkaisu eksponentiaalisen backoffin jälkeen. [Oletusarvo on 8000 (8 s)]"
 
 msgid "Maximum round-trip time in milliseconds for streaming connections. Caps the computed RTT to prevent pathological timeout values after network disturbances. The Tuner owns this value and changes it on the <a href=/tuning>Tuning page</a>; writing it in this file does not change it. [Default is 10000 (10 seconds)]"
 msgstr "Suoratoistoyhteyksien edestakaisen matka-ajan enimmäisaika millisekunneissa. Rajoittaa lasketun RTT:n estäen patologiset aikakatkaisuarvot verkkohäiriöiden jälkeen. [Oletus on 10000 (10 sekuntia)]"
