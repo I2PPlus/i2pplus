@@ -674,7 +674,15 @@ public class TransportManager implements TransportEventListener {
         _context.router().rebuildRouterInfo();
     }
 
-            /** Restart all transports (stop, wait, start). */
+            /**
+             * Restart all transports (stop, wait, start).
+             * <p>The five-second wait for the transports to finish stopping is
+             * taken under this object's monitor, which is the same monitor as
+             * {@code startListening()}, {@code stopListening()},
+             * {@code registerAndStart()} and {@code shutdown()} - so a transport
+             * cannot be registered or unregistered into a half-restarted set. No
+             * packet path takes this monitor.
+             */
     synchronized void restart() {
         stopListening();
         try { Thread.sleep(5*1000L); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
