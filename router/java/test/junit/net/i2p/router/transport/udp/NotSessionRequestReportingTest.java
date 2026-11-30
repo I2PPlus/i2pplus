@@ -70,7 +70,7 @@ public class NotSessionRequestReportingTest {
     @Test
     public void aDefinedTypeIsNamedInWords() {
         String line = tokenRequestLine();
-        assertTrue(line, line.contains("* Header: Token Request (Type: 10)"));
+        assertTrue(line, line.contains("* Type: Token Request (10)"));
     }
 
     /**
@@ -100,7 +100,7 @@ public class NotSessionRequestReportingTest {
     @Test
     public void anUndefinedTypeIsNotGuessedAt() {
         String line = PacketHandler.notSessionRequestLine(peer(), 71, 108, 126, 0, 0);
-        assertTrue(line, line.contains("* Header: Not a defined type (Type: 108)"));
+        assertTrue(line, line.contains("* Type: Not a defined type (108)"));
         assertTrue(line, line.contains("* Version: 126"));
     }
 

@@ -471,24 +471,29 @@ class PacketHandler {
                         header.getVersion() > MAX_VERSION ||
                         header.getNetID() != _networkID) {
                         if (_log.shouldDebug()) {
-                            _log.debug("Undecryptable Session/Token Request (" +
-                                      packet.getPacket().getLength() + " bytes) on " + state +
-                                      ": " + header);
+                            _log.debug("Undecryptable Session or Token Request -> Tried every key" +
+                                       "\n* Size: " + packet.getPacket().getLength() + " bytes" +
+                                       "\n* Peer: " + state +
+                                       "\n* Packet header: " + (header != null ? header : "nothing decoded"));
                         }
                         return false;
                     }
                 }
                 if (header.getSrcConnID() != state.getSendConnID()) {
                     if (_log.shouldDebug()) {
-                        _log.debug("BAD Src ConnID (" + packet.getPacket().getLength() +
-                                  " bytes) on " + state + ": " + header);
+                        _log.debug("Packet's source connection ID is not the one we send to -> Not for this session" +
+                                   "\n* Size: " + packet.getPacket().getLength() + " bytes" +
+                                   "\n* Peer: " + state +
+                                   "\n* Packet header: " + header);
                     }
                     return false;
                 }
                 if (header.getDestConnID() != state.getRcvConnID()) {
                     if (_log.shouldDebug()) {
-                        _log.debug("BAD Dest ConnID (" + packet.getPacket().getLength() +
-                                  " bytes) on " + state + ": " + header);
+                        _log.debug("Packet's destination connection ID is not ours -> Not for this session" +
+                                   "\n* Size: " + packet.getPacket().getLength() + " bytes" +
+                                   "\n* Peer: " + state +
+                                   "\n* Packet header: " + header);
                     }
                     return false;
                 }
@@ -504,14 +509,18 @@ class PacketHandler {
                 }
                 if (header.getDestConnID() != state.getRcvConnID()) {
                     if (_log.shouldDebug()) {
-                        _log.debug("BAD Dest ConnID on " + state + ": " + header);
+                        _log.debug("Packet's destination connection ID is not ours -> Not for this session" +
+                                   "\n* Peer: " + state +
+                                   "\n* Packet header: " + header);
                     }
                     return false;
                 }
                 if (header.getPacketNumber() != 0 ||
                     header.getType() != SSU2Util.SESSION_CONFIRMED_FLAG_BYTE) {
                     if (_log.shouldInfo()) {
-                        _log.info("Queueing possible data packet (" + packet.getPacket().getLength() + " bytes) on: " + state);
+                        _log.info("Packet is not a Session Confirmed -> Queued as a possible data packet" +
+                                  "\n* Size: " + packet.getPacket().getLength() + " bytes" +
+                                  "\n* Peer: " + state);
                     }
                     state.queuePossibleDataPacket(packet);
                     return true;
@@ -549,7 +558,11 @@ class PacketHandler {
                 break;
 
               default:
-                if (_log.shouldWarn()) {_log.warn("Received UNKNOWN SSU2 message \n* " + header + " from " + from);}
+                if (_log.shouldWarn()) {
+                    _log.warn("Unknown SSU2 message type -> Dropping the packet" +
+                              "\n* From: " + from +
+                              "\n* Packet header: " + header);
+                }
                 break;
             }
             return true;
@@ -584,8 +597,11 @@ class PacketHandler {
                 // dest conn ID decrypts the same for both Session Created
                 // and Retry, so we can bail out now if it doesn't match
                 if (header.getDestConnID() != state.getRcvConnID()) {
-                    if (_log.shouldDebug())
-                        _log.debug("BAD Dest ConnID: " + header);
+                    if (_log.shouldDebug()) {
+                        _log.debug("Packet's destination connection ID is not ours -> Not our Session Created" +
+                                   "\n* Peer: " + state +
+                                   "\n* Packet header: " + header);
+                    }
                     return false;
                 }
             }
@@ -597,27 +613,34 @@ class PacketHandler {
             header.getVersion() > MAX_VERSION ||
             header.getNetID() != _networkID) {
             if (_log.shouldInfo()) {
-                _log.info("Packet does not decrypt as SessionCreated, attempting to decrypt as Retry" + (header != null ? "\n* " + header : ""));
+                _log.info("Packet did not decrypt as a Session Created -> Trying the Retry key" +
+                          "\n* Packet header: " + (header != null ? header : "nothing decoded"));
             }
             k2 = state.getRcvRetryHeaderEncryptKey2();
             header = SSU2Header.trialDecryptLongHeader(packet, k1, k2);
             if (header == null || header.getType() != SSU2Util.RETRY_FLAG_BYTE ||
                 header.getVersion() < MIN_VERSION || header.getVersion() > MAX_VERSION || header.getNetID() != _networkID) {
                 if (_log.shouldInfo()) {
-                    _log.info("Packet does not decrypt as SessionCreated or Retry \n* " + header + " on " + state);
+                    _log.info("Packet did not decrypt as a Session Created or a Retry -> Giving up on the packet" +
+                              "\n* Peer: " + state +
+                              "\n* Packet header: " + (header != null ? header : "nothing decoded"));
                 }
                 return false;
             }
             type = SSU2Util.RETRY_FLAG_BYTE;
         } else {type = SSU2Util.SESSION_CREATED_FLAG_BYTE;}
         if (header.getDestConnID() != state.getRcvConnID()) {
-            if (_log.shouldDebug())
-                _log.debug("Received BAD Destination Connection ID: " + header);
+            if (_log.shouldDebug()) {
+                _log.debug("Packet's destination connection ID is not ours -> Not for this session" +
+                           "\n* Packet header: " + header);
+            }
             return false;
         }
         if (header.getSrcConnID() != state.getSendConnID()) {
-            if (_log.shouldDebug())
-                _log.debug("BAD Src ConnID: " + header);
+            if (_log.shouldDebug()) {
+                _log.debug("Packet's source connection ID is not the one we send to -> Not for this session" +
+                           "\n* Packet header: " + header);
+            }
             return false;
         }
 
@@ -658,10 +681,9 @@ class PacketHandler {
      */
     static String notSessionRequestLine(RemoteHostId from, int length, int type, int version, int netID,
                                         int ourNetID) {
-        String typeStr = SSU2Util.headerTypeToString(type);
         return "Packet did not decrypt as a session request -> Trying a token request, peer test, or hole punch key" +
                "\n* From: " + (from != null ? from.toString() : "no address") + " * Size: " + length + " bytes" +
-               "\n* Header: " + (typeStr != null ? typeStr : "Not a defined type") + " (Type: " + type + ')' +
+               "\n* Type: " + SSU2Util.headerTypeLabel(type) +
                " * Version: " + version +
                (netID != ourNetID ? " * Network ID: " + netID : "");
     }

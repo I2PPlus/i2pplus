@@ -315,20 +315,47 @@ final class SSU2Header {
         }
 
         /**
-         * String representation of this header.
+         * Eight characters of the ephemeral key's Base 64, unbracketed - the form
+         * every key and tag in a log line uses. The full 44-character dump it
+         * replaces was noise: a reader comparing two packets of a handshake needs
+         * enough to tell the keys apart, not the key.
+         *
+         * @return the fingerprint to log, never null
+         * @since 0.9.72+
+         */
+        String keyFingerprint() {
+            String b64 = Base64.encode(getEphemeralKey());
+            return b64 == null || b64.isEmpty() ? "no key" : b64.substring(0, Math.min(8, b64.length()));
+        }
+
+        /**
+         * The header as a log fragment: the fields that tell one packet from
+         * another, on two lines, with the type named in words and the ephemeral
+         * key as a fingerprint.
+         * <p>
+         * The form written before this one separated its fields with semicolons,
+         * wrapped the packet number in square brackets - the one form the console
+         * log viewer parses as a hash - printed the type as a bare byte, and
+         * dumped the whole 44-character Base 64 ephemeral key.
+         *
+         * @return the fragment to log, on two lines, never null
+         * @since 0.9.72+
          */
         @Override
         public String toString() {
             if (data.length >= SESSION_HEADER_SIZE) {
-                return "Handshake header: DestID: " + getDestConnID() + "; Packet [#" + getPacketNumber() + "]; Type: " + getType() +
-                       "; SourceID: " + getSrcConnID() + "\n* Token: " + getToken() + "; Key: " + Base64.encode(getEphemeralKey());
+                return "Handshake header * Dest ID: " + getDestConnID() + " * Src ID: " + getSrcConnID() +
+                       " * Packet: " + getPacketNumber() +
+                       "\n* Type: " + SSU2Util.headerTypeLabel(getType()) + " * Token: " + getToken() +
+                       " * Key: " + keyFingerprint();
             }
             if (data.length >= LONG_HEADER_SIZE) {
-                return "Long header: DestID: " + getDestConnID() + "; Packet [#" + getPacketNumber() + "]; Type: " + getType() +
-                       "; SourceID: " + getSrcConnID() + "\n* Token: " + getToken();
+                return "Long header * Dest ID: " + getDestConnID() + " * Src ID: " + getSrcConnID() +
+                       " * Packet: " + getPacketNumber() +
+                       "\n* Type: " + SSU2Util.headerTypeLabel(getType()) + " * Token: " + getToken();
             }
-            return "Short header: DestID: " + getDestConnID() + "; Packet [#" + getPacketNumber() + "]; Type: " + getType() +
-                   "; Flags: " + getShortHeaderFlags();
+            return "Short header * Dest ID: " + getDestConnID() + " * Packet: " + getPacketNumber() +
+                   " * Flags: 0x" + Integer.toHexString(getShortHeaderFlags());
         }
     }
 

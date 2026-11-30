@@ -327,15 +327,20 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
                 return;
             }
             if (header.getDestConnID() != _rcvConnID) {
-                if (_log.shouldWarn())
-                    _log.warn("BAD " + len + "byte Destination ConnectionID " + header + " from " + this);
+                if (_log.shouldWarn()) {
+                    _log.warn("Wrong destination connection ID -> Ignored on a destroyed peer" +
+                              "\n* Size: " + len + " bytes * From: " + this +
+                              "\n* Packet header: " + header);
+                }
                 return;
             }
             if (header.getType() != DATA_FLAG_BYTE) {
                 // for direct from IES2, these could be retransmitted session confirmed
-                if (_log.shouldDebug())
-                    _log.debug("BAD " + len + "B packet (type " + header.getType() +
-                               ") from " + this);
+                if (_log.shouldDebug()) {
+                    _log.debug("Packet is not a data packet -> Ignored on a destroyed peer" +
+                               "\n* Size: " + len + " bytes * From: " + this +
+                               " * Type: " + SSU2Util.headerTypeLabel(header.getType()));
+                }
                 // Track bad packets for repeat offender detection (skip if already blocklisted).
                 // Charge the strike to the address the packet arrived on - the hosts in the
                 // peer's own RouterInfo are the peer's to write, so banning one of them lets a
