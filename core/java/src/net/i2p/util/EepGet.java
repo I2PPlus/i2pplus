@@ -181,6 +181,11 @@ public class EepGet {
     /**
      * Generation of the current fetch() call, incremented at each entry so a
      * watchdog command from a previous fetch can never abort a reused instance.
+     * <p>One writer: {@code fetch()} runs on the caller's thread and one call is
+     * in flight per instance, so the increment needs no atomic type. The
+     * {@code volatile} is for the readers - the timeout commands that run on a
+     * timer thread and compare this against the generation they were armed with.
+     *
      * @since 0.9.71+
      */
     private volatile int _fetchGeneration;
@@ -247,10 +252,10 @@ public class EepGet {
     static final String GZIP_PARTIAL_MARKER_SUFFIX = ".i2pgz";
 
     /**
-     * Response and request headers whose value is a credential (a session
-     * cookie, a bearer token, a proxy challenge), so the debug log reports the
-     * length of the value, never the value. Lower-case, as the log decision is
-     * made on the lower-cased header name.
+     * Response and request headers whose value is a credential
+     * (a session cookie, a bearer token, a proxy challenge), so the debug log
+     * reports the length of the value, never the value. Lower-case, as the log
+     * decision is made on the lower-cased header name.
      *
      * @since 0.9.72+
      */
@@ -1483,12 +1488,13 @@ public class EepGet {
 
     /**
      * Whether a failed attempt was a data-phase stall on an otherwise working
-     * path: the read timed out or our SocketTimeout watchdog aborted the
-     * transfer (which closes the socket first, surfacing as a raw
-     * SocketException, so the explicit {@code aborted} signal. Flag set or
-     * socket closed by the watchdog — not exception shape, identifies that
-     * path) but the attempt still appended bytes.  Wrapped timeout causes
-     * are walked so a single hop of context cannot hide a socket timeout.
+     * path: the read timed out, or our SocketTimeout watchdog aborted the
+     * transfer. The watchdog closes the socket first, surfacing as a raw
+     * SocketException, so the explicit {@code aborted} signal, the flag, or a
+     * socket closed by the watchdog identifies that path - not the shape of
+     * the exception. The attempt still has to have appended bytes. Wrapped
+     * timeout causes are walked so a single hop of context cannot hide a
+     * socket timeout.
      * Header-phase timeouts make no progress within the attempt and
      * non-timeout failures return false, so callers only skip the default
      * backoff for one immediate Range-resume retry.
@@ -3185,9 +3191,9 @@ public class EepGet {
      *
      * @return -1 if invalid, or if the proxy never responded,
      *         or if no proxy was used and the server never responded.
-     *         If a non-proxied request partially succeeded (for example a redirect followed
-     *         by a fail, or a partial fetch followed by a fail), this will
-     *         be the last status code received.
+     *         If a non-proxied request partially succeeded - a redirect
+     *         followed by a fail, or a partial fetch followed by a fail -
+     *         this will be the last status code received.
      *         Note that fetch() may return false even if this returns 200.
      *
      * @since 0.8.8
@@ -3202,9 +3208,9 @@ public class EepGet {
      *
      * @return null if invalid, or if the proxy never responded,
      *         or if no proxy was used and the server never responded.
-     *         If a non-proxied request partially succeeded (for example a redirect followed
-     *         by a fail, or a partial fetch followed by a fail), this will
-     *         be the last status code received.
+     *         If a non-proxied request partially succeeded - a redirect
+     *         followed by a fail, or a partial fetch followed by a fail -
+     *         this will be the last status text received.
      *         Note that fetch() may return false even if this returns "OK".
      *
      * @since 0.9.9
