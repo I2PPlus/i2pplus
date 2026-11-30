@@ -7,8 +7,10 @@ package net.i2p.router;
  * your children, but it might.  Use at your own risk.
  */
 
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,7 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.router.RouterInfo;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.time.BuildTime;
 import net.i2p.util.Addresses;
 import net.i2p.util.ConcurrentHashSet;
@@ -670,22 +673,29 @@ public class Banlist {
          * Removes expired ban entries and updates message history.
          */
         public void runJob() {
-            List<Hash> toUnbanlist = new ArrayList<>(4);
+            List<Map.Entry<Hash, Entry>> expired = new ArrayList<>(4);
             long now = getContext().clock().now();
             try {
                 for (Iterator<Map.Entry<Hash, Entry>> iter = _entries.entrySet().iterator(); iter.hasNext(); ) {
                     Map.Entry<Hash, Entry> e = iter.next();
                     if (e.getValue().expireOn <= now) {
                         iter.remove();
-                        toUnbanlist.add(e.getKey());
+                        expired.add(new AbstractMap.SimpleEntry<>(e.getKey(), e.getValue()));
                     }
                 }
             } catch (IllegalStateException ise) { /* ignored */ } // next time...
-            for (Hash peer : toUnbanlist) {
-                _context.messageHistory().unbanlist(peer);
-                if (_log.shouldInfo()) {
-                    _log.info("Removing expired ban from [" + peer.toShortBase64() + "]");
+            for (Map.Entry<Hash, Entry> e : expired) {
+                _context.messageHistory().unbanlist(e.getKey());
+                if (_log.shouldDebug()) {
+                    Entry ban = e.getValue();
+                    _log.debug(banExpiredLine(PeerLogFormatter.routerHashTag(e.getKey(), _context.routerHash()),
+                                              banReason(ban), banDuration(ban.expireOn, ban.addedOn, now)));
                 }
+            }
+            // One record for the pass, not one per peer: a single sweep took 754
+            // of the 761 ban-lift records in an eleven-minute log ring.
+            if (!expired.isEmpty() && _log.shouldInfo()) {
+                _log.info(banSweepLine(expired.size(), _entries.size()));
             }
 
             // Proportionally reduce durations of longer bans when count is high
@@ -747,6 +757,108 @@ public class Banlist {
                       DataHelper.formatDuration(BAN_HALVE_CUTOFF) + " * Bans: " + count +
                       " * Halved: " + halvedCount);
         }
+    }
+
+    /**
+     * The reason a ban was recorded, in the words stored with the entry. An entry
+     * with no reason stored - one read back from an older banlist file, or one
+     * made by a caller with nothing to say - says so rather than printing null.
+     *
+     * @param entry the ban being reported, or null for a ban that was never stored
+     * @return the reason to log, never null
+     * @since 0.9.72+
+     */
+    static String banReason(Entry entry) {
+        if (entry == null || entry.cause == null || entry.cause.isEmpty()) {return "no reason recorded";}
+        return entry.cause;
+    }
+
+    /**
+     * The record for one ban whose expiry passed: how long the banlist held the
+     * peer, and why they were put there.
+     * <p>
+     * The line written before this one read "Removing expired ban from [x]" - a
+     * gerund that named neither the ban nor its length nor its reason - and the
+     * cleanup pass wrote one of them per entry, 754 of them in a single sweep.
+     * Those per-peer records now sit at debug behind the sweep's own aggregate.
+     *
+     * @param peerTag the peer's log tag, from
+     *                {@link net.i2p.router.util.PeerLogFormatter#routerHashTag}
+     * @param reason the stored reason, from {@link #banReason(Entry)}
+     * @param ranMs how long the ban held the peer, in ms
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String banExpiredLine(String peerTag, String reason, long ranMs) {
+        return "Ban expired for " + peerTag + " -> Cleared it from the banlist" +
+               "\n* Reason: " + reason + " * Banned for: " + DataHelper.formatDuration(ranMs);
+    }
+
+    /**
+     * The record for a ban lifted before its expiry, by an operator, by a peer
+     * that came back and proved it, or by the transport that finally reached it.
+     * <p>
+     * The line written before this one claimed the ban had expired - it had not,
+     * it still had time to run - and named no scope, so a lift of one transport's
+     * ban read as a full release. It was also written twice per call: once before
+     * the entry was removed and once after, with the first of the two reporting a
+     * removal that had not happened yet.
+     *
+     * @param peerTag the peer's log tag, from
+     *                {@link net.i2p.router.util.PeerLogFormatter#routerHashTag}
+     * @param scope what the lift covered, in prose - the transports cleared and
+     *              any still banned
+     * @param reason the stored reason, from {@link #banReason(Entry)}
+     * @param timeLeftMs how long the ban had left to run, in ms, zero or less for
+     *                   one that had already run out
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String banLiftedLine(String peerTag, String scope, String reason, long timeLeftMs) {
+        return "Ban lifted for " + peerTag + " -> " + scope +
+               "\n* Reason: " + reason + " * Time left: " +
+               (timeLeftMs > 0 ? DataHelper.formatDuration(timeLeftMs) : "none");
+    }
+
+    /**
+     * The record for one cleanup pass over the banlist: how many bans it cleared
+     * and how many it left standing.
+     * <p>
+     * The pass used to write one record per expired entry - 754 in a single sweep,
+     * the largest single source of info records in an eleven-minute log ring - and
+     * never said what it had done to the list as a whole.
+     *
+     * @param expired bans the pass cleared
+     * @param remaining bans the pass left standing
+     * @return the line to log, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String banSweepLine(int expired, int remaining) {
+        return "Banlist sweep -> Cleared the expired bans" +
+               "\n* Expired bans: " + expired + " * Bans still standing: " + remaining;
+    }
+
+    /**
+     * What a lift covered, in prose: the transport the caller named, the
+     * transports still banned afterwards, and the fact that a ban stored with no
+     * transport list covers every transport. A lift of one transport's ban is not
+     * a release, and the record has to say which one it was.
+     *
+     * @param transport the transport the caller named, null for every transport
+     * @param bannedOn the transports the ban stood on before the lift, null when
+     *                 it stood on every transport
+     * @param stillBannedOn the transports still banned after the lift, empty when
+     *                      nothing is
+     * @return the scope to log, never null
+     * @since 0.9.72+
+     */
+    static String liftScope(String transport, Set<String> bannedOn, Set<String> stillBannedOn) {
+        if (bannedOn == null) {return "Cleared the bans on every transport";}
+        if (transport == null) {return "Cleared the bans on " + String.join(", ", bannedOn);}
+        if (stillBannedOn == null || stillBannedOn.isEmpty()) {
+            return "Cleared the ban on " + transport + ", the last one recorded";
+        }
+        return "Cleared the ban on " + transport + ", still banned on " + String.join(", ", stillBannedOn);
     }
 
     /**
@@ -1379,41 +1491,36 @@ public class Banlist {
     }
 
     /**
-     * Remove a router from the banlist.
+     * Remove a router from the banlist, lifting the ban on every transport.
      *
      * @param peer the router hash to remove from banlist
      */
-    public void unbanlistRouter(Hash peer) {unbanlistRouter(peer, true);}
-    /**
-     * Remove a peer from the banlist, optionally updating message history.
-     *
-     * @param peer the router hash to remove from banlist
-     * @param realUnbanlist if true, update message history
-     */
-    private void unbanlistRouter(Hash peer, boolean realUnbanlist) {unbanlistRouter(peer, realUnbanlist, null);}
+    public void unbanlistRouter(Hash peer) {liftBan(peer, null);}
+
     /**
      * Remove a router from the banlist for a specific transport.
      *
      * @param peer the router hash to remove from banlist
      * @param transport the transport name whose ban to lift; null lifts the ban on every transport
      */
-    public void unbanlistRouter(Hash peer, String transport) {unbanlistRouter(peer, true, transport);}
+    public void unbanlistRouter(Hash peer, String transport) {liftBan(peer, transport);}
 
     /**
-     * Remove a router from the banlist.
+     * Remove a router's ban, or the ban on one of its transports, and tell the
+     * message history when nothing is left banning the peer.
      *
      * @param peer the router hash to remove from banlist
-     * @param realUnbanlist if true, update message history
      * @param transport the transport name whose ban to lift; null lifts the ban on every transport
      */
-    private void unbanlistRouter(Hash peer, boolean realUnbanlist, String transport) {
+    private void liftBan(Hash peer, String transport) {
         if (peer == null) return;
-        if (_log.shouldInfo())
-            _log.info("Removing expired ban from [" + peer.toShortBase64() + "]"
-                      + (transport != null ? "/" + transport : ""));
+        long now = _context.clock().now();
+        Entry e = _entries.remove(peer);
+        // The transport list the ban was standing on, before the lift below edits
+        // it in place, so the record can say what the lift covered.
+        Set<String> bannedOn = (e == null || e.transports == null) ? null : new HashSet<>(e.transports);
         boolean fully = false;
 
-        Entry e = _entries.remove(peer);
         if ( (e == null) || (e.transports == null) || (transport == null) || (e.transports.size() <= 1) ) {
             // fully unbanlisted
             fully = true;
@@ -1427,9 +1534,15 @@ public class Banlist {
 
         if (fully) {
             _context.messageHistory().unbanlist(peer);
-            if (_log.shouldInfo() && e != null)
-                _log.info("Removing expired ban from [" + peer.toShortBase64() + "]"
-                          + (transport != null ? " / " + transport : ""));
+        }
+        // One record for the lift, after the entry is gone: the pass that wrote
+        // this pair reported a removal that had not happened yet, then wrote it
+        // again, and called every early lift an expiry.
+        if (e != null && _log.shouldInfo()) {
+            _log.info(banLiftedLine(PeerLogFormatter.routerHashTag(peer, _context.routerHash()),
+                                    liftScope(transport, bannedOn,
+                                              fully ? Collections.<String>emptySet() : e.transports),
+                                    banReason(e), e.expireOn - now));
         }
     }
 
@@ -1453,10 +1566,11 @@ public class Banlist {
 
         boolean rv = false;
         boolean unbanlist = false;
+        long now = _context.clock().now();
 
         Entry entry = _entries.get(peer);
         if (entry == null) {rv = false;}
-        else if (entry.expireOn <= _context.clock().now()) {
+        else if (entry.expireOn <= now) {
             _entries.remove(peer);
             unbanlist = true;
             rv = false;
@@ -1467,7 +1581,8 @@ public class Banlist {
         if (unbanlist) {
             _context.messageHistory().unbanlist(peer);
             if (_log.shouldInfo()) {
-                _log.info("Removing expired ban from [" + peer.toShortBase64() + "]");
+                _log.info(banExpiredLine(PeerLogFormatter.routerHashTag(peer, _context.routerHash()),
+                                         banReason(entry), banDuration(entry.expireOn, entry.addedOn, now)));
             }
         }
 
