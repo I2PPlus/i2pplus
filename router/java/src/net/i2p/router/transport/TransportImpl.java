@@ -1106,7 +1106,7 @@ public abstract class TransportImpl implements Transport {
         if (address != null) {
             isIPv6 = TransportUtil.isIPv6(address);
             if (_log.shouldWarn()) {
-                _log.warn("Replacing IPv" + (isIPv6 ? '6' : '4') + " address with " + address);
+                _log.warn("Replacing IPv" + (isIPv6 ? '6' : '4') + " address ->" + addressSegments(address));
             }
         } else {isIPv6 = false;}
         int sz;
@@ -1125,10 +1125,64 @@ public abstract class TransportImpl implements Transport {
             refreshCurrentIPv4();
         }
         if (_log.shouldInfo()) {
-             _log.info("[" + getStyle() + "] -> Now has " + sz +
-                       (sz == 1 ? " address" : " addresses"));
+             _log.info(getStyle() + " now has " + sz + (sz == 1 ? " address" : " addresses"));
         }
         if (_listener != null) {_listener.transportAddressChanged();}
+    }
+
+    /**
+     * The address's host, port and advertised options as log segments, for the
+     * rows that report a transport's address being replaced or removed.
+     * <p>{@link RouterAddress#toString()} is not usable here: it leads with the
+     * transport's own style, which the row already names, and it renders a
+     * missing host as a bare colon - the measured rows read
+     * {@code Replacing IPv4 address with NTCP2: : * Cost: 14}, where the empty
+     * host is the whole finding and nothing on the line said so.
+     *
+     * @param address the address being advertised, non-null
+     * @return {@code " * key: value"} segments, never null
+     * @since 0.9.72+
+     */
+    static String addressSegments(RouterAddress address) {
+        StringBuilder buf = new StringBuilder(96);
+        Object host = address.getOption("host");
+        Object port = address.getOption("port");
+        buf.append(" * ");
+        if (host != null) {
+            buf.append(host);
+            if (port != null) {buf.append(':').append(port);}
+        } else {
+            buf.append("No host in the address");
+        }
+        for (Map.Entry<Object, Object> e : address.getOptionsMap().entrySet()) {
+            String key = (String) e.getKey();
+            if ("host".equals(key) || "port".equals(key) || "i".equals(key) || "s".equals(key) ||
+                "v".equals(key) || "caps".equals(key) || "pq".equals(key)) {
+                continue;
+            }
+            buf.append(" * ").append(key).append(": ").append(e.getValue());
+        }
+        buf.append(" * Cost: ").append(address.getCost());
+        return buf.toString();
+    }
+
+    /**
+     * An address reported by a source, for the rows that say an external
+     * address was seen or removed.
+     * <p>A null IP here is not an error - it means the source reported a port
+     * change only, or that IPv4 went away - but {@code Addresses.toString()}
+     * renders it as {@code null:12345}, which reads as a broken address. An IPv4
+     * value is written bare, so the console links it to the netdb page; an IPv6
+     * host keeps its brackets, the only form that separates the address from the
+     * port.
+     *
+     * @param ip the address reported, null when the source named no address
+     * @param port the port reported, 0 when unknown
+     * @return the words for the address, never null
+     * @since 0.9.72+
+     */
+    public static String reportedAddress(byte[] ip, int port) {
+        return ip != null ? Addresses.toString(ip, port) : "No address, port only";
     }
 
     /**
@@ -1141,7 +1195,7 @@ public abstract class TransportImpl implements Transport {
      * @since 0.9.20
      */
     protected void removeAddress(RouterAddress address) {
-        if (_log.shouldWarn()) {_log.warn("[" + getStyle() + "] Removing an address -> " + address);}
+        if (_log.shouldWarn()) {_log.warn("Removing the address ->" + addressSegments(address));}
         boolean changed;
         int sz;
         synchronized(_currentAddresses) {
@@ -1151,10 +1205,10 @@ public abstract class TransportImpl implements Transport {
         }
         if (changed) {
             if (_log.shouldInfo())
-                _log.info("[" + getStyle() + "] -> Now has " + sz +
+                _log.info(getStyle() + " now has " + sz +
                           (sz == 1 ? " address" : " addresses"));
             if (_listener != null) {_listener.transportAddressChanged();}
-        } else if (_log.shouldWarn()) {_log.warn("[" + getStyle() + "] -> No addresses removed");}
+        } else if (_log.shouldWarn()) {_log.warn("No addresses removed for " + getStyle());}
     }
 
     /**
@@ -1182,10 +1236,10 @@ public abstract class TransportImpl implements Transport {
         }
         if (changed) {
             if (_log.shouldInfo())
-                _log.info("[" + getStyle() + "] -> Now has " + sz +
+                _log.info(getStyle() + " now has " + sz +
                           (sz == 1 ? " address" : " addresses"));
             if (_listener != null) {_listener.transportAddressChanged();}
-        } else if (_log.shouldWarn()) {_log.warn("[" + getStyle() + "] -> No addresses removed");}
+        } else if (_log.shouldWarn()) {_log.warn("No addresses removed for " + getStyle());}
     }
 
     /**
@@ -1601,6 +1655,9 @@ public abstract class TransportImpl implements Transport {
 
     /**
      * Format an IP byte array (4 or 16 bytes) as host:port, for logging.
+     * <p>An IPv6 host keeps its brackets: with a port appended it is the only
+     * unambiguous form, since the address carries its own colons, and the
+     * console's own renderers write it the same way.
      *
      * @param ip 4 or 16 byte address
      * @param port port number, may be 0

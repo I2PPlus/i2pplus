@@ -2246,13 +2246,13 @@ public int getEstimatedRTT(Hash peer) {
     @Override
     public void externalAddressReceived(AddressSource source, byte[] ip, int port) {
         if (_log.shouldWarn()) {
-            _log.warn("Received address [" + Addresses.toString(ip, port) + "] from " + source);
+            _log.warn("Received address " + reportedAddress(ip, port) + " from " + source.display());
         }
         if ((source == SOURCE_INTERFACE || source == SOURCE_SSU)
              && ip != null && ip.length == 16) {_haveIPv6Address = true;} // must be set before isValid() call
         if (ip != null && !isValid(ip) && !allowLocal()) {
             if (_log.shouldWarn()) {
-                _log.warn("[NTCP] Invalid address: " + Addresses.toString(ip, port) + " from: " + source);
+                _log.warn("Invalid address " + formatIPPort(ip, port) + " from " + source.display());
             }
             return;
         }
@@ -2291,7 +2291,8 @@ public int getEstimatedRTT(Hash peer) {
     @Override
     public void externalAddressRemoved(AddressSource source, boolean ipv6) {
         if (_log.shouldWarn()) {
-            _log.warn("[NTCP] Removing external address: (IPv6 enabled? " + ipv6 + ") from: " + source);
+            _log.warn("Removing the external address -> IPv6: " + (ipv6 ? "Yes" : "No") +
+                      " * Source: " + source.display());
         }
         // ignore UPnP for now, get everything from SSU if it's enabled
         boolean ssuEnabled = _context.getBooleanPropertyDefaultTrue(TransportManager.PROP_ENABLE_UDP);

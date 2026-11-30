@@ -1579,14 +1579,14 @@ public class UDPTransport extends TransportImpl {
     @Override
     public void externalAddressReceived(Transport.AddressSource source, byte[] ip, int port) {
         if (_log.shouldWarn())
-            _log.warn("Received address [" + Addresses.toString(ip, port) + "] from " + source);
+            _log.warn("Received address " + reportedAddress(ip, port) + " from " + source.display());
         if (ip == null)
             return;
         // this is essentially isValid(ip), but we can't use that because
         // _haveIPv6Address is not set yet
         if (!(isPubliclyRoutable(ip) || allowLocal())) {
             if (_log.shouldWarn())
-                _log.warn("Invalid address [" + Addresses.toString(ip, port) + "] from " + source);
+                _log.warn("Invalid address " + formatIPPort(ip, port) + " from " + source.display());
             return;
         }
         if (source == SOURCE_INTERFACE && ip.length == 16) {

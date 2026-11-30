@@ -163,11 +163,14 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 _handshakeState = new HandshakeState(pattern, HandshakeState.RESPONDER, transport.getXDHFactory(), hkf);
                 break;
             default:
-                throw new GeneralSecurityException("Bad version " + _version + " in session/token request from: " + _aliceSocketAddress);
+                throw new GeneralSecurityException("Bad version " + _version +
+                                                   " in session/token request from " +
+                                                   Addresses.toString(_aliceSocketAddress.getAddress().getAddress()) + ':' +
+                                                   _aliceSocketAddress.getPort());
         }
         _handshakeState.getLocalKeyPair().setKeys(transport.getSSU2StaticPrivKey(), 0,
                                                    transport.getSSU2StaticPubKey(), 0);
-        String aliceIP = _aliceSocketAddress.toString().replace("/", "");
+        String aliceIP = _aliceSocketAddress.getAddress().getHostAddress();
         if (type == TOKEN_REQUEST_FLAG_BYTE) {
             if (_log.shouldDebug()) {_log.debug("[SSU] Received Token Request from: " + aliceIP);}
             _currentState = InboundState.IB_STATE_TOKEN_REQUEST_RECEIVED;
@@ -1106,7 +1109,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         DatagramPacket pkt = packet.getPacket();
         SocketAddress from = pkt.getSocketAddress();
         if (!from.equals(_aliceSocketAddress)) {
-            throw new GeneralSecurityException("Address mismatch -> Request: " + _aliceSocketAddress + " Conf: " + from);
+            throw new GeneralSecurityException("Address mismatch -> Request: " + addressText(_aliceSocketAddress) +
+                                               " Confirmed: " + addressText(from));
         }
         int off = pkt.getOffset();
         int len = pkt.getLength();
@@ -1176,7 +1180,9 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 break;
             }
             default:
-                throw new GeneralSecurityException("Bad version " + _version + " in session/token request from: " + _aliceSocketAddress);
+                throw new GeneralSecurityException("Bad version " + _version +
+                                                   " in session/token request from " +
+                                                   addressText(_aliceSocketAddress));
         }
         _handshakeState.mixHash(data, off, 32);
 
@@ -1273,7 +1279,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         DatagramPacket pkt = packet.getPacket();
         SocketAddress from = pkt.getSocketAddress();
         if (!from.equals(_aliceSocketAddress)) {
-            throw new GeneralSecurityException("Address mismatch -> Request: " + _aliceSocketAddress + " Conf: " + from);
+            throw new GeneralSecurityException("Address mismatch -> Request: " + addressText(_aliceSocketAddress) +
+                                               " Confirmed: " + addressText(from));
         }
 
         int off = pkt.getOffset();
@@ -1590,7 +1597,27 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * @since 0.9.71+
      */
     String toShortString() {
-        return "[" + Addresses.toString(_aliceIP, _alicePort) + "] " + _currentState;
+        return Addresses.toString(_aliceIP, _alicePort) + ' ' + _currentState;
+    }
+
+    /**
+     * A socket address in the form a log line or an exception message can be
+     * read with: {@code host:port}, with no leading slash.
+     * <p>{@code InetSocketAddress.toString()} renders as
+     * {@code /127.0.0.1:7654} - Java's own notation, with a slash that means
+     * nothing here, and an IPv6 host wrapped in brackets the console linkifier
+     * would read as a hash.
+     *
+     * @param addr the address to name, may be null
+     * @return the address in words, never null
+     * @since 0.9.72+
+     */
+    static String addressText(SocketAddress addr) {
+        if (addr instanceof InetSocketAddress) {
+            InetSocketAddress isa = (InetSocketAddress) addr;
+            return Addresses.toString(isa.getAddress().getAddress()) + ':' + isa.getPort();
+        }
+        return String.valueOf(addr);
     }
 
     /**

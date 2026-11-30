@@ -31,6 +31,11 @@ export function linkifyLogEntries(container) {
   const leasePattern = /(?:key\s*)?\$([a-zA-Z0-9~\-]{8})\$|#ls_([a-zA-Z0-9]{4})\b|\[([a-zA-Z0-9~\-]{8})\]/g;
   const ipv4PortPattern = /\b((?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b(?::(\d{1,5}))?\b/g;
   const ipv6PortPattern = /(?:\b(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|\b(?:[0-9a-fA-F]{1,4}:){1,7}:)(?::(\d{1,5}))?\b/gi;
+  // An IPv6 host with a port is written in brackets - [2001:db8::1]:12345 is
+  // the only unambiguous form, since the address carries its own colons. Without
+  // this arm the brackets make the address dead text, and the linkifier's
+  // bracket convention (a bracketed token is a hash) reads it as one.
+  const ipv6BracketPattern = /\[([0-9a-fA-F:]{2,45})\](?::(\d{1,5}))?/g;
 
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
@@ -135,6 +140,23 @@ export function linkifyLogEntries(container) {
       return results;
     });
 
+    addMatches(ipv6BracketPattern, m => {
+      // [2001:db8::1]:12345 - the brackets and the colon are notation, not part
+      // of the address, so they are kept as plain text around the links and the
+      // netdb parameter is the host inside them.
+      const ip = m[1];
+      const results = [{ start: m.index + 1, end: m.index + 1 + ip.length,
+                         clean: { id: ip, href: `/netdb?ipv6=${ip}` } },
+                       { start: m.index + 1 + ip.length, end: m.index + 2 + ip.length, text: "]" }];
+      const portStr = m[2];
+      if (portStr && isValidPort(portStr)) {
+        const portStart = m.index + m[0].length - portStr.length;
+        results.push({ start: portStart, end: m.index + m[0].length,
+                       clean: { id: portStr, href: `/netdb?port=${portStr}` } });
+      }
+      return results;
+    });
+
     if (matches.length === 0) return;
     matches.sort((a, b) => a.start - b.start);
 
@@ -148,6 +170,15 @@ export function linkifyLogEntries(container) {
     for (const match of merged) {
       if (match.start > cursor) {
         fragments.push(document.createTextNode(text.slice(cursor, match.start)));
+      }
+
+      if (match.text !== undefined) {
+        // Notation kept as-is - the brackets and colon of a bracketed IPv6
+        // address - so the address stays in the form that separates it from its
+        // port while the parts a reader acts on are still links.
+        fragments.push(document.createTextNode(match.text));
+        cursor = match.end;
+        continue;
       }
 
       const link = document.createElement("a");

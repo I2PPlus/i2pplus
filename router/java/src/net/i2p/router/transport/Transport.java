@@ -310,16 +310,19 @@ public interface Transport {
      */
     public enum AddressSource {
         /** Address from a UPnP port mapping. */
-        SOURCE_UPNP("upnp"),
+        SOURCE_UPNP("upnp", "UPnP"),
         /** Address of a local interface. */
-        SOURCE_INTERFACE("local"),
+        SOURCE_INTERFACE("local", "local interface"),
         /** Address port from the configured settings, not from discovery. */
-        SOURCE_CONFIG("config"),
+        SOURCE_CONFIG("config", "config"),
         /** Address from the SSU transport. */
-        SOURCE_SSU("ssu");
+        SOURCE_SSU("ssu", "SSU");
 
         /** Name written for this source in the transport's config. */
         private final String cfgstr;
+
+        /** What this source is called in a log message or a console page. */
+        private final String display;
 
         /**
          * Names a source by its configuration string.
@@ -327,7 +330,18 @@ public interface Transport {
          * @param cfgstr the configuration string
          */
         AddressSource(String cfgstr) {
+            this(cfgstr, cfgstr);
+        }
+
+        /**
+         * Names a source by its configuration string and the words a reader sees.
+         *
+         * @param cfgstr the configuration string
+         * @param display the words for a log message, never null
+         */
+        AddressSource(String cfgstr, String display) {
             this.cfgstr = cfgstr;
+            this.display = display;
         }
 
     /**
@@ -337,6 +351,19 @@ public interface Transport {
      */
     public String toConfigString() {
             return cfgstr;
+        }
+
+        /**
+         * This source in words, for a log message. The enum constant's own name
+         * ({@code SOURCE_SSU}) is not what a reader skimming the log needs, and
+         * the config string is lower case and ambiguous beside other values on
+         * the same line.
+         *
+         * @return the words, never null
+         * @since 0.9.72+
+         */
+        public String display() {
+            return display;
         }
     }
 

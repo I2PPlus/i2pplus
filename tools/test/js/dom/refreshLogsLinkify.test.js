@@ -23,6 +23,7 @@ const MODULE = "../../../../apps/routerconsole/jsp/js/refreshLogs.js";
 const ENTRY = `<!DOCTYPE HTML><html><body><ul id="logs"><li>
   [Eepget] Fetched the blocklist -&gt; Router [Dj66qA] * Lease [79jT5yX8]
   * State: [DEFERRED] * floodfill [AbC~dE]
+  * Address 192.0.2.1:12345 * Punch [2001:db8:0:0:0:0:0:1]:51111
 </li></ul></body></html>`;
 
 /**
@@ -46,6 +47,21 @@ test("a bracketed six-character router hash becomes a netdb router link", async 
 test("a bracketed eight-character lease set hash becomes a netdb lease link", async () => {
   const html = await linkified();
   assert.ok(html.includes('href="/netdb?l=3#79jT"'), html);
+});
+
+test("a bare IPv4 is linked to the netdb address page, and its port separately", async () => {
+  const html = await linkified();
+  assert.ok(html.includes('href="/netdb?ip=192.0.2.1"'), html);
+  assert.ok(html.includes('href="/netdb?port=12345"'), html);
+});
+
+test("a bracketed IPv6 host with a port is linked as an address, not read as a hash", async () => {
+  const html = await linkified();
+  assert.ok(html.includes('href="/netdb?ipv6=2001:db8:0:0:0:0:0:1"'), html);
+  assert.ok(html.includes('href="/netdb?port=51111"'), html);
+  // The brackets are notation, not part of the address, and they stay put.
+  assert.ok(html.includes("[<a href=\"/netdb?ipv6=2001:db8:0:0:0:0:0:1\">2001:db8:0:0:0:0:0:1</a>]:<a"), html);
+  assert.ok(!html.includes("netdb?l=3#2001"), html);
 });
 
 test("a floodfill hash is linked and carries the floodfill class", async () => {

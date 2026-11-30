@@ -954,7 +954,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
      */
     private void sendPathChallenge(InetAddress toIP, int toPort) {
         if (shouldLogDebug()) {
-            _log.debug("[SSU] Sending path challenge to " + toIP.toString().replace("/", "") + ":" + toPort + this);
+            _log.debug("[SSU] Sending path challenge to " + toIP.getHostAddress() + ':' + toPort + this);
         }
         List<SSU2Payload.Block> blocks = new ArrayList<>(3);
         blocks.add(new SSU2Payload.DateTimeBlock(_context));

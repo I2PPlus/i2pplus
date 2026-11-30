@@ -196,7 +196,7 @@ class UDPReceiver {
                     } else {
                         // SSU1 had 0 byte hole punch, SSU2 does not
                         if (_log.shouldInfo()) {
-                            String ipAddress = dpacket.getAddress().toString().replace("/", "");
+                            String ipAddress = dpacket.getAddress().getHostAddress();
                             _log.info("Dropping short " + size + " byte UDP packet from " + ipAddress + ":" + dpacket.getPort());
                         }
                         packet.release();

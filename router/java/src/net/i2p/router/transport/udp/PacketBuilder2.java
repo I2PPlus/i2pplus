@@ -1256,7 +1256,7 @@ class PacketBuilder2 {
         UDPPacket packet = buildLongPacketHeader(sendID, n, HOLE_PUNCH_FLAG_BYTE, rcvID, token, PROTOCOL_VERSION);
         Block block = new SSU2Payload.RelayResponseBlock(signedData);
         if (_log.shouldLog(Log.INFO))
-            _log.info("[SSU] Sending relay HolePunch to " + to.toString().replace("/", "") + ":" + port);
+            _log.info("[SSU] Sending relay HolePunch to " + to.getHostAddress() + ':' + port);
 
         byte[] ik = introKey.getData();
         packet.getPacket().setLength(LONG_HEADER_SIZE);

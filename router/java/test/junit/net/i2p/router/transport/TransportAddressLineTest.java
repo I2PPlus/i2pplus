@@ -1,0 +1,103 @@
+package net.i2p.router.transport;
+
+import net.i2p.data.router.RouterAddress;
+import net.i2p.util.OrderedProperties;
+
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+/**
+ * Unit tests for {@link TransportImpl#addressSegments(RouterAddress)}, the
+ * segments the address-replacement and address-removal rows carry.
+ * <p>{@code RouterAddress.toString()} was used here before, and it rendered an
+ * address with no host as a bare colon: the live log read
+ * {@code Replacing IPv4 address with NTCP2: : * Cost: 14}, where the missing
+ * host is the finding and nothing on the line said so. It also led with the
+ * transport's own style, which the row already names.
+ */
+public class TransportAddressLineTest {
+
+    /**
+     * A complete address is written as host:port with its advertised options
+     * and cost beside it.
+     */
+    @Test
+    public void testCompleteAddressIsWrittenInFull() {
+        String line = TransportImpl.addressSegments(address("SSU2", "192.0.2.1", "12345", "1280", 5));
+        assertEquals(" * 192.0.2.1:12345 * mtu: 1280 * Cost: 5", line);
+    }
+
+    /**
+     * An address with no host says so in words - the old line left an empty
+     * field, which reads as a formatting glitch rather than a finding.
+     */
+    @Test
+    public void testMissingHostIsNamed() {
+        String line = TransportImpl.addressSegments(address("NTCP2", null, "37435", null, 14));
+        assertTrue(line, line.contains("No host in the address"));
+        assertFalse("no bare colon from an empty field: " + line, line.contains(": :"));
+        assertTrue(line, line.contains("Cost: 14"));
+    }
+
+    /**
+     * The transport style is not repeated - the row that prints these segments
+     * already says which transport it is about.
+     */
+    @Test
+    public void testTheStyleIsNotRepeated() {
+        String line = TransportImpl.addressSegments(address("SSU2", "192.0.2.1", "12345", null, 5));
+        assertFalse(line, line.contains("SSU2"));
+    }
+
+    /**
+     * The internal options a reader cannot interpret are left out; the cost is
+     * always there.
+     */
+    @Test
+    public void testInternalOptionsAreLeftOut() {
+        OrderedProperties opts = new OrderedProperties();
+        opts.setProperty("host", "192.0.2.1");
+        opts.setProperty("port", "12345");
+        opts.setProperty("v", "2");
+        opts.setProperty("caps", "R");
+        opts.setProperty("i", "1234");
+        RouterAddress ra = new RouterAddress("SSU2", opts, 5);
+        String line = TransportImpl.addressSegments(ra);
+        assertFalse(line, line.contains("caps"));
+        assertFalse(line, line.contains(" * v:"));
+        assertFalse(line, line.contains(" * i:"));
+        assertTrue(line, line.contains("Cost: 5"));
+    }
+
+    /**
+     * The joined row stays inside the log column for a normal address, so the
+     * segments need no wrapping.
+     */
+    @Test
+    public void testTheJoinedRowFitsTheColumn() {
+        String head = "Replacing IPv4 address ->";
+        String line = head + TransportImpl.addressSegments(
+            address("SSU2", "192.0.2.1", "12345", "1280", 5));
+        assertTrue("over the column: " + line.length() + ' ' + line, line.length() <= 100);
+        assertFalse("no brackets for the linkifier to misread: " + line, line.contains("["));
+    }
+
+    /**
+     * An address built from the given style, host, port and MTU.
+     *
+     * @param style the transport style of the address
+     * @param host the host option, null to leave it out
+     * @param port the port option, null to leave it out
+     * @param mtu the mtu option, null to leave it out
+     * @param cost the address cost
+     * @return the address to render
+     */
+    private static RouterAddress address(String style, String host, String port, String mtu, int cost) {
+        OrderedProperties opts = new OrderedProperties();
+        if (host != null) {opts.setProperty("host", host);}
+        if (port != null) {opts.setProperty("port", port);}
+        if (mtu != null) {opts.setProperty("mtu", mtu);}
+        return new RouterAddress(style, opts, cost);
+    }
+}

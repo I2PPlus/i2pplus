@@ -323,11 +323,11 @@ public class UDPSender {
                         // hurts - the delay is. Read with the depth, for the same reason.
                         _context.statManager().addRateData("udp.sendQueueDelay", getQueueDelay());
                     } catch (IOException ioe) {
-                        String ipaddress = packet.getPacket().getAddress().toString().replace("/", "");
+                        String ipaddress = packet.getPacket().getAddress().getHostAddress();
                         // Throttled: one per failed packet on a send path that can spin.
                         _log.warnThrottled("udp-send-failed",
                                            "Sending a UDP packet failed -> Dropping it" +
-                                           "\n* To: [" + ipaddress + "] * Reason: " + ioe);
+                                           "\n* To: " + ipaddress + " * Reason: " + ioe);
                         _context.statManager().addRateData("udp.sendException", 1);
                         if (_socket.isClosed() && _keepRunning) {
                                 _keepRunning = false;
