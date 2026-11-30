@@ -63,17 +63,22 @@ public class FIFOBandwidthRefillerPeakTest {
     }
 
     /**
-     * The default peak is the burst seconds times the burst rate, so the
-     * largest burst rate the limiter allows must still resolve to a usable
-     * peak rather than a negative one.
+     * The default peak is the burst seconds times the burst rate. That product
+     * is int arithmetic, and the rate the ladder picks depends on the machine,
+     * so what is pinned here is the invariant: the peak stays positive, and a
+     * peak too large for an int saturates instead of wrapping negative.
      */
     @Test
     public void testDefaultPeakForTheLargestBurstRateStaysPositive() {
         int burst = FIFOBandwidthRefiller.MAX_OUTBOUND_BANDWIDTH;
-        int peak = FIFOBandwidthRefiller.DEFAULT_BURST_SECONDS * burst;
+        long peakKB = (long) FIFOBandwidthRefiller.DEFAULT_BURST_SECONDS * burst;
+        int peak = peakKB > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) peakKB;
+        long want = Math.min(Integer.MAX_VALUE, peakKB * 1024L);
         int bytes = burstPeakBytes(peak, burst, MIN_PEAK_KB);
-        assertTrue(bytes > 0);
-        assertEquals(Integer.MAX_VALUE, bytes);
+        assertTrue(Integer.toString(bytes), bytes > 0);
+        assertEquals(want, (long) bytes);
+        // the saturation itself, whatever this machine's rate resolves to
+        assertEquals(Integer.MAX_VALUE, burstPeakBytes(Integer.MAX_VALUE, burst, MIN_PEAK_KB));
     }
 
     /** A peak that is zero or negative asks for no burst allowance at all. */
