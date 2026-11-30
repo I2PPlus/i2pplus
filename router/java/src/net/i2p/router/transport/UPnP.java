@@ -184,7 +184,9 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         // this gets spun off in a thread...
         unregisterPortMappings();
         // If we stop too early and we've forwarded multiple ports,
-        // the later ones don't get unregistered
+        // the later ones don't get unregistered. The wait is bounded at 2s and
+        // is not under the ports lock above - that lock is released before the
+        // unregister call, so a concurrent event listener is never parked here.
         int i = 0;
         while (i++ < 20 && !portsForwarded.isEmpty()) {
             try {
