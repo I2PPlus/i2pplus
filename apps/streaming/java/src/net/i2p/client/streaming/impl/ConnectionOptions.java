@@ -170,8 +170,6 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      * here wins outright over the seed {@link #initialRtoMs(int)} derives.
      */
     static final String PROP_INITIAL_RTO = "i2p.streaming.initialRTO";
-    /** Per-socket override for the RTO backoff ceiling. */
-    static final String PROP_MAX_RTO = "i2p.streaming.maxRTO";
 
     /**
      * How long an established connection may keep a packet in flight with no forward
