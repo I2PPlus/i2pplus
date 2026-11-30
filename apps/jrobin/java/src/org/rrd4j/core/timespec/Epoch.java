@@ -4,6 +4,7 @@ import java.awt.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 import javax.swing.*;
 import org.rrd4j.core.Util;
 
@@ -66,16 +67,24 @@ public class Epoch extends JFrame {
     /** Help button */
     private final JButton helpButton = new JButton("Help");
 
-    /** Format pattern for the output date. */
+    /**
+     * Format pattern for the output date. ROOT: the {@code EEE} weekday name is
+     * English, like every input format the help text offers, and a default of
+     * another calendar (Thai Buddhist, Hijra) reads the digits back as a
+     * different year.
+     */
     private final SimpleDateFormat OUTPUT_DATE_FORMAT =
-            new SimpleDateFormat("MM/dd/yy HH:mm:ss EEE");
+            new SimpleDateFormat("MM/dd/yy HH:mm:ss EEE", Locale.ROOT);
 
     /** Starts the epoch converter window. */
     private Epoch() {
         super("Epoch");
         for (int i = 0; i < parsers.length; i++) {
             String format = supportedFormats[i];
-            parsers[i] = new SimpleDateFormat(format);
+            // ROOT: every listed pattern is numeric, and a default of another
+            // calendar (Thai Buddhist, Hijra) reads "26-11-30" as a different
+            // year than the one the user typed
+            parsers[i] = new SimpleDateFormat(format, Locale.ROOT);
             parsers[i].setLenient(true);
         }
         StringBuilder tooltipBuff = new StringBuilder("<html><b>Supported input formats:</b><br>");
