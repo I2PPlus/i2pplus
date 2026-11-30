@@ -70,6 +70,23 @@ public class I2PSnarkEscapingAndValidationTest {
                 SnarkManager.escapeMessage("<http://example.i2p/>"));
     }
 
+    @Test
+    public void testMessageEscapingEncodesQuotesAndBacktick() {
+        // messages are element text today, and the tree's escaper covers the
+        // quoting characters as well so the value cannot be reused unsafely
+        assertEquals("a &quot;b&quot; &apos;c&apos; &#96;d&#96;",
+                SnarkManager.escapeMessage("a \"b\" 'c' `d`"));
+    }
+
+    @Test
+    public void testMessageEscapingRestoresOnlyTheConstantEntity() {
+        // the restore matches only the exact text the escaper produces for a
+        // literal "&nbsp;" in the message, so a message that already carries the
+        // escaped form stays escaped and reads as the text it is
+        assertEquals("&amp;amp;nbsp;", SnarkManager.escapeMessage("&amp;nbsp;"));
+        assertEquals("a &nbsp; b", SnarkManager.escapeMessage("a &nbsp; b"));
+    }
+
     // ----- redirect query validation: external URLs must be refused -----
 
     @Test

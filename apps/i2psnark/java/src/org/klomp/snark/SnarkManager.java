@@ -59,6 +59,7 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 import net.i2p.update.*;
 import net.i2p.util.ConcurrentHashSet;
+import net.i2p.util.Escapes;
 import net.i2p.util.FileSuffixFilter;
 import net.i2p.util.FileUtil;
 import net.i2p.util.I2PAppThread;
@@ -1397,18 +1398,20 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
     }
 
     /**
-     * Escape a message for HTML display, preserving intentional '&amp;nbsp;' spacers.
-     * Order matters: '&amp;' first so the later entity-escapes of '&lt;' and '&gt;'
-     * are not undone, and restore the literal '&nbsp;' entries afterwards.
+     * Escape a message for HTML display, preserving intentional '&nbsp;' spacers.
+     *
+     * <p>Escaping is {@link Escapes#html}, the tree's one escaper, so quotes and
+     * the backtick go as well as the ampersand and the angles. The literal
+     * {@code &nbsp;} in the message is then put back, since house messages use it
+     * as a spacer: the restore matches only the exact text the escaper produces
+     * for that one sequence, and what it puts back is a constant entity, so it
+     * cannot re-open markup.
      *
      * @param message the raw message text, not null
      * @return the message with HTML metacharacters escaped
      */
     public static String escapeMessage(String message) {
-        return message.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("&amp;nbsp;", "&nbsp;");
+        return Escapes.html(message).replace("&amp;nbsp;", "&nbsp;");
     }
 
     /**
