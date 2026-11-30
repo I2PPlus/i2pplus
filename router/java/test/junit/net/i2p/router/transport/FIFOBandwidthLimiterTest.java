@@ -162,8 +162,8 @@ public class FIFOBandwidthLimiterTest {
     }
 
     /**
-     * A fully-allocated, non-aborted request is reset and reused (same object
-     * returned) instead of allocating a new one.
+     * A fully-allocated, non-aborted request is reset and reused, the same object
+     * returned, instead of allocating a new one.
      *
      * @throws Exception if the wait for the refiller to grant the request is interrupted
      * @since 0.9.71+
@@ -223,9 +223,12 @@ public class FIFOBandwidthLimiterTest {
         FIFOBandwidthLimiter limiter = new FIFOBandwidthLimiter(_ctx);
         assertFalse("a fresh limiter is not behind its rate", limiter.isBacklogged());
         List<FIFOBandwidthLimiter.Request> buf = new ArrayList<>(2);
-        limiter.refillBandwidthQueues(buf, -100, 0, 0, 0);
+        // A fresh allowance is the configured burst bucket, and the suite shares one
+        // context, so its size is whatever another case left behind. Overdraw it by
+        // far more than any bucket holds rather than assuming it is small.
+        limiter.refillBandwidthQueues(buf, -Integer.MAX_VALUE / 4, 0, 0, 0);
         assertTrue("a negative allowance is a backlog", limiter.isBacklogged());
-        limiter.refillBandwidthQueues(buf, 100, 0, 0, 0);
+        limiter.refillBandwidthQueues(buf, Integer.MAX_VALUE / 2, 0, 0, 0);
         assertFalse("earning the deficit back clears the backlog", limiter.isBacklogged());
     }
 }
