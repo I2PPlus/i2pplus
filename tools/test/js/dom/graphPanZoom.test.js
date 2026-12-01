@@ -6,8 +6,8 @@
  * by its query string: periodCount is the span and end is how far back from now,
  * both in counts of that rate's own period. The maths these pin is what turns a
  * gesture into those two numbers — a drag into an offset through the graph's own
- * time-per-pixel scale, a wheel roll into a rescaled span anchored on the time
- * under the cursor, and a wall-clock window split back into counts per graph, so
+ * time-per-pixel scale, a wheel roll into a rescaled span that holds the graph's newest
+ * sample in place, and a wall-clock window split back into counts per graph, so
  * that one page of graphs with different rate periods still shows one timeframe.
  *
  * @license AGPL3 or later
@@ -84,26 +84,26 @@ test("dragging right looks further back, and the scale is the graph's own", asyn
   assert.equal(m.panOffsetMs(3600000, span, 0, 100), 3600000);
 });
 
-test("a zoom keeps the time under the cursor where it was", async () => {
+test("a zoom holds the graph's newest sample where it was", async () => {
   const m = await load();
   const span = 8 * 3600000;
   const offset = 2 * 3600000;
-  for (const frac of [0, 0.25, 0.5, 1]) {
-    const next = m.zoomWindow(span, offset, span / 2, frac);
-    // The cursor's time is now - (offset + (1 - frac) * span); the anchor holds it.
-    const before = offset + (1 - frac) * span;
-    const after = next.offsetMs + (1 - frac) * next.spanMs;
-    assert.equal(Math.round(after), Math.round(before), `fraction ${frac}`);
+  // The right-hand time is now - offset, so the offset is what a roll has to leave alone:
+  // zooming narrows towards the right edge instead of sliding the present off it.
+  for (const factor of [0.25, 0.5, 2, 8]) {
+    const next = m.zoomWindow(span, offset, span * factor);
+    assert.equal(next.offsetMs, offset, `factor ${factor}`);
+    assert.equal(next.spanMs, span * factor);
   }
-  // At the right edge the newest sample stays put; at the left edge the whole
-  // window slides by what the span lost.
-  assert.equal(m.zoomWindow(span, offset, span / 2, 1).offsetMs, offset);
-  assert.equal(m.zoomWindow(span, offset, span / 2, 0).offsetMs, offset + span / 2);
+  // A window that ends at now keeps ending at now, whichever way the wheel turns, so a
+  // graph showing current data stays current through a zoom.
+  assert.equal(m.zoomWindow(span, 0, span / 2).offsetMs, 0);
+  assert.equal(m.zoomWindow(span, 0, span * 4).offsetMs, 0);
 });
 
 test("a zoom never leaves the window in the future", async () => {
   const m = await load();
-  const next = m.zoomWindow(60000, 0, 8 * 3600000, 0.9);
+  const next = m.zoomWindow(60000, 0, 8 * 3600000);
   assert.equal(next.offsetMs, 0);
   assert.ok(next.spanMs > 0);
 });
@@ -136,17 +136,6 @@ test("the plot area is read in displayed pixels, not rendered ones", async () =>
   const unscaled = m.plotArea({left: 0, top: 0, width: 379, height: 178}, 0, [63, 28, 296, 60]);
   assert.equal(unscaled.width, 296);
   assert.equal(unscaled.left, 63);
-});
-
-test("the cursor fraction spans the plot and nothing outside it", async () => {
-  const m = await load();
-  const area = {left: 63, width: 296};
-  assert.equal(m.cursorFraction(63, area), 0);
-  assert.equal(m.cursorFraction(359, area), 1);
-  assert.equal(Math.round(m.cursorFraction(211, area) * 100) / 100, 0.5);
-  assert.equal(m.cursorFraction(0, area), 0);
-  assert.equal(m.cursorFraction(9999, area), 1);
-  assert.equal(m.cursorFraction(10, {left: 0, width: 0}), 1);
 });
 
 test("the metadata reader hands back a plot array the gestures can scale by", async () => {
@@ -530,14 +519,15 @@ test("a graph takes its drag gesture back from the page's own scrolling", async 
 
 test("ctrl sizes the graph on the single-graph page and nowhere else", async () => {
   const m = await load();
-  const img = {tagName: "IMG", classList: {contains: () => false},
+  const img = {tagName: "IMG", classList: {contains: () => false}, style: {},
                closest: (sel) => (sel === "img.statimage" ? img : null),
                getAttribute: () => null, addEventListener: () => {},
                naturalWidth: 579, naturalHeight: 283,
                src: "http://127.0.0.1:7657/viewstat.jsp?stat=router.activePeers" +
                     "&period=60000&periodCount=480&width=496&height=153"};
-  // A pan needs the graph's plot geometry before it can turn pointer px into time, and a
-  // size gesture does not - so the fetch count says which gesture a press started.
+  // A pan reads the graph's plot geometry before it can turn pointer px into time, and a
+  // size gesture needs none of it - so the fetch count tells a pan from a size. A zoom
+  // needs none either: the window it sets comes out of the graph's own src.
   let fetches = 0;
   globalThis.fetch = () => {fetches++; return Promise.resolve({ok: false});};
   // Which page this is, stated rather than assumed: the suites share one document, so what
@@ -553,6 +543,10 @@ test("ctrl sizes the graph on the single-graph page and nowhere else", async () 
   m.onWheel({target: img, deltaY: -120, deltaMode: 0, ctrlKey: true, clientX: 200, clientY: 50,
              preventDefault: () => {}});
   assert.equal(fetches, 0, "ctrl-roll does the same");
+  // The roll scaled the picture the page already holds: the size the router was last asked
+  // for is still what the src says, and the taller picture is on the element.
+  assert.ok(img.src.includes("height=153"), "the roll asked the router for nothing");
+  assert.equal(img.style.height, "370px", "the picture is drawn taller where the roll left it");
 
   // On the graphs page the two dozen tiles are one size and the page's own form sets it, so
   // a ctrl press there is the plain gesture with a modifier on it.
@@ -561,8 +555,65 @@ test("ctrl sizes the graph on the single-graph page and nowhere else", async () 
   assert.equal(fetches, 1, "ctrl-drag on the grid pans");
   m.onWheel({target: img, deltaY: -120, deltaMode: 0, ctrlKey: true, clientX: 200, clientY: 50,
              preventDefault: () => {}});
-  assert.equal(fetches, 2, "ctrl-roll on the grid zooms the timeframe");
+  assert.equal(img.style.height, "370px", "ctrl-roll on the grid moves time, not the tile's size");
   document.getElementById = byId;
+});
+
+test("a size gesture scales the picture it holds and asks the router once", async () => {
+  const m = await load();
+  const container = {style: {}};
+  const img = {
+    tagName: "IMG", style: {}, classList: {contains: () => false},
+    closest: (sel) => (sel === "img.statimage" ? img : (sel === ".graphContainer" ? container : null)),
+    getAttribute: () => null, removeAttribute: () => {},
+    naturalWidth: 579, naturalHeight: 283,
+    src: "http://127.0.0.1:7657/viewstat.jsp?stat=router.activePeers" +
+         "&period=60000&periodCount=480&width=496&height=153",
+  };
+  /** The one-shot listeners the module put on the image, by event name. */
+  const listeners = {};
+  img.addEventListener = (name, fn) => {listeners[name] = fn;};
+  let renders = 0;
+  globalThis.fetch = () => {renders++; return Promise.resolve({ok: false});};
+  const byId = document.getElementById.bind(document);
+  document.getElementById = (id) => (id === "graphSingle" ? img : byId(id));
+  // Take the gesture's own move and up handlers rather than driving the shim's event
+  // system, so the frames of the drag are exactly the ones being asserted on.
+  const handlers = {};
+  const added = document.addEventListener.bind(document);
+  document.addEventListener = (name, fn) => {handlers[name] = fn;};
+  // The page's own graph list is what a gesture commits to; this fake is not in the
+  // shim's document, so it is the list.
+  const asked = document.querySelectorAll.bind(document);
+  document.querySelectorAll = () => [img];
+  try {
+    await m.onPointerDown({button: 0, ctrlKey: true, target: img, clientX: 200, clientY: 50});
+    handlers.pointermove({clientX: 300});
+    handlers.pointermove({clientX: 321});
+    // A graph is an SVG, so the pointer drags the picture it already holds: no render per
+    // frame, and the box holding it widened with it, or the page clips the picture that
+    // box is meant to be holding.
+    assert.equal(img.style.width, "700px");
+    assert.equal(container.style.width, "704px");
+    assert.equal(renders, 0, "a frame of the drag costs the router nothing");
+    assert.ok(img.src.includes("width=496"), "the router has not been asked for a new size yet");
+    handlers.pointerup({});
+    // The size the drag settled on is one request, and it is that size converted back to
+    // the plot inside this graph's own chrome; the axis nobody moved is asked for as it was.
+    assert.ok(img.src.includes("width=617"), img.src);
+    assert.ok(img.src.includes("height=153"), img.src);
+    // The scaling comes off when the render arrives, not when it is asked for: until then
+    // the scaled picture is what the reader is looking at, and taking it off early is the
+    // snap back to the old size that the scaling was there to avoid.
+    assert.equal(img.style.width, "700px");
+    listeners.load();
+    assert.equal(img.style.width, "");
+    assert.equal(container.style.width, "");
+  } finally {
+    document.getElementById = byId;
+    document.addEventListener = added;
+    document.querySelectorAll = asked;
+  }
 });
 
 test("the native drag of a graph or of the link wrapped around it is cancelled", async () => {

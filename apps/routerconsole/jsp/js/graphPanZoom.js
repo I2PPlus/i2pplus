@@ -2,15 +2,19 @@
  * @module graphPanZoom
  * @description Drags and rolls the console performance graphs through time. A drag
  * slides the displayed window by a fraction of its own span, mapped through the
- * graph's own pixel-to-time scale; the mouse wheel shortens or lengthens the span,
- * anchored on the time under the cursor. On /graphs the gesture is previewed on the
- * graph it started on and committed to every graph when it ends, so one page shows
- * one timeframe; on /graph it applies to the single graph only.
+ * graph's own pixel-to-time scale; the mouse wheel shortens or lengthens the span with
+ * the graph's newest sample held in place, so a graph showing current data stays
+ * current and one looking back keeps the time on its right edge. On /graphs the
+ * gesture is previewed on the graph it started on and committed to every graph when it
+ * ends, so one page shows one timeframe; on /graph it applies to the single graph only.
  *
  * <p>Holding ctrl takes hold of the graph's own edge instead of its timeframe - and
  * only on /graph. The graphs page draws two dozen tiles at one size, set by the width
  * and height fields of its own form and set once; a ctrl press there is a pan with a
- * modifier on it, not a request to resize the whole grid out from under the user.
+ * modifier on it, not a request to resize the whole grid out from under the user. A
+ * size gesture on /graph scales the picture the page already holds as the pointer moves
+ * and asks the router for one render at the size it settles on - an SVG scales without
+ * losing anything, and a render per frame is what makes a resize stutter.
  *
  * <p>The window is carried as wall-clock - a span and an offset from now, in ms -
  * not as the URL's period counts. Each graph's period differs (a 1-minute rate and a
@@ -27,7 +31,8 @@
  * @license AGPLv3 or later
  */
 
-import { freeGraphSize, graphBox, tallestBox } from "./graphBoxes.js";
+import { displayedBox, freeGraphSize, scaleGraphBox, tallestBox,
+         unscaleGraphOnLoad } from "./graphBoxes.js";
 
 /**
  * How long one graph may take to come back for the page to keep re-pointing every
@@ -200,19 +205,21 @@ export function snapOffsetMs(offsetMs, quantumMs) {
 }
 
 /**
- * Rescales a window around the time under the cursor, so the point being rolled over
- * stays put instead of sliding away.
+ * Rescales a window with its newest end held in place.
+ *
+ * <p>The right-hand time is what a reader is looking at: a window that ends at now keeps
+ * ending at now, so zooming in on live data brings up the recent detail rather than sliding
+ * the present off the right of the graph, and a window that ends in the past keeps that end
+ * and narrows backwards towards it.
+ *
  * @function zoomWindow
  * @param {number} spanMs the current span in ms
  * @param {number} offsetMs the current offset from now, in ms
  * @param {number} newSpanMs the span to set
- * @param {number} cursorFraction 0 at the plot's left edge, 1 at its right edge
- * @returns {{spanMs: number, offsetMs: number}} the anchored window
+ * @returns {{spanMs: number, offsetMs: number}} the new window, its right edge where it was
  */
-export function zoomWindow(spanMs, offsetMs, newSpanMs, cursorFraction) {
-  const frac = Math.min(1, Math.max(0, cursorFraction || 0));
-  const offset = offsetMs + spanMs - frac * spanMs - (1 - frac) * newSpanMs;
-  return {spanMs: newSpanMs, offsetMs: Math.max(0, Math.round(offset))};
+export function zoomWindow(spanMs, offsetMs, newSpanMs) {
+  return {spanMs: newSpanMs, offsetMs: Math.max(0, Math.round(offsetMs || 0))};
 }
 
 /**
@@ -323,18 +330,6 @@ export function plotArea(rect, naturalWidth, plot) {
   const scale = naturalWidth > 0 ? rect.width / naturalWidth : 1;
   return {left: rect.left + plot[0] * scale, top: rect.top + plot[1] * scale,
           width: plot[2] * scale, height: plot[3] * scale};
-}
-
-/**
- * Where the cursor sits across the plot, 0 at the left edge and 1 at the right.
- * @function cursorFraction
- * @param {number} cursorX the pointer's client x
- * @param {{left: number, width: number}} area the plot area
- * @returns {number} the fraction, clamped to 0-1
- */
-export function cursorFraction(cursorX, area) {
-  if (!(area.width > 0)) {return 1;}
-  return Math.min(1, Math.max(0, (cursorX - area.left) / area.width));
 }
 
 /** The graph's own rate period, from its src; the combined and grouped graphs use a minute. */
@@ -695,6 +690,11 @@ function applyWindow(img, win, fallback) {
     // is a box the browser scales the new picture into, so a graph redrawn larger inside the
     // box it was first drawn at comes out squashed instead of bigger.
     freeGraphSize(img);
+    // A size gesture gets here with the picture already scaled to the size it settled on.
+    // That scaling comes off when the render asked for above arrives, so the graph is never
+    // a stretched copy of the old picture and never snaps back to its old size while the
+    // router is still drawing the new one.
+    unscaleGraphOnLoad(img);
   }
   url.searchParams.set("time", String(Date.now()));
   img.src = url.toString();
@@ -778,14 +778,15 @@ function referenceChromeFor(imgs) {
  *
  * <p>The plot plus its chrome. This is the size the page lays out and the size a size
  * gesture moves: the pointer is on the picture, not on the plot, and the box the console
- * pins its graphs to is measured in pictures.
+ * pins its graphs to is measured in pictures. A picture a gesture has scaled occupies the
+ * size it was scaled to, which is the size the next step of the gesture moves from.
  *
  * @function boxOf
  * @param {HTMLImageElement} img the graph image
  * @returns {{width: number, height: number}} rendered px
  */
 function boxOf(img) {
-  const drawn = graphBox(img);
+  const drawn = displayedBox(img);
   if (drawn) {return drawn;}
   const asked = paramSizeOf(img);
   const chrome = referenceChrome();
@@ -1304,6 +1305,11 @@ async function startPan(event, img) {
  * the gesture starts on the frame it is pressed on instead of one metadata round trip
  * later.
  *
+ * <p>The pointer scales the picture the page already holds, and the render at that size is
+ * asked for once, when the drag ends. A graph is an SVG, so scaling costs nothing in what
+ * the reader sees, while a render per frame costs a router draw and an image swap per frame
+ * - the graph blanking and reappearing under the pointer is the stutter this avoids.
+ *
  * @function startSizeDrag
  * @param {PointerEvent} event the press
  * @param {HTMLImageElement} img the graph under it
@@ -1341,8 +1347,10 @@ function startSizeDrag(event, img) {
     lastX = move.clientX;
     if (Math.abs(lastX - startX) < DRAG_SLOP_PX) {return;}
     dragged = true;
-    pending = {spanMs: win.spanMs, offsetMs: win.offsetMs, width: snapSize(width, min, max)};
-    preview();
+    const edge = snapSize(width, min, max);
+    pending = {spanMs: win.spanMs, offsetMs: win.offsetMs, width: edge};
+    // Only the axis the pointer moves; the other stays at the size the graph is drawn at.
+    scaleGraphBox(img, {width: edge, height: box.height});
   };
   /** Ends the size drag. @function onUp @returns {void} */
   const onUp = () => {finishDrag(release, dragged);};
@@ -1371,13 +1379,18 @@ function graphUnder(target) {
 
 /**
  * Rolls the mouse wheel over a graph: a plain roll shortens or lengthens the span it
- * shows, a ctrl (or cmd) roll sizes the graph instead.
+ * shows, holding the graph's newest sample in place, a ctrl (or cmd) roll sizes the
+ * graph instead.
+ *
+ * <p>Nothing is awaited here: the window a roll sets comes out of the graph's own src, so
+ * the gesture needs no geometry back from the router, and one notch does not wait on the
+ * one before it.
  *
  * @function onWheel
  * @param {WheelEvent} event the wheel movement
- * @returns {Promise<void>} when the geometry needed to anchor the zoom is read
+ * @returns {void}
  */
-async function onWheel(event) {
+function onWheel(event) {
   // Claimed over a graph image or the box that holds it: the console wraps every graph
   // in .graphContainer, and a roll that lands on its border belongs to that graph as
   // much as one that lands on the plot.
@@ -1389,9 +1402,9 @@ async function onWheel(event) {
   // moves the graph the user is looking at off the screen mid-gesture. This is also what
   // keeps the browser's own ctrl-wheel page zoom away from a graph.
   //
-  // Cancelled here, synchronously, before anything is awaited: the browser commits a
-  // wheel scroll as the listeners run, so a preventDefault that arrives after the
-  // metadata has come back is one the page never hears about.
+  // Cancelled here, synchronously, before anything else happens: the browser commits a
+  // wheel scroll as the listeners run, so a cancellation that arrives late is one the
+  // page never hears about.
   event.preventDefault();
   const params = new URL(img.src, location.href).searchParams;
   const periodMs = periodMsOf(params);
@@ -1402,15 +1415,10 @@ async function onWheel(event) {
   if ((event.ctrlKey || event.metaKey) && isSinglePage()) {sizeRoll(img, win, notches); return;}
   const nextSpan = zoomSpan(win.spanMs, notches, MAX_PERIODS * periodMs);
   // At either end of the zoom the window cannot move, and the roll is spent on that.
-  const rolls = notches !== 0 && nextSpan !== win.spanMs;
-  // Claimed before the await for the same reason the scroll is cancelled there: the
-  // readout has to be out of the way before the first frame of the gesture paints.
-  if (rolls) {beginGesture();}
-  const meta = await metaFor(img);
-  if (!meta || !rolls) {return;}
+  if (notches === 0 || nextSpan === win.spanMs) {return;}
+  beginGesture();
   holdRoll();
-  const area = plotArea(img.getBoundingClientRect(), img.naturalWidth, meta.plot);
-  pending = zoomWindow(win.spanMs, win.offsetMs, nextSpan, cursorFraction(event.clientX, area));
+  pending = zoomWindow(win.spanMs, win.offsetMs, nextSpan);
   anchor = img;
   preview();
   scheduleRollCommit();
@@ -1462,6 +1470,10 @@ function scheduleRollCommit() {
  * <p>Rolling up grows the graph, the direction a roll up on a timeframe zoom also brings
  * more detail in - which is the opposite sign to the span, where up shortens it.
  *
+ * <p>Like the size drag, the roll scales the picture it is holding and leaves the router a
+ * single render at the size the roll settles on, so a flick of the wheel is one draw and
+ * not one per notch.
+ *
  * @function sizeRoll
  * @param {HTMLImageElement} img the graph under the pointer
  * @param {{spanMs: number, offsetMs: number}} win the window the graph is showing
@@ -1480,7 +1492,8 @@ function sizeRoll(img, win, notches) {
   holdRoll();
   pending = {spanMs: win.spanMs, offsetMs: win.offsetMs, height: height};
   anchor = img;
-  preview();
+  // Only the axis the roll moves; the width stays at the size the graph is drawn at.
+  scaleGraphBox(img, {width: box.width, height: height});
   scheduleRollCommit();
 }
 

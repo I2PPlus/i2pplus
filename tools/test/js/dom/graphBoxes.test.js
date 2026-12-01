@@ -8,6 +8,10 @@
  * receive together spends more room on two legends than the plain stats beside it at the
  * same plot size, and a box pinned to the smaller picture clips the taller one.
  *
+ * The same module also holds the scaling a size gesture puts on a picture while it waits
+ * for the router to redraw at that size: the picture leads, the box follows, and the
+ * scaling comes off the moment the render arrives.
+ *
  * @license AGPL3 or later
  */
 
@@ -113,4 +117,73 @@ test("a resized graph is drawn at its own px, not scaled into the box it started
   assert.equal(m.freeGraphSize(sized({height: "212"})), true);
   // A graph that never carried a size of its own is left alone.
   assert.equal(m.freeGraphSize(sized({})), false);
+});
+
+/**
+ * A graph the page can scale: a drawn picture, an inline style, and the container the
+ * console wraps it in.
+ *
+ * @param {number} width the picture's width in px
+ * @param {number} height the picture's height in px
+ * @returns {{img: Object, container: Object}} the pair a gesture works on
+ */
+const scalable = (width, height) => {
+  const container = {style: {}};
+  const img = {
+    naturalWidth: width, naturalHeight: height, style: {}, listeners: {},
+    closest: (sel) => (sel === ".graphContainer" ? container : null),
+    addEventListener(name, fn) {this.listeners[name] = fn;}
+  };
+  return {img, container};
+};
+
+test("a scaled picture is the size the gesture left it at, and its box follows", async () => {
+  const m = await load();
+  const {img, container} = scalable(579, 283);
+  m.scaleGraphBox(img, {width: 700, height: 283});
+  assert.equal(img.style.width, "700px");
+  assert.equal(img.style.height, "283px");
+  // The picture leads and the box follows, but a box left at the old picture clips the
+  // picture it is meant to be holding, so it is widened with it.
+  assert.equal(container.style.width, "704px", "the box plus its 4px of frame");
+  // The next step of a gesture measures what is on screen, not the router's last render,
+  // or every step until the render arrives multiplies the size it already has.
+  assert.deepEqual(m.displayedBox(img), {width: 700, height: 283});
+  assert.deepEqual(m.graphBox(img), {width: 579, height: 283}, "the drawn size is untouched");
+});
+
+test("the scaling comes off when the render arrives, not when it is asked for", async () => {
+  const m = await load();
+  const {img, container} = scalable(579, 283);
+  m.scaleGraphBox(img, {width: 700, height: 350});
+  m.unscaleGraphOnLoad(img);
+  // Taken off at the moment the new src is written, the old picture snaps back to its old
+  // size for as long as the router takes to draw the new one - the stutter the scaling is
+  // there to prevent.
+  assert.equal(img.style.width, "700px", "still scaled until the picture lands");
+  img.listeners.load();
+  assert.equal(img.style.width, "");
+  assert.equal(img.style.height, "");
+  assert.equal(container.style.width, "", "and the box goes back to the page's own rule");
+  // A picture that never comes back is un-scaled too, or the page is left holding a
+  // stretched copy of a graph that is not there.
+  const failed = scalable(579, 283);
+  m.scaleGraphBox(failed.img, {width: 700, height: 350});
+  m.unscaleGraphOnLoad(failed.img);
+  failed.img.listeners.error();
+  assert.equal(failed.img.style.width, "");
+});
+
+test("a picture that has been neither drawn nor scaled has no box", async () => {
+  const m = await load();
+  assert.equal(m.displayedBox({naturalWidth: 0, naturalHeight: 0, style: {}}), null);
+  // A graph still loading has no picture yet, and a gesture may already be holding one.
+  assert.deepEqual(m.displayedBox({naturalWidth: 0, naturalHeight: 0,
+                                   style: {width: "700px", height: "350px"}}),
+                   {width: 700, height: 350});
+  // One half of a scaled pair falls back to the picture for the other half.
+  assert.deepEqual(m.displayedBox({naturalWidth: 579, naturalHeight: 283, style: {width: "700px"}}),
+                   {width: 700, height: 283});
+  // An image carrying no style at all is measured by its picture rather than a crash.
+  assert.deepEqual(m.displayedBox({naturalWidth: 579, naturalHeight: 283}), {width: 579, height: 283});
 });

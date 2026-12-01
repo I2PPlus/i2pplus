@@ -106,3 +106,90 @@ export function freeGraphSize(img) {
   if (img.getAttribute("height") !== null) {img.removeAttribute("height"); freed = true;}
   return freed;
 }
+
+/**
+ * The size a graph's picture is displayed at - the size a gesture scaled it to while it
+ * holds one, and the size the router drew otherwise.
+ *
+ * <p>A gesture compounds its own steps, so it has to start from what is on screen: a roll
+ * that measured the router's last render would multiply the same height again for every
+ * notch until the render it asked for arrived.
+ *
+ * @function displayedBox
+ * @param {HTMLImageElement} img the graph image
+ * @returns {?{width: number, height: number}} the px the picture occupies, null while it
+ *          has neither been drawn nor scaled
+ * @since 0.9.72+
+ */
+export function displayedBox(img) {
+  const drawn = graphBox(img);
+  const style = img.style || {};
+  const width = parseFloat(style.width);
+  const height = parseFloat(style.height);
+  const scaled = {width: Number.isFinite(width) ? width : 0,
+                  height: Number.isFinite(height) ? height : 0};
+  if (!drawn) {return scaled.width && scaled.height ? scaled : null;}
+  return {width: scaled.width || drawn.width, height: scaled.height || drawn.height};
+}
+
+/**
+ * Draws a graph's picture at a size the router was not asked for.
+ *
+ * <p>A graph is an SVG, so scaling it costs nothing in quality and costs the router nothing
+ * at all: a size gesture can follow the pointer a frame at a time by scaling the picture it
+ * already holds, and ask for one render at the size it settles on. Re-rendering on every
+ * frame is what makes a resize stutter - the picture goes away while the router draws and
+ * comes back a frame or two later.
+ *
+ * <p>The container is widened with the picture. The page pins it to the size the router drew,
+ * which is the size the picture was before the gesture, and a box that stays behind clips
+ * the picture it is meant to be holding.
+ *
+ * @function scaleGraphBox
+ * @param {HTMLImageElement} img the graph image
+ * @param {{width: number, height: number}} box the px to draw the picture at
+ * @returns {void}
+ * @since 0.9.72+
+ */
+export function scaleGraphBox(img, box) {
+  if (!box) {return;}
+  img.style.width = box.width + "px";
+  img.style.height = box.height + "px";
+  const container = containerOf(img);
+  if (container) {container.style.width = (box.width + FRAME_PX) + "px";}
+}
+
+/**
+ * Takes a gesture's scaling off a graph once the picture drawn at the new size has arrived,
+ * so what is on screen is the picture the router drew rather than a stretched copy of the
+ * one the gesture started from.
+ *
+ * <p>Held until then on purpose: taken off at the moment the new src is written, the old
+ * picture snaps back to its old size for the time the router takes to draw the new one, and
+ * that snap is the stutter the scaling was there to avoid.
+ *
+ * @function unscaleGraphOnLoad
+ * @param {HTMLImageElement} img the graph image
+ * @returns {void}
+ * @since 0.9.72+
+ */
+export function unscaleGraphOnLoad(img) {
+  const done = () => {
+    img.style.width = "";
+    img.style.height = "";
+    const container = containerOf(img);
+    if (container) {container.style.width = "";}
+  };
+  img.addEventListener("load", done, {once: true});
+  img.addEventListener("error", done, {once: true});
+}
+
+/**
+ * The box a graph sits in, or null when the page does not wrap it in one.
+ * @function containerOf
+ * @param {HTMLImageElement} img the graph image
+ * @returns {?Element} the .graphContainer holding it
+ */
+function containerOf(img) {
+  return img.closest ? img.closest(".graphContainer") : null;
+}
