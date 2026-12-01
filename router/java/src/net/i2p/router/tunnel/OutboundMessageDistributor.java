@@ -234,19 +234,47 @@ class OutboundMessageDistributor {
         public void runJob() {
             RouterInfo info = getContext().netDb().lookupRouterInfoLocally(_target);
             int stat;
+            long tunnelId = _tunnel != null ? _tunnel.getTunnelId() : -1;
             if (info != null) {
                 if (_log.shouldDebug())
-                    _log.debug("Lookup succeeded for Outbound distributor to [" + _target.toShortBase64() + "]" +
-                               (_tunnel != null ? " for [TunnelID " + _tunnel.getTunnelId() + "]" : ""));
+                    _log.debug(distributeLookupLine(true, _target.toShortBase64(), tunnelId));
                 distribute(_message, info, _tunnel);
                 stat = 1;
             } else {
                 if (_log.shouldWarn())
-                    _log.warn("Lookup failed for Outbound distributor to [" + _target.toShortBase64() + "]" +
-                              (_tunnel != null ? " for [TunnelID " + _tunnel.getTunnelId() + "]" : ""));
+                    _log.warn(distributeLookupLine(false, _target.toShortBase64(), tunnelId));
                 stat = 0;
             }
             _context.statManager().addRateData("tunnel.distributeLookupSuccess", stat);
         }
+    }
+
+    /**
+     * The entry one distribution job writes after its NetDb lookup, for both
+     * outcomes.
+     * <p>The tunnel was previously named as {@code [TunnelID 123]}, and brackets
+     * in a log line are what the console linkifier parses as a destination, so
+     * the value read as a broken link; it is now a {@code TunnelID: } segment.
+     * The tunnel is also absent on some paths and was printed inconsistently, so
+     * a missing one is simply left out rather than shown as a bare number.
+     *
+     * @param found true when the lookup returned a RouterInfo
+     * @param targetTag the truncated hash of the endpoint we searched for
+     * @param tunnelId the tunnel the reply arrives on, or -1 when unknown
+     * @return the single-line entry, e.g. {@code Outbound distributor lookup
+     *         failed -> No RouterInfo for [ab12cd] * TunnelID: 1234}
+     * @since 0.9.72+
+     */
+    static String distributeLookupLine(boolean found, String targetTag, long tunnelId) {
+        StringBuilder buf = new StringBuilder(96);
+        if (found) {
+            buf.append("Outbound distributor lookup succeeded -> Distributing to [")
+               .append(targetTag).append(']');
+        } else {
+            buf.append("Outbound distributor lookup failed -> No RouterInfo for [")
+               .append(targetTag).append(']');
+        }
+        if (tunnelId >= 0) {buf.append(" * TunnelID: ").append(tunnelId);}
+        return buf.toString();
     }
 }
