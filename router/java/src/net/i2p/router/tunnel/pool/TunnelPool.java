@@ -1299,7 +1299,7 @@ public class TunnelPool {
             // one minute). Naming the gateway we fell back to is the actionable part.
             _log.warnThrottled("pool-all-backlogged",
                                toString() + " -> Using a backlogged tunnel"
-                               + "\n* Gateway: [" + pass.backlogged.getPeer(0).toShortBase64() + ']');
+                               + " * Gateway: [" + pass.backlogged.getPeer(0).toShortBase64() + ']');
             recordPooledActivity(pass.backlogged);
             return pass.backlogged;
         }
@@ -5557,7 +5557,8 @@ public class TunnelPool {
                 return null;
             }
             if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Published LeaseSet missing or expiring within throttle, forcing refresh now");
+                _log.debug(toString() + " -> Forcing the LeaseSet refresh, published LeaseSet" +
+                           " missing or expiring");
             }
             force = true;
         }
@@ -7940,8 +7941,9 @@ public class TunnelPool {
                                     healthy, _hasIncompleteLeaseSet,
                                     _lastRemovalTime, getInProgressCount())) {
                   if (_log.shouldDebug()) {
-                       _log.debug(toString() + " -> Skipping the pre-emergency burst, throttled" +
-                                  "\n* Since last: " + DataHelper.formatDuration(nowPre - _lastEnsureTime));
+                       _log.debug(toString() + " -> Skipping the fast-path builds, throttled" +
+                                  " * Last pass: " +
+                                  DataHelper.formatDuration(nowPre - _lastEnsureTime) + " ago");
                   }
                   return;
               }
@@ -7959,12 +7961,14 @@ public class TunnelPool {
               boolean initialFill = healthy == 0 && !_everHadHealthyTunnel;
               if (initialFill) {
                   if (_log.shouldDebug())
-                       _log.debug(toString() + " -> Pre-emergency on the initial fill, starting " +
-                                  PRE_EMERGENCY_BURST + " builds" +
-                                  "\n* Healthy tunnels: " + healthy + " / " + target);
+                       // An initial fill has 0 healthy tunnels by definition, so
+                       // there is nothing here worth measuring.
+                       _log.debug(toString() + " -> No healthy tunnel yet, starting " +
+                                  PRE_EMERGENCY_BURST + " builds");
               } else if (_log.shouldInfo()) {
-                  _log.info(toString() + " -> Pre-emergency, starting " + PRE_EMERGENCY_BURST +
-                            " builds\n* Healthy tunnels: " + healthy + " / " + target);
+                  _log.info(toString() + " -> Below half the target, starting " +
+                            PRE_EMERGENCY_BURST + " builds * Healthy tunnels: " + healthy +
+                            " / " + target);
               }
               int budget = Math.max(0, MAX_INPROGRESS_PER_POOL_DIR - getInProgressCount());
               for (int i = 0; i < PRE_EMERGENCY_BURST && i < budget; i++) {
@@ -8001,8 +8005,9 @@ public class TunnelPool {
                               getHealthyTunnelCount(), _hasIncompleteLeaseSet,
                               _lastRemovalTime, getInProgressCount())) {
             if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Skipping tunnel ensure pass, throttled\n* Since last: " +
-                          DataHelper.formatDuration(nowEnsure - _lastEnsureTime));
+                _log.debug(toString() + " -> Skipping the pool top-up, throttled" +
+                          " * Last pass: " +
+                          DataHelper.formatDuration(nowEnsure - _lastEnsureTime) + " ago");
             }
             return;
         }
@@ -8041,8 +8046,8 @@ public class TunnelPool {
                                         LEASE_MIN_REMAINING_MS, preBuildWindow)) {
                 preBuildWindow += LEASE_MIN_REMAINING_MS;
                 if (_log.shouldDebug()) {
-                    _log.debug(toString() + " -> Widening the replacement window to rebuild lease supply" +
-                               "\n* Published LeaseSet lives: " +
+                    _log.debug(toString() + " -> Widening the build window" +
+                               " * LeaseSet lives: " +
                                DataHelper.formatDuration(_lastPublishedEarliestLeaseEnd - now) +
                                " * Window: " + DataHelper.formatDuration(preBuildWindow));
                 }
@@ -8086,7 +8091,7 @@ public class TunnelPool {
         }
         if (!_ensuringTunnels.compareAndSet(false, true)) {
             if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Skipping fresh build: ensure already in progress");
+                _log.debug(toString() + " -> Skipping the fresh build, pool top-up already running");
             }
             return;
         }
@@ -8104,9 +8109,8 @@ public class TunnelPool {
             int needed = Math.min(deficit, room);
             if (needed <= 0) {
                 if (_log.shouldInfo()) {
-                    _log.info(toString() + " -> Skipping a fresh build, builds in progress reach the cap" +
-                              "\n* In progress: " + inProgress + " * Cap: " + cap +
-                              " * Target: " + target + " * Fresh: " + fresh);
+                    _log.info(toString() + " -> Skipping a new build, " + inProgress +
+                              " in progress (cap: " + cap + ')');
                 }
                 return;
             }
@@ -8118,9 +8122,8 @@ public class TunnelPool {
             }
             _lastDeficitBuildTime = now;
             if (_log.shouldInfo()) {
-                _log.info(toString() + " -> Fresh build, building " + needed +
-                          " replacement(s) to re-mint" +
-                          "\n* Fresh leases: " + fresh + " / " + target);
+                _log.info(toString() + " -> Building " + needed +
+                          " replacements for aging leases * Fresh: " + fresh + " / " + target);
             }
             buildReplacementTunnels(needed, false);
         } finally { _ensuringTunnels.set(false); }
