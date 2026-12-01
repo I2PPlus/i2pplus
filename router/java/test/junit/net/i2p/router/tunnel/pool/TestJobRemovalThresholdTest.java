@@ -11,7 +11,7 @@ import net.i2p.stat.StatManager;
 /**
  * Tests for the removal-bar guards in {@link TestJob}:
  * {@link TestJob#removalThreshold(int, int)} and
- * {@link TestJob#shouldDeferFailingRetest(int, int)} — thin-pool guards that
+ * {@link TestJob#shouldDeferFailingRetest(int, int, boolean)} — thin-pool guards that
  * raise the consecutive-failure removal bar and defer ASAP retests while the
  * pool has ≤ 2 remaining tunnels — and
  * {@link TestJob#dataCarryingDropAt(int, boolean)} and
@@ -71,24 +71,35 @@ public class TestJobRemovalThresholdTest {
     /** A thin pool must not waste retest slots on a failing tunnel. */
     @Test
     public void testDeferWhenThinAndFailing() {
-        assertTrue(TestJob.shouldDeferFailingRetest(2, 1));
-        assertTrue(TestJob.shouldDeferFailingRetest(1, 3));
-        assertTrue(TestJob.shouldDeferFailingRetest(0, 1));
+        assertTrue(TestJob.shouldDeferFailingRetest(2, 1, false));
+        assertTrue(TestJob.shouldDeferFailingRetest(1, 3, false));
+        assertTrue(TestJob.shouldDeferFailingRetest(0, 1, false));
     }
 
     /** A healthy pool retests at the usual urgency. */
     @Test
     public void testNoDeferWhenHealthyPool() {
-        assertFalse(TestJob.shouldDeferFailingRetest(3, 1));
-        assertFalse(TestJob.shouldDeferFailingRetest(10, 5));
+        assertFalse(TestJob.shouldDeferFailingRetest(3, 1, false));
+        assertFalse(TestJob.shouldDeferFailingRetest(10, 5, false));
+    }
+
+    /**
+     * A thin pool still tests a failing tunnel that is carrying traffic: the
+     * passing round is how the pool gets a working tunnel back, cheaper than the
+     * replacement build it would otherwise wait behind.
+     */
+    @Test
+    public void testNoDeferWhenTrafficCarrying() {
+        assertFalse(TestJob.shouldDeferFailingRetest(2, 1, true));
+        assertFalse(TestJob.shouldDeferFailingRetest(0, 3, true));
     }
 
     /** A tunnel with no failures has nothing to slow down. */
     @Test
     public void testNoDeferWhenNoFailures() {
-        assertFalse(TestJob.shouldDeferFailingRetest(2, 0));
-        assertFalse(TestJob.shouldDeferFailingRetest(0, 0));
-        assertFalse(TestJob.shouldDeferFailingRetest(1, 0));
+        assertFalse(TestJob.shouldDeferFailingRetest(2, 0, false));
+        assertFalse(TestJob.shouldDeferFailingRetest(0, 0, false));
+        assertFalse(TestJob.shouldDeferFailingRetest(1, 0, false));
     }
 
     // ---------- dataCarryingDropAt ----------

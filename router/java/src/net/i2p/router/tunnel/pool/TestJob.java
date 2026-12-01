@@ -4452,14 +4452,22 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * and the tunnel already has failures.  Scheduling ASAP retries for a
      * failing tunnel while the pool has ≤ 2 remaining tunnels competes
      * with replacement builds and risks cascading the last survivors out.
+     * <p>A tunnel that is carrying real traffic is exempt. There the ASAP
+     * round is the recovery path, not a competitor: a passing test puts a
+     * working tunnel back in service, which is cheaper than a build, and the
+     * traffic says the tunnel is probably fine and the condemnation came from
+     * the send path. Measured on a live router, every condemnation in the
+     * window came from sends, not from a test.
      *
      * @param remainingTunnels tunnels still in the pool
      * @param failures consecutive test failures for this tunnel
+     * @param carriesTraffic true when the tunnel has carried verified traffic
+     *                       inside {@link #RECENT_TRAFFIC_MS}
      * @return true when the retest should use the normal (non-ASAP) delay
      * @since 0.9.71+
      */
-    static boolean shouldDeferFailingRetest(int remainingTunnels, int failures) {
-        return remainingTunnels <= 2 && failures > 0;
+    static boolean shouldDeferFailingRetest(int remainingTunnels, int failures, boolean carriesTraffic) {
+        return remainingTunnels <= 2 && failures > 0 && !carriesTraffic;
     }
 
     /**
@@ -5779,7 +5787,11 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             // Thin-pool guard: a failing tunnel must not monopolize ASAP
             // retest slots while the pool has ≤ 2 remaining tunnels —
             // defer to the normal delay so replacement builds win the race.
-            if (shouldDeferFailingRetest(_pool.size(), _cfg.getTunnelFailures())) {
+            // A tunnel that is carrying real traffic is exempt: there the ASAP
+            // round is how the pool gets a working tunnel back, and a passing
+            // test is cheaper than the build it would otherwise wait behind.
+            boolean carriesTraffic = isRecentDataTransfer(_cfg.getLastRealTraffic(), now);
+            if (shouldDeferFailingRetest(_pool.size(), _cfg.getTunnelFailures(), carriesTraffic)) {
                 if (_log.shouldDebug()) {
                     _log.debug(thinPoolRetestLine(_pool.size(), _cfg.getTunnelFailures()));
                 }
