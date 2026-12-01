@@ -1128,8 +1128,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         if (_currentState != InboundState.IB_STATE_RETRY_SENT) {
             // not fatal
             if (_log.shouldWarn()) {
-                _log.warn("[SSU] Received a message we cannot use -> Out of order or a retransmit" +
-                          " * Type: " + type + " * " + toShortString());
+                _log.warn("[SSU] Received a request -> Ignoring it" +
+                          "\n* Packet: " + headerTypeLabel(type) + " * " + toShortString());
             }
             return;
         }

@@ -763,7 +763,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
             _currentState != OutboundState.OB_STATE_REQUEST_SENT) {
             // not fatal
             if (_log.shouldDebug())
-                _log.debug("[SSU] Received a Retry we cannot use -> Out of order" +
+                _log.debug("[SSU] Received a Retry -> Ignoring it" +
                            " * Token: " + token + " * " + toShortString());
             // retransmit session request, rate limit
             _nextSend = Math.max(_context.clock().now(), _lastSend + 750);
@@ -819,7 +819,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         if (_currentState != OutboundState.OB_STATE_REQUEST_SENT &&
             _currentState != OutboundState.OB_STATE_REQUEST_SENT_NEW_TOKEN) {
             // ignore dups
-            if (_log.shouldWarn()) {_log.warn("[SSU] Received SessionCreated -> Not expected in this state" +
+            if (_log.shouldWarn()) {_log.warn("[SSU] Received SessionCreated -> Ignoring it" +
                                               " * " + toShortString());}
             return;
         }

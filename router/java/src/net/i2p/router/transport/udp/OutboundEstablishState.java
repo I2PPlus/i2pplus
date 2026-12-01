@@ -148,7 +148,7 @@ class OutboundEstablishState {
             case OB_STATE_UNKNOWN:                  return "nothing sent yet";
             case OB_STATE_REQUEST_SENT:             return "request sent, waiting for the reply";
             case OB_STATE_CREATED_RECEIVED:         return "creation received, sending confirmation";
-            case OB_STATE_CONFIRMED_PARTIALLY:      return "confirmation sent, waiting for the first data";
+            case OB_STATE_CONFIRMED_PARTIALLY:      return "confirmation sent, waiting for data";
             case OB_STATE_CONFIRMED_COMPLETELY:     return "data received, session established";
             case OB_STATE_PENDING_INTRO:            return "waiting for an introducer";
             case OB_STATE_INTRODUCED:               return "relay received, sending the request";
