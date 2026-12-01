@@ -954,6 +954,10 @@ public class TestJobBatchQueueTest {
                 anyString(), eq("Tunnels"), same(periods));
         verify(stats).createRequiredRateStat(eq("tunnel.testBatchDeniedHardLimit"),
                 anyString(), eq("Tunnels"), same(periods));
+        // The in-flight gauges are counters, so they can drift from the rounds
+        // holding permits; reconcileInFlight() reports each repair.
+        verify(stats).createRequiredRateStat(eq("tunnel.testInFlightRepaired"),
+                anyString(), eq("Tunnels"), same(periods));
         verify(stats).createRequiredRateStat(eq("tunnel.testTrafficDeferExhausted"),
                 anyString(), eq("Tunnels"), same(periods));
         verifyNoMoreInteractions(stats);

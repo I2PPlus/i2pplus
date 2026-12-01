@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -1003,6 +1004,46 @@ public class TestJob extends JobImpl {
         final ConcurrentHashMap<String, AtomicInteger> poolInFlight =
                 new ConcurrentHashMap<String, AtomicInteger>();
 
+        /**
+         * Rounds that hold their in-flight permits right now, keyed by the id
+         * issued when the permits were taken. The two gauges above are
+         * counters: a permit taken and never returned, or returned by a round
+         * that never took one, moves them off the truth and nothing notices,
+         * so a gauge stuck high refuses tests for the rest of the uptime and a
+         * gauge stuck low puts more rounds on the wire than the cap allows.
+         * This registry is the truth the gauges are checked against — one entry
+         * per armed round, added on reserve, removed on release. It stays
+         * bounded by the in-flight cap, because a permit that is never returned
+         * also blocks the dispatch that would have added another.
+         */
+        final ConcurrentHashMap<Long, RoundToken> armedRounds =
+                new ConcurrentHashMap<Long, RoundToken>();
+
+        /** Issues the {@link #armedRounds} keys. */
+        final AtomicLong permitSequence = new AtomicLong();
+
+        /**
+         * Bumped by every batch reset, so a round armed before the reset is
+         * distinguishable from one armed after. The reset zeroes the in-flight
+         * gauges; a late release from the old generation would otherwise take a
+         * permit away from a round that is still on the wire.
+         */
+        final AtomicLong batchGeneration = new AtomicLong();
+
+        /**
+         * In-flight gauge error seen on the previous reconcile pass, 0 when the
+         * gauges were exact. An error is repaired only when the same value is
+         * seen twice in a row, so a reserve or release landing between the
+         * gauge read and the registry walk is not mistaken for a leak.
+         */
+        final AtomicInteger inFlightDrift = new AtomicInteger();
+
+        /** Per-pool in-flight gauge error from the previous reconcile pass. */
+        final AtomicInteger poolInFlightDrift = new AtomicInteger();
+
+        /** Last time an in-flight repair was logged (global rate limit). */
+        final AtomicLong lastDriftLog = new AtomicLong();
+
                         /** Guards firstTestBuffer and bufferedKeys. */
         final Object bufferLock = new Object();
 
@@ -1125,15 +1166,26 @@ public class TestJob extends JobImpl {
         stats.createRequiredRateStat("tunnel.testParkedCount",
                 "TestJob instances waiting out a retest delay (gauge)", "Tunnels", periods);
         // testBatchDenied split by the gate that tripped — see
-        // denialStatName(). Same event, so the three sum to the total.
+        // denialStatName(). Same event, so the three sum to the total. One
+        // count per buffered candidate per buffering episode, not per pump
+        // scan: the pump re-checks a waiting candidate four times a second, and
+        // these counters drive the Tuner's retest backoff.
         stats.createRequiredRateStat("tunnel.testBatchDeniedInFlight",
-                "Batch drain passes denied by the in-flight cap (count)",
+                "Buffered first tests refused by the in-flight cap (count)",
                 "Tunnels", periods);
         stats.createRequiredRateStat("tunnel.testBatchDeniedPoolBudget",
-                "Batch drain passes denied by a per-pool budget (count)",
+                "Buffered first tests refused by a per-pool budget (count)",
                 "Tunnels", periods);
         stats.createRequiredRateStat("tunnel.testBatchDeniedHardLimit",
-                "Batch drain passes denied by the instance limit (count)",
+                "Buffered first tests refused by the instance limit (count)",
+                "Tunnels", periods);
+        // The in-flight gauges are counters, so a permit taken without being
+        // returned, or returned twice, leaves them wrong for the rest of the
+        // uptime. reconcileInFlight() measures them against the armed rounds
+        // and repairs; without this the only sign of the leak is the denial
+        // counter it causes.
+        stats.createRequiredRateStat("tunnel.testInFlightRepaired",
+                "In-flight test counters corrected against armed rounds (count)",
                 "Tunnels", periods);
         // Rounds that ran on a busy GOOD tunnel because the traffic-defer
         // budget ran out — the bound that makes the defer terminate (see
@@ -1172,6 +1224,119 @@ public class TestJob extends JobImpl {
         stats.addRateData("tunnel.testInFlightCount", state.inFlight.get());
         stats.addRateData("tunnel.testRegisteredCount", state.runningTests.size());
         stats.addRateData("tunnel.testParkedCount", parkedCount);
+    }
+
+    /**
+     * Check the in-flight gauges against the rounds that actually hold permits
+     * and repair an error seen the same way on two passes in a row. Those
+     * gauges are the gate for every dispatch, so a permit taken and never
+     * returned refuses first tests for the rest of the uptime, and one returned
+     * twice puts more rounds on the wire than the configured cap. Neither is
+     * visible on its own: the gauge keeps its wrong value and the denial
+     * counters only say a gate refused, not that the gate was wrong.
+     * <p>
+     * A repair waits for the same error twice because a reserve or a release
+     * landing between the gauge read and the registry walk moves the two by one
+     * for an instant, and correcting that race would be an error of its own.
+     * Passes are one pump run apart (250ms when the queue is quiet), so a real
+     * leak is repaired within a second of appearing.
+     *
+     * @param state the context's batch state
+     * @return what was corrected, or null when the gauges were exact or the
+     *         error has been seen only once
+     * @since 0.9.72+
+     */
+    static String reconcileInFlight(BatchState state) {
+        int armed = state.armedRounds.size();
+        int armedWithPool = 0;
+        for (RoundToken token : state.armedRounds.values()) {
+            if (token.poolId != null) {
+                armedWithPool++;
+            }
+        }
+        int counted = state.inFlight.get();
+        int poolCounted = sumPoolInFlight(state);
+        int drift = counted - armed;
+        int poolDrift = poolCounted - armedWithPool;
+        // Remember this pass's error and repair only if the previous pass saw
+        // exactly the same one.
+        boolean repair = drift != 0 && state.inFlightDrift.getAndSet(drift) == drift;
+        boolean repairPool = poolDrift != 0 && state.poolInFlightDrift.getAndSet(poolDrift) == poolDrift;
+        if (drift == 0) {
+            state.inFlightDrift.set(0);
+        }
+        if (poolDrift == 0) {
+            state.poolInFlightDrift.set(0);
+        }
+        if (!repair && !repairPool) {
+            return null;
+        }
+        if (repair) {
+            state.inFlight.set(armed);
+        }
+        if (repairPool) {
+            rebuildPoolInFlight(state);
+        }
+        return "Rounds counted: " + counted + " * Rounds armed: " + armed +
+               " * Pool rounds counted: " + poolCounted +
+               " * Pool rounds armed: " + armedWithPool;
+    }
+
+    /**
+     * Permits the per-pool gauges account for, which is the number of armed
+     * rounds belonging to a pool.
+     *
+     * @param state the context's batch state
+     * @return permits counted across all pools
+     */
+    private static int sumPoolInFlight(BatchState state) {
+        int total = 0;
+        for (AtomicInteger count : state.poolInFlight.values()) {
+            total += count.get();
+        }
+        return total;
+    }
+
+    /**
+     * Rebuild the per-pool in-flight gauges from the armed rounds. A release
+     * landing between the walk and the rebuild is caught by the next pass,
+     * which re-checks the same totals.
+     *
+     * @param state the context's batch state
+     */
+    private static void rebuildPoolInFlight(BatchState state) {
+        Map<String, Integer> truth = new HashMap<String, Integer>(4);
+        for (RoundToken token : state.armedRounds.values()) {
+            if (token.poolId != null) {
+                Integer seen = truth.get(token.poolId);
+                truth.put(token.poolId, seen != null ? seen + 1 : 1);
+            }
+        }
+        state.poolInFlight.clear();
+        for (Map.Entry<String, Integer> entry : truth.entrySet()) {
+            state.poolInFlight.put(entry.getKey(), new AtomicInteger(entry.getValue()));
+        }
+    }
+
+    /**
+     * Report a repaired in-flight gauge. Rare by construction — the repair
+     * leaves the gauge exact, so the next pass is clean — and rate-limited in
+     * case a leak reappears every pass.
+     *
+     * @param state the context's batch state
+     * @param ctx the router context
+     * @param detail what was corrected, from {@link #reconcileInFlight}
+     */
+    private static void logInFlightRepair(BatchState state, RouterContext ctx, String detail) {
+        long now = ctx.clock().now();
+        long last = state.lastDriftLog.get();
+        if (now - last >= DRIFT_LOG_INTERVAL_MS && state.lastDriftLog.compareAndSet(last, now)) {
+            Log log = ctx.logManager().getLog(TestJob.class);
+            if (log.shouldWarn()) {
+                log.warn("Test in-flight counters drifted -> Repaired from armed rounds" +
+                         "\n* " + detail);
+            }
+        }
     }
 
     /**
@@ -1484,8 +1649,15 @@ public class TestJob extends JobImpl {
         state.runningTests.clear();
         state.totalTestJobs.set(0);
         state.poolTestCounts.clear();
+        // New generation before the gauges are zeroed: a round armed before the
+        // reset releases under the old one, so its late completion is dropped
+        // rather than charged to a round that is still on the wire.
+        state.batchGeneration.incrementAndGet();
+        state.armedRounds.clear();
         state.inFlight.set(0);
         state.poolInFlight.clear();
+        state.inFlightDrift.set(0);
+        state.poolInFlightDrift.set(0);
     }
 
     /**
@@ -2143,6 +2315,9 @@ public class TestJob extends JobImpl {
             /** Minimum spacing between batch-denial INFO lines (ms). @since 0.9.71+. */
     static final long DENIAL_LOG_INTERVAL_MS = 3 * 60 * 1000L;
 
+            /** Minimum spacing between in-flight repair WARN lines (ms). @since 0.9.72+. */
+    static final long DRIFT_LOG_INTERVAL_MS = 5 * 60 * 1000L;
+
     /**
      * A first-test candidate waiting in the batch buffer.
      */
@@ -2164,6 +2339,18 @@ public class TestJob extends JobImpl {
          * a possibly-null cfg.getTunnelPool() read.
          */
         final String poolId;
+
+        /**
+         * Whether a gate denial has already been counted for this candidate.
+         * The pump re-scans a buffered candidate on every pass — four times a
+         * second while the queue is quiet — so counting each scan multiplies
+         * the denial counters by the pump rate: 1,094 denials measured over 90
+         * seconds stood for 82 candidates. Those counters feed the Tuner's
+         * retest backoff, so the multiplication steers the router with a number
+         * that is not demand. Written only by the pump thread, which is the one
+         * drainer.
+         */
+        boolean denialCounted;
 
         /**
          * Capture the config's key and pool identity now, so the buffer can be
@@ -2408,21 +2595,35 @@ public class TestJob extends JobImpl {
      * Live gate evaluation for one buffered candidate: reads the in-flight
      * gauges and configured budgets from the context's runtime state, then
      * defers to the pure overload.
+     * <p>
+     * The client budget is read from a per-pass cache. Computing it scans the
+     * pool's tunnel list under the pool's lock, and one pass re-checks several
+     * candidates from the same pool; the budget cannot change during a pass
+     * because nothing builds or expires tunnels on the pump thread. The gauges
+     * themselves are read fresh for every candidate, since a dispatch earlier
+     * in the same pass moves them.
      *
      * @param ctx the router context
      * @param cfg the tunnel config
      * @param pool the owning pool (may be null; read from cfg)
+     * @param budgetCache per-pool budgets computed this pass, keyed by pool id
      * @return denial reason, or null when the candidate is admitted
      * @since 0.9.71+
      */
-    static String batchDenialReason(RouterContext ctx, PooledTunnelCreatorConfig cfg, TunnelPool pool) {
+    static String batchDenialReason(RouterContext ctx, PooledTunnelCreatorConfig cfg, TunnelPool pool,
+                                    Map<String, Integer> budgetCache) {
         if (cfg == null) return "no config";
         if (pool == null) pool = cfg.getTunnelPool();
         BatchState state = batchState(ctx);
-        int poolBudget = poolInFlightBudget(ctx, pool);
+        String poolId = pool != null ? getPoolId(pool) : null;
+        Integer cached = poolId != null ? budgetCache.get(poolId) : null;
+        int poolBudget = cached != null ? cached : poolInFlightBudget(ctx, pool);
+        if (cached == null && poolId != null) {
+            budgetCache.put(poolId, poolBudget);
+        }
         int poolInFlight = 0;
-        if (pool != null) {
-            AtomicInteger infl = state.poolInFlight.get(getPoolId(pool));
+        if (poolId != null) {
+            AtomicInteger infl = state.poolInFlight.get(poolId);
             if (infl != null) poolInFlight = infl.get();
         }
         return batchDenialReason(state.inFlight.get(), getMaxConcurrentTests(ctx),
@@ -2957,6 +3158,13 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         if (state.quiesced) {
             return 0;
         }
+        // Check the gate counters against the rounds that hold permits before
+        // anything is decided on them, then sample them for the stats.
+        String repair = reconcileInFlight(state);
+        if (repair != null) {
+            ctx.statManager().addRateData("tunnel.testInFlightRepaired", 1);
+            logInFlightRepair(state, ctx, repair);
+        }
         // One sample per pass, so a denial counter is attributable to the cap
         // that produced it instead of standing alone.
         recordGateGauges(state, ctx.statManager(), ctx.jobQueue().getParkedTestJobCount());
@@ -2972,6 +3180,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         long now = ctx.clock().now();
         List<PendingTest> batch = prioritizeBatch(scan, now, ctx);
         int dispatched = 0;
+        // One budget computation per pool per pass, shared by every candidate
+        // from that pool. See batchDenialReason().
+        Map<String, Integer> budgets = new HashMap<String, Integer>(4);
         for (int i = 0; i < batch.size(); i++) {
             PendingTest p = batch.get(i);
             if (shouldDropPending(ctx, p.cfg, p.pool)
@@ -2979,12 +3190,18 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 ctx.statManager().addRateData("tunnel.testBufferRejected", 1);
                 continue;
             }
-            String reason = batchDenialReason(ctx, p.cfg, p.pool);
+            String reason = batchDenialReason(ctx, p.cfg, p.pool, budgets);
             if (reason != null) {
-                ctx.statManager().addRateData("tunnel.testBatchDenied", 1);
-                String denialStat = denialStatName(reason);
-                if (denialStat != null) {
-                    ctx.statManager().addRateData(denialStat, 1);
+                // One count per candidate per buffering episode, not per scan:
+                // the pump re-checks the same candidate every pass, and these
+                // counters drive the Tuner's retest backoff.
+                if (!p.denialCounted) {
+                    p.denialCounted = true;
+                    ctx.statManager().addRateData("tunnel.testBatchDenied", 1);
+                    String denialStat = denialStatName(reason);
+                    if (denialStat != null) {
+                        ctx.statManager().addRateData(denialStat, 1);
+                    }
                 }
                 logBatchDenial(state, ctx, reason);
                 if (isPoolScopedDenial(reason)) {
@@ -3050,6 +3267,10 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         final AtomicBoolean completed = new AtomicBoolean(false);
                         /** True while this round holds the global and per-pool in-flight permits. */
         final AtomicBoolean permitsHeld = new AtomicBoolean(false);
+                        /** Registry key for the permits this round holds; 0 until it takes them. */
+        volatile long permitId;
+                        /** Batch generation the permits were taken from, see BatchState.batchGeneration. */
+        volatile long batchGeneration;
 
         /**
          * Name this round, so a callback can be matched against the round it
@@ -3158,6 +3379,12 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 return InFlightRefusal.POOL_BUDGET;
             }
         }
+        // Register the round as armed before its permits are marked held, so
+        // the registry never shows fewer armed rounds than the gauges count
+        // while a reserve is in progress.
+        token.batchGeneration = state.batchGeneration.get();
+        token.permitId = state.permitSequence.incrementAndGet();
+        state.armedRounds.put(token.permitId, token);
         token.permitsHeld.set(true);
         return InFlightRefusal.NONE;
     }
@@ -3266,8 +3493,14 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * second terminal for the same round (reply racing timeout, a drop after
      * completion) a no-op, so the gauges cannot drift negative; the per-pool
      * decrement unlinks its counter at zero atomically, so a concurrent reserve
-     * can never increment an unlinked counter.  Static so the exact-release
-     * and double-release rules are testable without a live instance.
+     * can never increment an unlinked counter.  A round armed before a batch
+     * reset is told from one armed after by its generation, and its release is
+     * dropped: the reset already zeroed the gauges, so a late release would
+     * charge a round that is still on the wire for a permit it never took.
+     * Every release also leaves the armed-round registry, which is what the
+     * gauges are reconciled against.  Static so the exact-release,
+     * double-release and stale-generation rules are testable without a live
+     * instance.
      *
      * @param state the context's batch state
      * @param token the round whose permits are being returned, or null
@@ -3275,6 +3508,17 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      */
     static void releaseTokenPermits(BatchState state, RoundToken token) {
         if (token == null || !token.permitsHeld.compareAndSet(true, false)) {
+            return;
+        }
+        if (token.permitId != 0) {
+            state.armedRounds.remove(token.permitId);
+            token.permitId = 0;
+        }
+        if (token.batchGeneration != state.batchGeneration.get()) {
+            // A batch reset zeroed the gauges under this round: its permits are
+            // already gone, so decrementing now would take a slot away from a
+            // round that is still on the wire.
+            token.batchGeneration = 0;
             return;
         }
         saturatingDecrement(state.inFlight);
