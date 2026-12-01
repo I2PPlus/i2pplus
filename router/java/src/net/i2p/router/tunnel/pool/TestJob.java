@@ -576,10 +576,11 @@ public class TestJob extends JobImpl {
      * dispatches that actually move a pool. A floor bounds the retest rate.
      * <p>Applies only to retests. A tunnel's <b>first</b> test is never
      * delayed, so pool population is unaffected.
-     * <p>An <b>expedited</b> test bypasses the floor. Expedited is set when a
-     * pool is critical, in deficit, or has zero active tunnels, and those are
-     * exactly the states where a long gap would leave a pool empty — the
-     * pre-emptive recovery path depends on those tests being prompt.
+     * <p>An <b>expedited</b> or <b>suspect</b> test bypasses the floor. Expedited
+     * is set when a pool is critical, in deficit, or has zero active tunnels, and
+     * those are exactly the states where a long gap would leave a pool empty — the
+     * pre-emptive recovery path depends on those tests being prompt. Suspect is
+     * this tunnel's own record, see {@link #suspectTunnel}.
      *
      * @since 0.9.71+
      */
@@ -4079,17 +4080,100 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     /**
      * Apply the minimum retest gap to a computed delay.
      * <p>Pure, so the floor and its exemption are testable without a router.
+     * <p>Two kinds of tunnel step over the floor: an <b>expedited</b> one, and a
+     * <b>suspect</b> one - see {@link #suspectTunnel}. The floor exists to keep a
+     * pool of healthy, fast-testing tunnels from re-entering the queue faster
+     * than tests complete, and a tunnel that has already failed is not that
+     * pool. Applying it to both flattened the cadence: a failing tunnel's fast
+     * base delay was raised to the same two minutes a healthy tunnel waits, so
+     * the ordering the scaling exists to create never reached the queue. The
+     * floor was not protecting a saturated queue either - measured on a live
+     * router, 11 of 64 in-flight permits and 143 of 512 test instances were in
+     * use.
      *
-     * @param delayMs   the delay the success-rate scaling produced
+     * @param delayMs   the delay the scaling produced
      * @param minGapMs  the floor; non-positive disables it
-     * @param expedited true when the tunnel is marked expedited and must not be
-     *                  held back
+     * @param bypassFloor true when the tunnel is expedited or suspect and must
+     *                    not be held back
      * @return the delay to actually use, in ms
      * @since 0.9.71+
      */
-    static int applyMinRetestGap(int delayMs, long minGapMs, boolean expedited) {
-        if (expedited || minGapMs <= 0) {return delayMs;}
+    static int applyMinRetestGap(int delayMs, long minGapMs, boolean bypassFloor) {
+        if (bypassFloor || minGapMs <= 0) {return delayMs;}
         return (int) Math.max(delayMs, minGapMs);
+    }
+
+    /**
+     * Whether this tunnel is the one the pool needs a reading on: it has
+     * already failed a test, lost a send, or been marked FAILING/FAILED.
+     * <p>Pure decision. The pool-wide success rate says nothing about one
+     * tunnel — see {@link #baseRetestDelay} for why that mattered.
+     *
+     * @param status the tunnel's current test status, may be null
+     * @param testFailures consecutive test failures on this tunnel
+     * @param softFailures soft send failures on this tunnel
+     * @return true when the tunnel itself is suspect
+     * @since 0.9.72+
+     */
+    static boolean suspectTunnel(TunnelTestStatus status, int testFailures, int softFailures) {
+        return (status != null && status.isUnusable()) || testFailures > 0 || softFailures > 0;
+    }
+
+    /**
+     * The retest delay before any queue-pressure scaling, jitter or floor.
+     * <p>The tunnel's own record comes first: a tunnel that just lost a send or
+     * a test is the one the pool needs a reading on. The old order asked the
+     * pool's success rate first, and on a router whose tests pass (measured
+     * 621 rounds to 26 failures) every tunnel in the pool got the healthy-tunnel
+     * 4x delay — including one condemned a second earlier, which then waited
+     * the full two-minute retest floor before the pool could learn whether the
+     * condemnation was a false negative. Healthy tunnels keep the slow cadence,
+     * which is what keeps the queue from saturating.
+     *
+     * @param poolSuccessRate the pool's recent test success fraction, [0.0, 1.0]
+     * @param suspect true when this tunnel itself is suspect, see {@link #suspectTunnel}
+     * @param minDelayMs the configured minimum test delay, in ms
+     * @return the base delay in ms
+     * @since 0.9.72+
+     */
+    static int baseRetestDelay(float poolSuccessRate, boolean suspect, int minDelayMs) {
+        if (suspect) {return minDelayMs;}
+        if (poolSuccessRate >= 1.0f) {return minDelayMs * 4;}
+        if (poolSuccessRate > 0.5f) {return minDelayMs * 3 / 2;}
+        // The pool is flaky and this tunnel is not: unproven, not unreliable.
+        // An unproven tunnel that is handed the fastest retest collects its
+        // strikes before it has had a chance to carry traffic.
+        return minDelayMs * 2;
+    }
+
+    /**
+     * Most failure-backoff steps a retest delay can carry.
+     * <p>The failure counter saturates at
+     * {@link TunnelCreatorConfig#FAILURE_COUNT_CEILING}, so an unbounded
+     * {@code failures - 1} term was a constant 31 steps for every tunnel with
+     * three or more failures — and the delay cap swallowed all of them, so the
+     * branch could not tell three failures from thirty-two and pinned every
+     * failing tunnel to the slowest cadence the code allows.
+     * @since 0.9.72+
+     */
+    static final int FAILURE_BACKOFF_MAX_STEPS = 3;
+
+    /**
+     * Backoff for a tunnel that keeps failing its <em>tests</em> — the rounds
+     * that say the test protocol itself is broken for this tunnel, where
+     * retesting fast buys nothing. A tunnel condemned by send failures keeps
+     * the fast cadence: the test is the arbiter of whether it is really broken.
+     *
+     * @param delayMs the base delay from {@link #baseRetestDelay}
+     * @param tunnelFailures consecutive test failures, saturated at
+     *                       {@link TunnelCreatorConfig#FAILURE_COUNT_CEILING}
+     * @param minDelayMs the configured minimum test delay, in ms
+     * @return the delay with the bounded backoff applied
+     * @since 0.9.72+
+     */
+    static int applyFailureBackoff(int delayMs, int tunnelFailures, int minDelayMs) {
+        if (tunnelFailures < 3) {return delayMs;}
+        return delayMs + minDelayMs * Math.min(tunnelFailures - 1, FAILURE_BACKOFF_MAX_STEPS);
     }
 
     /**
@@ -4098,38 +4182,11 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * @return the delay in ms
      */
     private int getDelay() {
-        // Minimum 30s between retests; scale up for reliable tunnels
-        // so the test queue prioritizes UNTESTED and failing tunnels.
-        // Reliable tunnels that have passed all recent tests only need
-        // occasional verification — aggressive retesting consumes slots
-        // that could be testing new or recovering tunnels.
-        float successRate = getSuccessRate();
-        int failuresSoFar = _cfg.getTunnelFailures();
-        int scaled;
-        if (successRate >= 1.0f) {
-            scaled = getMinTestDelay(getContext()) * 4; // 100% success → 4x delay (2 min)
-        } else if (successRate > 0.5f) {
-            scaled = getMinTestDelay(getContext()) * 3 / 2; // >50% success → 1.5x delay
-        } else if (failuresSoFar == 0) {
-            // Low success rate but nothing has actually failed yet: this
-            // tunnel is unproven, not unreliable.  The old comment lumped
-            // "new" in with "unreliable" and handed both the fastest retest,
-            // which is how a fresh outbound tunnel collected four strikes in
-            // ~90s and was condemned at a sixth of its lifetime.  Give an
-            // unproven tunnel room to settle and carry traffic; once it has
-            // genuinely failed, the fast path below applies.
-            scaled = getMinTestDelay(getContext()) * 2;
-        } else {
-            scaled = getMinTestDelay(getContext()); // has failed → fastest retest
-        }
-        // Backoff for tunnels with many failures: reduce retest frequency to
-        // avoid saturating the test queue with DeliveryStatusMessage
-        // reply-through failures.  These aren't tunnel problems — the test
-        // protocol itself is broken — so there's no value in rapid retesting.
-        int failures = _cfg.getTunnelFailures();
-        if (failures >= 3) {
-            scaled += getMinTestDelay(getContext()) * (failures - 1); // +60s for 3, +90s for 4
-        }
+        int minDelay = getMinTestDelay(getContext());
+        boolean suspect = suspectTunnel(_cfg.getTestStatus(), _cfg.getTunnelFailures(),
+                                        _cfg.getSoftFailures());
+        int scaled = baseRetestDelay(getSuccessRate(), suspect, minDelay);
+        scaled = applyFailureBackoff(scaled, _cfg.getTunnelFailures(), minDelay);
         // Degraded mode: multiply delay by 2.  When the router has few
         // connected peers, test messages take longer to round-trip and
         // rapid retesting just saturates the queue.
@@ -4143,16 +4200,17 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         if (tunerBackoff > 100) {
             scaled = scaled * tunerBackoff / 100;
         }
-          // Adaptive frequency: a high rolling average duration means tests are
-          // slow, so retest less often to keep slow rounds from filling the queue.
-          if (_pool.getAdaptiveAvgTestDuration() > 2000) {
-              scaled += scaled / 2;
-          }
-        scaled = Math.min(scaled, getMaxTestDelay(getContext()) * 2);
-          // Add a small jitter to avoid thundering herd (ensure positive jitter)
-          int jitter = getContext().random().nextInt(Math.max(1, scaled / 3));
-          long minGap = getContext().getProperty("tunnel.test.minRetestGap", MIN_RETEST_GAP_MS);
-          return applyMinRetestGap(scaled + jitter, minGap, _cfg.needsExpeditedTest());
+        // Adaptive frequency: a high rolling average duration means tests are
+        // slow, so retest less often to keep slow rounds from filling the queue.
+        if (_pool.getAdaptiveAvgTestDuration() > 2000) {
+            scaled += scaled / 2;
+        }
+        // Jitter before the cap, so the cap is the maximum. It was added after,
+        // which let the "maximum" run a third over itself.
+        int jitter = getContext().random().nextInt(Math.max(1, scaled / 3));
+        scaled = Math.min(scaled + jitter, getMaxTestDelay(getContext()) * 2);
+        long minGap = getContext().getProperty("tunnel.test.minRetestGap", MIN_RETEST_GAP_MS);
+        return applyMinRetestGap(scaled, minGap, _cfg.needsExpeditedTest() || suspect);
     }
 
     /**
