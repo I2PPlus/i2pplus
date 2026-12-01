@@ -251,11 +251,41 @@ public class Log {
         if (!d.log) {
             return false;
         }
-        String out = (d.suppressed > 0)
-            ? msg + "\n* Similar suppressed: " + d.suppressed
-            : msg;
-        log(priority, out);
+        log(priority, suppressedClause(msg, d.suppressed));
         return true;
+    }
+
+    /**
+     * The longest last line a suppression count may be added to. House limit for
+     * an emitted log line.
+     */
+    private static final int SUPPRESS_LINE_MAX = 100;
+
+    /**
+     * Add the count of collapsed repeats to the entry being written.
+     * <p>The count rides on the entry's own last line whenever there is room
+     * there: as a line of its own it spends a whole row of the log on three
+     * words, and a reader scanning the console reads the entry and its tally as
+     * one item. It moves to a continuation line only when the last line is
+     * already at the house limit and cannot take the segment.
+     *
+     * @param msg the entry as the caller wrote it, possibly with continuation lines
+     * @param suppressed how many repeats this entry stands in for, 0 for the first
+     * @return the entry with the count added as a {@code Similar suppressed: }
+     *         segment, unchanged when nothing was collapsed
+     * @since 0.9.72+
+     */
+    static String suppressedClause(String msg, long suppressed) {
+        if (suppressed <= 0) {
+            return msg;
+        }
+        String clause = "Similar suppressed: " + suppressed;
+        int nl = msg.lastIndexOf('\n');
+        String last = nl < 0 ? msg : msg.substring(nl + 1);
+        if (last.length() + clause.length() + 3 <= SUPPRESS_LINE_MAX) {
+            return msg + " * " + clause;
+        }
+        return msg + "\n* " + clause;
     }
 
     /**
