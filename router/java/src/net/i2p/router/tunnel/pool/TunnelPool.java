@@ -4618,7 +4618,7 @@ public class TunnelPool {
         for (int i = 0; i < count; i++) {ls.addLease(iter.next());}
         // ls.size() is the wire size and needs the destination and signing key,
         // which the caller sets later - count the leases we just added instead.
-        if (_log.shouldInfo()) {_log.info(toString() + " -> New LeaseSet built with " + count + " leases");}
+        if (_log.shouldDebug()) {_log.debug(toString() + " -> New LeaseSet built with " + count + " leases");}
         _cachedLeaseSet = ls;
         _lastLeaseSetBuildTime = now;
         _lastPublishedEarliestLeaseEnd = leases.isEmpty() ? 0 : leases.first().getEndTime();
@@ -6115,9 +6115,9 @@ public class TunnelPool {
         int reserve = computeNonGoodReserve(toRemove, goodCount);
         int toPrune = toRemove.size() - reserve;
         if (toPrune <= 0) {
-            if (_log.shouldInfo()) {
-                _log.info("Keeping " + toRemove.size() + " non-GOOD tunnels as LeaseSet fallback " +
-                          "(good: " + goodCount + ", reserve: " + reserve + ")");
+            if (_log.shouldDebug()) {
+                _log.debug("Keeping " + toRemove.size() + " non-GOOD tunnels as LeaseSet fallback" +
+                           " -> Good tunnels: " + goodCount + " * Reserve: " + reserve);
             }
             return;
         }

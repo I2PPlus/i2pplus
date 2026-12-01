@@ -420,8 +420,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
                     sess = MessageWrapper.generateSession(ctx, ctx.sessionKeyManager(), VERIFY_TIMEOUT, !supportsRatchet);
                 } else {
                     // We don't have a compatible way to get a reply, skip it for now.
-                    if (_log.shouldWarn()) {
-                        _log.warn("Skipping NetDbStore verify to [" + _target.toShortBase64() +
+                    if (_log.shouldInfo()) {
+                        _log.info("Skipping NetDbStore verify to [" + _target.toShortBase64() +
                                   "] -> No shared reply encryption with our exploratory keys");
                     }
                     if (_phase == PHASE_STORE_CHECK) {
@@ -450,8 +450,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
                     }
                 } else {
                     // We don't have a compatible way to get a reply, skip it for now.
-                    if (_log.shouldWarn()) {
-                        _log.warn("Skipping NetDbStore verify to [" + _target.toShortBase64() +
+                    if (_log.shouldInfo()) {
+                        _log.info("Skipping NetDbStore verify to [" + _target.toShortBase64() +
                                   "] -> No shared reply encryption with our client's keys");
                     }
                     if (_phase == PHASE_STORE_CHECK) {
