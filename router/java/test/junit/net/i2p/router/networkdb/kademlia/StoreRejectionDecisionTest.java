@@ -18,11 +18,13 @@ import org.junit.Test;
  * live router fetched one destination 1,639 times in 133 minutes, and every
  * fetch wrote a two-line WARN whose key and LeaseSet hashes printed the same 8
  * characters, so the line read as a contradiction.
- * <p>Printing the full forms did not settle it either: every key-mismatch
- * rejection in a 1 GB log set printed the same 52 characters twice and then
- * named byte 0 as the first difference, which cannot both be true. The last
- * group of cases pins that reasoning and what the line now says when a hash's
- * cached form no longer describes its bytes.
+ * <p>Printing the full 52-character forms did not settle it either: every
+ * key-mismatch rejection in a 1 GB log set printed the same 52 characters twice
+ * and then named byte 0 as the first difference, which cannot both be true, and
+ * the two forms spent two rows each. Both sides of the line are now rendered
+ * from the bytes each hash holds at that moment, so what is left to report is
+ * where the two part company and whether one side's cached rendering is out of
+ * date - the last group of cases pins that reasoning.
  *
  * @since 0.9.72+
  */
@@ -103,28 +105,22 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * When the two 8-character forms the failure line prints are the same, the
-     * line contradicts itself, so the refused LeaseSet's full form goes on a
-     * continuation line: the only way a reader can see where the two hashes
-     * part company. The key's full form is not repeated - the failure line
-     * already names that destination.
+     * When the two 8-character forms the failure line prints are the same while
+     * the bytes are not, the line says so and names where they part company -
+     * the reader cannot tell a coincidence of truncation from a wrong line
+     * otherwise. No full 52-character form is printed: it is the byte offset
+     * that answers, and the form spent a whole row.
      *
      * @since 0.9.72+
      */
     @Test
-    public void testIdenticalShortFormsPrintTheFullForms() {
+    public void testIdenticalShortFormsNameTheDifferingByte() {
         Hash key = hash(0x01);
         Hash ls = samePrefixDifferentTail(0x01);
-        String clause =
-            KademliaNetworkDatabaseFacade.fullHashClause(key, ls, true);
-        assertTrue("LeaseSet on its own line: " + clause,
-                   clause.contains("\n* LeaseSet: " + ls.toBase32()));
-        assertFalse("the key is not named twice in full: " + clause,
-                    clause.contains("\n* Key: "));
-        assertTrue("where they part company: " + clause,
-                   clause.contains("First difference at byte 31 of 32"));
-        assertTrue("two continuation lines: " + clause,
-                   clause.split("\n").length == 3);
+        String clause = clause(key, ls, true);
+        assertEquals(differs(31), clause);
+        assertFalse("no 52-character form on the line: " + clause,
+                    clause.contains(ls.toBase32()));
     }
 
     /**
@@ -139,14 +135,13 @@ public class StoreRejectionDecisionTest {
     public void testByteIdenticalHashesFlagTheContradiction() {
         Hash key = hash(0x01);
         Hash same = hash(0x01);
-        String clause = KademliaNetworkDatabaseFacade.fullHashClause(key,
-                                                                    same, true);
+        String clause = clause(key, same, true);
         assertTrue("the verdict is there: " + clause,
                    clause.contains("The two hashes are byte-identical"));
         assertTrue("and it points at what disagrees: " + clause,
                    clause.contains("-> The key check disagrees"));
         assertFalse("no byte offset when there is none: " + clause,
-                    clause.contains("First difference"));
+                    clause.contains("Differ at byte"));
     }
 
     /**
@@ -160,17 +155,15 @@ public class StoreRejectionDecisionTest {
     @Test
     public void testAStaleEntryAddsNothing() {
         Hash key = hash(0x01);
-        assertEquals("", KademliaNetworkDatabaseFacade.fullHashClause(
-                             key, hash(0x01), false));
-        assertEquals("", KademliaNetworkDatabaseFacade.fullHashClause(
-                             key, samePrefixDifferentTail(0x01), false));
+        assertEquals("", clause(key, hash(0x01), false));
+        assertEquals("", clause(key, samePrefixDifferentTail(0x01), false));
     }
 
     /**
      * The verdict is about bytes, not the rendered forms: hashes that part
-     * company at byte 7 say byte 7, which tells a reader a real difference
-     * from a truncated rendering.
-     *     *
+     * company at byte 7 say byte 7, which tells a real difference from a
+     * truncated rendering.
+     *
      * @since 0.9.72+
      */
     @Test
@@ -182,8 +175,7 @@ public class StoreRejectionDecisionTest {
         a[7] = (byte) 0x80;
         Hash key = new Hash(a);
         Hash ls = new Hash(b);
-        assertEquals("\n* First difference at byte 7 of 32",
-                     KademliaNetworkDatabaseFacade.hashDiffClause(key, ls));
+        assertEquals(differs(7), clause(key, ls, true));
     }
 
     /**
@@ -194,12 +186,9 @@ public class StoreRejectionDecisionTest {
      */
     @Test
     public void testDifferentShortFormsAddNothing() {
-        assertEquals("", KademliaNetworkDatabaseFacade.fullHashClause(
-                             hash(0x01), hash(0x02), true));
-        assertEquals("", KademliaNetworkDatabaseFacade.fullHashClause(
-                             hash(0x01), null, true));
-        assertEquals("", KademliaNetworkDatabaseFacade.fullHashClause(
-                             null, hash(0x01), true));
+        assertEquals("", clause(hash(0x01), hash(0x02), true));
+        assertEquals("", clause(hash(0x01), null, true));
+        assertEquals("", clause(null, hash(0x01), true));
     }
 
     /**
@@ -224,35 +213,46 @@ public class StoreRejectionDecisionTest {
     /**
      * The live case: the key's form was rendered long before the store was
      * refused, and its backing array was rewritten in between, so the two forms
-     * agree while the bytes do not. The line has to name that and show what the
-     * bytes hold now, and it must not accuse the side that is honest.
+     * agree while the bytes do not. The line has to name which side is out of
+     * date, and it must not accuse the side that is honest.
      *
      * @since 0.9.72+
      */
     @Test
-    public void testAStaleFormIsNamedAndItsLiveBytesShown() {
+    public void testAStaleFormIsNamed() {
         Hash key = hash(0x01);
         Hash ls = hash(0x01);
         // Rendered once up front, as other lines about this destination do
         key.toShortBase32();
         // and then the backing array rewritten under the live hash
         key.toByteArray()[0] = (byte) 0x7f;
-        String clause =
-            KademliaNetworkDatabaseFacade.fullHashClause(key, ls, true);
-        assertTrue("the contradiction is named: " + clause,
-                   clause.contains("cached, not live"));
-        assertTrue("the byte offset is still there: " + clause,
-                   clause.contains("First difference at byte 0 of 32"));
-        String live = Base32.encode(key.toByteArray()) + ".b32.i2p";
-        assertTrue("what the bytes hold now: " + clause,
-                   clause.contains("\n* Key bytes now: " + live));
+        String clause = clause(key, ls, true);
+        assertEquals(stale("Key"), clause);
         assertFalse("the honest side is not accused: " + clause,
-                    clause.contains("LeaseSet bytes now:"));
+                    clause.contains("LeaseSet form is stale"));
+    }
+
+    /**
+     * The first line is rendered from live bytes, so a key whose array was
+     * rewritten is named by what it holds now - the contradiction the cached
+     * forms produced never reaches the log.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void testTheShortFormFollowsTheCurrentBytes() {
+        Hash key = hash(0x01);
+        key.toShortBase32();
+        key.toByteArray()[0] = (byte) 0x7f;
+        String live = Base32.encode(key.toByteArray()).substring(0, 8);
+        assertEquals(live, KademliaNetworkDatabaseFacade.liveShortBase32(key));
+        assertFalse("the cached form is not reused: " + live,
+                    live.equals(key.toShortBase32()));
     }
 
     /**
      * A hash whose cached form still matches its bytes is not reported as
-     * stale, so an ordinary mismatch stays the two lines it was.
+     * stale, so an ordinary mismatch stays the one row that names the byte.
      *
      * @since 0.9.72+
      */
@@ -262,36 +262,91 @@ public class StoreRejectionDecisionTest {
         Hash ls = hash(0x01);
         key.toShortBase32();
         ls.toShortBase32();
-        String clause =
-            KademliaNetworkDatabaseFacade.fullHashClause(key, ls, true);
-        assertTrue("still names the byte: " + clause,
-                   clause.contains("First difference at byte 31 of 32"));
+        String clause = clause(key, ls, true);
+        assertEquals("still names the byte: " + clause, differs(31), clause);
         assertFalse("no stale-form claim: " + clause,
-                    clause.contains("cached, not live"));
-        assertEquals("the LeaseSet form plus the byte offset: " + clause,
-                     clause.split("\n").length, 3);
+                    clause.contains("is stale"));
     }
 
     /**
-     * When both sides were rewritten, both live forms go on the line - the
-     * reader cannot tell which one to distrust from a single live form.
+     * When both sides were rewritten, one row says so - the reader has to know
+     * neither form on the line can be trusted.
      *
      * @since 0.9.72+
      */
     @Test
-    public void testBothStaleFormsAreShown() {
+    public void testBothStaleFormsAreNamedOnce() {
         Hash key = hash(0x01);
         Hash ls = hash(0x01);
         key.toShortBase32();
         ls.toShortBase32();
         key.toByteArray()[0] = (byte) 0x7f;
         ls.toByteArray()[31] = (byte) 0x55;
-        String clause =
-            KademliaNetworkDatabaseFacade.fullHashClause(key, ls, true);
-        assertTrue("key live form: " + clause,
-                   clause.contains("Key bytes now:"));
-        assertTrue("LeaseSet live form: " + clause,
-                   clause.contains("LeaseSet bytes now:"));
+        String clause = clause(key, ls, true);
+        assertEquals("\n* Key and LeaseSet forms are stale -> Their bytes" +
+                     " changed after rendering", clause);
+    }
+
+    /**
+     * Every row the clause adds is an emitted line, so none of them may pass
+     * the house limit - the 52-character forms this clause used to print ran
+     * past it on their own.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void everyAddedRowStaysWithinTheLineLimit() {
+        Hash key = hash(0x01);
+        Hash ls = samePrefixDifferentTail(0x01);
+        key.toShortBase32();
+        ls.toShortBase32();
+        key.toByteArray()[31] = (byte) 0x55;
+        ls.toByteArray()[31] = (byte) 0x66;
+        String[] cases = {clause(key, ls, true),
+                          clause(hash(0x01), hash(0x01), true),
+                          clause(hash(0x01), hash(0x02), true)};
+        for (String clause : cases) {
+            for (String row : clause.split("\n")) {
+                assertTrue("row over 100 chars (" + row.length() + "): " + row,
+                           row.length() <= 100);
+            }
+        }
+    }
+
+    /**
+     * Runs the clause builder the store-failure line appends to.
+     *
+     * @param key the key the LeaseSet was stored under
+     * @param ls the hash the LeaseSet carries, may be null
+     * @param keyMismatch true when the rejection was the key check
+     * @return the continuation rows the line would add
+     */
+    private static String clause(Hash key, Hash ls, boolean keyMismatch) {
+        return KademliaNetworkDatabaseFacade.hashMismatchClause(key, ls,
+                                                                keyMismatch);
+    }
+
+    /**
+     * The row the clause adds when the two printed forms match but the bytes do
+     * not - spelled out here so the assertions stay one line.
+     *
+     * @param at the byte where the two hashes part company
+     * @return the continuation row the clause is expected to produce
+     */
+    private static String differs(int at) {
+        return "\n* Differ at byte " + at + " of 32 -> The first 8 characters" +
+               " match";
+    }
+
+    /**
+     * The row naming one side's rendering as out of date.
+     *
+     * @param who the side whose cached form no longer describes its bytes
+     * @return the continuation row the clause is expected to produce
+     */
+    private static String stale(String who) {
+        return "\n* " + who + " form is stale -> Its bytes changed after" +
+               " rendering";
     }
 
     /**

@@ -2422,9 +2422,33 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         }
         if (key.equals(lsHash)) {return null;}
         // What the caller cannot supply on its own: the destination this
-        // LeaseSet really belongs to, beside the key it was stored under.
+        // LeaseSet really belongs to, beside the key it was stored under. The
+        // form is rendered from the current bytes, because a cached form can
+        // describe bytes that were rewritten after it was made - and the caller
+        // prints the key beside this, so two renderings from different moments
+        // read as one destination that is not itself.
         return "Key does not match the LeaseSet destination ["
-               + lsHash.toShortBase32() + "]";
+               + liveShortBase32(lsHash) + "]";
+    }
+
+    /**
+     * The eight-character base32 form of a hash's bytes as they are right now.
+     * <p>{@link Hash} caches its base32 form on first request and hands out its
+     * backing array, so a hash whose array went back to
+     * {@link net.i2p.util.SimpleByteCache} keeps describing bytes it no longer
+     * holds. A log line that compares two hashes has to compare their current
+     * forms, or it reports a destination as not itself.
+     *
+     * @param hash the hash to render, may be null
+     * @return the live short form, or {@code unknown} for a null hash
+     * @since 0.9.72+
+     */
+    static String liveShortBase32(Hash hash) {
+        if (hash == null) {return "unknown";}
+        byte[] data = hash.toByteArray();
+        if (data == null) {return hash.toShortBase32();}
+        String s = Base32.encode(data);
+        return s.length() >= 8 ? s.substring(0, 8) : s;
     }
 
     /**
@@ -2578,22 +2602,22 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 // and an application that keeps sending at it writes one line
                 // per attempt.
                 StringBuilder sb = new StringBuilder(128);
-                sb.append("Store validation failed [").append(key.toShortBase32()).append("] -> ").append(err);
+                sb.append("Store validation failed [").append(liveShortBase32(key)).append("] -> ").append(err);
                 sb.append("\n* ").append(leaseSetName(leaseSet.getType()))
-                  .append(", ").append(leaseSet.getLeaseCount()).append(" leases");
+                  .append(" * Leases: ").append(leaseSet.getLeaseCount());
                 long earliest = leaseSet.getEarliestLeaseDate();
                 long latest = leaseSet.getLatestLeaseDate();
                 if (earliest > 0 && latest > 0) {
-                    sb.append(" from ").append(leaseDate(earliest, now))
+                    sb.append(" * Lease dates: ").append(leaseDate(earliest, now))
                       .append(" to ").append(leaseDate(latest, now));
                 }
                 if (leaseSet instanceof LeaseSet2) {
                     LeaseSet2 ls2 = (LeaseSet2) leaseSet;
-                    sb.append(", published ").append(leaseDate(ls2.getPublished(), now))
-                      .append(", expires ").append(leaseDate(ls2.getExpires(), now));
+                    sb.append(" * Published: ").append(leaseDate(ls2.getPublished(), now))
+                      .append(" * Expires: ").append(leaseDate(ls2.getExpires(), now));
                 }
-                sb.append(fullHashClause(key, leaseSet.getHash(),
-                                         !key.equals(leaseSet.getHash())));
+                sb.append(hashMismatchClause(key, leaseSet.getHash(),
+                                             !key.equals(leaseSet.getHash())));
                 _log.warnThrottled(storeRejectKey(key), sb.toString());
             }
             throw new IllegalArgumentException("Invalid NetDbStore attempt -> " + err);
@@ -4240,16 +4264,17 @@ return false;
     }
 
     /**
-     * What the refused LeaseSet's own destination is, in full, and where it
-     * differs from the key - but only when the rejection was the key check.
+     * What a refused store adds when the key check is what failed - and nothing
+     * otherwise.
      * <p>A line reading "failed [i5dnly7y] -&gt; Key does not match the LeaseSet
      * destination [i5dnly7y]" contradicts itself to anyone who cannot see the
      * rest of the hash; the measured case printed the same 8 characters on both
-     * sides 1,639 times. Every other rejection - an expired LeaseSet, a bad
-     * signature - needs nothing more than the reason the first line already
-     * carries, and the key is named there, so its full form is not repeated
-     * here. The byte offset from {@link #hashDiffClause(Hash, Hash)} is what
-     * shows where the two part company.
+     * sides 1,639 times. Both sides of the line are now rendered from the bytes
+     * each hash holds at that moment, so an eight-character clash is a real
+     * clash, and what is left to say is where the two part company and whether
+     * one side's rendering is out of date. Every other rejection - an expired
+     * LeaseSet, a bad signature - needs nothing beyond the reason the first line
+     * already carries.
      *
      * @param key the key the LeaseSet was stored under
      * @param lsHash the hash the LeaseSet itself carries, may be null
@@ -4259,39 +4284,11 @@ return false;
      *         first line already tells the story
      * @since 0.9.72+
      */
-    static String fullHashClause(Hash key, Hash lsHash, boolean keyMismatch) {
+    static String hashMismatchClause(Hash key, Hash lsHash, boolean keyMismatch) {
         if (key == null || lsHash == null || !keyMismatch) {return "";}
-        String a = key.toShortBase32();
-        String b = lsHash.toShortBase32();
-        if (a == null || b == null || !a.equals(b)) {return "";}
-        return "\n* LeaseSet: " + lsHash.toBase32() + hashDiffClause(key, lsHash);
-    }
-
-    /**
-     * Say, in bytes, whether the two hashes the store failure names really
-     * differ, and when the printed forms say otherwise, say why.
-     * <p>On a live router, every one of the 1,400-odd key-mismatch rejections in
-     * one log set printed the same 52 characters twice and then named byte 0 as
-     * the first difference. Both halves cannot be true: a base32 form's first
-     * character is the top five bits of byte 0, so any change to that byte
-     * changes the first or the second character. What the line prints are the
-     * cached renderings, not the bytes - {@link Hash} caches its base32 form on
-     * first request, and nothing refreshes it if the backing array is rewritten
-     * afterwards. The key is the side that can be rewritten: its 32 bytes come
-     * from the recyclable {@link net.i2p.util.SimpleByteCache} through the
-     * shared hash cache, while the entry's own hash is a fresh digest array
-     * nothing else holds. Recomputing the form from the live bytes names which
-     * side no longer describes itself and what it holds now, which is the only
-     * way to find the release that recycled a live hash's array.
-     *
-     * @param key the key the LeaseSet was stored under
-     * @param lsHash the hash the LeaseSet itself carries
-     * @return {@code \n* } continuation lines, never empty
-     * @since 0.9.72+
-     */
-    static String hashDiffClause(Hash key, Hash lsHash) {
         byte[] a = key.toByteArray();
         byte[] b = lsHash.toByteArray();
+        if (a == null || b == null) {return "";}
         int len = Math.min(a.length, b.length);
         int i = 0;
         while (i < len && a[i] == b[i]) {i++;}
@@ -4299,18 +4296,24 @@ return false;
             return "\n* The two hashes are byte-identical -> The key check disagrees with the entry";
         }
         StringBuilder sb = new StringBuilder(96);
-        sb.append("\n* First difference at byte ").append(i).append(" of ").append(a.length);
-        String keyNow = staleFormClause(key);
-        String lsNow = staleFormClause(lsHash);
-        if (keyNow != null || lsNow != null) {
-            sb.append("\n* The two forms printed above are cached, not live")
-              .append(" -> One side's bytes were rewritten after its form was rendered");
-            if (keyNow != null) {
-                sb.append("\n* Key bytes now: ").append(keyNow);
-            }
-            if (lsNow != null) {
-                sb.append("\n* LeaseSet bytes now: ").append(lsNow);
-            }
+        // Eight characters of each are on the first line. When those agree and
+        // the bytes do not, the reader needs to know the match is a coincidence
+        // of truncation, not the line being wrong.
+        if (liveShortBase32(key).equals(liveShortBase32(lsHash))) {
+            sb.append("\n* Differ at byte ").append(i).append(" of ").append(a.length)
+              .append(" -> The first 8 characters match");
+        }
+        // A cached form that no longer describes its bytes is the one finding
+        // worth a row of its own: it says the two hashes may not differ at all,
+        // and it is the only way to see the array recycling go by.
+        boolean keyStale = staleFormClause(key) != null;
+        boolean lsStale = staleFormClause(lsHash) != null;
+        if (keyStale && lsStale) {
+            sb.append("\n* Key and LeaseSet forms are stale -> Their bytes changed after rendering");
+        } else if (keyStale) {
+            sb.append("\n* Key form is stale -> Its bytes changed after rendering");
+        } else if (lsStale) {
+            sb.append("\n* LeaseSet form is stale -> Its bytes changed after rendering");
         }
         return sb.toString();
     }
