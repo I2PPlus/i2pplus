@@ -1,12 +1,15 @@
 package net.i2p.router.tunnel.pool;
 
 import net.i2p.data.Hash;
+import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Pins the tunnel-pool log entries to the house style the router log audit
@@ -91,6 +94,35 @@ public class TunnelLogFormatTest {
         assertWithinLimit(ExpireJob.expirationLine(4989139629878557547L, now + 600000L, now + 1200000L, now));
         assertWithinLimit(TunnelPoolManager.noPoolLine(true, hash(2)));
         assertWithinLimit(TunnelPool.noPeersSelectedLine("[abcdefgh]", false));
+        assertWithinLimit("Outbound build expired unanswered -> Exploratory * 3 hops * Gateway: " +
+                          BuildExecutor.gatewayRole(config(true), 3));
+    }
+
+    /**
+     * The expired-build entry names the gateway's role, not a hop index. The
+     * index was always derivable from the direction and the length printed
+     * beside it, and for an outbound tunnel it named our own hop - an identity
+     * in a log a reader can act on nothing about.
+     */
+    @Test
+    public void expiredBuildNamesTheGatewayRoleNotAHopIndex() {
+        assertEquals("us", BuildExecutor.gatewayRole(config(false), 3));
+        assertEquals("the remote peer", BuildExecutor.gatewayRole(config(true), 3));
+        // An unknown length cannot place the gateway at all.
+        assertEquals("unknown", BuildExecutor.gatewayRole(config(false), 0));
+        assertEquals("unknown", BuildExecutor.gatewayRole(config(true), -1));
+    }
+
+    /**
+     * A config with its direction fixed, for the gateway-role cases.
+     *
+     * @param inbound the direction to report
+     * @return a config that answers {@code isInbound()} with that direction
+     */
+    private static TunnelCreatorConfig config(boolean inbound) {
+        TunnelCreatorConfig cfg = mock(TunnelCreatorConfig.class);
+        when(cfg.isInbound()).thenReturn(inbound);
+        return cfg;
     }
 
     /**

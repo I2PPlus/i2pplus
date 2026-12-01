@@ -28,7 +28,7 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
      * <p>This is the join key between the send side ({@code BuildRequestor}
      * logs it as {@code (MsgID ...)}, on both the direct and exploratory send
      * paths) and the expiry side ({@code
-     * BuildExecutor.logExpiredBuildWarn} logs it as {@code reqMsgId: ...}), so
+     * BuildExecutor.logExpiredBuildWarn} logs it as {@code Request MsgID: ...}), so
      * a build that expires unanswered can be attributed to a specific send.
      * Without it, "established, silent" is indistinguishable between a hop that
      * never answered and a reply that was lost, which is why no amount of

@@ -2046,7 +2046,7 @@ public class BuildExecutor implements Runnable {
     /**
      * <p>Build timeouts are the largest unexplained loss on this router,
      * roughly twice the rejection rate. This WARN reporter is throttled and
-     * carries only the identifying facts: tunnel, length, gateway position,
+     * carries only the identifying facts: tunnel, length, gateway role,
      * request ID. Full per-hop attribution is available at DEBUG via
      * {@link #logExpiredPeers}.
      *
@@ -2055,16 +2055,34 @@ public class BuildExecutor implements Runnable {
      */
     private void logExpiredBuildWarn(TunnelCreatorConfig cfg) {
         int length = cfg.getLength();
-        int gatewayHop = gatewayHopIndex(cfg, length);
         String destination = cfg.getDestinationNickname();
         StringBuilder buf = new StringBuilder(96);
         buf.append(cfg.isInbound() ? "Inbound" : "Outbound")
            .append(" build expired unanswered -> ")
            .append(destination != null ? destination : "Exploratory")
            .append(" * ").append(length).append(length == 1 ? " hop" : " hops")
-           .append(" * Gateway: Hop").append(gatewayHop < 0 ? "?" : String.valueOf(gatewayHop));
+           .append(" * Gateway: ").append(gatewayRole(cfg, length));
         appendRequestMsgId(buf, cfg);
         _log.warn(buf.toString());
+    }
+
+    /**
+     * Who the gateway of an expired build is, in words.
+     * <p>The hop index this replaces was always derivable from the direction and
+     * the length printed beside it - {@code 0} for outbound, {@code length - 1}
+     * for inbound - so it carried no fact, and for an outbound tunnel it named
+     * our own hop, since we are the gateway of our own client tunnels. Naming
+     * the role instead says who had to relay the request, and keeps our own
+     * position out of the log.
+     *
+     * @param cfg the expired build's config
+     * @param length the tunnel length, 0 or less when unknown
+     * @return a lower-case value for a {@code Gateway: } label, never null
+     * @since 0.9.72+
+     */
+    static String gatewayRole(TunnelCreatorConfig cfg, int length) {
+        if (length <= 0) {return "unknown";}
+        return cfg.isInbound() ? "the remote peer" : "us";
     }
 
     /**
@@ -2083,12 +2101,12 @@ public class BuildExecutor implements Runnable {
     private static void appendRequestMsgId(StringBuilder buf, TunnelCreatorConfig cfg) {
         if (!(cfg instanceof PooledTunnelCreatorConfig)) {return;}
         long msgId = ((PooledTunnelCreatorConfig)cfg).getLastRequestMsgId();
-        // Labelled reqMsgId, not replyId: replyId is already this class's
+        // Labelled "Request MsgID", not replyId: replyId is already this class's
         // duplicate-detection key (set in buildTunnel(), read by
         // wasRecentlyBuilding()), a different value from the I2NP message ID.
         // Reusing that token for a second ID would make the two ambiguous in
         // the same log stream.
-        if (msgId != 0) {buf.append(", reqMsgId: ").append(msgId);}
+        if (msgId != 0) {buf.append(" * Request MsgID: ").append(msgId);}
     }
 
     /**
