@@ -1733,14 +1733,21 @@ public class IterativeSearchJob extends FloodSearchJob {
         boolean neverQueried = _queriesSent.get() == 0;
         if (neverQueried ? _log.shouldWarn() : _log.shouldInfo()) {
             long timeRemaining = _expiration - getContext().clock().now();
-            String msg = "Search for " + entryKind(_isLease) +
-                         " " + keyTag() + " failed -> " +
-                         failureReason(_giveUpReason, neverQueried) +
+            String kind = entryKind(_isLease);
+            String reason = failureReason(_giveUpReason, neverQueried);
+            String msg = "Search for " + kind +
+                         " " + keyTag() + " failed -> " + reason +
                          "\n* Peers queried: " + tries +
                          " * Elapsed: " + DataHelper.formatDuration(time) +
                          " * Window left: " + DataHelper.formatDuration(Math.max(0, timeRemaining)) +
                          skipTally();
-            if (neverQueried) {_log.warn(msg);} else {_log.info(msg);}
+            // The reason is the finding, not which destination hit it: a router
+            // with no tunnels yet fails every pending search in the same second,
+            // and 36 of these rows went out in one second of one startup. One
+            // line per reason, counting the rest.
+            String key = "netdb-search-failed:" + kind + ':' + reason;
+            if (neverQueried) {_log.warnThrottled(key, msg);}
+            else {_log.infoThrottled(key, msg);}
         }
         if (tries > 0) {
             // Don't bias the stats with immediate fails
