@@ -455,6 +455,10 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         context.statManager().createRateStat("netDb.exploreKeySet", "NetDb keys queued for exploration", "NetworkDatabase", RATES);
         context.statManager().createRequiredRateStat("netDb.lookupDeferred", "Deferred NetDb lookups", "NetworkDatabase", RATES);
         context.statManager().createRateStat("netDb.negativeCache", "Aborted NetDb lookups (already cached)", "NetworkDatabase", RATES);
+        // The line for a drop after a failed lookup is DEBUG — it fires tens of
+        // times an hour on a healthy router — so the count is the visible half.
+        context.statManager().createRateStat("netDb.dropAfterLookupFailed",
+            "RouterInfos dropped from the NetDb after a failed lookup", "NetworkDatabase", RATES);
 
         /* the following are for StoreJob */
         context.statManager().createRequiredRateStat("netDb.ackTime", "Time peer takes to ACK a DbStore", "NetworkDatabase", RATES);
@@ -3931,24 +3935,27 @@ return false;
 
     /**
      * Final remove for a router info.  Do NOT use for leasesets.
+     * <p>
+     * Returns nothing.  Two callers used to re-run the whole removal when the
+     * old boolean return said the drop had not been logged, so at the default
+     * log level every one of these drops took the peer out of the routing
+     * tables, the negative cache and the data store twice, chasing a line that
+     * was never going to appear.  The count is a stat now and the line is
+     * DEBUG, so nothing is left to branch on.
+     *
      * @param peer the peer hash
-     * @return true if logged
      */
-    boolean dropAfterLookupFailed(Hash peer) {
-        if (isClientDb()) {return false;}
-        boolean loggedFailure = false;
-        {
-            _context.peerManager().removeCapabilities(peer);
-            _negativeCache.cache(peer);
-            _kb.remove(peer);
-            _unverifiedPeers.remove(peer);
-            _ds.remove(peer);
-            if (_log.shouldInfo()) {
-                _log.info("Dropping RouterInfo [" + peer.toShortBase64() + "] -> Lookup failure");
-                loggedFailure = true;
-            }
+    void dropAfterLookupFailed(Hash peer) {
+        if (isClientDb()) {return;}
+        _context.peerManager().removeCapabilities(peer);
+        _negativeCache.cache(peer);
+        _kb.remove(peer);
+        _unverifiedPeers.remove(peer);
+        _ds.remove(peer);
+        _context.statManager().addRateData("netDb.dropAfterLookupFailed", 1);
+        if (_log.shouldDebug()) {
+            _log.debug("Dropping RouterInfo [" + peer.toShortBase64() + "] -> Lookup failure");
         }
-        return loggedFailure;
     }
 
     @Override
@@ -4617,8 +4624,8 @@ return false;
             if (lastAccess < inactiveThreshold) {
                 iter.remove();
                 removed++;
-                if (_log.shouldInfo()) {
-                    _log.info("Removing stale client LeaseSet: " + logName(ns, key));
+                if (_log.shouldDebug()) {
+                    _log.debug("Removing stale client LeaseSet: " + logName(ns, key));
                 }
             } else {
                 // Refresh every cycle while tracked — the server may have
@@ -4628,15 +4635,18 @@ return false;
                 // entry alive, so one-shot destinations drop out after the
                 // inactive window instead of being refreshed forever.
                 lookupLeaseSetRemotely(key, _dbid);
-                if (_log.shouldInfo()) {
-                    _log.info("Refreshing client LeaseSet: " + logName(ns, key));
+                if (_log.shouldDebug()) {
+                    _log.debug("Refreshing client LeaseSet: " + logName(ns, key));
                 }
                 processed++;
             }
         }
+        // One line for the pass, with the totals the per-entry DEBUG lines
+        // add up to: a tracked destination is refreshed every cycle, so one
+        // row each is tens of rows an hour saying nothing new.
         if (_log.shouldInfo() && (removed > 0 || processed > 0)) {
-            _log.info("Client LeaseSet refresh: processed " + processed + ", removed " + removed +
-                      ", remaining " + _clientLeaseSetAccessTime.size());
+            _log.info("Client LeaseSet refresh -> Refreshed " + processed +
+                      " * Removed " + removed + " * Tracked " + _clientLeaseSetAccessTime.size());
         }
     }
 
@@ -4681,8 +4691,9 @@ return false;
             if (timeToExpiry > 0 && timeToExpiry < PROACTIVE_REFRESH_THRESHOLD) {
                 _clientLeaseSetAccessTime.put(key, now);
                 lookupLeaseSetRemotely(key, _dbid);
-                if (_log.shouldInfo()) {
-                    _log.info("Proactive refresh for " + logName(ns, key) + " (expires in " + DataHelper.formatDuration(timeToExpiry) + ")");
+                if (_log.shouldDebug()) {
+                    _log.debug("Proactive refresh for " + logName(ns, key) +
+                               " -> Expires in " + DataHelper.formatDuration(timeToExpiry));
                 }
                 return true;
             }

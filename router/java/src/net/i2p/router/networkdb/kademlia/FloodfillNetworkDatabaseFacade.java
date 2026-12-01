@@ -795,8 +795,8 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             if (flooded >= MAX_TO_FLOOD) {break;}
         }
 
-        if (_log.shouldInfo()) {
-            _log.info("Flooded the entry for [" + key.toShortBase32() + "] to " + flooded + " of " + peers.size() + " peers");
+        if (_log.shouldDebug()) {
+            _log.debug("Flooded the entry for [" + key.toShortBase32() + "] to " + flooded + " of " + peers.size() + " peers");
         }
         return flooded;
     }
@@ -1105,8 +1105,8 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             searchJob = new DirectLookupJob(_context, this, peer, ri, null, null);
             FloodSearchJob existing = _activeFloodQueries.putIfAbsent(peer, searchJob);
             if (existing != null) return;
-            if (_log.shouldInfo()) {
-                _log.info("Probing stale peer [" + peer.toShortBase64() + "]");
+            if (_log.shouldDebug()) {
+                _log.debug("Probing stale peer [" + peer.toShortBase64() + "]");
             }
             _context.jobQueue().addJob(searchJob);
         }
@@ -1242,19 +1242,19 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
              * Also don't queue a search if we have plenty of routerinfos, as
              * KBucketSetSize() includes leasesets but avoids locking.
              */
-            if (_log.shouldInfo()) {
+            if (_log.shouldDebug()) {
                 boolean ffEnabled;
                 synchronized(this) {
                     ffEnabled = _floodfillEnabled;
                 }
                 if (ffEnabled && !forceExplore) {
-                    _log.info("Skipping lookup of RouterInfo [" + peer.toShortBase64() + "] -> Floodfill mode active");
+                    _log.debug("Skipping lookup of RouterInfo [" + peer.toShortBase64() + "] -> Floodfill mode active");
                 } else if (_context.banlist().isBanlistedForever(peer)) {
-                    _log.info("Skipping lookup of RouterInfo [" + peer.toShortBase64() + "] -> Banlisted");
+                    _log.debug("Skipping lookup of RouterInfo [" + peer.toShortBase64() + "] -> Banlisted");
                 } else if (uninteresting) {
-                    _log.info("Skipping lookup of RouterInfo [" + peer.toShortBase64() + "] -> Uninteresting");
+                    _log.debug("Skipping lookup of RouterInfo [" + peer.toShortBase64() + "] -> Uninteresting");
                 } else if (_context.jobQueue().getMaxLag() > MAX_LAG_BEFORE_SKIP_SEARCH) {
-                    _log.info("Skipping lookup of RouterInfo [" + peer.toShortBase64() + "] -> High Job Lag");
+                    _log.debug("Skipping lookup of RouterInfo [" + peer.toShortBase64() + "] -> High Job Lag");
                 }
                 super.lookupBeforeDropping(peer, info);
                 return;
@@ -1353,14 +1353,9 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         public String getName() { return "Timeout NetDb Lookup for Failing Peer"; }
         /** Remove the peer from the database after lookup failure. */
         public void runJob() {
-            // Skip for banned peers
-            if (_context.banlist().isBanlisted(_peer)) {
-                dropAfterLookupFailed(_peer);
-                return;
-            }
-            if (!dropAfterLookupFailed(_peer)) {
-                dropAfterLookupFailed(_peer);
-            }
+            // A banned peer is dropped the same way as any other - the ban list
+            // is what keeps it out, not this call.
+            dropAfterLookupFailed(_peer);
         }
     }
 
@@ -1393,8 +1388,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
                 return;
             }
             RouterInfo updated = lookupRouterInfoLocally(_peer);
-            if ((updated == null || updated.getPublished() <= _info.getPublished()) &&
-                !dropAfterLookupFailed(_peer)) {
+            if (updated == null || updated.getPublished() <= _info.getPublished()) {
                 // they just sent us what we already had
                 dropAfterLookupFailed(_peer);
             }
