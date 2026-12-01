@@ -96,4 +96,35 @@ public class HardDisconnectCauseTest {
             assertTrue(s, !s.isEmpty());
         }
     }
+
+    /**
+     * The entry itself is the cause and the peer, and nothing else: the RESET is
+     * what a hard disconnect <em>is</em>, and dropping the connection is what
+     * every caller but ConnectionManager does, so neither is a finding.
+     */
+    @Test
+    public void entryCarriesTheCauseAndNothingImplied() {
+        assertEquals("Hard disconnect from [abcdefgh] -> Data received after local close",
+                     Connection.hardDisconnectLine("[abcdefgh]",
+                                                   "Data received after local close", true));
+    }
+
+    /** The one caller that kept the connection is the exception worth a row. */
+    @Test
+    public void aKeptConnectionSaysSo() {
+        assertTrue(Connection.hardDisconnectLine("[abcdefgh]", "Timed out while connecting", false)
+                   .endsWith(" * Not removed from Connection Manager"));
+    }
+
+    /**
+     * The entry and its suppression tally have to fit one row - the point of
+     * dropping the implied segments is that a page of these stays readable.
+     */
+    @Test
+    public void entryAndTallyFitOneLine() {
+        String line = Connection.hardDisconnectLine("[abcdefgh]",
+                                                    "Data received after local close", true) +
+                      " * Similar suppressed: 999";
+        assertTrue("over 100 chars (" + line.length() + "): " + line, line.length() <= 100);
+    }
 }

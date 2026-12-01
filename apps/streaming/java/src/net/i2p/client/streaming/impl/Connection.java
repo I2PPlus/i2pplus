@@ -4557,24 +4557,23 @@ class Connection {
             _outputStream.closeInternal();
         } else {
             _hardDisconnected = true;
-            if (_inputStream.getHighestBlockId() >= 0 && !getResetReceived()) {
-                // only send a RESET if we ever got a packet (and he didn't RESET us),
-                // otherwise don't waste crypto and session tags
-                // Throttled per condition rather than per peer: a departing peer can
-                // repeat this thousands of times an hour, and one line per occurrence
-                // buried everything else and drove log rotation. The reported line still
-                // names a peer and states how many were collapsed.
-                _log.warnThrottled("connHardDisconnectReset",
-                                   "Hard disconnect from " + getRemotePeerString() +
-                                   " -> " + hardDisconnectCause(_disconnectCause, _connectionError) +
-                                   "\n* Sending RESET * " + disconnectManagerClause(removeFromConMgr));
-                sendReset();
-            } else {
-                _log.warnThrottled("connHardDisconnect",
-                                   "Hard disconnect from " + getRemotePeerString() +
-                                   " -> " + hardDisconnectCause(_disconnectCause, _connectionError) +
-                                   " * " + disconnectManagerClause(removeFromConMgr));
-            }
+            boolean sendReset = _inputStream.getHighestBlockId() >= 0 && !getResetReceived();
+            // only send a RESET if we ever got a packet (and he didn't RESET us),
+            // otherwise don't waste crypto and session tags.
+            // Throttled per condition rather than per peer: a departing peer can
+            // repeat this thousands of times an hour, and one line per occurrence
+            // buried everything else and drove log rotation. The reported line still
+            // names a peer and states how many were collapsed.
+            // A hard disconnect is a RESET - saying so again spent a segment - and
+            // every caller but ConnectionManager drops the connection, so the
+            // manager clause is written only for the caller that kept it and owes
+            // disconnectComplete(). The cause is the whole finding, and with the
+            // tally this now reads as one line.
+            _log.warnThrottled(sendReset ? "connHardDisconnectReset" : "connHardDisconnect",
+                               hardDisconnectLine(getRemotePeerString(),
+                                                  hardDisconnectCause(_disconnectCause, _connectionError),
+                                                  removeFromConMgr));
+            if (sendReset) {sendReset();}
             _outputStream.streamErrorOccurred(new IOException("Hard disconnect"));
         }
 
@@ -5561,9 +5560,32 @@ class Connection {
     }
 
     /**
-     * The connection-manager half of a disconnect entry. Three disconnect paths
-     * report it, and printing the boolean would read as "true" where the reader
-     * needs to know whether the manager dropped the connection.
+     * The entry one hard disconnect writes.
+     * <p>The RESET is what a hard disconnect <em>is</em>, so it is not a finding
+     * worth a segment, and every caller except {@code ConnectionManager} drops
+     * the connection - the clause is written only for the caller that kept it and
+     * owes {@link #disconnectComplete()}. What is left is the peer and the cause,
+     * which is the whole reason the line exists, and the entry plus its
+     * suppression tally now fits one row.
+     *
+     * @param peerTag the remote peer as {@link #getRemotePeerString()} renders it
+     * @param cause the reason from {@link #hardDisconnectCause(String, String)}
+     * @param removeFromConMgr true if the connection manager drops this connection
+     * @return the single-line entry, e.g. {@code Hard disconnect from [abcdefgh]
+     *         -> Data received after local close}
+     * @since 0.9.72+
+     */
+    static String hardDisconnectLine(String peerTag, String cause, boolean removeFromConMgr) {
+        return "Hard disconnect from " + peerTag + " -> " + cause +
+               (removeFromConMgr ? "" : " * " + disconnectManagerClause(false));
+    }
+
+    /**
+     * The connection-manager half of a disconnect entry. The clean-disconnect
+     * path reports both halves; the hard-disconnect path writes it only for the
+     * caller that kept the connection, since every other caller drops it.
+     * Printing the boolean would read as "true" where the reader needs to know
+     * whether the manager dropped the connection.
      *
      * @param removeFromConMgr true if the connection manager dropped it, false
      *                         if the caller kept it and owes a
