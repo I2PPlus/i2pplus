@@ -153,7 +153,7 @@ public class ConnectionLogFormatTest {
     @Test
     public void stallEntryNamesTheStreamAndTheGraceThatExpired() {
         assertEquals("From: [ab12cd34] * To: [ef56gh78] -> Stream stalled, " +
-                     "no bytes acknowledged for 30s",
+                     "nothing acknowledged for 30s",
                      Connection.stallLine("From: [ab12cd34] * To: [ef56gh78]", 30000L));
     }
 

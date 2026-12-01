@@ -2928,11 +2928,11 @@ class Connection {
      * @param label the connection label from {@link #shortLabel()}
      * @param graceMs how long a stream may go unacknowledged before it is a stall
      * @return the single-line entry, e.g. {@code From: [ab12cd34] * To:
-     *         [ef56gh78] -> Stream stalled, no bytes acknowledged for 30s}
+     *         [ef56gh78] -> Stream stalled, nothing acknowledged for 30s}
      * @since 0.9.72+
      */
     static String stallLine(String label, long graceMs) {
-        return label + " -> Stream stalled, no bytes acknowledged for " +
+        return label + " -> Stream stalled, nothing acknowledged for " +
                DataHelper.formatDuration(graceMs);
     }
 
