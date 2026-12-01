@@ -3682,7 +3682,7 @@ public class BuildExecutor implements Runnable {
         }
         if (result != Result.SUCCESS) {
             if (_log.shouldInfo()) {
-                _log.info("Build failed for " + cfg.toShortString() + " -> Reason: " + result);
+                _log.info("Build failed for " + cfg.toShortString() + " -> " + result);
             }
             if (result == Result.TIMEOUT) {
                 _context.statManager().addRateData("tunnel.buildTimeout", 1);

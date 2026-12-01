@@ -146,17 +146,17 @@ class OutboundEstablishState {
         }
         switch (state) {
             case OB_STATE_UNKNOWN:                  return "nothing sent yet";
-            case OB_STATE_REQUEST_SENT:             return "request sent, waiting for the reply";
+            case OB_STATE_REQUEST_SENT:             return "request sent, waiting for reply";
             case OB_STATE_CREATED_RECEIVED:         return "creation received, sending confirmation";
             case OB_STATE_CONFIRMED_PARTIALLY:      return "confirmation sent, waiting for data";
             case OB_STATE_CONFIRMED_COMPLETELY:     return "data received, session established";
             case OB_STATE_PENDING_INTRO:            return "waiting for an introducer";
-            case OB_STATE_INTRODUCED:               return "relay received, sending the request";
+            case OB_STATE_INTRODUCED:               return "relay received, sending request";
             case OB_STATE_VALIDATION_FAILED:        return "confirmation failed validation";
             case OB_STATE_NEEDS_TOKEN:              return "waiting for a token";
-            case OB_STATE_TOKEN_REQUEST_SENT:       return "token request sent, waiting for the token";
-            case OB_STATE_RETRY_RECEIVED:           return "retry received, sending the request";
-            case OB_STATE_REQUEST_SENT_NEW_TOKEN:   return "request sent with a new token";
+            case OB_STATE_TOKEN_REQUEST_SENT:       return "token request sent";
+            case OB_STATE_RETRY_RECEIVED:           return "retry received, sending request";
+            case OB_STATE_REQUEST_SENT_NEW_TOKEN:   return "request sent with new token";
             default:                                return state.name();
         }
     }

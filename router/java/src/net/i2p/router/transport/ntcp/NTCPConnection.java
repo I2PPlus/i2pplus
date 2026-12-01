@@ -313,6 +313,8 @@ public class NTCPConnection implements Closeable {
     static final int REASON_S_MISMATCH = 16;
     /** Banned reason. */
     static final int REASON_BANNED = 17;
+    /** Shutdown in progress reason, in the shared registry but never sent by us. */
+    static final int REASON_SHUTDOWN = 3;
     /** Default minimum padding integer. */
     static final int PADDING_MIN_DEFAULT_INT = 0;
     /** Default maximum padding integer. */
@@ -2740,8 +2742,9 @@ void noteEstablishmentRtt(int rttMs) {
         @Override
         public void gotTermination(int reason, long lastReceived) {
             if (_log.shouldInfo())
-                _log.info("Received TERMINATION block -> Reason: " + reason +
-                          " * " + toShortString() + " * Total received: " + lastReceived + " frames");
+                _log.info("Received TERMINATION block -> " + terminationReasonWords(reason) +
+                          " * Code: " + reason + " * " + toShortString() +
+                          " * Total received: " + lastReceived + " frames");
             // close() calls destroy() sets _terminated
             close();
             if (reason == REASON_BANNED && _remotePeer != null) {
@@ -2983,6 +2986,40 @@ void noteEstablishmentRtt(int rttMs) {
      * @return the identifier, never null
      * @since 0.9.71+
      */
+    /**
+     * The TERMINATION block's reason byte in words.  The log site keeps the
+     * number beside the words for grepping.  NTCP2 and SSU2 share the
+     * termination-reason registry, so this wording matches the SSU2 map; it is
+     * its own method here so the two transports stay independent packages.
+     *
+     * @param reason the reason byte from the TERMINATION block
+     * @return the reason in words, never null
+     * @since 0.9.72+
+     */
+    static String terminationReasonWords(int reason) {
+        switch (reason) {
+            case REASON_UNSPEC:        return "Unspecified reason";
+            case REASON_TERMINATION:   return "Termination requested";
+            case REASON_TIMEOUT:       return "Timeout occurred";
+            case REASON_SHUTDOWN:      return "Shutdown in progress";
+            case REASON_AEAD:          return "AEAD verification failure";
+            case REASON_OPTIONS:       return "Options mismatch";
+            case REASON_SIGTYPE:       return "Signature type error";
+            case REASON_SKEW:          return "Clock skew too large";
+            case REASON_PADDING:       return "Padding error";
+            case REASON_FRAMING:       return "Framing error";
+            case REASON_PAYLOAD:       return "Payload error";
+            case REASON_MSG1:          return "Message 1 error";
+            case REASON_MSG2:          return "Message 2 error";
+            case REASON_MSG3:          return "Message 3 error";
+            case REASON_FRAME_TIMEOUT: return "Frame timeout";
+            case REASON_SIGFAIL:       return "Signature verification failed";
+            case REASON_S_MISMATCH:    return "Session mismatch";
+            case REASON_BANNED:        return "Banned";
+            default:                   return "Unknown termination reason";
+        }
+    }
+
     private String toShortString() {
         return (_isInbound ? "inbound " : "outbound ") + peerAddress() + " [conn " + _connID + ' ' +
                (_remotePeer == null ? "Unknown" : _remotePeer.calculateHash().toShortBase64()) + ']';

@@ -209,9 +209,8 @@ class TransientDataStore implements DataStore {
             if (isLU) {
                 if (_context.banlist().isLuBanEnabled() && !_context.banlist().isBanlisted(key)) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Banning " + (isFF ? "Floodfill" : "Router") + " [" + routerId +
-                                  "] for 1h -> Low bandwidth tier and unreachable" +
-                                  "\n* Caps: " + (caps == null || caps.isEmpty() ? "none" : caps));
+                        _log.warn("Banning " + (caps.isEmpty() ? "" : caps + ' ') + (isFF ? "Floodfill" : "Router") +
+                                  " [" + routerId + "] for 1h -> Low bandwidth tier and unreachable");
                     }
                     _context.banlist().banlistRouter(key, "LU Router", null, null,
                                                      _context.clock().now() + 60 * 60 * 1000);
@@ -224,9 +223,8 @@ class TransientDataStore implements DataStore {
             if (isXG) {
                 if (_context.banlist().isXgBanEnabled() && !_context.banlist().isBanlisted(key)) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Banning " + (isFF ? "Floodfill" : "Router") + " [" + routerId +
-                                  "] for 1h -> Unlimited bandwidth and no transit tunnels" +
-                                  "\n* Caps: " + (caps == null || caps.isEmpty() ? "none" : caps));
+                        _log.warn("Banning " + (caps.isEmpty() ? "" : caps + ' ') + (isFF ? "Floodfill" : "Router") +
+                                  " [" + routerId + "] for 1h -> Unlimited bandwidth and no transit tunnels");
                     }
                     _context.banlist().banlistRouter(key, "XG Router", null, null,
                                                      _context.clock().now() + 60 * 60 * 1000);

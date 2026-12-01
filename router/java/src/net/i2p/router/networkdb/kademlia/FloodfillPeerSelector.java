@@ -729,10 +729,9 @@ public class FloodfillPeerSelector extends PeerSelector {
                     banAndDisconnect(entry, info, "L tier Floodfill " + verCaps, "L tier Floodfill " + verCaps,
                                      "L tier Floodfill", 4*60*60*1000L, 4*60*60*1000L, now);
                     if (_log.shouldWarn()) {
-                        _log.warn("Banning an L tier floodfill for " +
+                        _log.warn("Banning an L tier floodfill (" + info.getVersion() + ") for " +
                                   DataHelper.formatDuration(4*60*60*1000L) + " and disconnecting -> Router: ["
-                                  + entry.toShortBase64() + "]"
-                                  + "\n* Version: " + info.getVersion() + " * Caps: " + caps);
+                                  + entry.toShortBase64() + "]");
                     }
                 }
             }
@@ -793,12 +792,13 @@ public class FloodfillPeerSelector extends PeerSelector {
                 banAndDisconnect(entry, info, "Unresponsive Floodfill", "Unresponsive Floodfill " + verCaps,
                                  "Unresponsive Floodfill", 60*60*1000L, 30*60*1000L, now);
                 if (_log.shouldWarn()) {
-                    _log.warn("Banning an unresponsive floodfill for " + DataHelper.formatDuration(30*60*1000L) +
-                              " and disconnecting -> [" + entry.toShortBase64() + "]" +
-                              "\n* Fail rate: " + String.format(Locale.ROOT, "%.2f", failRate.getAverageValue()) +
+                    _log.warn("Banning an unresponsive " + (!caps.isEmpty() ? caps + ' ' : "") +
+                              "floodfill (" + info.getVersion() + ") for " +
+                              DataHelper.formatDuration(30*60*1000L) + " and disconnecting -> [" +
+                              entry.toShortBase64() + "]\n* Fail rate: " +
+                              String.format(Locale.ROOT, "%.2f", failRate.getAverageValue()) +
                               " * Failures: " + failRate.getLifetimeEventCount() +
-                              (ipPort != null ? " * IP: " + ipPort : "") +
-                              " * Version: " + info.getVersion() + " * Caps: " + caps);
+                              (ipPort != null ? " * IP: " + ipPort : ""));
                 }
             }
             return PeerClass.BAD;

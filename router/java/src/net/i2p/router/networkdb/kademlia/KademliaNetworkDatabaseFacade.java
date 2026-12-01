@@ -1868,8 +1868,8 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         boolean isFF = caps.indexOf(FloodfillNetworkDatabaseFacade.CAPABILITY_FLOODFILL) >= 0;
 
         if (_log.shouldWarn()) {
-            _log.warn("Banning " + (isFF ? "Floodfill" : "Router") + " [" + routerId + "] for 1h -> " +
-                      finding + "\n* Caps: " + (caps.isEmpty() ? "none" : caps));
+            _log.warn("Banning " + (caps.isEmpty() ? "" : caps + ' ') + (isFF ? "Floodfill" : "Router") +
+                      " [" + routerId + "] for 1h -> " + finding);
         }
 
         _context.banlist().banlistRouter(key, cause, null, null,

@@ -4597,7 +4597,7 @@ public class TunnelPool {
             if (isMateriallyShort(leases.size(), wanted) && shouldLogShortfall(now)) {
                 if (_log.shouldWarn()) {
                     _log.warn(toString() + " -> Not enough leases for a full LeaseSet"
-                              + " * Have " + leases.size() + " of " + wanted + ", need "
+                              + "\n* Have " + leases.size() + " of " + wanted + ", need "
                               + usableLeaseMinimum(wanted)
                               + shortfallDetail(rejected, poolTunnels));
                 }
@@ -8842,7 +8842,7 @@ public class TunnelPool {
                 recordBuildOutcome(false, _context.clock().now());
                 updatePairedProfile(cfg, true);
                 if (_log.shouldInfo()) {
-                    _log.info("Build failed for " + toString() + " -> Reason: " + result);
+                    _log.info("Build failed for " + toString() + " -> " + result);
                 }
                 break;
 
@@ -8851,8 +8851,8 @@ public class TunnelPool {
                 recordBuildOutcome(true, _context.clock().now());
                 updatePairedProfile(cfg, false);
                 if (_log.shouldInfo()) {
-                    _log.info("Build failed for " + toString() + " -> Reason: " + result +
-                              " (consecutive timeouts: " + _consecutiveBuildTimeouts.get() + ")");
+                    _log.info("Build failed for " + toString() + " -> " + result +
+                              " * Consecutive timeouts: " + _consecutiveBuildTimeouts.get());
                 }
                 ensureSufficientTunnels();
                 break;
@@ -8861,7 +8861,7 @@ public class TunnelPool {
                 // Not a real failure (e.g., fallback skipping) — don't penalize
                 updatePairedProfile(cfg, false);
                 if (_log.shouldInfo()) {
-                    _log.info("Build failed for " + toString() + " -> Reason: " + result);
+                    _log.info("Build failed for " + toString() + " -> " + result);
                 }
                 ensureSufficientTunnels();
                 break;

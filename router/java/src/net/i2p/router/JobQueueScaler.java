@@ -2393,6 +2393,21 @@ class JobQueueScaler implements Runnable {
     }
 
     /**
+     * The caller's reason label as it is printed, with its first letter
+     * capitalised.  Callers pass a free-form subsystem label, and the house form
+     * for the words after an arrow is a capitalised phrase, so the log site
+     * normalises it rather than trusting every caller.
+     *
+     * @param reason the caller's label, null or empty if none
+     * @return the label to print, "Unspecified" if there was none
+     * @since 0.9.72+
+     */
+    static String reasonWords(String reason) {
+        if (reason == null || reason.isEmpty()) {return "Unspecified";}
+        return Character.toUpperCase(reason.charAt(0)) + reason.substring(1);
+    }
+
+    /**
      * Request additional runners for an anticipated burst.
      * Called by subsystems (e.g., Tuner) that know demand is imminent.
      * The floor prevents the scaler from reducing below active + requested
@@ -2417,7 +2432,7 @@ class JobQueueScaler implements Runnable {
         });
         recalcExternalFloor();
         if (_log.shouldInfo()) {
-            _log.info("Requested " + count + " runners -> Reason: " + reason
+            _log.info("Requested " + count + " runners -> " + reasonWords(reason)
                       + " * Floor: " + _externalFloor.get());
         }
     }
@@ -2440,7 +2455,7 @@ class JobQueueScaler implements Runnable {
         });
         recalcExternalFloor();
         if (_log.shouldInfo()) {
-            _log.info("Released " + count + " runners -> Reason: " + reason
+            _log.info("Released " + count + " runners -> " + reasonWords(reason)
                       + " * Floor: " + _externalFloor.get());
         }
     }
@@ -2467,7 +2482,7 @@ class JobQueueScaler implements Runnable {
         }
         recalcExternalFloor();
         if (_log.shouldDebug()) {
-            _log.debug("Runner request set -> Reason: " + reason + " * Requested runners: " + count
+            _log.debug("Runner request set -> " + reasonWords(reason) + " * Requested runners: " + count
                        + " * Floor: " + _externalFloor.get() + " runners");
         }
     }

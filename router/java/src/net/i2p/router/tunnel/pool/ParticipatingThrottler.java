@@ -677,10 +677,10 @@ public class ParticipatingThrottler {
                 context.commSystem().forceDisconnect(h, "Old version " + version);
             }
             if (!isBanned && _log.shouldWarn()) {
-                _log.warn("Banning [" + h.toShortBase64() + "] for " + (bantime / 60000) +
+                _log.warn("Banning " + (caps.isEmpty() ? "" : caps + ' ') +
+                          "Router [" + h.toShortBase64() + "] for " + (bantime / 60000) +
                           "m -> Older than " + MIN_VERSION + " and low share" +
-                          " * Version: " + version +
-                          (caps.isEmpty() ? "" : " * Caps: " + caps));
+                          " * Version: " + version);
             }
             if (context.banlist().isLuBanEnabled()) {
                 String ipPort = TransportImpl.getRouterIPPort(ri);

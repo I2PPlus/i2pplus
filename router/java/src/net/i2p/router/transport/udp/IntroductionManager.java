@@ -482,14 +482,16 @@ class IntroductionManager {
         alice.setLastReceiveTime(now);
         long skew = time - now;
         if (skew > MAX_SKEW || skew < 0 - MAX_SKEW) {
-            if (_log.shouldWarn())
-                _log.warn("Too skewed for relay req from " + alice);
+            if (_log.shouldInfo())
+                _log.info("Relay request rejected -> Clock skew too large * Alice: [" + alice._shortHash +
+                          "] * Skew: " + DataHelper.formatDuration(Math.abs(skew)));
             return;
         }
         int ver = data[12] & 0xff;
         if (ver != 2) {
-            if (_log.shouldWarn())
-                _log.warn("Bad relay req version " + ver + " from " + alice);
+            if (_log.shouldInfo())
+                _log.info("Relay request rejected -> Unsupported relay version * Alice: [" + alice._shortHash +
+                          "] * Version: " + ver);
             return;
         }
         long nonce = DataHelper.fromLong(data, 0, 4);
@@ -499,20 +501,20 @@ class IntroductionManager {
         int rcode;
         if (charlie == null) {
             if (_log.shouldDebug())
-                _log.debug("Relay tag not found " + tag + " from " + alice);
+                _log.debug("Relay request rejected -> Tag not found * Alice: [" + alice._shortHash + "] * Tag: " + tag);
             rcode = SSU2Util.RELAY_REJECT_BOB_NO_TAG;
         } else if (charlie.getVersion() < 2 || charlie.getVersion() > 4) {
-            if (_log.shouldWarn())
-                _log.warn("Receive SSU2 relay request from " + alice  + " for SSU1 " + charlie);
+            if (_log.shouldInfo())
+                _log.info("Relay request rejected -> Charlie speaks SSU1 * Alice: [" + alice._shortHash +
+                          "] * Charlie: [" + charlie._shortHash + ']');
             // add a code for this?
             rcode = SSU2Util.RELAY_REJECT_BOB_NO_TAG;
         } else {
             if (_recentRelaysAsBob.testAndSet(nonce)) {
                 // fairly common from i2pd
                 if (_log.shouldInfo())
-                    _log.info("Dropping a duplicate relay request -> Relaying with " + charlie
-                          + "\n* From: " + alice + " * Tag: " + tag
-                          + " * Nonce: " + nonce + " * Time: " + time);
+                    _log.info("Duplicate relay request -> Dropping it * Alice: [" + alice._shortHash +
+                              "] * Nonce: " + nonce);
                 return;
             }
             aliceRI = _context.netDb().lookupRouterInfoLocally(alice.getRemotePeer());
@@ -541,20 +543,18 @@ class IntroductionManager {
                 // we do not set a timer to wait for Alice's RI to come in.
                 // we should have already had it.
                 // Java I2P does not send her RI before the relay request.
-                if (_log.shouldWarn())
-                    _log.warn("Alice's RouterInfo not found " + alice);
+                if (_log.shouldInfo())
+                    _log.info("Alice's RouterInfo [" + alice._shortHash + "] not found for relay request");
                 rcode = SSU2Util.RELAY_REJECT_BOB_UNKNOWN_ALICE;
             }
         }
         if (rcode == SSU2Util.RELAY_ACCEPT) {
             if (charlie == null || aliceRI == null) {return;}
             // Send Alice RI and forward data in a Relay Intro to Charlie
-            if (_log.shouldInfo())
-                _log.info("Received relay request from " + alice
-                      + " for tag " + tag
-                      + " nonce " + nonce
-                      + " time " + time
-                      + " and relaying with " + charlie);
+            if (_log.shouldDebug())
+                _log.debug("Relay request accepted -> Relaying with Charlie"
+                      + "\n* Alice: [" + alice._shortHash + "] * Charlie: [" + charlie._shortHash + ']'
+                      + " * Tag: " + tag + " * Nonce: " + nonce);
 
             // put alice hash in intro data
             byte[] idata = new byte[1 + Hash.HASH_LENGTH + data.length];
@@ -609,8 +609,8 @@ class IntroductionManager {
                 return;
             }
             if (_log.shouldInfo()) {
-                _log.info("Send Relay Response rejection as Bob -> Reason: " + SSU2Util.relayCodeLabel(rcode) +
-                          " * Alice: " + alice.toShortString());
+                _log.info("Relay response sent as Bob -> " + SSU2Util.relayCodeLabel(rcode) +
+                          " * Alice: [" + alice._shortHash + ']');
             }
             UDPPacket packet = _builder2.buildRelayResponse(data, alice);
             alice.setLastSendTime(now);
@@ -655,19 +655,22 @@ class IntroductionManager {
         }
         if (tooMany) {
             if (_log.shouldLog(Log.WARN))
-                _log.warn("Rejecting - too many - RelayIntro for " + alice);
+                _log.warn("Relay introduction rejected -> Too many hole punches"
+                          + " * Bob: [" + bob._shortHash + "] * Alice: [" + alice.toShortBase64() + ']');
             sendRelayRejectLimit(bob, data);
             return;
         }
         if (already) {
             if (_log.shouldLog(Log.INFO))
-                _log.info("Rejecting dup RelayIntro for " + alice);
+                _log.info("Duplicate relay introduction -> Dropping it * Bob: [" + bob._shortHash +
+                          "] * Alice: [" + alice.toShortBase64() + ']');
             sendRelayRejectLimit(bob, data);
             return;
         }
         if (!_transport.haveCapacity(95)) {
             if (_log.shouldLog(Log.INFO))
-                _log.info("Rejecting RelayIntro, near conn limits for " + alice);
+                _log.info("Relay introduction rejected -> Near connection limits"
+                          + " * Bob: [" + bob._shortHash + "] * Alice: [" + alice.toShortBase64() + ']');
             sendRelayRejectLimit(bob, data);
             return;
         }
@@ -691,8 +694,8 @@ class IntroductionManager {
         try {
             UDPPacket packet = _builder2.buildRelayResponse(rdata, bob);
             if (_log.shouldInfo())
-                _log.info("Send relay limit response as Charlie -> Reason: " + SSU2Util.relayCodeLabel(rcode) +
-                          " * Bob: " + bob.toShortString() + " * Nonce: " + nonce);
+                _log.info("Sent relay limit response as Charlie -> " + SSU2Util.relayCodeLabel(rcode) +
+                          " * Bob: [" + bob._shortHash + "] * Nonce: " + nonce);
             _transport.send(packet);
             bob.setLastSendTime(_context.clock().now());
         } catch (IOException ioe) { /* ignored */ }
@@ -722,8 +725,8 @@ class IntroductionManager {
             aliceRI = _context.netDb().lookupRouterInfoLocally(alice);
             if (aliceRI == null) {
                 if (_log.shouldInfo()) {
-                    _log.info("Delaying after " + retryCount + " retries -> No RouterInfo for [" +
-                              alice.toShortBase64() + "]");
+                    _log.info("Delaying a relay introduction -> No RouterInfo for Alice [" +
+                              alice.toShortBase64() + "] * Retries: " + retryCount);
                 }
                 if (retryCount == 0) {new DelayIntro(bob, alice, data);}
                 return false;
@@ -877,8 +880,9 @@ class IntroductionManager {
                     rcode = SSU2Util.RELAY_REJECT_CHARLIE_SIGFAIL;
                 }
             } else {
-                if (_log.shouldWarn()) {
-                    _log.warn("Alice's RouterInfo  [" + alice + "] not found for relay intro from " + bob);
+                if (_log.shouldInfo()) {
+                    _log.info("Alice's RouterInfo [" + alice.toShortBase64() +
+                              "] not found for relay intro from Bob [" + bob._shortHash + ']');
                 }
                 rcode = SSU2Util.RELAY_REJECT_CHARLIE_UNKNOWN_ALICE;
             }
@@ -917,10 +921,10 @@ class IntroductionManager {
         try {
             UDPPacket packet = _builder2.buildRelayResponse(data, bob);
             if (_log.shouldInfo()) {
-                _log.info("Send Relay Response as Charlie -> Reason: " + SSU2Util.relayCodeLabel(rcode) +
-                          " * Bob: " + bob.toShortString() + " * Nonce: " + nonce + " * Token: " + token +
-                          "\n* Alice: [" + alice.toShortBase64() + "]" +
-                          " * Address: [" + Addresses.toString(testIP, testPort) + "]");
+                _log.info("Relay response sent as Charlie -> " + SSU2Util.relayCodeLabel(rcode) +
+                          " * Bob: [" + bob._shortHash + "] * Nonce: " + nonce + " * Token: " + token +
+                          "\n* Alice: [" + alice.toShortBase64() + "] * Address: " +
+                          Addresses.toString(testIP, testPort));
             }
             _transport.send(packet);
             bob.setLastSendTime(now);
