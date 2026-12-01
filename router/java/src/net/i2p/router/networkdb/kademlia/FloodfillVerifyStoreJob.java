@@ -420,7 +420,10 @@ class FloodfillVerifyStoreJob extends JobImpl {
                     sess = MessageWrapper.generateSession(ctx, ctx.sessionKeyManager(), VERIFY_TIMEOUT, !supportsRatchet);
                 } else {
                     // We don't have a compatible way to get a reply, skip it for now.
-                    if (_log.shouldWarn()) {_log.warn("Skipping NetDbStore verify for incompatible Router " + peer);}
+                    if (_log.shouldWarn()) {
+                        _log.warn("Skipping NetDbStore verify to [" + _target.toShortBase64() +
+                                  "] -> No shared reply encryption with our exploratory keys");
+                    }
                     if (_phase == PHASE_STORE_CHECK) {
                         enterFloodCheck();
                     } else {
@@ -449,7 +452,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
                     // We don't have a compatible way to get a reply, skip it for now.
                     if (_log.shouldWarn()) {
                         _log.warn("Skipping NetDbStore verify to [" + _target.toShortBase64() +
-                                   "] for ECIES or ElG-only client [" + _client.toShortBase32() + "]");
+                                  "] -> No shared reply encryption with our client's keys");
                     }
                     if (_phase == PHASE_STORE_CHECK) {
                         enterFloodCheck();
