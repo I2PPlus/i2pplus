@@ -87,6 +87,8 @@ public class FloodfillPeerSelector extends PeerSelector {
     private final RateStat[] _failedLookupRateStatSlot = new RateStat[1];
     /** Rate stat slots for the test success times. */
     private final RateStat[] _testSuccessTimeStatSlot = new RateStat[1];
+    /** When the last "nobody to ask" WARN was logged. */
+    private volatile long _lastEmptySelectionWarn;
 
     /**
      * Refresh the cached configuration from properties at most once per
@@ -383,6 +385,10 @@ public class FloodfillPeerSelector extends PeerSelector {
         List<Hash> okff = new ArrayList<>(howMany);
         List<Hash> badff = new ArrayList<>(howMany);
         Map<Hash, Long> recentff = new HashMap<>(howMany);
+        // Why the candidates went away, counted rather than logged one row
+        // each: a selection walks every candidate and the router makes one of
+        // these per flood and per lookup.
+        Map<FloodfillRejection, Integer> rejects = new HashMap<FloodfillRejection, Integer>(8);
         for (int i = 0; found < howMany && i < sorted.size(); i++) {
             Hash entry = sorted.get(i);
             if (entry == null) {continue;} // shouldn't happen
@@ -422,14 +428,14 @@ public class FloodfillPeerSelector extends PeerSelector {
             }
             // put anybody in the same /16, port, or family at the end
             boolean sameIP = info != null && !addSameIPFingerprint(maskedIPs, ports, families, _context, entry, info, SAME_IP_MASK);
-            PeerClass cls = classifyFloodfillPeer(entry, info, sameIP, now, enforceHeard, maxFailRate);
+            PeerClass cls = classifyFloodfillPeer(entry, info, sameIP, now, enforceHeard, maxFailRate, rejects);
             switch (cls) {
                 case GOOD:  rv.add(entry); found++; break;
                 case OK:    okff.add(entry); break;
                 case BAD:   badff.add(entry); break;
             }
         }
-        logSelectionResults(rv, okff, badff, recentff.size(), unqueryable);
+        logSelectionResults(rv, okff, badff, recentff.size(), unqueryable, rejects);
         // Shuffle within each tier so concurrent searches don't all pick
         // the same XOR-closest peers, distributing load across floodfills
         Collections.shuffle(rv, _context.random());
@@ -461,6 +467,19 @@ public class FloodfillPeerSelector extends PeerSelector {
                     reasked++;
                 }
             }
+        }
+        // The facade logs the entry it could not flood to; this says where the
+        // floodfills went, which is the half the facade cannot see. Rate-limited
+        // because a NetDb short of usable floodfills hits it on every flood.
+        if (!sorted.isEmpty() && rv.isEmpty() && _log.shouldWarn() &&
+            now - _lastEmptySelectionWarn > EMPTY_WARN_INTERVAL_MS) {
+            _lastEmptySelectionWarn = now;
+            String tally = rejectionTally(rejects);
+            _log.warn("Floodfill selection found nobody to ask -> Every candidate was refused" +
+                      "\n* Candidates: " + sorted.size() +
+                      " * Recently queried: " + recentff.size() +
+                      " * Cannot answer: " + unqueryable +
+                      (tally.isEmpty() ? "" : "\n* Rejected: " + tally));
         }
         // The two numbers that say whether the rotation is starving lookups: how
         // many floodfills it held back from this selection, and how many it then
@@ -676,6 +695,136 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
+     * Why a floodfill candidate was refused, carrying the words the selection
+     * tally prints for it. One entry per reason the classifier can reach.
+     * <p>
+     * The reasons are counted, not logged one row each: one selection walks
+     * every candidate (152 in a measured run) and one router made 13,462
+     * selections in 52 minutes, so a row per candidate is 675 rows a second —
+     * enough to rotate the 30MB log ring every minute and bury everything else
+     * in the log.
+     *
+     * @since 0.9.72+
+     */
+    enum FloodfillRejection {
+                    /** No RouterInfo in the local NetDb for the candidate. */
+        NO_ROUTER_INFO("No RouterInfo"),
+                    /** The RouterInfo does not advertise the reachable capability. */
+        UNREACHABLE("Unreachable"),
+                    /** Shares a /16, port or family flag with an accepted candidate. */
+        SAME_SUBNET("Same subnet, family or port"),
+                    /** RouterInfo older than the maximum accepted age. */
+        STALE_ROUTER_INFO("Stale RouterInfo"),
+                    /** The router sits in a country with strict filtering. */
+        STRICT_COUNTRY("Strict country"),
+                    /** Bandwidth tier L or M. */
+        SLOW_TIER("Slow bandwidth tier"),
+                    /** No PeerProfile could be read without blocking. */
+        NO_PROFILE("No profile"),
+                    /** Profile heard about less than the minimum age ago. */
+        HEARD_RECENTLY("Heard about too recently"),
+                    /** Profile carries no database history at all. */
+        NO_HISTORY("Profile has no history"),
+                    /** Over 95% of this peer's queries failed and none succeeded recently. */
+        UNRESPONSIVE("Unresponsive floodfill"),
+                    /** Profile history is too poor to store through. */
+        POOR_HISTORY("Poor profile history");
+
+        /** The words the selection tally prints for this reason. */
+        private final String _label;
+
+        /**
+         * Binds this reason to the words the tally prints for it.
+         *
+         * @param label the prose label to print
+         */
+        FloodfillRejection(String label) {
+            _label = label;
+        }
+
+        /**
+         * @return the prose label for the selection tally, never null
+         */
+        String label() {
+            return _label;
+        }
+    }
+
+            /** Rejection reasons named in one tally line; the rest are totalled. */
+    static final int MAX_TALLY_REASONS = 4;
+
+            /** Column at which a rejection tally wraps to a continuation line. */
+    static final int TALLY_LINE_CHARS = 76;
+
+            /** Minimum spacing between "nobody to ask" WARN lines (ms). */
+    static final long EMPTY_WARN_INTERVAL_MS = 3 * 60 * 1000L;
+
+    /**
+     * Add one refused candidate to the selection's rejection tally, when a
+     * tally is being kept.
+     *
+     * @param rejects the tally, or null to count nothing
+     * @param why the reason the candidate was refused
+     */
+    private static void countReject(Map<FloodfillRejection, Integer> rejects, FloodfillRejection why) {
+        if (rejects != null) {
+            rejects.merge(why, 1, Integer::sum);
+        }
+    }
+
+    /**
+     * Format a rejection tally as prose key: value segments, most-rejected
+     * first, so one line says why a whole selection of candidates went away.
+     * Only the {@link #MAX_TALLY_REASONS} largest reasons are named; anything
+     * smaller is totalled as "Other reasons", which keeps the line inside the
+     * house limit however many distinct reasons a selection reaches.
+     *
+     * @param rejects the tally, may be null or empty
+     * @return the segments, wrapped onto continuation lines, never null
+     * @since 0.9.72+
+     */
+    static String rejectionTally(Map<FloodfillRejection, Integer> rejects) {
+        if (rejects == null || rejects.isEmpty()) {
+            return "";
+        }
+        List<Map.Entry<FloodfillRejection, Integer>> ranked =
+                new ArrayList<Map.Entry<FloodfillRejection, Integer>>(rejects.entrySet());
+        Collections.sort(ranked, new Comparator<Map.Entry<FloodfillRejection, Integer>>() {
+            @Override
+            public int compare(Map.Entry<FloodfillRejection, Integer> a,
+                               Map.Entry<FloodfillRejection, Integer> b) {
+                int byCount = Integer.compare(b.getValue(), a.getValue());
+                return byCount != 0 ? byCount : a.getKey().compareTo(b.getKey());
+            }
+        });
+        StringBuilder buf = new StringBuilder(96);
+        int line = 0;
+        int other = 0;
+        for (int i = 0; i < ranked.size(); i++) {
+            if (i >= MAX_TALLY_REASONS) {
+                other += ranked.get(i).getValue();
+                continue;
+            }
+            String seg = ranked.get(i).getKey().label() + ": " + ranked.get(i).getValue();
+            if (buf.length() > 0) {
+                if (line + seg.length() + 3 > TALLY_LINE_CHARS) {
+                    buf.append("\n* ");
+                    line = 0;
+                } else {
+                    buf.append(" * ");
+                    line += 3;
+                }
+            }
+            buf.append(seg);
+            line += seg.length();
+        }
+        if (other > 0) {
+            buf.append(buf.length() > 0 ? " * " : "").append("Other reasons: ").append(other);
+        }
+        return buf.toString();
+    }
+
+    /**
      * Classify a single floodfill peer as GOOD, OK, or BAD for selection.
      * GOOD: no recent failures, fast response, good profile.
      * OK: some recent failures but still usable.
@@ -689,40 +838,36 @@ public class FloodfillPeerSelector extends PeerSelector {
      * @param enforceHeard true after the startup grace period, to reject peers
      *                     heard about less than 45 minutes ago
      * @param maxFailRate failure rate ceiling from {@link #computeMaxFailRate(long)}
+     * @param rejects tally of why candidates were refused, or null to skip it
      * @return the peer's class: GOOD, OK, or BAD
      */
     private PeerClass classifyFloodfillPeer(Hash entry, RouterInfo info, boolean sameIP,
-                                             long now, boolean enforceHeard, double maxFailRate) {
+                                             long now, boolean enforceHeard, double maxFailRate,
+                                             Map<FloodfillRejection, Integer> rejects) {
         if (info == null) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: We have no profile for this router");
+            countReject(rejects, FloodfillRejection.NO_ROUTER_INFO);
             return PeerClass.BAD;
         }
         String caps = DataHelper.stripHTML(info.getCapabilities());
         boolean isUnreachable = caps != null && !caps.contains("R");
         if (isUnreachable) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: Router is unreachable");
+            countReject(rejects, FloodfillRejection.UNREACHABLE);
             return PeerClass.BAD;
         }
         if (sameIP) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: Same /16, family, or port");
+            countReject(rejects, FloodfillRejection.SAME_SUBNET);
             return PeerClass.BAD;
         }
         if (now - info.getPublished() > MAX_RI_AGE) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: RouterInfo published over 3 hours ago");
+            countReject(rejects, FloodfillRejection.STALE_ROUTER_INFO);
             return PeerClass.BAD;
         }
         if (_context.commSystem().isInStrictCountry(info)) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: Router located in strict country");
+            countReject(rejects, FloodfillRejection.STRICT_COUNTRY);
             return PeerClass.BAD;
         }
         if (info.getBandwidthTier().equals("L") || info.getBandwidthTier().equals("M")) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: Router is slow (L or M tier)");
+            countReject(rejects, FloodfillRejection.SLOW_TIER);
             if (info.getBandwidthTier().equals("L")) {
                 if (_context.banlist().isLuBanEnabled()) {
                     String verCaps = "(" + info.getVersion() + " / " + caps + ")";
@@ -746,18 +891,15 @@ public class FloodfillPeerSelector extends PeerSelector {
                 maxGoodRespTime = 2 * tunnelTestTime.getAverageValue();
         }
         if (prof == null) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: We have no profile for this router");
+            countReject(rejects, FloodfillRejection.NO_PROFILE);
             return PeerClass.BAD;
         }
         if (enforceHeard && prof.getFirstHeardAbout() > now - HEARD_AGE) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: Router is too new (less than 45m old)");
+            countReject(rejects, FloodfillRejection.HEARD_RECENTLY);
             return PeerClass.BAD;
         }
         if (prof.getDBHistory() == null) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: Profile contains no history");
+            countReject(rejects, FloodfillRejection.NO_HISTORY);
             return PeerClass.BAD;
         }
         Rate dbRespRate = prof.getDbResponseTime().getRate(RateConstants.ONE_HOUR);
@@ -767,16 +909,12 @@ public class FloodfillPeerSelector extends PeerSelector {
             && prof.getDBHistory().getLastStoreFailed() < now - NO_FAIL_STORE_GOOD
             && prof.getDBHistory().getLastLookupFailed() < now - NO_FAIL_LOOKUP_GOOD
             && goodFailRate.getAverageValue() < maxFailRate) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Good");
             return PeerClass.GOOD;
         }
         if (prof.getDBHistory().getLastStoreFailed() <= prof.getDBHistory().getLastStoreSuccessful() ||
             prof.getDBHistory().getLastLookupFailed() <= prof.getDBHistory().getLastLookupSuccessful() ||
             (prof.getDBHistory().getLastStoreFailed() < now - NO_FAIL_STORE_OK &&
             prof.getDBHistory().getLastLookupFailed() < now - NO_FAIL_LOOKUP_OK)) {
-            if (_log.shouldDebug())
-                _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> OK");
             return PeerClass.OK;
         }
         // Ban floodfills with >95% failure rate on >=30 failed queries and no recent success
@@ -801,10 +939,10 @@ public class FloodfillPeerSelector extends PeerSelector {
                               (ipPort != null ? " * IP: " + ipPort : ""));
                 }
             }
+            countReject(rejects, FloodfillRejection.UNRESPONSIVE);
             return PeerClass.BAD;
         }
-        if (_log.shouldDebug())
-            _log.debug("Floodfill sort: [" + entry.toShortBase64() + "] -> Bad: Poor profile history for this router");
+        countReject(rejects, FloodfillRejection.POOR_HISTORY);
         return PeerClass.BAD;
     }
 
@@ -892,9 +1030,11 @@ public class FloodfillPeerSelector extends PeerSelector {
      * @param unqueryable candidates dropped for being peers this router cannot
      *                    ask at all - an old version or a key type it cannot
      *                    wrap a reply to
+     * @param rejects why the candidates were classified BAD, counted per reason
      */
     private void logSelectionResults(List<Hash> good, List<Hash> ok, List<Hash> bad,
-                                     int rotated, int unqueryable) {
+                                     int rotated, int unqueryable,
+                                     Map<FloodfillRejection, Integer> rejects) {
         if (_log.shouldDebug()) {
             StringBuilder buf = new StringBuilder("Floodfill sort results:");
             if (!good.isEmpty()) {buf.append(PeerLogFormatter.peerList(good, "Good", good.size(), MAX_LOGGED_PEERS));}
@@ -905,6 +1045,12 @@ public class FloodfillPeerSelector extends PeerSelector {
             }
             if (unqueryable > 0) {
                 buf.append("\n* Peers that cannot answer: ").append(unqueryable);
+            }
+            // Why the tiers are the size they are, in one line instead of one
+            // row per refused candidate.
+            String tally = rejectionTally(rejects);
+            if (!tally.isEmpty()) {
+                buf.append("\n* Rejected: ").append(tally);
             }
             _log.debug(buf.toString());
         }
