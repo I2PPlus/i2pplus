@@ -146,6 +146,29 @@ public class EstablishmentManager {
     private final ConcurrentHashMap<Hash, OutboundEstablishState> _outboundByHash;
 
     /**
+     * How long we hold off dialling a peer that answered our handshake with
+     * TERMINATION / resource limits exceeded, in ms.  They are full, not
+     * misbehaving, so this is a retry delay and not a ban - a ban would also
+     * refuse their inbound attempt, and they would read that as us banning them.
+     * Measured on a live router: 5,470 outbound handshakes ended this way in 25
+     * hours, 18 of them to one peer, each costing a full round trip to the
+     * token request.
+     *
+     * @since 0.9.72+
+     */
+    static final long LIMITS_BACKOFF_MS = 5 * 60 * 1000L;
+
+    /** How many held-off peers to keep before dropping the expired ones. */
+    private static final int LIMITS_BACKOFF_MAX_PEERS = 512;
+
+    /**
+     * Router hash to the time we may dial them again, for the session-limits
+     * hold-off. Written by the TERMINATION handler, read on the outbound send
+     * path, so it is pruned on write rather than on read.
+     */
+    private final ConcurrentHashMap<Hash, Long> _limitsBackoff = new ConcurrentHashMap<>();
+
+    /**
      * Temporary inbound bans after previous IB failure, to prevent excessive DH.
      * SSU 2. Value is expiration time.
      */
@@ -518,6 +541,8 @@ public class EstablishmentManager {
         _context.statManager().createRequiredRateStat("udp.inboundEstablishSlow", "Inbound sessions that took over 1s to establish (tail, not mean)", "Transport [UDP]", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
         _context.statManager().createRateStat("udp.sendIntroRelayTimeout", "Relay request timeouts before response (target or intro peer offline)", "Transport [UDP]", UDPTransport.RATES);
         _context.statManager().createRateStat("udp.establishDropped", "Dropped an inbound establish message", "Transport [UDP]", UDPTransport.RATES);
+        _context.statManager().createRateStat("udp.establishLimitsBackoff",
+            "Outbound establishes refused because the peer is at its session limits", "Transport [UDP]", UDPTransport.RATES);
                      _context.statManager().createRequiredRateStat("udp.establishRejected", "Pending outbound connections when we refuse to add any more", "Transport [UDP]", UDPTransport.RATES);
                      _context.statManager().createRequiredRateStat("udp.queuedOutbound.size", "Outbound connection queue size", "Transport [UDP]", UDPTransport.RATES);
                     _context.statManager().createRequiredRateStat("udp.establishOverflow", "Messages queued up on a pending connection when it was too much", "Transport [UDP]", UDPTransport.RATES);
@@ -556,6 +581,7 @@ public class EstablishmentManager {
         _queuedOutbound.clear();
         _outboundByClaimedAddress.clear();
         _outboundByHash.clear();
+        _limitsBackoff.clear();
     }
 
     /**
@@ -1119,6 +1145,57 @@ public class EstablishmentManager {
     }
 
     /**
+     * When we may dial a peer again after they answered us with TERMINATION /
+     * resource limits exceeded, or 0 when no hold-off is in force.  Pure and
+     * map-injected so the window and its expiry are testable without a router.
+     *
+     * @param backoff peer hash to the time we may dial them again
+     * @param peer the peer we want to dial, null if unknown
+     * @param nowMs the current time in ms
+     * @return the time we may dial them again, 0 if we may dial them now
+     * @since 0.9.72+
+     */
+    static long limitsRetryTime(Map<Hash, Long> backoff, Hash peer, long nowMs) {
+        if (peer == null) {return 0;}
+        Long until = backoff.get(peer);
+        return until != null && until.longValue() > nowMs ? until.longValue() : 0;
+    }
+
+    /**
+     * Start the hold-off on dialling a peer that answered us with TERMINATION /
+     * resource limits exceeded.  Prunes expired entries on write, since the read
+     * is on the outbound send path.  Pure and map-injected for the same reason
+     * as {@link #limitsRetryTime}.
+     *
+     * @param backoff peer hash to the time we may dial them again
+     * @param peer the peer that refused us, null to do nothing
+     * @param nowMs the current time in ms
+     * @param windowMs how long to hold off, in ms, ignored if not positive
+     * @param maxPeers how many entries to keep before pruning expired ones
+     * @since 0.9.72+
+     */
+    static void markLimitsBackoff(Map<Hash, Long> backoff, Hash peer, long nowMs, long windowMs, int maxPeers) {
+        if (peer == null || windowMs <= 0) {return;}
+        if (backoff.size() >= maxPeers) {
+            backoff.values().removeIf(until -> until.longValue() <= nowMs);
+        }
+        backoff.put(peer, Long.valueOf(nowMs + windowMs));
+    }
+
+    /**
+     * Hold off on dialling a peer that answered our handshake with TERMINATION /
+     * resource limits exceeded.  Called from the establishment state that
+     * received it.
+     *
+     * @param peer the peer that refused us, null to do nothing
+     * @since 0.9.72+
+     */
+    void markLimitsBackoff(Hash peer) {
+        markLimitsBackoff(_limitsBackoff, peer, _context.clock().now(),
+                          LIMITS_BACKOFF_MS, LIMITS_BACKOFF_MAX_PEERS);
+    }
+
+    /**
      * Send the message to its specified recipient by establishing a connection
      * with them and sending it off.  This call does not block, and on failure,
      * the message is failed.
@@ -1153,6 +1230,19 @@ public class EstablishmentManager {
 
         long now = _context.clock().now();
         String truncHash = toHash != null ? toHash.toShortBase64() : "";
+        long retryOn = limitsRetryTime(_limitsBackoff, toHash, now);
+        if (retryOn > 0) {
+            // They told us they are full; a second handshake inside the window
+            // buys nothing but another round trip to the token request.
+            _context.statManager().addRateData("udp.establishLimitsBackoff", 1);
+            _transport.failed(msg, "Peer is at their session limits");
+            if (_log.shouldDebug()) {
+                _log.debug("[SSU] Peer is at their session limits -> Holding off" +
+                           " * Router: [" + truncHash + "] * Retry in: " +
+                           DataHelper.formatDuration(retryOn - now));
+            }
+            return;
+        }
         UDPAddress addr = new UDPAddress(ra);
         String ipPort = "UNKNOWN";
         if (addr.getHostAddress() != null) {

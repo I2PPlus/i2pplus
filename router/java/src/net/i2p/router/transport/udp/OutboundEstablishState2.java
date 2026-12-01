@@ -474,10 +474,13 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     public void gotTermination(int reason, long count) {
+        boolean atLimits = reason == REASON_LIMITS;
         if (_log.shouldWarn())
             _log.warn("[SSU] Received TERMINATION block -> " + SSU2Util.terminationCodeToString(reason)
                       + " * " + toShortString()
-                      + (count > 0 ? " * Destroyed sessions: " + count : ""));
+                      + (count > 0 ? " * Destroyed sessions: " + count : "")
+                      + (atLimits ? " * Retry in: " +
+                         DataHelper.formatDuration(EstablishmentManager.LIMITS_BACKOFF_MS) : ""));
         // this sets the state to FAILED
         fail();
         _transport.getEstablisher().receiveSessionDestroy(_remoteHostId, this);
@@ -490,6 +493,11 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
             // this is like a short ban
             _context.banlist().banlistRouter(bob, "They banned us", null, null, _context.clock().now() + 20*60*1000L);
             _banLogger.logBan(bob, ipPort, "They banned us", 20*60*1000L);
+        } else if (atLimits) {
+            // They are full, not misbehaving, so this is a retry delay and not a
+            // ban - a ban would also refuse their inbound attempt, and they would
+            // read that as us banning them.
+            _transport.getEstablisher().markLimitsBackoff(bob);
         } else if (reason == REASON_SKEW) {
             long sendOn = _timeReceived;
             long recvOn = _establishBegin;

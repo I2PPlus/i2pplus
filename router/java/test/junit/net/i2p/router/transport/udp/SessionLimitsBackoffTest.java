@@ -1,0 +1,145 @@
+package net.i2p.router.transport.udp;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.junit.Test;
+
+import net.i2p.data.Hash;
+
+/**
+ * The hold-off on dialling a peer that answered our handshake with TERMINATION /
+ * resource limits exceeded.
+ *
+ * <p>A peer that is full said so, and we dialled it again: 5,470 outbound
+ * handshakes ended this way in 25 hours on a live router, 18 of them to one peer,
+ * each spending a full round trip to the token request before being refused
+ * again. There was no branch for the reason at all, so nothing slowed the retry.
+ *
+ * <p>The hold-off is a retry time, not a ban: a ban would also refuse the
+ * peer's inbound attempt, and they would read that as us banning them.
+ *
+ * @since 0.9.72+
+ */
+public class SessionLimitsBackoffTest {
+
+    /** The window under test, in ms. */
+    private static final long WINDOW = 5 * 60 * 1000L;
+
+    /** A time to start from, away from 0 so an epoch bug cannot pass. */
+    private static final long NOW = 1_700_000_000_000L;
+
+    /**
+     * Runs the hold-off cases; holds no state.
+     */
+    public SessionLimitsBackoffTest() {}
+
+    /**
+     * A peer that refused us is held off for the window, and the retry time is
+     * measured from the refusal, not from when we first dialled them.
+     */
+    @Test
+    public void aPeerAtTheirLimitsIsHeldOff() {
+        Map<Hash, Long> backoff = new ConcurrentHashMap<>();
+        Hash peer = hash((byte) 1);
+        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, WINDOW, 512);
+        assertEquals(NOW + WINDOW, EstablishmentManager.limitsRetryTime(backoff, peer, NOW));
+    }
+
+    /**
+     * The window is inclusive at its end: at the retry time itself the peer is
+     * diallable again, one ms earlier they are not.
+     */
+    @Test
+    public void theHoldOffExpiresAtTheEndOfTheWindow() {
+        Map<Hash, Long> backoff = new ConcurrentHashMap<>();
+        Hash peer = hash((byte) 2);
+        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, WINDOW, 512);
+        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, peer, NOW + WINDOW));
+        assertEquals(NOW + WINDOW, EstablishmentManager.limitsRetryTime(backoff, peer, NOW + WINDOW - 1));
+    }
+
+    /**
+     * The hold-off is per peer: a peer that never refused us is dialled now, and
+     * an unknown peer is not held off either.
+     */
+    @Test
+    public void anotherPeerIsNotHeldOff() {
+        Map<Hash, Long> backoff = new ConcurrentHashMap<>();
+        Hash refused = hash((byte) 3);
+        Hash other = hash((byte) 4);
+        EstablishmentManager.markLimitsBackoff(backoff, refused, NOW, WINDOW, 512);
+        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, other, NOW));
+        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, null, NOW));
+        assertEquals(0, EstablishmentManager.limitsRetryTime(new ConcurrentHashMap<Hash, Long>(), refused, NOW));
+    }
+
+    /**
+     * A second refusal restarts the window from that refusal, so a peer that
+     * stays full is not let in just because the first window elapsed.
+     */
+    @Test
+    public void aSecondRefusalRestartsWithItsOwnWindow() {
+        Map<Hash, Long> backoff = new ConcurrentHashMap<>();
+        Hash peer = hash((byte) 5);
+        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, WINDOW, 512);
+        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW + WINDOW, WINDOW, 512);
+        assertEquals(NOW + 2 * WINDOW, EstablishmentManager.limitsRetryTime(backoff, peer, NOW + WINDOW));
+    }
+
+    /**
+     * A window of zero or less disables the hold-off rather than holding a peer
+     * off for the value it was not given.
+     */
+    @Test
+    public void aNonPositiveWindowHoldsNobodyOff() {
+        Map<Hash, Long> backoff = new ConcurrentHashMap<>();
+        Hash peer = hash((byte) 6);
+        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, 0, 512);
+        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, -WINDOW, 512);
+        assertTrue(backoff.isEmpty());
+    }
+
+    /**
+     * A full map prunes the peers whose window has run out and keeps the ones
+     * still held off, so the store cannot grow past its cap with live entries.
+     */
+    @Test
+    public void aFullMapPrunesExpiredPeersAndKeepsLiveOnes() {
+        Map<Hash, Long> backoff = new ConcurrentHashMap<>();
+        Hash stale = hash((byte) 7);
+        Hash live = hash((byte) 8);
+        EstablishmentManager.markLimitsBackoff(backoff, stale, NOW - WINDOW, WINDOW, 512);
+        EstablishmentManager.markLimitsBackoff(backoff, live, NOW - 1000, WINDOW, 512);
+        assertEquals(2, backoff.size());
+        EstablishmentManager.markLimitsBackoff(backoff, hash((byte) 9), NOW, WINDOW, 2);
+        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, stale, NOW));
+        assertEquals(NOW - 1000 + WINDOW, EstablishmentManager.limitsRetryTime(backoff, live, NOW));
+        assertEquals(2, backoff.size());
+    }
+
+    /**
+     * The shipped window is the five minutes the measurement argued for: long
+     * enough to skip several dial attempts, short enough that a peer with free
+     * slots is not lost for a tunnel-build cycle.
+     */
+    @Test
+    public void theShippedWindowIsFiveMinutes() {
+        assertEquals(5 * 60 * 1000L, EstablishmentManager.LIMITS_BACKOFF_MS);
+    }
+
+    /**
+     * A distinct 32-byte hash for each case.
+     *
+     * @param b the byte to vary the hash by
+     * @return a hash no other case uses
+     */
+    private static Hash hash(byte b) {
+        byte[] data = new byte[32];
+        data[0] = b;
+        return new Hash(data);
+    }
+}
