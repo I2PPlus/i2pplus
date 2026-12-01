@@ -4812,15 +4812,23 @@ public class TunnelPool {
         boolean buildStressed = isBuildStressed(buildSuccess);
         boolean overBar = exceedsRemovalThreshold(failures, soft, buildStressed);
         if (overBar) {
-            if (_log.shouldWarn() && shouldLogSendFailure(now, _lastCondemnWarnTime)) {
-                _lastCondemnWarnTime = now;
-                _log.warn(toString() + " -> Marked " + tunnelDirection() + "tunnel failing after " +
-                          failures +
-                          (soft ? " soft failures"
-                                : " cumulative failures (data-phase + test)"));
+            // Read the state before failWithCount() changes it. A tunnel that is
+            // already condemned has been marked, taken out of selection,
+            // replaced and had its hops blamed, so a later failure on its way
+            // out is a consequence of that decision, not evidence: re-reporting
+            // it put the same WARN pair out for every message the tunnel lost
+            // and charged the same hops again for one death.
+            if (chargesPeersOnReport(cfg.getTunnelFailed(), cfg.getTestStatus())) {
+                if (_log.shouldWarn() && shouldLogSendFailure(now, _lastCondemnWarnTime)) {
+                    _lastCondemnWarnTime = now;
+                    _log.warn(toString() + " -> Marked " + tunnelDirection() + "tunnel failing after " +
+                              failures +
+                              (soft ? " soft failures"
+                                    : " cumulative failures (data-phase + test)"));
+                }
+                failWithCount(cfg, failures);
+                tellProfileFailed(cfg);
             }
-            failWithCount(cfg, failures);
-            tellProfileFailed(cfg);
         } else if (soft && buildStressed && failures > SOFT_REMOVAL_THRESHOLD) {
             // Past the bar we would normally use, held back because the pool
             // has no replacement coming. Say so: an operator looking at a short
@@ -5115,6 +5123,28 @@ public class TunnelPool {
         // Soft-only condemnation: re-marking FAILING is a no-op. Escalate only
         // when the hard counter is tripped and FAILED is therefore the new state.
         return status == TunnelTestStatus.FAILING && !isDead;
+    }
+
+    /**
+     * Whether an over-bar send-failure report is new evidence: it condemns the
+     * tunnel, warns once, and charges its hops. A tunnel that is already
+     * condemned has been marked, excluded from selection, had a replacement
+     * requested and had its hops blamed, so every later failure on its way out
+     * is a consequence of that decision, not fresh evidence. Re-reporting it
+     * put the same WARN pair out for every message that died on the tunnel and
+     * charged the same hops again and again for one tunnel's known death, which
+     * is what pulled a whole pool's peers down while it was collapsing.
+     * <p>The escalation from a soft-only FAILING tunnel to a hard FAILED one is
+     * new evidence and does charge the hops, because that is the report that
+     * actually removes the tunnel from selection.
+     *
+     * @param isDead whether the tunnel's hard failure counter is tripped
+     * @param status the tunnel's current test status, may be null
+     * @return true when this report condemns the tunnel and charges its hops
+     * @since 0.9.72+
+     */
+    static boolean chargesPeersOnReport(boolean isDead, TunnelTestStatus status) {
+        return !alreadyCondemned(isDead, status);
     }
 
     /**

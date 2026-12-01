@@ -12,6 +12,7 @@ import org.junit.Test;
 
 import net.i2p.data.Hash;
 import net.i2p.data.i2cp.MessageStatusMessage;
+import net.i2p.router.ProfileManager;
 import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelInfo;
@@ -322,6 +323,59 @@ public class TunnelPoolReportSendFailureTest {
         }
         assertEquals(SoftFailureAttribution.DEST_CONTRIBUTION_CAP + 3, failures.get());
         assertEquals(0, soft.get());
+    }
+
+    /**
+     * A tunnel that is already condemned charges nobody again. Its hops were
+     * blamed when it was condemned and it is already out of selection, so every
+     * later message that dies on it is a consequence of that decision, not fresh
+     * evidence. The live log showed the same pair of WARNs and the same hop
+     * charges repeated for every message a retained failing tunnel lost, which
+     * pulled down the profiles of peers who had done nothing new.
+     */
+    @Test
+    public void anAlreadyCondemnedTunnelChargesNobodyAgain() {
+        ProfileManager pm = mock(ProfileManager.class);
+        RouterContext ctx = spy(_ctx);
+        doReturn(pm).when(ctx).profileManager();
+        TunnelPool pool = new TunnelPool(ctx, mock(TunnelPoolManager.class), _settings,
+                                         mock(TunnelPeerSelector.class));
+        AtomicBoolean failed = new AtomicBoolean(false);
+        AtomicInteger failures = new AtomicInteger(0);
+        AtomicInteger soft = new AtomicInteger(TunnelPool.SOFT_REMOVAL_THRESHOLD);
+        TunnelInfo tunnel = stubTunnel(failed, failures, soft, 3);
+        when(tunnel.getTestStatus()).thenReturn(TunnelTestStatus.FAILING);
+
+        pool.reportSendFailure(tunnel, MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE);
+
+        // the report does cross the bar, so the guard is what keeps it quiet
+        assertTrue(TunnelPool.exceedsRemovalThreshold(soft.get(), true));
+        verify(pm, never()).tunnelFailed(any(Hash.class), anyInt());
+        verify(tunnel, never()).setTestFailing();
+    }
+
+    /**
+     * The escalation case is unreachable from this entry point - a tunnel whose
+     * hard counter is tripped is refused at the top of the method - so the only
+     * charge that reaches the bar comes from a tunnel still in service.
+     */
+    @Test
+    public void aHardFailedTunnelIsRefusedBeforeTheBar() {
+        ProfileManager pm = mock(ProfileManager.class);
+        RouterContext ctx = spy(_ctx);
+        doReturn(pm).when(ctx).profileManager();
+        TunnelPool pool = new TunnelPool(ctx, mock(TunnelPoolManager.class), _settings,
+                                         mock(TunnelPeerSelector.class));
+        AtomicBoolean failed = new AtomicBoolean(true);
+        AtomicInteger failures = new AtomicInteger(TunnelCreatorConfig.MAX_CONSECUTIVE_TEST_FAILURES + 1);
+        AtomicInteger soft = new AtomicInteger(0);
+        TunnelInfo tunnel = stubTunnel(failed, failures, soft, 3);
+        when(tunnel.getTestStatus()).thenReturn(TunnelTestStatus.FAILING);
+
+        pool.reportSendFailure(tunnel, MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL);
+
+        verify(pm, never()).tunnelFailed(any(Hash.class), anyInt());
+        assertEquals(TunnelCreatorConfig.MAX_CONSECUTIVE_TEST_FAILURES + 1, failures.get());
     }
 
     // ---------- LS thrash pure helpers ----------

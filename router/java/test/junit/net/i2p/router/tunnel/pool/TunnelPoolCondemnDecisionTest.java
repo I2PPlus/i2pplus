@@ -7,7 +7,9 @@ import net.i2p.router.TunnelTestStatus;
 import org.junit.Test;
 
 /**
- * Contract tests for {@link TunnelPool#alreadyCondemned(boolean, TunnelTestStatus)}.
+ * Contract tests for {@link TunnelPool#alreadyCondemned(boolean, TunnelTestStatus)}
+ * and {@link TunnelPool#chargesPeersOnReport(boolean, TunnelTestStatus)} - the
+ * condemnation test and the peer-charge decision that must be its mirror.
  *
  * <p>A condemned tunnel is retained until it expires and replaced immediately,
  * so it keeps being tested and can keep reporting failures.  Re-processing
@@ -96,5 +98,39 @@ public class TunnelPoolCondemnDecisionTest {
     public void nullStatusIsNotACondemnation() {
         assertFalse(TunnelPool.alreadyCondemned(true, null));
         assertFalse(TunnelPool.alreadyCondemned(false, null));
+    }
+
+    // ---- the same decision seen from the peer-charge side ----
+
+    /**
+     * A report charges a tunnel's hops only when it condemns the tunnel. The
+     * live log showed a retained FAILING tunnel charging its hops for every
+     * message it lost, long after the hops had been blamed once for condemning
+     * it.
+     */
+    @Test
+    public void onlyANewCondemnationChargesTheHops() {
+        assertFalse("already FAILED, hops already blamed",
+                    TunnelPool.chargesPeersOnReport(true, TunnelTestStatus.FAILED));
+        assertFalse("soft-only FAILING, hops already blamed",
+                    TunnelPool.chargesPeersOnReport(false, TunnelTestStatus.FAILING));
+        assertTrue("a tunnel in service is condemned by this report",
+                   TunnelPool.chargesPeersOnReport(false, TunnelTestStatus.GOOD));
+        assertTrue("a dead FAILING tunnel is not yet out of selection",
+                   TunnelPool.chargesPeersOnReport(true, TunnelTestStatus.FAILING));
+        assertTrue("no status recorded yet",
+                   TunnelPool.chargesPeersOnReport(false, null));
+    }
+
+    /** The charge decision is the condemnation decision, not a second opinion. */
+    @Test
+    public void chargeAndCondemnationNeverDisagree() {
+        boolean[] dead = {true, false};
+        for (TunnelTestStatus st : TunnelTestStatus.values()) {
+            for (int i = 0; i < dead.length; i++) {
+                assertEquals(st + " " + dead[i], TunnelPool.alreadyCondemned(dead[i], st),
+                             !TunnelPool.chargesPeersOnReport(dead[i], st));
+            }
+        }
     }
 }
