@@ -2286,7 +2286,7 @@ public class PeerState {
                 return;
             }
             if (state.getPeer() != this) {
-                if (_log.shouldWarn()) _log.warn("[SSU] Outbound message state does not belong to this peer -> Not this peer's message" +
+                if (_log.shouldWarn()) _log.warn("[SSU] Received an outbound message state -> Not this peer's message" +
                                                  "\n* " + toShortString());
                 _transport.failed(state, false);
                 return;

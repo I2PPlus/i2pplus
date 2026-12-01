@@ -819,7 +819,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         if (_currentState != OutboundState.OB_STATE_REQUEST_SENT &&
             _currentState != OutboundState.OB_STATE_REQUEST_SENT_NEW_TOKEN) {
             // ignore dups
-            if (_log.shouldWarn()) {_log.warn("[SSU] Received SessionCreated we cannot accept -> Wrong establish-state sequence" +
+            if (_log.shouldWarn()) {_log.warn("[SSU] Received SessionCreated -> Not expected in this state" +
                                               " * " + toShortString());}
             return;
         }

@@ -117,14 +117,14 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
         switch (state) {
             case IB_STATE_UNKNOWN:                    return "nothing received yet";
             case IB_STATE_REQUEST_RECEIVED:           return "request received, sending the creation packet";
-            case IB_STATE_CREATED_SENT:               return "creation packet sent, waiting for confirmation";
+            case IB_STATE_CREATED_SENT:               return "creation sent, waiting for confirmation";
             case IB_STATE_CONFIRMED_PARTIALLY:        return "partly confirmed, waiting for the rest";
-            case IB_STATE_CONFIRMED_COMPLETELY:       return "fully confirmed, checking the signature";
+            case IB_STATE_CONFIRMED_COMPLETELY:       return "all confirmations received, validating";
             case IB_STATE_FAILED:                     return "already failing the session";
             case IB_STATE_COMPLETE:                   return "session complete";
             case IB_STATE_TOKEN_REQUEST_RECEIVED:     return "token request received, sending the token";
-            case IB_STATE_REQUEST_BAD_TOKEN_RECEIVED: return "session request with a bad token, sending a retry";
-            case IB_STATE_RETRY_SENT:                 return "retry sent, waiting for a new session request";
+            case IB_STATE_REQUEST_BAD_TOKEN_RECEIVED: return "bad-token request received, sending a retry";
+            case IB_STATE_RETRY_SENT:                 return "retry sent, waiting for a new request";
             default:                                  return state.name();
         }
     }

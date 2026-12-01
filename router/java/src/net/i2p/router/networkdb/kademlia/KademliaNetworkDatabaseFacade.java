@@ -2608,7 +2608,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 long earliest = leaseSet.getEarliestLeaseDate();
                 long latest = leaseSet.getLatestLeaseDate();
                 if (earliest > 0 && latest > 0) {
-                    sb.append(" * Lease dates: ").append(leaseDate(earliest, now))
+                    sb.append(" * Valid: ").append(leaseDate(earliest, now))
                       .append(" to ").append(leaseDate(latest, now));
                 }
                 if (leaseSet instanceof LeaseSet2) {

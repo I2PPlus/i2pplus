@@ -3234,7 +3234,7 @@ public class EstablishmentManager {
                               + "\n* Age: " + DataHelper.formatDuration(cur.getLifetime(now))
                               + " * Budget: " + DataHelper.formatDuration(budget)
                               + "\n* State: " + InboundEstablishState.stateWords(istate)
-                              + " * Retried: " + isRetrySent
+                              + " * Retried: " + (isRetrySent ? "yes" : "no")
                               + " * Similar suppressed: " + getInboundGiveupSuppressed());
                 }
                 iter.remove(); // took too long
@@ -3351,7 +3351,7 @@ public class EstablishmentManager {
                               + "\n* Age: " + DataHelper.formatDuration(cur.getLifetime(now))
                               + " * Budget: " + DataHelper.formatDuration(budget)
                               + "\n* State: " + OutboundEstablishState.stateWords(state)
-                              + " * Retried: " + cur.hasRetried());
+                              + " * Retried: " + (cur.hasRetried() ? "yes" : "no"));
                 }
                 iter.remove();
                 outboundState = cur;
