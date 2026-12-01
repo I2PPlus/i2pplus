@@ -497,7 +497,8 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
             long skew = recvOn - sendOn;
             String skewString = DataHelper.formatDuration(Math.abs(skew));
             if (_log.shouldWarn())
-                _log.warn("Failed, clock skew " + skewString + " on " + toShortString());
+                _log.warn("[SSU] Establishment failed -> Clock skew: " + skewString +
+                          " * " + toShortString());
             if (sendOn == 0) {
                 // no datetime block
             } else if (sendOn < BuildTime.getEarliestTime() || sendOn > BuildTime.getLatestTime()) {
@@ -762,7 +763,8 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
             _currentState != OutboundState.OB_STATE_REQUEST_SENT) {
             // not fatal
             if (_log.shouldDebug())
-                _log.debug("Out-of-order Retry token " + token + " on " + toShortString());
+                _log.debug("[SSU] Received a Retry we cannot use -> Out of order" +
+                           " * Token: " + token + " * " + toShortString());
             // retransmit session request, rate limit
             _nextSend = Math.max(_context.clock().now(), _lastSend + 750);
             return;
@@ -817,7 +819,8 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         if (_currentState != OutboundState.OB_STATE_REQUEST_SENT &&
             _currentState != OutboundState.OB_STATE_REQUEST_SENT_NEW_TOKEN) {
             // ignore dups
-            if (_log.shouldWarn()) {_log.warn("[SSU] Invalid state for SessionCreated: " + toShortString());}
+            if (_log.shouldWarn()) {_log.warn("[SSU] Received SessionCreated we cannot accept -> Wrong establish-state sequence" +
+                                              " * " + toShortString());}
             return;
         }
         if (_log.shouldDebug()) {_log.debug("[SSU] Received a SessionCreated on " + this);}
@@ -1098,7 +1101,8 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
      * @since 0.9.71+
      */
     String toShortString() {
-        return "[" + _remotePeer.getHash().toShortBase64() + "] " + _currentState;
+        return "Router [" + _remotePeer.getHash().toShortBase64() + "] * State: " +
+               stateWords(_currentState);
     }
 
     @Override
@@ -1107,7 +1111,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         return "Router [" + _remotePeer.getHash().toShortBase64() + "]" +
                (count > 0 ? " * Introducers: " + count : "") +
                "\n* Lifetime: " + DataHelper.formatDuration(getLifetime()) +
-               " * State: " + _currentState;
+               " * State: " + stateWords(_currentState);
     }
 
     /**

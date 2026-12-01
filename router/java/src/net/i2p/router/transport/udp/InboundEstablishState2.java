@@ -1128,7 +1128,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         if (_currentState != InboundState.IB_STATE_RETRY_SENT) {
             // not fatal
             if (_log.shouldWarn()) {
-                _log.warn("[SSU] Received out-of-order or RETRANSMIT message (Type " + type + ") on: " + this);
+                _log.warn("[SSU] Received a message we cannot use -> Out of order or a retransmit" +
+                          " * Type: " + type + " * " + toShortString());
             }
             return;
         }
@@ -1248,7 +1249,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 // bullet beside the count of lines this throttle already swallowed.
                 _log.warn("[SSU] Corrupt SessionConfirmed received from "
                           + Addresses.toString(_aliceIP, _alicePort)
-                          + " -> Rejected in state " + _currentState
+                          + " -> Rejected while " + stateWords(_currentState)
                           + "\n* Reason: " + EstablishmentManager.corruptConfirmReason(re)
                           + (suppressed > 0 ? " * Similar suppressed: " + suppressed : ""));
             }
@@ -1597,7 +1598,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * @since 0.9.71+
      */
     String toShortString() {
-        return Addresses.toString(_aliceIP, _alicePort) + ' ' + _currentState;
+        return Addresses.toString(_aliceIP, _alicePort) + " * State: " + stateWords(_currentState);
     }
 
     /**
@@ -1635,7 +1636,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             buf.append("; Token: ").append(_token);
             if (_sentRelayTag > 0)
                 buf.append("; RelayTag: ").append(_sentRelayTag);
-            buf.append(' ').append(_currentState);
+            buf.append(" * State: ").append(stateWords(_currentState));
         }
         return buf.toString();
     }

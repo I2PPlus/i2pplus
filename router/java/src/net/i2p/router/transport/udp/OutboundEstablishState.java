@@ -126,6 +126,42 @@ class OutboundEstablishState {
     }
 
     /**
+     * What an outbound establish-state constant means in words.
+     * <p>A log line that prints {@code OB_STATE_TOKEN_REQUEST_SENT} asks the
+     * reader at 3am to know the SSU2 handshake state machine; the phrase below
+     * says what the router was waiting for, which is the part they need. The
+     * constant is still greppable in the source, and the phrase is stable so a
+     * line can be matched across restarts.
+     *
+     * @param state the state to describe, may be null
+     * @return a lower-case clause naming what we were waiting for, never null.
+     *         It is a value, not a sentence: a call site puts it after a
+     *         {@code State: } label or continues its own sentence with it, and
+     *         capitalizes only if it stands immediately after an arrow.
+     * @since 0.9.72+
+     */
+    static String stateWords(OutboundState state) {
+        if (state == null) {
+            return "unknown";
+        }
+        switch (state) {
+            case OB_STATE_UNKNOWN:                  return "nothing sent yet";
+            case OB_STATE_REQUEST_SENT:             return "session request sent, waiting for the reply";
+            case OB_STATE_CREATED_RECEIVED:         return "session creation received, sending confirmation";
+            case OB_STATE_CONFIRMED_PARTIALLY:      return "confirmation sent, waiting for the first data";
+            case OB_STATE_CONFIRMED_COMPLETELY:     return "confirmed, waiting for the first data";
+            case OB_STATE_PENDING_INTRO:            return "waiting for an introducer to relay our request";
+            case OB_STATE_INTRODUCED:               return "relay received, sending the session request";
+            case OB_STATE_VALIDATION_FAILED:        return "confirmation failed validation";
+            case OB_STATE_NEEDS_TOKEN:              return "waiting for a token before the session request";
+            case OB_STATE_TOKEN_REQUEST_SENT:       return "token request sent, waiting for the token";
+            case OB_STATE_RETRY_RECEIVED:           return "retry received, sending the session request";
+            case OB_STATE_REQUEST_SENT_NEW_TOKEN:   return "session request sent with a new token";
+            default:                                return state.name();
+        }
+    }
+
+    /**
      * Flat delay between all retransmits (no exponential backoff).
      * Handshake packets are tiny (~200B) and infrequent per-peer,
      * so the bandwidth cost of flat retransmission is negligible.

@@ -3229,11 +3229,13 @@ public class EstablishmentManager {
                 long budget = inboundEstablishBudget(isRetrySent, MAX_IB_ESTABLISH_TIME.get(),
                                                      IB_RETRY_SENT_MAX_TIME);
                 if (_log.shouldWarn() && shouldLogInboundGiveup(_context.clock().now())) {
-                    _log.warn("[SSU] Giving up on inbound establishment -> From ["
-                              + cur.getRemoteHostId() + "] after " + cur.getLifetime(now) + "ms"
-                              + "\n* Budget: " + budget + "ms * State: " + istate
+                    _log.warn("[SSU] Giving up on inbound establishment from "
+                              + cur.getRemoteHostId() + " -> Ran out of time"
+                              + "\n* Age: " + DataHelper.formatDuration(cur.getLifetime(now))
+                              + " * Budget: " + DataHelper.formatDuration(budget)
+                              + "\n* State: " + InboundEstablishState.stateWords(istate)
                               + " * Retried: " + isRetrySent
-                              + " * Suppressed: " + getInboundGiveupSuppressed() + " events");
+                              + " * Similar suppressed: " + getInboundGiveupSuppressed());
                 }
                 iter.remove(); // took too long
                 inboundState = cur;
@@ -3345,10 +3347,11 @@ public class EstablishmentManager {
                     long budget = MAX_OB_ESTABLISH_TIME.get()
                                   + (cur.hasRetried() ? OB_RETRY_EXTRA_MS : 0);
                     _log.warn("[SSU] Giving up on outbound establishment to "
-                              + cur.getRemoteAddress() + " after "
-                              + DataHelper.formatDuration(cur.getLifetime(now))
-                              + " -> Budget: " + DataHelper.formatDuration(budget)
-                              + "\n* State: " + cur.getState() + " * Retried: " + cur.hasRetried());
+                              + cur.getRemoteAddress() + " -> Ran out of time"
+                              + "\n* Age: " + DataHelper.formatDuration(cur.getLifetime(now))
+                              + " * Budget: " + DataHelper.formatDuration(budget)
+                              + "\n* State: " + OutboundEstablishState.stateWords(state)
+                              + " * Retried: " + cur.hasRetried());
                 }
                 iter.remove();
                 outboundState = cur;

@@ -1042,8 +1042,8 @@ public class PeerState {
         if (failedSize > 0) {
             if (totalFail) {
                 if (logWarn)
-                    _log.warn("[SSU] First outbound message timed out -> Dropping the peer " +
-                              toShortString());
+                    _log.warn("[SSU] First outbound message timed out -> Dropping the peer" +
+                              "\n* " + toShortString());
                 _transport.sendDestroy(this, SSU2Util.REASON_FRAME_TIMEOUT);
                 _transport.dropPeer(this, true, "OB First Message Fail");
                 _cachedOutboundCount = 0;
@@ -2286,7 +2286,8 @@ public class PeerState {
                 return;
             }
             if (state.getPeer() != this) {
-                if (_log.shouldWarn()) _log.warn("Outbound message state does not belong to this peer " + toShortString());
+                if (_log.shouldWarn()) _log.warn("[SSU] Outbound message state does not belong to this peer -> Not this peer's message" +
+                                                 "\n* " + toShortString());
                 _transport.failed(state, false);
                 return;
             }
@@ -2297,7 +2298,8 @@ public class PeerState {
 
             if (fail) {
                 if (_log.shouldInfo()) {
-                    _log.info("Outbound queue full " + toShortString() + " -> Dropping message");
+                    _log.info("[SSU] Outbound queue full -> Dropping the message" +
+                              "\n* " + toShortString());
                 }
                 _transport.failed(state, false);
             }
@@ -2707,15 +2709,16 @@ public class PeerState {
      * String representation.
      */
     /**
-     * Compact one-line peer identifier for log output: short hash,
-     * direction, version and remote host id. No stats, no newlines.
+     * Compact one-line peer identifier for log output: the peer as key-value
+     * segments - hash, transport, direction, address. No stats, no newlines.
      *
-     * @return the short hash, direction, version and host id, on one line
+     * @return the peer named in segments, on one line
      * @since 0.9.71+
      */
     String toShortString() {
-        return '[' + _shortHash + "] " + (_isInbound ? "inbound" : "outbound") +
-               " v" + getVersion() + ' ' + _remoteHostId;
+        return "Router [" + _shortHash + "] * Transport: SSU" + getVersion() +
+               " * Direction: " + (_isInbound ? "inbound" : "outbound") +
+               " * Address: " + _remoteHostId;
     }
 
     @Override

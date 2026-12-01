@@ -97,6 +97,39 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
    }
 
     /**
+     * What an inbound establish-state constant means in words.
+     * <p>{@code IB_STATE_RETRY_SENT} is a name from the SSU2 handshake state
+     * machine; a log line carrying it makes the reader reconstruct which
+     * packet we are waiting for. The phrase below states it. The constant stays
+     * in the source for grepping, and the phrase is stable across restarts.
+     *
+     * @param state the state to describe, may be null
+     * @return a lower-case clause naming what we were waiting for, never null.
+     *         It is a value, not a sentence: a call site puts it after a
+     *         {@code State: } label or continues its own sentence with it, and
+     *         capitalizes only if it stands immediately after an arrow.
+     * @since 0.9.72+
+     */
+    static String stateWords(InboundState state) {
+        if (state == null) {
+            return "unknown";
+        }
+        switch (state) {
+            case IB_STATE_UNKNOWN:                    return "nothing received yet";
+            case IB_STATE_REQUEST_RECEIVED:           return "request received, sending the creation packet";
+            case IB_STATE_CREATED_SENT:               return "creation packet sent, waiting for confirmation";
+            case IB_STATE_CONFIRMED_PARTIALLY:        return "partly confirmed, waiting for the rest";
+            case IB_STATE_CONFIRMED_COMPLETELY:       return "fully confirmed, checking the signature";
+            case IB_STATE_FAILED:                     return "already failing the session";
+            case IB_STATE_COMPLETE:                   return "session complete";
+            case IB_STATE_TOKEN_REQUEST_RECEIVED:     return "token request received, sending the token";
+            case IB_STATE_REQUEST_BAD_TOKEN_RECEIVED: return "session request with a bad token, sending a retry";
+            case IB_STATE_RETRY_SENT:                 return "retry sent, waiting for a new session request";
+            default:                                  return state.name();
+        }
+    }
+
+    /**
      * Basic delay before backoff
      * Transmissions at 0, 1, 3, 7 sec.
      * This should be a little shorter than for outbound.
@@ -357,7 +390,7 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
         buf.append(Addresses.toString(_aliceIP, _alicePort));
         buf.append("\n* Lifetime: ").append(DataHelper.formatDuration(getLifetime()));
         if (_sentRelayTag > 0) {buf.append("; RelayTag: ").append(_sentRelayTag);}
-        buf.append(" -> ").append(_currentState);
+        buf.append(" * State: ").append(stateWords(_currentState));
         return buf.toString();
    }
 
