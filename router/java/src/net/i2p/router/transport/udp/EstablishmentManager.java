@@ -3222,17 +3222,17 @@ public class EstablishmentManager {
                                                   isRetrySent = istate == IB_STATE_RETRY_SENT,
                                                   MAX_IB_ESTABLISH_TIME.get(),
                                                   IB_RETRY_SENT_MAX_TIME)) {
-                // Name the deadline that actually applied, not just the base one. Inbound
-                // expiry has two branches and this line used to report only the first, so a
-                // retried attempt - which lives to IB_RETRY_SENT_MAX_TIME - was logged as
-                // having been given the base budget, understating what it was allowed.
+                // Name the deadline that actually applied: inbound expiry has two
+                // branches, and a retried attempt lives longer than the base one.
                 long budget = inboundEstablishBudget(isRetrySent, MAX_IB_ESTABLISH_TIME.get(),
                                                      IB_RETRY_SENT_MAX_TIME);
                 if (_log.shouldWarn() && shouldLogInboundGiveup(_context.clock().now())) {
+                    // The age is not worth a segment of its own: this branch runs
+                    // when the attempt has used the budget, so age and budget are
+                    // the same number plus a poll.
                     _log.warn("[SSU] Giving up on inbound establishment from "
-                              + cur.getRemoteHostId() + " -> Ran out of time"
-                              + "\n* Age: " + DataHelper.formatDuration(cur.getLifetime(now))
-                              + " * Budget: " + DataHelper.formatDuration(budget)
+                              + cur.getRemoteHostId() + " -> Timed out after " +
+                              DataHelper.formatDuration(budget)
                               + "\n* State: " + InboundEstablishState.stateWords(istate)
                               + " * Retried: " + (isRetrySent ? "yes" : "no")
                               + " * Similar suppressed: " + getInboundGiveupSuppressed());
@@ -3347,9 +3347,8 @@ public class EstablishmentManager {
                     long budget = MAX_OB_ESTABLISH_TIME.get()
                                   + (cur.hasRetried() ? OB_RETRY_EXTRA_MS : 0);
                     _log.warn("[SSU] Giving up on outbound establishment to "
-                              + cur.getRemoteAddress() + " -> Ran out of time"
-                              + "\n* Age: " + DataHelper.formatDuration(cur.getLifetime(now))
-                              + " * Budget: " + DataHelper.formatDuration(budget)
+                              + cur.getRemoteAddress() + " -> Timed out after " +
+                              DataHelper.formatDuration(budget)
                               + "\n* State: " + OutboundEstablishState.stateWords(state)
                               + " * Retried: " + (cur.hasRetried() ? "yes" : "no"));
                 }
