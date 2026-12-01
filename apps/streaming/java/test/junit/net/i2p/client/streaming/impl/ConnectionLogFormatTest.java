@@ -3,6 +3,7 @@ package net.i2p.client.streaming.impl;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 /**
  * The entries a blocking connect writes as it goes. The old ones led with the
@@ -141,5 +142,31 @@ public class ConnectionLogFormatTest {
         assertEquals("[abcdefgh] -> No forward ACK progress for 3m across 24 retransmit firings" +
                      "\n* Rotating the next send to a fresh outbound tunnel",
                      Connection.stallRotationLine("[abcdefgh]", 185000L, 24));
+    }
+
+    /**
+     * The per-stream stall entry, the one line the throttle collapses. It is
+     * 350 lines during one pool collapse because every parallel stream to one
+     * peer reports its own edge, so the entry itself has to stay exactly as
+     * informative as it was - the collapse is in the count, not the text.
+     */
+    @Test
+    public void stallEntryNamesTheStreamAndTheGraceThatExpired() {
+        assertEquals("From: [ab12cd34] * To: [ef56gh78] -> Stream stalled, " +
+                     "no bytes acknowledged for 30s",
+                     Connection.stallLine("From: [ab12cd34] * To: [ef56gh78]", 30000L));
+    }
+
+    /**
+     * The throttle key is one per remote destination, and it must not vary per
+     * occurrence - a key that moved would let every stream through and collapse
+     * nothing.
+     */
+    @Test
+    public void stallKeyIsStablePerDestinationAndSeparateBetweenDestinations() {
+        assertEquals(Connection.stallKey("zseit3qy"), Connection.stallKey("zseit3qy"));
+        assertFalse(Connection.stallKey("zseit3qy").equals(Connection.stallKey("p47lbhth")));
+        // A peer not yet known still gets one key, not a fresh one per stall.
+        assertEquals(Connection.stallKey("Unknown"), Connection.stallKey("Unknown"));
     }
 }

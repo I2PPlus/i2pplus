@@ -2883,8 +2883,7 @@ class Connection {
     }
 
     /**
-     * Emit {@code stream.con.stallDetected} and {@code stream.con.throttleDetected}.
-
+     * Emit {@code stream.con.stallDetected} and {@code stream.con.throttleDetected}
      * on the rising edge of a verdict.
      *
      * @param verdict the StallState just computed, compared against the last one
@@ -2904,10 +2903,13 @@ class Connection {
             case STALLED:
                 _context.statManager().addRateData("stream.con.stallDetected", 1);
                 markStalledForRotation();
-                if (_log.shouldWarn()) {
-                    _log.warn(shortLabel() + " -> Stream stalled, no bytes acknowledged for " +
-                              DataHelper.formatDuration(STALL_GRACE_MS));
-                }
+                // One stream stalling is news; 51 streams to the same peer
+                // stalling inside a minute is one event, and 350 of these lines
+                // were 17% of everything the router logged during one pool
+                // collapse. The edge stays per-stream, so the count is what has
+                // to carry the event: the first stall to a destination is
+                // written at once and the rest collapse into its tally.
+                _log.warnThrottled(stallKey(remoteTag()), stallLine(shortLabel(), STALL_GRACE_MS));
                 break;
             case THROTTLED:
                 _context.statManager().addRateData("stream.con.throttleDetected", 1);
@@ -2918,6 +2920,33 @@ class Connection {
             default:
                 break;
         }
+    }
+
+    /**
+     * The stall entry: which stream, and how long nothing has been acknowledged.
+     *
+     * @param label the connection label from {@link #shortLabel()}
+     * @param graceMs how long a stream may go unacknowledged before it is a stall
+     * @return the single-line entry, e.g. {@code From: [ab12cd34] * To:
+     *         [ef56gh78] -> Stream stalled, no bytes acknowledged for 30s}
+     * @since 0.9.72+
+     */
+    static String stallLine(String label, long graceMs) {
+        return label + " -> Stream stalled, no bytes acknowledged for " +
+               DataHelper.formatDuration(graceMs);
+    }
+
+    /**
+     * The throttle key for the stall entry: one per remote destination, so a
+     * burst of parallel streams to one peer reports once and counts the rest.
+     *
+     * @param remoteTag the remote peer's truncated hash from {@link #remoteTag()}
+     * @return a key that does not vary per occurrence, as {@link Log#warnThrottled}
+     *         requires
+     * @since 0.9.72+
+     */
+    static String stallKey(String remoteTag) {
+        return "stalled:" + remoteTag;
     }
 
     /**
@@ -4697,8 +4726,20 @@ class Connection {
      *         or "[Unknown]" while the peer is still unset
      */
     private synchronized String getRemotePeerString() {
-        if (_remotePeer != null) {return "[" + _remotePeer.calculateHash().toShortBase32() + "]";}
-        else {return "[Unknown]";}
+        return "[" + remoteTag() + "]";
+    }
+
+    /**
+     * The remote peer's truncated hash on its own, for the log-throttle keys
+     * that must not carry the brackets a log line needs.
+     *
+     * @return the first 8 base32 chars of the peer hash, or {@code Unknown}
+     *         while the peer is still unset
+     * @since 0.9.72+
+     */
+    private synchronized String remoteTag() {
+        Destination peer = _remotePeer;
+        return peer != null ? peer.calculateHash().toShortBase32() : "Unknown";
     }
 
     /**
