@@ -208,6 +208,29 @@ public class TunnelPoolReportSendFailureTest {
     }
 
     /**
+     * A condemnation that came from sends asks for a prompt test. The sends
+     * proved nothing about the tunnel itself, and a passing round is the only
+     * thing that puts it back in service - the tunnel is out of selection from
+     * the moment it is marked.
+     */
+    @Test
+    public void condemnationRequestsAConfirmingTest() {
+        RouterContext ctx = spy(_ctx);
+        doReturn(mock(ProfileManager.class)).when(ctx).profileManager();
+        TunnelPool pool = new TunnelPool(ctx, mock(TunnelPoolManager.class), _settings,
+                                         mock(TunnelPeerSelector.class));
+        AtomicBoolean failed = new AtomicBoolean(false);
+        AtomicInteger failures = new AtomicInteger(0);
+        AtomicInteger soft = new AtomicInteger(TunnelPool.SOFT_REMOVAL_THRESHOLD);
+        TunnelCreatorConfig tunnel = (TunnelCreatorConfig) stubTunnel(failed, failures, soft, 3);
+
+        pool.reportSendFailure(tunnel, MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE);
+
+        verify(tunnel).setTestFailing();
+        verify(tunnel).requestExpeditedTest();
+    }
+
+    /**
      * Soft failures from a clean tunnel must not trip the scan gate
      * (consecutiveFailures &gt; MAX) after four soft timeouts.
      */

@@ -5187,6 +5187,13 @@ public class TunnelPool {
             // would report GOOD and the tunnel would keep being selected.
             cfg.setTestFailing();
         }
+        // This condemnation came from sends, not from a test, so the test is the
+        // arbiter of whether the tunnel is really broken. Ask for it now: the
+        // tunnel is out of selection either way, and a passing round is the only
+        // thing that puts it back.
+        if (cfg instanceof TunnelCreatorConfig) {
+            ((TunnelCreatorConfig) cfg).requestExpeditedTest();
+        }
         if (_log.shouldWarn()) {
             _log.warn(toString() + " -> Marked " + tunnelDirection() + "tunnel " +
                       (isDead ? "failed" : "failing") + ", retained until expiry"
@@ -7114,6 +7121,11 @@ public class TunnelPool {
                 if (ts == TunnelTestStatus.UNTESTED && cfg.getVerifiedBytesTransferred() <= 0) {continue;}
                 long age = now - lastTraffic;
                 cfg.clearTestFailures();
+                // Traffic is an inference from data that arrived; the test is the
+                // confirmation. Ask for it now: the tunnel is GOOD from here, so
+                // the cadence would otherwise drop it to the healthy-tunnel delay
+                // and the promotion would stand unconfirmed for its whole life.
+                cfg.requestExpeditedTest();
                 if (_log.shouldInfo()) {
                     _log.info(toString() + " -> Marked " + tunnelDirection() + "tunnel good on traffic" +
                               "\n* Promoted from " + ts.name().toLowerCase(Locale.ROOT) +

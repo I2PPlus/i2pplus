@@ -196,6 +196,29 @@ public class TrafficProofTest {
     }
 
     /**
+     * A tunnel promoted on traffic proof still owes a real test. The promotion
+     * is an inference from data that arrived, and once the tunnel reads GOOD the
+     * cadence treats it as healthy - so without the request the inference stays
+     * unconfirmed for the rest of the tunnel's life.
+     *
+     * @throws Exception on reflection failure reading the pool's private tunnel list
+     */
+    @Test
+    public void testPromotionOnTrafficAsksForAConfirmingTest() throws Exception {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        TunnelPool pool = createPool(true);
+        PooledTunnelCreatorConfig cfg = config(1, true, true, pool);
+        assertEquals(TunnelTestStatus.FAILING, cfg.getTestStatus());
+        assertFalse(cfg.needsExpeditedTest());
+        injectTunnel(pool, cfg);
+
+        pool.clearFailingOnTraffic();
+
+        assertEquals(TunnelTestStatus.GOOD, cfg.getTestStatus());
+        assertTrue("the promotion must be confirmed by a test", cfg.needsExpeditedTest());
+    }
+
+    /**
      * An inbound FAILING tunnel without recent traffic stays FAILING.
      *
      * @throws Exception on reflection failure reading the pool's private tunnel list
