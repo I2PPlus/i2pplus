@@ -1,19 +1,23 @@
 package net.i2p.router.util;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import net.i2p.data.Hash;
 
 /**
  * Renders the peer lists the peer selectors log, in one shape everywhere: a
- * label line ending in a colon, then the peers as an indented sub-list of at
- * most sixteen bracketed 6-character base64 hashes per line. The sub-list lines
- * carry no bullet of their own, so each group reads as one block under its
- * label, and every hash in the block lines up in the same column. An ordered
- * list of up to {@link #INLINE_LIMIT} entries goes on the label's own line
- * instead, which is the shape for a tunnel - three hops on one line read as a
+ * label line with the count in parentheses, then the peers - on that same line
+ * when they fit the logging guide's width, so the count and the names it counts
+ * read as one row, or as an indented sub-list of at most sixteen bracketed
+ * 6-character base64 hashes per line when they do not. The sub-list lines carry
+ * no bullet of their own, so each group reads as one block under its label, and
+ * every hash in the block lines up in the same column. An ordered list of up to
+ * {@link #INLINE_LIMIT} entries goes on the label's own line whatever its
+ * width, which is the shape for a tunnel - three hops on one line read as a
  * path, three hops over two lines do not. A label with
  * no peers to name is rendered as a sentence stating the count, never as a
  * colon with nothing after it.
@@ -80,10 +84,11 @@ public class PeerLogFormatter {
     }
 
     /**
-     * Target width of a reason-tally bullet line, the logging guide's 80-90
-     * range. A pair that would push the line past this starts a new line.
+     * Target width of a rendered bullet line, the logging guide's 80-90 range.
+     * A pair, peer or entry that would push the line past this starts a new line
+     * or moves the list to the indented shape.
      */
-    private static final int MAX_TALLY_LINE = 90;
+    private static final int MAX_BULLET_LINE = 90;
 
     /**
      * Display labels for the peer skip reasons, in sentence case, keyed by the
@@ -130,8 +135,8 @@ public class PeerLogFormatter {
      *
      * @param peers the excluded peers, null for none
      * @param count the number excluded
-     * @return the label line and the indented hash lines, or the sentence form
-     *         when there is nothing to name
+     * @return the label line and the peers on it or indented under it, or the
+     *         sentence form when there is nothing to name
      */
     public static String excluding(Iterable<Hash> peers, int count) {
         return peerList(peers, EXCLUDING, count);
@@ -158,8 +163,8 @@ public class PeerLogFormatter {
      * @param label the label to show, e.g. "Excluding"
      * @param count the number of peers the label reports, shown in parentheses;
      *              pass the full size even when a cap truncates the list
-     * @return the label line and the indented hash lines, or the sentence form
-     *         when there is nothing to name
+     * @return the label line and the peers on it or indented under it, or the
+     *         sentence form when there is nothing to name
      */
     public static String peerList(Iterable<Hash> peers, String label, int count) {
         return peerList(peers, label, count, 0);
@@ -215,36 +220,64 @@ public class PeerLogFormatter {
      * A labelled peer sub-list showing at most {@code maxShown} peers, with the
      * remainder reported as a count so a list bounded only by the netdb cannot
      * emit a line of unbounded length.
+     * <p>A list short enough to read on the label's own line is put there, count
+     * and names together: {@code * Slow or capped (4): [aaaaaa] [bbbbbb]
+     * [cccccc] [dddddd]}. The rendered width decides, not a fixed number, so a
+     * long label inlines fewer peers than a short one and either shape stays
+     * inside the logging guide's width. Past that point the indented sub-list is
+     * the easier shape, sixteen hashes to a line.
      *
      * @param peers the peers to show; null is shown as no peers
      * @param label the label to show
      * @param count the number of peers the label reports, shown in parentheses
      * @param maxShown the number of peers to name before the "more" tail; 0 or
      *                 less shows all of them
-     * @return the label line and the indented hash lines, or the sentence form
-     *         when there is nothing to name
+     * @return the label line and the peers on it or indented under it, or the
+     *         sentence form when there is nothing to name
      */
     public static String peerList(Iterable<Hash> peers, String label, int count, int maxShown) {
         if (peers == null) {return noPeers(label, count);}
-        StringBuilder sb = new StringBuilder(64);
-        int shown = 0;
+        List<Hash> shown = new ArrayList<>(maxShown > 0 ? maxShown : 16);
         for (Hash h : peers) {
             if (h == null) {continue;}
-            if (maxShown > 0 && shown >= maxShown) {break;}
-            if (shown == 0) {
-                sb.append("\n* ").append(label).append(" (").append(count).append("):\n");
+            if (maxShown > 0 && shown.size() >= maxShown) {break;}
+            shown.add(h);
+        }
+        int n = shown.size();
+        if (n == 0) {return noPeers(label, count);}
+        int more = count - n;
+        // Try the inline shape first and give it up the moment it runs long, so
+        // a list of three hundred peers is not built twice to find that out.
+        StringBuilder sb = new StringBuilder(96);
+        sb.append("\n* ").append(label).append(" (").append(count).append("): ");
+        boolean inline = true;
+        for (int i = 0; i < n; i++) {
+            if (i > 0) {sb.append(' ');}
+            appendHash(sb, shown.get(i));
+            // The leading newline is not part of the rendered line, the "* " is.
+            if (sb.length() - 1 > MAX_BULLET_LINE) {
+                inline = false;
+                break;
             }
-            if (shown % ENTRIES_PER_LINE == 0) {
-                if (shown > 0) {sb.append('\n');}
+        }
+        if (inline && more > 0) {
+            sb.append(" (+").append(more).append(" more)");
+            // The tail can be what pushes it over, and a wrapped tail under an
+            // inline head is neither shape.
+            if (sb.length() - 1 > MAX_BULLET_LINE) {inline = false;}
+        }
+        if (inline) {return sb.toString();}
+        sb.setLength(0);
+        sb.append("\n* ").append(label).append(" (").append(count).append("):\n");
+        for (int i = 0; i < n; i++) {
+            if (i % ENTRIES_PER_LINE == 0) {
+                if (i > 0) {sb.append('\n');}
                 indent(sb);
             } else {
                 sb.append(' ');
             }
-            sb.append('[').append(h.toBase64(), 0, 6).append(']');
-            shown++;
+            appendHash(sb, shown.get(i));
         }
-        if (shown == 0) {return noPeers(label, count);}
-        int more = count - shown;
         if (more > 0) {
             sb.append('\n');
             indent(sb);
@@ -254,10 +287,21 @@ public class PeerLogFormatter {
     }
 
     /**
+     * Append one peer hash in the form a log line carries it: bracketed, six
+     * characters of Base64, so the console log viewer linkifies it.
+     *
+     * @param sb the buffer to append to
+     * @param h the peer to name, not null
+     */
+    private static void appendHash(StringBuilder sb, Hash h) {
+        sb.append('[').append(h.toBase64(), 0, 6).append(']');
+    }
+
+    /**
      * A flat tally of skip reasons, one {@code label: count} pair per reason,
      * led by its own "\n* " line. No peer hashes - see {@link #peerList} for
      * the grouped form that names them. Pairs share a bullet line until the
-     * line would exceed {@link #MAX_TALLY_LINE}, then they wrap onto a new one.
+     * line would exceed {@link #MAX_BULLET_LINE}, then they wrap onto a new one.
      *
      * @param counts reason to number of peers excluded for it, in the order to
      *               show them; the keys are mapped through the display labels
@@ -279,7 +323,7 @@ public class PeerLogFormatter {
             Integer c = e.getValue();
             if (c == null) {continue;}
             String seg = reasonLabel(e.getKey()) + ": " + c.intValue();
-            if (len + seg.length() > MAX_TALLY_LINE) {
+            if (len + seg.length() > MAX_BULLET_LINE) {
                 sb.append("\n* ");
                 len = 2;
             } else if (len > 2) {

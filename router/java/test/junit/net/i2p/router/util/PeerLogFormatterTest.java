@@ -14,9 +14,11 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * Pins the peer sub-list layout: label line, five-space indent, at most sixteen
- * hashes per line, and the "more" tail. The layout is what the peer selectors
- * emit, so it is tested here rather than at each call site.
+ * Pins the peer-list layout: the label line with the count in parentheses, the
+ * peers on that line when they fit the logging guide's width, otherwise five
+ * spaces of indent and at most sixteen hashes per line, and the "more" tail.
+ * The layout is what the peer selectors emit, so it is tested here rather than
+ * at each call site.
  *
  * @since 0.9.72+
  */
@@ -65,18 +67,55 @@ public class PeerLogFormatterTest {
         return hash(n).toBase64().substring(0, 6);
     }
 
-    /** One hash, on its own indented line under the label. */
+    /** One peer goes on the label's own line, beside the count it belongs to. */
     @Test
     public void testSingleEntryShape() {
         String s = PeerLogFormatter.peerList(hashes(1), "Excluding", 1);
-        assertEquals("\n* Excluding (1):\n     [" + shortHash(1) + ']', s);
+        assertEquals("\n* Excluding (1): [" + shortHash(1) + ']', s);
     }
 
-    /** Entries share a line, separated by one space, so the hashes stay in one column. */
+    /** A short list shares the label line, one space between hashes. */
     @Test
     public void testEntriesShareOneLine() {
         String s = PeerLogFormatter.peerList(hashes(3), "Matched", 3);
-        assertEquals("\n* Matched (3):\n     [" + shortHash(1) + "] [" + shortHash(2) + "] [" + shortHash(3) + ']', s);
+        assertEquals("\n* Matched (3): [" + shortHash(1) + "] [" + shortHash(2) + "] [" + shortHash(3) + ']', s);
+    }
+
+    /**
+     * The width decides the shape, not a fixed count: seven peers under "Slow or
+     * capped" render at 84 characters and stay inline, the eighth puts the line
+     * past the logging guide's width and moves the whole list to the indented
+     * shape. A shorter label fits more peers on the line.
+     */
+    @Test
+    public void testTheWidthDecidesTheShape() {
+        String inline = PeerLogFormatter.peerList(hashes(7), "Slow or capped", 7);
+        assertEquals(1, splitLines(inline).length);
+        assertTrue("not inline: [" + inline + ']', inline.startsWith("\n* Slow or capped (7): ["));
+        String indented = PeerLogFormatter.peerList(hashes(8), "Slow or capped", 8);
+        assertEquals(2, splitLines(indented).length);
+        assertTrue(indented.startsWith("\n* Slow or capped (8):\n"));
+        assertTrue(splitLines(indented)[1].startsWith("     ["));
+        // The same eight peers under a shorter label still fit on the label line.
+        assertEquals(1, splitLines(PeerLogFormatter.peerList(hashes(8), "Good", 8)).length);
+    }
+
+    /**
+     * Whatever is rendered inline stays inside the logging guide's width, for
+     * every label length - the indented shape has its own rule, sixteen hashes
+     * to a line, and is not what this checks.
+     */
+    @Test
+    public void testInlineLinesStayInsideTheWidth() {
+        String[] labels = {"Good", "Ignoring", "Slow or capped", "Recently rejected"};
+        for (String label : labels) {
+            for (int n = 1; n <= 12; n++) {
+                String[] lines = splitLines(PeerLogFormatter.peerList(hashes(n), label, n));
+                if (lines.length > 1) {continue;}
+                assertTrue(label + ' ' + n + " peers, over 90 characters: [" + lines[0] + ']',
+                           lines[0].length() <= 90);
+            }
+        }
     }
 
     /** Sixteen is the last count that fits on the first entry line. */
@@ -136,7 +175,7 @@ public class PeerLogFormatterTest {
     @Test
     public void testLabelLineShape() {
         String s = PeerLogFormatter.peerList(hashes(2), "Tunnel", 2);
-        assertEquals("\n* Tunnel (2):\n     [" + shortHash(1) + "] [" + shortHash(2) + ']', s);
+        assertEquals("\n* Tunnel (2): [" + shortHash(1) + "] [" + shortHash(2) + ']', s);
     }
 
     /** A cap names that many peers, then reports the rest as a count. */
@@ -153,7 +192,7 @@ public class PeerLogFormatterTest {
     @Test
     public void testCapNotReachedAddsNoTail() {
         String s = PeerLogFormatter.peerList(hashes(5), "Ignoring", 5, 16);
-        assertEquals(2, splitLines(s).length);
+        assertEquals(1, splitLines(s).length);
         assertFalse(s.contains("more)"));
     }
 
@@ -197,13 +236,13 @@ public class PeerLogFormatterTest {
         assertEquals("\n* Tunnel 0 peers", PeerLogFormatter.peerListOrdered(none, "Tunnel", 0));
     }
 
-    /** A null entry is skipped, and the rest stay laid out from the first column. */
+    /** A null entry is skipped, and the rest stay laid out from the label line. */
     @Test
     public void testNullEntrySkipped() {
         List<Hash> peers = hashes(2);
         peers.add(1, null);
         String s = PeerLogFormatter.peerList(peers, "Good", 2);
-        assertEquals("\n* Good (2):\n     [" + shortHash(1) + "] [" + shortHash(2) + ']', s);
+        assertEquals("\n* Good (2): [" + shortHash(1) + "] [" + shortHash(2) + ']', s);
     }
 
     /**
@@ -214,7 +253,30 @@ public class PeerLogFormatterTest {
     public void testExcludingEmptyForm() {
         assertEquals("\n* Excluding 0 peers", PeerLogFormatter.excluding(null, 0));
         assertEquals("\n* Excluding 0 peers", PeerLogFormatter.excluding(Collections.<Hash> emptyList(), 0));
-        assertEquals("\n* Excluding (1):\n     [" + shortHash(1) + ']', PeerLogFormatter.excluding(hashes(1), 1));
+        assertEquals("\n* Excluding (1): [" + shortHash(1) + ']', PeerLogFormatter.excluding(hashes(1), 1));
+    }
+
+    /**
+     * A capped list that still fits the width carries its "more" tail on the
+     * same line as the peers it is counting.
+     */
+    @Test
+    public void testTailJoinsAShortInlineList() {
+        String s = PeerLogFormatter.peerList(hashes(5), "Slow or capped", 9, 5);
+        assertEquals(1, splitLines(s).length);
+        assertTrue(s.endsWith("(+4 more)"));
+    }
+
+    /**
+     * A tail that would push the inline line past the width moves the whole list
+     * to the indented shape - a wrapped tail under an inline head is neither.
+     */
+    @Test
+    public void testTailMovesALongListToTheIndentedShape() {
+        String s = PeerLogFormatter.peerList(hashes(7), "Slow or capped", 9, 7);
+        String[] lines = splitLines(s);
+        assertEquals(3, lines.length);
+        assertEquals("     (+2 more)", lines[2]);
     }
 
     /**
