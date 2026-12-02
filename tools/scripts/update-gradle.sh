@@ -74,6 +74,27 @@ if ! $YES; then
     esac
 fi
 
+# Gradle's user home is where the wrapper unpacks the distribution it downloads, and it is a
+# symlink into the tmpfs cache here. A cache sweep deletes the target and leaves the link
+# dangling, and java.nio.file.Files.createDirectories() then fails on the link itself with
+# FileAlreadyExistsException: /home/<user>/.gradle - the wrapper task dies before it has
+# downloaded anything, and the stack says nothing about the real cause. Recreate the target
+# before touching the tree so a failure leaves nothing half-updated.
+GRADLE_HOME_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}"
+if [ -L "$GRADLE_HOME_DIR" ] && [ ! -d "$GRADLE_HOME_DIR" ]; then
+    LINK_TARGET=$(readlink -f "$GRADLE_HOME_DIR")
+    echo "Recreating the dangling GRADLE_USER_HOME target: ${GRADLE_HOME_DIR} -> ${LINK_TARGET}"
+    if ! mkdir -p "$LINK_TARGET"; then
+        echo "Error: cannot create ${LINK_TARGET}. Nothing was changed." >&2
+        exit 1
+    fi
+elif [ ! -d "$GRADLE_HOME_DIR" ]; then
+    if ! mkdir -p "$GRADLE_HOME_DIR"; then
+        echo "Error: cannot create ${GRADLE_HOME_DIR}. Nothing was changed." >&2
+        exit 1
+    fi
+fi
+
 # Update distribution URL in properties
 DIST_URL="https\\\\://services.gradle.org/distributions/gradle-${LATEST}-bin.zip"
 if grep -q 'distributionUrl=' "$PROPS"; then
@@ -122,6 +143,9 @@ fi
 if [ -d "${PROJECT_ROOT}/gradle/wrapper" ]; then
     cp "${PROJECT_ROOT}/gradle/wrapper/gradle-wrapper.jar" "${WRAPPER_DIR}/gradle-wrapper.jar"
     rm -rf "${PROJECT_ROOT}/gradle/wrapper"
+    # The task creates gradle/ itself, and git does not track empty directories, so an
+    # orphan left here is invisible in `git diff` and reappears on every run.
+    rmdir "${PROJECT_ROOT}/gradle" 2>/dev/null || true
     echo "Relocated gradle-wrapper.jar into tools/gradle/wrapper"
 
     for script in "$GRADLEW" "${PROJECT_ROOT}/gradlew.bat"; do
