@@ -2904,9 +2904,9 @@ public class EstablishmentManager {
     }
 
     /**
-     * Not a protocol code: what {@link HPCallback} holds when the HolePunch payload
-     * never carried a RelayResponse block at all, so there is no peer-supplied
-     * reason to report.
+     * Not a protocol code: what the hole-punch callback holds when the HolePunch
+     * payload never carried a RelayResponse block at all, so there is no
+     * peer-supplied reason to report.
      */
     static final int RESP_CODE_NONE = 999;
 
