@@ -6149,9 +6149,25 @@ public class TunnelPool {
     }
 
     /**
-     * Remove non-GOOD tunnels from the pool when enough GOOD ones remain.
-     * This prevents FAILING tunnel accumulation that stalls {@link #getActiveTunnelCount()}
-     * and prevents the pool from building replacements via ensureSufficientTunnels().
+     * Most consecutive send failures a tunnel may carry and still be reserved
+     * by the prune pass.  Past this it is a zombie: it has been failing sends
+     * for several minutes and no retest will bring it back in the time it has
+     * left.
+     */
+    private static final int MAX_RESERVE_FAILURES = 5;
+
+    /**
+     * Retire the non-GOOD tunnels the pool cannot use, keeping a reserve when
+     * the pool is short — see {@link #computeNonGoodReserve}.  Dead tunnels
+     * must leave: they inflate {@link #size()}, and the addTunnel cap and the
+     * at-cap replacement in {@link #findReplacee()} then refuse the fresh
+     * builds the pool needs.
+     *
+     * <p>They are not what blocks replacement builds:
+     * {@link #getActiveTunnelCount()} and the deficit sweep already exclude
+     * FAILING and FAILED tunnels from the counts that gate a build, so a
+     * tunnel that merely failed one or two test rounds can stay in the pool
+     * and be retested instead of being traded for a coin-flip rebuild.
      */
     private void pruneNonGoodTunnels() {
         List<TunnelInfo> toRemove = new ArrayList<>();
@@ -6178,35 +6194,38 @@ public class TunnelPool {
     }
 
     /**
-     * Prune the non-GOOD tunnels down to the LS fallback reserve, keeping
-     * the best (fewest failures), then refresh the published LeaseSet.
+     * Prune the non-GOOD tunnels down to the reserve named by
+     * {@link #computeNonGoodReserve}, keeping the best of them, then refresh
+     * the published LeaseSet.
      *
      * @param toRemove the prunable tunnels, non-empty
-     * @param goodCount count of GOOD/FAILING tunnels in the pool
+     * @param goodCount count of tunnels in the pool the prune pass leaves alone
      * @since 0.9.71+ (extracted from pruneNonGoodTunnels)
      */
     private void pruneOverReserve(List<TunnelInfo> toRemove, int goodCount) {
-        // Always prune FAILED/FAILING tunnels down to a small reserve.
-        // Without this, the pool fills with FAILED tunnels and
-        // ensureSufficientTunnels() rejects new builds (totalNow >= target + 8),
-        // locking the pool into a permanently degraded state.
+        // Prune the tunnels the pool cannot use down to the reserve.  Without
+        // this, the pool fills with FAILED tunnels and the addTunnel cap
+        // (totalNow >= target + 8) rejects new builds, locking the pool into a
+        // permanently degraded state.
         int target = _settings.getQuantity();
-        int reserve = computeNonGoodReserve(toRemove, goodCount);
+        int reserve = computeNonGoodReserve(toRemove, goodCount, target, publishesLeaseSet());
         int toPrune = toRemove.size() - reserve;
         if (toPrune <= 0) {
             if (_log.shouldDebug()) {
-                _log.debug("Keeping " + toRemove.size() + " non-GOOD tunnels as LeaseSet fallback" +
-                           " -> Good tunnels: " + goodCount + " * Reserve: " + reserve);
+                _log.debug(toString() + " -> Keeping " + toRemove.size() +
+                           " non-GOOD tunnels as " + reserveReason() +
+                           "\n* Good tunnels: " + goodCount + " * Reserve: " + reserve);
             }
             return;
         }
-        // Keep the best reserve tunnels (fewest failures), remove the rest
+        // Keep the best tunnels in the reserve, remove the rest
         if (toRemove.size() > toPrune) {toRemove = keepBestReserve(toRemove, toPrune);}
         if (_log.shouldInfo()) {
             String boost = _consecutiveEmergencies > 0 ?
                 " * Dynamic target: " + Math.min(target + _consecutiveEmergencies, target + MAX_EMERGENCY_BOOST) : "";
             _log.info(toString() + " -> Pruning " + toRemove.size() + " non-GOOD tunnels" +
-                      " * Good tunnels: " + goodCount + " * Tunnels left: " + (goodCount + reserve) + boost);
+                      "\n* Good tunnels: " + goodCount + " * Kept as " + reserveReason() + ": " + reserve +
+                      " * Tunnels left: " + (goodCount + reserve) + boost);
         }
         removeTunnelsBatch(toRemove);
         // Refresh LeaseSet after batch removal (normally done per-tunnel in removeTunnel).
@@ -6218,17 +6237,23 @@ public class TunnelPool {
     }
 
     /**
-     * True for tunnels that should be pruned: FAILED/FAILING/unknown-status
-     * or failed in test.  Server pools keep GOOD and FAILING — GOOD are in
-     * the published LeaseSet, FAILING were recently GOOD and the old
-     * propagated LeaseSet still references them.
+     * True for tunnels that should be pruned: FAILED/TOO_SLOW/OVER_BUDGET,
+     * unknown-status, or already marked failed.  Server pools keep GOOD and
+     * FAILING — GOOD are in the published LeaseSet, FAILING were recently GOOD
+     * and the old propagated LeaseSet still references them.
+     *
+     * <p>A TESTING tunnel is prunable in neither kind of pool: a test round is
+     * on the wire, so removing it throws away a reply that is already coming
+     * back, and both {@link #getActiveTunnelCount()} and
+     * {@link #findReplacee()} keep TESTING in its slot.
      *
      * @param t the tunnel under consideration
      * @param isServerPool true for a pool that publishes a LeaseSet, which keeps
      *                     GOOD and FAILING tunnels
      * @return true if the tunnel should be pruned from the pool
      */
-    private boolean isPrunableNonGood(TunnelInfo t, boolean isServerPool) {
+    static boolean isPrunableNonGood(TunnelInfo t, boolean isServerPool) {
+        if (t.getTestStatus() == TunnelTestStatus.TESTING) {return false;}
         if (isServerPool && (t.getTestStatus() == TunnelTestStatus.GOOD ||
                              t.getTestStatus() == TunnelTestStatus.FAILING)) {
             return false;
@@ -6239,55 +6264,103 @@ public class TunnelPool {
     }
 
     /**
-     * LS fallback reserve to keep among the pruned candidates.  Publishing
-     * pools keep up to (target - good) low-failure tunnels so the LeaseSet
-     * never goes empty; non-publishing pools keep none — dead tunnels just
-     * inflate {@link #size()} and block addTunnel/replacement.  Use the base target,
+     * True for a non-GOOD tunnel a retest can put back in service: it failed
+     * one or two test rounds — {@link TunnelTestStatus#FAILING}, which
+     * {@link TunnelCreatorConfig#setTestFailed()} documents as still a valid
+     * tunnel — but it is not dead, not retired by the early-expiry gate
+     * (TOO_SLOW, OVER_BUDGET) and not a zombie.  Keeping one costs a pool slot
+     * and buys a retest chance, and it carries traffic meanwhile because the
+     * send path does not filter by test status.
+     *
+     * @param t the tunnel under consideration
+     * @return true if the prune reserve may hold this tunnel for a retest
+     * @since 0.9.72+
+     */
+    static boolean isRetestRecoverable(TunnelInfo t) {
+        return t.getTestStatus() == TunnelTestStatus.FAILING && !t.getTunnelFailed() &&
+               t.getConsecutiveFailures() <= MAX_RESERVE_FAILURES;
+    }
+
+    /**
+     * Non-GOOD tunnels to keep among the pruned candidates.  A publishing pool
+     * keeps up to (target - good) low-failure tunnels so the LeaseSet never
+     * goes empty.  A client pool keeps the same deficit, but only from tunnels
+     * a retest can restore — see {@link #isRetestRecoverable} — because a
+     * FAILING tunnel still carries traffic and trading it for a build that
+     * lands barely over half the time on a struggling router is a worse bet
+     * than retesting it.  Dead tunnels still go either way: they inflate
+     * {@link #size()} and block addTunnel/replacement.  Use the base target,
      * NOT effectiveTarget — dynamic scaling must not inflate the reserve or
      * pools full of broken tunnels can never recover.  Never keep zombies
-     * (&gt;5 consecutive failures) as fallback — they're useless and block
-     * pool recovery.
+     * (&gt; {@link #MAX_RESERVE_FAILURES} consecutive failures) as fallback —
+     * they're useless and block pool recovery.
      *
-     * @param toRemove the non-GOOD candidates, scanned for non-zombie tunnels
+     * @param toRemove the non-GOOD candidates, scanned for reservable tunnels
      * @param goodCount the GOOD tunnels currently in the pool
-     * @return how many of toRemove to keep as LeaseSet fallback, 0 for a
-     *         non-publishing pool
+     * @param target the pool's configured tunnel count
+     * @param publishesLeaseSet true for a pool whose LeaseSet the reserve must
+     *                          keep alive
+     * @return how many of toRemove to keep, 0 if none may be reserved
+     * @since 0.9.72+ (package-visible, and takes the pool's own inputs)
      */
-    private int computeNonGoodReserve(List<TunnelInfo> toRemove, int goodCount) {
-        int target = _settings.getQuantity();
-        int reserve;
-        if (publishesLeaseSet()) {
-            reserve = Math.max(target - goodCount, 0);
+    static int computeNonGoodReserve(List<TunnelInfo> toRemove, int goodCount, int target,
+                                     boolean publishesLeaseSet) {
+        int reserve = Math.max(target - goodCount, 0);
+        int reservable = 0;
+        if (publishesLeaseSet) {
             // With zero good tunnels, keep at least 2 non-GOOD tunnels as LeaseSet
             // fallback — a single tunnel is insufficient for LS viability and removal
             // leaves the destination unreachable until the next build completes.
             if (goodCount == 0) {
                 reserve = Math.max(reserve, 2);
             }
-        } else {
-            reserve = 0;
-        }
-        if (reserve > 0) {
-            int nonZombieCount = 0;
             for (TunnelInfo t : toRemove) {
-                if (t.getConsecutiveFailures() <= 5) {
-                    nonZombieCount++;
+                if (t.getConsecutiveFailures() <= MAX_RESERVE_FAILURES) {
+                    reservable++;
                 }
             }
-            reserve = Math.min(reserve, nonZombieCount);
+        } else {
+            for (TunnelInfo t : toRemove) {
+                if (isRetestRecoverable(t)) {
+                    reservable++;
+                }
+            }
         }
-        return reserve;
+        return Math.min(reserve, reservable);
     }
 
     /**
-     * Keep the reserve tunnels with the fewest failures, drop the worst {@code toPrune}.
+     * Why the prune pass reserves non-GOOD tunnels, as it reads in the log
+     * rows: a publishing pool keeps them so the published LeaseSet still has
+     * leases to point at; a client pool keeps them so a retest can restore a
+     * tunnel that is still carrying traffic.
      *
-     * @param toRemove the candidates, sorted in place by consecutive failures
-     * @param toPrune how many of the worst candidates to drop
-     * @return the tunnels left in the reserve, fewest failures first
+     * @return the reason phrase, lower-cased as it follows the log row's label
      */
-    private List<TunnelInfo> keepBestReserve(List<TunnelInfo> toRemove, int toPrune) {
-        Collections.sort(toRemove, (a, b) -> Integer.compare(a.getConsecutiveFailures(), b.getConsecutiveFailures()));
+    private String reserveReason() {
+        return publishesLeaseSet() ? "LeaseSet fallback" : "retest candidates";
+    }
+
+    /**
+     * Keep the best tunnels in the reserve and drop the worst {@code toPrune}:
+     * ordered by {@link #pruneRank}, so what the pool most wants to keep
+     * (FAILING before TOO_SLOW before FAILED) sits at the end of the list, and
+     * within one rank by fewest consecutive failures.  Ordering by consecutive
+     * failures alone and then keeping the tail retires the healthiest
+     * candidate and keeps the zombie, which is the opposite of a reserve.
+     *
+     * @param toRemove the candidates, sorted in place, most prunable first
+     * @param toPrune how many of the most prunable candidates to drop
+     * @return the tunnels left in the reserve, best last
+     * @since 0.9.72+ (package-visible, and ordered by prune rank)
+     */
+    static List<TunnelInfo> keepBestReserve(List<TunnelInfo> toRemove, int toPrune) {
+        toRemove.sort((a, b) -> {
+            int byRank = Integer.compare(pruneRank(a.getTestStatus()),
+                                         pruneRank(b.getTestStatus()));
+            return byRank != 0 ? byRank :
+                   Integer.compare(b.getConsecutiveFailures(), a.getConsecutiveFailures());
+        });
         return new ArrayList<>(toRemove.subList(toPrune, toRemove.size()));
     }
 
