@@ -8922,33 +8922,46 @@ public class TunnelPool {
                 _consecutiveBuildTimeouts.set(0);
                 recordBuildOutcome(false, _context.clock().now());
                 updatePairedProfile(cfg, true);
-                if (_log.shouldInfo()) {
-                    _log.info("Build failed for " + toString() + " -> " + result);
-                }
+                logBuildFailure(result, "");
                 break;
 
             case TIMEOUT:
                 _consecutiveBuildTimeouts.incrementAndGet();
                 recordBuildOutcome(true, _context.clock().now());
                 updatePairedProfile(cfg, false);
-                if (_log.shouldInfo()) {
-                    _log.info("Build failed for " + toString() + " -> " + result +
-                              " * Consecutive timeouts: " + _consecutiveBuildTimeouts.get());
-                }
+                logBuildFailure(result, " * Consecutive timeouts: " + _consecutiveBuildTimeouts.get());
                 ensureSufficientTunnels();
                 break;
 
             case OTHER_FAILURE:
                 // Not a real failure (e.g., fallback skipping) — don't penalize
                 updatePairedProfile(cfg, false);
-                if (_log.shouldInfo()) {
-                    _log.info("Build failed for " + toString() + " -> " + result);
-                }
+                logBuildFailure(result, "");
                 ensureSufficientTunnels();
                 break;
 
             default:
                 break;
+        }
+    }
+
+    /**
+     * Report a build attempt that failed: one row per outcome per pool per
+     * minute, not one per attempt. A pool whose builds never succeeded wrote
+     * 4,260 of these in 79 minutes - one finding, repeated per attempt - while
+     * the per-attempt fact that matters, which peer ignored the request, is a
+     * row of its own. The outcome stays in the throttle key so a timeout streak
+     * and a rejection streak remain two findings, and the row carries how many
+     * attempts it stands in for.
+     *
+     * @param result the outcome to report
+     * @param detail extra segments for this outcome, "" when there are none
+     * @since 0.9.72+
+     */
+    private void logBuildFailure(BuildExecutor.Result result, String detail) {
+        if (_log.shouldInfo()) {
+            _log.infoThrottled("pool-build-failure-" + toString() + '-' + result,
+                               "Build failed for " + toString() + " -> " + result + detail);
         }
     }
 
