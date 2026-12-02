@@ -140,7 +140,7 @@ class BanlistRenderer {
                 }
                 // Build ipMap and hostnameMap for hash-based entries
                 if (!hash.isEmpty() && !hash.equals("UNKNOWN")) {
-                    if (!ipPort.isEmpty() && ipMap.get(hash) == null) {
+                    if (hasAddress(ipPort) && ipMap.get(hash) == null) {
                         ipMap.put(hash, ipPort);
                     }
                     if (hostname != null && !hostname.isEmpty() && hostnameMap.get(hash) == null) {
@@ -177,6 +177,23 @@ class BanlistRenderer {
             }
         } catch (IOException e) { /* ignored */ }
         return new Object[] { ipMap, hostnameMap, capsMap, ipBans, versionMap };
+    }
+
+    /**
+     * Whether a ban-log line's IP column names an address.
+     * <p>The producer writes the literal UNKNOWN when it has no address at ban
+     * time, then follows up with a second row for the same hash carrying the
+     * real one once the RouterInfo lookup lands. A placeholder is not an
+     * answer, and the first row for a hash takes the slot, so treating it as
+     * one shadowed the address permanently - about 39% of the banned page's
+     * rows showed UNKNOWN and no address was left to queue a GeoIP lookup for.
+     *
+     * @param ipPort the trimmed IP column, possibly empty
+     * @return true if the column carries an address rather than a placeholder
+     * @since 0.9.72+
+     */
+    static boolean hasAddress(String ipPort) {
+        return !ipPort.isEmpty() && !"UNKNOWN".equals(ipPort);
     }
 
     /**
