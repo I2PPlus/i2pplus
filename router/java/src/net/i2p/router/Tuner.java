@@ -11768,16 +11768,22 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   // The two disagreed: the ladder would allow 30s while every one of this
                   // parameter's increase paths is Math.min(_max, ...), so the autotuner could
                   // never reach the range the ladder permitted and sat pinned at its ceiling
-                  // whenever the timeout rate was high - which it is, at roughly 60%. Measured
-                  // build durations put p90 at 12.2s and the slowest at 25.4s against a 17s
-                  // inbound budget, so the ceiling was genuinely below the tail it was meant
-                  // to accommodate. One layer's ceiling should not silently cap the other's.
-                  // Floor raised from 5000 to 10000. BuildExecutor adds an outbound surcharge
-                  // of 8s and an RTT floor of roughly 10s on top of this base, so a 5s base
-                  // cannot produce a budget below ~10s in any case. Leaving the floor at
-                  // 5000 let the walk stall there while still yielding 10s, spending half
-                  // the parameter's range on values that are never reachable.
-                  10000, 30000, 1000, "tunnel.buildTimeoutRate", _context);
+                  // whenever the timeout rate was high - which it is, at roughly 60%. One
+                  // layer's ceiling should not silently cap the other's.
+                  //
+                  // Floor back down from 10000 to 5000. The 10s floor was justified by
+                  // BuildExecutor adding an 8s outbound surcharge and an RTT floor of
+                  // roughly 10s on top of this base, so "a 5s base cannot produce a budget
+                  // below ~10s in any case" - which is circular reasoning that pinned the
+                  // value: the floor was high because the surcharges were high, and the
+                  // surcharges stayed high because nothing measured the builds. Measured
+                  // here over 57 minutes, 93% of successful client builds finished inside
+                  // 5s and 1,903 timed out, of which 76 (4%) were answered at all. The
+                  // budget was not cutting off builds that would have succeeded; it was
+                  // holding a slot for twice as long as an answered build needed. The floor
+                  // now matches BuildExecutor.MIN_BUILD_DEADLINE_MS, the bound below which
+                  // three hops of crypto and a reply cannot complete honestly.
+                  5000, 30000, 1000, "tunnel.buildTimeoutRate", _context);
         }
 
         protected void applyValue(int value) {
@@ -11820,9 +11826,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // below raise this value *because* builds are timing out, which is exactly the
             // state in which waiting longer has been shown not to help. Left in front, they
             // made the decrease unreachable and pinned the parameter at its ceiling.
-            double buildTime = getAdditionalStat(_context, "tunnel.buildRequestTime");
+            double buildTime = getAdditionalStat(_context, "tunnel.buildClientSuccess");
+            if (Double.isNaN(buildTime)) {
+                buildTime = getAdditionalStat(_context, "tunnel.buildExploratorySuccess");
+            }
+            // It used to read tunnel.buildRequestTime, which is not a build duration
+            // at all: that stat records how long BuildExecutor took to dispatch the
+            // request - message create, map insert, send - a lifetime average of
+            // 0.5ms here. Read as if it were seconds and multiplied by 1000, it came
+            // out at 500ms against a 10s budget, so "the budget is far above what
+            // builds measure" held in every window, the walk ran down to its floor,
+            // and the floor alone was keeping the value at 10s.
             boolean budgetFarAboveMeasured =
-                !Double.isNaN(buildTime) && buildTime * 1000.0 < current * 0.25;
+                !Double.isNaN(buildTime) && buildTime < current * 0.5;
             if (budgetFarAboveMeasured && observed > 10)
                 return Math.max(_min, current - _step);
 

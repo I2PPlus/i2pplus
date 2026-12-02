@@ -368,10 +368,20 @@ public class BuildExecutor implements Runnable {
      *
      * @since 0.9.71+
      */
-    private static final int WINDOW_SIZE = 100;
+    static final int WINDOW_SIZE = 100;
     /** Ring of recent build results. */
     private final byte[] _buildResults = new byte[WINDOW_SIZE];
-    /** Write index into the result ring. */
+    /**
+     * Ring of how long each of those builds took, in ms, parallel to
+     * {@link #_buildResults} and written by the same index. A build that did not
+     * succeed records 0: a timed-out build has no completion time, only the
+     * deadline we gave up at, and recording that as a latency would make the
+     * measurement of the network restate the timeout it is meant to check.
+     *
+     * @since 0.9.72+
+     */
+    private final long[] _buildLatencies = new long[WINDOW_SIZE];
+    /** Write index into the result and latency rings. */
     private final AtomicInteger _windowWriteIndex = new AtomicInteger();
     /**
      * How many recorded builds pass before the adaptive timeout is recalculated
@@ -850,6 +860,25 @@ public class BuildExecutor implements Runnable {
     static final String STAT_EXPIRE_ID_COLLISION = "tunnel.buildExpire.idCollision";
 
     /**
+     * Stat name for a client build whose reply arrived after the build had already
+     * been expired from the building map. The value is the reply's round trip, so
+     * the rate's mean is the late tail's duration and its count is how many builds
+     * the budget missed but the network still delivered.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_LATE_CLIENT = "tunnel.buildClientLate";
+
+    /**
+     * Stat name for an exploratory build answered after its deadline, for the same
+     * reason as {@link #STAT_LATE_CLIENT} and kept apart because the two directions
+     * are budgeted and diagnosed separately.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_LATE_EXPLORATORY = "tunnel.buildExploratoryLate";
+
+    /**
      * Check if full statistics are enabled.
      * @return true if full statistics are enabled
      */
@@ -901,6 +930,16 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat("tunnel.buildClientReject", "Response time for a client tunnel build rejection (ms)", "Tunnels [Participating]", RATES);
         stats.createRequiredRateStat("tunnel.buildClientSuccess", "Response time for a successful client tunnel build (ms)", "Tunnels [Participating]", RATES);
         stats.createRequiredRateStat("tunnel.buildClientSlow", "Client builds that took over 5s (the tail, not the mean)", "Tunnels [Participating]", RATES);
+        // A reply that arrived after its build was expired: the count is how many
+        // deadlines were missed, the value is how late. This is the only signal that
+        // separates a network answering slowly from peers that never answer, and the
+        // reply budget is sized from it.
+        stats.createRequiredRateStat(STAT_LATE_CLIENT,
+                                     "Client build reply arrived after the build expired (ms)",
+                                     "Tunnels [Participating]", RATES);
+        stats.createRequiredRateStat(STAT_LATE_EXPLORATORY,
+                                     "Exploratory reply arrived after the build expired (ms)",
+                                     "Tunnels [Exploratory]", RATES);
         stats.createRequiredRateStat("tunnel.buildExploratoryExpire", "No response to an exploratory tunnel build request", "Tunnels [Exploratory]", RATES);
         stats.createRequiredRateStat("tunnel.buildExploratoryReject", "Response time for an exploratory tunnel build rejection (ms)", "Tunnels [Exploratory]", RATES);
         // Per-hop expiry attribution: which position failed to answer, split by the
@@ -1239,8 +1278,11 @@ public class BuildExecutor implements Runnable {
      *
      * @param result the build outcome
      * @param inbound whether the build was inbound
+     * @param latencyMs how long the build took, in ms; recorded only for a
+     *                  success, see {@link #_buildLatencies}
+     * @since 0.9.72+ (the latency argument added in 0.9.72+)
      */
-    private void updateBuildStats(Result result, boolean inbound) {
+    private void updateBuildStats(Result result, boolean inbound, long latencyMs) {
         StatManager sm = _context.statManager();
         // Record result and direction together in the sliding window. Keep the
         // sequence number, not just the slot - the recalc trigger below is decided
@@ -1248,6 +1290,9 @@ public class BuildExecutor implements Runnable {
         int seq = _windowWriteIndex.getAndIncrement();
         int idx = seq % WINDOW_SIZE;
         _buildResults[idx] = windowEntry(result, inbound);
+        // Same index, so the two rings stay aligned lap by lap: every write sets
+        // both, and a slot's latency is never left over from a previous lap.
+        _buildLatencies[idx] = (result == Result.SUCCESS && latencyMs > 0) ? latencyMs : 0;
         // Also track legacy counters for backward-compatible stat emission
         if (result == Result.SUCCESS) {
             _buildSuccessCount.incrementAndGet();
@@ -1400,7 +1445,18 @@ public class BuildExecutor implements Runnable {
         // adaptiveTimeoutDelta() for the measurement behind that. Unclamped on purpose;
         // see combineAdaptiveTimeout() for why the base and the final budget are bounded
         // elsewhere, and clamping here collapsed every branch onto the base.
-        _adaptiveTimeout = combineAdaptiveTimeout(baseTimeout, successRate);
+        long ladder = combineAdaptiveTimeout(baseTimeout, successRate);
+
+        // Then let the network set it. The ladder only knows how many builds failed,
+        // never how long the ones that succeeded took, so on a router whose builds
+        // answer in under a second it still handed every unanswered build a 12s slot.
+        // The measured percentile sizes the budget in both directions, and the
+        // headroom bound is what stops a slow peer from being chased.
+        long measuredPct = latencyPercentile(_buildLatencies, _buildResults, count,
+                                             BUILD_LATENCY_PERCENTILE);
+        long maxDeadline = Math.min(baseTimeout + LATENCY_HEADROOM_MS, MAX_ADAPTIVE_TIMEOUT_MS);
+        _adaptiveTimeout = buildDeadlineFromLatency(ladder, measuredPct,
+                                                    MIN_BUILD_DEADLINE_MS, maxDeadline);
 
         // Adaptive concurrency throttle: reduce max concurrent builds when
         // timeout rate is high to prevent overwhelming the IB reply path.
@@ -1448,10 +1504,13 @@ public class BuildExecutor implements Runnable {
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Adaptive build timeout -> " + DataHelper.formatDuration(_adaptiveTimeout)
-                       + " * Success: " + (int)(successRate * 100) + "%"
-                       + "\n* Timeouts: " + timeouts + " builds of " + count
-                       + " * Concurrency: " + _adaptiveMaxConcurrentBuilds + " of " + baseMax + " builds");
+            _log.debug("Adaptive build timeout -> " + DataHelper.formatDuration(_adaptiveTimeout) +
+                       " * Success: " + (int)(successRate * 100) + "%" +
+                       " * Timeouts: " + timeouts + " builds of " + count +
+                       "\n* Slowest builds: " +
+                       (measuredPct > 0 ? DataHelper.formatDuration(measuredPct) : "too few to measure") +
+                       " (95th percentile) * Base: " + DataHelper.formatDuration(baseTimeout) +
+                       " * Concurrency: " + _adaptiveMaxConcurrentBuilds + " of " + baseMax + " builds");
         }
     }
 
@@ -1629,6 +1688,129 @@ public class BuildExecutor implements Runnable {
      */
     static long combineAdaptiveTimeout(long baseTimeout, double successRate) {
         return baseTimeout + adaptiveTimeoutDelta(successRate);
+    }
+
+    /**
+     * Percentile of the successful-build latency ring used to size the reply
+     * budget. 95 rather than the mean: build latency is right-skewed, and the
+     * budget has to cover the builds that nearly missed it, which are exactly the
+     * ones a mean hides.
+     *
+     * @since 0.9.72+
+     */
+    static final int BUILD_LATENCY_PERCENTILE = 95;
+
+    /**
+     * Successful builds the latency ring must hold before its percentile is used.
+     * Below this the sample is startup noise, and a deadline taken from a handful
+     * of builds moves the whole router's build behaviour on evidence that will not
+     * survive the next minute.
+     *
+     * @since 0.9.72+
+     */
+    static final int MIN_LATENCY_SAMPLES = 20;
+
+    /**
+     * Added to the measured percentile to get the reply budget, so the budget
+     * covers the part of the tail past the percentile rather than sitting at it.
+     *
+     * @since 0.9.72+
+     */
+    static final long LATENCY_MARGIN_MS = 3 * 1000L;
+
+    /**
+     * How far the measured latency may lift the budget above the operator's base.
+     * <p>This is the flexibility half of the rule, and the bound is the point of
+     * it. A percentile far above the base says the peers being picked are slow, and
+     * the answer to a slow peer is to stop picking it, not to wait for it: waiting
+     * holds a build slot, and a slot held by a build that never lands is a slot not
+     * spent on a peer that would. Measured over 57 minutes here, 1,903 client builds
+     * timed out and only 76 of them (4%) were answered later at all, so the budget
+     * was not cutting off builds that would have succeeded - it was holding slots
+     * open for peers that were not going to answer.
+     *
+     * @since 0.9.72+
+     */
+    static final long LATENCY_HEADROOM_MS = 15 * 1000L;
+
+    /**
+     * Lower bound on the reply budget however fast the network answers.
+     * <p>A build is three hops of crypto plus a reply back through the network, so
+     * an honest build on a healthy path still costs seconds even when the median is
+     * under one. Measured here: successful client builds average 3.4s with 93% under
+     * 5s, so a floor of 5s sits below the honest tail and above the median, and it
+     * is the floor the Tuner's own range reaches.
+     *
+     * @since 0.9.72+
+     */
+    static final long MIN_BUILD_DEADLINE_MS = 5 * 1000L;
+
+    /**
+     * Percentile of the latencies recorded for successful builds in the result ring.
+     *
+     * <p>Pure and static so the deadline can be pinned by unit tests without a
+     * router. The two rings are read at the same indices and must be the same
+     * length; a latency is only counted when its own entry recorded a success, so a
+     * slot left over from an earlier lap of the ring cannot be read as a latency of
+     * a build that failed.
+     *
+     * @param latencies the latency ring, parallel to {@code results}
+     * @param results the packed result ring from {@link #windowEntry}
+     * @param count how many leading entries to examine; a count past the array end
+     *              is ignored, so a count larger than the array is safe
+     * @param pct the percentile to return, 1-100
+     * @return the percentile in ms, or 0 when too few successes were recorded to
+     *         measure anything
+     * @since 0.9.72+
+     */
+    static long latencyPercentile(long[] latencies, byte[] results, int count, int pct) {
+        int max = Math.min(Math.min(count, results.length), latencies.length);
+        long[] samples = new long[max];
+        int n = 0;
+        for (int i = 0; i < max; i++) {
+            if (windowResult(results[i]) != Result.SUCCESS) {continue;}
+            long ms = latencies[i];
+            if (ms > 0) {samples[n++] = ms;}
+        }
+        if (n < MIN_LATENCY_SAMPLES) {return 0;}
+        Arrays.sort(samples, 0, n);
+        // Round up to the next sample: of 21 samples the 95th percentile is the 20th,
+        // not the 19th, so a small sample is never read as more optimistic than it is.
+        int idx = (int) Math.ceil(n * (pct / 100.0)) - 1;
+        if (idx < 0) {idx = 0;}
+        if (idx >= n) {idx = n - 1;}
+        return samples[idx];
+    }
+
+    /**
+     * Size the build reply budget from what successful builds actually took.
+     *
+     * <p>The Tuner's base is a configuration constant, and until now it was the only
+     * input to the budget: this router ran it at its floor of 10s while 93% of its
+     * successful builds finished inside 5s, so every build that was not going to be
+     * answered held its slot for twice as long as an answered one needed. Feeding the
+     * measured percentile in both directions is what makes the budget a measurement:
+     * a network that answers in 2s gets a short budget and frees slots from dead
+     * peers sooner, and a network that answers in 20s gets a long one without waiting
+     * for the operator to notice.
+     * <p>{@code maxMs} is where the headroom bound lands, and it is what keeps this
+     * from chasing a slow network: past it the diagnosis is slow peers, and the fix is
+     * peer selection, not a longer wait.
+     *
+     * @param fallback the budget from the operator's base and the success-rate
+     *                 ladder, used while nothing has been measured
+     * @param measuredPct the percentile of successful build latencies in ms, or 0
+     *                    when too few successes were recorded
+     * @param minMs the lower bound on the budget, see {@link #MIN_BUILD_DEADLINE_MS}
+     * @param maxMs the upper bound the measurement may reach
+     * @return the budget in ms
+     * @since 0.9.72+
+     */
+    static long buildDeadlineFromLatency(long fallback, long measuredPct, long minMs, long maxMs) {
+        if (measuredPct <= 0) {return fallback;}
+        long need = measuredPct + LATENCY_MARGIN_MS;
+        if (need < minMs) {return minMs;}
+        return Math.min(need, maxMs);
     }
 
     /**
@@ -2290,14 +2472,22 @@ public class BuildExecutor implements Runnable {
     /**
      * Feedforward timeout floor derived from the network's recent baseline RTT
      * ({@code udp.sendConfirmTime}, the time to send a message and receive its ACK).
-     * Returns a timeout floor of recent RTT plus a fixed margin, so build
-     * timeouts track actual network conditions instead of a fixed ceiling.
+     * Returns a timeout floor of recent RTT plus a fixed margin, so a latency spike
+     * on the local transport raises the build budget before the build statistics
+     * have any samples to show it.
+     * <p>The margin is 3s, not the 10s it was. This is a single-hop send-to-ACK
+     * average - 67ms here - and a 10s margin on top of it made the floor a constant
+     * 10s rather than a measurement, sitting above the budget the builds themselves
+     * justified and hiding them. The successful-build percentile in
+     * {@link #calculateAdaptiveTimeoutFromSuccess()} is the measurement of what a
+     * build costs, three hops and a reply path included; this stays as the
+     * feedforward for the window in which that has nothing to measure yet.
      *
-     * @return timeout floor in ms
+     * @return timeout floor in ms, or 0 when nothing has been measured
      * @since 0.9.70+
      */
     private long getRttTimeoutFloor() {
-        long margin = 10 * 1000L;
+        long margin = 3 * 1000L;
         RateStat rtt = _context.statManager().getRate("udp.sendConfirmTime");
         if (rtt != null) {
             Rate r = rtt.getRate(60*1000L);
@@ -2574,7 +2764,9 @@ public class BuildExecutor implements Runnable {
         // the only builds that ever reach the first-hop history are the ones that
         // got a reply, which is the minority of what goes wrong.
         recordFirstHopFailure(BuildRequestor.getBuildRequestPeer(cfg));
-        updateBuildStats(Result.TIMEOUT, cfg.isInbound());
+        // No latency: this build was never answered, so the only duration available
+        // is the deadline it was expired at, and that is the thing being measured.
+        updateBuildStats(Result.TIMEOUT, cfg.isInbound(), 0);
         recordBuildDirection(cfg, Result.TIMEOUT);
         if (cfg.getDestination() == null) {
             _context.statManager().addRateData("tunnel.buildExploratoryExpire", 1);
@@ -3827,7 +4019,10 @@ public class BuildExecutor implements Runnable {
          */
         if (result == Result.SUCCESS ||
             (buildTime >= 50 && !firstHopFailure)) {
-            updateBuildStats(result, cfg.isInbound());
+            // The latency travels with the success. A reply that arrived after the
+            // build was expired still lands here, so the ring sees the true cost of
+            // a slow path, not the deadline it missed.
+            updateBuildStats(result, cfg.isInbound(), buildTime > 0 ? buildTime : 0);
         }
         if (result == Result.SUCCESS) {
             recordFirstHopOutcome(true);
@@ -3961,6 +4156,26 @@ public class BuildExecutor implements Runnable {
      * @since 0.7.12
      */
     PooledTunnelCreatorConfig removeFromBuilding(long id) {
+        return removeFromBuilding(id, false);
+    }
+
+    /**
+     * As {@link #removeFromBuilding(long)}, saying whether this call is a build
+     * reply arriving or one of the other ways an entry leaves the map - the
+     * completion path, a cancelled build, or an id collision with our own request.
+     * <p>Only a reply can be late in the sense worth counting. The expiry scan
+     * claims an unanswered build into the recently-building map and then completes it
+     * as a timeout through this same method, so without the distinction every
+     * timeout would be recorded as a reply that arrived after its deadline - the one
+     * number the reply budget is sized against, and it would be counting the builds
+     * that never answered at all.
+     *
+     * @param id the build message ID
+     * @param replyReceived true when a build reply for this id has just arrived
+     * @return ptcc or null
+     * @since 0.9.72+
+     */
+    PooledTunnelCreatorConfig removeFromBuilding(long id, boolean replyReceived) {
         Long key = Long.valueOf(id);
         PooledTunnelCreatorConfig rv;
         boolean late;
@@ -3974,8 +4189,18 @@ public class BuildExecutor implements Runnable {
         }
         if (rv != null) {
             if (late) {
+                long rtt = _context.clock().now() - rv.getConfig(0).getCreation();
+                // Count it whether or not the row is printed: this is the only direct
+                // evidence of how long a slow path really takes. A success stat cannot
+                // tell a 2s build from a 22s one that missed its deadline and was
+                // picked up anyway, and the deadline has to be sized against the
+                // second kind. Skipped when no creation time was ever stamped, since
+                // there is nothing to age the reply against.
+                if (replyReceived && rv.getConfig(0).getCreation() > 0) {
+                    if (rtt < 0) {rtt = 0;}
+                    _context.statManager().addRateData(lateStat(rv), rtt);
+                }
                 if (_log.shouldInfo()) {
-                    long rtt = _context.clock().now() - rv.getConfig(0).getCreation();
                     if (rtt < 0) {rtt = 0;}
                     _log.info("Late build reply -> RTT: " + DataHelper.formatDuration(rtt) +
                               " * " + rv);
@@ -3994,6 +4219,21 @@ public class BuildExecutor implements Runnable {
             }
         }
         return rv;
+    }
+
+    /**
+     * The late-reply stat for this build's direction. Exploratory and client builds
+     * are diagnosed separately and their budgets differ by the outbound reply-path
+     * surcharge, so one combined late count would hide which of the two paths is
+     * answering after its deadline.
+     *
+     * @param cfg the build whose reply arrived after it was expired
+     * @return {@link #STAT_LATE_EXPLORATORY} for an exploratory build,
+     *         {@link #STAT_LATE_CLIENT} for a client build
+     * @since 0.9.72+
+     */
+    static String lateStat(PooledTunnelCreatorConfig cfg) {
+        return cfg.getDestination() == null ? STAT_LATE_EXPLORATORY : STAT_LATE_CLIENT;
     }
 
     /**

@@ -915,7 +915,7 @@ public class BuildHandler implements Runnable {
     private void handleReply(BuildReplyMessageState state) {
         // search through the tunnels for a reply
         long replyMessageId = state.msg.getUniqueId();
-        PooledTunnelCreatorConfig cfg = _exec.removeFromBuilding(replyMessageId);
+        PooledTunnelCreatorConfig cfg = _exec.removeFromBuilding(replyMessageId, true);
         if (cfg == null) { // cannot handle - not pending... took too long?
             if (_log.shouldWarn()) {
                 _log.warn("Reply did not match any pending tunnels -> Dropping it * MsgID: " + replyMessageId);
@@ -1489,9 +1489,9 @@ public class BuildHandler implements Runnable {
                                                 DataHelper.formatDuration(getNextHopLookupTimeout(_context)) +
                                                 " budget";
                     _log.info("Lookup for next hop failed -> Rejecting the build" +
-                              " * Waited: " + how + " * Request: " + _req +
-                              "\n* From: [" + (from != null ? from.toShortBase64() : "none") + "]" +
-                              " * MsgID: " + _state.msg.getUniqueId());
+                              " * Waited: " + how +
+                              " * From: [" + (from != null ? from.toShortBase64() : "none") + "]" +
+                              _req);
                 }
                 _context.messageHistory().tunnelRejected(_state.fromHash, new TunnelId(_req.readReceiveTunnelId()), _nextPeer, "lookup fail");
             } else if (_log.shouldInfo()) {
