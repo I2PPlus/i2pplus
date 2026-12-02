@@ -140,8 +140,12 @@ public class BuildExecutor implements Runnable {
                                        urgentCount, _currentlyBuildingMap.size());
         _urgentMaxConcurrentBuilds = ceiling;
         if (ceiling > getAdaptiveMaxConcurrentBuilds() && _log.shouldInfo()) {
-            _log.info("Elevating build concurrency to " + ceiling + " for " + urgentCount +
-                      " expiry-urgent pool(s)");
+            // Throttled: the ceiling sits at its maximum for minutes at a time
+            // while the build pass runs every couple of seconds, so 751 rows in
+            // 33 minutes said the same thing. One row a minute, with the count
+            // that is actually moving.
+            _log.infoThrottled("urgent-ceiling", "Elevating build concurrency to " + ceiling +
+                                     " -> " + urgentCount + " pools near tunnel expiry");
         }
         return ceiling;
     }
@@ -3724,18 +3728,23 @@ public class BuildExecutor implements Runnable {
      */
     public void buildComplete(PooledTunnelCreatorConfig cfg, Result result, String detail) {
         recordBuildDirection(cfg, result);
-        if (_log.shouldInfo()) {
-            if ((result == Result.OTHER_FAILURE || result == Result.NO_TUNNELS ||
-                 result == Result.NO_NETDB) && detail != null) {
-                _log.info("Build failed -> " + detail + " for " + cfg.toShortString());
-            } else {
-                _log.info("Build complete (" + result + ") for " + cfg.toShortString());
+        // One INFO row per completed build, from whichever class knows most about
+        // it. A success is BuildHandler's reply row, which carries the round trip
+        // and the message id; a REJECT, BAD_RESPONSE, DUP_ID or TIMEOUT is the
+        // pool's throttled row, which counts the repeats; only the results the
+        // pool cannot describe - the ones with a reason from the build requestor -
+        // are worth a row of their own here. This method used to write two rows
+        // for one failed build, and 1,901 success rows repeated the reply row.
+        if (detail != null && (result == Result.OTHER_FAILURE || result == Result.NO_TUNNELS ||
+                               result == Result.NO_NETDB)) {
+            if (_log.shouldInfo()) {
+                _log.info("Build failed for " + cfg.toShortString() + " -> " + detail);
             }
+        } else if (_log.shouldDebug()) {
+            _log.debug("Build " + (result == Result.SUCCESS ? "complete" : "failed") +
+                       " for " + cfg.toShortString() + " -> " + result);
         }
         if (result != Result.SUCCESS) {
-            if (_log.shouldInfo()) {
-                _log.info("Build failed for " + cfg.toShortString() + " -> " + result);
-            }
             if (result == Result.TIMEOUT) {
                 _context.statManager().addRateData("tunnel.buildTimeout", 1);
             } else if (result == Result.REJECT) {
