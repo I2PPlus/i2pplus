@@ -183,10 +183,11 @@ class ClientPeerSelector extends TunnelPeerSelector {
      * first build answer slower.
      * <p>
      * The first hop is the last element of the returned list (endpoint-first
-     * order).  If the selected first hop is excluded, selection retries up to
-     * {@code MAX_DIVERSITY_RETRIES} times before returning the last result, so
-     * a caller always gets a usable set even when the exclusion set covers
-     * most of the tier.
+     * order). The exclusion is applied inside first-hop selection, so the
+     * candidate ladder skips those peers rather than re-rolling and hoping for
+     * a different answer; the retry loop below only covers the case where the
+     * exclusion set covers most of the tier and selection falls back to a
+     * usable set anyway.
      *
      * @param settings the pool's settings, supplying tunnel length, variance,
      *                 depth, bandwidth and IP restriction for this selection
@@ -197,13 +198,13 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     public List<Hash> selectPeers(TunnelPoolSettings settings, Set<Hash> excludeFirstHops) {
         if (excludeFirstHops == null || excludeFirstHops.isEmpty()) {
-            return selectPeersBase(settings);
+            return selectPeersBase(settings, null);
         }
-        List<Hash> rv = selectPeersBase(settings);
+        List<Hash> rv = selectPeersBase(settings, excludeFirstHops);
         for (int retry = 0; retry < MAX_DIVERSITY_RETRIES && !rv.isEmpty(); retry++) {
             Hash firstHop = rv.get(rv.size() - 1);
             if (!excludeFirstHops.contains(firstHop)) {return rv;}
-            rv = selectPeersBase(settings);
+            rv = selectPeersBase(settings, excludeFirstHops);
         }
         return rv;
     }
@@ -217,14 +218,18 @@ class ClientPeerSelector extends TunnelPeerSelector {
     private static final int MAX_DIVERSITY_RETRIES = 3;
 
     /**
-     * Select peers for a new tunnel.  Delegates to
-     * {@link #selectPeers(TunnelPoolSettings, Set)} with a null exclusion set.
+     * One selection pass for a new tunnel. Delegates from
+     * {@link #selectPeers(TunnelPoolSettings, Set)}; the busy first hops are
+     * carried into {@link #buildExclusions} and enforced at the first hop, so
+     * a peer already carrying a build is never handed back as the gateway.
      *
      * @param settings the pool's settings, supplying tunnel length, variance,
      *                 depth, bandwidth and IP restriction for this selection
+     * @param busyFirstHops first hops to keep out of gateway selection, may be
+     *                      null
      * @return ordered hops, endpoint first; empty when nothing usable exists
      */
-    private List<Hash> selectPeersBase(TunnelPoolSettings settings) {
+    private List<Hash> selectPeersBase(TunnelPoolSettings settings, Set<Hash> busyFirstHops) {
         int length = getLength(settings);
         if (length < 0 || ((length == 0) && (settings.getLength() + settings.getLengthVariance() > 0))) {
             if (log.shouldWarn()) {
@@ -249,7 +254,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
         if (length > 0) {
             SelectionParams params = computeSelectionParams(settings, length, isInbound);
             if (shouldSelectExplicit(settings)) {return selectExplicit(settings, length);}
-            SelectionExclusions ex = buildExclusions(settings, isInbound, params.buildSuccess, length);
+            SelectionExclusions ex = buildExclusions(settings, isInbound, params.buildSuccess,
+                                                     length, busyFirstHops);
             // Filter ghosts and banlisted peers BEFORE the shortfall fallback so
             // replacements are drawn from usable candidates.  Previously the
             // filter ran in finalizeSelection() after the fallback, so an
@@ -284,7 +290,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
                               unusable.size() + " unusable peers excluded");
                 }
                 SelectionExclusions retry = buildExclusions(settings, isInbound,
-                                                            params.buildSuccess, length);
+                                                            params.buildSuccess, length,
+                                                            busyFirstHops);
                 retry.exclude.addAll(unusable);
                 rv = selectHopsWithRetry(settings, length, params, retry);
                 if (rv.size() < length) {
@@ -512,10 +519,13 @@ class ClientPeerSelector extends TunnelPeerSelector {
      *                     per selection
      * @param length tunnel length being built, used to decide whether first-hop
      *               cooldowns may be relaxed
+     * @param busyFirstHops first hops already carrying a build, kept out of
+     *                      gateway selection only, may be null
      * @return the exclusions to apply while selecting this tunnel's hops
      */
     private SelectionExclusions buildExclusions(TunnelPoolSettings settings, boolean isInbound,
-                                                double buildSuccess, int length) {
+                                                double buildSuccess, int length,
+                                                Set<Hash> busyFirstHops) {
         // Excluder is lazy — contains() auto-classifies and tracks reasons.
         // Don't copy to HashSet or reason tracking is lost.
         Excluder excluder = new Excluder(isInbound, false, buildSuccess);
@@ -601,7 +611,7 @@ class ClientPeerSelector extends TunnelPeerSelector {
         }
         return new SelectionExclusions(excluder, exclude,
                                        peerCooldownExcluded, firstHopFailCount, firstPeerExclusions,
-                                       firstHopCooldowns);
+                                       firstHopCooldowns, busyFirstHops);
     }
 
     /**
@@ -1040,6 +1050,23 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
+     * Whether this candidate is a first hop the executor is already building to.
+     * <p>Kept out of gateway selection only: the guard exists so two build
+     * requests do not stack on one peer and slow each other down, so the same
+     * peer stays eligible for the middle and last slots of the tunnel. Pure and
+     * static so the rule can be pinned without a router.
+     *
+     * @param busyFirstHops the first hops already carrying a build, null when
+     *                      the caller has none to report
+     * @param candidate the peer being considered for the first hop
+     * @return true to reject this candidate as a first hop
+     * @since 0.9.72+
+     */
+    static boolean isBusyFirstHop(Set<Hash> busyFirstHops, Hash candidate) {
+        return busyFirstHops != null && busyFirstHops.contains(candidate);
+    }
+
+    /**
      * Select the first hop, IBGW for inbound and the closest outbound peer otherwise,
      * with a quality loop and pre-connect.
      *
@@ -1173,6 +1200,21 @@ class ClientPeerSelector extends TunnelPeerSelector {
                 qualityAttempts++;
                 tier = firstHopQualityTier(qualityAttempts, inStartup, tier);
                 Hash firstHop = matches.iterator().next();
+                // A first hop the executor is already building to is rejected
+                // here, not merely tested for after selection: re-rolling the
+                // whole selection and hoping for a different gateway returned
+                // the same peer 804 times in a 12-minute window, and each
+                // repeat costs a full pass and ends with the build dropped.
+                if (isBusyFirstHop(ex.busyFirstHops, firstHop)) {
+                    logFirstHopRejected(ctx, firstHop, "It already carries another build");
+                    matches.remove(firstHop);
+                    if (refills < 3 && matches.isEmpty()) {
+                        ex.exclude.add(firstHop);
+                        refillFirstHop(params, randomKey, ex, matches, inStartup);
+                        refills++;
+                    }
+                    continue;
+                }
                 // Always exclude peers that recently failed as first hop.
                 // The 5-min cooldown in TunnelPeerSelector already handles
                 // transient failures; this avoids permanently re-selecting
@@ -2203,6 +2245,13 @@ class ClientPeerSelector extends TunnelPeerSelector {
         /** Fresh shared-cooldown peers, first-hop-only filter (null when cooldowns are in the base exclude set). */
         final Set<Hash> firstHopCooldowns;
         /**
+         * First hops the executor is already building to, a first-hop-only
+         * filter. They stay eligible for the middle and last slots - the guard
+         * is about not stacking a second build request on one peer, not about
+         * the peer being unusable.
+         */
+        final Set<Hash> busyFirstHops;
+        /**
          * Records what must not be selected in one pass.
          *
          * @param excluder the excluder of pool and session peers
@@ -2211,16 +2260,19 @@ class ClientPeerSelector extends TunnelPeerSelector {
          * @param firstHopFailCount the recent first-hop failure count
          * @param firstPeerExclusions the peers to skip at the first hop
          * @param firstHopCooldowns the first hop peers still cooling down
+         * @param busyFirstHops the first hops already carrying a build, may be
+         *                      null
          */
         SelectionExclusions(Excluder excluder, Set<Hash> exclude,
                             int peerCooldownExcluded, int firstHopFailCount, Set<Hash> firstPeerExclusions,
-                            Set<Hash> firstHopCooldowns) {
+                            Set<Hash> firstHopCooldowns, Set<Hash> busyFirstHops) {
             this.excluder = excluder;
             this.exclude = exclude;
             this.peerCooldownExcluded = peerCooldownExcluded;
             this.firstHopFailCount = firstHopFailCount;
             this.firstPeerExclusions = firstPeerExclusions;
             this.firstHopCooldowns = firstHopCooldowns;
+            this.busyFirstHops = busyFirstHops;
         }
     }
     /**
