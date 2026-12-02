@@ -24,13 +24,30 @@ import net.i2p.router.peermanager.ProfileOrganizer;
  */
 public class BuildExecutorTimeoutBlameTest {
 
+    /**
+     * Runs the cases. The context is a class-level fixture, so the instance holds
+     * nothing.
+     */
+    public BuildExecutorTimeoutBlameTest() {
+    }
+
+    /** The shared router context, built once for the class. */
     private static RouterContext _ctx;
 
+    /**
+     * Builds the one router context every case shares.
+     */
     @BeforeClass
     public static void setUp() {
         _ctx = RouterTestHelper.newContext();
     }
 
+    /**
+     * A hash the netdb does not hold, padded to length so no context is needed.
+     *
+     * @param b the byte to vary per caller
+     * @return a hash whose first two bytes are b and 5-b
+     */
     private static Hash hash(int b) {
         byte[] data = new byte[Hash.HASH_LENGTH];
         data[0] = (byte) b;
@@ -38,10 +55,24 @@ public class BuildExecutorTimeoutBlameTest {
         return Hash.create(data);
     }
 
+    /**
+     * An executor wired to the shared context and the ghost manager under test.
+     *
+     * @param ghost the ghost manager to observe, or null for none
+     * @return an executor with no pool manager work behind it
+     */
     private static BuildExecutor newExecutor(GhostPeerManager ghost) {
         return new BuildExecutor(_ctx, mock(TunnelPoolManager.class), ghost);
     }
 
+    /**
+     * A build config of the given direction whose hops are the given peers, in
+     * order.
+     *
+     * @param inbound whether this is an inbound tunnel
+     * @param peers the hop hashes, peer 0 first
+     * @return a config long enough to hold every peer
+     */
     private static PooledTunnelCreatorConfig buildConfig(boolean inbound, Hash... peers) {
         TunnelPoolSettings settings = new TunnelPoolSettings(inbound);
         TunnelPool pool = new TunnelPool(_ctx, mock(TunnelPoolManager.class), settings, mock(TunnelPeerSelector.class));
@@ -52,6 +83,10 @@ public class BuildExecutorTimeoutBlameTest {
         return cfg;
     }
 
+    /**
+     * An inbound build that expired is charged to the inbound gateway only - the
+     * hop the request was addressed to.
+     */
     @Test
     public void testInboundTimeoutBlamesOnlyGateway() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -67,6 +102,10 @@ public class BuildExecutorTimeoutBlameTest {
         verify(ghost, never()).recordTimeout(end);
     }
 
+    /**
+     * An outbound build that expired is charged to the next hop only - the peer
+     * that received the request from us.
+     */
     @Test
     public void testOutboundTimeoutBlamesOnlyNextHop() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -82,6 +121,9 @@ public class BuildExecutorTimeoutBlameTest {
         verify(ghost, never()).recordTimeout(end);
     }
 
+    /**
+     * Our own gateway is never penalized, whichever hop it sits at.
+     */
     @Test
     public void testSelfGatewayNeverPenalized() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
@@ -108,14 +150,35 @@ public class BuildExecutorTimeoutBlameTest {
      * {@code DEMOTE_STRIKE_DECAY_MS}, which is what {@code strikeRun} reports.
      */
     private static final class Verdict {
+        /** Whether the contacted hop was charged a ghost mark. */
         final boolean charged;
+        /** Whether the contacted hop was counted as an ambiguous no-reply instead. */
+        final boolean ambiguous;
+        /** Whether the strike-accounted tier demotion path ran for the contacted hop. */
         final boolean strikeRun;
-        Verdict(boolean charged, boolean strikeRun) {
+
+        /**
+         * Records what one {@code penalizeTimeout} did to the contacted hop.
+         *
+         * @param charged whether the hop was charged a ghost mark
+         * @param ambiguous whether the hop was counted as an ambiguous no-reply
+         * @param strikeRun whether the strike-accounted demotion path ran
+         */
+        Verdict(boolean charged, boolean ambiguous, boolean strikeRun) {
             this.charged = charged;
+            this.ambiguous = ambiguous;
             this.strikeRun = strikeRun;
         }
     }
 
+    /**
+     * Replaces one of the context's fields, so a case can install a stubbed
+     * transport or profile organizer.
+     *
+     * @param name the {@code RouterContext} field to replace
+     * @param value the object to install in its place
+     * @throws IllegalStateException if the field does not exist or cannot be set
+     */
     private static void setField(String name, Object value) {
         try {
             java.lang.reflect.Field f = RouterContext.class.getDeclaredField(name);
@@ -168,6 +231,7 @@ public class BuildExecutorTimeoutBlameTest {
             newExecutor(ghost).penalizeTimeout(buildConfig(true, ibgw, mid, end));
             return new Verdict(
                     called(() -> verify(ghost).recordTimeout(ibgw)),
+                    called(() -> verify(ghost).recordAmbiguousTimeout(ibgw)),
                     called(() -> verify(org).demoteIfUnreachable(ibgw)));
         } finally {
             setField("_commSystem", priorComm);
@@ -236,5 +300,23 @@ public class BuildExecutorTimeoutBlameTest {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
         assertTrue("the 3-strike demotion path must still run",
                    penalizeWith(false, true, false).strikeRun);
+    }
+
+    /**
+     * A hop the ghost charge clears is not dropped: it is counted at the higher,
+     * ambiguous tier, so a peer that never answers is eventually excluded while a
+     * single silent packet costs it nothing. The two tiers must not both fire on
+     * one event, or the higher bar is decoration.
+     */
+    @Test
+    public void testAmbiguousSilenceIsCountedNotMarked() {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        Verdict ambiguous = penalizeWith(false, true, false);
+        assertFalse("established-but-silent must not take the heavy mark", ambiguous.charged);
+        assertTrue("and it must still be counted against the peer", ambiguous.ambiguous);
+
+        Verdict verified = penalizeWith(true, false, false);
+        assertTrue("a verified-unreachable hop takes the heavy mark", verified.charged);
+        assertFalse("and not the ambiguous count as well", verified.ambiguous);
     }
 }

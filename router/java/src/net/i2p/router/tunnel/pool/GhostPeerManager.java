@@ -91,6 +91,33 @@ private static int getTimeoutThreshold(RouterContext ctx) {
     }
 
 /**
+ * Least strikes that exclude a peer on ambiguous evidence alone.
+ * <p>Higher than {@code i2p.tunnel.ghostPeer.timeoutThreshold} by design. A peer
+ * with an established session that took a build request and never answered it may
+ * be at fault, or the request may have died inside the peer, or the reply may have
+ * been lost on the way back, or our own path may be the problem. One such event
+ * says more about the path than about the peer; a run of them with no answer says
+ * something about the peer, and that is the point at which it stops being asked.
+ * <p>Property-tunable as {@code i2p.tunnel.ghostPeer.ambiguousTimeoutThreshold}.
+ *
+ * @param ctx the router context
+ * @return the threshold, at least 1
+ * @since 0.9.72+
+ */
+private static int getAmbiguousTimeoutThreshold(RouterContext ctx) {
+        return ctx.getProperty("i2p.tunnel.ghostPeer.ambiguousTimeoutThreshold",
+                               AMBIGUOUS_THRESHOLD_DEFAULT);
+    }
+
+/**
+ * Strikes a peer needs before ambiguous no-replies exclude it. Package-visible so
+ * tests can pin it against the unambiguous threshold of 2.
+ *
+ * @since 0.9.72+
+ */
+static final int AMBIGUOUS_THRESHOLD_DEFAULT = 4;
+
+/**
  * Reads the ghost peer cooldown time.
  *
  * @param ctx the router context
@@ -265,13 +292,40 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
      * @param peer the router hash of the peer that timed out; our own hash is ignored
      */
     public void recordTimeout(Hash peer) {
+        recordTimeout(peer, Math.max(1, getTimeoutThreshold(_context)));
+    }
+
+    /**
+     * Count a no-reply from a peer the evidence does not indict - it had a
+     * session, it took the request, and the reply is missing for reasons that may
+     * be nobody's fault at all.
+     * <p>Counted, not dropped. The strike is recorded against the peer, and the
+     * peer is excluded only once the same silence has repeated
+     * {@code i2p.tunnel.ghostPeer.ambiguousTimeoutThreshold} times inside the
+     * strike window. One ambiguous packet therefore costs the peer nothing, while
+     * a peer that never answers stops being asked at all.
+     *
+     * @param peer the router hash of the peer that did not answer; our own hash is ignored
+     * @since 0.9.72+
+     */
+    public void recordAmbiguousTimeout(Hash peer) {
+        recordTimeout(peer, Math.max(1, getAmbiguousTimeoutThreshold(_context)));
+    }
+
+    /**
+     * Count one no-reply against a peer and exclude it once the strikes reach
+     * {@code threshold}. See {@link #recordTimeout(Hash)} for what a strike does.
+     *
+     * @param peer the router hash of the peer that did not answer; our own hash is ignored
+     * @param threshold strikes required before the peer is excluded, at least 1
+     */
+    private void recordTimeout(Hash peer, int threshold) {
         if (peer == null || peer.equals(_context.routerHash())) {return;}
 
         final long now = _context.clock().now();
         final double buildSuccess = _context.profileOrganizer().getTunnelBuildSuccess();
         final long cooldown = getCooldownMs(_context);
         final boolean underAttack = isUnderAttack(buildSuccess);
-        final int threshold = Math.max(1, getTimeoutThreshold(_context));
         GhostMark mark;
         boolean isActive;
         // One monitor section for prune + mark + count.  _ghostMarks is private

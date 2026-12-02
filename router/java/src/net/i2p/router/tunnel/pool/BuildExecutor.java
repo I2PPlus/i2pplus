@@ -2061,9 +2061,48 @@ public class BuildExecutor implements Runnable {
            .append(" build expired unanswered -> ")
            .append(destination != null ? destination : "Exploratory")
            .append(" * ").append(length).append(length == 1 ? " hop" : " hops")
-           .append(" * Gateway: ").append(gatewayRole(cfg, length));
+           .append(" * Gateway: ").append(gatewayRole(cfg, length))
+           .append(askedPeerSegment(contactedHop(cfg)));
         appendRequestMsgId(buf, cfg);
         _log.warn(buf.toString());
+    }
+
+    /**
+     * The peer a build request was dispatched to, or null when the config names no
+     * contacted hop.
+     *
+     * @param cfg the expired build's config
+     * @return the peer that had to answer, or null
+     * @since 0.9.72+
+     */
+    private Hash contactedHop(TunnelCreatorConfig cfg) {
+        if (!(cfg instanceof PooledTunnelCreatorConfig)) {return null;}
+        Hash asked = BuildRequestor.getBuildRequestPeer((PooledTunnelCreatorConfig) cfg);
+        // Never our own hash: it is a permanent identifier and the log is readable
+        // by anyone with console access. It can only be asked for a malformed
+        // config, where naming the peer would be wrong anyway.
+        return asked != null && asked.equals(_context.routerHash()) ? null : asked;
+    }
+
+    /**
+     * The peer that was asked, as a continuation line of its own.
+     * <p>Every other fact on the expiry report describes the build; this one names
+     * the router that took the request and never answered it, which is the fact a
+     * reader needs in order to do anything about it. It was available only on the
+     * {@code Sending build request} line, at INFO, and the ring keeps INFO for
+     * minutes - a build expires 15s after that send, so the two lines never meet in
+     * a log anyone can read. It goes on the second line because the first is
+     * already at the house length with the pool, the hop count and the gateway.
+     * <p>
+     * Pure decision: no context access, safe for unit tests.
+     *
+     * @param asked the peer that had to answer, or null when there was none
+     * @return the segment, or an empty string when there is no peer to name
+     * @since 0.9.72+
+     */
+    static String askedPeerSegment(Hash asked) {
+        if (asked == null) {return "";}
+        return "\n* Asked: [" + asked.toShortBase64() + ']';
     }
 
     /**
@@ -2597,8 +2636,18 @@ public class BuildExecutor implements Runnable {
                 // a 5.5 h run, turning the fast tier over roughly twice an hour
                 // while quality peers fell 69%.
                 boolean indicting = shouldChargeGhostMark(cfg, contacted);
-                if (_ghostPeerManager != null && indicting) {
-                    _ghostPeerManager.recordTimeout(peer);
+                if (_ghostPeerManager != null) {
+                    if (indicting) {
+                        _ghostPeerManager.recordTimeout(peer);
+                    } else {
+                        // Cleared of the heavy charge, not dropped. A silent hop is
+                        // still a fact about that peer, and a peer that never
+                        // answers is worth excluding - what is not worth excluding
+                        // on is one such event. The ambiguous path counts it at a
+                        // higher threshold, so the exclusion rests on a track
+                        // record instead of a single ambiguous packet.
+                        _ghostPeerManager.recordAmbiguousTimeout(peer);
+                    }
                 }
                 // Tier eviction goes through the strike accounting, not around it.
                 // The contacted hop is the gateway, so a verified failure does
@@ -2635,7 +2684,10 @@ public class BuildExecutor implements Runnable {
      * unfinished and plain reachable all leave the peer as the best available
      * explanation for the expiry.  The selection-scope cooldown from
      * {@link #cooldownFailedPeers(PooledTunnelCreatorConfig)} still applies
-     * either way, so an ambiguous peer is still not retried immediately.
+     * either way, so an ambiguous peer is not retried immediately, and a cleared
+     * hop is still counted through
+     * {@link GhostPeerManager#recordAmbiguousTimeout(Hash)} - it is excluded once
+     * the same silence repeats, not on one event.
      *
      * @param cfg the expired build config
      * @param contacted the hop the request was dispatched to

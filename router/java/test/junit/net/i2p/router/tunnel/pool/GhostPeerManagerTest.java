@@ -29,16 +29,32 @@ import net.i2p.util.LogManager;
  */
 public class GhostPeerManagerTest {
 
+    /**
+     * Runs the cases. Each builds its own manager over a mocked context.
+     */
+    public GhostPeerManagerTest() {
+    }
+
+    /** Fixed clock value every case starts from, in ms. */
     private static final long NOW = 1_000_000_000L;
 
+    /** The mocked router context the manager under test reads its properties from. */
     private RouterContext _ctx;
+    /** The controllable clock that drives cooldown expiry. */
     private Clock _clock;
+    /** The profile organizer supplying the build success rate. */
     private ProfileOrganizer _organizer;
+    /** The manager under test. */
     private GhostPeerManager _mgr;
+    /** Scratch config dir handed to the mocked context. */
     private File _tmpDir;
 
+    /**
+     * Builds a manager over a mocked context with the shipped cooldown and a
+     * one-strike threshold, so a case can test one behaviour at a time.
+     */
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         _tmpDir = new File(System.getProperty("java.io.tmpdir"), "i2p-ghost-test-" + System.nanoTime());
         assertTrue(_tmpDir.mkdirs());
 
@@ -75,6 +91,9 @@ public class GhostPeerManagerTest {
         _mgr = new GhostPeerManager(_ctx);
     }
 
+    /**
+     * Removes the scratch config dir.
+     */
     @After
     public void tearDown() {
         File[] children = _tmpDir.listFiles();
@@ -84,6 +103,12 @@ public class GhostPeerManagerTest {
         _tmpDir.delete();
     }
 
+    /**
+     * A hash the netdb does not hold, padded to length so no context is needed.
+     *
+     * @param b the byte to vary per caller
+     * @return a hash whose first two bytes are b and 5-b
+     */
     private static Hash hash(int b) {
         byte[] data = new byte[Hash.HASH_LENGTH];
         data[0] = (byte) b;
@@ -107,6 +132,9 @@ public class GhostPeerManagerTest {
         return Hash.create(data);
     }
 
+    /**
+     * A peer is excluded as soon as its strikes reach the configured threshold.
+     */
     @Test
     public void testMarkedAfterThresholdTimeouts() {
         assertFalse(_mgr.isGhost(hash(1)));
@@ -115,6 +143,46 @@ public class GhostPeerManagerTest {
         assertEquals(1, _mgr.getGhostCount());
     }
 
+    /**
+     * With the shipped thresholds - two strikes on evidence, four on ambiguous
+     * silence - an ambiguous no-reply excludes only once the same silence has
+     * repeated, while a verified failure still excludes at two. One event of the
+     * ambiguous kind, the commonest outcome of asking a peer anything on a
+     * congested router, must cost the peer nothing.
+     */
+    @Test
+    public void testAmbiguousSilenceExcludesOnlyOnATrackRecord() {
+        when(_ctx.getProperty(anyString(), anyInt())).thenAnswer(inv -> {
+            String key = inv.getArgument(0);
+            if ("i2p.tunnel.ghostPeer.cooldownMs".equals(key)) {return 90_000;}
+            if ("i2p.tunnel.ghostPeer.ambiguousTimeoutThreshold".equals(key)) {
+                return GhostPeerManager.AMBIGUOUS_THRESHOLD_DEFAULT;
+            }
+            return 2; // i2p.tunnel.ghostPeer.timeoutThreshold
+        });
+        GhostPeerManager mgr = new GhostPeerManager(_ctx);
+        Hash silent = hash(11);
+        for (int i = 1; i < GhostPeerManager.AMBIGUOUS_THRESHOLD_DEFAULT; i++) {
+            mgr.recordAmbiguousTimeout(silent);
+            assertFalse("strike " + i + " of ambiguous silence must not exclude the peer",
+                        mgr.isGhost(silent));
+        }
+        mgr.recordAmbiguousTimeout(silent);
+        assertTrue("the " + GhostPeerManager.AMBIGUOUS_THRESHOLD_DEFAULT +
+                   "th silent hop is excluded", mgr.isGhost(silent));
+
+        Hash unreachable = hash(12);
+        mgr.recordTimeout(unreachable);
+        assertFalse("one verified failure is still not enough", mgr.isGhost(unreachable));
+        mgr.recordTimeout(unreachable);
+        assertTrue("two verified failures exclude at the unambiguous threshold",
+                   mgr.isGhost(unreachable));
+    }
+
+    /**
+     * An exclusion lapses when the cooldown has run, and the peer is selectable
+     * again.
+     */
     @Test
     public void testGhostExpiresAfterCooldown() {
         _mgr.recordTimeout(hash(1));
@@ -128,6 +196,9 @@ public class GhostPeerManagerTest {
         assertEquals(0, _mgr.getGhostCount());
     }
 
+    /**
+     * A poor build success rate does not lengthen or shorten the exclusion.
+     */
     @Test
     public void testCooldownIsFlatUnderStress() {
         // Build success no longer changes the exclusion length. It used to drop
@@ -144,6 +215,10 @@ public class GhostPeerManagerTest {
         assertFalse("released after the same 90s stress cooldown", _mgr.isGhost(hash(1)));
     }
 
+    /**
+     * The exclusion runs for the cooldown granted at mark time, whatever the build
+     * success becomes afterwards.
+     */
     @Test
     public void testCooldownSnapshottedAtMarkTime() {
         // Marked while build success is healthy...
@@ -155,6 +230,9 @@ public class GhostPeerManagerTest {
         assertFalse("released per the cooldown at mark time", _mgr.isGhost(hash(1)));
     }
 
+    /**
+     * A peer that builds a tunnel successfully is released at once.
+     */
     @Test
     public void testSuccessClearsGhost() {
         _mgr.recordTimeout(hash(1));
@@ -164,6 +242,9 @@ public class GhostPeerManagerTest {
         assertEquals(0, _mgr.getGhostCount());
     }
 
+    /**
+     * clearGhost releases a marked peer before its cooldown has run.
+     */
     @Test
     public void testClearGhost() {
         _mgr.recordTimeout(hash(1));
@@ -173,6 +254,10 @@ public class GhostPeerManagerTest {
         assertEquals(0, _mgr.getGhostCount());
     }
 
+    /**
+     * Our own hash and a null are never recorded, so the router cannot exclude
+     * itself.
+     */
     @Test
     public void testSelfAndNullNeverTracked() {
         Hash self = hash(7);
@@ -186,6 +271,10 @@ public class GhostPeerManagerTest {
 
     // --- flat cooldown: no escalation for repeat timeouts ---
 
+    /**
+     * A repeat timeout re-marks the peer for the same flat window, not a longer
+     * one.
+     */
     @Test
     public void testRepeatTimeoutDoesNotExtendCooldown() {
         // The regression this pins: a repeat timeout used to double the cooldown
@@ -205,6 +294,10 @@ public class GhostPeerManagerTest {
                     _mgr.isGhost(hash(1)));
     }
 
+    /**
+     * Six repeats inside the decay window still grant one cooldown each, never a
+     * longer one.
+     */
     @Test
     public void testManyRepeatTimeoutsNeverGrowTheCooldown() {
         // Six repeats inside the decay window must all grant the same window;
@@ -223,6 +316,9 @@ public class GhostPeerManagerTest {
                     _mgr.isGhost(hash(1)));
     }
 
+    /**
+     * Strikes older than the decay window stop counting, so the count starts over.
+     */
     @Test
     public void testOffenseDecaysAfterWindow() {
         _mgr.recordTimeout(hash(1));
@@ -235,6 +331,9 @@ public class GhostPeerManagerTest {
                     _mgr.isGhost(hash(1)));
     }
 
+    /**
+     * A success wipes the strike history, not just the exclusion.
+     */
     @Test
     public void testSuccessClearsOffenseHistory() {
         _mgr.recordTimeout(hash(1));
@@ -245,6 +344,9 @@ public class GhostPeerManagerTest {
         assertFalse("success reset the strike count", _mgr.isGhost(hash(1)));
     }
 
+    /**
+     * An expired but unpruned entry is re-marked rather than silently ignored.
+     */
     @Test
     public void testExpiredMarkKeepsWorkingAsExclusionBoundary() {
         // expired but unpruned entry must not poison the next mark
@@ -314,6 +416,9 @@ public class GhostPeerManagerTest {
         _mgr = new GhostPeerManager(_ctx);
     }
 
+    /**
+     * At threshold two the first strike is recorded and the peer stays selectable.
+     */
     @Test
     public void testThresholdTwoTracksButDoesNotExcludeFirstStrike() {
         stubThresholdAndCooldown(2, 90_000);
@@ -329,6 +434,10 @@ public class GhostPeerManagerTest {
         assertEquals(1, _mgr.getGhostCount());
     }
 
+    /**
+     * A strike that lands after the history has decayed does not revoke an
+     * exclusion granted earlier.
+     */
     @Test
     public void testSubThresholdStrikeAfterDecayDoesNotRevokeActiveExclusion() {
         stubThresholdAndCooldown(2, 3_600_000); // 1h cooldown
@@ -353,6 +462,10 @@ public class GhostPeerManagerTest {
         assertFalse("original cooldown still honoured", _mgr.isGhost(hash(1)));
     }
 
+    /**
+     * A flood of distinct peers is pruned to the tracked-peer bound rather than
+     * growing without limit.
+     */
     @Test
     public void testTrackedMarkCountHardBounded() {
         for (int i = 0; i < GhostPeerManager.MAX_TRACKED_PEERS + 64; i++) {
@@ -363,6 +476,9 @@ public class GhostPeerManagerTest {
         assertTrue(_mgr.getGhostCount() <= _mgr.getTrackedCount());
     }
 
+    /**
+     * The cached active count is recomputed when the earliest exclusion lapses.
+     */
     @Test
     public void testGhostCountCacheFollowsStaggeredExpiry() {
         _mgr.recordTimeout(hash(1));                       // expires NOW + 90s
@@ -381,6 +497,9 @@ public class GhostPeerManagerTest {
 
     // --- active-set cap (0.9.71+) ---
 
+    /**
+     * A timeout burst cannot exclude more peers than the active-set cap allows.
+     */
     @Test
     public void testActiveGhostCountIsCapped() {
         // A timeout burst must not be allowed to exclude the whole candidate
@@ -397,6 +516,9 @@ public class GhostPeerManagerTest {
         assertEquals(GhostPeerManager.MAX_ACTIVE_GHOSTS + 64, _mgr.getTrackedCount());
     }
 
+    /**
+     * Dropping an exclusion to honour the cap keeps the peer's strike history.
+     */
     @Test
     public void testActiveCapKeepsOffenseHistory() {
         // One millisecond apart, so "nearest to lapsing" is deterministic: the
@@ -423,6 +545,9 @@ public class GhostPeerManagerTest {
         assertFalse("released after the same flat cooldown", _mgr.isGhost(distinctHash(0)));
     }
 
+    /**
+     * The active count stays exact through marks, successes, clears and re-marks.
+     */
     @Test
     public void testActiveCountStaysConsistentUnderMixedOps() {
         for (int i = 0; i < 50; i++) {
@@ -461,6 +586,10 @@ public class GhostPeerManagerTest {
 
     // --- pure helpers ---
 
+    /**
+     * A cached due-time bucket rounds up to the next whole second, and re-bucketing
+     * an already bucketed value leaves it alone.
+     */
     @Test
     public void testBucketDueRoundsUpToWholeSeconds() {
         assertEquals(Long.MAX_VALUE, GhostPeerManager.bucketDue(Long.MAX_VALUE));
@@ -475,6 +604,10 @@ public class GhostPeerManagerTest {
                      GhostPeerManager.bucketDue(GhostPeerManager.bucketDue(1_001L)));
     }
 
+    /**
+     * The strike counter increments inside the decay window and resets outside it,
+     * on a skewed clock, or from a negative input.
+     */
     @Test
     public void testNextOffensesHelper() {
         assertEquals(0, GhostPeerManager.nextOffenses(0, 0, 1_000L, 60_000L));
