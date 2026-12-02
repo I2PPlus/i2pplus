@@ -1,24 +1,72 @@
+2026-12-02 dr|z3d
+  * Router:
+    - Reject, log and charge an SSU2 payload block wrong on its face: an
+      ADDRESS of 0.0.0.0 or port 0, an OPTIONS block under 12 bytes
+    - Fail a send whose LeaseSet has no live lease rather than widen the
+      skew fudge to 30s: 301 such sends, 3,226 resends, no SYN-ACK acked
+    - Test a busy GOOD tunnel whenever a test slot is free: the defer began
+      at a quarter of the cap, 173 rounds with 48 of 64 slots empty
+    - Skip the fresh-tunnel pass when the pool is below target, and name
+      which tunnels the deficit is really about
+    - Exclude an established-but-silent peer on four no-replies in the
+      strike window, not one
+  * Streaming: Put a duplicate CLOSE's identity after the arrow, with its count
+  * Logging: One row per finding, and name the pool, peer or destination
+
+2026-12-01 dr|z3d
+  * Router:
+    - Retest a condemned tunnel on its own record, not the pool's: 30s for
+      a failing tunnel against a healthy tunnel's 120s
+    - Hold off five minutes on a peer that answered our handshake with
+      resource limits: 5,470 handshakes in 25h, 18 of them to one peer
+    - Check the test-in-flight counters against the rounds holding permits:
+      1,094 denials over 90s stood for 82 candidates driving the backoff
+    - Count a RouterInfo dropped after a failed lookup, and stop dropping
+      the peer twice because a line was off
+  * Console: Zoom a graph from its right-hand edge, so a look at current
+    data stays current, and size one by scaling, not redrawing per frame
+  * Logging: One row per finding, and the words for it - 2.1M rows cut
+
+2026-11-30 dr|z3d
+  * Console:
+    - Build the stats pages' element ids in one place and escape them, so a
+      nickname holding a quote cannot break the page listing it
+    - State the streaming defaults the code uses and who owns each knob, and
+      fix the max-window default the page and 40 translations contradicted
+    - Escape the update manager's status table - feed version strings and
+      status words went into a quoted title= unescaped
+    - Fill the {0} a translated ban reason carries on the banlist page, so a
+      clock-skew ban stops reading as the bare duration
+  * I2PSnark: Delete the staging folders a completed download leaves behind -
+    the copy out removed the file but not the tree mirroring the torrent
+  * Proxy: Keep a raw & in the address the proxy's address-helper pages show
+  * Locale and encoding:
+    - Parse, format and case-fold in the locale or charset the format
+      mandates, not the platform default: JSON as UTF-8, RRSIG and RRD dates,
+      pack200 dumps, GeoIP's build date, ID3 MIME types, the installer report
+    - Leave one default bracket per help row: 253 rows held the same sentence
+      two to five times, 45 of them a default the code no longer uses
+  * Logging: One row per sweep, and the words for a ban, a stream, a header
+
 2026-11-29 dr|z3d
   * Router:
     - Scale the job runners on the wait a runner can shorten, not the whole
-      send - up to 632ms of transport work was read as a 1ms queue; the step is
-      sized by the jobs the queue dropped and capped when the limiter is full
+      send - 632ms of transport work was read as a 1ms queue
     - Stop the GC gate refusing every scale-up on a healthy collector - the
       50ms/min storm level sat below 93% of minutes in 12 hours of history
     - Take a whole batch out of the gateway queue in one shift, and dequeue an
       expired transit tunnel without searching the queue
     - Make the test-deferral budgets, the ban-drop rate limit and the tunnel
       success window atomic; publish the first-hop timeout as one value
+    - Cap the inbound and outbound burst peak where the KB to bytes conversion
+      used to wrap it - any router above 35 MB/s reported a negative peak
+    - Measure the SSU2 oversize claim before making it - 49,844 false claims
+      in a 14-minute window on a router whose packets fit
     - New to read: `jobQueue.scaleStepCapped`, `jobQueue.scaleUpNoEffect`,
-      `tunnel.dropLoadBacklog`, `transport.preTransportDelay`
-  * Logging:
-    - Spell out the type, role and age a transit drop logged as three numbers,
-      and report a dropped message once, with its class and its cause
-    - Cap and strip client text before it reaches the SOCKS logs, and stop
-      writing a full base32 address into a proxy log line
-    - Match each log call's level to its guard, share one log-value sanitizer,
-      cap a tracker's failure reason, and stop paying for a stack trace on
-      every SSU2 RouterInfo rejection
+      `tunnel.dropLoadBacklog`, `transport.preTransportDelay`,
+      `crypto.ratchetKeysSent`, `udp.sendWindowFragmentSkipped`,
+      `udp.notSessionRequest`, `netDb.lookupRepliesEncrypted`
+  * Logging: One row per event, in words - 233,824 fewer in 24 minutes
   * I2PSnark:
     - Pre-allocate a data file a block at a time, not under the file lock
     - Bound the tracker throttle wait, fix the announce timer's units, and keep
@@ -45,11 +93,7 @@
       build path, pool, batching and distributor all show on /stats now
   * Transport:
     - Take the upstream bounds checks in NTCP2 block parsing
-  * Logging:
-    - Collapse the per-peer lookup timeout line that fills the log ring, and
-      describe an inbound packet, a proxied request and an I2CP message once
-    - Put the arrow between the event and its values, and wrap the tallies that
-      overrun the line
+  * Logging: One row per event, the arrow between the event and its values
   * Console:
     - Require a nonce before a logout ends the session, and quote the CSP nonce
       so a slash in it does not cut the attribute

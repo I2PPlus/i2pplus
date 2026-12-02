@@ -32,9 +32,12 @@ used if its modification time is later than the bundled database's.
 Downloads `dbip-country-lite-<YYYY-MM>.mmdb.gz` and `dbip-asn-lite-<YYYY-MM>.mmdb.gz`
 from `download.db-ip.com/free/`, through the local proxy at `127.0.0.1:4444` by
 default; `--host` and `--port` change that, and `HTTP_PROXY` is honoured. Needs
-`curl`. The previous file is kept as `<name>.old`, and a download smaller than
-2 MB is discarded with the old file restored — the point being not to commit a
-truncated database. Both files are stored gzipped; the package gunzips them.
+`curl`. The previous file is kept as `<name>.old`, and a download that fails or
+comes back smaller than 2 MB is discarded with the old file restored — the point
+being not to commit a 404 page or a truncated database. The script prints each
+file's hash before and after so the change can be checked by eye, and deletes the
+backup once the new database is confirmed to be a different version. Both files
+are stored gzipped; the package gunzips them.
 
 ## Packaging
 
