@@ -525,6 +525,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         ctx.statManager().createRateStat("client.leaseSetSkipStoreReject", "Send skipped (LS just failed store validation; no re-probe)", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.leaseSetSkipCooldown", "Send skipped (LS fail cooldown active)", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.leaseSetSkipInFlight", "Send skipped (LS lookup already running for this dest)", "ClientMessages", RATES);
+        ctx.statManager().createRateStat("client.leaseSetStaleReject", "Send failed (the LeaseSet held no live lease), how far past expiry",
+                                         "ClientMessages", RATES);
         ctx.statManager().createRequiredRateStat("client.sendAckTime", "Message round trip time (ms)", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.sendStallRotate", "Send moved to another outbound tunnel after a stream stalled", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.sendStallRotateNone", "Stall rotation found no alternative outbound tunnel", "ClientMessages", RATES);
@@ -1309,29 +1311,34 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             if (_log.shouldInfo()) {_log.info("Lease for " + _toString + " expired from cache");}
         }
 
-        // get the possible leases
-        List<Lease> leases = new ArrayList<>(_leaseSet.getLeaseCount());
-        // first try to get ones that really haven't expired
-        for (int i = 0; i < _leaseSet.getLeaseCount(); i++) {
-            Lease lease = _leaseSet.getLease(i);
-            if (!lease.isExpired(Router.LEASE_FUDGE_FACTOR / 4)) {leases.add(lease);}
-        }
+        // A lease whose tunnel has ended cannot carry the message: the peer's
+        // router has dropped that tunnel, so the send goes nowhere and comes back
+        // as a delivery timeout. The second pass here used to widen the clock-skew
+        // fudge from a quarter of LEASE_FUDGE_FACTOR to the whole 30s and send
+        // anyway. On a live router that was 301 sends in 79 minutes to two
+        // destinations, followed by 3,226 streaming resends and never one
+        // acknowledged SYN-ACK - the stale send bought nothing and hid the fact
+        // that the destination was unreachable until the message itself expired.
+        long now = getContext().clock().now();
+        List<Lease> leases = liveLeases(_leaseSet, now, LEASE_LIVE_FUDGE_MS);
 
         if (leases.isEmpty()) {
-            // TODO if _lease != null, fire off
-            // a lookup ? KNDF will keep giving us the current ls until LEASE_FUDGE_FACTOR
-            // try again with a fudge factor
-            for (int i = 0; i < _leaseSet.getLeaseCount(); i++) {
-                Lease lease = _leaseSet.getLease(i);
-                if (!lease.isExpired(Router.LEASE_FUDGE_FACTOR)) {leases.add(lease);}
+            long staleFor = staleLeaseAgeMs(_leaseSet, now);
+            getContext().statManager().addRateData("client.leaseSetStaleReject", staleFor);
+            // Throttled per condition, not per destination: a destination with a
+            // dead LeaseSet is retried by the client for as long as it is alive,
+            // and the row above is the whole finding.
+            if (_log.shouldWarn()) {
+                _log.warnThrottled("clientjob-stale-leaseset",
+                                   "Stale LeaseSet for " + _toString +
+                                   " -> Failing the message, no live lease" +
+                                   " * Expired: " + DataHelper.formatDuration(staleFor) +
+                                   " * Leases: " + _leaseSet.getLeaseCount());
             }
-        }
-
-        if (leases.isEmpty()) {
-            if (_log.shouldInfo()) {
+            if (_log.shouldDebug()) {
                 String nick = getDestNickname(_to.calculateHash());
-                _log.info("No valid leases in LeaseSet for " + _toString +
-                          (nick != null ? " ('" + nick + "')" : ""));
+                _log.debug("No live lease in the LeaseSet for " + _toString +
+                           (nick != null ? " ('" + nick + "')" : ""));
             }
             return MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET;
         }
@@ -1366,6 +1373,53 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         if (_log.shouldInfo()) {_log.info("Added to cache - Lease for " + _toString);}
         _wantACK = true;
         return 0;
+    }
+
+    /**
+     * Clock-skew allowance for a lease's end date, a quarter of
+     * {@link Router#LEASE_FUDGE_FACTOR}.
+     * <p>Small on purpose. The allowance exists because our clock and the
+     * destination's clock disagree by some seconds; it is not a licence to use a
+     * dead tunnel, which is what the full 30 seconds became.
+     *
+     * @since 0.9.72+
+     */
+    static final long LEASE_LIVE_FUDGE_MS = Router.LEASE_FUDGE_FACTOR / 4;
+
+    /**
+     * The leases of a LeaseSet that can still carry a message - those whose end
+     * date, plus the clock-skew allowance, has not passed.
+     * <p>
+     * Pure decision: the clock is a parameter, so the boundary is unit-testable.
+     *
+     * @param leaseSet the LeaseSet we hold for the destination
+     * @param now current router time in ms
+     * @param fudgeMs clock-skew allowance in ms
+     * @return the live leases, in the order the LeaseSet lists them, empty if
+     *         every lease has ended
+     * @since 0.9.72+
+     */
+    static List<Lease> liveLeases(LeaseSet leaseSet, long now, long fudgeMs) {
+        List<Lease> rv = new ArrayList<>(leaseSet.getLeaseCount());
+        for (int i = 0; i < leaseSet.getLeaseCount(); i++) {
+            Lease lease = leaseSet.getLease(i);
+            if (lease.getEndTime() + fudgeMs >= now) {rv.add(lease);}
+        }
+        return rv;
+    }
+
+    /**
+     * How long ago the newest lease in a LeaseSet ended, 0 if it is still live.
+     * This is how stale the LeaseSet is: the only lease that could still be
+     * usable is the last one to end.
+     *
+     * @param leaseSet the LeaseSet we hold for the destination
+     * @param now current router time in ms
+     * @return the age past the last lease's end, in ms, never negative
+     * @since 0.9.72+
+     */
+    static long staleLeaseAgeMs(LeaseSet leaseSet, long now) {
+        return Math.max(0, now - leaseSet.getLatestLeaseDate());
     }
 
     /**
@@ -1492,11 +1546,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             return;
         }
 
-        if (_leaseSet != null && !_leaseSet.isCurrent(Router.LEASE_FUDGE_FACTOR / 4) && _log.shouldWarn()) {
-            _log.warn("Sending with STALE LeaseSet for " + _toString + " -> Expired " +
-                      DataHelper.formatDuration(now - _leaseSet.getLatestLeaseDate()) + " ago");
-        }
-
+        // No stale-LeaseSet warning here: getNextLease() has already refused a
+        // LeaseSet with no live lease, and a live lease means the set is current
+        // within LEASE_LIVE_FUDGE_MS. A warning here could only fire on a race,
+        // and it used to fire on 301 sends in 79 minutes that we then made anyway.
         _outTunnel = selectOutboundTunnel(_to);
         if (_outTunnel == null) {
             // A real health condition, but one line per client message is 45k
