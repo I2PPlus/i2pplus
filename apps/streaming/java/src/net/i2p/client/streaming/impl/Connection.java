@@ -4341,8 +4341,9 @@ class Connection {
             _context.statManager().addRateData("streaming.duplicateCloseSent", 1);
             if (_log.shouldWarn() && shouldLogDuplicateClose(now)) {
                 long suppressed = _duplicateCloseSuppressed.getAndSet(0);
-                _log.warn("Duplicate CLOSE sent " + shortLabel() + " -> Total duplicates: " + duplicate
-                          + (suppressed > 0 ? " * Suppressed since last report: " + suppressed : ""));
+                _log.warn("Duplicate CLOSE sent -> Total duplicates: " + duplicate
+                          + (suppressed > 0 ? " * Suppressed since last report: " + suppressed : "")
+                          + "\n* " + shortLabel());
             }
         }
         // that's it, wait for notifyLastPacketAcked() or closeReceived()
