@@ -1888,8 +1888,8 @@ public class ProfileOrganizer {
      * @param onlyNotFailing if true, exclude peers already in high-capacity tier
      * @param mask bitmask length for /n diversity restriction (0 to disable)
      * @param ipSet mutable set tracking already-selected subnets
-     * @param preferUnproven if true, prioritize peers with no tunnel
-     *                       test history so they accumulate profiling data
+     * @param preferUnproven if true, prioritize peers we have never asked to
+     *                       build, so they accumulate profiling data
      */
     public void selectNotFailingPeers(int howMany, Set<Hash> exclude, Set<Hash> matches, boolean onlyNotFailing,
                                     int mask, MaskedIPSet ipSet, boolean preferUnproven) {
@@ -2121,8 +2121,9 @@ public class ProfileOrganizer {
      *              when mask is non-zero
      * @param buildSuccess the build success ratio, fetched once per scan and
      *                     consumed by the selectability gate
-     * @param preferUnproven if true, prioritize peers with no tunnel test history
-     *                       so they accumulate profiling data through exploratory builds
+     * @param preferUnproven if true, prioritize peers we have never asked to
+     *                       build, so they accumulate profiling data through
+     *                       exploratory builds
      */
      private void selectAllNotFailingPeers(int howMany, Set<Hash> exclude, Set<Hash> matches, boolean onlyNotFailing,
                                       int mask, MaskedIPSet ipSet, double buildSuccess, boolean preferUnproven) {
@@ -2142,10 +2143,9 @@ public class ProfileOrganizer {
                             if (onlyNotFailing && _highCapacityPeers.containsKey(cur)) continue;
                             PeerProfile prof = lockedGetProfile(cur);
                             if (prof != null && inLossProbation(prof, now)) continue;
-                            // First pass: only unproven peers (totalRequests == 0)
-                            // Second pass: all selectable peers
-                            if (inPass && prof != null && prof.getTunnelHistory() != null &&
-                                   prof.getTunnelHistory().getLifetimeAgreedTo() + prof.getTunnelHistory().getLifetimeRejected() > 0)
+                            // First pass: only peers we have never asked to build.
+                            // Second pass: all selectable peers.
+                            if (inPass && prof != null && !isUnprofiledForBuilds(prof.getTunnelHistory()))
                                 continue;
                             // Same /n diversity gate the tier selectors apply, so
                             // a caller reaching this last-resort pool still honours
@@ -2186,6 +2186,26 @@ public class ProfileOrganizer {
         if (stillSelecting(howMany, matches)) {
             selectRemainderFromAllPeers(remainingToSelect(howMany, matches), exclude, matches, buildSuccess);
         }
+    }
+
+    /**
+     * Whether we have never had an answer of any kind from this peer's tunnel
+     * build history, so it is a genuine unknown and profiling it buys
+     * information.
+     * <p>A peer asked twenty times and answering none has the strongest
+     * evidence there is, and it is negative evidence. The first pass of the
+     * unproven-preference scan tested only agreements and rejections, so such a
+     * peer counted as unknown and was picked first - exploratory build gateways
+     * were silent-profiled peers far more often than the gateways of builds that
+     * succeeded.
+     *
+     * @param hist the peer's tunnel build history, or null when it has none
+     * @return true to treat the peer as unprofiled and prefer it for probing
+     * @since 0.9.72+
+     */
+    static boolean isUnprofiledForBuilds(TunnelHistory hist) {
+        return hist == null ||
+               hist.getLifetimeAgreedTo() + hist.getLifetimeRejected() + hist.getLifetimeTimedOut() == 0;
     }
 
     /**

@@ -63,6 +63,20 @@ import net.i2p.util.SystemVersion;
             ctx.statManager().addRateData(EPS_ALL_BANNED_STAT, 1);
         }
 
+        /**
+         * Whether the hop next to us is drawn first from peers we have never
+         * asked to build.
+         * <p>False. That hop carries every build request and RouterInfo lookup
+         * we send, so it is picked for the evidence we hold about it, not for the
+         * evidence we lack: 45% of the gateways of expired exploratory builds had
+         * never answered a build at all, against 4% of the gateways of builds
+         * that succeeded. Middle hops still prefer unknowns, so new peers are
+         * still profiled.
+         *
+         * @since 0.9.72+
+         */
+        static final boolean PREFER_UNKNOWN_CLOSEST_HOP = false;
+
     /**
      * Cooldown entries for exploratory selections, recorded when checkTunnel
      * fails.  Separate from the shared {@link #_peerCooldowns} so exploratory
@@ -304,7 +318,8 @@ import net.i2p.util.SystemVersion;
                     log.info("Exploratory closest hop " + (isInbound ? "inbound" : "outbound") +
                              " -> Selecting a not-failing peer" +
                              formatExcludedPeers(closestExclude));
-                ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false, ipRestriction, ipSet, true);
+                ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false,
+                                                             ipRestriction, ipSet, PREFER_UNKNOWN_CLOSEST_HOP);
             }
             // D1: Post-selection first-hop quality check for closest hop
             if (!closest.isEmpty() && !isInbound) {
@@ -315,7 +330,8 @@ import net.i2p.util.SystemVersion;
                                  "] previously failed as first hop -> Selecting a replacement");
                     closestExclude.add(peer);
                     closest.clear();
-                    ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false, ipRestriction, ipSet, true);
+                    ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false,
+                                                                 ipRestriction, ipSet, PREFER_UNKNOWN_CLOSEST_HOP);
                     if (closest.isEmpty()) {
                         ctx.profileOrganizer().selectFastPeers(1, closestExclude, closest, ipRestriction, ipSet);
                     }
@@ -326,7 +342,8 @@ import net.i2p.util.SystemVersion;
                                      "] is unreachable -> Retrying the selection");
                         closestExclude.add(peer);
                         closest.clear();
-                        ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false, ipRestriction, ipSet, true);
+                        ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false,
+                                                                     ipRestriction, ipSet, PREFER_UNKNOWN_CLOSEST_HOP);
                         if (closest.isEmpty()) {
                             ctx.profileOrganizer().selectFastPeers(1, closestExclude, closest, ipRestriction, ipSet);
                         }
