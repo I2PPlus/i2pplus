@@ -882,7 +882,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      * Select peers for a new tunnel, with an optional set of first-hop peers
      * to exclude from selection.  The default implementation ignores the
      * exclusion set and delegates to {@link #selectPeers(TunnelPoolSettings)};
-     * subclasses that support first-hop diversity (e.g. ClientPeerSelector)
+     * the pool's selectors (ClientPeerSelector, ExploratoryPeerSelector)
      * override this to exclude those peers.
      *
      * @param settings the tunnel pool settings

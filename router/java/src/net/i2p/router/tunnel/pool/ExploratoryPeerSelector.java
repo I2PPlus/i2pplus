@@ -117,6 +117,39 @@ import net.i2p.util.SystemVersion;
      */
     @Override
     public List<Hash> selectPeers(TunnelPoolSettings settings) {
+        return selectPeersBase(settings, null);
+    }
+
+    /**
+     * Select the exploratory tunnel's peers, keeping the peers this batch is
+     * already building to out of the tunnel it is choosing.
+     * <p>One of the chosen peers receives our build request, and the inherited
+     * implementation ignored the set: the executor asked for a different gateway
+     * and the exploratory pool answered with the same one. Exploratory builds
+     * are the worst performer, 22% success against 58% for client builds, and
+     * every build request and RouterInfo lookup we send rides through one.
+     *
+     * @param settings the tunnel pool settings
+     * @param busyFirstHops peers already carrying a build in this batch, kept
+     *                      out of this tunnel's selection, may be null
+     * @return ordered list of Hash objects (ENDPOINT FIRST), including this
+     *         router; never null, an empty list means no peers could be selected
+     * @since 0.9.72+
+     */
+    @Override
+    public List<Hash> selectPeers(TunnelPoolSettings settings, Set<Hash> busyFirstHops) {
+        return selectPeersBase(settings, busyFirstHops);
+    }
+
+    /**
+     * The selection behind both {@code selectPeers} entry points.
+     *
+     * @param settings the tunnel pool settings
+     * @param busyFirstHops peers to keep out of the hop next to us, may be null
+     * @return ordered list of Hash objects (ENDPOINT FIRST), including this
+     *         router; never null
+     */
+    private List<Hash> selectPeersBase(TunnelPoolSettings settings, Set<Hash> busyFirstHops) {
         int length = getLength(settings);
         if (length < 0) {
             if (log.shouldDebug())
@@ -127,14 +160,14 @@ import net.i2p.util.SystemVersion;
         // Tracked so the ghost retry below reuses the same cooldown decision rather than
         // silently re-enabling cooldowns on the redraw.
         boolean includeCooldownsPass = true;
-        List<Hash> rv = selectPeersInternal(settings, length, includeCooldownsPass);
+        List<Hash> rv = selectPeersInternal(settings, length, includeCooldownsPass, null, busyFirstHops);
         if (rv != null && rv.size() == 1 && length > 0) {
             // All candidates were excluded by selection cooldowns.
             // Retry once without cooldowns rather than starving the pool.
             if (log.shouldDebug())
                 log.debug("Every exploratory candidate is on cooldown -> Retrying the selection without cooldowns");
             includeCooldownsPass = false;
-            rv = selectPeersInternal(settings, length, includeCooldownsPass);
+            rv = selectPeersInternal(settings, length, includeCooldownsPass, null, busyFirstHops);
         }
         // Ghost retry: if every peer drawn was a ghost, draw again with those peers
         // excluded rather than restoring them. Restoring dispatched the build through
@@ -147,7 +180,7 @@ import net.i2p.util.SystemVersion;
                 log.debug("Every exploratory peer drawn was a ghost -> Retrying without them" +
                           "\n* Ghosts retried: " + ghosted.size());
             }
-            rv = selectPeersInternal(settings, length, includeCooldownsPass, ghosted);
+            rv = selectPeersInternal(settings, length, includeCooldownsPass, ghosted, busyFirstHops);
             if (rv == null) {
                 return Collections.emptyList();
             }
@@ -163,42 +196,42 @@ import net.i2p.util.SystemVersion;
     }
 
     /**
-     * The actual peer selection, shared between the normal path and the
-     * cooldown-bypass retry in {@link #selectPeers(TunnelPoolSettings)}.
+     * The actual peer selection, shared by the normal path and the
+     * cooldown-bypass and ghost redraws in {@link #selectPeersBase}.
      *
      * @param settings the tunnel pool settings
      * @param length the desired tunnel length
      * @param includeCooldowns whether to exclude peers on selection cooldown
+     * @param alsoExclude peers to exclude on top of the usual set, or null.
+     *                    Used for the ghost redraw: the client pools exclude
+     *                    peers that turned out to be ghosts and draw again, so
+     *                    exploratory has to be able to do the same rather than
+     *                    restore a selection the peer measurements just rejected
+     * @param busyFirstHops peers to keep out of the selection because they
+     *                      already carry a build in this batch, or null
      * @return ordered list of Hash objects (ENDPOINT FIRST), or null if no
      *         peers are available or checkTunnel fails
-     */
-    private List<Hash> selectPeersInternal(TunnelPoolSettings settings, int length,
-                                          boolean includeCooldowns) {
-        return selectPeersInternal(settings, length, includeCooldowns, null);
-    }
-
-    /**
-     * Select peers, additionally excluding a set the caller has decided on.
-     * <p>Used for the ghost retry: the client pools exclude peers that turned out to be
-     * ghosts and redraw, so exploratory has to be able to do the same rather than restore
-     * a selection the peer measurements just rejected.
-     *
-     * @param settings the tunnel pool settings
-     * @param length the desired tunnel length
-     * @param includeCooldowns whether to exclude peers on selection cooldown
-     * @param alsoExclude peers to exclude on top of the usual set, or null
-     * @return ordered list of Hash objects (ENDPOINT FIRST), or null if no peers are
-     *         available or checkTunnel fails
      * @since 0.9.71+
      */
     private List<Hash> selectPeersInternal(TunnelPoolSettings settings, int length,
-                                          boolean includeCooldowns, Set<Hash> alsoExclude) {
+                                          boolean includeCooldowns, Set<Hash> alsoExclude,
+                                          Set<Hash> busyFirstHops) {
         boolean isInbound = settings.isInbound();
         long now = ctx.clock().now();
         Set<Hash> exclude = getExclude(isInbound, true);
         exclude.add(ctx.routerHash());
         if (alsoExclude != null) {
             exclude.addAll(alsoExclude);
+        }
+        if (busyFirstHops != null && !busyFirstHops.isEmpty()) {
+            // The peer that receives this tunnel's build request is one of the
+            // peers chosen here - the IBGW for inbound, the hop next to us for
+            // outbound - and the executor will not stack two requests on it.
+            // Excluding them from the whole selection is the only way to reach
+            // the inbound gateway, whose slot is not decided until the ordering
+            // below; the set is a handful of peers, so what that costs the
+            // middle slots is small.
+            exclude.addAll(busyFirstHops);
         }
         // Exclude peers on selection cooldown to ensure diversity.
         // Own map: peers that failed checkTunnel here.  Shared map: peers
