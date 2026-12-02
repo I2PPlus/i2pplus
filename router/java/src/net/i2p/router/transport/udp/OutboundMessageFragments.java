@@ -766,7 +766,7 @@ class OutboundMessageFragments {
                         // line per fragment and leaves a bracket open; the counts
                         // are the fact, and the volley is retried below.
                         _log.warn("Failed to build a UDP packet to " + peer.toShortString() +
-                                  " -> Dropping the volley, " + sendNext.size() + " fragments, " +
+                                  "\n* Dropping the volley, " + sendNext.size() + " fragments, " +
                                   curTotalDataSize + " bytes");
                     }
                     // Don't retry in this volley — peer session is dead/invalid.
