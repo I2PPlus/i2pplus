@@ -1880,7 +1880,7 @@ public class EstablishmentManager {
                     long suppressed = getCorruptConfirmSuppressed();
                     _log.warn("[SSU] Corrupt SessionConfirmed received from " + state.toShortString()
                               + "\n* " + corruptConfirmReason(e)
-                              + (suppressed > 0 ? " (suppressed " + suppressed + ")" : ""));
+                              + (suppressed > 0 ? " * Suppressed: " + suppressed : ""));
                 }
                 // Track probing attempts, keyed on the bare address: the
                 // blocklist takes no port, and one tracker entry per port would
@@ -3325,7 +3325,7 @@ public class EstablishmentManager {
                               DataHelper.formatDuration(budget)
                               + "\n* State: " + InboundEstablishState.stateWords(istate)
                               + " * Retried: " + (isRetrySent ? "yes" : "no")
-                              + " * Similar suppressed: " + getInboundGiveupSuppressed());
+                              + " * Suppressed: " + getInboundGiveupSuppressed());
                 }
                 iter.remove(); // took too long
                 inboundState = cur;

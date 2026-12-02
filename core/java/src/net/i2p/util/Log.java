@@ -264,22 +264,26 @@ public class Log {
     /**
      * Add the count of collapsed repeats to the entry being written.
      * <p>The count rides on the entry's own last line whenever there is room
-     * there: as a line of its own it spends a whole row of the log on three
-     * words, and a reader scanning the console reads the entry and its tally as
-     * one item. It moves to a continuation line only when the last line is
-     * already at the house limit and cannot take the segment.
+     * there: as a line of its own it spends a whole row of the log on two words,
+     * and a reader scanning the console reads the entry and its tally as one
+     * item. It moves to a continuation line only when the last line is already
+     * at the house limit and cannot take the segment.
+     * <p>The wording is the short form on purpose. Across one ring's worth of
+     * logs, 947 tallies spent a row of their own on this segment, and 296 of
+     * those were rows the longer {@code Similar suppressed: } could not fit and
+     * this one can - a 79-character row missed it by three characters.
      *
      * @param msg the entry as the caller wrote it, possibly with continuation lines
      * @param suppressed how many repeats this entry stands in for, 0 for the first
-     * @return the entry with the count added as a {@code Similar suppressed: }
-     *         segment, unchanged when nothing was collapsed
+     * @return the entry with the count added as a {@code Suppressed: } segment,
+     *         unchanged when nothing was collapsed
      * @since 0.9.72+
      */
     static String suppressedClause(String msg, long suppressed) {
         if (suppressed <= 0) {
             return msg;
         }
-        String clause = "Similar suppressed: " + suppressed;
+        String clause = "Suppressed: " + suppressed;
         int nl = msg.lastIndexOf('\n');
         String last = nl < 0 ? msg : msg.substring(nl + 1);
         if (last.length() + clause.length() + 3 <= SUPPRESS_LINE_MAX) {

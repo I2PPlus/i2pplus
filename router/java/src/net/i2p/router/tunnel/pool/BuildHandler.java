@@ -1193,7 +1193,7 @@ public class BuildHandler implements Runnable {
                               + nextPeer.toShortBase64() + "] is banned ("
                               + banSeverity(_context.banlist().getBanAge(nextPeer))
                               + (cause != null ? ", cause: " + cause : "")
-                              + ")" + (suppressed > 1 ? " [" + suppressed + " rejections]" : ""));
+                              + ")" + (suppressed > 1 ? " * Suppressed: " + suppressed : ""));
                 }
             }
             countNextHopOutcome(NEXT_HOP_DROPPED, _log, _context.clock().now());

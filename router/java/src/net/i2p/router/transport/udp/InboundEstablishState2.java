@@ -1251,7 +1251,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                           + Addresses.toString(_aliceIP, _alicePort)
                           + " -> Rejected while " + stateWords(_currentState)
                           + "\n* Reason: " + EstablishmentManager.corruptConfirmReason(re)
-                          + (suppressed > 0 ? " * Similar suppressed: " + suppressed : ""));
+                          + (suppressed > 0 ? " * Suppressed: " + suppressed : ""));
             }
             // Track probing attempts (skip if already blocklisted)
             if (!_context.blocklist().isBlocklisted(Addresses.toString(_aliceIP))) {

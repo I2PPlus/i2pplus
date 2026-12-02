@@ -10,9 +10,9 @@ import static org.junit.Assert.assertTrue;
  * How the repeat suppressor attaches its tally to the entry it writes.
  *
  * <p>A collapsed-repeats count rendered as its own continuation line spends a
- * whole row of the log on three words, and splits one event into two rows for a
- * reader scanning the console. It belongs on the entry's last line as a segment,
- * and only moves down when that line is already at the house limit.
+ * whole row of the log on one word and a number, and splits one event into two
+ * rows for a reader scanning the console. It belongs on the entry's last line as
+ * a segment, and only moves down when that line is already at the house limit.
  *
  * @since 0.9.72+
  */
@@ -38,7 +38,7 @@ public class LogSuppressedClauseTest {
      */
     @Test
     public void aShortEntryCarriesTheTallyOnItsOwnLine() {
-        assertEquals("Router [ab12cd] -> Session destroyed * Similar suppressed: 12",
+        assertEquals("Router [ab12cd] -> Session destroyed * Suppressed: 12",
                      Log.suppressedClause("Router [ab12cd] -> Session destroyed", 12));
     }
 
@@ -52,7 +52,7 @@ public class LogSuppressedClauseTest {
                        "\n* LeaseSet bytes now: [xfdpxic] * First difference at byte 0 of 32";
         String out = Log.suppressedClause(entry, 999);
         assertTrue(out, out.startsWith(entry));
-        assertTrue(out, out.endsWith(" * Similar suppressed: 999"));
+        assertTrue(out, out.endsWith(" * Suppressed: 999"));
         assertEquals("the tally must not start a new row: " + out,
                      entry.split("\n").length, out.split("\n").length);
     }
@@ -66,7 +66,7 @@ public class LogSuppressedClauseTest {
         StringBuilder buf = new StringBuilder();
         for (int i = 0; i < 90; i++) {buf.append('x');}
         String out = Log.suppressedClause(buf.toString(), 5);
-        assertEquals(buf.toString() + "\n* Similar suppressed: 5", out);
+        assertEquals(buf.toString() + "\n* Suppressed: 5", out);
     }
 
     /**
@@ -89,10 +89,29 @@ public class LogSuppressedClauseTest {
         }
     }
 
+    /**
+     * The short wording is what earns the fold. This is a row from a live ring,
+     * 79 characters: the 21-character {@code Similar suppressed: } clause pushed
+     * it over the house limit and spent a row of its own, and the 13-character
+     * form lands it at 94.
+     */
+    @Test
+    public void aRowThatNeededItsOwnRowForTheLongClauseFitsWithTheShortOne() {
+        String entry = "Banning Router [wtIMao] -> Low bandwidth tier and unreachable" +
+                       " * Version: 0.9.61";
+        assertEquals("the row is 79 chars, 3 short of the old clause's budget",
+                     79, entry.length());
+        String out = Log.suppressedClause(entry, 4);
+        assertEquals(entry + " * Suppressed: 4", out);
+        assertEquals("one row, not two", 1, out.split("\n").length);
+        assertTrue("and the folded row is still inside the house limit: " + out.length(),
+                   out.length() <= 100);
+    }
+
     /** A negative tally is not a count, and must not invent one. */
     @Test
     public void aNegativeTallyAddsNothing() {
         assertFalse(Log.suppressedClause("Router [ab12cd] -> Session destroyed", -1)
-                    .contains("Similar"));
+                    .contains("Suppressed"));
     }
 }
