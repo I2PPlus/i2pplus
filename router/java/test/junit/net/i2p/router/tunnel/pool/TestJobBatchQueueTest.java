@@ -34,7 +34,7 @@ import org.junit.Test;
  * claim/release pairing ({@link TestJob#claimPoolTestSlot} and
  * {@link TestJob.InstanceClaims}), the batch denial scope
  * ({@link TestJob#isPoolScopedDenial}), and the
- * load-aware GOOD-traffic defer ({@link TestJob#shouldDeferActiveGoodTunnel}).
+ * capacity-aware GOOD-traffic defer ({@link TestJob#shouldDeferActiveGoodTunnel}).
  *
  * @since 0.9.71+
  */
@@ -475,16 +475,17 @@ public class TestJobBatchQueueTest {
 
     @Test
     public void testActiveGoodDeferredWhileBusy() {
-        // traffic 30s ago, in-flight at the cap -> wait for the ebb
+        // traffic 30s ago and every test slot taken -> wait for a free slot
         assertTrue(TestJob.shouldDeferActiveGoodTunnel(NOW - 30_000L, NOW,
                 TunnelTestStatus.GOOD, 64, 64));
-        // at the ebb line (1/4 of the cap) the defer still holds
-        assertTrue(TestJob.shouldDeferActiveGoodTunnel(NOW - 30_000L, NOW,
-                TunnelTestStatus.GOOD, 16, 64));
+        // one slot spare is a free slot: the round runs and the console gets
+        // a latency sample for a tunnel it would otherwise never test
+        assertFalse(TestJob.shouldDeferActiveGoodTunnel(NOW - 30_000L, NOW,
+                TunnelTestStatus.GOOD, 63, 64));
     }
 
     @Test
-    public void testActiveGoodTestedDuringEbb() {
+    public void testActiveGoodTestedWithFreeSlots() {
         // free test slots -> run now, refresh the latency sample
         assertFalse(TestJob.shouldDeferActiveGoodTunnel(NOW - 30_000L, NOW,
                 TunnelTestStatus.GOOD, 15, 64));
@@ -517,12 +518,14 @@ public class TestJobBatchQueueTest {
     }
 
     @Test
-    public void testEbbScalesWithCap() {
-        // slow router: cap 32 -> ebb line at 8
+    public void testDeferTracksTheConfiguredCap() {
+        // slow router: cap 32 -> the defer starts at the cap, not a quarter of it
         assertTrue(TestJob.shouldDeferActiveGoodTunnel(NOW - 30_000L, NOW,
-                TunnelTestStatus.GOOD, 8, 32));
+                TunnelTestStatus.GOOD, 32, 32));
         assertFalse(TestJob.shouldDeferActiveGoodTunnel(NOW - 30_000L, NOW,
-                TunnelTestStatus.GOOD, 7, 32));
+                TunnelTestStatus.GOOD, 31, 32));
+        assertFalse(TestJob.shouldDeferActiveGoodTunnel(NOW - 30_000L, NOW,
+                TunnelTestStatus.GOOD, 8, 32));
     }
 
     @Test

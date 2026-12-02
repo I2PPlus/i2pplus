@@ -154,10 +154,10 @@ public class TestJobDataTrustTest {
     /**
      * The window has to be wider than the traffic defer, or it can never be met:
      * {@code shouldDeferActiveGoodTunnel} holds the retest of a GOOD tunnel that
-     * carried traffic inside {@code TRAFFIC_DEFER_MS}, so by the time a failure
-     * is recorded the freshest proof on a working tunnel is already older than
-     * that. The 30s this used to be sat below the defer, and the hold it guards
-     * fired 0 times in 42 minutes.
+     * carried traffic inside {@code TRAFFIC_DEFER_MS} while no test slot was
+     * free, so by the time a failure is recorded the freshest proof on a working
+     * tunnel is already older than that. The 30s this used to be sat below the
+     * defer, and the hold it guards fired 0 times in 42 minutes.
      */
     @Test
     public void theWindowIsWiderThanTheTrafficDefer() {

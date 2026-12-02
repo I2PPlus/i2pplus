@@ -24,8 +24,8 @@ public class TestJobTrafficDeferBudgetTest {
     /** A GOOD tunnel that carried traffic 30 s ago, with slots contended. */
     private static final long BUSY_TRAFFIC = NOW - 30_000L;
 
-    /** In-flight and cap that put the round at or above the ebb line. */
-    private static final int CONTENDED = 16;
+    /** In-flight and cap with no free test slot. */
+    private static final int CONTENDED = 64;
     private static final int CAP = 64;
 
     /**
@@ -57,16 +57,21 @@ public class TestJobTrafficDeferBudgetTest {
     }
 
     /**
-     * During an ebb the round runs and the budget is irrelevant.
+     * A free test slot runs the round and the budget is irrelevant — the
+     * traffic alone is not a reason to wait, since waiting costs the tunnel
+     * the latency sample the console shows for it.
      */
     @Test
-    public void testEbbRunsRegardlessOfBudget() {
+    public void testFreeSlotRunsRegardlessOfBudget() {
         assertEquals(TestJob.TrafficDeferDecision.RUN,
                      TestJob.trafficDeferDecision(BUSY_TRAFFIC, NOW, TunnelTestStatus.GOOD,
                                                   0, CAP, 0));
         assertEquals(TestJob.TrafficDeferDecision.RUN,
                      TestJob.trafficDeferDecision(BUSY_TRAFFIC, NOW, TunnelTestStatus.GOOD,
                                                   0, CAP, TestJob.MAX_TRAFFIC_DEFERRALS));
+        assertEquals("one slot spare is capacity", TestJob.TrafficDeferDecision.RUN,
+                     TestJob.trafficDeferDecision(BUSY_TRAFFIC, NOW, TunnelTestStatus.GOOD,
+                                                  CAP - 1, CAP, 0));
     }
 
     /**

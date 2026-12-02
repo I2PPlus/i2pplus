@@ -771,14 +771,14 @@ public class TestJob extends JobImpl {
     static final long TRAFFIC_PROOF_MS = 2 * 60 * 1000L;
 
     /**
-     * How long after the last real traffic a tunnel test is held back.  Tests
-     * are deferred while the tunnel is carrying recent traffic: the traffic
-     * proves it works, and testing now would waste a job-queue slot and risk a
-     * false negative under load.  The defer is load-aware, not absolute —
-     * during an ebb in test traffic the retest runs anyway (see
-     * {@link #shouldDeferActiveGoodTunnel}).  This is the recency window that
-     * arms the defer; the wait itself is bounded by
-     * {@link #ACTIVE_GOOD_EBB_RETRY_MS}.
+     * How long after the last real traffic a tunnel test may be held back.
+     * Recent traffic makes a retest of a GOOD tunnel low-priority: the traffic
+     * already proves the tunnel carries data, and a round under load risks a
+     * false negative.  The defer is capacity-aware, not absolute — while a
+     * test slot is free the retest runs anyway and refreshes the latency
+     * sample the console shows (see {@link #shouldDeferActiveGoodTunnel}).
+     * This is the recency window that arms the defer; the wait itself is
+     * bounded by {@link #ACTIVE_GOOD_EBB_RETRY_MS}.
      * @since 0.9.71+
      */
     static final long TRAFFIC_DEFER_MS = 3 * 60 * 1000L;
@@ -801,16 +801,6 @@ public class TestJob extends JobImpl {
      * @since 0.9.71+
      */
     static final long ACTIVE_GOOD_EBB_RETRY_MS = 30 * 1000L;
-
-    /**
-     * In-flight cap divisor defining an "ebb" for active-GOOD retests: when
-     * fewer than {@code maxConcurrent / ACTIVE_GOOD_EBB_DIVISOR} tests are
-     * on the wire there is spare capacity to verify a busy tunnel.  With the
-     * default cap of 64 the ebb is below 16 in flight, leaving the rest of
-     * the cap for first-test dispatch so untested tunnels keep priority.
-     * @since 0.9.71+
-     */
-    static final int ACTIVE_GOOD_EBB_DIVISOR = 4;
 
     /**
      * Maximum number of TestJob instances that should be queued before deferring new ones.
@@ -3839,9 +3829,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // Defer retests of GOOD tunnels that are provably carrying real
         // traffic — the traffic shows they're in active use, and testing
         // them now wastes a job-queue slot and risks a false negative on
-        // high-bandwidth tunnels.  The defer holds only while test slots
-        // are contended; during an ebb (see shouldDeferActiveGoodTunnel)
-        // the retest runs now, so a continuously-busy GOOD tunnel still
+        // high-bandwidth tunnels.  The defer holds only while every in-flight
+        // test slot is taken (see shouldDeferActiveGoodTunnel); with a slot
+        // free the retest runs now, so a continuously-busy GOOD tunnel still
         // gets a fresh latency sample for the console instead of staying
         // unverified forever.  It is also bounded (see MAX_TRAFFIC_DEFERRALS):
         // a pool that never goes quiet otherwise defers for the tunnel's whole
@@ -3857,15 +3847,19 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // delivery.  Must run before setTestStarted() flips the status to
         // TESTING.
         long lastTraffic = _cfg.getLastRealTraffic();
+        int maxConcurrent = getMaxConcurrentTests(ctx);
+        int inFlight = state().inFlight.get();
         TrafficDeferDecision decision = trafficDeferDecision(lastTraffic, now, _cfg.getTestStatus(),
-                                                            state().inFlight.get(),
-                                                            getMaxConcurrentTests(ctx),
-                                                            _cfg.getTrafficDeferrals());
+                                                             inFlight, maxConcurrent,
+                                                             _cfg.getTrafficDeferrals());
         if (decision == TrafficDeferDecision.DEFER) {
             _cfg.bumpTrafficDeferrals();
             if (_log.shouldInfo()) {
-                _log.info("Deferring test on " + _cfg + " -> Real traffic " +
-                          (now - lastTraffic) + "ms ago");
+                // The reason is capacity, not the traffic: the traffic only
+                // makes this round eligible to wait.  The counts say it in the
+                // values the branch holds.
+                _log.info("Deferring test on " + _cfg + " -> No free test slot (" +
+                          inFlight + " / " + maxConcurrent + ')');
             }
             if (!scheduleRetest(false, true)) {
                 cleanupTunnelTracking();
@@ -3880,7 +3874,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                            _cfg.getTrafficDeferrals() + '/' + MAX_TRAFFIC_DEFERRALS + ')');
             }
         }
-        // The wait is over, whether the traffic ebbed or the budget ran out:
+        // The wait is over, whether a test slot freed or the budget ran out:
         // the next cycle starts with a clean budget.
         _cfg.clearTrafficDeferrals();
 
@@ -4716,16 +4710,14 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
 
     /**
      * Whether a retest of a GOOD tunnel carrying recent real traffic must
-     * wait for the traffic to stop.  The traffic defer exists so busy
-     * tunnels don't burn test slots or risk load-induced false negatives,
-     * but deferring unconditionally starves a continuously-busy GOOD tunnel
-     * of any test at all — it keeps no fresh latency sample, so the console
-     * never shows a latency for it.  So the defer is load-aware: it holds
-     * only while test slots are actually contended (in-flight at or above
-     * {@code maxConcurrent / ACTIVE_GOOD_EBB_DIVISOR}); during an ebb the
-     * retest runs now and refreshes the latency sample.  Untested tunnels
-     * keep strict priority — they are never subject to this defer, and the
-     * ebb line leaves most of the in-flight cap free for first tests.
+     * wait for a free test slot.  The defer exists so retests of busy tunnels
+     * do not queue ahead of first tests of untested ones when the test
+     * subsystem is saturated — it is not there to keep a busy tunnel
+     * unverified.  A round is what produces the latency sample the console
+     * shows on /tunnels, and a GOOD tunnel that never gets a round shows
+     * nothing there, so with any in-flight slot spare the round runs.  It
+     * waits only when every slot is taken.  Untested and failing tunnels are
+     * never subject to this defer and keep their priority either way.
      *
      * @param lastTraffic ms timestamp of the tunnel's last real traffic,
      *                    or &lt;= 0 when it has carried none
@@ -4733,15 +4725,14 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * @param status the tunnel's current test status
      * @param inFlight tests currently dispatched to the network (all pools)
      * @param maxConcurrent configured in-flight cap
-     * @return true when the retest should wait for the traffic to ebb
+     * @return true when the retest should wait for a free test slot
      * @since 0.9.71+
      */
     static boolean shouldDeferActiveGoodTunnel(long lastTraffic, long now, TunnelTestStatus status,
                                                int inFlight, int maxConcurrent) {
         if (lastTraffic <= 0 || now - lastTraffic >= TRAFFIC_DEFER_MS) return false;
         if (status != TunnelTestStatus.GOOD) return false;
-        if (maxConcurrent <= 0) return true;
-        return inFlight * ACTIVE_GOOD_EBB_DIVISOR >= maxConcurrent;
+        return inFlight >= maxConcurrent;
     }
 
     /**
@@ -4750,9 +4741,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * @since 0.9.72+
      */
     enum TrafficDeferDecision {
-        /** Wait for the traffic to ebb and re-check contention later. */
+        /** Every in-flight slot is taken — wait and re-check later. */
         DEFER,
-        /** Run the round: nothing is being waited out. */
+        /** A slot is free, or there is no traffic to wait out — run the round. */
         RUN,
         /** Run the round anyway — the defer budget is spent. */
         RUN_BUDGET_SPENT
@@ -4762,7 +4753,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * Pure decision: the next step of the traffic defer, given how many rounds
      * this tunnel has already waited.
      * <p>
-     * The contention test is {@link #shouldDeferActiveGoodTunnel}; this adds
+     * The slot test is {@link #shouldDeferActiveGoodTunnel}; this adds
      * the bound that makes it
      * terminate. {@link TrafficDeferDecision#RUN_BUDGET_SPENT} is distinguished
      * from {@link TrafficDeferDecision#RUN}
@@ -6019,7 +6010,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         long now = ctx.clock().now();
 
         if (deferWhileActive) {
-            // Wait for the traffic to ebb, but only for a bounded window:
+            // Wait for a free test slot, but only for a bounded window:
             // long enough to be worth waiting (floor), short enough that the
             // job comes back while the tunnel is still alive (cap).
             long lastTraffic = _cfg.getLastRealTraffic();
