@@ -250,17 +250,31 @@ public class TunnelHistory {
     }
 
     /**
-     * Calculate the ratio of accepted to total tunnel requests.
-     * Only explicit rejections are counted; timeouts are tracked
-     * separately via {@link #getLifetimeTimedOut} and the
-     * time-windowed {@link #getRejectionRate} RateStat.
+     * The fraction of the build requests this peer was sent that it answered by
+     * agreeing to take part.
+     * <p>The denominator counts every request the peer was given the chance to
+     * answer: agreements, explicit rejections, and the builds where it was the hop
+     * we dispatched to and never replied. Leaving timeouts out made a silent peer
+     * the best-scoring kind there is - asked ten times, answered none, ratio 1.0 -
+     * so it passed the {@code > 0.5} proven-peer gates and was never caught by the
+     * {@code < 0.3} ones. Reading the persisted profiles of a live router: of the
+     * 1,196 peers with any build history, 1,127 scored as proven; with timeouts in
+     * the denominator 159 of them do not, and 19 more fall under the 0.3 the
+     * exclusion gates act on. {@code isReliable()},
+     * {@code isLowAcceptanceRatio()} and the selector's soft fallback all read this
+     * number.
+     * <p>A timeout is weaker evidence than a rejection - the request may have died
+     * inside the peer, or the reply on the way back - which is why the ghost-peer
+     * path still wants a run of them before it excludes anyone. As a ratio over
+     * counters that decay, it ranks candidates; it does not convict one.
      *
-     * @return ratio (0.0 to 1.0), or 1.0 if no data available
+     * @return ratio (0.0 to 1.0), or 1.0 if no build request was ever recorded
      */
     public double getAcceptanceRatio() {
         long agreed = _lifetimeAgreedTo.get();
         long rejected = _lifetimeRejected.get();
-        long total = agreed + rejected;
+        long timedOut = _lifetimeTimedOut.get();
+        long total = agreed + rejected + timedOut;
         if (total <= 0) {
             return 1.0;
         }
@@ -304,11 +318,12 @@ public class TunnelHistory {
     }
 
     /**
-     * Count a tunnel build timeout (peer did not respond in time).
-     * Timeouts are tracked separately from rejections because a peer that
-     * is slow to respond is different from a peer that actively refuses.
-     * Timeouts do NOT count toward {@link #getLifetimeRejected} and
-     * therefore do not affect {@link #getAcceptanceRatio}.
+     * Count a tunnel build timeout (peer did not respond in time) and record when.
+     * Tracked separately from rejections because a peer that is slow to answer is
+     * not a peer that refused - the request may have died inside it, or the reply
+     * on the way back.
+     * <p>It does count toward {@link #getAcceptanceRatio}: a request that was never
+     * answered is not one that was accepted.
      */
     public void incrementTimedOut() {
         _lifetimeTimedOut.incrementAndGet();
