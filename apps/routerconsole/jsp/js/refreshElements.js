@@ -200,6 +200,63 @@ function positionKey(el) {
 }
 
 /**
+ * Applies a row-level diff result to the live tbody. The worker posts the
+ * changed rows under "rows", inserts as {key, vdom, before} where "before" is
+ * the key of the following row in server order, and removals as bare keys.
+ * Inserted rows are inserted before that predecessor; an unknown predecessor
+ * falls back to appending, which the sorter refresh on refreshComplete corrects
+ * when the user has an active sort. Rows arrive as VDOM and are realized per
+ * row.
+ *
+ * The live rows are indexed once per call: a table that prints an expiry per
+ * row changes every one of its rows each minute, so the worker posts the whole
+ * table, and looking each posted row up with its own selector would be
+ * quadratic in the row count.
+ *
+ * @function patchRows
+ * @param {string} tbodyId - The tbody element id
+ * @param {Object} result - The diff result (rows, inserts, removed)
+ * @returns {boolean} True when a lazy row was inserted (re-scan needed)
+ */
+function patchRows(tbodyId, result) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) { return false; }
+  const index = new Map();
+  for (const tr of tbody.querySelectorAll("tr[data-key]")) {
+    index.set(tr.getAttribute("data-key"), tr);
+  }
+  const morphOptions = {
+    onBeforeElUpdated: (fromEl, toEl) => {
+      if (fromEl.isEqualNode(toEl)) { return false; }
+      return true;
+    }
+  };
+  let lazyAdded = false;
+  (result.rows || []).forEach(vdom => {
+    const row = realizeVdom(vdom);
+    if (!row) { return; }
+    const key = row.getAttribute("data-key");
+    const existing = key ? index.get(key) : null;
+    if (existing) { morphdom(existing, row, morphOptions); }
+  });
+  (result.inserts || []).slice().reverse().forEach(insert => {
+    const row = realizeVdom(insert.vdom);
+    if (!row) { return; }
+    if (row.classList.contains("lazy")) { lazyAdded = true; }
+    const before = insert.before ? index.get(insert.before) : null;
+    if (before) { tbody.insertBefore(row, before); }
+    else { tbody.appendChild(row); }
+    const key = row.getAttribute("data-key");
+    if (key) { index.set(key, row); }
+  });
+  (result.removed || []).forEach(key => {
+    const row = index.get(key);
+    if (row) { row.remove(); index.delete(key); }
+  });
+  return lazyAdded;
+}
+
+/**
  * Sets up periodic element refresh using a SharedWorker for fetch requests.
  * Automatically pauses when the document is hidden and resumes on visibility.
  * Each call registers an independent loop; multiple calls may run concurrently.
@@ -258,49 +315,6 @@ export function refreshElements(targetSelectors, url, delay, immediate = false, 
     document.dispatchEvent(new CustomEvent("elementsRefreshed", { detail }));
   }
 
-  /**
-   * Applies a row-level diff result to the live tbody. Inserted rows carry
-   * their target position (the key of the following row in server order) and
-   * are inserted before it; an unknown predecessor falls back to appending,
-   * which the sorter refresh on refreshComplete corrects when the user has
-   * an active sort. Rows arrive as VDOM and are realized per row.
-   * @function patchRows
-   * @param {string} tbodyId - The tbody element id
-   * @param {Object} result - The diff result (changed, inserts, removed)
-   * @returns {boolean} True when a lazy row was inserted (re-scan needed)
-   */
-  function patchRows(tbodyId, result) {
-    const tbody = document.getElementById(tbodyId);
-    if (!tbody) { return false; }
-    let lazyAdded = false;
-    const rowByKey = key => tbody.querySelector('tr[data-key="' + key + '"]');
-    const morphOptions = {
-      onBeforeElUpdated: (fromEl, toEl) => {
-        if (fromEl.isEqualNode(toEl)) { return false; }
-        return true;
-      }
-    };
-    (result.changed || []).forEach(vdom => {
-      const row = realizeVdom(vdom);
-      if (!row) { return; }
-      const key = row.getAttribute("data-key");
-      const existing = key ? rowByKey(key) : null;
-      if (existing) { morphdom(existing, row, morphOptions); }
-    });
-    (result.inserts || []).slice().reverse().forEach(insert => {
-      const row = realizeVdom(insert.vdom);
-      if (!row) { return; }
-      if (row.classList.contains("lazy")) { lazyAdded = true; }
-      const before = insert.before ? rowByKey(insert.before) : null;
-      if (before) { tbody.insertBefore(row, before); }
-      else { tbody.appendChild(row); }
-    });
-    (result.removed || []).forEach(key => {
-      const row = rowByKey(key);
-      if (row) { row.remove(); }
-    });
-    return lazyAdded;
-  }
 
   /**
    * Full fallback: replace the tbody contents wholesale (first tick, row

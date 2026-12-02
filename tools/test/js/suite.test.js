@@ -20,6 +20,7 @@ import "./pure/suiteCoverage.test.js";
 import "./pure/navigationJav8.test.js";
 import "./dom/refreshPayload.test.js";
 import "./dom/refreshElementsPositionKey.test.js";
+import "./dom/refreshElementsRowDiff.test.js";
 import "./dom/esmScriptTags.test.js";
 import "./dom/graphTooltip.test.js";
 import "./dom/graphPanZoom.test.js";
