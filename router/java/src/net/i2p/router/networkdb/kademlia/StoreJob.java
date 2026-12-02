@@ -37,6 +37,7 @@ import net.i2p.router.ReplyJob;
 import net.i2p.router.RouterContext;
 import net.i2p.router.TunnelInfo;
 import net.i2p.router.tunnel.pool.ConnectChecker;
+import net.i2p.router.tunnel.pool.TunnelPool;
 import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
@@ -427,7 +428,7 @@ abstract class StoreJob extends JobImpl {
             replyTunnel = getContext().tunnelManager().selectInboundExploratoryTunnel(to);
         } else {replyTunnel = getContext().tunnelManager().selectInboundTunnel();}
         if (replyTunnel == null) {
-            _log.warn("No Inbound tunnels available for reply");
+            reportNoTunnel(true, msg, null, to, true);
             return;
         }
 
@@ -453,7 +454,7 @@ abstract class StoreJob extends JobImpl {
             getContext().messageRegistry().registerPending(selector, onReply, onFail);
             getContext().tunnelDispatcher().dispatchOutbound(msg, outTunnel.getSendTunnelId(0), null, to);
         } else {
-            if (_log.shouldWarn()) {_log.warn("No Outbound tunnels available for sending a DbStore");}
+            reportNoTunnel(false, msg, null, to, false);
             fail();
         }
     }
@@ -502,7 +503,7 @@ abstract class StoreJob extends JobImpl {
             if (_state.getAttemptedCount() <= 1) {replyTunnel = ctx.tunnelManager().selectInboundTunnel(client, to);}
             else {replyTunnel = ctx.tunnelManager().selectInboundTunnel(client);}
             if (replyTunnel == null) {
-                if (_log.shouldWarn()) {_log.warn("No Inbound tunnels available for reply");}
+                reportNoTunnel(true, msg, client, to, false);
                 fail();
                 return;
             }
@@ -564,7 +565,7 @@ abstract class StoreJob extends JobImpl {
             ctx.messageRegistry().registerPending(selector, onReply, onFail);
             ctx.tunnelDispatcher().dispatchOutbound(sent, outTunnel.getSendTunnelId(0), null, to);
         } else {
-            if (_log.shouldWarn()) {_log.warn("No outbound tunnels available to send a DbStore -> DbStore deferred");}
+            reportNoTunnel(false, msg, client, to, true);
             // continueSending() above did an addPending() so remove it here.
             // This means we will skip the peer next time, can't be helped for now
             // without modding StoreState
@@ -573,6 +574,108 @@ abstract class StoreJob extends JobImpl {
             waiter.getTiming().setStartAfter(ctx.clock().now() + RESEND_DELAY);
             ctx.jobQueue().addJob(waiter);
         }
+    }
+
+    /**
+     * Report a DbStore that no tunnel could carry, naming the pool that came back
+     * empty and what that pool held.
+     * <p>
+     * A deferred store is retried a second later, so a row that names nothing
+     * cannot be acted on: it does not say whose tunnels were missing, nor whether
+     * that pool has drained or is mid-rebuild. Both are printed here. The row is
+     * throttled per destination so that one collapsed pool cannot spend the whole
+     * log, and every attempt goes to a stat, so the throttling does not lose the
+     * count.
+     *
+     * @param inbound true when it is the inbound direction that came back empty
+     * @param msg the store that is not going out on this pass
+     * @param client the destination whose pool was asked for, or null to ask the
+     *               exploratory pool
+     * @param to the peer the store was addressed to
+     * @param deferred true when the store is tried again later, false when this
+     *                 attempt is the last one
+     * @since 0.9.72+
+     */
+    private void reportNoTunnel(boolean inbound, DatabaseStoreMessage msg, Hash client, Hash to, boolean deferred) {
+        RouterContext ctx = getContext();
+        ctx.statManager().addRateData("netDb.storeNoTunnel", 1);
+        if (!_log.shouldWarn()) {return;}
+        TunnelPool pool = client == null
+            ? (inbound ? ctx.tunnelManager().getInboundExploratoryPool() : ctx.tunnelManager().getOutboundExploratoryPool())
+            : (inbound ? ctx.tunnelManager().getInboundPool(client) : ctx.tunnelManager().getOutboundPool(client));
+        String cause = noTunnelCause(inbound, pool != null ? pool.toString() : null, client, pool != null);
+        String line = noTunnelLine(msg.getEntry().isLeaseSet() ? "a LeaseSet" : "a RouterInfo", deferred, to, cause,
+                                   pool != null ? pool.getActiveTunnelCount() : -1,
+                                   pool != null ? pool.getTestingTunnelCount() : 0,
+                                   pool != null ? pool.getInProgressCount() : 0,
+                                   pool != null ? pool.getSettings().getQuantity() : 0);
+        _log.warnThrottled("dbstore-no-" + (inbound ? "inbound" : "outbound") + "-tunnel " +
+                           (client != null ? client.toShortBase32() : "exploratory"), line);
+    }
+
+    /**
+     * The words for why no tunnel was there: the pool that was asked and came back
+     * empty, or the pool that does not exist at all.
+     * <p>
+     * An exploratory pool names the direction in its own name, so it is not
+     * repeated after it.
+     * <p>
+     * Pure decision: no context access, safe for unit tests.
+     *
+     * @param inbound true when it is the inbound direction that came back empty
+     * @param poolName the pool's own name as the tunnel subsystem writes it, or null
+     *                 when the destination has no pool at all
+     * @param client the destination whose pool was asked for, or null to ask the
+     *               exploratory pool
+     * @param havePool true when a pool was found to report on
+     * @return the words for the cause, to sit after the arrow
+     * @since 0.9.72+
+     */
+    static String noTunnelCause(boolean inbound, String poolName, Hash client, boolean havePool) {
+        String dir = inbound ? "inbound" : "outbound";
+        if (!havePool) {
+            // Only a destination can be without a pool; the exploratory pool is
+            // always there.
+            return "No " + dir + " pool for [" + client.toShortBase32() + ']';
+        }
+        if (poolName.endsWith("exploratory pool")) {
+            return poolName + " has no tunnels";
+        }
+        return poolName + " has no " + dir + " tunnels";
+    }
+
+    /**
+     * Assemble the entry: what was being stored, what became of it, why, and then
+     * the peer and the state of the pool that should have carried it on one
+     * continuation line.
+     * <p>
+     * Pure decision: no context access, safe for unit tests.
+     *
+     * @param entry what the store carried, "a LeaseSet" or "a RouterInfo"
+     * @param deferred true when the store is tried again later, false when this
+     *                 attempt is the last one
+     * @param to the peer the store was addressed to
+     * @param cause the words for why no tunnel was there, from
+     *              {@link #noTunnelCause}
+     * @param active tunnels in that pool ready to carry a message, -1 when there is
+     *               no pool to report on
+     * @param testing tunnels in that pool still being verified
+     * @param building tunnels in that pool still being built
+     * @param quantity tunnels that pool wants
+     * @return the entry, with the pool's state on a continuation line
+     * @since 0.9.72+
+     */
+    static String noTunnelLine(String entry, boolean deferred, Hash to, String cause,
+                               int active, int testing, int building, int quantity) {
+        StringBuilder buf = new StringBuilder(128);
+        buf.append("DbStore of ").append(entry).append(deferred ? " deferred" : " failed")
+           .append(" -> ").append(cause)
+           .append("\n* Peer: [").append(to.toShortBase64()).append(']');
+        if (active >= 0) {
+            buf.append(" * Tunnels: ").append(active).append(" of ").append(quantity)
+               .append(" * Testing: ").append(testing).append(" * Building: ").append(building);
+        }
+        return buf.toString();
     }
 
     /**
@@ -655,9 +758,7 @@ abstract class StoreJob extends JobImpl {
             replyTunnel = ctx.tunnelManager().selectInboundTunnel();
         }
         if (replyTunnel == null) {
-            if (_log.shouldWarn()) {
-                _log.warn("No Inbound Exploratory tunnels for reply - delaying");
-            }
+            reportNoTunnel(true, msg, null, to, true);
             // continueSending() above did an addPending() so remove it here.
             // This means we will skip the peer next time, can't be helped for now
             // without modding StoreState
@@ -703,9 +804,7 @@ abstract class StoreJob extends JobImpl {
             ctx.messageRegistry().registerPending(selector, onReply, onFail);
             ctx.tunnelDispatcher().dispatchOutbound(sent, outTunnel.getSendTunnelId(0), null, to);
         } else {
-            if (_log.shouldWarn()) {
-                _log.warn("No Outbound Exploratory tunnels to send a DbStore out - delaying");
-            }
+            reportNoTunnel(false, msg, null, to, true);
             // continueSending() above did an addPending() so remove it here.
             // This means we will skip the peer next time, can't be helped for now
             // without modding StoreState
