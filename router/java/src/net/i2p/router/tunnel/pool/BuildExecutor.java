@@ -3137,10 +3137,10 @@ public class BuildExecutor implements Runnable {
                     long buildingAge = (building > 0 && oldestCfg != null)
                         ? _context.clock().now() - oldestCfg.getConfig(0).getCreation()
                         : 0;
-                    _log.debug("BldExecutor loop tick: building: " + building +
+                    _log.debug("BuildExecutor loop tick -> Building: " + building +
                               " recently: " + recently +
-                              " buildingOldestAge: " + buildingAge + "ms" +
-                              " pools: " + pools.size());
+                              " * Oldest: " + buildingAge + "ms" +
+                              " * Pools: " + pools.size());
                 }
 
                 // Proactive republish LeaseSets when all tunnels are healthy
@@ -3315,10 +3315,9 @@ public class BuildExecutor implements Runnable {
                             if (lastCfg != null && nowCfg - lastCfg < CONFIGURE_THROTTLE_MS
                                 && pool.getInProgressCount() >= 2) {
                                 if (_log.shouldDebug()) {
-                                    _log.debug("Deferring a new tunnel build -> Last configure: " +
+                                    _log.debug("Deferring new tunnel build (" + pool + ") -> Last config: " +
                                                DataHelper.formatDuration(nowCfg - lastCfg) + " ago" +
-                                               " * Builds in progress: " + pool.getInProgressCount() +
-                                               "\n* " + pool);
+                                               " * In progress: " + pool.getInProgressCount());
                                 }
                                 continue;
                             }
@@ -3328,7 +3327,7 @@ public class BuildExecutor implements Runnable {
                             if (cfg != null) {
                                 if (cfg.getLength() <= 1 && !pool.needFallback()) {
                                     if (_log.shouldDebug()) {
-                                        _log.debug("We don't need more fallbacks for " + pool);
+                                        _log.debug("No more fallbacks needed for " + pool);
                                     }
                                     i--;
                                     // Local policy skip, not a build failure:
@@ -3669,7 +3668,8 @@ public class BuildExecutor implements Runnable {
             do {cfg.setReplyMessageId(_context.random().nextLong(I2NPMessage.MAX_ID_VALUE));} // should we allow an ID of 0?
             while (addToBuilding(cfg)); // if a dup, go araound again
             if (_log.shouldDebug()) {
-                _log.debug("Build dispatched -> Added to building map\n* Reply ID: " + cfg.getReplyMessageId() + "\n* " + cfg);
+                _log.debug("Build dispatched -> Added to building map\n* Reply ID: " +
+                           cfg.getReplyMessageId() + " * " + cfg);
             }
         }
         boolean ok = BuildRequestor.request(_context, cfg, this, _adaptiveFirstHopTimeout);
