@@ -13,8 +13,15 @@ import org.junit.Test;
  * because a head-of-line hole is a temporary path failure and not a dead path.
  * "Past" had no upper bound: the only thing that ended it was the wall-clock
  * liveness backstop, by which point a live router had retransmitted one packet
- * 181 times in 90s. The established budget bounds that at twice the connect-phase
- * budget by default, so one knob still controls both.
+ * 181 times in 90s. The established budget bounds that at four times the
+ * connect-phase budget by default, so one knob still controls both.
+ *
+ * <p>The multiplier is what it is because of a 16-minute live window in which
+ * every one of the 8 established-cap kills landed at 61 or 62 sends - the
+ * ceiling ended those streams, not the path - while an IRC stream whose
+ * head-of-line packet had been resent 30 times across 61s was acknowledged and
+ * carried data again. A ceiling of 60 sat just above the hole that closed and
+ * just below the one that did not.
  *
  * @since 0.9.72+
  */
@@ -34,11 +41,24 @@ public class ConnectionEstablishedResendBudgetTest {
 
     // ---- effectiveEstablishedMaxResends ----
 
-    /** The default derives twice the connect-phase budget. */
+    /** The default derives four times the connect-phase budget. */
     @Test
     public void testDerivedFromConnectBudget() {
-        assertEquals(60, Connection.effectiveEstablishedMaxResends(0, CONNECT_MAX));
-        assertEquals(2, Connection.effectiveEstablishedMaxResends(0, 1));
+        assertEquals(120, Connection.effectiveEstablishedMaxResends(0, CONNECT_MAX));
+        assertEquals(4, Connection.effectiveEstablishedMaxResends(0, 1));
+    }
+
+    /**
+     * The derived ceiling has to clear the stall that recovers. In one live
+     * window a stream was acknowledged again after 30 resends of its
+     * head-of-line packet, while every established-cap kill in that window
+     * landed at 61 or 62 sends.
+     */
+    @Test
+    public void testCeilingClearsAnObservedRecovery() {
+        int cap = Connection.effectiveEstablishedMaxResends(0, CONNECT_MAX);
+        assertTrue("a stall that recovered had reached 30 resends", cap > 30);
+        assertTrue("the ceiling that killed streams sat at 61-62 sends", cap > 62);
     }
 
     /** A configured value replaces the derived one, including when it is smaller. */
@@ -62,7 +82,7 @@ public class ConnectionEstablishedResendBudgetTest {
     /** A negative override is not a way to disable the ceiling - it derives. */
     @Test
     public void testNegativeOverrideDerives() {
-        assertEquals(60, Connection.effectiveEstablishedMaxResends(-1, CONNECT_MAX));
+        assertEquals(120, Connection.effectiveEstablishedMaxResends(-1, CONNECT_MAX));
     }
 
     // ---- the per-connection option ----
@@ -94,8 +114,8 @@ public class ConnectionEstablishedResendBudgetTest {
     /** Exactly the derived cap is not exceeded; one send past it is. */
     @Test
     public void testBoundaryAtTheCap() {
-        assertFalse(Connection.establishedResendBudgetExceeded(60, 0, 0, CONNECT_MAX));
-        assertTrue(Connection.establishedResendBudgetExceeded(61, 0, 0, CONNECT_MAX));
+        assertFalse(Connection.establishedResendBudgetExceeded(120, 0, 0, CONNECT_MAX));
+        assertTrue(Connection.establishedResendBudgetExceeded(121, 0, 0, CONNECT_MAX));
     }
 
     /** The measured live case: 181 sends of one packet is far past the cap. */
@@ -107,8 +127,8 @@ public class ConnectionEstablishedResendBudgetTest {
     /** Soft-failure resends are excluded, exactly as in the connect-phase budget. */
     @Test
     public void testSoftResendsDoNotCount() {
-        assertFalse(Connection.establishedResendBudgetExceeded(70, 10, 0, CONNECT_MAX));
-        assertTrue(Connection.establishedResendBudgetExceeded(71, 10, 0, CONNECT_MAX));
+        assertFalse(Connection.establishedResendBudgetExceeded(130, 10, 0, CONNECT_MAX));
+        assertTrue(Connection.establishedResendBudgetExceeded(131, 10, 0, CONNECT_MAX));
         assertFalse(Connection.establishedResendBudgetExceeded(100, 100, 0, CONNECT_MAX));
     }
 

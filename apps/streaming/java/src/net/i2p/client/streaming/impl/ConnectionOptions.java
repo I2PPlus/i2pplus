@@ -64,7 +64,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     private int _maxResends;
     /**
      * Per-packet resend budget for a stream that has already made forward
-     * progress; 0 derives it as twice {@link #_maxResends}. See
+     * progress; 0 derives it as four times {@link #_maxResends}. See
      * PROP_ESTABLISHED_MAX_RESENDS.
      */
     private int _establishedMaxResends;
@@ -342,7 +342,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
 
     /**
      * Per-packet resend budget for a stream that has already acknowledged data.
-     * 0 (the default) derives it as twice {@link #PROP_MAX_RESENDS}. The
+     * 0 (the default) derives it as four times {@link #PROP_MAX_RESENDS}. The
      * connect-phase budget is what gives up on a dead path; an established
      * stream may carry a temporary path hole, but not indefinitely - without a
      * ceiling a single stuck head-of-line packet is retransmitted until the
@@ -1479,7 +1479,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      * Per-packet resend budget for a stream that has already acknowledged data.
      * See {@link #PROP_ESTABLISHED_MAX_RESENDS}.
      *
-     * @param numSends the budget; 0 derives twice {@link #getMaxResends()},
+     * @param numSends the budget; 0 derives four times {@link #getMaxResends()},
      *                 negative clamps to 0
      * @since 0.9.72+
      */
@@ -1793,7 +1793,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         opts.add(new Option("Max resends", Integer.valueOf(_maxResends), String.valueOf(_maxResends)));
         opts.add(new Option("Established resends", Integer.valueOf(_establishedMaxResends),
                             _establishedMaxResends > 0 ? String.valueOf(_establishedMaxResends) :
-                                                        "twice max resends"));
+                                                        "four times max resends"));
         opts.add(new Option("Stall give-up", Long.valueOf(_stallGiveupMs), formatDuration(_stallGiveupMs)));
         opts.add(new Option("Write timeout", Long.valueOf(getWriteTimeout()), formatTimeout(getWriteTimeout())));
         opts.add(new Option("Read timeout", Long.valueOf(getReadTimeout()), formatTimeout(getReadTimeout())));

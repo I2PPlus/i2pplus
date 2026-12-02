@@ -3408,6 +3408,12 @@ class Connection {
     }
 
     /**
+     * Times the connect-phase resend budget an established stream may spend on
+     * one packet.  See {@link #effectiveEstablishedMaxResends(int, int)}.
+     */
+    private static final int ESTABLISHED_BUDGET_MULTIPLIER = 4;
+
+    /**
      * Pure decision: the per-packet resend budget for a stream that has already
      * made forward progress.
      * <p>An established stream is deliberately allowed past the connect-phase
@@ -3417,15 +3423,23 @@ class Connection {
      * point one packet had been retransmitted 181 times in 90s. Deriving the
      * ceiling from {@code maxResends} keeps a single knob, so raising the
      * connect-phase budget raises the established one with it.
+     * <p>The multiplier is four, not two. Measured on a live router over 16
+     * minutes, all 8 kills landed at 61 or 62 sends - the ceiling ended them,
+     * not the path - while an IRC stream whose head-of-line packet had been
+     * resent 30 times across 61s was acknowledged and went on carrying data.
+     * Two sends per connect-phase send cut a stream off just past the point
+     * where its hole closed; four leaves room for the hole and still bounds
+     * the spin.
      *
      * @param configured the per-connection override, 0 to derive it
      * @param maxResends the connect-phase budget
      * @return the send count past which an established stream stops resending
      *         the packet, never below 1
-     * @since 0.9.72+
+     * @since 0.9.72+ (four times the connect-phase budget by default)
      */
     static int effectiveEstablishedMaxResends(int configured, int maxResends) {
-        return configured > 0 ? configured : Math.max(1, maxResends * 2);
+        return configured > 0 ? configured :
+               Math.max(1, maxResends * ESTABLISHED_BUDGET_MULTIPLIER);
     }
 
     /**
@@ -6428,7 +6442,8 @@ class Connection {
                 // The established budget: past the connect-phase cap, but not
                 // unbounded. Measured on a live router, one head-of-line packet
                 // was resent 181 times in the 90s before the wall clock closed the
-                // stream; this cuts that to twice the connect-phase budget. Same
+                // stream; this bounds that at four times the connect-phase budget.
+                // Same
                 // error as the connect-phase give-up so the application sees one
                 // failure shape, and the destination is cooled down because this
                 // is the death the connect-time cooldown never recorded.
