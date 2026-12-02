@@ -3453,9 +3453,10 @@ class Connection {
      * <p>One line per send per packet is the largest single producer of log
      * volume in this layer: 123,962 lines in one 22-minute rotation, 71% of them
      * from a single connection, with the tail reaching 181 sends of one packet.
-     * The first sends of a packet are where a stall becomes visible, so log
-     * those in full and then every tenth send - 21 lines instead of 181 for that
-     * measured packet, with the count still reported as it grows.
+     * The first sends of a packet are where a stall becomes visible, so keep
+     * those and every tenth send, and let {@link #logResend(PacketLocal)} collapse
+     * the first group per connection while writing the tenth-and-later group in
+     * full.
      *
      * @param numSends times this packet has been sent, as reported in the line
      * @return true if this resend should be logged
@@ -3463,6 +3464,33 @@ class Connection {
      */
     static boolean shouldLogResend(int numSends) {
         return numSends <= 3 || numSends % 10 == 0;
+    }
+
+    /**
+     * Sends of one packet past which a resend row is written in full instead of
+     * collapsed. Ten sends is where a packet has stopped being one hiccup and
+     * started being a stalled stream.
+     */
+    static final int RESEND_ESCALATION_SENDS = 10;
+
+    /**
+     * Write one resend row, collapsing the routine ones.
+     * <p>A packet's first few resends are the ordinary shape of a stall: 11,411
+     * of 11,585 resend rows in one 33-minute window were a packet's second or
+     * third send, from a few hundred connections, and each row said only that the
+     * peer had not acknowledged yet. Those collapse to one row per connection per
+     * minute carrying how many it stands in for. A packet on its tenth or later
+     * send is a finding by itself and is written every time.
+     *
+     * @param packet the packet queued for another send
+     */
+    private void logResend(PacketLocal packet) {
+        String line = resendLine(shortLabel(), packet);
+        if (packet.getNumSends() >= RESEND_ESCALATION_SENDS) {
+            _log.info(line);
+        } else {
+            _log.infoThrottled("resend-" + shortLabel(), line);
+        }
     }
 
     /**
@@ -4591,8 +4619,7 @@ class Connection {
                 // timeout slot.
                 if (cro > 0 && cro < cso && getUnackedPacketsSent() <= 0) {
                     if (_log.shouldInfo()) {
-                        _log.info(shortLabel() + " -> Received close, we sent close, all ACKed," +
-                                  " skipping TIME-WAIT");
+                        _log.info(shortLabel() + " -> Skipping TIME-WAIT, both CLOSEs acknowledged");
                     }
                     // They sent the first CLOSE.
                     // We do not need to enter TIME-WAIT, we are done.
@@ -6557,7 +6584,7 @@ class Connection {
                             burstCount++;
                             if (softPass) {packet.incrementSoftResends();}
                             if (_log.shouldInfo() && shouldLogResend(packet.getNumSends())) {
-                                _log.info(resendLine(shortLabel(), packet));
+                                logResend(packet);
                             }
                             if (nResends == 1) {_activeResends.incrementAndGet();}
                             sentAny = true;
@@ -6583,7 +6610,7 @@ class Connection {
                             if (_outboundQueue.enqueue(packet)) {
                                 if (softPass) {packet.incrementSoftResends();}
                                 if (_log.shouldInfo() && shouldLogResend(packet.getNumSends())) {
-                                    _log.info(resendLine(shortLabel(), packet));
+                                    logResend(packet);
                                 }
                                 if (nResends == 1) {_activeResends.incrementAndGet();}
                                 sentAny = true;
@@ -7062,13 +7089,17 @@ synchronized boolean checkRetransmitStall() {
                     // first resend for this packet ?
                     if (numSends == 2) {_activeResends.incrementAndGet();}
                     if (_log.shouldInfo()) {
-                        // formatAsString() emits its own "\n* " bullet, so the timing
-                        // goes on the first line to keep this at two. The window size
+                        // formatAsString() emits its own "\n* " bullet, so the values
+                        // go on the first line to keep this at two. The window size
                         // is on the congestion line, the lifetime is a configured
-                        // constant, so neither is shown here.
-                        _log.info(shortLabel() + " -> Fast resend enqueued, next in " +
-                                  DataHelper.formatDuration(timeout) + ", " + _activeResends + " active resends"
-                                  + _packet.formatAsString(false));
+                        // constant, so neither is shown here. One NACK burst queues a
+                        // fast resend per NACK, so the burst is collapsed to one row
+                        // per connection per minute with the count beside it.
+                        _log.infoThrottled("fast-resend-" + shortLabel(),
+                                           shortLabel() + " -> Fast resend queued * Next in: " +
+                                           DataHelper.formatDuration(timeout) +
+                                           " * Active resends: " + _activeResends.get() +
+                                           _packet.formatAsString(false));
                     }
                     _unackedPacketsReceived.set(0);
                     _lastSendTime = _context.clock().now();
