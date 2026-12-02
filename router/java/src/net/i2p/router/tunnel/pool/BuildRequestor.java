@@ -468,6 +468,11 @@ public abstract class BuildRequestor {
             }
         }
 
+        // Recorded before dispatch so an expiry can be joined back to this send.
+        // The outbound paths already do this; without it an inbound expiry logs
+        // "Build expired unanswered: inbound [pool] 4 hops" with no MsgID, and
+        // the one row that says where the request went cannot be matched to it.
+        cfg.setLastRequestMsgId(msg.getUniqueId());
         if (log.shouldInfo()) {
             log.info("Sending build request -> Awaiting the reply" +
                      "\n* Request MsgID: " + msg.getUniqueId() +
