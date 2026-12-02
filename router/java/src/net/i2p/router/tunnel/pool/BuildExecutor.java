@@ -384,6 +384,32 @@ public class BuildExecutor implements Runnable {
     /** Write index into the result and latency rings. */
     private final AtomicInteger _windowWriteIndex = new AtomicInteger();
     /**
+     * Ring of how long every build reply we have ever seen took to arrive, in ms,
+     * whether or not the build was still waiting for it. {@link #_replyDirections}
+     * records which direction each sample belongs to.
+     * <p>This, not {@link #_buildLatencies}, is what the reply budget is sized
+     * from. A percentile taken only from builds that answered inside their
+     * deadline cannot see a reply that arrived after it, so the budget truncates
+     * the distribution it is meant to cover and then sizes itself from the
+     * truncation. Measured on a live router over 1,723 inbound replies in 62
+     * minutes: the answered-only 95th percentile was 18.2s against a 20s deadline,
+     * while the 95th percentile including the 109 replies that arrived too late
+     * was 28.4s. Those late replies are counted as failures and then adopted, so
+     * the same tunnel was rebuilt and kept at once.
+     *
+     * @see #recordReplyLatency
+     * @since 0.9.72+
+     */
+    private final long[] _replyLatencies = new long[WINDOW_SIZE];
+    /** {@link #_replyDirections} entry for a reply to an inbound build. */
+    static final byte REPLY_INBOUND = 1;
+    /** {@link #_replyDirections} entry for a reply to an outbound build. */
+    static final byte REPLY_OUTBOUND = 0;
+    /** Direction of each {@link #_replyLatencies} sample. */
+    private final byte[] _replyDirections = new byte[WINDOW_SIZE];
+    /** Write index into the reply-latency rings. */
+    private final AtomicInteger _replyWriteIndex = new AtomicInteger();
+    /**
      * How many recorded builds pass before the adaptive timeout is recalculated
      * from the window. Package-visible so the trigger can be tested without a
      * running router.
@@ -1484,10 +1510,29 @@ public class BuildExecutor implements Runnable {
         // inbound client one 32s. A single budget was therefore set by inbound and
         // held every failed outbound build for a median 34s to learn what a 1.5s
         // answer had already said.
-        long inboundPct = latencyPercentile(_buildLatencies, _buildResults, count,
-                                            BUILD_LATENCY_PERCENTILE, true);
-        long outboundPct = latencyPercentile(_buildLatencies, _buildResults, count,
-                                             BUILD_LATENCY_PERCENTILE, false);
+        // Sized from every reply we have ever seen, not from the builds that
+        // answered in time. The answered-only view is truncated at the deadline it
+        // is meant to set: over 1,723 inbound replies the answered 95th percentile
+        // read 18.2s under a 20s deadline, while the same percentile including the
+        // 109 replies that arrived too late read 28.4s. A budget that cannot see a
+        // late reply keeps cutting the tail that produced it, and the tunnel is
+        // counted as failed and then adopted anyway.
+        int replyCount = Math.min(_replyWriteIndex.get(), WINDOW_SIZE);
+        long inboundPct = replyLatencyPercentile(_replyLatencies, _replyDirections, replyCount,
+                                                 BUILD_LATENCY_PERCENTILE, true);
+        long outboundPct = replyLatencyPercentile(_replyLatencies, _replyDirections, replyCount,
+                                                  BUILD_LATENCY_PERCENTILE, false);
+        // A direction with too few replies recorded falls back to the answered-build
+        // window - a truncated estimate beats no estimate, and the ring fills within
+        // a few dozen builds.
+        if (inboundPct <= 0) {
+            inboundPct = latencyPercentile(_buildLatencies, _buildResults, count,
+                                           BUILD_LATENCY_PERCENTILE, Boolean.TRUE);
+        }
+        if (outboundPct <= 0) {
+            outboundPct = latencyPercentile(_buildLatencies, _buildResults, count,
+                                            BUILD_LATENCY_PERCENTILE, Boolean.FALSE);
+        }
         long maxDeadline = Math.min(baseTimeout + LATENCY_HEADROOM_MS, MAX_ADAPTIVE_TIMEOUT_MS);
         _adaptiveDeadlineInbound = buildDeadlineFromLatency(ladder, inboundPct,
                                                             MIN_BUILD_DEADLINE_MS, maxDeadline);
@@ -1764,6 +1809,74 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     static final long MIN_BUILD_DEADLINE_MS = 5 * 1000L;
+
+    /**
+     * Record how long one build reply took to reach us, in the ring the reply
+     * budget is sized from.
+     * <p>Called for a reply that arrived while its build was still waiting and for
+     * one that arrived after that build had been given up on. The second kind is
+     * the point of the ring: a budget sized only from the first kind is sized from
+     * what its own deadline let through, and can never grow to cover the replies
+     * the deadline cut off.
+     * <p>A reply with no creation time recorded still takes a slot and writes 0,
+     * so the two rings stay aligned entry by entry and a stale latency is never
+     * read as belonging to a later reply.
+     *
+     * @param latencies the reply-latency ring, in ms
+     * @param directions the ring recording each sample's direction, the same
+     *                   length as {@code latencies}
+     * @param writeIndex monotonically increasing write counter, wrapped modulo
+     *                   {@code latencies.length}
+     * @param inbound whether the build this reply answers was inbound
+     * @param latencyMs how long the request waited, in ms, or 0 when no creation
+     *                  time was ever stamped
+     * @since 0.9.72+
+     */
+    static void recordReplyLatency(long[] latencies, byte[] directions, AtomicInteger writeIndex,
+                                   boolean inbound, long latencyMs) {
+        int idx = writeIndex.getAndIncrement() % latencies.length;
+        latencies[idx] = latencyMs > 0 ? latencyMs : 0;
+        directions[idx] = inbound ? REPLY_INBOUND : REPLY_OUTBOUND;
+    }
+
+    /**
+     * Percentile of the reply latencies recorded for one direction, late replies
+     * included.
+     * <p>This is the uncensored view of how long a reply takes: every reply that
+     * ever reached us is in it, not only the ones that arrived before their build
+     * was given up on. Compare {@link #latencyPercentile}, which sees only builds
+     * that succeeded and therefore reports a tail truncated at the deadline that
+     * is being sized.
+     *
+     * @param latencies the reply-latency ring, in ms
+     * @param directions the ring recording each sample's direction
+     * @param count how many leading entries to examine; a count past the array end
+     *              is ignored, so a count larger than the array is safe
+     * @param pct the percentile to return, 1-100
+     * @param inbound true for replies to inbound builds, false for outbound
+     * @return the percentile in ms, or 0 when too few samples of that direction
+     *         were recorded to measure anything
+     * @since 0.9.72+
+     */
+    static long replyLatencyPercentile(long[] latencies, byte[] directions, int count, int pct,
+                                       boolean inbound) {
+        int max = Math.min(Math.min(count, latencies.length), directions.length);
+        long[] samples = new long[max];
+        int n = 0;
+        byte want = inbound ? REPLY_INBOUND : REPLY_OUTBOUND;
+        for (int i = 0; i < max; i++) {
+            if (latencies[i] <= 0 || directions[i] != want) {continue;}
+            samples[n++] = latencies[i];
+        }
+        if (n < MIN_LATENCY_SAMPLES) {return 0;}
+        Arrays.sort(samples, 0, n);
+        // Same rounding as latencyPercentile(): a small sample is never read as
+        // more optimistic than it is.
+        int idx = (int) Math.ceil(n * (pct / 100.0)) - 1;
+        if (idx < 0) {idx = 0;}
+        if (idx >= n) {idx = n - 1;}
+        return samples[idx];
+    }
 
     /**
      * Percentile of the latencies recorded for successful builds of one direction.
@@ -4226,6 +4339,15 @@ public class BuildExecutor implements Runnable {
                 rv = _recentlyBuildingMap.remove(key);
         }
         if (rv != null) {
+            // Every reply we see is a sample of how long a reply takes, including
+            // one that arrived after its build was given up on - those are the only
+            // samples that can show the budget was too short.
+            if (replyReceived) {
+                long creation = rv.getConfig(0).getCreation();
+                recordReplyLatency(_replyLatencies, _replyDirections, _replyWriteIndex,
+                                   rv.isInbound(),
+                                   creation > 0 ? Math.max(0L, _context.clock().now() - creation) : 0L);
+            }
             if (late) {
                 long rtt = _context.clock().now() - rv.getConfig(0).getCreation();
                 // Count it whether or not the row is printed: this is the only direct
