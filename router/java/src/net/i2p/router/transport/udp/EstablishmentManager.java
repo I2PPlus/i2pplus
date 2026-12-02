@@ -1879,7 +1879,8 @@ public class EstablishmentManager {
                 if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
                     long suppressed = getCorruptConfirmSuppressed();
                     _log.warn("[SSU] Corrupt SessionConfirmed received from " + state.toShortString()
-                              + "\n* " + corruptConfirmReason(e)
+                              + " -> Rejected"
+                              + "\n* Reason: " + corruptConfirmReason(e)
                               + (suppressed > 0 ? " * Suppressed: " + suppressed : ""));
                 }
                 // Track probing attempts, keyed on the bare address: the
