@@ -49,6 +49,14 @@ class SSU2Payload {
     static final int BLOCK_NEWTOKEN = 17;
     /** SSU2 block type: OPTIONS. */
     static final int BLOCK_OPTIONS = 1;
+    /**
+     * Least number of option bytes an OPTIONS block may carry: the four padding
+     * limits plus the send and receive dummy rates and intra-message delays. The
+     * specification states the block's size field as "12 bytes minimum".
+     *
+     * @since 0.9.72+
+     */
+    static final int OPTIONS_MIN_BYTES = 12;
     /** SSU2 block type: PADDING (must end the block list). */
     static final int BLOCK_PADDING = 254;
     /** SSU2 block type: PATHCHALLENGE. */
@@ -375,7 +383,35 @@ class SSU2Payload {
     static void parseOptions(PayloadCallback cb, byte[] payload, int i, int len, boolean isHandshake) throws DataFormatException {
         byte[] options = new byte[len];
         System.arraycopy(payload, i, options, 0, len);
+        PayloadFaultException.Fault fault = optionsFault(options);
+        if (fault != null)
+            throw new PayloadFaultException(fault);
         cb.gotOptions(options, isHandshake);
+    }
+
+    /**
+     * What is wrong with the contents of an OPTIONS block, or null if the block is
+     * readable.
+     * <p>
+     * The specification fixes the block as a 2-byte size followed by at least 12
+     * bytes of options - the four padding limits, then the send and receive dummy
+     * rates and intra-message delays - so a block carrying less than those 12
+     * bytes cannot be read at all, whatever the peer meant by it. That is the only
+     * fact checked here: the limit bytes are 4.4 fixed-point values with no
+     * out-of-range encoding, the rate and delay fields have no stated bounds, and
+     * the block may be longer than 12 bytes for options this tree does not use, so
+     * a value test would be us inventing a rule the specification leaves open.
+     * <p>
+     * Pure decision: no context access, safe for unit tests.
+     *
+     * @param options the option bytes, as copied out of the block, or null
+     * @return the fault, or null if the block holds a readable set of options
+     * @since 0.9.72+
+     */
+    static PayloadFaultException.Fault optionsFault(byte[] options) {
+        if (options == null) {return null;}
+        if (options.length < OPTIONS_MIN_BYTES) {return PayloadFaultException.Fault.SHORT_OPTIONS;}
+        return null;
     }
 
     /**
@@ -610,15 +646,47 @@ class SSU2Payload {
      * @param i offset of the block data
      * @param len declared block length, must be 6 or 18
      * @throws IOException on bad length
+     * @throws PayloadFaultException if the value cannot be a destination
      * @since 0.9.71+
      */
-    static void parseAddress(PayloadCallback cb, byte[] payload, int i, int len) throws IOException {
+    static void parseAddress(PayloadCallback cb, byte[] payload, int i, int len) throws IOException, DataFormatException {
         if (len != 6 && len != 18)
             throw new IOException("Bad length for Address: " + len);
         int port = (int) DataHelper.fromLong(payload, i, 2);
         byte[] ip = new byte[len - 2];
         System.arraycopy(payload, i + 2, ip, 0, len - 2);
+        PayloadFaultException.Fault fault = addressFault(ip, port);
+        if (fault != null)
+            throw new PayloadFaultException(fault);
         cb.gotAddress(ip, port);
+    }
+
+    /**
+     * What is wrong with the value of an ADDRESS block, or null if the value can
+     * be sent to.
+     * <p>
+     * Only the two values that cannot mean anything are faults. An all-zeros IP
+     * is not a host, and a zero port is not a socket, in any phase of the
+     * protocol, from any peer, whatever else the address is. Routability is not
+     * judged here: a peer behind carrier-grade NAT legitimately tells us a
+     * 100.64/10 address, and {@code i2np.allowLocal} exists precisely so that a
+     * private address stays usable, so a routability test here would break
+     * sessions that work today.
+     * <p>
+     * Pure decision: no context access, safe for unit tests.
+     *
+     * @param ip the address bytes, 4 or 16 long, or null if the peer named no host
+     * @param port the port to send to, or &le; 0 if the peer named none
+     * @return the fault, or null if the value can be sent to
+     * @since 0.9.72+
+     */
+    static PayloadFaultException.Fault addressFault(byte[] ip, int port) {
+        if (ip == null) {return null;}
+        if (port <= 0) {return PayloadFaultException.Fault.NO_PORT;}
+        for (byte b : ip) {
+            if (b != 0) {return null;}
+        }
+        return PayloadFaultException.Fault.ZERO_ADDRESS;
     }
 
     /**

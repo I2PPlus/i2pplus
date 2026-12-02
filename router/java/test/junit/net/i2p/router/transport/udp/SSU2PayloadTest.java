@@ -273,14 +273,102 @@ public class SSU2PayloadTest {
     @Test
     public void testParseOptions() throws Exception {
         Recorder r = new Recorder();
-        byte[] f = blk(SSU2Payload.BLOCK_OPTIONS, new byte[] {1, 2, 3});
+        byte[] f = blk(SSU2Payload.BLOCK_OPTIONS, options(12));
         assertEquals(1, SSU2Payload.processPayload(CTX, r, f, 0, f.length, false, null));
-        assertEquals("options:false:010203", r.events.get(0));
-        // handshake-style options frame
-        byte[] hs = frame(blk(SSU2Payload.BLOCK_DATETIME, be(4, 1)), blk(SSU2Payload.BLOCK_OPTIONS, new byte[] {9}));
+        assertEquals("options:false:0102030405060708090a0b0c", r.events.get(0));
+        // handshake-style options frame, longer than the 12-byte minimum
+        byte[] hs = frame(blk(SSU2Payload.BLOCK_DATETIME, be(4, 1)),
+                          blk(SSU2Payload.BLOCK_OPTIONS, options(16)));
         r.reset();
         assertEquals(2, SSU2Payload.processPayload(CTX, r, hs, 0, hs.length, true, null));
-        assertTrue(r.events.get(1), r.events.get(1).equals("options:true:09"));
+        assertTrue(r.events.get(1), r.events.get(1).startsWith("options:true:0102030405060708090a0b0c"));
+    }
+
+    /**
+     * An OPTIONS block body of the given length, counting up from 1.
+     *
+     * @param len number of option bytes
+     * @return that many bytes, 1 through len, so a truncated block is visible in
+     *         the hex the test asserts on
+     */
+    private static byte[] options(int len) {
+        byte[] rv = new byte[len];
+        for (int i = 0; i < len; i++)
+            rv[i] = (byte) (i + 1);
+        return rv;
+    }
+
+    /**
+     * An OPTIONS block shorter than the 12 bytes the specification gives it is
+     * rejected before any callback sees it, and the minimum length itself passes.
+     */
+    @Test
+    public void testParseOptionsTooShort() throws Exception {
+        Recorder r = new Recorder();
+        // 3 bytes: less than the four padding limits, two dummy rates and two delays
+        byte[] f = blk(SSU2Payload.BLOCK_OPTIONS, new byte[] {1, 2, 3});
+        try {
+            process(r, f, false);
+            fail("expected PayloadFaultException");
+        } catch (PayloadFaultException pfe) {
+            assertEquals(PayloadFaultException.Fault.SHORT_OPTIONS, pfe.getFault());
+            assertTrue(pfe.getMessage(), pfe.getMessage().contains("shorter than 12 bytes"));
+        }
+        assertTrue(r.events.isEmpty());
+        // The minimum itself is accepted.
+        r.reset();
+        byte[] ok = blk(SSU2Payload.BLOCK_OPTIONS, options(SSU2Payload.OPTIONS_MIN_BYTES));
+        assertEquals(1, SSU2Payload.processPayload(CTX, r, ok, 0, ok.length, false, null));
+        assertEquals(1, r.events.size());
+    }
+
+    /**
+     * An ADDRESS block of the right length whose value is all zeros is a fault, in
+     * both address families, and nothing is delivered to the callback.
+     */
+    @Test
+    public void testParseAddressZeroAddress() throws Exception {
+        Recorder r = new Recorder();
+        // all-zero IP, real port
+        byte[] data = new byte[6];
+        System.arraycopy(be(2, 1234), 0, data, 0, 2);
+        byte[] f = blk(SSU2Payload.BLOCK_ADDRESS, data);
+        try {
+            process(r, f, false);
+            fail("expected PayloadFaultException");
+        } catch (PayloadFaultException pfe) {
+            assertEquals(PayloadFaultException.Fault.ZERO_ADDRESS, pfe.getFault());
+            assertTrue(pfe.getMessage(), pfe.getMessage().contains("all zeros"));
+        }
+        assertTrue(r.events.isEmpty());
+        // the IPv6 equivalent is the same fault
+        byte[] six = new byte[18];
+        System.arraycopy(be(2, 1234), 0, six, 0, 2);
+        try {
+            process(r, blk(SSU2Payload.BLOCK_ADDRESS, six), false);
+            fail("expected PayloadFaultException");
+        } catch (PayloadFaultException pfe) {
+            assertEquals(PayloadFaultException.Fault.ZERO_ADDRESS, pfe.getFault());
+        }
+    }
+
+    /**
+     * An ADDRESS block with a real host and a port of zero is a fault: there is no
+     * socket to send to.
+     */
+    @Test
+    public void testParseAddressZeroPort() throws Exception {
+        Recorder r = new Recorder();
+        byte[] data = new byte[6];
+        System.arraycopy(new byte[] {10, 0, 0, 1}, 0, data, 2, 4);
+        byte[] f = blk(SSU2Payload.BLOCK_ADDRESS, data);
+        try {
+            process(r, f, false);
+            fail("expected PayloadFaultException");
+        } catch (PayloadFaultException pfe) {
+            assertEquals(PayloadFaultException.Fault.NO_PORT, pfe.getFault());
+            assertTrue(pfe.getMessage(), pfe.getMessage().contains("no port"));
+        }
     }
 
     @Test
@@ -745,11 +833,11 @@ public class SSU2PayloadTest {
     public void testScanOrderDatetimeOptionsPadding() throws Exception {
         Recorder r = new Recorder();
         byte[] f = frame(blk(SSU2Payload.BLOCK_DATETIME, be(4, 1)),
-                         blk(SSU2Payload.BLOCK_OPTIONS, new byte[] {1, 2, 3}),
+                         blk(SSU2Payload.BLOCK_OPTIONS, options(12)),
                          blk(SSU2Payload.BLOCK_PADDING, new byte[0]));
         assertEquals(3, SSU2Payload.processPayload(CTX, r, f, 0, f.length, true, null));
         assertEquals("datetime:1000", r.events.get(0));
-        assertEquals("options:true:010203", r.events.get(1));
+        assertEquals("options:true:0102030405060708090a0b0c", r.events.get(1));
     }
 
     @Test

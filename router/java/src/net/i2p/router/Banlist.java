@@ -1318,11 +1318,40 @@ public class Banlist {
         if (!_enableBadPacketBan) return;
         if (_context.router().getUptime() < _startupGrace) return;
         ip = offenseIP(ip);
-        long now = _context.clock().now();
+        countOffense(ip, badPacketReason(version), null, null, _context.clock().now());
+    }
 
+    /**
+     * The ban reason for a bad-packet strike, with the offender's version when
+     * one is known.
+     *
+     * @param version router version info, or null
+     * @return the reason for the ban log and the blocklist entry
+     */
+    private static String badPacketReason(String version) {
+        return version != null ? "Sending bad packets (" + version + ')' : "Sending bad packets";
+    }
+
+    /**
+     * Count one offense against a source address and ban the address once the
+     * count reaches the threshold.
+     * <p>
+     * Shared by the bad-packet strikes and the protocol-fault strikes below, which
+     * differ only in whether the strike is optional and in what the ban says about
+     * the offender. Both feed one tracker, so a peer that is rude in both ways
+     * accumulates a single count, and the age sweep in {@code Cleanup} has one map
+     * to prune rather than two.
+     *
+     * @param ip the bare source address being counted, already through {@link #offenseIP(String)}
+     * @param reason the words for the ban, naming what the source did
+     * @param hash the peer's router hash for the ban log, or null when the source is not an authenticated peer
+     * @param ri the peer's RouterInfo for the ban log, or null when it is not held locally
+     * @param now current time in ms
+     */
+    private void countOffense(String ip, String reason, Hash hash, RouterInfo ri, long now) {
         long[] data = _badPacketIPs.get(ip);
         if (data == null) {
-            // First bad packet from this IP
+            // First offense from this source
             addFirstOffense(_badPacketIPs, ip, now);
             return;
         }
@@ -1337,26 +1366,24 @@ public class Banlist {
             data[1]++;
         }
 
-        if (data[1] >= _maxOffenses) {
-            // Ban the IP
-            String reason = "Sending bad packets";
-            if (version != null) {
-                reason += " (" + version + ")";
-            }
+        if (data[1] < _maxOffenses) {return;}
 
-            if (_log.shouldWarn()) {
-                _log.warn("Banning [" + ip + "] -> " + reason);
-            }
-
-            BanLogger banLogger = new BanLogger();
-            banLogger.initialize(_context);
-            banLogger.logBan(ip, reason, _badPacketDuration);
-
-            _context.blocklist().add(ip, reason);
-
-            // Remove from tracker
-            _badPacketIPs.remove(ip);
+        if (_log.shouldWarn()) {
+            _log.warn("Banning [" + ip + "] -> " + reason);
         }
+
+        BanLogger banLogger = new BanLogger();
+        banLogger.initialize(_context);
+        if (hash != null) {
+            banLogger.logBan(hash, ip, reason, _badPacketDuration, ri);
+        } else {
+            banLogger.logBan(ip, reason, _badPacketDuration);
+        }
+
+        _context.blocklist().add(ip, reason);
+
+        // Remove from tracker
+        _badPacketIPs.remove(ip);
     }
 
     /**
@@ -1382,39 +1409,37 @@ public class Banlist {
         RouterInfo ri = _context.netDb().lookupRouterInfoLocally(hash);
         String ip = offenseIP(observedIP);
         if (version == null && ri != null) {version = ri.getVersion();}
-        long now = _context.clock().now();
+        countOffense(ip, badPacketReason(version), hash, ri, _context.clock().now());
+    }
 
-        long[] data = _badPacketIPs.get(ip);
-        if (data == null) {
-            data = new long[] {now, 1};
-            _badPacketIPs.put(ip, data);
-            return;
-        }
-
-        if (now - data[0] > _offenseWindow) {
-            data[0] = now;
-            data[1] = 1;
-        } else {
-            data[1]++;
-        }
-
-        if (data[1] >= _maxOffenses) {
-            String reason = "Sending bad packets";
-            if (version != null) {
-                reason += " (" + version + ")";
-            }
-
-            if (_log.shouldWarn()) {
-                _log.warn("Banning [" + ip + "] -> " + reason);
-            }
-
-            BanLogger banLogger = new BanLogger();
-            banLogger.initialize(_context);
-            banLogger.logBan(hash, ip, reason, _badPacketDuration, ri);
-
-            _context.blocklist().add(ip, reason);
-            _badPacketIPs.remove(ip);
-        }
+    /**
+     * Record a protocol fault from an established peer: a payload block that is
+     * wrong on its face, an all-zeros address, a port of zero, an OPTIONS block
+     * shorter than the options it is defined to carry.
+     * <p>
+     * Not optional, unlike {@link #badPacket(Hash, String, String)}. A bad packet
+     * can be a version mismatch or a middlebox artifact, which is why that strike
+     * sits behind {@code router.banlist.enableBadPacketBan} and is off by default.
+     * These are values no peer has any reason to write, in a message we have
+     * already decrypted with that peer's own session keys, so they are charged the
+     * way a malformed NTCP introducer hash is charged in the netdb - unconditionally.
+     * The offense window, the threshold and the ban length are the bad-packet ones,
+     * so the tuning of every source-address strike stays in one place.
+     *
+     * @param hash Router hash of the peer the session is authenticated to (non-null)
+     * @param version router version info (may be null, falls back to RouterInfo version)
+     * @param observedIP address the packet arrived from, "1.2.3.4" or "1.2.3.4:5678" (non-null)
+     * @since 0.9.72+
+     */
+    public void protocolFault(Hash hash, String version, String observedIP) {
+        if (hash == null || observedIP == null) return;
+        if (_context.router().getUptime() < _startupGrace) return;
+        RouterInfo ri = _context.netDb().lookupRouterInfoLocally(hash);
+        String ip = offenseIP(observedIP);
+        if (version == null && ri != null) {version = ri.getVersion();}
+        String reason = version != null ? "Sending an unusable payload block (" + version + ')' :
+                                          "Sending an unusable payload block";
+        countOffense(ip, reason, hash, ri, _context.clock().now());
     }
 
     /**

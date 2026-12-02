@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import net.i2p.data.Hash;
+
 import org.junit.Assume;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -17,6 +19,10 @@ import org.junit.Test;
  * address carries a port, so a tracker keyed on "ip:port" costs one entry per
  * port, never matches the blocklist it feeds, and grows without limit under a
  * spoofed-source flood.
+ *
+ * <p>The protocol-fault strike joins the same tracker and is also tested here,
+ * because the difference between the two is the point: a bad packet is optional,
+ * a block that is wrong on its face is not.
  *
  * @since 0.9.72+
  */
@@ -148,5 +154,73 @@ public class OffenseTrackerTest {
         }
         assertTrue("address " + base + " should be blocklisted after " + Banlist.MAX_OFFENSES_DEFAULT +
                    " port hops", _blocklist.isBlocklisted(base));
+    }
+
+    /**
+     * A protocol fault is charged whether the optional bad-packet ban is on or
+     * off. A bad packet is ambiguous - a version mismatch or a middlebox artifact
+     * looks the same - which is why that strike sits behind a switch that is off by
+     * default. A payload block whose address is all zeros, or whose options are
+     * shorter than the twelve bytes the block is defined to carry, arrived in a
+     * message already decrypted with that peer's session keys, and no peer has a
+     * reason to write it, so it is charged unconditionally.
+     */
+    @Test
+    public void protocolFaultsAreNotGatedByTheOptionalBan() {
+        System.setProperty("router.banlist.enableBadPacketBan", "false");
+        try {
+            // A Banlist reads its switches in its constructor, so the tracker is
+            // rebuilt with the optional ban off.
+            Banlist bl = new Banlist(_context);
+            Hash peer = peerHash("protocol fault peer");
+            String faultIP = "198.51.100.61";
+            String badIP = "198.51.100.62";
+            for (int i = 0; i < Banlist.MAX_OFFENSES_DEFAULT; i++) {
+                bl.protocolFault(peer, null, faultIP);
+            }
+            assertTrue("address " + faultIP + " should be blocklisted by " +
+                       Banlist.MAX_OFFENSES_DEFAULT + " protocol faults with the optional ban off",
+                       _blocklist.isBlocklisted(faultIP));
+            // The same count of the ambiguous strike, from an authenticated peer,
+            // charges nobody while the switch is off.
+            for (int i = 0; i < Banlist.MAX_OFFENSES_DEFAULT; i++) {
+                bl.badPacket(peer, null, badIP);
+            }
+            assertFalse("address " + badIP + " should stay clear while the bad-packet ban is off",
+                        _blocklist.isBlocklisted(badIP));
+        } finally {
+            System.setProperty("router.banlist.enableBadPacketBan", "true");
+        }
+    }
+
+    /**
+     * A fault with no peer hash, or no observed address, charges nobody: the
+     * address the packet arrived on is what the count is kept against.
+     */
+    @Test
+    public void faultWithoutAnAddressChargesNobody() {
+        String ip = "198.51.100.63";
+        Hash peer = peerHash("protocol fault peer 2");
+        for (int i = 0; i < Banlist.MAX_OFFENSES_DEFAULT; i++) {
+            _banlist.protocolFault(null, null, ip);
+            _banlist.protocolFault(peer, null, null);
+        }
+        assertFalse("address " + ip + " has no hash to charge it to", _blocklist.isBlocklisted(ip));
+    }
+
+    /**
+     * A router hash the netdb does not hold, so the strike is charged on the
+     * observed address alone.
+     *
+     * @param tag distinct bytes per caller, padded to the hash length
+     * @return a hash with that tag in it
+     */
+    private static Hash peerHash(String tag) {
+        byte[] d = new byte[Hash.HASH_LENGTH];
+        byte[] t = tag.getBytes();
+        System.arraycopy(t, 0, d, 0, Math.min(t.length, d.length));
+        Hash h = new Hash();
+        h.setData(d);
+        return h;
     }
 }

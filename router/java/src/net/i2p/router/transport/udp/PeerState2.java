@@ -773,6 +773,8 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             } //// !_dead
 
             if (ackImmediate) {_ackTimer.scheduleImmediate();}
+        } catch (PayloadFaultException pfe) {
+            reportBlockFault(pfe, from);
         } catch (Exception e) {
             // Debug, not warn: an unparseable packet is remote junk, triggerable
             // per packet, and the frames are our own receive path. The debug
@@ -781,6 +783,35 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 _log.debug("[SSU] Unparseable packet from [" + from + "] -> Dropping it, " + len +
                            " bytes, " + DataHelper.messageOf(e));
             }
+        }
+    }
+
+    /**
+     * Report and charge one payload block that was wrong on its face.
+     * <p>
+     * Unlike the unparseable-packet case above, this one is not a mystery: the
+     * block parsed far enough to say what is wrong with it, and what is wrong is
+     * something the peer wrote. So it is reported at WARN, throttled, and the peer
+     * is charged for it. The strike goes to the address the packet arrived on, as
+     * for a bad data packet above - the hosts in the peer's own RouterInfo are the
+     * peer's to write, and banning one of them lets the peer get a stranger's
+     * address blocked while its own stays clean.
+     *
+     * @param pfe the fault, naming the block and what is wrong with it
+     * @param from source address the packet came from, or null if unknown
+     */
+    private void reportBlockFault(PayloadFaultException pfe, RemoteHostId from) {
+        _context.statManager().addRateData("udp.blockRejected", 1);
+        if (_log.shouldWarn()) {
+            _log.warnThrottled("ssu-bad-block",
+                               "[SSU] Rejecting a payload block -> " + pfe.getFault().words() +
+                               " * Peer [" + _remotePeer.toShortBase64() + ']');
+        }
+        byte[] ip = from != null ? from.getIP() : null;
+        if (ip == null) {return;}
+        String ipStr = Addresses.toString(ip);
+        if (!_context.blocklist().isBlocklisted(ipStr)) {
+            _context.banlist().protocolFault(_remotePeer, null, ipStr);
         }
     }
 
@@ -981,6 +1012,17 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
 
     /**
      * Process a received Options block.
+     * <p>
+     * Ignored. The specification allows an OPTIONS block in the data phase, to
+     * update the padding parameters of a live session, and we neither negotiate
+     * padding over SSU2 nor send such a block ourselves, so there is nothing to do
+     * with the bytes. A block too short to hold the options at all never reaches
+     * this callback: the parser rejects it as a
+     * {@link PayloadFaultException} first, and that is what gets reported and
+     * charged, in {@link #reportBlockFault}.
+     *
+     * @param options the option bytes, unused
+     * @param isHandshake always false here, this state is past the handshake
      */
     public void gotOptions(byte[] options, boolean isHandshake) {
         // No-op - intentionally empty
