@@ -586,7 +586,7 @@ public class TunnelPool {
      * nothing with enough life left to be advertised -- {@code pruneExcessTunnels}
      * only prunes once the pool exceeds target, and it skips anything recently
      * active, so a near-expiry tunnel is retained indefinitely and never counted
-     * as fresh by {@code countFreshTunnels}. The result is an inbound pool that
+     * as fresh by {@code countForFreshBuild}. The result is an inbound pool that
      * looks healthy by count and cannot sign a LeaseSet worth publishing.
      * <p>This field bridges that gap, by way of pruning only.
      * {@code RepublishLeaseSetJob} raises it when a mint is imminent and the
@@ -8080,8 +8080,12 @@ public class TunnelPool {
      * replacement window (BuildExecutor starts 330s out), so a pool at
      * target with aging leases never rebuilds on its own, and a re-mint
      * would re-sign the same near-expired leases.
-     * Respects the in-progress cap, the per-period dedup guard and pool
-     * backoff to avoid build storms.
+     * <p>
+     * Skipped outright when the pool is below target: the normal build pass is
+     * already filling it, and this one on top of that over-builds exactly when
+     * builds are failing — 4 builds from the collapse pass plus 2 more here,
+     * against a target of 3. Respects the in-progress cap, the per-period dedup
+     * guard and pool backoff to avoid build storms.
      */
     public void requestFreshTunnelBuild() {
         if (!isFreshBuildEligible()) {
@@ -8096,8 +8100,19 @@ public class TunnelPool {
         try {
             int target = getEffectiveTarget();
             long now = _context.clock().now();
-            int fresh = countFreshTunnels(now + getLeaseViabilityWindow(_context));
-            int deficit = target - fresh;
+            FreshBuildCounts counts = countForFreshBuild(now + getLeaseViabilityWindow(_context));
+            if (counts.total < target) {
+                // The pool is short of tunnels, not short of fresh ones, and the
+                // ordinary build pass is already filling it to target. Starting
+                // this pass on top of that stacked 2 more builds on the 4 a
+                // collapse pass had just started, against a target of 3.
+                if (_log.shouldDebug()) {
+                    _log.debug(toString() + " -> Skipping the fresh build, below target" +
+                               " * Tunnels: " + counts.total + " / " + target);
+                }
+                return;
+            }
+            int deficit = target - counts.fresh;
             if (deficit <= 0) {
                 return;
             }
@@ -8120,8 +8135,14 @@ public class TunnelPool {
             }
             _lastDeficitBuildTime = now;
             if (_log.shouldInfo()) {
-                _log.info(toString() + " -> Building " + needed +
-                          " replacements for aging leases * Fresh: " + fresh + " / " + target);
+                // Name the bucket the deficit actually came from. The row used to
+                // say "aging leases" for a pool whose tunnels had failed or
+                // failed their last test - 151 rows, and at 100s of pool age the
+                // leases could not have been aging.
+                String reason = counts.aging > 0 ? "aging leases" : "failed tunnels";
+                _log.info(toString() + " -> Building " + needed + " replacements for " + reason +
+                          " * Fresh: " + counts.fresh + " / " + target +
+                          (counts.failed > 0 ? " * Failed: " + counts.failed : ""));
             }
             buildReplacementTunnels(needed, false);
         } finally { _ensuringTunnels.set(false); }
@@ -8145,25 +8166,84 @@ public class TunnelPool {
     }
 
     /**
-     * Count tunnels whose lifetime still covers the lease viability window
-     * and which have not failed.
-     * @param freshUntil expiration cutoff for a tunnel to count as fresh
-     * @return the number of fresh tunnels
+     * Which bucket one tunnel falls in for the fresh-build pass.
+     *
+     * <p>A failed tunnel is counted as failed even when it is also short-lived:
+     * the pool is losing it either way, and the row that reports the pass has to
+     * say why the pool is short. Pure decision, so the boundary is unit-testable
+     * without a pool or a clock.
+     *
+     * @param failed the tunnel is marked failed
+     * @param testStatus the result of its last test round
+     * @param expiration when the tunnel ends, in ms
+     * @param freshUntil the expiry a tunnel must outlive to carry a full lease
+     * @return the bucket this tunnel belongs in
+     * @since 0.9.72+
      */
-    private int countFreshTunnels(long freshUntil) {
+    static FreshBuildBucket freshBuildBucket(boolean failed, TunnelTestStatus testStatus,
+                                             long expiration, long freshUntil) {
+        if (failed || testStatus == TunnelTestStatus.FAILED) {return FreshBuildBucket.FAILED;}
+        return expiration > freshUntil ? FreshBuildBucket.FRESH : FreshBuildBucket.AGING;
+    }
+
+    /**
+     * Which bucket a tunnel falls in for the fresh-build pass.
+     * @see #freshBuildBucket
+     * @since 0.9.72+
+     */
+    enum FreshBuildBucket {
+        /** Lives long enough to carry a full lease. */
+        FRESH,
+        /** Expires inside the lease viability window. */
+        AGING,
+        /** Marked failed, or failed its last test round. */
+        FAILED
+    }
+
+    /** What one sweep of the pool's tunnels found for the fresh-build pass. */
+    private static final class FreshBuildCounts {
+        /** Tunnels in the pool, whatever their state. */
+        private int total;
+        /** Tunnels that can still carry a full lease. */
+        private int fresh;
+        /** Tunnels expiring inside the lease viability window. */
+        private int aging;
+        /** Tunnels marked failed or failed by their last test round. */
+        private int failed;
+    }
+
+    /**
+     * Sweep the pool once and split it three ways for the fresh-build pass.
+     * <p>The pass used to count all three buckets as "not fresh" and blame
+     * aging in its row, which sent a reader after aging tunnels when the pool
+     * was actually full of broken ones.
+     *
+     * @param freshUntil the expiry a tunnel must outlive to carry a full lease
+     * @return the counts, gathered under the tunnels lock
+     * @since 0.9.72+
+     */
+    private FreshBuildCounts countForFreshBuild(long freshUntil) {
+        FreshBuildCounts counts = new FreshBuildCounts();
         _tunnelsLock.lock();
         try {
-            int fresh = 0;
             for (int i = 0; i < _tunnels.size(); i++) {
                 TunnelInfo t = _tunnels.get(i);
-                if (t.getExpiration() > freshUntil &&
-                    !t.getTunnelFailed() &&
-                    t.getTestStatus() != TunnelTestStatus.FAILED) {
-                    fresh++;
+                counts.total++;
+                switch (freshBuildBucket(t.getTunnelFailed(), t.getTestStatus(),
+                                         t.getExpiration(), freshUntil)) {
+                    case FRESH:
+                        counts.fresh++;
+                        break;
+                    case AGING:
+                        counts.aging++;
+                        break;
+                    case FAILED:
+                        counts.failed++;
+                        break;
                 }
             }
-            return fresh;
         } finally {_tunnelsLock.unlock();}
+        return counts;
     }
 
     /**
