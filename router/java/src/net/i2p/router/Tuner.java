@@ -11889,12 +11889,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class BuildFirstHopTimeoutParam extends BaseParam {
 
-        /** Creates the parameter that tunes the build first-hop delivery timeout in ms. */
+        /**
+         * Creates the parameter that tunes the build first-hop delivery
+         * timeout in ms. Its bounds are the band {@link BuildRequestor}
+         * enforces, not a range of its own: tuning outside it buys a value no
+         * dispatch will ever use.
+         */
         BuildFirstHopTimeoutParam() {
             super("i2p.tunnel.build.firstHopTimeout", "Build first-hop delivery timeout (ms)",
                   SUB_ROUTER,
 
-                  5000, 20000, 1000, "tunnel.buildFailFirstHop", _context);
+                  BuildRequestor.MIN_FIRST_HOP_TIMEOUT_MS, BuildRequestor.MAX_FIRST_HOP_TIMEOUT_MS, 1000,
+                  "tunnel.buildFailFirstHop", _context);
         }
 
         protected void applyValue(int value) {

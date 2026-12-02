@@ -101,17 +101,52 @@ public abstract class BuildRequestor {
     private static volatile int _tunedFirstHopTimeout = -1;
 
     /**
+     * The band the Tuner may move the first-hop timeout across, and the band
+     * the build executor keeps the timeout it dispatches with inside.
+     * <p>Those two used to declare their bounds separately - the Tuner tuned 5s
+     * to 20s while the executor clamped to 8s to 15s - so the tuner spent its
+     * whole range inside a band it could not reach, and the value it persisted
+     * read as a setting that was never in force. An explicit
+     * {@code i2p.tunnel.build.firstHopTimeout} in router.config is still used as
+     * written; the band constrains what the tuner and the adaptive step choose,
+     * not what the operator ordered.
+     *
+     * @since 0.9.72+
+     */
+    public static final int MIN_FIRST_HOP_TIMEOUT_MS = 8 * 1000;
+
+    /** Upper bound of the first-hop timeout band, see {@link #MIN_FIRST_HOP_TIMEOUT_MS}. @since 0.9.72+ */
+    public static final int MAX_FIRST_HOP_TIMEOUT_MS = 15 * 1000;
+
+    /**
+     * Bring a requested first-hop timeout into the enforced band.
+     * <p>A negative value is the "nothing tuned yet" sentinel and is passed
+     * through unchanged, so clearing the override still works.
+     *
+     * @param ms the timeout asked for, in milliseconds, or negative for none
+     * @return the timeout inside {@link #MIN_FIRST_HOP_TIMEOUT_MS} and
+     *         {@link #MAX_FIRST_HOP_TIMEOUT_MS}, or the negative input
+     * @since 0.9.72+
+     */
+    static int clampFirstHopTimeout(int ms) {
+        return ms < 0 ? ms : Math.max(MIN_FIRST_HOP_TIMEOUT_MS, Math.min(MAX_FIRST_HOP_TIMEOUT_MS, ms));
+    }
+
+    /**
      * Set the build request timeout (called by Tuner).
      * @param ms the build request timeout in ms
      * @since 0.9.71+
      */
     public static void setRequestTimeout(int ms) { _tunedRequestTimeout = ms; }
     /**
-     * Set the first-hop timeout (called by Tuner).
+     * Set the first-hop timeout (called by Tuner). Clamped to the band the
+     * executor enforces, so a Tuner range wider than that band cannot ask for a
+     * timeout no build will ever use.
+     *
      * @param ms the first-hop timeout in ms
      * @since 0.9.71+
      */
-    public static void setFirstHopTimeout(int ms) { _tunedFirstHopTimeout = ms; }
+    public static void setFirstHopTimeout(int ms) { _tunedFirstHopTimeout = clampFirstHopTimeout(ms); }
 
     /**
      * Refresh the cached build configuration from properties at most once
@@ -181,6 +216,11 @@ public abstract class BuildRequestor {
      * How long the OutNetMessage for the first hop gets before
      * TunnelBuildFirstHopFailJob fires. Shorter than request timeout
      * so first-hop failure is detected before the full build timeout.
+     * <p>A Tuner override is inside {@link #MIN_FIRST_HOP_TIMEOUT_MS} and
+     * {@link #MAX_FIRST_HOP_TIMEOUT_MS} because it is clamped when it is set. A
+     * router.config value is returned as written - an operator setting is not
+     * second-guessed here - and the build executor's adaptive step keeps the
+     * timeout it actually dispatches with inside the band.
      *
      * @param ctx the router context
      * @return first hop timeout in ms

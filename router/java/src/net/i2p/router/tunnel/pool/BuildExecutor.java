@@ -1604,10 +1604,15 @@ public class BuildExecutor implements Runnable {
     private static final double THROTTLE_FLOOR_RATIO = 0.60;
     /**  Base concurrency is restored in 1/THROTTLE_RESTORE_DIVISOR steps  @since 0.9.71+. */
     private static final int THROTTLE_RESTORE_DIVISOR = 16;
-    /**  Lower bound on the adaptive first-hop timeout, in milliseconds  @since 0.9.72+. */
-    static final long MIN_ADAPTIVE_FIRST_HOP_MS = 8 * 1000L;
-    /**  Upper bound on the adaptive first-hop timeout, in milliseconds  @since 0.9.72+. */
-    static final long MAX_ADAPTIVE_FIRST_HOP_MS = 15 * 1000L;
+    /**
+     * Lower bound on the adaptive first-hop timeout, in milliseconds. Taken from
+     * the band {@link BuildRequestor} enforces, so the Tuner, this adaptive step
+     * and the value actually used by a dispatch cannot drift apart.
+     * @since 0.9.72+
+     */
+    static final long MIN_ADAPTIVE_FIRST_HOP_MS = BuildRequestor.MIN_FIRST_HOP_TIMEOUT_MS;
+    /** Upper bound on the adaptive first-hop timeout, see {@link #MIN_ADAPTIVE_FIRST_HOP_MS}. @since 0.9.72+ */
+    static final long MAX_ADAPTIVE_FIRST_HOP_MS = BuildRequestor.MAX_FIRST_HOP_TIMEOUT_MS;
 
     /**
      * Calculate adaptive timeout based on tunnel characteristics and network conditions.
