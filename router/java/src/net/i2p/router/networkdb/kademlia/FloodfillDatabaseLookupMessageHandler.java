@@ -191,7 +191,13 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
                 if (!isDirect) {
                     message.append(" * Reply tunnel: ").append(dlm.getReplyTunnel().getTunnelId());
                 }
-                _log.warn(message.toString());
+                // One row per peer, not one per lookup. A peer over the limit
+                // sends several lookups and they land on different packet
+                // handler threads in the same millisecond, so each sees an
+                // unbanned peer and writes its own row. The ban is per peer and
+                // the rate limits are global, so the repeat adds only the type
+                // word: 20 ban rows in 27 minutes, 6 of them same-peer repeats.
+                _log.warnThrottled(lookupBanLogKey(fromBase64), message.toString());
             }
 
             _context.statManager().addRateData("netDb.lookupsDropped", 1);
@@ -219,6 +225,23 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
                                          dlm.getReplyTunnel()));
         }
         return new HandleFloodfillDatabaseLookupMessageJob(_context, dlm, from, fromHash, _msgIDBloomXor);
+    }
+
+    /**
+     * The key the ban row collapses repeats under: the peer alone, not the peer
+     * and the lookup type. A peer over the lookup limit sends several lookups at
+     * once, they are handled on different packet-handler threads within the same
+     * millisecond, and each one writes a row. The ban is per peer and the rate
+     * limits the row prints are global, so a second row adds only the type word
+     * - 20 ban rows in 27 minutes, 6 of them same-peer repeats.
+     *
+     * @param fromBase64 the claimed sender's identity in Base 64, at least six
+     *                   characters, the same six the row itself shows
+     * @return the throttle key for this peer's ban rows
+     * @since 0.9.72+
+     */
+    static String lookupBanLogKey(String fromBase64) {
+        return "netdb-lookup-ban-" + fromBase64.substring(0, 6);
     }
 
     /**
