@@ -1394,7 +1394,7 @@ public class EepGet {
      */
     static String failureReason(Throwable t, long inactivityMs) {
         String msg = t.getMessage();
-        if (msg != null && !msg.isEmpty()) {return cut(msg);}
+        if (msg != null && !msg.isEmpty()) {return cut(briefReason(msg));}
         // Message-less is the normal shape of the JDK's socket exceptions, so
         // the type carries the meaning - named in words, because a class name
         // in a log line is a fact the reader has to look up.
@@ -1405,6 +1405,22 @@ public class EepGet {
         if (t instanceof SocketException) {return "Socket error";}
         String name = t.getClass().getSimpleName();
         return cut(!name.isEmpty() ? name : t.getClass().getName());
+    }
+
+    /**
+     * Drop the streaming detail from a connect failure. The streaming layer
+     * reports which leg of its handshake died - "Connection timed out: SYN not
+     * acknowledged" - and a fetch acts the same way whichever leg it was: the
+     * peer did not answer. The full message stays on the exception for the
+     * tunnel and SAM clients that do branch on it.
+     *
+     * @param msg the exception message, non-null and non-empty
+     * @return the message, without a trailing streaming handshake clause
+     * @since 0.9.72+
+     */
+    static String briefReason(String msg) {
+        int i = msg.indexOf(": SYN ");
+        return i > 0 ? msg.substring(0, i) : msg;
     }
 
     /**

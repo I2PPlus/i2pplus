@@ -16,8 +16,9 @@ import org.junit.Test;
  * The reason string EepGet prints for a failed fetch, and the URL label that
  * sits beside it. A bare "-&gt; null" carries no information, and a class name
  * is a fact the reader has to look up, so a message-less socket exception is
- * named in words. A message is used as supplied, cut to a length that keeps one
- * log line one line.
+ * named in words. A message is used as supplied, less a streaming handshake
+ * clause a fetch cannot act on, cut to a length that keeps one log line one
+ * line.
  *
  * @since 0.9.72+
  */
@@ -30,8 +31,33 @@ public class EepGetFailureReasonTest {
 
     @Test
     public void messageUsedWhenPresent() {
-        assertEquals("Connection timed out: SYN not acknowledged",
+        assertEquals("Connection reset",
+                     EepGet.failureReason(new IOException("Connection reset"), THIRTY_S));
+    }
+
+    /**
+     * A fetch cannot act on which leg of the streaming handshake died, and the
+     * clause is what pushes the line past the limit beside a long tracker URL.
+     */
+    @Test
+    public void streamingHandshakeDetailDropped() {
+        assertEquals("Connection timed out",
                      EepGet.failureReason(new IOException("Connection timed out: SYN not acknowledged"), THIRTY_S));
+    }
+
+    /**
+     * Only a streaming status suffix is cut - a mention of the word mid-sentence
+     * and a clause with nothing before it are both kept whole.
+     */
+    @Test
+    public void briefReasonCutsOnlyTheStreamingClause() {
+        assertEquals("Connection timed out",
+                     EepGet.briefReason("Connection timed out: SYN not acknowledged"));
+        assertEquals("Connection reset", EepGet.briefReason("Connection reset"));
+        // Not a status suffix - a mention of the word mid-sentence stays.
+        assertEquals("No SYN in the payload", EepGet.briefReason("No SYN in the payload"));
+        // A clause at the very front would leave nothing, so the message is kept.
+        assertEquals(": SYN not acknowledged", EepGet.briefReason(": SYN not acknowledged"));
     }
 
     @Test
