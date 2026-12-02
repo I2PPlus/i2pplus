@@ -658,7 +658,7 @@ class OutboundNTCP2State implements EstablishState {
                     _banLogger.logBan(_con.getRemotePeer().calculateHash(), ipPort, "Excessive clock skew: " + DataHelper.formatDuration(diff), 0);
                     _context.banlist().banlistRouter(DataHelper.formatDuration(diff),
                                                      _con.getRemotePeer().calculateHash(),
-                                                     " <b>➜</b> Excessive clock skew ({0})");  // _x in IES
+                                                     "Excessive clock skew ({0})");  // _x in IES
                     _transport.setLastBadSkew(_peerSkew);
                     return;
                 }
