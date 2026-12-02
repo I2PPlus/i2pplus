@@ -47,11 +47,11 @@ public class ThinPoolLogState {
      * @param poolName pool name as produced by {@code TunnelPool.toString()}
      * @param healthy current healthy tunnel count
      * @param target desired healthy tunnel count
-     * @return the message, counts first, the pool on a continuation line
+     * @return the message, the pool named first, on one line
      * @since 0.9.71+
      */
     public static String formatThinPool(String poolName, int healthy, int target) {
         return poolName + " is thin -> Building on the fast path * Tunnels: " +
-               healthy + '/' + target + " healthy" + ;
+               healthy + '/' + target + " healthy";
     }
 }

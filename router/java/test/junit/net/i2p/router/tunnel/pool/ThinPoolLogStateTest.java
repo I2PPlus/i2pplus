@@ -16,11 +16,24 @@ import static org.junit.Assert.*;
  */
 public class ThinPoolLogStateTest {
 
+    /**
+     * Runs the cases. Each one calls the static policy directly, so the fixture
+     * itself holds nothing.
+     */
+    public ThinPoolLogStateTest() {
+    }
+
+    /**
+     * With nothing warned yet, the first observation of any count is reported.
+     */
     @Test
     public void firstObservationAlwaysLogs() {
         assertTrue(ThinPoolLogState.shouldLog(ThinPoolLogState.NEVER_WARNED, 2));
     }
 
+    /**
+     * An unchanged healthy count is not news, however often the pool is asked.
+     */
     @Test
     public void repeatedUnchangedCountIsSuppressed() {
         // The regression this guards: 734 identical (2/8) lines in 30 minutes.
@@ -28,12 +41,19 @@ public class ThinPoolLogStateTest {
         assertFalse(ThinPoolLogState.shouldLog(2, 2));
     }
 
+    /**
+     * Losing a tunnel and gaining one back are both changes, so both are reported.
+     */
     @Test
     public void changeInEitherDirectionLogs() {
         assertTrue("degradation is news", ThinPoolLogState.shouldLog(2, 1));
         assertTrue("recovery is news", ThinPoolLogState.shouldLog(1, 2));
     }
 
+    /**
+     * Returning to a count already reported earlier is still a change, and is
+     * reported.
+     */
     @Test
     public void returnToAPreviouslySeenCountLogs() {
         // Otherwise a regression-recovery-regression cycle would go silent, which is
@@ -42,6 +62,10 @@ public class ThinPoolLogStateTest {
         assertTrue(ThinPoolLogState.shouldLog(1, 2));
     }
 
+    /**
+     * A pool with no healthy tunnels is reported once, then held quiet until the
+     * count moves.
+     */
     @Test
     public void zeroLogsOnceThenSuppresses() {
         // healthy==0 is the genuine-collapse case; it must not be the noisy one.
@@ -49,6 +73,9 @@ public class ThinPoolLogStateTest {
         assertFalse(ThinPoolLogState.shouldLog(0, 0));
     }
 
+    /**
+     * A thousand ticks with the same healthy count emit one line between them.
+     */
     @Test
     public void tickStormProducesExactlyOneLine() {
         // Simulates the observed traffic: same count, hundreds of calls.
@@ -63,6 +90,10 @@ public class ThinPoolLogStateTest {
         assertEquals("a thousand identical ticks must produce one line", 1, emitted);
     }
 
+    /**
+     * A sequence of changing counts emits one line per change and none for a
+     * repeat.
+     */
     @Test
     public void changingCountsProduceOneLineEach() {
         int last = ThinPoolLogState.NEVER_WARNED;
@@ -80,6 +111,10 @@ public class ThinPoolLogStateTest {
         assertEquals("each change logs, including a return to a seen value", 5, emitted);
     }
 
+    /**
+     * The thin-pool line names the pool and carries both the healthy and the
+     * target counts.
+     */
     @Test
     public void messageCarriesBothCounts() {
         String msg = ThinPoolLogState.formatThinPool("Outbound Client Pool", 2, 8);
