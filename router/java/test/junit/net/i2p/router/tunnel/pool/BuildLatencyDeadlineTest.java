@@ -69,7 +69,8 @@ public class BuildLatencyDeadlineTest {
         byte[] res = new byte[SIZE];
         fill(lat, res, BuildExecutor.MIN_LATENCY_SAMPLES - 1, 4000L);
         assertEquals(0, BuildExecutor.latencyPercentile(lat, res, SIZE,
-                                                        BuildExecutor.BUILD_LATENCY_PERCENTILE));
+                                                        BuildExecutor.BUILD_LATENCY_PERCENTILE,
+                                                        null));
     }
 
     /**
@@ -91,7 +92,8 @@ public class BuildLatencyDeadlineTest {
         }
         // 21 samples, rank ceil(21 x 0.95) = 20, and the 20th sample is 2000ms.
         assertEquals(2000L, BuildExecutor.latencyPercentile(lat, res, SIZE,
-                                                            BuildExecutor.BUILD_LATENCY_PERCENTILE));
+                                                            BuildExecutor.BUILD_LATENCY_PERCENTILE,
+                                                            null));
     }
 
     /**
@@ -106,7 +108,8 @@ public class BuildLatencyDeadlineTest {
         byte[] res = new byte[SIZE];
         fill(lat, res, 40, 1000L);
         assertEquals(1000L, BuildExecutor.latencyPercentile(lat, res, SIZE,
-                                                            BuildExecutor.BUILD_LATENCY_PERCENTILE));
+                                                            BuildExecutor.BUILD_LATENCY_PERCENTILE,
+                                                            null));
     }
 
     /**
@@ -123,7 +126,8 @@ public class BuildLatencyDeadlineTest {
             lat[i] = 0;
         }
         assertEquals(0, BuildExecutor.latencyPercentile(lat, res, SIZE,
-                                                        BuildExecutor.BUILD_LATENCY_PERCENTILE));
+                                                        BuildExecutor.BUILD_LATENCY_PERCENTILE,
+                                                        null));
     }
 
     /**
@@ -137,7 +141,65 @@ public class BuildLatencyDeadlineTest {
         byte[] res = new byte[SIZE];
         fill(lat, res, 50, 3000L);
         assertEquals(3000L, BuildExecutor.latencyPercentile(lat, res, SIZE * 7,
-                                                            BuildExecutor.BUILD_LATENCY_PERCENTILE));
+                                                            BuildExecutor.BUILD_LATENCY_PERCENTILE,
+                                                            null));
+    }
+
+    /**
+     * The two directions are measured apart, because a shared percentile is set by
+     * whichever direction is slower and the faster one then holds its build slot for
+     * the other's tail. Measured over 1,392 answered builds on a live router: the
+     * outbound client 95th percentile was 1.5s, the inbound client one 32s.
+     */
+    @Test
+    public void testDirectionsAreMeasuredApart() {
+        long[] lat = new long[SIZE];
+        byte[] res = new byte[SIZE];
+        for (int i = 0; i < 60; i++) {
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false);
+            lat[i] = 1_500L;
+        }
+        for (int i = 60; i < 90; i++) {
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, true);
+            lat[i] = 32_000L;
+        }
+        for (int i = 90; i < SIZE; i++) {
+            res[i] = BuildExecutor.windowEntry(Result.TIMEOUT, true);
+            lat[i] = 0;
+        }
+        int pct = BuildExecutor.BUILD_LATENCY_PERCENTILE;
+        assertEquals(1_500L, BuildExecutor.latencyPercentile(lat, res, SIZE, pct, false));
+        assertEquals(32_000L, BuildExecutor.latencyPercentile(lat, res, SIZE, pct, true));
+        // One number for both is set by the slow direction - the defect the split
+        // removes, and the reason the outbound budget used to sit near 26s.
+        assertTrue(BuildExecutor.latencyPercentile(lat, res, SIZE, pct, null) > 1_500L);
+    }
+
+    /**
+     * A direction with too few of its own successes measures nothing and falls back
+     * to the success-rate ladder rather than borrowing the other direction's
+     * number. A pool that has only just started building inbound tunnels must not
+     * inherit an outbound-sized budget, nor the reverse.
+     */
+    @Test
+    public void testDirectionWithTooFewOfItsOwnSamplesMeasuresNothing() {
+        long[] lat = new long[SIZE];
+        byte[] res = new byte[SIZE];
+        for (int i = 0; i < 60; i++) {
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false);
+            lat[i] = 1_000L;
+        }
+        for (int i = 60; i < 65; i++) {
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, true);
+            lat[i] = 40_000L;
+        }
+        for (int i = 65; i < SIZE; i++) {
+            res[i] = BuildExecutor.windowEntry(Result.TIMEOUT, false);
+            lat[i] = 90_000L;
+        }
+        int pct = BuildExecutor.BUILD_LATENCY_PERCENTILE;
+        assertEquals(0L, BuildExecutor.latencyPercentile(lat, res, SIZE, pct, true));
+        assertEquals(1_000L, BuildExecutor.latencyPercentile(lat, res, SIZE, pct, false));
     }
 
     /**

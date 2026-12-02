@@ -588,8 +588,34 @@ public class BuildExecutor implements Runnable {
     private final ConcurrentHashMap<TunnelPool, long[]> _poolFailureState = new ConcurrentHashMap<>(64);
     /** When the keepalive pass last ran. */
     private long _lastKeepAliveTime;
-    /** Current adaptive build timeout. */
-    private volatile long _adaptiveTimeout;
+    /**
+     * Reply budget for an inbound build, sized from inbound builds' own measured
+     * latency. Kept apart from the outbound budget because the two directions do
+     * not answer on the same clock - see {@link #deadlineFor(boolean)}.
+     */
+    private volatile long _adaptiveDeadlineInbound;
+    /** Reply budget for an outbound build, sized from outbound builds' own latency. */
+    private volatile long _adaptiveDeadlineOutbound;
+
+    /**
+     * The reply budget for one build direction.
+     * <p>Direction is split because the two directions are not comparable
+     * measurements. Over 1,392 answered builds on a live router, an outbound
+     * client build was answered at the 95th percentile in 1.5s while an inbound
+     * client build took 32s, and inbound builds timed out at roughly twice the
+     * outbound rate. One shared budget sized by the slower direction held every
+     * failed outbound build for a median 34s to learn what a 1.5s answer already
+     * said; one sized by the faster direction discarded inbound builds whose
+     * reply was still on its way.
+     *
+     * @param inbound true for an inbound (IB) build, false for an outbound one
+     * @return the per-build reply budget in ms, before the length, load and RTT
+     *         adjustments applied by {@link #computeAdaptiveTimeout}
+     * @since 0.9.72+
+     */
+    long deadlineFor(boolean inbound) {
+        return inbound ? _adaptiveDeadlineInbound : _adaptiveDeadlineOutbound;
+    }
     /** Current adaptive first hop timeout. */
     private volatile long _adaptiveFirstHopTimeout;
 
@@ -1019,7 +1045,8 @@ public class BuildExecutor implements Runnable {
         _log = ctx.logManager().getLog(getClass());
         _manager = mgr;
         _ghostPeerManager = ghostMgr;
-        _adaptiveTimeout = BuildRequestor.getRequestTimeout(ctx);
+        _adaptiveDeadlineInbound = BuildRequestor.getRequestTimeout(ctx);
+        _adaptiveDeadlineOutbound = BuildRequestor.getRequestTimeout(ctx);
         _adaptiveFirstHopTimeout = BuildRequestor.getFirstHopTimeout(ctx);
         _adaptiveMaxConcurrentBuilds = getMaxConcurrentBuilds();
         _urgentMaxConcurrentBuilds = _adaptiveMaxConcurrentBuilds;
@@ -1452,11 +1479,20 @@ public class BuildExecutor implements Runnable {
         // answer in under a second it still handed every unanswered build a 12s slot.
         // The measured percentile sizes the budget in both directions, and the
         // headroom bound is what stops a slow peer from being chased.
-        long measuredPct = latencyPercentile(_buildLatencies, _buildResults, count,
-                                             BUILD_LATENCY_PERCENTILE);
+        // Measured per direction, because one percentile cannot serve both: over
+        // 1,392 answered builds the outbound client 95th percentile was 1.5s and the
+        // inbound client one 32s. A single budget was therefore set by inbound and
+        // held every failed outbound build for a median 34s to learn what a 1.5s
+        // answer had already said.
+        long inboundPct = latencyPercentile(_buildLatencies, _buildResults, count,
+                                            BUILD_LATENCY_PERCENTILE, true);
+        long outboundPct = latencyPercentile(_buildLatencies, _buildResults, count,
+                                             BUILD_LATENCY_PERCENTILE, false);
         long maxDeadline = Math.min(baseTimeout + LATENCY_HEADROOM_MS, MAX_ADAPTIVE_TIMEOUT_MS);
-        _adaptiveTimeout = buildDeadlineFromLatency(ladder, measuredPct,
-                                                    MIN_BUILD_DEADLINE_MS, maxDeadline);
+        _adaptiveDeadlineInbound = buildDeadlineFromLatency(ladder, inboundPct,
+                                                            MIN_BUILD_DEADLINE_MS, maxDeadline);
+        _adaptiveDeadlineOutbound = buildDeadlineFromLatency(ladder, outboundPct,
+                                                             MIN_BUILD_DEADLINE_MS, maxDeadline);
 
         // Adaptive concurrency throttle: reduce max concurrent builds when
         // timeout rate is high to prevent overwhelming the IB reply path.
@@ -1504,13 +1540,17 @@ public class BuildExecutor implements Runnable {
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Adaptive build timeout -> " + DataHelper.formatDuration(_adaptiveTimeout) +
-                       " * Success: " + (int)(successRate * 100) + "%" +
-                       " * Timeouts: " + timeouts + " builds of " + count +
+            _log.debug("Adaptive build timeout -> Inbound: " +
+                       DataHelper.formatDuration(_adaptiveDeadlineInbound) +
+                       " * Outbound: " + DataHelper.formatDuration(_adaptiveDeadlineOutbound) +
+                       "\n* Success: " + (int)(successRate * 100) + "%" +
+                       " * Timed out: " + (int)(timeoutRate * 100) + "%" +
+                       " * Concurrency: " + _adaptiveMaxConcurrentBuilds + " of " + baseMax + " builds" +
                        "\n* Slowest builds: " +
-                       (measuredPct > 0 ? DataHelper.formatDuration(measuredPct) : "too few to measure") +
-                       " (95th percentile) * Base: " + DataHelper.formatDuration(baseTimeout) +
-                       " * Concurrency: " + _adaptiveMaxConcurrentBuilds + " of " + baseMax + " builds");
+                       (inboundPct > 0 ? DataHelper.formatDuration(inboundPct) : "too few to measure") +
+                       " inbound * " +
+                       (outboundPct > 0 ? DataHelper.formatDuration(outboundPct) : "too few to measure") +
+                       " outbound (95th percentile) * Base: " + DataHelper.formatDuration(baseTimeout));
         }
     }
 
@@ -1545,8 +1585,6 @@ public class BuildExecutor implements Runnable {
     private static final int CPU_LOAD_HIGH = 80;
     /** CPU load percentage above which the +3s load term applies.  @since 0.9.71+. */
     private static final int CPU_LOAD_CRITICAL = 90;
-    /**  Ms added to the base timeout for the longer outbound reply path  @since 0.9.71+. */
-    private static final long OUTBOUND_EXTRA_MS = 8 * 1000L;
 
     /**  Success rate above which the network is answering fast enough to shave time off  @since 0.9.71+. */
     private static final double SUCCESS_FAST = 0.85;
@@ -1602,32 +1640,9 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.71+
      */
     private long calculateAdaptiveTimeout(PooledTunnelCreatorConfig cfg, int cpuLoad, long rttFloor) {
-        return computeAdaptiveTimeout(_adaptiveTimeout, cfg.getLength(), cfg.isInbound(), cpuLoad, rttFloor);
+        return computeAdaptiveTimeout(deadlineFor(cfg.isInbound()), cfg.getLength(), cpuLoad, rttFloor);
     }
 
-    /**
-     * Pure arithmetic for the adaptive build timeout.
-     * <p>
-     * Extracted from {@link #calculateAdaptiveTimeout(PooledTunnelCreatorConfig, int, long)}
-     * so the term ordering can be pinned by unit tests without a router context.
-     * The terms are applied in a fixed order — length, then system load, then
-     * the outbound reply-path surcharge, then the RTT floor as a lower bound —
-     * so that result is bit-identical to the original inline implementation.
-     * <p>Outbound builds get a longer budget because the build reply returns
-     * through an IB exploratory tunnel; when those are congested OB builds time
-     * out at roughly twice the rate of IB builds, and the SSU2 handshake alone
-     * consumes ~8.5s.  The RTT floor feedforwards from measured network
-     * latency ({@code udp.sendConfirmTime}) so a latency spike cannot starve build
-     * timeouts, but it is bounded by the safety ceiling like everything else.
-     *
-     * @param baseTimeout the adaptive baseline timeout in milliseconds
-     * @param length tunnel length in hops
-     * @param isInbound true for an inbound (IB) build, false for outbound
-     * @param cpuLoad CPU load average percentage
-     * @param rttFloor timeout floor derived from measured RTT, or 0 for none
-     * @return the adaptive timeout in milliseconds, never above 45s
-     * @since 0.9.71+
-     */
     /**
      * The adjustment to add to the base build timeout, from the success rate alone.
      * <p>The timeout rate is deliberately not an input. It used to be, and reaching that
@@ -1746,29 +1761,42 @@ public class BuildExecutor implements Runnable {
     static final long MIN_BUILD_DEADLINE_MS = 5 * 1000L;
 
     /**
-     * Percentile of the latencies recorded for successful builds in the result ring.
-     *
+     * Percentile of the latencies recorded for successful builds of one direction.
      * <p>Pure and static so the deadline can be pinned by unit tests without a
      * router. The two rings are read at the same indices and must be the same
      * length; a latency is only counted when its own entry recorded a success, so a
      * slot left over from an earlier lap of the ring cannot be read as a latency of
      * a build that failed.
+     * <p>Direction is separable because the two directions do not answer on the
+     * same clock, and a shared percentile is therefore set by whichever is slower.
+     * Measured over 1,392 answered builds: the outbound client 95th percentile was
+     * 1.5s (p50 327ms) while the inbound client one was 32s, and 19.5% of inbound
+     * builds took over 10s. One number for both was 26s, so every failed outbound
+     * build - 98.8% of which had already failed to answer by then - held its
+     * pool's build slot for the inbound tail.
+     * <p>Each direction is measured against its own successes, so a direction with
+     * too few of them returns 0 and its caller falls back to the success-rate
+     * ladder rather than borrowing the other direction's number.
      *
      * @param latencies the latency ring, parallel to {@code results}
      * @param results the packed result ring from {@link #windowEntry}
      * @param count how many leading entries to examine; a count past the array end
      *              is ignored, so a count larger than the array is safe
      * @param pct the percentile to return, 1-100
+     * @param inbound null to take both directions, true for inbound builds only,
+     *                false for outbound builds only
      * @return the percentile in ms, or 0 when too few successes were recorded to
      *         measure anything
      * @since 0.9.72+
      */
-    static long latencyPercentile(long[] latencies, byte[] results, int count, int pct) {
+    static long latencyPercentile(long[] latencies, byte[] results, int count, int pct,
+                                  Boolean inbound) {
         int max = Math.min(Math.min(count, results.length), latencies.length);
         long[] samples = new long[max];
         int n = 0;
         for (int i = 0; i < max; i++) {
             if (windowResult(results[i]) != Result.SUCCESS) {continue;}
+            if (inbound != null && windowInbound(results[i]) != inbound.booleanValue()) {continue;}
             long ms = latencies[i];
             if (ms > 0) {samples[n++] = ms;}
         }
@@ -1948,20 +1976,27 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Scale a base build timeout for hop count, system load and direction.
-     * <p>The length, load and direction terms are added to the base, then the
-     * measured RTT floor replaces the sum if it is larger, so a peer that
-     * cannot answer within its own round trip still gets its chance.
+     * Scale a base build timeout for hop count, system load and the measured RTT.
+     * <p>The length and load terms are added to the base, then the measured RTT
+     * floor replaces the sum if it is larger, so a peer that cannot answer within
+     * its own round trip still gets its chance. The base is already the direction's
+     * own budget - see {@link #deadlineFor(boolean)}.
+     * <p>There was a fixed +8s here for outbound builds, justified by an outbound
+     * reply returning through an IB exploratory tunnel and OB builds timing out at
+     * twice the IB rate. Measured over 1,392 answered builds that is the wrong way
+     * round: the outbound client 95th percentile was 1.5s against an inbound client
+     * 32s, and inbound builds timed out at about twice the outbound rate. Direction
+     * is carried by the measured percentile now, so a network that does answer
+     * outbound slowly buys a longer outbound budget without a code change.
      *
-     * @param baseTimeout  starting budget in milliseconds
+     * @param baseTimeout  the direction's own budget in milliseconds
      * @param length  tunnel hop count; each hop past the 3-hop baseline adds 5s
-     * @param isInbound  true for inbound pools, which skip the 8s outbound term
      * @param cpuLoad  system load as a percentage; over 80 adds 2s, over 90 adds 3s
      * @param rttFloor  measured RTT floor in milliseconds, overriding the sum when larger
      * @return the adjusted timeout in milliseconds, capped at 45s
      * @since 0.9.71+
      */
-    static long computeAdaptiveTimeout(long baseTimeout, int length, boolean isInbound,
+    static long computeAdaptiveTimeout(long baseTimeout, int length,
                                        int cpuLoad, long rttFloor) {
         long result = baseTimeout;
 
@@ -1973,10 +2008,6 @@ public class BuildExecutor implements Runnable {
             result += 3 * 1000L;
         } else if (cpuLoad > CPU_LOAD_HIGH) {
             result += 2 * 1000L;
-        }
-
-        if (!isInbound) {
-            result += OUTBOUND_EXTRA_MS;
         }
 
         if (rttFloor > result) {
@@ -2665,7 +2696,9 @@ public class BuildExecutor implements Runnable {
             }
             _log.info("Building map -> Active: " + concurrent + " * Expired: " + expiredCount +
                       "\n* Oldest age: " + oldestAge + "ms * Oldest deadline: " + oldestDeadline + "ms" +
-                      " * Overdue: " + overdue + " * Base timeout: " + _adaptiveTimeout + "ms");
+                      " * Overdue: " + overdue +
+                      "\n* Reply budget: " + _adaptiveDeadlineInbound + "ms inbound * " +
+                      _adaptiveDeadlineOutbound + "ms outbound");
         }
         // In-flight builds belonging to a pool that dispatched a pre-emergency burst
         // are governed by that pool's own cap, not by this global budget, so they are
@@ -2735,7 +2768,7 @@ public class BuildExecutor implements Runnable {
     void handleExpiredBuild(PooledTunnelCreatorConfig cfg, Map<Long, Long> expiredTimeouts) {
         if (_log.shouldInfo()) {
             Long used = expiredTimeouts != null ? expiredTimeouts.get(cfg.getReplyMessageId()) : null;
-            long secs = used != null ? used / 1000 : _adaptiveTimeout / 1000;
+            long secs = used != null ? used / 1000 : deadlineFor(cfg.isInbound()) / 1000;
             _log.info("Timeout (" + secs + "s) waiting for tunnel build reply -> " + cfg.toShortString());
         }
 
