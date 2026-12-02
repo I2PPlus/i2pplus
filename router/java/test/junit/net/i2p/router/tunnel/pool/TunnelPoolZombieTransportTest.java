@@ -21,6 +21,15 @@ import org.junit.Test;
  */
 public class TunnelPoolZombieTransportTest {
 
+    /**
+     * Runs the checks on how a lost local-hop session is bucketed by transport and
+     * attributed to a side, and on how long a missing session is tolerated before
+     * the pool stops counting its tunnel.
+     */
+    public TunnelPoolZombieTransportTest() {
+    }
+
+    /** The published spellings each fold to their own stat bucket. */
     @Test
     public void testKnownSpellings() {
         assertEquals("NTCP", TunnelPool.zombieTransportBucket("NTCP"));
@@ -29,6 +38,11 @@ public class TunnelPoolZombieTransportTest {
         assertEquals("SSU2", TunnelPool.zombieTransportBucket("SSU2"));
     }
 
+    /**
+     * A style that is not one of the four published names gets the fallback bucket,
+     * so a stat name always has a reader - the fold is exact, so a stray space or a
+     * lower-case spelling counts as unrecognised rather than silently matching.
+     */
     @Test
     public void testUnrecognisedSpellingFoldsToUnknown() {
         assertEquals("unknown", TunnelPool.zombieTransportBucket("SSU2 "));
@@ -37,6 +51,7 @@ public class TunnelPoolZombieTransportTest {
         assertEquals("unknown", TunnelPool.zombieTransportBucket("tor"));
     }
 
+    /** A peer with no readable address style still lands in a bucket. */
     @Test
     public void testAbsentStyleFoldsToUnknown() {
         assertEquals("unknown", TunnelPool.zombieTransportBucket(null));
@@ -240,5 +255,72 @@ public class TunnelPoolZombieTransportTest {
         double baseRate = 1.0;
         assertEquals(1.0, observed / baseRate, 0.0001);
         // the ratio is flat exactly because the distortion is on both sides
+    }
+
+    // ---- inLostSessionGrace: keep a tunnel through a reconnect ----
+
+    private static final long T = 1_000_000L;
+
+    /**
+     * The stamp is taken before the grace is asked about, so a first sighting
+     * arrives as "missing since now" and the tunnel still counts. Excluding on the
+     * first pass that sees the gap is what made a pool start 92 replacement builds
+     * in 67 minutes while its tunnels stayed GOOD.
+     */
+    @Test
+    public void testFirstSightingIsInsideTheGrace() {
+        assertTrue(TunnelPool.inLostSessionGrace(T, T, TunnelPool.LOST_SESSION_GRACE_MS));
+    }
+
+    /** The grace is a half-open window: it holds up to the boundary and not at it. */
+    @Test
+    public void testGraceHoldsUpToTheBoundary() {
+        long grace = TunnelPool.LOST_SESSION_GRACE_MS;
+        assertTrue(TunnelPool.inLostSessionGrace(T, T + grace - 1, grace));
+        assertFalse(TunnelPool.inLostSessionGrace(T, T + grace, grace));
+        assertFalse(TunnelPool.inLostSessionGrace(T, T + grace + 1, grace));
+    }
+
+    /** A grace of zero turns the tolerance off and restores excluding at once. */
+    @Test
+    public void testZeroGraceExcludesImmediately() {
+        assertFalse(TunnelPool.inLostSessionGrace(T, T, 0));
+        assertFalse(TunnelPool.inLostSessionGrace(T, T + 1, -1));
+    }
+
+    /**
+     * An unstamped loss cannot be aged, so it is treated as just seen rather than
+     * guessed at - the same conservative reading stampLostSession() takes.
+     */
+    @Test
+    public void testUnstampedLossIsInsideTheGrace() {
+        assertTrue(TunnelPool.inLostSessionGrace(0, T, TunnelPool.LOST_SESSION_GRACE_MS));
+        assertTrue(TunnelPool.inLostSessionGrace(-5, T, TunnelPool.LOST_SESSION_GRACE_MS));
+    }
+
+    /**
+     * The window has to outlast a transport reconnect. SSU2 establishment completes
+     * in a couple of round trips and NTCP2 in one, both under 5s on a working path,
+     * and the pool's own retry loop runs every few seconds - so a window shorter
+     * than that would still exclude on the pass that follows the close.
+     */
+    @Test
+    public void testGraceOutlastsATransportReconnect() {
+        long reconnectMs = 5 * 1000L;
+        assertTrue("the grace must cover a full re-establishment, got " +
+                   TunnelPool.LOST_SESSION_GRACE_MS + "ms",
+                   TunnelPool.LOST_SESSION_GRACE_MS > reconnectMs);
+    }
+
+    /**
+     * The grace is a tolerance on the health counts, not a decision to keep a dead
+     * tunnel: the pool still retires the tunnel outright, much later. A grace close
+     * to the retirement hysteresis would leave the pool counting a tunnel it is
+     * about to drop.
+     */
+    @Test
+    public void testGraceIsWellInsideTheRetirementWindow() {
+        long retireMs = 120 * 1000L;   // TunnelPool.LOST_SESSION_DROP_HYSTERESIS_MS
+        assertTrue(TunnelPool.LOST_SESSION_GRACE_MS * 4 <= retireMs);
     }
 }

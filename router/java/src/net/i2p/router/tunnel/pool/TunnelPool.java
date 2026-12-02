@@ -148,6 +148,33 @@ public class TunnelPool {
      */
     static final String ZOMBIE_STAT_USABLE = "tunnel.poolZombieLocalHopUnusable";
     /**
+     * Rate stat recording how many tunnels the health counts kept despite a local
+     * transport session seen gone, because the loss is inside the reconnect grace of
+     * {@link #LOST_SESSION_GRACE_MS}. Kept separate from the two exclusion stats so a
+     * pool that is reconnecting reads differently from one that has lost the hop.
+     *
+     * @since 0.9.72+
+     */
+    static final String ZOMBIE_STAT_RECOVERING = "tunnel.poolZombieReconnecting";
+    /**
+     * How long a local transport session may be seen gone before its tunnel is left
+     * out of the health counts.
+     * <p>A missing session is usually a reconnect in progress, not a lost hop: of the
+     * session losses this router attributes, 74% are our own side closing a session
+     * to a peer that would still answer, and NTCP2 and SSU2 re-establishment
+     * completes in a couple of seconds. Excluding the tunnel on the first pass that
+     * sees the gap makes every pool rebuild around a reconnect - 349 pool-minutes in
+     * 67 minutes carried an excluded tunnel, and one client pool started 92
+     * replacement builds in that window while its tunnels stayed GOOD. Counting the
+     * tunnel through the grace costs the sends that fail while the session comes
+     * back, and removes the storm.
+     * <p>Shorter than {@link #LOST_SESSION_DROP_HYSTERESIS_MS}, which retires the
+     * tunnel outright: the grace only decides whether the pool still counts it.
+     *
+     * @since 0.9.72+
+     */
+    static final long LOST_SESSION_GRACE_MS = 15 * 1000L;
+    /**
      * Minimum gap between repeated "health excludes N zombie tunnels" warnings from
      * one pool. These counts run on the ensure loop rather than once a second, so
      * without a throttle a persistently dead local hop would emit a warning per
@@ -1946,7 +1973,9 @@ public class TunnelPool {
     int getUsableTunnelCount() {
         long now = _context.clock().now();
         int count = 0;
-        List<TunnelInfo> zombies = null;
+        List<TunnelInfo> lost = null;
+        int excluded = 0;
+        int recovering = 0;
         List<TunnelInfo> considered = null;
         _tunnelsLock.lock();
         try {
@@ -1958,11 +1987,18 @@ public class TunnelPool {
                 if (considered == null) {considered = new ArrayList<>(16);}
                 considered.add(t);
                 // Same zombie exclusion as getHealthyTunnelCount: without a session
-                // to our next hop this tunnel cannot carry anything.
+                // to our next hop this tunnel cannot carry anything — unless the
+                // session has only just been seen gone, which is a reconnect.
                 if (isLocalHopUnreachable(t)) {
-                    if (zombies == null) {zombies = new ArrayList<>(4);}
-                    zombies.add(t);
                     stampLostSession(t, now);
+                    if (lost == null) {lost = new ArrayList<>(4);}
+                    lost.add(t);
+                    if (inLostSessionGrace(t.getLocalHopMissingSince(), now, LOST_SESSION_GRACE_MS)) {
+                        recovering++;
+                        count++;
+                    } else {
+                        excluded++;
+                    }
                     continue;
                 }
                 clearLostSession(t);
@@ -1973,7 +2009,7 @@ public class TunnelPool {
         // pool lock: taking a netdb lock while holding this one is a lock-ordering
         // hazard, and the pool lock is held far more often than this is needed.
         countLocalHopTransports(considered);
-        reportZombies(ZOMBIE_STAT_USABLE, count, zombies);
+        reportZombies(ZOMBIE_STAT_USABLE, count, lost, excluded, recovering);
         return count;
     }
 
@@ -1996,7 +2032,9 @@ public class TunnelPool {
     int getHealthyTunnelCount() {
         long now = _context.clock().now();
         int count = 0;
-        List<TunnelInfo> zombies = null;
+        List<TunnelInfo> lost = null;
+        int excluded = 0;
+        int recovering = 0;
         List<TunnelInfo> considered = null;
         _tunnelsLock.lock();
         try {
@@ -2012,11 +2050,18 @@ public class TunnelPool {
                 considered.add(t);
                 // No transport session to our next hop: the tunnel survives as a
                 // zombie, so counting it here is what lets a pool report 8/8 healthy
-                // while delivering nothing.
+                // while delivering nothing. A session seen gone for less than the
+                // grace is a reconnect, and the tunnel still counts.
                 if (isLocalHopUnreachable(t)) {
-                    if (zombies == null) {zombies = new ArrayList<>(4);}
-                    zombies.add(t);
                     stampLostSession(t, now);
+                    if (lost == null) {lost = new ArrayList<>(4);}
+                    lost.add(t);
+                    if (inLostSessionGrace(t.getLocalHopMissingSince(), now, LOST_SESSION_GRACE_MS)) {
+                        recovering++;
+                        count++;
+                    } else {
+                        excluded++;
+                    }
                     continue;
                 }
                 clearLostSession(t);
@@ -2027,18 +2072,22 @@ public class TunnelPool {
         // count far more often than usable - so excluding the transport attribution
         // here left the split blank on the very window that matters most.
         countLocalHopTransports(considered);
-        reportZombies(ZOMBIE_STAT_HEALTHY, count, zombies);
+        reportZombies(ZOMBIE_STAT_HEALTHY, count, lost, excluded, recovering);
         return count;
     }
 
     /**
-     * Record how many tunnels the health counts excluded for want of a local
-     * transport session, alongside the count that survived the filter.
+     * Record how many tunnels the health counts left out for want of a local
+     * transport session, alongside the count that survived the filter and the count
+     * kept because the session has only just been seen gone.
      * <p>Without this the zombie exclusion is unobservable: the counts silently
      * changed what they report, and nothing in the log or the stats graph showed
      * how many tunnels the filter actually caught. A pool reporting 6 healthy of 8
      * because two are zombies is a very different situation from one reporting 6
-     * healthy of 6, and only the excluded count tells them apart.
+     * healthy of 6, and only the excluded count tells them apart. The reconnecting
+     * figure carries the other half of the distinction: it is the difference between
+     * a pool losing hops and a pool re-establishing them, and it is the number the
+     * grace window is sized against.
      * <p>Both figures are passed in rather than re-read from the sibling count,
      * because that count calls back into here: reading it here would recurse. The
      * two counts also filter differently (healthy additionally drops soft-degraded
@@ -2051,20 +2100,27 @@ public class TunnelPool {
      * @param stat which health count produced this pass, one of
      *             {@link #ZOMBIE_STAT_HEALTHY} or {@link #ZOMBIE_STAT_USABLE}
      * @param kept the number of tunnels this count is returning to its caller
-     * @param zombies the tunnels dropped for want of a local transport session,
-     *                or null when there were none
-     * @since 0.9.71+
+     * @param lost every tunnel whose local transport session was seen gone, whether
+     *             it was left out or kept through the grace, or null when there were
+     *             none
+     * @param excluded how many of those this count left out of its total
+     * @param recovering how many it kept because the loss is inside
+     *                   {@link #LOST_SESSION_GRACE_MS}
+     * @since 0.9.71+ (the reconnecting split added in 0.9.72+)
      */
-    private void reportZombies(String stat, int kept, List<TunnelInfo> zombies) {
-        int excluded = zombies == null ? 0 : zombies.size();
+    private void reportZombies(String stat, int kept, List<TunnelInfo> lost, int excluded,
+                               int recovering) {
         _context.statManager().addRateData(stat, excluded);
-        if (excluded == 0) {return;}
-        // Attribute every exclusion, then name one on the warning so the split is
-        // readable in the log without consulting the stats page. The warning is
-        // throttled to one per interval, so a single sample is all that can be
-        // shown; the per-exclusion rate stats carry the full picture.
+        if (recovering > 0) {
+            _context.statManager().addRateData(ZOMBIE_STAT_RECOVERING, recovering);
+        }
+        if (lost == null) {return;}
+        // Attribute every lost session, then name one transport on the warning so
+        // the split is readable in the log without consulting the stats page. The
+        // warning is throttled to one per interval, so a single sample is all that
+        // can be shown; the per-exclusion rate stats carry the full picture.
         String sample = null;
-        for (TunnelInfo t : zombies) {
+        for (TunnelInfo t : lost) {
             String bucket = countZombieTransport(t);
             if (sample == null) {sample = bucket;}
             // Attribution is a map lookup on the transport side, so it runs per
@@ -2072,6 +2128,7 @@ public class TunnelPool {
             // if it covers the exclusions rather than a fraction of them.
             countSessionLossCause(localHop(t));
         }
+        if (excluded == 0) {return;}
         long now = _context.clock().now();
         if (!_log.shouldInfo() || now < _nextZombieLog) {return;}
         _nextZombieLog = now + ZOMBIE_LOG_INTERVAL_MS;
@@ -2250,6 +2307,28 @@ public class TunnelPool {
         if (firstMissingAt <= 0) {return false;}
         if (hysteresis <= 0) {return false;}
         return now >= firstMissingAt + hysteresis;
+    }
+
+    /**
+     * Whether a tunnel whose local session is gone still counts as healthy.
+     *
+     * <p>Pure and static so the boundary is testable without a pool. The stamp is
+     * taken before this is asked, so a first sighting arrives as "missing since now"
+     * and is inside the grace; the tunnel is only left out of the counts once the
+     * session has been gone for the full window. A grace of 0 turns the tolerance off
+     * and restores the old behaviour of excluding on the first pass that sees the gap.
+     *
+     * @param firstMissingAt when the session was first seen gone, in ms; 0 or
+     *                       negative means this pass took the first stamp
+     * @param now current time in ms
+     * @param grace how long a missing session is tolerated, ms; 0 or less disables it
+     * @return true while the tunnel still counts toward the pool's health
+     * @since 0.9.72+
+     */
+    static boolean inLostSessionGrace(long firstMissingAt, long now, long grace) {
+        if (grace <= 0) {return false;}
+        if (firstMissingAt <= 0) {return true;}
+        return now < firstMissingAt + grace;
     }
 
     /**
