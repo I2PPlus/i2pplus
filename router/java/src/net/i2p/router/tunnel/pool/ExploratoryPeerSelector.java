@@ -87,6 +87,48 @@ import net.i2p.util.SystemVersion;
     private final Map<Hash, Long> _exploratoryCooldowns = new ConcurrentHashMap<>();
 
     /**
+     * Below this many profiled peers the silent-first-hop exclusion is not
+     * applied to exploratory selection. A small pool cannot afford to lose a
+     * quarter of it to a penalty, and a router with few peers has few alternatives
+     * to a silent one.
+     *
+     * @since 0.9.72+
+     */
+    static final int SILENT_FIRST_HOP_MIN_PROFILES = 100;
+
+    /**
+     * Largest share of the profiled peer pool the silent-first-hop exclusion may
+     * remove. Above that share the penalty costs more candidates than it saves
+     * builds, and the pool is better off spending a build to find out.
+     *
+     * @since 0.9.72+
+     */
+    static final int SILENT_FIRST_HOP_MAX_SHARE_PERCENT = 25;
+
+    /**
+     * Whether peers that recently failed to carry a build request may be kept out
+     * of exploratory selection.
+     * <p>The exploratory pool is the one that carries our build requests and
+     * RouterInfo lookups, so a peer that did not answer us a few minutes ago is of
+     * no use in any slot of it. Measured on a live router over 62 minutes: 53% of
+     * the build requests sent to a peer asked once went unanswered, against 26% for
+     * peers asked five to nine times - the pool is wide and most of its edge does
+     * not answer.
+     * <p>The penalty is skipped when the pool cannot absorb it, so a router short
+     * of peers keeps its options rather than refusing to build.
+     *
+     * @param profileCount how many peers the router holds profiles for
+     * @param firstHopFailCount how many peers are currently in the first-hop
+     *                          failure map
+     * @return true if the silent first hops may be excluded from the selection
+     * @since 0.9.72+
+     */
+    static boolean mayExcludeSilentFirstHops(int profileCount, int firstHopFailCount) {
+        return profileCount >= SILENT_FIRST_HOP_MIN_PROFILES &&
+               firstHopFailCount * 100L <= (long) profileCount * SILENT_FIRST_HOP_MAX_SHARE_PERCENT;
+    }
+
+    /**
      * Peers from the last selection that were all ghosts, handed to the redraw in
      * {@link #selectPeers(TunnelPoolSettings)}.
      * <p>A field rather than a return value because the ghost filter sits deep inside
@@ -250,6 +292,19 @@ import net.i2p.util.SystemVersion;
                           " * Shared: " + _peerCooldowns.size()
                           + "\n* Excluded: " + cooldownExcluded +
                           " * Thread: " + Thread.currentThread().getName());
+        }
+
+        // Peers that recently failed to carry a build request for us are kept out
+        // of the whole exploratory selection, not just the slot next to us: the
+        // inbound gateway's slot is not decided until the ordering below, and a
+        // peer that will not answer us is no use in any slot of the pool that
+        // carries our build requests. Read-time filtering, never a sweep.
+        if (mayExcludeSilentFirstHops(ctx.profileOrganizer().getProfileCount(), _firstHopFails.size())) {
+            int silent = addFreshCooldownExclusions(_firstHopFails,
+                                                    now - getEffectiveFirstHopCooldown(ctx), exclude);
+            if (log.shouldDebug() && silent > 0)
+                log.debug("Exploratory selection -> Skipping peers that recently ignored a build request"
+                          + " * Peers: " + silent);
         }
 
         // Per-pool diversity: exclude peers already in an active tunnel of this pool.

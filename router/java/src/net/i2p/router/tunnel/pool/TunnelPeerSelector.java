@@ -442,12 +442,15 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      * Effective first-hop fail cooldown.
      * During ghost cascades (&gt;50 ghosts), shorten from 5 min to 60s
      * to rehabilitate peers faster when the network is stressed.
+     * <p>Package-visible so the exploratory selector can apply the same window to
+     * its whole candidate pool - see
+     * {@link ExploratoryPeerSelector#mayExcludeSilentFirstHops(int, int)}.
      *
      * @param ctx the context to read the current ghost count from
      * @return the effective first hop cooldown
      * @since 0.9.70
      */
-    private static long getEffectiveFirstHopCooldown(RouterContext ctx) {
+    static long getEffectiveFirstHopCooldown(RouterContext ctx) {
         try {
             TunnelManagerFacade tmf = ctx.tunnelManager();
             if (tmf != null) {
