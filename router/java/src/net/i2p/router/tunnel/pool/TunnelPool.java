@@ -6127,7 +6127,7 @@ public class TunnelPool {
             String boost = _consecutiveEmergencies > 0 ?
                 " * Dynamic target: " + Math.min(target + _consecutiveEmergencies, target + MAX_EMERGENCY_BOOST) : "";
             _log.info(toString() + " -> Pruning " + toRemove.size() + " non-GOOD tunnels" +
-                      "\n* Good tunnels: " + goodCount + " * Tunnels left: " + (goodCount + reserve) + boost);
+                      " * Good tunnels: " + goodCount + " * Tunnels left: " + (goodCount + reserve) + boost);
         }
         removeTunnelsBatch(toRemove);
         // Refresh LeaseSet after batch removal (normally done per-tunnel in removeTunnel).
