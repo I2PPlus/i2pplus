@@ -138,18 +138,37 @@ public class EstablishmentDecisionTest {
         assertEquals("Padding error", EstablishmentManager.parseReason(SSU2Util.REASON_PADDING));
         assertEquals("Framing error", EstablishmentManager.parseReason(SSU2Util.REASON_FRAMING));
         assertEquals("Payload error", EstablishmentManager.parseReason(SSU2Util.REASON_PAYLOAD));
-        assertEquals("Message #1 error", EstablishmentManager.parseReason(SSU2Util.REASON_MSG1));
-        assertEquals("Message #2 error", EstablishmentManager.parseReason(SSU2Util.REASON_MSG2));
-        assertEquals("Message #3 error", EstablishmentManager.parseReason(SSU2Util.REASON_MSG3));
-        assertEquals("Frame Timeout", EstablishmentManager.parseReason(SSU2Util.REASON_FRAME_TIMEOUT));
+        assertEquals("Handshake request failed", EstablishmentManager.parseReason(SSU2Util.REASON_MSG1));
+        assertEquals("Handshake response failed", EstablishmentManager.parseReason(SSU2Util.REASON_MSG2));
+        assertEquals("Handshake confirmation failed", EstablishmentManager.parseReason(SSU2Util.REASON_MSG3));
+        assertEquals("Frame timeout", EstablishmentManager.parseReason(SSU2Util.REASON_FRAME_TIMEOUT));
         assertEquals("Signature error", EstablishmentManager.parseReason(SSU2Util.REASON_SIGFAIL));
-        assertEquals("S Mismatch", EstablishmentManager.parseReason(SSU2Util.REASON_S_MISMATCH));
+        assertEquals("Session keys do not match", EstablishmentManager.parseReason(SSU2Util.REASON_S_MISMATCH));
         assertEquals("Router is banned", EstablishmentManager.parseReason(SSU2Util.REASON_BANNED));
         assertEquals("Token error", EstablishmentManager.parseReason(SSU2Util.REASON_TOKEN));
-        assertEquals("Limit reached", EstablishmentManager.parseReason(SSU2Util.REASON_LIMITS));
-        assertEquals("Incompatible Version", EstablishmentManager.parseReason(SSU2Util.REASON_VERSION));
-        assertEquals("BAD NetId", EstablishmentManager.parseReason(SSU2Util.REASON_NETID));
-        assertEquals("Replaced connection", EstablishmentManager.parseReason(SSU2Util.REASON_REPLACED));
+        assertEquals("Peer at its connection limit", EstablishmentManager.parseReason(SSU2Util.REASON_LIMITS));
+        assertEquals("Incompatible version", EstablishmentManager.parseReason(SSU2Util.REASON_VERSION));
+        assertEquals("Wrong network ID", EstablishmentManager.parseReason(SSU2Util.REASON_NETID));
+        assertEquals("Connection replaced", EstablishmentManager.parseReason(SSU2Util.REASON_REPLACED));
+    }
+
+    /**
+     * A termination reason is read at 3am with no source open, so it names the
+     * condition in words: no message numbers, no shouty internal tokens. AEAD and
+     * ID are protocol names and stay upper case.
+     */
+    @Test
+    public void testParseReasonNamesTheConditionInWords() {
+        for (int code = 0; code <= 23; code++) {
+            String reason = EstablishmentManager.parseReason(code);
+            assertFalse("no message numbers: " + reason, reason.contains("#"));
+            for (String word : reason.split("[^A-Za-z]+")) {
+                if (word.isEmpty() || word.equals("AEAD") || word.equals("ID")) {continue;}
+                assertFalse("not an internal token: [" + word + "] in " + reason,
+                            word.matches("[A-Z]{2,}"));
+            }
+        }
+        assertEquals("Unknown error", EstablishmentManager.parseReason(999));
     }
 
     @Test

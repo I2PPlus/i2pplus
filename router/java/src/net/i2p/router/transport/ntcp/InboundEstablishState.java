@@ -1227,18 +1227,18 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             case 8: return "Padding error";
             case 9: return "Framing error";
             case 10: return "Payload error";
-            case 11: return "Message #1 error";
-            case 12: return "Message #2 error";
-            case 13: return "Message #3 error";
-            case 14: return "Frame Timeout";
+            case 11: return "Handshake request failed";
+            case 12: return "Handshake response failed";
+            case 13: return "Handshake confirmation failed";
+            case 14: return "Frame timeout";
             case 15: return "Signature error";
-            case 16: return "S Mismatch";
+            case 16: return "Session keys do not match";
             case 17: return "Router is banned";
             case 18: return "Token error";
-            case 19: return "Limit reached";
-            case 20: return "Incompatible Version";
-            case 21: return "BAD Netid";
-            case 22: return "Replaced connection";
+            case 19: return "Peer at its connection limit";
+            case 20: return "Incompatible version";
+            case 21: return "Wrong network ID";
+            case 22: return "Connection replaced";
             default: return "Unknown error";
         }
     }

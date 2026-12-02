@@ -1852,7 +1852,7 @@ public class EstablishmentManager {
         if (rcvConnID == 0 || sendConnID == 0 || rcvConnID == sendConnID) {return;}
         if (_log.shouldWarn()) {
              String typeStr = UDPPacket.payloadTypeToString(type);
-            _log.warn("[SSU] Sending termination packet for " + typeStr + " to: " + to + " -> " + parseReason(terminationCode));
+            _log.warn("[SSU] Sending termination for " + typeStr + " to: " + to + " -> " + parseReason(terminationCode));
         }
         UDPPacket packet = _builder2.buildRetryPacket(to, pkt.getSocketAddress(), sendConnID, rcvConnID, 2, terminationCode);
         _transport.send(packet);
@@ -4410,18 +4410,18 @@ public class EstablishmentManager {
             case SSU2Util.REASON_PADDING: return "Padding error";
             case SSU2Util.REASON_FRAMING: return "Framing error";
             case SSU2Util.REASON_PAYLOAD: return "Payload error";
-            case SSU2Util.REASON_MSG1: return "Message #1 error";
-            case SSU2Util.REASON_MSG2: return "Message #2 error";
-            case SSU2Util.REASON_MSG3: return "Message #3 error";
-            case SSU2Util.REASON_FRAME_TIMEOUT: return "Frame Timeout";
+            case SSU2Util.REASON_MSG1: return "Handshake request failed";
+            case SSU2Util.REASON_MSG2: return "Handshake response failed";
+            case SSU2Util.REASON_MSG3: return "Handshake confirmation failed";
+            case SSU2Util.REASON_FRAME_TIMEOUT: return "Frame timeout";
             case SSU2Util.REASON_SIGFAIL: return "Signature error";
-            case SSU2Util.REASON_S_MISMATCH: return "S Mismatch";
+            case SSU2Util.REASON_S_MISMATCH: return "Session keys do not match";
             case SSU2Util.REASON_BANNED: return "Router is banned";
             case SSU2Util.REASON_TOKEN: return "Token error";
-            case SSU2Util.REASON_LIMITS: return "Limit reached";
-            case SSU2Util.REASON_VERSION: return "Incompatible Version";
-            case SSU2Util.REASON_NETID: return "BAD NetId";
-            case SSU2Util.REASON_REPLACED: return "Replaced connection";
+            case SSU2Util.REASON_LIMITS: return "Peer at its connection limit";
+            case SSU2Util.REASON_VERSION: return "Incompatible version";
+            case SSU2Util.REASON_NETID: return "Wrong network ID";
+            case SSU2Util.REASON_REPLACED: return "Connection replaced";
             default: return "Unknown error";
         }
     }
