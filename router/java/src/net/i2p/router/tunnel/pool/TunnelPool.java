@@ -2075,9 +2075,8 @@ public class TunnelPool {
         long now = _context.clock().now();
         if (!_log.shouldInfo() || now < _nextZombieLog) {return;}
         _nextZombieLog = now + ZOMBIE_LOG_INTERVAL_MS;
-        _log.info(toString() + " -> Health excludes " + excluded + " of " + (kept + excluded) +
-                  " tunnels with no transport session to their local hop" +
-                  "\n* Kept: " + kept + " * Transport: " + sample);
+        _log.info(toString() + " -> Health drops " + excluded + " of " + (kept + excluded) +
+                  " tunnels with no session to local hop * Transport: " + sample);
     }
 
     /**
@@ -7337,9 +7336,8 @@ public class TunnelPool {
                 return;
             }
             if (_log.shouldInfo()) {
-                String boost = _consecutiveEmergencies > 0 ?
-                    " * Boosted by " + _consecutiveEmergencies : "";
-                _log.info(toString() + " -> Proactive: building " + needed +
+                String boost = _consecutiveEmergencies > 0 ? " * Boosted by " + _consecutiveEmergencies : "";
+                _log.info(toString() + " -> Proactively building " + needed +
                           " replacements" + boost +
                           "\n* Safe: " + stats.safeActive + " (" + countHealthySafe(stats) + " healthy)" +
                           " * Expiring: " + stats.nearExpiry + " * Failing: " + stats.failingCount +

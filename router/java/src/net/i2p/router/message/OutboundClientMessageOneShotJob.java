@@ -1064,7 +1064,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 send();
             }
             else {
-                // The lease set is in hand and the send still cannot be built, so
+                // The lease set is in hand and the message still cannot be sent, so
                 // name the reason in words and print both sides of an encryption
                 // mismatch. The old line asked "Unsupported encryption?" with a
                 // question mark and a bare status: neither type appeared, so the
@@ -1080,13 +1080,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                     // minutes of app activity - collapsed to one per destination
                     // per window, with the count on the line.
                     _log.warnThrottled(debugKey(_toString, "unbuildable-" + rc),
-                                       "LeaseSet found for " + _toString +
-                                       " but the send cannot be built -> " +
-                                       sendFailureName(rc) +
+                                       "Cannot send to " + _toString + " -> " + sendFailureName(rc) +
                                        "\n* Peer encryption: " +
                                        (_leaseSet != null ? encryptionTypes(_leaseSet) : "none") +
                                        " * Our encryption: " + encryptionTypes(localSupportedTypes()) +
-                                       "\n* Our destination: " + localTag() +
+                                       " * Our destination: " + localTag() +
                                        " * Status: " + rc);
                 }
                 dieFatal(rc);
