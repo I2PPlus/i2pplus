@@ -28,34 +28,60 @@ import org.junit.Test;
  */
 public class TunerAutotuneKeyTest {
 
+    /**
+     * Runs the key checks against a shared context and a fresh autotune config
+     * per test; the test object itself holds no state.
+     */
+    public TunerAutotuneKeyTest() {
+    }
+
+    /** Context shared by the cases; it only supplies a router directory. */
     private static RouterContext _ctx;
 
     /** Unique per test case, so a stale autotune.config cannot leak in. */
     private String _param;
+    /** The config the param under test reads and writes its keys through. */
     private Tuner.AutotuneConfig _autotune;
 
     /** Minimal param: the keys are what is under test, not the tuning logic. */
     private static class ProbeParam extends Tuner.BaseParam {
+        /**
+         * @param name the param name, also the prefix of every key it reads
+         * @param ctx the context to log and read defaults through
+         * @param autotune the config holding this param's keys
+         */
         ProbeParam(String name, RouterContext ctx, Tuner.AutotuneConfig autotune) {
             super(name, "Test key probe", "test", 1, 100, 5, name + ".stat", ctx, autotune, 50);
         }
 
+        /** Nothing to drive - the value is only ever read back from the keys. */
         @Override
         protected void applyValue(int value) { }
+        /** Fixed, so a persisted value can be recognised as unchanged. */
         @Override
         protected int getRuntimeValue() { return 50; }
+        /** No stat - the tuning cycle is not what is under test. */
         @Override
         protected double getObservedStat(RouterContext ctx) { return 0; }
+        /** Fixed target, never applied. */
         @Override
         protected int computeTarget(double observed) { return 50; }
     }
 
+    /**
+     * One context for the whole class, and a skip rather than a failure when the
+     * test environment cannot build one.
+     */
     @BeforeClass
     public static void setUpClass() {
         _ctx = RouterTestHelper.newContext();
         Assume.assumeTrue("No RouterContext available", _ctx != null);
     }
 
+    /**
+     * A param name no earlier case used, and a config reloaded from the file so
+     * a key written by one case cannot be mistaken for this case's own.
+     */
     @Before
     public void setUp() {
         _param = "i2p.tunnel.testKeyProbe." + System.nanoTime();
@@ -80,6 +106,11 @@ public class TunerAutotuneKeyTest {
                    file.toPath().startsWith(routerDir.toPath()));
     }
 
+    /**
+     * A stored min, max and step are what the param tunes inside - the keys have
+     * to be the ones the param reads, not the ones the old inline concatenation
+     * produced.
+     */
     @Test
     public void refreshRangesReadsTheMinMaxAndStepKeys() {
         _autotune.setProperty(_param + ".min", "5");
@@ -93,6 +124,7 @@ public class TunerAutotuneKeyTest {
         assertEquals(7, param.getStep());
     }
 
+    /** With no keys stored at all, the constructor's range is the range. */
     @Test
     public void refreshRangesFallsBackToConstructorDefaults() {
         ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
@@ -103,6 +135,10 @@ public class TunerAutotuneKeyTest {
         assertEquals(5, param.getStep());
     }
 
+    /**
+     * A persisted value outside the current range is clamped and the clamp is
+     * written back, so the next cycle and the console both read the clamped one.
+     */
     @Test
     public void refreshRangesClampsPersistedValueThroughTheValueKey() {
         // The default has to exist first: with no "<name>.default" the
@@ -119,6 +155,10 @@ public class TunerAutotuneKeyTest {
         assertEquals("80", _autotune.getProperty(_param + ".value"));
     }
 
+    /**
+     * The factory default is persisted under its own key at construction, so a
+     * param converges on it instead of rewriting it every time it is built.
+     */
     @Test
     public void constructorPersistsTheDefaultUnderTheDefaultKey() {
         ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
@@ -131,6 +171,7 @@ public class TunerAutotuneKeyTest {
         assertEquals(50, param.getDefaultValue());
     }
 
+    /** Only the key is precomputed, never the value behind it. */
     @Test
     public void rangesAreReReadOnEveryRefreshNotCached() {
         _autotune.setProperty(_param + ".min", "5");
@@ -144,5 +185,88 @@ public class TunerAutotuneKeyTest {
         _autotune.setProperty(_param + ".min", "11");
         param.refreshRanges(_ctx);
         assertEquals(11, param.getMin());
+    }
+
+    /**
+     * A stored range with no stamp beside it is kept as it is: an upgrade must
+     * not destroy a range an operator narrowed by hand. The param is stamped with
+     * what the code asks for, so the next code change is seen.
+     */
+    @Test
+    public void aStoredRangeSurvivesAnUpgrade() {
+        _autotune.setProperty(_param + ".min", "20");
+        _autotune.setProperty(_param + ".max", "60");
+        _autotune.setProperty(_param + ".step", "2");
+        ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
+
+        param.refreshRanges(_ctx);
+        assertEquals(20, param.getMin());
+        assertEquals(60, param.getMax());
+        assertEquals(2, param.getStep());
+        assertEquals("1-100-5", _autotune.getProperty(_param + ".range"));
+    }
+
+    /**
+     * An operator's narrowing survives every cycle that does not change the code
+     * range: the stamp still matches, so the stored range stays authoritative.
+     */
+    @Test
+    public void anOperatorNarrowingSurvivesWhileTheCodeRangeHolds() {
+        _autotune.setProperty(_param + ".range", "1-100-5");
+        _autotune.setProperty(_param + ".min", "20");
+        _autotune.setProperty(_param + ".max", "60");
+        ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
+
+        param.refreshRanges(_ctx);
+        assertEquals(20, param.getMin());
+        assertEquals(60, param.getMax());
+    }
+
+    /**
+     * The defect this exists for: a range change in code is otherwise invisible,
+     * because refreshRanges() clamps a stored range toward the code range but
+     * never widens it. netdb.searchLimit went from 8-24 to 16-40 and routers
+     * holding the old keys kept tuning inside 16-24, the stored ceiling binding
+     * where the code no longer does.
+     */
+    @Test
+    public void aCodeRangeChangeResetsTheStoredRange() {
+        _autotune.setProperty(_param + ".range", "8-24-1");
+        _autotune.setProperty(_param + ".min", "8");
+        _autotune.setProperty(_param + ".max", "24");
+        _autotune.setProperty(_param + ".step", "1");
+        ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
+
+        param.refreshRanges(_ctx);
+        assertEquals(1, param.getMin());
+        assertEquals(100, param.getMax());
+        assertEquals(5, param.getStep());
+        assertEquals("1-100-5", _autotune.getProperty(_param + ".range"));
+        assertEquals("1", _autotune.getProperty(_param + ".min"));
+        assertEquals("100", _autotune.getProperty(_param + ".max"));
+    }
+
+    /**
+     * The reset happens once: after it the stamp matches, so the next cycle has
+     * nothing to rewrite and a param is not re-ranged every 15s.
+     */
+    @Test
+    public void theRangeResetConverges() {
+        _autotune.setProperty(_param + ".range", "8-24-1");
+        _autotune.setProperty(_param + ".min", "8");
+        ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
+
+        param.refreshRanges(_ctx);
+        _autotune.setProperty(_param + ".min", "30");
+        param.refreshRanges(_ctx);
+        // The stamp now matches the code range, so a stored floor is honoured
+        // again - an operator editing autotune.config still gets it.
+        assertEquals(30, param.getMin());
+    }
+
+    /** The stamp is the code range, min to max to step. */
+    @Test
+    public void theStampRecordsTheCodeRange() {
+        assertEquals("1-100-5", Tuner.BaseParam.rangeStamp(1, 100, 5));
     }
 }

@@ -2304,12 +2304,41 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 bp._autotune.setProperty(bp._keyValue, String.valueOf(factory));
                 bp._autotune.setProperty(bp._keyDefault, String.valueOf(factory));
                 bp._autotune.removeProperty(bp._keyOverride);
+                // The range keys are part of what "defaults" means here. They are
+                // not touched by the tuning cycle, so a range left over from an
+                // older release - netdb.searchLimit kept a stored ceiling of 24
+                // long after the code moved to 40 - survives every other reset and
+                // keeps binding the param inside a band the code no longer asks for.
+                int floor = bp.getDefaultMin(_context);
+                int ceil = bp.getDefaultMax(_context);
+                int step = bp.getDefaultStep(_context);
+                String prevRange = bp._autotune.getProperty(bp._keyRange);
+                String stamp = BaseParam.rangeStamp(floor, ceil, step);
+                boolean rangeMoved = !stamp.equals(prevRange) ||
+                                     !String.valueOf(floor).equals(bp._autotune.getProperty(bp._keyMin)) ||
+                                     !String.valueOf(ceil).equals(bp._autotune.getProperty(bp._keyMax)) ||
+                                     !String.valueOf(step).equals(bp._autotune.getProperty(bp._keyStep));
+                bp._autotune.setProperty(bp._keyMin, String.valueOf(floor));
+                bp._autotune.setProperty(bp._keyMax, String.valueOf(ceil));
+                bp._autotune.setProperty(bp._keyStep, String.valueOf(step));
+                bp._autotune.setProperty(bp._keyRange, stamp);
+                bp._min = floor;
+                bp._max = ceil;
+                bp._step = step;
                 bp.applyValue(factory);
                 bp._defaultValue = factory;
                 bp._autoTuning = true;
                 bp._override = -1;
-                if (_log.shouldInfo())
-                    _log.info("Restored " + bp._name + " from " + prev + " to " + factory);
+                if (_log.shouldInfo()) {
+                    // The range is only worth a line of its own when it moved;
+                    // 145 params that say "Range: 1-100" every time is noise.
+                    if (rangeMoved)
+                        _log.info("Restored " + bp._name + " from " + prev + " to " + factory +
+                                  " -> Stale range reset" +
+                                  "\n* Range: " + floor + "-" + ceil + " * Step: " + step);
+                    else
+                        _log.info("Restored " + bp._name + " from " + prev + " to " + factory);
+                }
             }
         }
         _autotune.forceSave();
@@ -2520,6 +2549,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private final String _keyMax;
         /** Config key the tuned step is stored under. */
         private final String _keyStep;
+        /**
+         * Config key recording the code range the stored min/max/step were
+         * written under.
+         * <p>A range change in code is otherwise invisible to a running router:
+         * {@code netdb.searchLimit} went from 8-24 to 16-40, and every router
+         * that had the old keys in autotune.config kept tuning inside 16-24,
+         * because refreshRanges() clamps a stored range <em>toward</em> the code
+         * range but never widens it. The stamp makes the code range the thing
+         * that decides, while an operator narrowing the range by hand - the
+         * stamp still matches - keeps their narrowing.
+         *
+         * @since 0.9.72+
+         */
+        private final String _keyRange;
         /** Config key the tuned value is stored under. */
         private final String _keyValue;
         /**
@@ -2700,6 +2743,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             _keyMin = name + ".min";
             _keyMax = name + ".max";
             _keyStep = name + ".step";
+            _keyRange = name + ".range";
             _keyValue = name + ".value";
             _keyOverride = name + ".override";
             _keyDefault = name + ".default";
@@ -2934,12 +2978,31 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int getDefaultStep(RouterContext ctx) { return _defaultStep; }
 
         /**
+         * The stamp stored beside a param's range: the code range those stored
+         * min, max and step were written under.
+         * <p>Kept as one string so a comparison is a comparison, and so the
+         * stored value in autotune.config reads as the range it describes.
+         *
+         * @param floor the code minimum for the param
+         * @param ceil the code maximum for the param
+         * @param step the code step for the param
+         * @return the stamp, stored under {@code name.range}
+         * @since 0.9.72+
+         */
+        static String rangeStamp(int floor, int ceil, int step) {
+            return floor + "-" + ceil + "-" + step;
+        }
+
+        /**
          * Re-read min/max/step from autotune.config — live update, no restart.
          * <p>Called once per tuning cycle before computeTarget(). Clamps
          * loaded ranges to constructor limits to prevent stale config
          * values from exceeding actual setter limits. Also clamps the
          * persisted value to the new range if it was set before a code
          * change lowered the max.
+         * <p>A stored range is only honoured for the code range stamped beside
+         * it, so widening a range in code reaches routers that already hold the
+         * old keys - see {@link #rangeStamp(int, int, int)}.
          *
          * @param ctx router context, forwarded to the range overrides below
          * @since 0.9.70+
@@ -2948,6 +3011,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             int floor = getDefaultMin(ctx);
             int ceil = getDefaultMax(ctx);
             int step = getDefaultStep(ctx);
+            // A stored range is only authoritative for the code range it was
+            // written under. refreshRanges() clamps a stored range toward the code
+            // range but never widens it, so a range change in code is invisible to
+            // a running router: netdb.searchLimit went from 8-24 to 16-40 and every
+            // router holding the old keys still tunes inside 16-24, because the
+            // stored ceiling of 24 is what binds. Record the code range beside the
+            // stored one and re-derive the stored one when that stamp moves.
+            // A param with no stamp yet keeps its stored range - an upgrade must
+            // not destroy a range an operator narrowed by hand - and is stamped
+            // with what the code asks for, so the next code change is seen.
+            String stamp = rangeStamp(floor, ceil, step);
+            String stored = _autotune.getProperty(_keyRange);
+            if (stored == null) {
+                _autotune.setProperty(_keyRange, stamp);
+                // Throttled, not forced: every param runs this on its first cycle
+                // after an upgrade, and 145 unconditional writes of the whole file
+                // in one cycle is a file write per param for no gain.
+                _autotune.save();
+            } else if (!stored.equals(stamp)) {
+                _autotune.setProperty(_keyMin, String.valueOf(floor));
+                _autotune.setProperty(_keyMax, String.valueOf(ceil));
+                _autotune.setProperty(_keyStep, String.valueOf(step));
+                _autotune.setProperty(_keyRange, stamp);
+                _autotune.save();
+                if (_log.shouldInfo())
+                    _log.info("Reset the tuning range for " + _name +
+                              " -> The range moved in code" +
+                              "\n* Was: " + stored + " * Now: " + stamp);
+            }
             _min = _autotune.getInt(_keyMin, floor);
             _max = _autotune.getInt(_keyMax, ceil);
             _step = _autotune.getInt(_keyStep, step);
