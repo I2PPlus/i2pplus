@@ -114,50 +114,61 @@ public class TunnelPeerSelectorWindowStatTest {
         TunnelPeerSelector.publishWindowMultiplier(contextWithoutStatManager());
     }
 
-    // ---- banSeverity: pure label for the rejection log ----
+    // ---- banDropWords: pure label for the rejection log ----
 
     @Test
-    public void aYoungBanIsReportedAsInFlight() {
+    public void aYoungBanIsReportedAsLandingDuringTheBuild() {
         // A tunnel build takes tens of seconds, so a ban recorded 5s ago could
         // not have been visible to the selector that dispatched this request.
-        String s = BuildHandler.banSeverity(5_000L);
+        String s = BuildHandler.banDropWords(5_000L);
         assertTrue("a young ban means the selection was correct, got: " + s,
-                   s.contains("in-flight"));
+                   s.contains("landed during the build"));
     }
 
     @Test
     public void anOldBanIsReportedAsPredatingTheBuild() {
-        String s = BuildHandler.banSeverity(600_000L);
-        assertTrue(s.contains("predates this build"));
-        // The age goes through DataHelper.formatDuration, which picks the unit, so
-        // ten minutes is rendered as 10m rather than the 600s a raw division gave.
-        assertTrue("the age should carry a unit, got: " + s, s.contains("10m"));
+        String s = BuildHandler.banDropWords(600_000L);
+        assertTrue(s, s.contains("predates the build"));
+        assertTrue("the label must name who kept the banned peer: " + s,
+                   s.contains("selection"));
+    }
+
+    @Test
+    public void noBanAgeIsPrinted() {
+        // The ban is live whichever way it landed, so "8s ago" carried nothing
+        // the direction did not already say - and a raw age invites the reader
+        // to wonder whether the ban is about to expire.
+        for (long age : new long[] {5_000L, 600_000L, 3_600_000L}) {
+            String s = BuildHandler.banDropWords(age);
+            assertFalse("no digits in the label for age " + age + ": " + s,
+                        s.matches(".*\\d.*"));
+        }
     }
 
     @Test
     public void thresholdBoundaryIsInclusiveOfTheOlderSide() {
         long t = BuildHandler.BAN_INFLIGHT_THRESHOLD_MS;
         assertTrue("exactly at the threshold counts as predating",
-                   BuildHandler.banSeverity(t).contains("predates"));
-        assertTrue("one ms under the threshold is still in flight",
-                   BuildHandler.banSeverity(t - 1).contains("in-flight"));
+                   BuildHandler.banDropWords(t).contains("predates"));
+        assertTrue("one ms under the threshold is still mid-build",
+                   BuildHandler.banDropWords(t - 1).contains("landed during"));
     }
 
     @Test
-    public void unknownAgeIsSaysSoRatherThanGuessing() {
+    public void unknownAgeSaysSoRatherThanGuessing() {
         // A negative age means the entry predates the addedOn field or the peer
         // is not banned. Reporting a direction there would be a guess.
-        String s = BuildHandler.banSeverity(-1L);
-        assertTrue(s.contains("unknown"));
+        String s = BuildHandler.banDropWords(-1L);
+        assertTrue(s, s.contains("unknown"));
         assertFalse("must not claim a direction it cannot know: " + s,
-                    s.contains("in-flight") || s.contains("predates"));
+                    s.contains("landed") || s.contains("predates"));
     }
 
     @Test
-    public void severityLabelIsNeverNullOrEmpty() {
+    public void labelIsNeverNullOrEmpty() {
         long[] ages = { -1L, 0, 1, 59_999L, 60_000L, 3_600_000L, Long.MAX_VALUE / 2 };
         for (long age : ages) {
-            String s = BuildHandler.banSeverity(age);
+            String s = BuildHandler.banDropWords(age);
             assertNotNull(s);
             assertFalse("empty label for age " + age, s.isEmpty());
         }
@@ -165,7 +176,7 @@ public class TunnelPeerSelectorWindowStatTest {
 
     @Test
     public void youngAndOldBansAreDistinguishable() {
-        assertNotEquals(BuildHandler.banSeverity(5_000L).contains("in-flight"),
-                        BuildHandler.banSeverity(600_000L).contains("in-flight"));
+        assertNotEquals(BuildHandler.banDropWords(5_000L).contains("landed during"),
+                        BuildHandler.banDropWords(600_000L).contains("landed during"));
     }
 }

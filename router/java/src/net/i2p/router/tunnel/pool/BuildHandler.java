@@ -837,23 +837,25 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Classify why a next-hop peer is banlisted, for the rejection log.
+     * The words for how a standing ban relates to the build that hit it, for
+     * the rejection log.
      * <p>Pure and static so the classification is testable without a banlist.
      * Keyed on how long the banlist has held the peer
      * ({@code Banlist.getBanAge}), not on the ban's duration class: a peer
      * permanently banned mid-flight and one banned last week both report as
      * "permanent", so the duration class cannot distinguish the case that
      * points at peer selection from the case that points at a selection-time
-     * cooldown.
+     * cooldown. The age is deliberately not printed: the ban is live either
+     * way, and its age adds nothing the direction does not already say.
      *
      * @param banAgeMs age of the standing ban, ms; negative when unknown
-     * @return a short label for the log line, never null
+     * @return the phrase for the log line, never null
      * @since 0.9.71+
      */
-    static String banSeverity(long banAgeMs) {
-        if (banAgeMs < 0) {return "ban age unknown";}
-        if (banAgeMs < BAN_INFLIGHT_THRESHOLD_MS) {return "banned " + banAgeMs + "ms ago, in-flight";}
-        return "banned " + DataHelper.formatDuration(banAgeMs) + " ago, predates this build";
+    static String banDropWords(long banAgeMs) {
+        if (banAgeMs < 0) {return "Ban age unknown";}
+        if (banAgeMs < BAN_INFLIGHT_THRESHOLD_MS) {return "Ban landed during the build";}
+        return "Ban predates the build, selection kept it";
     }
 
     /**
@@ -943,8 +945,17 @@ public class BuildHandler implements Runnable {
         long rtt = System.currentTimeMillis() - requestedOn;
         if (rtt < 0) {rtt = 0;}
         if (_log.shouldInfo()) {
-            _log.info("Handled reply in " + rtt + "ms * MsgID: " + msg.getUniqueId() +
-                      (delay > 0 ? " -> Waited " + delay + "ms for config" : "") + "\n* " + cfg);
+            // One line: the reply's timing and the tunnel it belongs to are one
+            // finding, and the config's own dump is short enough to sit beside
+            // them. Only the rare late-config case, which adds a second clause,
+            // pushes the tunnel onto the continuation line.
+            if (delay > 0) {
+                _log.info("Handled reply in " + rtt + "ms * MsgID: " + msg.getUniqueId() +
+                          " -> Waited " + delay + "ms for config\n* " + cfg);
+            } else {
+                _log.info("Handled reply in " + rtt + "ms * MsgID: " + msg.getUniqueId() +
+                          " * " + cfg);
+            }
         }
         List<Integer> order = cfg.getReplyOrder();
         BuildReplyHandler.Result statuses[] = _buildReplyHandler.decrypt(msg, cfg, order);
@@ -1189,11 +1200,16 @@ public class BuildHandler implements Runnable {
                                              dropNow, BAN_DROP_WARN_INTERVAL_MS);
                 if (suppressed > 0) {
                     String cause = _context.banlist().getBanCause(nextPeer);
-                    _log.info("Dropping tunnel request -> Next peer ["
-                              + nextPeer.toShortBase64() + "] is banned ("
-                              + banSeverity(_context.banlist().getBanAge(nextPeer))
-                              + (cause != null ? ", cause: " + cause : "")
-                              + ")" + (suppressed > 1 ? " * Suppressed: " + suppressed : ""));
+                    StringBuilder line = new StringBuilder(96);
+                    line.append("Dropping tunnel request -> ")
+                        .append(banDropWords(_context.banlist().getBanAge(nextPeer)))
+                        .append(" * Next peer [").append(nextPeer.toShortBase64()).append(']');
+                    if (cause != null) {line.append("\n* Cause: ").append(cause);}
+                    if (suppressed > 1) {
+                        line.append(cause != null ? " * Suppressed: " : "\n* Suppressed: ")
+                            .append(suppressed);
+                    }
+                    _log.info(line.toString());
                 }
             }
             countNextHopOutcome(NEXT_HOP_DROPPED, _log, _context.clock().now());
@@ -1468,9 +1484,10 @@ public class BuildHandler implements Runnable {
                     if (from == null && _state.from != null) {from = _state.from.calculateHash();}
                     long started = _state.getLookupStartTime();
                     long elapsed = started > 0 ? System.currentTimeMillis() - started : -1;
-                    String how = elapsed >= 0 ? "after " + elapsed + "ms"
-                                              : "within the " +
-                                                DataHelper.formatDuration(getNextHopLookupTimeout(_context)) + " budget";
+                    String how = elapsed >= 0 ? elapsed + "ms"
+                                              : "the full " +
+                                                DataHelper.formatDuration(getNextHopLookupTimeout(_context)) +
+                                                " budget";
                     _log.info("Lookup for next hop failed -> Rejecting the build" +
                               " * Waited: " + how + " * Request: " + _req +
                               "\n* From: [" + (from != null ? from.toShortBase64() : "none") + "]" +

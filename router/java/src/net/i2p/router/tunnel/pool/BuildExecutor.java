@@ -3968,8 +3968,8 @@ public class BuildExecutor implements Runnable {
                 if (_log.shouldInfo()) {
                     long rtt = _context.clock().now() - rv.getConfig(0).getCreation();
                     if (rtt < 0) {rtt = 0;}
-                    _log.info("Received late reply -> The build had already been timed out"
-                              + " * RTT: " + rtt + "ms * Tunnel: " + rv);
+                    _log.info("Late build reply -> RTT: " + DataHelper.formatDuration(rtt) +
+                              " * " + rv);
                 }
             } else {
                 if (_log.shouldDebug()) {

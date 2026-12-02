@@ -1,5 +1,7 @@
 package net.i2p.data.i2np;
 
+import java.util.Properties;
+
 import net.i2p.I2PAppContext;
 import net.i2p.data.Hash;
 
@@ -15,6 +17,13 @@ import static org.junit.Assert.assertTrue;
  * messages, both of which hide what a reader is looking for.
  */
 public class BuildRecordLogFormatTest {
+
+    /**
+     * Runs the checks on how a build record and a lookup message render in the
+     * router log.
+     */
+    public BuildRecordLogFormatTest() {
+    }
 
     /** The hop role has to be readable without knowing the transport jargon. */
     @Test
@@ -62,6 +71,36 @@ public class BuildRecordLogFormatTest {
         String keys = msg.toKeyString();
         assertTrue("the debug dump must carry the key: " + keys, keys.contains(key.toBase64()));
         assertTrue("the dump must name what it holds: " + keys, keys.contains("Full search key:"));
+    }
+
+    /**
+     * One record is one continuation line: the cipher, the role and both tunnel
+     * ids fit together inside the line limit, so a caller that already has a
+     * subject line spends two lines on a build, not three.
+     */
+    @Test
+    public void recordDumpIsOneContinuationLine() {
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        BuildRequestRecord rec = new BuildRequestRecord(ctx, 4660L, 22136L, hash(6), 42L,
+                                                        false, false, new Properties());
+        String s = rec.toString();
+        assertEquals("one continuation line: " + s, 1, s.chars().filter(c -> c == '\n').count());
+        assertTrue("names the cipher and the role: " + s,
+                   s.startsWith("\n* ECIES Short record, middle hop"));
+        assertTrue(s, s.contains("Receive TunnelID: 4660"));
+        assertTrue(s, s.contains("Next TunnelID: 22136"));
+        assertTrue("the record line stays inside the limit: " + s.length(), s.length() <= 100);
+    }
+
+    /** An outbound endpoint has no next tunnel id, and says so by omission. */
+    @Test
+    public void outboundEndpointRecordOmitsTheNextTunnelId() {
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        BuildRequestRecord rec = new BuildRequestRecord(ctx, 1L, 2L, hash(7), 3L,
+                                                        false, true, new Properties());
+        String s = rec.toString();
+        assertTrue(s, s.contains("outbound endpoint"));
+        assertFalse("no next tunnel id past the endpoint: " + s, s.contains("Next TunnelID"));
     }
 
     /**

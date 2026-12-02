@@ -860,7 +860,11 @@ public class BuildRequestRecord {
      * No key material; no expiration (callers log elapsed or age deltas
      * separately when relevant); no next-identity (callers print the peer hash
      * in the message header).
-     * Starts with a newline and an asterisk for multi-line log entries.
+     * <p>
+     * One continuation line, not two: the type, the role and the two tunnel ids
+     * are one record's worth of values and fit inside the line limit together, so
+     * a caller that already has a subject line spends two lines on this, not
+     * three. Starts with a newline and an asterisk.
      *
      * @return a string representation
      * @since 0.9.24
@@ -871,9 +875,9 @@ public class BuildRequestRecord {
         buf.append("\n* ").append(_isEC ? "ECIES" : "ElGamal");
         if (_data.length == LENGTH_EC_SHORT)
             buf.append(" Short");
-        buf.append(" record for the ").append(role(readIsInboundGateway(),
-                                                   readIsOutboundEndpoint()));
-        buf.append("\n* Receive TunnelID: ").append(readReceiveTunnelId());
+        buf.append(" record, ").append(role(readIsInboundGateway(),
+                                            readIsOutboundEndpoint()));
+        buf.append(" * Receive TunnelID: ").append(readReceiveTunnelId());
         if (!readIsOutboundEndpoint())
             buf.append(" * Next TunnelID: ").append(readNextTunnelId());
         return buf.toString();
