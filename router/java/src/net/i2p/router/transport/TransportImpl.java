@@ -1729,7 +1729,8 @@ public abstract class TransportImpl implements Transport {
     /**
      * Best IP:port for a router, for ban logging: the direct connection
      * IP from the transport layer, else a compatible address, else any
-     * announced address that carries a literal IP.
+     * announced address that carries a literal IP. Each source is tried on its
+     * own, so one that fails does not hide an address another one holds.
      *
      * @param router may be null
      * @return "host:port" or "UNKNOWN"
@@ -1737,9 +1738,18 @@ public abstract class TransportImpl implements Transport {
      */
     public static String getRouterIPPort(RouterInfo router) {
         if (router == null) {return "UNKNOWN";}
+        // Each source is tried on its own, so a failure in one does not lose the
+        // address another one holds. The compatible-IP step reads the router
+        // context and the transport configuration; when it throws, the announced
+        // addresses still answer, and returning UNKNOWN there threw away an
+        // address the RouterInfo carried.
         try {
             byte[] direct = getIP(router.getHash());
             if (direct != null) {return formatIPPort(direct, 0);}
+        } catch (Exception e) {
+            // No cached address for this hash; fall through
+        }
+        try {
             byte[] ip = CommSystemFacadeImpl.getCompatibleIP(router);
             if (ip != null) {
                 int port = 0;
@@ -1751,11 +1761,10 @@ public abstract class TransportImpl implements Transport {
                 }
                 return formatIPPort(ip, port);
             }
-            return formatAnnouncedIPPort(router);
         } catch (Exception e) {
-            // Ignore extraction errors
+            // No compatible address could be chosen; fall through
         }
-        return "UNKNOWN";
+        return formatAnnouncedIPPort(router);
     }
 
     /**
