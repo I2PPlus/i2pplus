@@ -262,15 +262,15 @@ class ClientPeerSelector extends TunnelPeerSelector {
             rv = selectHopsWithRetry(settings, length, params, ex);
             if (rv.isEmpty()) {return Collections.emptyList();}
             if (log.shouldDebug()) {
-                // The exclusion tally brings its own "\n* " and its own label, so
-                // it opens the second line and the first-hop counts follow it
-                // there rather than padding the record with a third.
-                log.debug("Client pool -> Selecting " + length +
-                          (isInbound ? " inbound" : " outbound") +
+                // The exclusion tally returns its own "\n* " continuation, so it
+                // goes last - anything joined after a multi-line value lands on
+                // that value's own last line.
+                log.debug("Client pool " + settings.getDestinationNickname() +
+                          " -> Selecting " + length +
+                          (isInbound ? " inbound" : " outbound") + " hops" +
                           " * Cooldowns: " + ex.peerCooldownExcluded +
-                          ex.excluder.getReasonsSummary() +
-                          " * First-hop fails: " + ex.firstHopFailCount +
-                          firstHopSkipTag(ex.firstPeerExclusions));
+                          firstHopTag(ex.firstHopFailCount, ex.firstPeerExclusions) +
+                          ex.excluder.getReasonsSummary());
             }
             if (rv.size() < length) {
                 rv = applyShortfallFallbacks(settings, rv, length, params, ex);
@@ -2215,24 +2215,32 @@ class ClientPeerSelector extends TunnelPeerSelector {
         }
     }
 
-    /** Excluder + exclusion counts gathered once per selectPeers() call; exclude is wrapped by the hop helpers. */
     /**
-     * The first-hop segment of the selection's debug record: how many candidates
+     * The first-hop segment of the selection's debug record - how the first-hop
+     * guards shaped this pass. The fails count is the recent first-hop failures
+     * still being held against peers; the skipped count is how many candidates
      * were held back from the first hop only, so a second build request is not
-     * stacked on a peer a pass already in flight is building to. They stay
-     * eligible for the middle and last slots, so the count says how much of the
-     * first-hop pool was off limits this pass, not how many peers were unusable.
+     * stacked on a peer a pass already in flight is building to. Those peers
+     * stay eligible for the middle and last slots, so the number says how much
+     * of the first-hop pool was off limits this pass, not how many peers were
+     * unusable.
      *
+     * @param fails recent first-hop failures counted against peers
      * @param skipped peers held back from the first hop, null when the pass had
      *                no first-hop-only filter
-     * @return " * Diversity: N", or "" when nothing was held back - the common
-     *         case, and an empty segment would pad every record
+     * @return " * First-hop: N fails, M skipped", or "" when neither guard did
+     *         anything - the common case, and an empty segment pads every record
      * @since 0.9.72+
      */
-    static String firstHopSkipTag(Set<Hash> skipped) {
-        return skipped == null || skipped.isEmpty() ? "" : " * Diversity: " + skipped.size();
+    static String firstHopTag(int fails, Set<Hash> skipped) {
+        int skips = skipped == null ? 0 : skipped.size();
+        if (fails == 0 && skips == 0) {
+            return "";
+        }
+        return " * First-hop: " + fails + " fails, " + skips + " skipped";
     }
 
+    /** Excluder + exclusion counts gathered once per selectPeers() call; exclude is wrapped by the hop helpers. */
     private static final class SelectionExclusions {
         /** Excluder of pool and session peers. */
         final Excluder excluder;

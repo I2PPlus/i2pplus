@@ -11,36 +11,49 @@ import net.i2p.data.Hash;
 import org.junit.Test;
 
 /**
- * The first-hop segment of the client pool's selection record: a count of the
- * candidates held back from the first hop only, and nothing at all when none
- * were, so the common selection does not carry an empty segment.
+ * The first-hop segment of the client pool's selection record: both guard
+ * counts in one segment, and nothing at all when neither guard did anything,
+ * so the common selection does not carry an empty segment.
  *
  * @since 0.9.72+
  */
 public class ClientPeerSelectorSkipTagTest {
 
-    /** No filter at all - a pass with cooldowns in the base exclude set. */
+    /** Neither guard acted - the common pass, and the record stays short. */
     @Test
-    public void noFilterIsNoSegment() {
-        assertEquals("", ClientPeerSelector.firstHopSkipTag(null));
+    public void noGuardActivityIsNoSegment() {
+        assertEquals("", ClientPeerSelector.firstHopTag(0, null));
+        assertEquals("", ClientPeerSelector.firstHopTag(0, Collections.<Hash>emptySet()));
+        assertEquals("", ClientPeerSelector.firstHopTag(0, new HashSet<Hash>()));
     }
 
-    /** An empty filter is the common case and adds nothing to the record. */
+    /** A pass with no first-hop-only filter still reports the failures counted. */
     @Test
-    public void emptyFilterIsNoSegment() {
-        assertEquals("", ClientPeerSelector.firstHopSkipTag(Collections.<Hash>emptySet()));
-        assertEquals("", ClientPeerSelector.firstHopSkipTag(new HashSet<Hash>()));
+    public void failuresWithoutAFilterAreStillReported() {
+        assertEquals(" * First-hop: 3 fails, 0 skipped",
+                     ClientPeerSelector.firstHopTag(3, null));
     }
 
-    /** The segment names what it counts and carries its own separator. */
+    /** A filter with no failures behind it is reported on its own. */
     @Test
     public void heldBackPeersAreCounted() {
         Set<Hash> skipped = new HashSet<Hash>();
         skipped.add(Hash.FAKE_HASH);
-        assertEquals(" * Diversity: 1", ClientPeerSelector.firstHopSkipTag(skipped));
+        assertEquals(" * First-hop: 0 fails, 1 skipped",
+                     ClientPeerSelector.firstHopTag(0, skipped));
         byte[] data = new byte[Hash.HASH_LENGTH];
         data[0] = 1;
         skipped.add(new Hash(data));
-        assertEquals(" * Diversity: 2", ClientPeerSelector.firstHopSkipTag(skipped));
+        assertEquals(" * First-hop: 0 fails, 2 skipped",
+                     ClientPeerSelector.firstHopTag(0, skipped));
+    }
+
+    /** Both counts ride in one segment, so the record stays on two lines. */
+    @Test
+    public void bothCountsShareOneSegment() {
+        Set<Hash> skipped = new HashSet<Hash>();
+        skipped.add(Hash.FAKE_HASH);
+        assertEquals(" * First-hop: 7 fails, 1 skipped",
+                     ClientPeerSelector.firstHopTag(7, skipped));
     }
 }
