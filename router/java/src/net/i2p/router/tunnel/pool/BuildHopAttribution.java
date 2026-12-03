@@ -10,9 +10,12 @@ import java.util.Locale;
  * — 18 samples named 47 distinct peers. This class turns the same per-hop state
  * into rate stats on every expiry, which is the only way to see the distribution
  * rather than an anecdote.
- * <p>The first observation on this router was that Hop1 (the first *remote* hop;
- * Hop0 is ourselves) accounted for the most silent hops, which is what makes the
- * first-hop failure cooldown the most consequential tuning parameter.
+ * <p>The first observation on this router was that Hop1 accounted for the most
+ * silent hops — but Hop1 is only the contacted hop for an <em>outbound</em> build.
+ * An inbound build is dispatched to Hop0, its remote gateway, and the old position
+ * filter skipped Hop0 outright, so the majority of this router's builds went
+ * unattributed — 3382 inbound selection passes against 1465 outbound in one
+ * 49-minute window — and the middle hops of both directions were counted instead.
  * <p>Pure and static so the stat-name derivation is unit-testable without a
  * router; the caller supplies the already-computed classification from
  * {@link BuildExecutor#classifyExpiredHop}.
@@ -53,20 +56,25 @@ public class BuildHopAttribution {
 
     /**
      * Whether this hop position is worth counting as a peer failure.
-     * <p>Hop0 is this router and several classifications are expected states
-     * rather than failures — {@code selfExpected} on the gateway, and an
-     * unassigned hop that simply was not needed. Counting those would make the
-     * distribution say "hop 0 fails most", which is meaningless.
+     * <p>The position itself is not the filter: an inbound build is dispatched to
+     * its remote gateway at Hop0, so excluding Hop0 threw away the one hop that
+     * was actually asked — the majority of this router's builds. What is excluded
+     * is what the classification says: this router in either slot, a hop that was
+     * never assigned, and a hop the request was never sent to, whose transport
+     * state tells us nothing about this build.
      *
-     * @param hopIndex zero-based position in the build path
+     * @param hopIndex zero-based position in the build path, kept for the call
+     *                 site's readability; it is not used as a filter
      * @param classification token from {@link BuildExecutor#classifyExpiredHop}
      * @return true if this hop should be attributed as a failure
      * @since 0.9.71+
      */
     public static boolean isPeerFailure(int hopIndex, String classification) {
-        if (hopIndex <= 0 || classification == null) {return false;}
+        if (classification == null) {return false;}
         return !BuildExecutor.HOP_SELF_EXPECTED.equals(classification)
-               && !BuildExecutor.HOP_NEVER_ASSIGNED.equals(classification);
+               && !BuildExecutor.HOP_SELF_UNEXPECTED.equals(classification)
+               && !BuildExecutor.HOP_NEVER_ASSIGNED.equals(classification)
+               && !BuildExecutor.HOP_NOT_CONTACTED.equals(classification);
     }
 
     /**
@@ -107,13 +115,16 @@ public class BuildHopAttribution {
 
     /**
      * The hop positions worth registering a stat for.
-     * <p>Hop0 is this router, so it can never be a peer failure.
+     * <p>Both positions a build is ever dispatched to: Hop0 for an inbound tunnel
+     * (the remote gateway) and Hop1 for an outbound one (our next hop). Hop0 is not
+     * this router for an inbound build — we sit at the far end of one — so skipping
+     * it left the contacted hop of every inbound build unattributed.
      *
      * @return zero-based hop indexes, in registration order
      * @since 0.9.71+
      */
     public static int[] registeredHopIndexes() {
-        return new int[] {1, 2, 3};
+        return new int[] {0, 1, 2, 3};
     }
 
     /**

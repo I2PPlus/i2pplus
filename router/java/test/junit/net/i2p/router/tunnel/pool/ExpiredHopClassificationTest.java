@@ -24,70 +24,86 @@ public class ExpiredHopClassificationTest {
     @Test
     public void unassignedHop() {
         assertEquals(BuildExecutor.HOP_NEVER_ASSIGNED,
-            BuildExecutor.classifyExpiredHop(false, false, false, false, false, false));
+            BuildExecutor.classifyExpiredHop(false, false, false, true, false, false, false));
     }
 
     @Test
     public void selfAtGatewayIsExpected() {
         assertEquals(BuildExecutor.HOP_SELF_EXPECTED,
-            BuildExecutor.classifyExpiredHop(true, true, true, true, true, true));
+            BuildExecutor.classifyExpiredHop(true, true, true, true, true, true, true));
     }
 
     /** Our own identity at a non-gateway index is a selection fault, not a peer failure. */
     @Test
     public void selfAwayFromGatewayIsUnexpected() {
         assertEquals(BuildExecutor.HOP_SELF_UNEXPECTED,
-            BuildExecutor.classifyExpiredHop(true, true, false, false, false, false));
+            BuildExecutor.classifyExpiredHop(true, true, false, true, false, false, false));
     }
 
     @Test
     public void unreachablePeer() {
         assertEquals(BuildExecutor.HOP_UNREACHABLE,
-            BuildExecutor.classifyExpiredHop(true, false, false, true, false, false));
+            BuildExecutor.classifyExpiredHop(true, false, false, true, true, false, false));
     }
 
     /** The signature that matters: connection is up, build request ignored. */
     @Test
     public void establishedPeerIsSilent() {
         assertEquals(BuildExecutor.HOP_ESTABLISHED_SILENT,
-            BuildExecutor.classifyExpiredHop(true, false, false, false, true, false));
+            BuildExecutor.classifyExpiredHop(true, false, false, true, false, true, false));
     }
 
     @Test
     public void unfinishedHandshake() {
         assertEquals(BuildExecutor.HOP_HANDSHAKE_UNFINISHED,
-            BuildExecutor.classifyExpiredHop(true, false, false, false, false, true));
+            BuildExecutor.classifyExpiredHop(true, false, false, true, false, false, true));
     }
 
     @Test
     public void healthyPeer() {
         assertEquals(BuildExecutor.HOP_REACHABLE,
-            BuildExecutor.classifyExpiredHop(true, false, false, false, false, false));
+            BuildExecutor.classifyExpiredHop(true, false, false, true, false, false, false));
     }
 
     /**
-     * Unreachable outranks the connection flags. If we had already written the peer off,
-     * the useful fact is that selection let it in - reporting "silent" instead would
-     * misdirect the fix towards the peer rather than towards the filter.
+     * A hop the request was never sent to reports that, whatever its transport state
+     * is. We hold no session to most middle hops by design, so reading an established
+     * session to one as "silent" indicted a peer that never saw the build.
      */
     @Test
-    public void unreachableOutranksConnectionFlags() {
+    public void hopNeverContactedIsNotAttributedToItsTransportState() {
+        assertEquals(BuildExecutor.HOP_NOT_CONTACTED,
+            BuildExecutor.classifyExpiredHop(true, false, false, false, false, true, false));
+        assertEquals(BuildExecutor.HOP_NOT_CONTACTED,
+            BuildExecutor.classifyExpiredHop(true, false, false, false, false, false, false));
+        assertEquals(BuildExecutor.HOP_NOT_CONTACTED,
+            BuildExecutor.classifyExpiredHop(true, false, false, false, false, false, true));
+    }
+
+    /**
+     * Unreachable outranks everything but our own placement: a peer we had already
+     * written off indicts selection, whether or not it was the hop we asked.
+     */
+    @Test
+    public void unreachableOutranksContactAndConnectionFlags() {
         assertEquals(BuildExecutor.HOP_UNREACHABLE,
-            BuildExecutor.classifyExpiredHop(true, false, false, true, true, true));
+            BuildExecutor.classifyExpiredHop(true, false, false, true, true, true, true));
+        assertEquals(BuildExecutor.HOP_UNREACHABLE,
+            BuildExecutor.classifyExpiredHop(true, false, false, false, true, true, true));
     }
 
     /** An unassigned hop has no connection state, so it must not be read as any of them. */
     @Test
     public void unassignedOutranksEverything() {
         assertEquals(BuildExecutor.HOP_NEVER_ASSIGNED,
-            BuildExecutor.classifyExpiredHop(false, false, true, true, true, true));
+            BuildExecutor.classifyExpiredHop(false, false, true, true, true, true, true));
     }
 
     /** Established and connecting together should still read as established, not handshaking. */
     @Test
     public void establishedOutranksConnecting() {
         assertEquals(BuildExecutor.HOP_ESTABLISHED_SILENT,
-            BuildExecutor.classifyExpiredHop(true, false, false, false, true, true));
+            BuildExecutor.classifyExpiredHop(true, false, false, true, false, true, true));
     }
 
     // ---- isActionableHop ----------------------------------------------------
@@ -106,6 +122,7 @@ public class ExpiredHopClassificationTest {
     public void benignClassificationsAreNotActionable() {
         assertFalse(BuildExecutor.isActionableHop(BuildExecutor.HOP_REACHABLE));
         assertFalse(BuildExecutor.isActionableHop(BuildExecutor.HOP_SELF_EXPECTED));
+        assertFalse(BuildExecutor.isActionableHop(BuildExecutor.HOP_NOT_CONTACTED));
     }
 
     @Test
@@ -130,11 +147,13 @@ public class ExpiredHopClassificationTest {
             BuildExecutor.HOP_ESTABLISHED_SILENT,
             BuildExecutor.HOP_HANDSHAKE_UNFINISHED,
             BuildExecutor.HOP_REACHABLE,
+            BuildExecutor.HOP_NOT_CONTACTED,
         };
         for (String classification : all) {
             String verdict = classification + " actionable=" + BuildExecutor.isActionableHop(classification);
             if (BuildExecutor.HOP_REACHABLE.equals(classification)
-                || BuildExecutor.HOP_SELF_EXPECTED.equals(classification)) {
+                || BuildExecutor.HOP_SELF_EXPECTED.equals(classification)
+                || BuildExecutor.HOP_NOT_CONTACTED.equals(classification)) {
                 assertFalse(verdict, BuildExecutor.isActionableHop(classification));
             } else {
                 assertTrue(verdict, BuildExecutor.isActionableHop(classification));
@@ -154,7 +173,7 @@ public class ExpiredHopClassificationTest {
         int actionable = 0;
         for (int hop = 0; hop < 3; hop++) {
             String c = BuildExecutor.classifyExpiredHop(true, self[hop], hop == gatewayHop,
-                false, false, false);
+                hop == 1, false, false, false);
             if (BuildExecutor.isActionableHop(c)) { actionable++; }
         }
         assertEquals("only the unexpected self placement counts", 1, actionable);
@@ -168,7 +187,7 @@ public class ExpiredHopClassificationTest {
         int actionable = 0;
         for (int hop = 0; hop < 3; hop++) {
             String c = BuildExecutor.classifyExpiredHop(true, self[hop], hop == gatewayHop,
-                false, false, false);
+                hop == 1, false, false, false);
             if (BuildExecutor.isActionableHop(c)) { actionable++; }
         }
         assertEquals("nothing to explain", 0, actionable);

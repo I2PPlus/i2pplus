@@ -2363,14 +2363,34 @@ public class BuildExecutor implements Runnable {
     static final String HOP_REACHABLE = "reachable";
 
     /**
+     * No build request was ever sent to this hop, so our own transport state to it
+     * says nothing about why the build went unanswered.
+     * <p>Only one hop of a build is contacted - the gateway for an inbound tunnel,
+     * our next hop for an outbound one, per
+     * {@link BuildRequestor#getBuildRequestPeer(PooledTunnelCreatorConfig)}. The
+     * others may never have received the request, and we hold no session to most of
+     * them by design, so classifying a middle hop by {@code isEstablished()} reads a
+     * hop we never asked as though it had ignored us. Measured live on 2026-12-03:
+     * 2034 "established, silent" and 902 "reachable" attributions landed on Hop2, a
+     * position that is never contacted at all.
+     *
+     * @since 0.9.72+
+     */
+    static final String HOP_NOT_CONTACTED = "not contacted";
+
+    /**
      * Reduce one hop of an expired build to a single classification token.
-     * <p>Order matters: an unreachable peer is reported as such even if a connection flag is
-     * also set, because "we already know this peer is dead" is the more actionable fact and
-     * the one that indicts selection rather than the peer.
+     * <p>Order matters: an unreachable peer is reported as such even if a connection
+     * flag is also set, because "we already know this peer is dead" is the more
+     * actionable fact and the one that indicts selection rather than the peer. A hop
+     * we never sent the request to is then reported as such, ahead of the connection
+     * states, because those describe our transport to it and not its behaviour in
+     * this build.
      *
      * @param assigned whether a peer was assigned to this hop
      * @param isUs whether the assigned peer is this router
      * @param isGateway whether this hop is the one where we are the gateway
+     * @param contacted whether the build request was dispatched to this hop
      * @param unreachable whether the peer is on record as unreachable
      * @param established whether the peer holds an established connection
      * @param connecting whether the peer is still handshaking
@@ -2378,10 +2398,12 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.71+
      */
     static String classifyExpiredHop(boolean assigned, boolean isUs, boolean isGateway,
-                                     boolean unreachable, boolean established, boolean connecting) {
+                                     boolean contacted, boolean unreachable,
+                                     boolean established, boolean connecting) {
         if (!assigned) { return HOP_NEVER_ASSIGNED; }
         if (isUs) { return isGateway ? HOP_SELF_EXPECTED : HOP_SELF_UNEXPECTED; }
         if (unreachable) { return HOP_UNREACHABLE; }
+        if (!contacted) { return HOP_NOT_CONTACTED; }
         if (established) { return HOP_ESTABLISHED_SILENT; }
         if (connecting) { return HOP_HANDSHAKE_UNFINISHED; }
         return HOP_REACHABLE;
@@ -2548,8 +2570,7 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     private Hash contactedHop(TunnelCreatorConfig cfg) {
-        if (!(cfg instanceof PooledTunnelCreatorConfig)) {return null;}
-        Hash asked = BuildRequestor.getBuildRequestPeer((PooledTunnelCreatorConfig) cfg);
+        Hash asked = BuildRequestor.getBuildRequestPeer(cfg);
         // Never our own hash: it is a permanent identifier and the log is readable
         // by anyone with console access. It can only be asked for a malformed
         // config, where naming the peer would be wrong anyway.
@@ -2623,11 +2644,12 @@ public class BuildExecutor implements Runnable {
     /**
      * Record which hop position failed to answer, for every expired build.
      * <p>Counts one rate stat per (position, classification) pair, skipping
-     * ourselves and the states that are expected rather than failures, so the
-     * resulting distribution answers "where do builds die?" without relying on
-     * the rate-limited log reporter. Hop1 -- the first remote hop, since Hop0 is
-     * us -- was already the worst position in the sampled data, which is what
-     * makes the first-hop cooldown the most consequential knob.
+     * ourselves, the hops that were never sent the request, and the states that are
+     * expected rather than failures, so the resulting distribution answers "where do
+     * builds die?" without relying on the rate-limited log reporter. The contacted
+     * hop is the only position whose transport state we can observe meaningfully:
+     * for an inbound tunnel that is Hop0, the remote gateway, and for an outbound one
+     * Hop1, our next hop - so both positions are registered.
      *
      * @param cfg the expired build's config
      * @since 0.9.71+
@@ -2661,7 +2683,11 @@ public class BuildExecutor implements Runnable {
         boolean assigned = (peer != null);
         boolean isUs = assigned && us != null && us.equals(peer);
         boolean remote = assigned && !isUs;
+        // The one hop the request was actually sent to. Every other hop may never
+        // have seen the request, and we hold no session to most of them by design.
+        Hash contacted = BuildRequestor.getBuildRequestPeer(cfg);
         return classifyExpiredHop(assigned, isUs, hop == gatewayHopIndex(cfg, cfg.getLength()),
+            remote && contacted != null && contacted.equals(peer),
             remote && commSystem.wasUnreachable(peer),
             remote && commSystem.isEstablished(peer),
             remote && commSystem.isConnecting(peer));
@@ -2679,6 +2705,8 @@ public class BuildExecutor implements Runnable {
         int length = cfg.getLength();
         Hash us = _context.routerHash();
         int gatewayHop = gatewayHopIndex(cfg, length);
+        // The one hop the request was actually sent to, resolved once for the dump.
+        Hash contacted = BuildRequestor.getBuildRequestPeer(cfg);
         String destination = cfg.getDestinationNickname();
         StringBuilder buf = new StringBuilder(192);
         buf.append("Build expired unanswered: ");
@@ -2708,6 +2736,10 @@ public class BuildExecutor implements Runnable {
             PeerProfile profile = _context.profileOrganizer().getProfileNonblocking(peer);
             long lastHeardFrom = (profile != null) ? profile.getLastHeardFrom() : 0;
             buf.append('[').append(peer.toShortBase64()).append(']');
+            // Only one hop of a build ever receives the request. Without saying
+            // which one, the connection flags below read as that hop ignoring us,
+            // and the middle hops of every expired build look like silent peers.
+            buf.append(", asked: ").append(contacted != null && contacted.equals(peer));
             buf.append(", unreachable: ").append(commSystem.wasUnreachable(peer));
             buf.append(", established: ").append(commSystem.isEstablished(peer));
             buf.append(", connecting: ").append(commSystem.isConnecting(peer));
@@ -3111,7 +3143,7 @@ public class BuildExecutor implements Runnable {
             // the same silent middle hops got picked pass after pass.
             _context.profileManager().tunnelAsked(peer);
             if (peer.equals(contacted)) {
-                didNotReply(cfg.getReplyMessageId(), peer);
+                didNotReply(cfg, peer);
                 _context.profileManager().tunnelTimedOut(peer);
                 // One verdict, two penalties. A ghost mark and an immediate tier
                 // eviction are the same accusation at two severities, so they must
@@ -4407,13 +4439,39 @@ public class BuildExecutor implements Runnable {
     /**
      * Log that a peer did not reply to a tunnel build request.
      *
-     * @param tunnel  reply message ID of the unanswered build request
+     * @param cfg  the expired build's config
      * @param peer  hop that was contacted and stayed silent
      */
-    private void didNotReply(long tunnel, Hash peer) {
+    private void didNotReply(PooledTunnelCreatorConfig cfg, Hash peer) {
         if (_log.shouldDebug()) {
-            _log.debug("No reply from [" + peer.toShortBase64() + "] to join [Tunnel " + tunnel + "]");
+            _log.debug(unansweredBuildRow(cfg, peer, _context.routerHash()));
         }
+    }
+
+    /**
+     * The row for a build request that was never answered.
+     * <p>
+     * The dispatch row names every hop the build was sent through and the reply id
+     * it is waiting on; this row names the one hop that stayed silent. Carrying the
+     * same two fields here is what joins the two rows: without the reply id and the
+     * hop list, an unanswered build could be counted but never traced back to the
+     * path it died on, and the only per-path record was the once-a-minute expiry
+     * report.
+     *
+     * @param cfg the expired build's config, non-null
+     * @param peer the hop that was contacted and stayed silent, null names none
+     * @param us this router's hash, rendered as {@code [Us]} in the hop list
+     * @return the row, with the tunnel and its hops on continuation lines
+     * @since 0.9.72+
+     */
+    static String unansweredBuildRow(PooledTunnelCreatorConfig cfg, Hash peer, Hash us) {
+        StringBuilder buf = new StringBuilder(160);
+        buf.append("Build request unanswered -> No reply from [")
+           .append(peer != null ? peer.toShortBase64() : "none").append(']')
+           .append("\n* Tunnel: ").append(cfg.toShortString())
+           .append(" * Reply ID: ").append(cfg.getReplyMessageId());
+        buf.append(buildHopList(cfg, us));
+        return buf.toString();
     }
 
     /**

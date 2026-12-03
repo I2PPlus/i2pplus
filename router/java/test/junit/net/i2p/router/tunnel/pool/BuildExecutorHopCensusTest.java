@@ -118,4 +118,69 @@ public class BuildExecutorHopCensusTest {
         String s = BuildExecutor.buildHopList(cfgWith(a, a), null);
         assertEquals(" * Hops: [" + a.toShortBase64() + "] -> [" + a.toShortBase64() + "]", s);
     }
+
+    /**
+     * A config the expiry report can name: the pool and destination the build was
+     * for, and the reply id the dispatch row printed.
+     *
+     * @param replyId the reply id to report
+     * @param peers the hops, in path order
+     * @return a config mock reporting both
+     */
+    private static PooledTunnelCreatorConfig cfgForExpiry(long replyId, Hash... peers) {
+        PooledTunnelCreatorConfig cfg = cfgWith(peers);
+        when(cfg.getReplyMessageId()).thenReturn(replyId);
+        when(cfg.toShortString()).thenReturn("Inbound Client tunnel [example.i2p / abcdefgh]");
+        return cfg;
+    }
+
+    /**
+     * The unanswered row carries the two fields that join it to the dispatch row -
+     * the reply id and the hop list. Without them the failure names one peer and
+     * nothing says which path it died on, which is why an unanswered build could be
+     * counted but never traced.
+     */
+    @Test
+    public void unansweredRowNamesTheHopTheReplyIdAndThePath() {
+        Hash gateway = hash((byte) 21);
+        Hash middle = hash((byte) 22);
+        Hash us = hash((byte) 23);
+        PooledTunnelCreatorConfig cfg = cfgForExpiry(91534080L, gateway, middle, us);
+        String s = BuildExecutor.unansweredBuildRow(cfg, gateway, us);
+        assertEquals("Build request unanswered -> No reply from [" + gateway.toShortBase64() +
+                     "]\n* Tunnel: Inbound Client tunnel [example.i2p / abcdefgh]" +
+                     " * Reply ID: 91534080 * Hops: [" + gateway.toShortBase64() + "] -> [" +
+                     middle.toShortBase64() + "] -> [Us]", s);
+    }
+
+    /** Our own hash stays out of the unanswered row, as everywhere else. */
+    @Test
+    public void unansweredRowNeverEmitsOurOwnHash() {
+        Hash us = hash((byte) 24);
+        Hash gateway = hash((byte) 25);
+        PooledTunnelCreatorConfig cfg = cfgForExpiry(7L, gateway, us);
+        String s = BuildExecutor.unansweredBuildRow(cfg, gateway, us);
+        assertFalse(s, s.contains(us.toBase64().substring(0, 6)));
+        assertTrue(s, s.endsWith("-> [Us]"));
+    }
+
+    /**
+     * A build whose contacted hop is not known says so rather than naming a peer
+     * it never asked.
+     */
+    @Test
+    public void unansweredRowNamesNoHopWhenNoneWasContacted() {
+        Hash us = hash((byte) 26);
+        Hash gateway = hash((byte) 27);
+        String s = BuildExecutor.unansweredBuildRow(cfgForExpiry(8L, gateway, us), null, us);
+        assertTrue(s, s.startsWith("Build request unanswered -> No reply from [none]"));
+    }
+
+    /** A single-hop build has no path to name, so the hops segment is left off. */
+    @Test
+    public void unansweredRowOmitsThePathForASingleHop() {
+        Hash us = hash((byte) 28);
+        String s = BuildExecutor.unansweredBuildRow(cfgForExpiry(9L, us), us, us);
+        assertFalse(s, s.contains("Hops:"));
+    }
 }

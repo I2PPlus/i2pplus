@@ -248,6 +248,19 @@ public abstract class BuildRequestor {
        * @since 0.9.71+
        */
       public static Hash getBuildRequestPeer(PooledTunnelCreatorConfig cfg) {
+          return getBuildRequestPeer((TunnelCreatorConfig) cfg);
+      }
+
+      /**
+       * The same derivation for a config that belongs to no pool, so expiry
+       * attribution and the dispatch code cannot disagree about which hop was
+       * asked.
+       *
+       * @param cfg non-null; may be a short config
+       * @return the dispatch target peer, or null if the config has no hop 1
+       * @since 0.9.72+
+       */
+      public static Hash getBuildRequestPeer(TunnelCreatorConfig cfg) {
           if (cfg.isInbound()) {return cfg.getPeer(0);}
           return cfg.getLength() > 1 ? cfg.getPeer(1) : null;
       }

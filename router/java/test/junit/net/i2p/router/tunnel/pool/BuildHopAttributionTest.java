@@ -7,19 +7,25 @@ import static org.junit.Assert.*;
 /**
  * Tests for per-hop expiry attribution.
  *
- * <p>The failure these guard against is silent misattribution. Hop0 is this
- * router, and two classifications are expected states rather than failures. If
- * either is counted, the stat distribution says "hop 0 fails most", which is
- * meaningless and would point tuning at the wrong end of the build path.
+ * <p>The failure these guard against is silent misattribution in both directions:
+ * counting a hop that cannot explain the expiry (this router, a hop that was never
+ * assigned, a hop the request was never sent to), and refusing a hop that can. The
+ * second half matters as much as the first — an inbound build is dispatched to its
+ * remote gateway at Hop0, and a position filter that skipped Hop0 left the majority
+ * of this router's builds unattributed while charging its middle hops instead.
  *
  * @since 0.9.71+
  */
 public class BuildHopAttributionTest {
 
+    /**
+     * Hop0 is this router only for an outbound build. For an inbound one it is the
+     * remote gateway we asked, so the classification, not the index, decides.
+     */
     @Test
-    public void selfIsNeverAPeerFailure() {
-        assertFalse("Hop0 is us, not a failing peer",
-                    BuildHopAttribution.isPeerFailure(0, BuildExecutor.HOP_ESTABLISHED_SILENT));
+    public void hop0IsAPeerFailureWhenItHeldTheSilentGateway() {
+        assertTrue(BuildHopAttribution.isPeerFailure(0, BuildExecutor.HOP_ESTABLISHED_SILENT));
+        assertTrue(BuildHopAttribution.isPeerFailure(0, BuildExecutor.HOP_UNREACHABLE));
     }
 
     @Test
@@ -116,23 +122,46 @@ public class BuildHopAttributionTest {
     }
 
     /**
-     * Hop0 is this router, so it can never be a peer failure and must not be
-     * registered as one.
+     * A hop the request was never sent to explains nothing about this build, whatever
+     * its connection state, so it must not be counted as a peer failure.
      */
     @Test
-    public void registeredHopIndexesExcludeOurself() {
-        for (int hop : BuildHopAttribution.registeredHopIndexes()) {
-            assertTrue("Hop0 is this router", hop > 0);
-        }
+    public void hopNeverContactedIsNotAPeerFailure() {
+        assertFalse(BuildHopAttribution.isPeerFailure(2, BuildExecutor.HOP_NOT_CONTACTED));
     }
 
     /**
-     * The registration set must cover every classification
-     * {@code classifyExpiredHop} can return for a remote hop, so no real state goes
-     * unrecorded.
+     * Our own placement at a non-gateway index is a selection fault, not a peer
+     * failure, and belongs in the log report rather than in a peer stat.
      */
     @Test
-    public void registrationCoversEveryRemoteClassification() {
+    public void ourOwnPlacementIsNeverAPeerFailure() {
+        assertFalse(BuildHopAttribution.isPeerFailure(1, BuildExecutor.HOP_SELF_UNEXPECTED));
+        assertFalse(BuildHopAttribution.isPeerFailure(2, BuildExecutor.HOP_SELF_UNEXPECTED));
+    }
+
+    /**
+     * Both positions a build is ever dispatched to must be registered: Hop0 is the
+     * contacted gateway of an inbound build, Hop1 the contacted next hop of an
+     * outbound one. Registering only Hop1 left every inbound expiry unrecorded.
+     */
+    @Test
+    public void registeredHopIndexesCoverBothDispatchPositions() {
+        java.util.List<Integer> hops = java.util.Arrays
+            .asList(BuildHopAttribution.registeredHopIndexes()[0],
+                    BuildHopAttribution.registeredHopIndexes()[1]);
+        assertTrue("Hop0 is the contacted hop of an inbound build", hops.contains(0));
+        assertTrue("Hop1 is the contacted hop of an outbound build", hops.contains(1));
+    }
+
+    /**
+     * The registration set must cover every classification a remote hop can be
+     * counted as, so no attributable state goes unrecorded. It must not register
+     * the states {@code isPeerFailure} rejects, or it registers a stat that can
+     * never fire.
+     */
+    @Test
+    public void registrationCoversEveryCountedRemoteClassification() {
         java.util.List<String> reg = java.util.Arrays.asList(
             BuildHopAttribution.registeredClassifications());
         String[] remote = {
@@ -142,6 +171,10 @@ public class BuildHopAttributionTest {
         for (String c : remote) {
             assertTrue("classifyExpiredHop can return '" + c + "' but it is not registered",
                 reg.contains(c));
+        }
+        for (String c : reg) {
+            assertTrue("registered but never counted: " + c,
+                       BuildHopAttribution.isPeerFailure(0, c));
         }
     }
 }
