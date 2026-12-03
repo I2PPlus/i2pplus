@@ -74,7 +74,10 @@ test("restores a stored 'on' state and shows the translated off-label", async ()
   assert.equal(document.body.classList.contains("debug"), true);
   // Label comes from the server's data attributes, never hardcoded in the module.
   assert.equal(document.getElementById("debugMode").textContent, "Normal Mode");
-  assert.equal(document.getElementById("debugMode").getAttribute("href"), "?p");
+  // Turning the panel off drops p entirely rather than writing an empty "p=" -
+  // the servlet treats an absent p as "no peer display", and an empty parameter
+  // is one more thing for a reader to decode.
+  assert.equal(document.getElementById("debugMode").getAttribute("href"), "?");
 });
 
 test("a click flips the class and persists the new state", async () => {
@@ -97,7 +100,18 @@ test("re-init after an AJAX refresh re-syncs replaced footer markup", async () =
   assert.equal(fresh.textContent, "Debug Mode", "new markup starts from the server default");
   toggleDebug();
   assert.equal(fresh.textContent, "Normal Mode", "re-init must re-apply the stored state");
-  assert.equal(fresh.getAttribute("href"), "?p");
+  assert.equal(fresh.getAttribute("href"), "?");
+});
+
+test("the toggle keeps the list being viewed in its href", async () => {
+  // the reported bug: a bare "?p=2" dropped the filter, the sort and the page,
+  // so turning the debug panel on jumped the operator back to page one of all
+  // torrents. The href now carries the view state of the page it sits on.
+  const {toggleDebug} = await load(null);
+  window.location.search = "?filter=downloading&sort=-2&st=20";
+  toggleDebug();
+  assert.equal(document.getElementById("debugMode").getAttribute("href"),
+               "?p=2&sort=-2&st=20&filter=downloading");
 });
 
 test("repeated init does not stack duplicate click listeners", async () => {

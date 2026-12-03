@@ -1,12 +1,16 @@
 /**
  * @module setFilterQuery
- * @file setFilterQuery.js - Assigns filter parameter to main snark navigation and cancel search buttons.
+ * @file setFilterQuery.js - Carries the torrent list's view state onto the snark navbar and cancel-search links.
  * @description Reads the current filter value from the URL query string or localStorage, then
- * updates the href attributes of the I2PSnark navbar link and cancel-search link so they
- * preserve the active filter across navigation.
+ * rewrites the href attributes of the I2PSnark navbar link and cancel-search link so they
+ * point at the same list: the current filter, peer display, sort, page, page size and
+ * search all carry across, and the link keeps its own path.
  * @author dr|z3d
  * @license AGPL3 or later
  */
+
+import {viewTarget} from "./uiLogic.js";
+
 (function setFilterQuerySetup() {
 
   /**
@@ -39,15 +43,20 @@
 
     /**
      * @function updateHref
-     * @description Reads the current filter from the URL or localStorage and updates
-     * the element's href to include it as a query parameter.
+     * @description Reads the current filter from the URL or localStorage and rewrites the
+     * element's href to the same list it names: that filter, plus the peer display, sort,
+     * page, page size and search of the page being viewed. The link keeps its own path, so
+     * a standalone build mounted anywhere other than "/i2psnark/" still resolves.
      * @param {HTMLElement} element - The DOM element whose href will be updated.
+     * @param {Object.<string, string>} [extra] - view-state overrides applied after the
+     *   filter, e.g. {search: ""} for a link whose whole point is to drop the search.
      * @returns {void}
      */
-    function updateHref(element) {
+    function updateHref(element, extra = {}) {
       const filter = new URLSearchParams(window.location.search).get("filter") || localStorage.getItem("snarkFilter");
       if (filter && filter !== "all" && filter !== "search" && filter !== "") {
-        element.href = `/i2psnark/?filter=${filter}`;
+        element.href = viewTarget(element.href, window.location.search, window.location.href,
+                                  {filter, ...extra});
       }
     }
 
@@ -55,7 +64,7 @@
       if (event.target.id === "nav_main" || event.target.classList.contains("nav_main")) {updateHref(navMain);}
     });
     cancelSearch.addEventListener("click", (event) => {
-      if (event.target.href.includes("i2psnark")) {updateHref(cancelSearch);}
+      if (event.target.href.includes("i2psnark")) {updateHref(cancelSearch, {search: ""});}
     });
   }
 

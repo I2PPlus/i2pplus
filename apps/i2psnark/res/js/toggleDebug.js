@@ -11,6 +11,8 @@
 
 "use strict";
 
+import {viewQuery} from "./uiLogic.js";
+
 /**
  * @type {string}
  * @description Current debug panel state: "on" or "off". Persisted in localStorage.
@@ -37,8 +39,11 @@ function applyDebugMode() {
   const normalLabel = link.dataset.normalLabel;
   if (debugLabel && normalLabel) { link.textContent = isOn ? normalLabel : debugLabel; }
   // Keep the href truthful so the link still works with scripting disabled. "on" means the
-  // panel is showing, so the link has to point at the page that turns it off.
-  link.href = isOn ? "?p" : "?p=2";
+  // panel is showing, so the link has to point at the page that turns it off - and at the
+  // same list, with the peer display, sort, page, page size, filter and search carried
+  // onto it rather than dropped for a bare "?p=2". The href stays relative: the toggle
+  // points at this very page, so only its query changes and nothing has to be resolved.
+  link.href = viewQuery(window.location.search, {p: isOn ? "" : "2"}) || "?";
 }
 
 /**

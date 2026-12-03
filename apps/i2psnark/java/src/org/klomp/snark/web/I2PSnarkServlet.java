@@ -1407,7 +1407,9 @@ public class I2PSnarkServlet extends BasicServlet {
             target.write("</i></td></tr></tbody>");
         }
 
-        appendSnarkFooter(target, buf, new FooterContext(stats, totalETA, total, isConnected, noSnarks, hasPeers, isUploading, dht, isStandalone(), peerParam));
+        appendSnarkFooter(target, buf, new FooterContext(stats, totalETA, total, isConnected,
+                                                         noSnarks, hasPeers, isUploading, dht,
+                                                         isStandalone(), peerParam, req));
         target.write("</table>\n");
 
         if (isForm) target.write("</form>\n");
@@ -2006,6 +2008,8 @@ public class I2PSnarkServlet extends BasicServlet {
         final boolean standalone;
         /** The peer parameter controlling peer display, may be null. */
         final String peerParam;
+        /** The request being answered, for the view state the debug link carries. */
+        final HttpServletRequest req;
         /**
          * Collects the values the footer renders, so callers do not pass
          * twelve arguments.
@@ -2020,13 +2024,14 @@ public class I2PSnarkServlet extends BasicServlet {
          * @param dht the DHT for the debug row, null when disabled
          * @param standalone running without a parent I2P router
          * @param peerParam the peer parameter controlling peer display, may be null
+         * @param req the request being answered, never null
          */
         FooterContext(long[] stats, long totalETA, int total, boolean isConnected,
                       boolean noSnarks, boolean hasPeers, boolean isUploading,
-                      DHT dht, boolean standalone, String peerParam) {
+                      DHT dht, boolean standalone, String peerParam, HttpServletRequest req) {
             this.stats=stats;this.totalETA=totalETA;this.total=total;this.isConnected=isConnected;
             this.noSnarks=noSnarks;this.hasPeers=hasPeers;this.isUploading=isUploading;
-            this.dht=dht;this.standalone=standalone;this.peerParam=peerParam;
+            this.dht=dht;this.standalone=standalone;this.peerParam=peerParam;this.req=req;
         }
     }
 
@@ -2186,12 +2191,16 @@ public class I2PSnarkServlet extends BasicServlet {
             if (fc.stats[STAT_UPLOAD_RATE] > 0 && fc.isUploading) out.write(formatSize(fc.stats[STAT_UPLOAD_RATE]).replace("iB", "") + "/s");
             out.write("</th><th class=tAction>");
 
-            if (fc.dht != null && !"2".equals(fc.peerParam)) {
-                out.write("<a id=debugMode href=\"?p=2\" title=\"" + toggleDebug + "\" data-debug-label=\"" +
-                          debugModeText + "\" data-normal-label=\"" + normalModeText + "\">" + debugModeText + "</a>");
-            } else if (fc.dht != null) {
-                out.write("<a id=debugMode href=\"?p\" title=\"" + toggleDebug + "\" data-debug-label=\"" +
-                          debugModeText + "\" data-normal-label=\"" + normalModeText + "\">" + normalModeText + "</a>");
+            if (fc.dht != null) {
+                // The no-JS fallback for the debug toggle: p=2 opens the panel, no p at
+                // all closes it. The rest of the view state carries through, so toggling
+                // the panel does not drop the filter, the sort, the page or the search.
+                boolean debugOn = "2".equals(fc.peerParam);
+                String debugHref = buildLink(linkPath(_contextPath),
+                                             getQueryString(fc.req, debugOn ? "" : "2", null, null, null), "");
+                out.write("<a id=debugMode href=\"" + debugHref + "\" title=\"" + toggleDebug + "\" data-debug-label=\"" +
+                          debugModeText + "\" data-normal-label=\"" + normalModeText + "\">" +
+                          (debugOn ? normalModeText : debugModeText) + "</a>");
             }
 
             out.write("</th>");

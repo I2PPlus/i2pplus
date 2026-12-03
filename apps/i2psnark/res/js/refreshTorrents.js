@@ -17,7 +17,7 @@ import {snarkSort} from "./snarkSort.js";
 import {toggleDebug} from "./toggleDebug.js";
 import {MESSAGE_TYPES} from "./messageTypes.js";
 import {extractRefreshPayload} from "./refreshPayload.js";
-import {applyIfChanged, loadingSpanDecision} from "./uiLogic.js";
+import {applyIfChanged, loadingSpanDecision, viewTarget} from "./uiLogic.js";
 import {update as updateGraph, repaint as repaintGraph, version as graphVersion} from "./snarkGraph.js";
 import morphdom from "./morphdom.js";
 
@@ -104,12 +104,6 @@ const noTorrents = document.getElementById("noTorrents");
  * @description Reference to the parent document (for iframe mode).
  */
 const parentDoc = window.parent.document;
-
-/**
- * @type {string}
- * @description The current URL query string.
- */
-const query = window.location.search;
 
 /**
  * @type {?HTMLElement}
@@ -280,12 +274,14 @@ function setActiveSearch(value) {activeSearch = value;}
 /**
  * @async
  * @function setLinks
- * @description Updates the main navigation link href to point to the I2PSnark root,
- * optionally including a query string for filter preservation.
- * @param {string} [query] - The query string to append (e.g., "?filter=active").
+ * @description Keeps the main navigation link pointing at the list being viewed - its
+ * own path, with the current view state (peer display, sort, page, page size, filter
+ * and search) carried onto it. The path comes from the link itself rather than a
+ * hardcoded prefix, so a standalone build mounted at "/" keeps working, and the link
+ * is never rewritten to a bare "/i2psnark/" that drops the page being looked at.
  * @returns {Promise<void>}
  */
-async function setLinks(query) { if (home) {home.href = query ? `/i2psnark/${query}` : "/i2psnark/";} }
+async function setLinks() { if (home) {home.href = viewTarget(home.href, window.location.search, window.location.href);} }
 
 /**
  * @async
@@ -630,7 +626,7 @@ async function refreshTorrents(payload) {
       }
     }
 
-    await setLinks(query);
+    await setLinks();
     if (torrents) { changed = await requestAnimationFramePromise(async () => await updateVolatile()) || changed; }
     else if (dirlist) {changed = await requestAnimationFramePromise(async () => await updateFiles()) || changed;}
     else if (down) { changed = await requestAnimationFramePromise(async () => await refreshAll()) || changed; }

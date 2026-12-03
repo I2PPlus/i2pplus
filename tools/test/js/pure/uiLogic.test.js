@@ -12,7 +12,9 @@ import {
   formatTooltipText,
   applyIfChanged,
   parseGraphSamples,
-  catmullRomSegments
+  catmullRomSegments,
+  viewQuery,
+  viewTarget
 } from "../../../../apps/i2psnark/res/js/uiLogic.js";
 
 test("loadingSpanDecision adds the indicator when buttons are absent and no span exists", () => {
@@ -128,4 +130,64 @@ test("catmullRomSegments passes through both endpoints", () => {
 test("catmullRomSegments is empty for fewer than two points", () => {
   assert.equal(catmullRomSegments([]), "");
   assert.equal(catmullRomSegments([{x: 1, y: 1}]), "");
+});
+
+test("viewQuery carries the whole view state of the current page", () => {
+  assert.equal(viewQuery("?p=1&sort=-2&st=20&ps=50&filter=downloading&search=ubuntu"),
+               "?p=1&sort=-2&st=20&ps=50&filter=downloading&search=ubuntu");
+});
+
+test("viewQuery keeps the peer display while naming another filter", () => {
+  // the reported bug: ?p=1&filter=downloading -> the connected filter lost p=1
+  assert.equal(viewQuery("?p=1&filter=downloading", {filter: "connected"}),
+               "?p=1&filter=connected");
+});
+
+test("viewQuery drops a parameter whose override is empty", () => {
+  assert.equal(viewQuery("?p=1&filter=downloading", {p: ""}), "?filter=downloading");
+  assert.equal(viewQuery("?p=2&filter=all", {p: null}), "?filter=all");
+});
+
+test("viewQuery emits nothing when there is no view state to carry", () => {
+  assert.equal(viewQuery(""), "");
+  assert.equal(viewQuery("?action=Clear&id=7&nonce=42"), "");
+  assert.equal(viewQuery("?p=1&filter=all", {p: "", filter: ""}), "");
+});
+
+test("viewQuery never carries a parameter that is not view state", () => {
+  assert.equal(viewQuery("?filter=all&action=Clear&id=7&nonce=42", {filter: "active"}),
+               "?filter=active");
+});
+
+test("viewQuery emits the view parameters in one fixed order", () => {
+  assert.equal(viewQuery("?search=x&filter=all&st=10&p=1"), "?p=1&st=10&filter=all&search=x");
+});
+
+test("viewTarget keeps the link's own path and replaces only its query", () => {
+  const page = "http://127.0.0.1:7657/i2psnark/?p=1&filter=downloading";
+  const search = "?p=1&filter=downloading";
+  assert.equal(viewTarget("http://127.0.0.1:7657/i2psnark/", search, page),
+               "http://127.0.0.1:7657/i2psnark/?p=1&filter=downloading");
+  assert.equal(viewTarget("http://127.0.0.1:7657/i2psnark/?filter=downloading", search, page,
+                          {filter: "connected"}),
+               "http://127.0.0.1:7657/i2psnark/?p=1&filter=connected");
+});
+
+test("viewTarget resolves a relative href against the page it was read from", () => {
+  const page = "http://127.0.0.1:7657/i2psnark/?p=1&sort=-2";
+  assert.equal(viewTarget("?p=1&sort=-2", "?p=1&sort=-2", page),
+               "http://127.0.0.1:7657/i2psnark/?p=1&sort=-2");
+});
+
+test("viewTarget works for a standalone build mounted at the root", () => {
+  // no hardcoded /i2psnark/ prefix: the link's path is the app's path
+  const page = "http://localhost:7761/?p=1&sort=-2";
+  assert.equal(viewTarget("http://localhost:7761/", "?p=1&sort=-2", page),
+               "http://localhost:7761/?p=1&sort=-2");
+});
+
+test("viewTarget leaves a bare path when there is no view state to carry", () => {
+  assert.equal(viewTarget("http://127.0.0.1:7657/i2psnark/?filter=downloading", "",
+                          "http://127.0.0.1:7657/i2psnark/?filter=downloading"),
+               "http://127.0.0.1:7657/i2psnark/");
 });

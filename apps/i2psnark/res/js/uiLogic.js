@@ -40,6 +40,64 @@ export function resolveFilterId(params) {
 }
 
 /**
+ * The query parameters that make up the torrent list's view state: which peers
+ * are displayed, the sort, the page offset, the page size, the status filter and
+ * the search phrase. A link built without them lands on a different list than
+ * the one being looked at, which is the bug these helpers exist to stop.
+ *
+ * @type {string[]}
+ * @since 0.9.72+
+ */
+const VIEW_PARAMS = ["p", "sort", "st", "ps", "filter", "search"];
+
+/**
+ * Rebuilds a link's query string from the page's current view state, with named
+ * parameters replaced or dropped. Mirrors the servlet's getQueryString(), which
+ * does the same job for server-rendered links: only the view-state names above
+ * are emitted, so an {@code action}, {@code id} or {@code nonce} sitting in a
+ * form POST never rides onto a GET link.
+ *
+ * @param {string} search - the current page's query string, with or without a leading "?"
+ * @param {Object.<string, string>} [overrides] - parameter values to write: a name left
+ *   out is inherited from the current page, a value of "" or null removes that
+ *   parameter, any other value replaces it
+ * @returns {string} the query string with a leading "?", in the fixed parameter order
+ *   above, or "" when nothing is left in it
+ * @since 0.9.72+
+ */
+export function viewQuery(search, overrides = {}) {
+  const current = new URLSearchParams(search || "");
+  const out = new URLSearchParams();
+  for (const name of VIEW_PARAMS) {
+    const overridden = Object.prototype.hasOwnProperty.call(overrides, name);
+    const value = overridden ? overrides[name] : current.get(name);
+    if (value === null || value === undefined || value === "") {continue;}
+    out.set(name, value);
+  }
+  const qs = out.toString();
+  return qs ? "?" + qs : "";
+}
+
+/**
+ * Rewrites an absolute link to carry the page's view state, keeping the link's
+ * own path. The path is what tells the navbar link from the debug toggle, so it
+ * is never rebuilt from a hardcoded prefix - a standalone build mounted at "/"
+ * is not under "/i2psnark/" at all.
+ *
+ * @param {string} href - the link's href, absolute or resolved against base
+ * @param {string} search - the current page's query string
+ * @param {string} base - the current page's URL, used to resolve a relative href
+ * @param {Object.<string, string>} [overrides] - as for viewQuery()
+ * @returns {string} the same URL with its query replaced by the view state
+ * @since 0.9.72+
+ */
+export function viewTarget(href, search, base, overrides = {}) {
+  const url = new URL(href, base);
+  url.search = viewQuery(search, overrides);
+  return url.href;
+}
+
+/**
  * Formats native title text into the multi-line form styled tooltips expect:
  * bullet-separated segments are rewritten one per line. The split is intentionally
  * greedy so it lands on the LAST bullet, byte-for-byte matching the original inline
