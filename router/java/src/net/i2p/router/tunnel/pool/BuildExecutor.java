@@ -2813,10 +2813,9 @@ public class BuildExecutor implements Runnable {
                 overdue = oldestDeadline > 0 && oldestAge >= oldestDeadline;
             }
             _log.info("Building map -> Active: " + concurrent + " * Expired: " + expiredCount +
-                      "\n* Oldest age: " + oldestAge + "ms * Oldest deadline: " + oldestDeadline + "ms" +
-                      " * Overdue: " + overdue +
+                      " * Oldest age: " + oldestAge + "ms * Oldest deadline: " + oldestDeadline + "ms" +
                       "\n* Reply budget: " + _adaptiveDeadlineInbound + "ms inbound * " +
-                      _adaptiveDeadlineOutbound + "ms outbound");
+                      _adaptiveDeadlineOutbound + "ms outbound" + " * Overdue: " + overdue);
         }
         // In-flight builds belonging to a pool that dispatched a pre-emergency burst
         // are governed by that pool's own cap, not by this global budget, so they are
