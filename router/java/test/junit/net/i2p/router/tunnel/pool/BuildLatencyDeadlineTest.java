@@ -49,10 +49,10 @@ public class BuildLatencyDeadlineTest {
     private static void fill(long[] latencies, byte[] results, int successes, long ms) {
         for (int i = 0; i < SIZE; i++) {
             if (i < successes) {
-                results[i] = BuildExecutor.windowEntry(Result.SUCCESS, false);
+                results[i] = BuildExecutor.windowEntry(Result.SUCCESS, false, false);
                 latencies[i] = ms;
             } else {
-                results[i] = BuildExecutor.windowEntry(Result.TIMEOUT, false);
+                results[i] = BuildExecutor.windowEntry(Result.TIMEOUT, false, false);
                 latencies[i] = 90_000L;
             }
         }
@@ -83,11 +83,11 @@ public class BuildLatencyDeadlineTest {
         long[] lat = new long[SIZE];
         byte[] res = new byte[SIZE];
         for (int i = 0; i < BuildExecutor.MIN_LATENCY_SAMPLES + 1; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false);
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false, false);
             lat[i] = (i + 1) * 100L;
         }
         for (int i = BuildExecutor.MIN_LATENCY_SAMPLES + 1; i < SIZE; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.TIMEOUT, false);
+            res[i] = BuildExecutor.windowEntry(Result.TIMEOUT, false, false);
             lat[i] = 0;
         }
         // 21 samples, rank ceil(21 x 0.95) = 20, and the 20th sample is 2000ms.
@@ -122,7 +122,7 @@ public class BuildLatencyDeadlineTest {
         long[] lat = new long[SIZE];
         byte[] res = new byte[SIZE];
         for (int i = 0; i < 60; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false);
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false, false);
             lat[i] = 0;
         }
         assertEquals(0, BuildExecutor.latencyPercentile(lat, res, SIZE,
@@ -156,15 +156,15 @@ public class BuildLatencyDeadlineTest {
         long[] lat = new long[SIZE];
         byte[] res = new byte[SIZE];
         for (int i = 0; i < 60; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false);
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false, false);
             lat[i] = 1_500L;
         }
         for (int i = 60; i < 90; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, true);
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, true, false);
             lat[i] = 32_000L;
         }
         for (int i = 90; i < SIZE; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.TIMEOUT, true);
+            res[i] = BuildExecutor.windowEntry(Result.TIMEOUT, true, false);
             lat[i] = 0;
         }
         int pct = BuildExecutor.BUILD_LATENCY_PERCENTILE;
@@ -186,15 +186,15 @@ public class BuildLatencyDeadlineTest {
         long[] lat = new long[SIZE];
         byte[] res = new byte[SIZE];
         for (int i = 0; i < 60; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false);
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, false, false);
             lat[i] = 1_000L;
         }
         for (int i = 60; i < 65; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, true);
+            res[i] = BuildExecutor.windowEntry(Result.SUCCESS, true, false);
             lat[i] = 40_000L;
         }
         for (int i = 65; i < SIZE; i++) {
-            res[i] = BuildExecutor.windowEntry(Result.TIMEOUT, false);
+            res[i] = BuildExecutor.windowEntry(Result.TIMEOUT, false, false);
             lat[i] = 90_000L;
         }
         int pct = BuildExecutor.BUILD_LATENCY_PERCENTILE;

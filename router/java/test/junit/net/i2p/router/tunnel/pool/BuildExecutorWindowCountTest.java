@@ -17,8 +17,8 @@ import net.i2p.router.tunnel.pool.BuildExecutor.Result;
  */
 public class BuildExecutorWindowCountTest {
 
-    private static byte out(Result r) {return BuildExecutor.windowEntry(r, false);}
-    private static byte in(Result r) {return BuildExecutor.windowEntry(r, true);}
+    private static byte out(Result r) {return BuildExecutor.windowEntry(r, false, false);}
+    private static byte in(Result r) {return BuildExecutor.windowEntry(r, true, false);}
 
     /** A window of outbound results only. */
     @Test
@@ -101,7 +101,7 @@ public class BuildExecutorWindowCountTest {
     public void testAllOutcomesRoundTripBothWays() {
         for (Result r : Result.values()) {
             for (boolean inbound : new boolean[] {false, true}) {
-                byte e = BuildExecutor.windowEntry(r, inbound);
+                byte e = BuildExecutor.windowEntry(r, inbound, false);
                 assertEquals(r.name(), r, BuildExecutor.windowResult(e));
                 assertEquals(r.name(), inbound, BuildExecutor.windowInbound(e));
                 byte[] w = {e};

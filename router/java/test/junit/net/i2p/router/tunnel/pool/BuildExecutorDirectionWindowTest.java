@@ -29,7 +29,7 @@ public class BuildExecutorDirectionWindowTest {
     public void testEveryResultRoundTripsInBothDirections() {
         for (BuildExecutor.Result r : BuildExecutor.Result.values()) {
             for (boolean inbound : new boolean[] {false, true}) {
-                byte entry = BuildExecutor.windowEntry(r, inbound);
+                byte entry = BuildExecutor.windowEntry(r, inbound, false);
                 assertEquals("result survives packing: " + r + " inbound=" + inbound,
                              r, BuildExecutor.windowResult(entry));
                 assertEquals("direction survives packing: " + r + " inbound=" + inbound,
@@ -41,17 +41,18 @@ public class BuildExecutorDirectionWindowTest {
     @Test
     public void testDirectionBitDoesNotCollideWithAnyOrdinal() {
         // Guards the reason the packing is legal: a result ordinal must never
-        // reach the bit reserved for the direction flag, or windowResult() would
-        // return the wrong Result.
+        // reach a bit reserved for a flag, or windowResult() would return the
+        // wrong Result. Two flags share the byte now - direction and pool - so
+        // the headroom is the pool bit, the lower of the two.
         for (BuildExecutor.Result r : BuildExecutor.Result.values()) {
-            assertTrue(r.ordinal() < 0x80);
+            assertTrue(r.ordinal() < 0x40);
         }
     }
 
     @Test
     public void testTwoDirectionsOfSameResultAreDistinctEntries() {
-        byte in = BuildExecutor.windowEntry(BuildExecutor.Result.SUCCESS, true);
-        byte out = BuildExecutor.windowEntry(BuildExecutor.Result.SUCCESS, false);
+        byte in = BuildExecutor.windowEntry(BuildExecutor.Result.SUCCESS, true, false);
+        byte out = BuildExecutor.windowEntry(BuildExecutor.Result.SUCCESS, false, false);
         assertNotEquals("a result and its direction must be distinguishable in one byte",
                         in, out);
         assertEquals(BuildExecutor.Result.SUCCESS, BuildExecutor.windowResult(in));
@@ -116,7 +117,7 @@ public class BuildExecutorDirectionWindowTest {
         int aggregateSuccess = 0, inSuccess = 0, outSuccess = 0;
         int inTotal = 0, outTotal = 0;
         for (int i = 0; i < results.length; i++) {
-            window[i] = BuildExecutor.windowEntry(results[i], inbound[i]);
+            window[i] = BuildExecutor.windowEntry(results[i], inbound[i], false);
             if (BuildExecutor.windowResult(window[i]) == BuildExecutor.Result.SUCCESS) {
                 aggregateSuccess++;
             }

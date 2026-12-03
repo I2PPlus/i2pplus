@@ -1034,6 +1034,13 @@ public class BuildExecutor implements Runnable {
         // do not fail for the same reasons; see buildDirectionStat.
         stats.createRequiredRateStat(buildDirectionStat(true, "SuccessRate"), "Inbound build success rate (%)", "Tunnels", RATES);
         stats.createRequiredRateStat(buildDirectionStat(false, "SuccessRate"), "Outbound build success rate (%)", "Tunnels", RATES);
+        // Same window, split by pool instead of by direction. Exploratory and
+        // client builds are picked by different selectors under different peer
+        // rules, and the aggregate hides which pool is failing: a live router
+        // measured 31% exploratory against 58% client, and the single number it
+        // blended, 47%, named neither. See buildPoolStat.
+        stats.createRequiredRateStat(buildPoolStat(true, "SuccessRate"), "Exploratory build success rate (%)", "Tunnels", RATES);
+        stats.createRequiredRateStat(buildPoolStat(false, "SuccessRate"), "Client build success rate (%)", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildTimeout", "Build timed out (count)", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildReject", "Build rejected (count)", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildNoTunnels", "Build returned NO_TUNNELS (count)", "Tunnels", RATES);
@@ -1162,6 +1169,35 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * Name of a per-pool build outcome stat, so exploratory and client build
+     * success can be compared. The aggregate {@code tunnel.buildSuccessRate}
+     * cannot answer that: the two pools are selected by different code under
+     * different rules, and one number blends a pool that is answering with one
+     * that is not.
+     *
+     * @param exploratory true for an exploratory tunnel build
+     * @param event SuccessRate, or another outcome suffix
+     * @return the stat name
+     * @since 0.9.72+
+     */
+    static String buildPoolStat(boolean exploratory, String event) {
+        return "tunnel.build" + (exploratory ? "Exploratory" : "Client") + event;
+    }
+
+    /**
+     * Whether a build was for an exploratory tunnel. Exploratory builds carry no
+     * destination - nobody is waiting on the far end of one - which is how the
+     * build path already tells the two pools apart.
+     *
+     * @param cfg the tunnel that was being built, may be null
+     * @return true for an exploratory build, false for a client build or a null config
+     * @since 0.9.72+
+     */
+    static boolean isExploratoryBuild(PooledTunnelCreatorConfig cfg) {
+        return cfg != null && cfg.getDestination() == null;
+    }
+
+    /**
      * Record one build outcome against the direction being built.  Called for
      * every completed build, including the ones excluded from the adaptive
      * timeout statistics, so the counts are a true per-direction sample.
@@ -1203,26 +1239,38 @@ public class BuildExecutor implements Runnable {
     private static final int INBOUND_BIT = 0x80;
 
     /**
+     * Bit marking a window entry as an exploratory build rather than a client
+     * one. The two pools are built by different selectors under different rules,
+     * and the combined success rate hides which of them is failing, so the pool
+     * has to be recorded with the outcome to be reported separately.
+     */
+    private static final int EXPLORATORY_BIT = 0x40;
+
+    /**
      * Mask selecting the result ordinal out of a packed entry.
      * <p>An explicit mask rather than {@code ~INBOUND_BIT}: the complement of
      * {@code 0x80} keeps every high bit set, and applying it to the sign-extended
      * {@code byte} leaves bit 7 in place, so an inbound entry indexed
      * {@link Result#values} at a negative ordinal and threw
-     * {@link ArrayIndexOutOfBoundsException} on the build path.
+     * {@link ArrayIndexOutOfBoundsException} on the build path. Wide enough to
+     * clear {@link #EXPLORATORY_BIT} as well, for the same reason.
      */
-    private static final int RESULT_MASK = 0x7F;
+    private static final int RESULT_MASK = 0x3F;
 
     /**
-     * Pack a build outcome and its direction into one window entry.
+     * Pack a build outcome, its direction and the pool it was built for into one
+     * window entry.
      * <p>Pure decision — no state, safe for unit tests.
      *
      * @param result the build outcome
      * @param inbound whether the build was inbound
+     * @param exploratory whether the build was for an exploratory tunnel
      * @return the packed window entry
-     * @since 0.9.71+
+     * @since 0.9.72+ (the exploratory argument added in 0.9.72+)
      */
-    static byte windowEntry(Result result, boolean inbound) {
-        return (byte)(result.ordinal() | (inbound ? INBOUND_BIT : 0));
+    static byte windowEntry(Result result, boolean inbound, boolean exploratory) {
+        return (byte)(result.ordinal() | (inbound ? INBOUND_BIT : 0) |
+                      (exploratory ? EXPLORATORY_BIT : 0));
     }
 
     /**
@@ -1245,6 +1293,48 @@ public class BuildExecutor implements Runnable {
      */
     static boolean windowInbound(byte entry) {
         return (entry & INBOUND_BIT) != 0;
+    }
+
+    /**
+     * Whether a window entry records an exploratory build.
+     *
+     * @param entry a packed entry from {@link #windowEntry}
+     * @return true if the build was for an exploratory tunnel, false for a client
+     *         tunnel
+     * @since 0.9.72+
+     */
+    static boolean windowExploratory(byte entry) {
+        return (entry & EXPLORATORY_BIT) != 0;
+    }
+
+    /**
+     * How often builds of one pool succeeded over the first {@code count} window
+     * entries.
+     * <p>Exploratory and client builds are chosen by different selectors under
+     * different peer rules, so the combined rate is a policy artifact: a live
+     * router measured 31% for one pool and 58% for the other, and the single
+     * number it blended, 47%, named neither. Reporting them apart is what makes
+     * a selector change measurable against the pool it acts on.
+     * <p>Pure decision — no state, safe for unit tests.
+     *
+     * @param window the packed window entries
+     * @param count how many entries to read, at most {@link #WINDOW_SIZE}
+     * @param exploratory which pool to measure
+     * @return the success percentage 0-100, or -1 when the window holds no
+     *         builds of that pool - a real 0% and "nothing to measure" are
+     *         different facts and only the caller can tell them apart
+     * @since 0.9.72+
+     */
+    static int poolSuccessRate(byte[] window, int count, boolean exploratory) {
+        int total = 0;
+        int successes = 0;
+        for (int i = 0; i < count; i++) {
+            byte entry = window[i];
+            if (windowExploratory(entry) != exploratory) {continue;}
+            total++;
+            if (windowResult(entry) == Result.SUCCESS) {successes++;}
+        }
+        return total > 0 ? (successes * 100) / total : -1;
     }
 
     /**
@@ -1322,27 +1412,29 @@ public class BuildExecutor implements Runnable {
 
     /**
      * Update success/failure/timeout counters and calculate adaptive timeout.
-     * <p>The per-direction success rates and the aggregate are all computed from
-     * this one window in this one pass. That is deliberate: smoothing computed
-     * separately would give each rate its own sampling noise, and a per-direction
-     * rate that does not reconcile with the aggregate it is meant to be compared
-     * against cannot be compared at all. Sharing the window also makes the
-     * per-direction rates sum to the aggregate by construction.
+     * <p>The per-direction and per-pool success rates and the aggregate are all
+     * computed from this one window in this one pass. That is deliberate:
+     * smoothing computed separately would give each rate its own sampling noise,
+     * and a rate that does not reconcile with the aggregate it is meant to be
+     * compared against cannot be compared at all. Sharing the window also makes
+     * the per-direction rates sum to the aggregate by construction.
      *
      * @param result the build outcome
      * @param inbound whether the build was inbound
      * @param latencyMs how long the build took, in ms; recorded only for a
      *                  success, see {@link #_buildLatencies}
-     * @since 0.9.72+ (the latency argument added in 0.9.72+)
+     * @param exploratory whether the build was for an exploratory tunnel, so the
+     *                    pool split can be reported from the same sample
+     * @since 0.9.72+ (the latency and exploratory arguments added in 0.9.72+)
      */
-    private void updateBuildStats(Result result, boolean inbound, long latencyMs) {
+    private void updateBuildStats(Result result, boolean inbound, long latencyMs, boolean exploratory) {
         StatManager sm = _context.statManager();
         // Record result and direction together in the sliding window. Keep the
         // sequence number, not just the slot - the recalc trigger below is decided
         // from it.
         int seq = _windowWriteIndex.getAndIncrement();
         int idx = seq % WINDOW_SIZE;
-        _buildResults[idx] = windowEntry(result, inbound);
+        _buildResults[idx] = windowEntry(result, inbound, exploratory);
         // Same index, so the two rings stay aligned lap by lap: every write sets
         // both, and a slot's latency is never left over from a previous lap.
         _buildLatencies[idx] = (result == Result.SUCCESS && latencyMs > 0) ? latencyMs : 0;
@@ -1387,6 +1479,17 @@ public class BuildExecutor implements Runnable {
             if (outTotal > 0) {
                 sm.addRateData(buildDirectionStat(false, "SuccessRate"),
                                (outSuccess * 100) / outTotal, 0);
+            }
+            // Same rule for the pool split: emit only once the window holds builds
+            // of that pool, so a router building for one pool only does not report
+            // the other as 0% successful. See poolSuccessRate.
+            int explRate = poolSuccessRate(_buildResults, count, true);
+            if (explRate >= 0) {
+                sm.addRateData(buildPoolStat(true, "SuccessRate"), explRate, 0);
+            }
+            int clientRate = poolSuccessRate(_buildResults, count, false);
+            if (clientRate >= 0) {
+                sm.addRateData(buildPoolStat(false, "SuccessRate"), clientRate, 0);
             }
         }
         // Recalculate adaptive timeout every 50 builds (smooth window, no counter reset)
@@ -2916,9 +3019,9 @@ public class BuildExecutor implements Runnable {
         recordFirstHopFailure(BuildRequestor.getBuildRequestPeer(cfg));
         // No latency: this build was never answered, so the only duration available
         // is the deadline it was expired at, and that is the thing being measured.
-        updateBuildStats(Result.TIMEOUT, cfg.isInbound(), 0);
+        updateBuildStats(Result.TIMEOUT, cfg.isInbound(), 0, isExploratoryBuild(cfg));
         recordBuildDirection(cfg, Result.TIMEOUT);
-        if (cfg.getDestination() == null) {
+        if (isExploratoryBuild(cfg)) {
             _context.statManager().addRateData("tunnel.buildExploratoryExpire", 1);
         } else {
             _context.statManager().addRateData("tunnel.buildClientExpire", 1);
@@ -3251,8 +3354,8 @@ public class BuildExecutor implements Runnable {
                     }
                 } else {
                     if (_log.shouldDebug()) {
-                        _log.debug("DISPATCH branch: allowed: " + allowed + " wanted: " + wanted.size() +
-                                  " buildingMap: " + _currentlyBuildingMap.size());
+                        _log.debug("DISPATCH branch -> Allowed: " + allowed + " * Wanted: " + wanted.size() +
+                                  " * Building map: " + _currentlyBuildingMap.size());
                     }
                     if (allowed > 0 && !wanted.isEmpty()) {
                         // Snapshot scores before sorting to avoid TimSort crash from
@@ -4178,7 +4281,8 @@ public class BuildExecutor implements Runnable {
             // The latency travels with the success. A reply that arrived after the
             // build was expired still lands here, so the ring sees the true cost of
             // a slow path, not the deadline it missed.
-            updateBuildStats(result, cfg.isInbound(), buildTime > 0 ? buildTime : 0);
+            updateBuildStats(result, cfg.isInbound(), buildTime > 0 ? buildTime : 0,
+                             isExploratoryBuild(cfg));
         }
         if (result == Result.SUCCESS) {
             recordFirstHopOutcome(true);
@@ -4398,7 +4502,7 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     static String lateStat(PooledTunnelCreatorConfig cfg) {
-        return cfg.getDestination() == null ? STAT_LATE_EXPLORATORY : STAT_LATE_CLIENT;
+        return isExploratoryBuild(cfg) ? STAT_LATE_EXPLORATORY : STAT_LATE_CLIENT;
     }
 
     /**

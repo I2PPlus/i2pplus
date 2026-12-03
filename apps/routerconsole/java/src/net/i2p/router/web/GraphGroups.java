@@ -194,6 +194,19 @@ public final class GraphGroups {
         g.put("buildSuccessByDirection", Arrays.asList(
                 "tunnel.buildInboundSuccessRate", "tunnel.buildOutboundSuccessRate"));
 
+        // Build success split by which pool the tunnel was built for, both
+        // percentages over the same 0-100 scale and both from the same sliding
+        // window as tunnel.buildSuccessRate, so all three reconcile. The
+        // aggregate is a policy artifact here: exploratory and client builds are
+        // picked by different selectors under different peer rules, and a live
+        // router measured 31% exploratory against 58% client while reporting a
+        // blended 47% that named neither. Direction and pool are different cuts
+        // of the same sample, so they are separate frames, not one four-series
+        // plot - a tile holds two lines, and mixing the cuts would attribute a
+        // line to the wrong question.
+        g.put("buildSuccessByPool", Arrays.asList(
+                "tunnel.buildExploratorySuccessRate", "tunnel.buildClientSuccessRate"));
+
         // Tunnel builds we refused locally because the next hop is banned. Distinct from
         // buildRejectReceived in direction and cause, so the two are separate frames.
         g.put("buildRejectBanned", Arrays.asList(
@@ -331,6 +344,7 @@ public final class GraphGroups {
         t.put("buildInboundOutcome", "Inbound Build Success");
         t.put("buildOutboundOutcome", "Outbound Build Success");
         t.put("buildSuccessByDirection", "Build Success by Direction");
+        t.put("buildSuccessByPool", "Build Success by Tunnel Type");
         t.put("bwMessageRate", "Message Bandwidth");
         t.put("rdnsExecutor", "rDNS Executor");
         t.put("ntcpSendFinisher", "Send Finisher");
@@ -381,6 +395,7 @@ public final class GraphGroups {
         subsystems.put("buildInboundOutcome", "Tunnel");
         subsystems.put("buildOutboundOutcome", "Tunnel");
         subsystems.put("buildSuccessByDirection", "Tunnel");
+        subsystems.put("buildSuccessByPool", "Tunnel");
         subsystems.put("buildOutcomeRate", "Tunnel");
         subsystems.put("bwMessageRate", "Router");
         subsystems.put("rdnsExecutor", "Router");
