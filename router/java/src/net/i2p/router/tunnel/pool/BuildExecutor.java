@@ -30,6 +30,7 @@ import net.i2p.router.TunnelTestStatus;
 import net.i2p.router.peermanager.PeerProfile;
 import net.i2p.router.tunnel.HopConfig;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
@@ -1195,6 +1196,39 @@ public class BuildExecutor implements Runnable {
      */
     static boolean isExploratoryBuild(PooledTunnelCreatorConfig cfg) {
         return cfg != null && cfg.getDestination() == null;
+    }
+
+    /**
+     * The hop list of a build being dispatched, in path order, as a log segment.
+     * <p>Selection names the peers a build will ride and the outcome rows name
+     * only the hop we contacted, so nothing in the log said which peers a build
+     * was actually sent through. This row is what makes a per-peer ask countable:
+     * the asks come from it and the answers from the reply rows. Without it, a
+     * pool of peers that never answer can be measured as a rate but never
+     * attributed to the peers producing it.
+     * <p>Our own hop is shown as {@code [Us]} rather than dropped, because its
+     * position carries the information: it is the near end of an outbound tunnel
+     * and the far end of an inbound one, and a list missing it reads as a tunnel
+     * starting at the second hop.
+     * <p>Pure decision - no state, safe for unit tests.
+     *
+     * @param cfg the build being dispatched, may be null
+     * @param us our own router hash, shown as {@code [Us]}, may be null
+     * @return a {@code " * Hops: [a] -> [Us]"} segment, empty when there is no
+     *         multi-hop path to name
+     * @since 0.9.72+
+     */
+    static String buildHopList(PooledTunnelCreatorConfig cfg, Hash us) {
+        if (cfg == null) {return "";}
+        int len = cfg.getLength();
+        if (len <= 1) {return "";}
+        StringBuilder rv = new StringBuilder(len * 12 + 16);
+        rv.append(" * Hops: ");
+        for (int i = 0; i < len; i++) {
+            if (i > 0) {rv.append(" -> ");}
+            rv.append(PeerLogFormatter.routerHashTag(cfg.getPeer(i), us));
+        }
+        return rv.toString();
     }
 
     /**
@@ -3776,14 +3810,15 @@ public class BuildExecutor implements Runnable {
             do {cfg.setReplyMessageId(_context.random().nextLong(I2NPMessage.MAX_ID_VALUE));} // should we allow an ID of 0?
             while (addToBuilding(cfg)); // if a dup, go araound again
             if (_log.shouldDebug()) {
-                _log.debug("Build dispatched -> Added to building map\n* Reply ID: " +
-                           cfg.getReplyMessageId() + " * " + cfg);
+                _log.debug("Build dispatched -> " + cfg.toShortString() +
+                           " added to the building map\n* Reply ID: " + cfg.getReplyMessageId() +
+                           buildHopList(cfg, _context.routerHash()));
             }
         }
         boolean ok = BuildRequestor.request(_context, cfg, this, _adaptiveFirstHopTimeout);
         if (!ok) {
             if (_log.shouldDebug()) {
-                _log.debug("BuildRequestor.request() returned false for " + cfg);
+                _log.debug("Build dispatch failed -> No request sent for " + cfg.toShortString());
             }
             return;
         }
