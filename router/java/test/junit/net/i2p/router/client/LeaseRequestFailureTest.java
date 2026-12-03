@@ -25,6 +25,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.util.List;
@@ -41,9 +42,11 @@ import org.mockito.ArgumentCaptor;
 import net.i2p.crypto.EncType;
 import net.i2p.crypto.KeyGenerator;
 import net.i2p.data.Certificate;
+import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 import net.i2p.data.Lease;
+import net.i2p.data.Lease2;
 import net.i2p.data.LeaseSet;
 import net.i2p.data.LeaseSet2;
 import net.i2p.data.PrivateKey;
@@ -279,6 +282,54 @@ public class LeaseRequestFailureTest {
                      1, queue.leaseSetRequests());
         assertEquals(0, countOf(onFailed));
         assertNotNull(queued.getLeaseRequest(dest.calculateHash()));
+    }
+
+    /**
+     * A lease set request built from an LS2 goes out in the classic lease
+     * encoding, not the LS2 one.
+     * <p>
+     * An RVLSM body declares 44 bytes per lease, and the job only rebuilt a
+     * lease whose expiry it was extending - so an LS2 destination whose leases
+     * were already far enough out went out with 40 bytes per lease, and the
+     * client read the next lease's gateway as this one's end time. The frame
+     * itself was well-formed, so nothing between here and the client complained.
+     *
+     * @throws Exception on crypto setup failure or message serialization failure
+     */
+    @Test
+    public void ls2LeaseIsRequestedInTheClassicEncoding() throws Exception {
+        Destination dest = createDestination();
+        StubI2CPMessageQueue queue = new StubI2CPMessageQueue(2);
+        QueuedClientConnectionRunner queued =
+                new QueuedClientConnectionRunner(_ctx, _cm, queue);
+        SessionConfig config = new SessionConfig(dest);
+        config.setOptions(new java.util.Properties());
+        config.getOptions().setProperty("i2cp.leaseSetType",
+                Integer.toString(DatabaseEntry.KEY_TYPE_LS2));
+        assertEquals(SessionStatusMessage.STATUS_CREATED,
+                queued.sessionEstablished(config));
+        queued.setSessionId(dest.calculateHash(), new SessionId(9));
+
+        queued.requestLeaseSet(dest.calculateHash(), createLeaseSet2(dest), EXPIRATION_MS,
+                null, null);
+        RequestLeaseSetJob job = lastRequestJob();
+        job.runJob();
+
+        RequestVariableLeaseSetMessage request = queue.lastLeaseSetRequest();
+        assertNotNull(request);
+        assertEquals(1, request.getEndpoints());
+        assertEquals(Lease.class, request.getEndpoint(0).getClass());
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        request.writeMessage(out);
+        // I2CP frame: four-byte length + one-byte type + 47-byte RVLSM body.
+        assertEquals(52, out.size());
+        byte[] wire = out.toByteArray();
+        assertEquals(47,
+                ((wire[0] & 0xff) << 24) |
+                ((wire[1] & 0xff) << 16) |
+                ((wire[2] & 0xff) << 8) |
+                (wire[3] & 0xff));
     }
 
     /**
@@ -611,6 +662,26 @@ public class LeaseRequestFailureTest {
     }
 
     /**
+     * An LS2 with one lease, ending an hour out.
+     * <p>Far enough past the job's own expiry cap that the lease is not
+     * extended - and a lease the job does not extend is the one it used to hand
+     * to the message in the LS2 encoding, unchanged.
+     *
+     * @param dest the client's {@link Destination}, set as the lease set's owner
+     * @return a {@link LeaseSet2} holding one {@link Lease2}
+     */
+    private static LeaseSet2 createLeaseSet2(Destination dest) {
+        LeaseSet2 set = new LeaseSet2();
+        set.setDestination(dest);
+        Lease2 lease = new Lease2();
+        lease.setGateway(new Hash(new byte[Hash.HASH_LENGTH]));
+        lease.setTunnelId(new TunnelId(6));
+        lease.setEndDate(System.currentTimeMillis() + 60L * 60 * 1000);
+        set.addLease(lease);
+        return set;
+    }
+
+    /**
      * An LS2 with no leases is "in the past" by definition (earliest is -1),
      * so publish() throws before storing anything.
      *
@@ -700,6 +771,8 @@ public class LeaseRequestFailureTest {
     private static class StubI2CPMessageQueue extends I2CPMessageQueue {
         private final LinkedBlockingQueue<I2CPMessage> _out;
         private final AtomicInteger _leaseSetRequests = new AtomicInteger();
+        /** The last lease set request handed over, for inspecting its encoding. */
+        private volatile RequestVariableLeaseSetMessage _lastLeaseSetRequest;
 
         StubI2CPMessageQueue(int capacity) {
             _out = new LinkedBlockingQueue<>(capacity);
@@ -722,6 +795,15 @@ public class LeaseRequestFailureTest {
          */
         int leaseSetRequests() {return _leaseSetRequests.get();}
 
+        /**
+         * The lease set request the router last handed over.
+         *
+         * @return the request, null until one is offered
+         */
+        RequestVariableLeaseSetMessage lastLeaseSetRequest() {
+            return _lastLeaseSetRequest;
+        }
+
         @Override
         public boolean offer(I2CPMessage msg) {return record(msg, _out.offer(msg));}
 
@@ -732,6 +814,7 @@ public class LeaseRequestFailureTest {
 
         private boolean record(I2CPMessage msg, boolean accepted) {
             if (accepted && msg instanceof RequestVariableLeaseSetMessage) {
+                _lastLeaseSetRequest = (RequestVariableLeaseSetMessage) msg;
                 _leaseSetRequests.incrementAndGet();
             }
             return accepted;

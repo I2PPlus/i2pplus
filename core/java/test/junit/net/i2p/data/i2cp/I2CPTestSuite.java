@@ -32,6 +32,7 @@ import org.junit.runners.Suite;
     ReconfigureSessionMessageTest.class,
     ReportAbuseMessageTest.class,
     RequestLeaseSetMessageTest.class,
+    RequestVariableLeaseSetMessageTest.class,
     SendMessageExpiresMessageTest.class,
     SendMessageMessageTest.class,
     SessionConfigTest.class,

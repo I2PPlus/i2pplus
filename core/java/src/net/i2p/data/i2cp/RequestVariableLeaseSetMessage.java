@@ -10,6 +10,7 @@ package net.i2p.data.i2cp;
 
 import net.i2p.data.DataFormatException;
 import net.i2p.data.Lease;
+import net.i2p.data.MetaLease;
 import net.i2p.util.ByteArrayStream;
 import net.i2p.util.VersionComparator;
 
@@ -106,13 +107,54 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
 
     /**
      * Add a lease endpoint.
+     * <p>A lease whose own encoding is not the one this message writes - a
+     * {@link net.i2p.data.Lease2} or {@link net.i2p.data.MetaLease} from an LS2
+     * lease set read out of the netdb - is converted here, so the list can never
+     * hold an endpoint that writes a different number of bytes than the count
+     * byte declares. See {@link #classicLease}.
+     *
      * @param lease the endpoint to append, which must not be null
      */
     public void addEndpoint(Lease lease) {
         if (lease == null) {
             throw new IllegalArgumentException();
         }
-        _endpoints.add(lease);
+        _endpoints.add(classicLease(lease));
+    }
+
+    /**
+     * The lease in the encoding this message writes on the wire.
+     * <p>An RVLSM body is fixed-size: two bytes of session id, one count byte,
+     * then 44 bytes per lease - 32-byte gateway, 4-byte tunnel id, 8-byte end
+     * time in milliseconds. {@link Lease} writes exactly that.
+     * {@link net.i2p.data.Lease2} and {@link net.i2p.data.MetaLease} are
+     * subclasses of it that write the LS2 form instead, 40 bytes with the end
+     * time in seconds, and a lease set stored for an LS2 destination hands back
+     * precisely those. Passing one through unchanged wrote four bytes fewer per
+     * lease than the count declared, and the client then read the next lease's
+     * gateway as this one's end time - a lease set with garbage in it, for every
+     * LS2 destination whose leases did not also need their expiry extended.
+     * <p>Copied rather than cast, because the source is shared: it came out of a
+     * cached LeaseSet and the caller may still extend its end date.
+     * <p>A meta lease is left as it is because it cannot be converted - it has
+     * no tunnel id at all, and {@link Lease#getTunnelId()} throws for it. It is
+     * refused when the message is written, where the failure is a checked one.
+     * <p>Pure decision - no state, safe for unit tests.
+     *
+     * @param lease the lease to convert, not null
+     * @return the lease itself when it already writes the classic form, a classic
+     *         copy of its three fields otherwise
+     * @since 0.9.72+
+     */
+    static Lease classicLease(Lease lease) {
+        if (lease.getClass() == Lease.class || lease instanceof MetaLease) {
+            return lease;
+        }
+        Lease rv = new Lease();
+        rv.setGateway(lease.getGateway());
+        rv.setTunnelId(lease.getTunnelId());
+        rv.setEndDate(lease.getEndTime());
+        return rv;
     }
 
     /**
@@ -159,7 +201,36 @@ public class RequestVariableLeaseSetMessage extends I2CPMessageImpl {
         } catch (DataFormatException dfe) {
             throw new I2CPMessageException("Error writing out the message data", dfe);
         }
-        return os.toByteArray();
+        byte[] rv = os.toByteArray();
+        // The body is fixed-size, so its length is known before the write and a
+        // mismatch is not a rounding difference - it is an endpoint that wrote
+        // the LS2 form rather than the classic one. Sending it anyway is what
+        // made the bug silent: the frame is self-consistent, so the client
+        // parses the short body and gets a lease set with another lease's
+        // gateway in its end time. Refusing it names the offender instead.
+        if (rv.length != len) {
+            throw new I2CPMessageException("Invalid RVLSM body length -> " + rv.length +
+                                           " bytes for " + _endpoints.size() + " leases, " +
+                                           "expected " + len + ", non-classic endpoint: " +
+                                           nonClassicEndpointName());
+        }
+        return rv;
+    }
+
+    /**
+     * The class of the first endpoint that does not write the classic 44-byte
+     * form, for the refusal message in {@link #doWriteMessage()}.
+     *
+     * @return the simple class name, or {@code none} when every endpoint is a
+     *         classic {@link Lease}
+     */
+    private String nonClassicEndpointName() {
+        for (Lease lease : _endpoints) {
+            if (lease.getClass() != Lease.class) {
+                return lease.getClass().getSimpleName();
+            }
+        }
+        return "none";
     }
 
     /**
