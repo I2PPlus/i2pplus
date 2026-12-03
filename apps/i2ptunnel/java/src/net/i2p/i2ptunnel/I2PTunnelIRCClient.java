@@ -279,13 +279,32 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
      * every one of them a few seconds past the 300s window. One figure for all of
      * the IRC bounds also keeps the application-level read from ending a session
      * the transport was still willing to carry, while staying short enough that a
-     * peer that is really gone is dropped in one pass. The per-packet resend
-     * budget outlasts this (60 sends at the 8s RTO ceiling), so the wall-clock
-     * bound is the one that binds.
+     * peer that is really gone is dropped in one pass. Raising only the two
+     * time bounds did not stop the disconnects: the per-packet resend budget is
+     * what closed the stream, at "Established retransmit budget exhausted,
+     * closing * Sends: 122 * Cap: 120" after 128s of resends - well inside this
+     * window. That budget is the third bound raised below.
      *
      * @since 0.9.72+
      */
     static final long IRC_LATENCY_TOLERANCE_MS = 320 * 1000L;
+
+    /**
+     * How many times one packet of an established IRC stream may be resent
+     * before the stream is dropped (320 sends).
+     * <p>Streaming derives this ceiling from the connect-phase budget - four
+     * times 30 sends - and that is what ended the IRC connections measured on a
+     * live router: 122 sends of one head-of-line packet in 128 seconds, about one
+     * resend a second, the floor the retransmit timer settles at once the RTO has
+     * backed off. Four times 30 is therefore worth barely two minutes, not the
+     * 320s of silence an IRC path is allowed above, so the two bounds disagreed
+     * and the shorter one won. One send per second of tolerance makes them the
+     * same window; a path resending that long without any forward ACK is gone.
+     *
+     * @since 0.9.72+
+     */
+    static final int IRC_ESTABLISHED_MAX_RESENDS =
+            (int) (IRC_LATENCY_TOLERANCE_MS / 1000L);
 
     /**
      * Client option key for the wall-clock bound an established stream may hold an
@@ -307,8 +326,21 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     static final String PROP_INACTIVITY_TIMEOUT = "i2p.streaming.inactivityTimeout";
 
     /**
-     * Raises the two streaming teardown bounds an IRC session trips to
-     * {@link #IRC_LATENCY_TOLERANCE_MS}. A value the operator set in
+     * Client option key for the per-packet resend ceiling of an established
+     * stream. Mirrors the streaming module's
+     * {@code ConnectionOptions.PROP_ESTABLISHED_MAX_RESENDS}; 0 there means
+     * "derive it from the connect-phase budget", which is the four-times-30 the
+     * IRC tunnels outgrow.
+     *
+     * @since 0.9.72+
+     */
+    static final String PROP_ESTABLISHED_MAX_RESENDS = "i2p.streaming.establishedMaxResends";
+
+    /**
+     * Raises the three streaming teardown bounds an IRC session trips to
+     * {@link #IRC_LATENCY_TOLERANCE_MS} - the two time bounds to that window,
+     * and the per-packet resend ceiling to {@link #IRC_ESTABLISHED_MAX_RESENDS}
+     * sends, the same window counted in resends. A value the operator set in
      * i2ptunnel.config wins outright and is left alone. Package-visible, and it
      * touches nothing but its argument, so the keys and the non-overriding rule
      * are testable without a tunnel.
@@ -322,6 +354,9 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
             opts.setProperty(PROP_STALL_GIVEUP_MS, tolerance);
         if (opts.getProperty(PROP_INACTIVITY_TIMEOUT) == null)
             opts.setProperty(PROP_INACTIVITY_TIMEOUT, tolerance);
+        if (opts.getProperty(PROP_ESTABLISHED_MAX_RESENDS) == null)
+            opts.setProperty(PROP_ESTABLISHED_MAX_RESENDS,
+                             Integer.toString(IRC_ESTABLISHED_MAX_RESENDS));
     }
 
     /**

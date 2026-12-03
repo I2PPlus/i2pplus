@@ -54,19 +54,37 @@ public class I2PTunnelIRCClientLatencyTest {
                      I2PTunnelIRCClient.PROP_STALL_GIVEUP_MS);
         assertEquals("i2p.streaming.inactivityTimeout",
                      I2PTunnelIRCClient.PROP_INACTIVITY_TIMEOUT);
+        assertEquals("i2p.streaming.establishedMaxResends",
+                     I2PTunnelIRCClient.PROP_ESTABLISHED_MAX_RESENDS);
     }
 
     /**
-     * An IRC tunnel with nothing configured gets both bounds raised.
+     * The resend ceiling is the same 320s window counted in resends, not a
+     * second figure to keep in step by hand: streaming's derived ceiling,
+     * four times the 30-send connect budget, is worth about 120s at the
+     * measured one resend per second - the bound that was closing these
+     * streams.
      */
     @Test
-    public void testAppliesBothBoundsWhenUnset() {
+    public void testEstablishedResends_MatchesTheTolerance() {
+        assertEquals(320, I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS);
+        assertEquals(I2PTunnelIRCClient.IRC_LATENCY_TOLERANCE_MS / 1000L,
+                     I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS);
+    }
+
+    /**
+     * An IRC tunnel with nothing configured gets all three bounds raised.
+     */
+    @Test
+    public void testAppliesAllBoundsWhenUnset() {
         Properties opts = new Properties();
         I2PTunnelIRCClient.setLatencyTolerantOptions(opts);
         String giveup = I2PTunnelIRCClient.PROP_STALL_GIVEUP_MS;
         String silence = I2PTunnelIRCClient.PROP_INACTIVITY_TIMEOUT;
+        String resends = I2PTunnelIRCClient.PROP_ESTABLISHED_MAX_RESENDS;
         assertEquals("320000", opts.getProperty(giveup));
         assertEquals("320000", opts.getProperty(silence));
+        assertEquals("320", opts.getProperty(resends));
     }
 
     /**
@@ -100,6 +118,22 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
+     * A resend ceiling the operator set wins outright - it is how a tunnel is
+     * told to give up on a dead path sooner, and overriding it would put the
+     * IRC profile back in charge of a number they chose.
+     */
+    @Test
+    public void testKeepsConfiguredEstablishedResends() {
+        Properties opts = new Properties();
+        String resends = I2PTunnelIRCClient.PROP_ESTABLISHED_MAX_RESENDS;
+        String giveup = I2PTunnelIRCClient.PROP_STALL_GIVEUP_MS;
+        opts.setProperty(resends, "60");
+        I2PTunnelIRCClient.setLatencyTolerantOptions(opts);
+        assertEquals("60", opts.getProperty(resends));
+        assertEquals("320000", opts.getProperty(giveup));
+    }
+
+    /**
      * A zero or negative operator value is left alone too: it is a request
      * to disarm the bound, not a missing setting.
      */
@@ -116,7 +150,7 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * Only the two bounds are written; the options object is otherwise
+     * Only the three bounds are written; the options object is otherwise
      * untouched.
      */
     @Test
@@ -125,7 +159,7 @@ public class I2PTunnelIRCClientLatencyTest {
         opts.setProperty(I2PTunnelIRCClient.PROP_DCC, "true");
         I2PTunnelIRCClient.setLatencyTolerantOptions(opts);
         assertEquals("true", opts.getProperty(I2PTunnelIRCClient.PROP_DCC));
-        assertEquals(3, opts.size());
+        assertEquals(4, opts.size());
     }
 
     // ---------- readTimeoutMs ----------
