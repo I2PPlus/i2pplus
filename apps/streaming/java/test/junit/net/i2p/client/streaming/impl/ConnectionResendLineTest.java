@@ -56,7 +56,7 @@ public class ConnectionResendLineTest {
     @Test
     public void theLineSaysThePacketWasQueuedNotSent() {
         String line = Connection.resendLine(LABEL, packet(1, 42));
-        assertTrue(line, line.contains("-> Queued the packet for a resend"));
+        assertTrue(line, line.contains("-> Queued packet for a resend"));
         assertFalse(line, line.contains("Resending packet"));
         assertFalse(line, line.contains("Resent packet"));
     }
@@ -104,7 +104,7 @@ public class ConnectionResendLineTest {
     @Test
     public void aRefusedResendSaysTheQueueWouldNotTakeIt() {
         String line = Connection.resendRefusedLine(LABEL, packet(2, 88));
-        assertTrue(line, line.contains("-> Could not queue the packet for a resend"));
+        assertTrue(line, line.contains("-> Could not queue packet for a resend"));
         assertTrue(line, line.contains("* Prior sends: 2"));
         assertTrue(line, line.contains("* Sequence: 88"));
         assertTrue(line, line.contains("CLOSE"));

@@ -3540,7 +3540,7 @@ class Connection {
      */
     static String resendLine(String label, PacketLocal packet) {
         int priorSends = packet.getNumSends();
-        return label + " -> Queued the packet for a resend * Prior sends: " + priorSends +
+        return label + " -> Queued packet for a resend * Prior sends: " + priorSends +
                " * Sequence: " + packet.getSequenceNum() +
                (shouldDumpResentPacket(priorSends) ? packet.formatAsString(false) : "");
     }
@@ -3556,7 +3556,7 @@ class Connection {
      * @since 0.9.72+
      */
     static String resendRefusedLine(String label, PacketLocal packet) {
-        return label + " -> Could not queue the packet for a resend * Prior sends: " +
+        return label + " -> Could not queue packet for a resend * Prior sends: " +
                packet.getNumSends() + " * Sequence: " + packet.getSequenceNum() +
                packet.formatAsString(false);
     }
