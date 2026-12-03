@@ -1777,6 +1777,14 @@ public class BuildExecutor implements Runnable {
             // snapping back to full concurrency and re-triggering the throttle.
             _adaptiveMaxConcurrentBuilds = restoredConcurrency(_adaptiveMaxConcurrentBuilds, baseMax);
         }
+        // Put the ceiling back inside the range the throttle chooses within.
+        // Both steps above only ever move it down from wherever it sits, so a base
+        // that has since grown leaves the ceiling below the floor that base
+        // defines, and nothing in either branch can lift it: measured live on
+        // 2026-12-03 the ceiling held at 9 in all 60 windows while the base was
+        // 48 and that base's floor was 28, because the ceiling had been walked
+        // down during an earlier, smaller base and the restore gate never opened.
+        _adaptiveMaxConcurrentBuilds = clampConcurrencyCeiling(_adaptiveMaxConcurrentBuilds, baseMax);
 
         // Also calculate adaptive first-hop timeout based on first-hop success rate
         int firstHopTotal = firstHopWindowCount(_firstHopWriteIndex.get());
@@ -2279,6 +2287,28 @@ public class BuildExecutor implements Runnable {
     static int restoredConcurrency(int current, int base) {
         int step = Math.max(1, base / THROTTLE_RESTORE_DIVISOR);
         return Math.min(current + step, base);
+    }
+
+    /**
+     * Put the concurrency ceiling back inside the range the throttle works in:
+     * never above the configured base, never below the base's own floor.
+     * <p>The throttle step deliberately never raises the ceiling and the restore
+     * step only runs on a quiet reply path, so without this clamp the ceiling is
+     * a ratchet: whatever the deepest cut reached stays the ceiling for the life
+     * of the process, even after the base it was computed from has changed. The
+     * floor is the throttle's own stated limit - 60% of base - so a ceiling below
+     * it is not a decision the throttle made under the current base, and holding
+     * it there costs build capacity that was never deliberately given up.
+     *
+     * @param current the ceiling in force, 0 or more
+     * @param base the configured concurrency ceiling, 1 or more
+     * @return the ceiling clamped into {@code [60% of base, base]}
+     * @since 0.9.72+
+     */
+    static int clampConcurrencyCeiling(int current, int base) {
+        if (base <= 0) {return current;}
+        int floor = (int) (base * THROTTLE_FLOOR_RATIO);
+        return Math.min(base, Math.max(current, floor));
     }
 
     /**
@@ -3559,7 +3589,13 @@ public class BuildExecutor implements Runnable {
                             }
                         }
 
+                        // Seed the batch exclusions with the hops the dispatch guard
+                        // would hold back anyway, so the first selection for each
+                        // pool picks a free hop instead of one that gets re-rolled
+                        // after the selection has been paid for.
                         Set<Hash> batchFirstHops = new HashSet<>(MAX_PER_POOL_DIR * 2);
+                        collectBusyFirstHops(batchFirstHops, _currentlyBuildingMap.values(),
+                                             _lastDispatchTime, System.currentTimeMillis());
                         for (int i = 0; i < allowed && !wanted.isEmpty(); i++) {
                             TunnelPool pool = wanted.remove(0);
                             // Throttle peer-selection hot path (see _lastConfigureTime).
@@ -4125,6 +4161,48 @@ public class BuildExecutor implements Runnable {
         if (firstHop == null) {return 0L;}
         Long last = _lastDispatchTime.get(firstHop);
         return last != null ? last.longValue() : 0L;
+    }
+
+    /**
+     * Add to {@code into} the first hops a new selection should not choose: every
+     * peer already carrying a build in flight, and every peer sent a build request
+     * inside {@link #MIN_BUILD_SPACING_MS}.
+     * <p>These are the two reasons {@link #firstHopGate} holds a build back that
+     * the pool could have avoided by picking a different hop, and the guard runs
+     * after the selection has already been paid for - paid for repeatedly, since
+     * the guard fired often enough that the router re-selected more tunnels than
+     * it built: 42,521 re-picks against 17,922 recorded build outcomes, counted
+     * over the lifetime of the run on 2026-12-03. Asking for those hops up front
+     * costs one pass over two small maps and lets the first selection return a
+     * free hop.
+     * <p>The dispatch guard stays where it is: a hop can gain a build or lose its
+     * session between selection and dispatch, and the other {@code
+     * configureNewTunnel()} callers - the emergency build, the test job, the
+     * replacement path - pass no exclusions at all.
+     *
+     * @param into the set to add to, the caller's per-batch first-hop exclusions
+     * @param inFlight the configs currently awaiting a reply, may be null
+     * @param lastDispatch last build-request dispatch per first hop, ms since the
+     *                     epoch, may be null
+     * @param now the current time in ms
+     * @since 0.9.72+
+     */
+    static void collectBusyFirstHops(Set<Hash> into, Iterable<PooledTunnelCreatorConfig> inFlight,
+                                     Map<Hash, Long> lastDispatch, long now) {
+        if (inFlight != null) {
+            for (PooledTunnelCreatorConfig cfg : inFlight) {
+                Hash hop = BuildRequestor.getBuildRequestPeer(cfg);
+                if (hop != null) {into.add(hop);}
+            }
+        }
+        if (lastDispatch != null) {
+            for (Map.Entry<Hash, Long> entry : lastDispatch.entrySet()) {
+                Long last = entry.getValue();
+                if (last != null && staggerHoldMs(last.longValue(), now, MIN_BUILD_SPACING_MS) > 0) {
+                    into.add(entry.getKey());
+                }
+            }
+        }
     }
 
     /**

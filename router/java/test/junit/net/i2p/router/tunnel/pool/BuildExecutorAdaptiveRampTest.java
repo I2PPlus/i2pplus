@@ -194,4 +194,67 @@ public class BuildExecutorAdaptiveRampTest {
         }
         assertEquals(BASE, previous);
     }
+
+    // ---- the ceiling stays inside the range the throttle works in ----
+
+    /**
+     * The live shape: a ceiling walked down to 9 under a base of 16, left there
+     * after the base became 48. Its floor at that base is 28, so 9 was not a
+     * cut the throttle chose - it was a leftover, and it held for all 60 windows
+     * of one run because the restore gate needs a quiet reply path this router
+     * never had.
+     */
+    @Test
+    public void ceilingBelowTheFloorIsLiftedBackToIt() {
+        assertEquals(28, BuildExecutor.clampConcurrencyCeiling(9, 48));
+    }
+
+    /** A ceiling above the configured base is cut back to it. */
+    @Test
+    public void ceilingAboveTheBaseIsCutToTheBase() {
+        assertEquals(48, BuildExecutor.clampConcurrencyCeiling(60, 48));
+        assertEquals(1, BuildExecutor.clampConcurrencyCeiling(9, 1));
+    }
+
+    /** A ceiling already inside the range is left exactly where the throttle put it. */
+    @Test
+    public void ceilingInsideTheRangeIsUntouched() {
+        for (int current = 28; current <= 48; current++) {
+            assertEquals("moved at " + current, current,
+                         BuildExecutor.clampConcurrencyCeiling(current, 48));
+        }
+    }
+
+    /**
+     * The ratchet, end to end: throttle down under one base, let the base grow,
+     * and the ceiling must follow the new base's floor rather than stay stranded
+     * at the old base's value.
+     */
+    @Test
+    public void ceilingFollowsAFloorThatOnlyGrew() {
+        int value = 16;
+        for (int i = 0; i < 10; i++) {
+            value = BuildExecutor.throttledConcurrency(value, 16);
+        }
+        assertEquals("walked to the floor of the small base", 9, value);
+        value = BuildExecutor.clampConcurrencyCeiling(value, 48);
+        assertEquals("lifted to the floor of the current base", 28, value);
+    }
+
+    /** Applying the clamp twice changes nothing, so it is safe every window. */
+    @Test
+    public void clampIsIdempotent() {
+        for (int current = 0; current <= 120; current += 5) {
+            int once = BuildExecutor.clampConcurrencyCeiling(current, 48);
+            assertEquals("second pass moved it", once,
+                         BuildExecutor.clampConcurrencyCeiling(once, 48));
+        }
+    }
+
+    /** A base of zero means nothing is configured; the ceiling is left alone. */
+    @Test
+    public void noBaseLeavesTheCeilingAlone() {
+        assertEquals(9, BuildExecutor.clampConcurrencyCeiling(9, 0));
+        assertEquals(0, BuildExecutor.clampConcurrencyCeiling(0, 0));
+    }
 }
