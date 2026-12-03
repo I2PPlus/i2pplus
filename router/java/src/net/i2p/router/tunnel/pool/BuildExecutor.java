@@ -932,6 +932,27 @@ public class BuildExecutor implements Runnable {
     static final String STAT_LATE_EXPLORATORY = "tunnel.buildExploratoryLate";
 
     /**
+     * Stat name for the build slots one dispatch pass was allowed to spend, after
+     * the concurrency ceiling, the per-iteration cap and the transport backpressure
+     * have all had their say. The mean is the cap actually in force: the configured
+     * ceiling of 96 says nothing when every pass runs at 3.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PASS_SLOTS = "tunnel.buildPassSlots";
+
+    /**
+     * Stat name for the pools that asked for a build in a pass and were left with
+     * no slot. Measured live on 2026-12-03 the dispatch loop queued 215 pools per
+     * pass against 3 slots, so the per-iteration cap and not the concurrency
+     * ceiling is the throughput limit - and that cap is only worth changing once
+     * its cost is a number rather than an estimate.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PASS_STARVED = "tunnel.buildPassStarvedPools";
+
+    /**
      * Check if full statistics are enabled.
      * @return true if full statistics are enabled
      */
@@ -1052,6 +1073,11 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat(STAT_BACKFILLED_CREATION, "Builds whose first hop had no creation time (stamped on add)", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_EXPIRE_NO_CREATION, "Expired builds attributed to a first hop with no creation time", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_EXPIRE_ID_COLLISION, "Expired builds whose reply id was already recently building", "Tunnels", RATES);
+        // What one dispatch pass could spend, and what asked for it. The cap is the
+        // throughput ceiling for the whole tunnel subsystem, and nothing recorded
+        // the demand beside it: the row carrying both is DEBUG-only here.
+        stats.createRequiredRateStat(STAT_PASS_SLOTS, "Build slots one dispatch pass could spend", "Tunnels", RATES);
+        stats.createRequiredRateStat(STAT_PASS_STARVED, "Pools that asked for a build and got no slot", "Tunnels", RATES);
 
         // One counter per recognised bandwidth tier, for the join tally by tier.
         String bwTiers = RouterInfo.BW_CAPABILITY_CHARS; // For each bandwidth tier, create tunnel build agree/reject/expire stats
@@ -1065,6 +1091,28 @@ public class BuildExecutor implements Runnable {
         // ProfileOrganizer, where the eviction happens, and is now retired: the
         // build-timeout path and the pre-connect probe sweep both used to reach an
         // eviction on a single event, and neither does any more.
+    }
+
+    /**
+     * Record what one dispatch pass could spend and how many pools asked for it.
+     * <p>The cap is written after every reduction - the concurrency ceiling, the
+     * per-iteration cap and the transport backpressure each take a cut - so the
+     * sample is the number the pass actually had, not the configured ceiling.
+     * Starvation is the difference, floored at zero because a pass with more slots
+     * than demand spent nothing on rationing.
+     * <p>Written per pass so the cap can be judged against the demand it rationed:
+     * 3 slots against 215 queued pools is a different decision from 3 against 4,
+     * and the only row carrying both is DEBUG-only on this router.
+     *
+     * @param ctx the router context
+     * @param slots build slots the pass was allowed to spend, 0 or more
+     * @param demand pools asking for a build when the pass began its allocation
+     * @since 0.9.72+
+     */
+    static void notePassBudget(RouterContext ctx, int slots, int demand) {
+        int spend = Math.max(0, slots);
+        ctx.statManager().addRateData(STAT_PASS_SLOTS, spend);
+        ctx.statManager().addRateData(STAT_PASS_STARVED, Math.max(0, demand - spend));
     }
 
     /**
@@ -1555,16 +1603,16 @@ public class BuildExecutor implements Runnable {
      * Adaptive concurrency throttle thresholds.
      * When timeout rate exceeds {@code THROTTLE_THRESHOLD}, concurrent
      * builds are reduced to prevent overwhelming the IB reply path.
-     * When timeout rate drops below {@code RESTORE_THRESHOLD} and success
-     * exceeds {@code RESTORE_SUCCESS_THRESHOLD}, concurrency is restored.
+     * When it drops below {@code RESTORE_THRESHOLD}, concurrency is restored.
+     * Both gates read the same quantity, so the ceiling can walk back up; see
+     * {@link #shouldRestoreConcurrency(double)} for why the success rate is not
+     * one of them.
      *
      * @since 0.9.71+
      */
     private static double _concurrencyThrottleThreshold = 0.30;
-    /** Build success ratio at which concurrency may start restoring. */
+    /** Timeout rate below which the concurrency ceiling starts climbing back. */
     private static double _concurrencyRestoreThreshold = 0.15;
-    /** Build success ratio needed to fully restore concurrency. */
-    private static double _concurrencyRestoreSuccessThreshold = 0.80;
 
     /**
      * The concurrency throttle threshold as a percentage (0-100).
@@ -1586,6 +1634,40 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.71+
      */
     public static int getConcurrencyRestoreThresholdPct() { return (int) (_concurrencyRestoreThreshold * 100); }
+
+    /**
+     * Whether the concurrency ceiling should be cut for this window.
+     *
+     * @param timeoutRate the share of recent builds that went unanswered (0.0-1.0)
+     * @return true to step the ceiling down
+     * @since 0.9.72+
+     */
+    static boolean shouldThrottleConcurrency(double timeoutRate) {
+        return timeoutRate > _concurrencyThrottleThreshold;
+    }
+
+    /**
+     * Whether the concurrency ceiling should climb back toward its configured value.
+     * <p>The gate is the throttle's own metric, read on the other side of the
+     * hysteresis band: the ceiling is cut above {@code _concurrencyThrottleThreshold}
+     * and recovers below {@code _concurrencyRestoreThreshold}. It used to ask for a
+     * success rate above 80% as well, and a ceiling once cut could only be cut
+     * again - measured live on 2026-12-03 the success rate sat at 46-56% for the
+     * whole run, so the restore branch never ran and the ceiling ratcheted down to
+     * its floor with no way back.
+     * <p>Success rate is the wrong quantity to gate on: the throttle exists for
+     * unanswered builds congesting the inbound reply path, and a rejected build is
+     * not congestion. A window can be full of rejections and still have an idle
+     * reply path, and holding the ceiling down for it costs build capacity for no
+     * reason the throttle was ever serving.
+     *
+     * @param timeoutRate the share of recent builds that went unanswered (0.0-1.0)
+     * @return true to step the ceiling back up
+     * @since 0.9.72+
+     */
+    static boolean shouldRestoreConcurrency(double timeoutRate) {
+        return timeoutRate < _concurrencyRestoreThreshold;
+    }
 
     /**
      * Calculate the per-iteration build cap from the current timeout rate.
@@ -1682,7 +1764,7 @@ public class BuildExecutor implements Runnable {
         // too many concurrent build replies.  Reducing concurrency improves
         // per-build success rate at the cost of slower aggregate build speed.
         int baseMax = getMaxConcurrentBuilds();
-        if (timeoutRate > _concurrencyThrottleThreshold) {
+        if (shouldThrottleConcurrency(timeoutRate)) {
             // Throttle: cut the CURRENT value by 20%, floored at 60% of base, so
             // a sustained timeout storm walks concurrency down to the floor
             // instead of pinning at a single shallow step.
@@ -1690,8 +1772,7 @@ public class BuildExecutor implements Runnable {
             if (_adaptiveMaxConcurrentBuilds > throttled) {
                 _adaptiveMaxConcurrentBuilds = throttled;
             }
-        } else if (timeoutRate < _concurrencyRestoreThreshold &&
-                   successRate > _concurrencyRestoreSuccessThreshold) {
+        } else if (shouldRestoreConcurrency(timeoutRate)) {
             // Restore: a small step toward base, so recovery ramps instead of
             // snapping back to full concurrency and re-triggering the throttle.
             _adaptiveMaxConcurrentBuilds = restoredConcurrency(_adaptiveMaxConcurrentBuilds, baseMax);
@@ -3423,6 +3504,7 @@ public class BuildExecutor implements Runnable {
                         _log.debug("DISPATCH branch -> Allowed: " + allowed + " * Wanted: " + wanted.size() +
                                   " * Building map: " + _currentlyBuildingMap.size());
                     }
+                    notePassBudget(_context, allowed, wanted.size());
                     if (allowed > 0 && !wanted.isEmpty()) {
                         // Snapshot scores before sorting to avoid TimSort crash from
                         // concurrent tunnel state changes during comparison (activeTunnelCount

@@ -136,6 +136,71 @@ public class BuildExecutorAdaptiveThrottleTest {
         }
     }
 
+    // ---- concurrency ceiling gates ----
+
+    /**
+     * Above the throttle threshold the ceiling is cut. The boundary itself is not:
+     * a window sitting exactly on the threshold is not a storm.
+     */
+    @Test
+    public void ceilingIsCutOnlyAboveTheThrottleThreshold() {
+        assertTrue(BuildExecutor.shouldThrottleConcurrency(0.31));
+        assertFalse(BuildExecutor.shouldThrottleConcurrency(0.30));
+        assertFalse(BuildExecutor.shouldThrottleConcurrency(0.0));
+    }
+
+    /**
+     * Below the restore threshold the ceiling climbs back. This is the branch that
+     * used never to run: it also demanded a success rate over 80%, and a router
+     * whose builds succeed 46-56% of the time could only ever cut the ceiling.
+     */
+    @Test
+    public void ceilingRecoversBelowTheRestoreThreshold() {
+        assertTrue(BuildExecutor.shouldRestoreConcurrency(0.14));
+        assertFalse(BuildExecutor.shouldRestoreConcurrency(0.15));
+        assertFalse(BuildExecutor.shouldRestoreConcurrency(0.9));
+    }
+
+    /**
+     * Between the two thresholds neither branch acts, and that is the hysteresis:
+     * a ceiling cut at 35% timeouts is not walked back up the moment timeouts
+     * reach 20%, or the two gates would fight each other window to window.
+     */
+    @Test
+    public void hysteresisBandCutsNothingAndRestoresNothing() {
+        for (double rate = 0.15; rate <= 0.30; rate += 0.01) {
+            String at = "at timeout rate " + rate;
+            assertFalse(at, BuildExecutor.shouldThrottleConcurrency(rate));
+            assertFalse(at, BuildExecutor.shouldRestoreConcurrency(rate));
+        }
+    }
+
+    /**
+     * The decision is made on the timeout rate alone. A window can be full of
+     * rejections - a success rate no higher than 0.2 - and still have an idle
+     * inbound reply path, and holding the ceiling down for that costs build
+     * capacity for no reason the throttle was ever serving.
+     */
+    @Test
+    public void recoveryIsNotGatedOnSuccessRate() {
+        assertTrue("a rejection-heavy window with a quiet reply path recovers",
+                   BuildExecutor.shouldRestoreConcurrency(0.05));
+    }
+
+    /** Both gates read the Tuner's threshold, not a literal. */
+    @Test
+    public void gatesFollowTheTunedThreshold() {
+        BuildExecutor.setConcurrencyThrottleThresholdPct(20);
+        assertTrue(BuildExecutor.shouldThrottleConcurrency(0.25));
+        assertFalse(BuildExecutor.shouldThrottleConcurrency(0.19));
+        // The restore gate is the other side of the same tunable pair, so a
+        // throttle threshold below the restore threshold leaves no band at all.
+        BuildExecutor.setConcurrencyThrottleThresholdPct(15);
+        assertFalse("exactly on the threshold is not a storm",
+                    BuildExecutor.shouldThrottleConcurrency(0.15));
+        assertTrue(BuildExecutor.shouldRestoreConcurrency(0.14));
+    }
+
     // ---- countsAsPoolFailure (supplements BuildExecutorPacingRulesTest) ----
 
     @Test
