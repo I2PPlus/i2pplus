@@ -176,59 +176,22 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * A leading arrow belongs to the console's banlist page, where it sets the
-     * reason apart from the subject in a table cell. Here the reason is a value
-     * in a line that already carries its own arrow, so the marker is stripped
-     * before the cause is named or counted.
+     * A cause is stored in the words the console shows, and those words are
+     * plain: no markup and no leading arrow marker. What the log has to defend
+     * against is a cause written across several lines, which would break the
+     * line it is printed on, so the whitespace is collapsed.
      */
     @Test
-    public void testLeadingArrowIsStrippedFromTheCause() {
-        Map<String, Long> counts = new LinkedHashMap<String, Long>();
-        counts.put("\u279c LU and older than 0.9.66", Long.valueOf(4));
-        counts.put("<b>\u279c</b> Excessive clock skew", Long.valueOf(3));
-        counts.put("-> They banned us", Long.valueOf(2));
-        String line = Banlist.banMintedTally(counts);
-        assertEquals("Bans recorded -> 9 peers" +
-                     "\n* LU and older than 0.9.66: 4" +
-                     " * Excessive clock skew: 3" +
-                     " * They banned us: 2", line);
+    public void testMultiLineCauseIsCollapsed() {
+        String cause = "Excessive clock skew\n   * (120000ms)";
+        assertEquals("Excessive clock skew * (120000ms)", Banlist.banCauseWords(cause));
+        assertEquals("Old and slow", Banlist.banCauseWords("  Old   and slow  "));
     }
 
     /**
-     * The cause wording for the same words behind one form of the marker.
-     *
-     * @param marker the arrow, its markup, or both, in front of the words
-     */
-    private static void assertMarkerStripped(String marker) {
-        String words = "LU and older";
-        assertEquals(words, Banlist.banCauseWords(marker + " " + words));
-    }
-
-    /**
-     * Every permutation of the marker: the ASCII spine, the heavy arrows the
-     * console renders, the character references they arrive as once escaped,
-     * the markup around them, and more than one of them stacked.
-     */
-    @Test
-    public void testEveryArrowPermutationIsStripped() {
-        assertMarkerStripped("->");
-        assertMarkerStripped("\u279c");
-        assertMarkerStripped("\u2192");
-        assertMarkerStripped(" &#8594;");
-        assertMarkerStripped("&#x2192;");
-        assertMarkerStripped("&rarr;");
-        assertMarkerStripped("<b>\u279c</b>");
-        assertMarkerStripped("&lt;b&gt;\u279c&lt;/b&gt;");
-        assertMarkerStripped("-> \u279c ->");
-        // markup in the middle of the cause, not just around the marker
-        assertEquals("LU and older",
-                     Banlist.banCauseWords("\u279c <b>LU</b> and older"));
-    }
-
-    /**
-     * Stripping is only about the marker at the front: an arrow in the middle of
-     * a cause is that cause's own spine and stays, and a cause that is nothing
-     * but a parenthetical keeps it rather than becoming an empty label.
+     * An arrow in the middle of a cause is that cause's own spine and stays. A
+     * cause that is nothing but a parenthetical keeps it rather than becoming an
+     * empty label, and a cause that is blank says so rather than printing null.
      */
     @Test
     public void testInteriorArrowAndBareQualifierSurvive() {
@@ -237,6 +200,7 @@ public class BanMintedTallyTest {
         assertEquals("(0.9.66)", Banlist.banCauseKey("(0.9.66)"));
         assertEquals("No cause recorded", Banlist.banCauseKey(null));
         assertEquals("No cause recorded", Banlist.banCauseWords("   "));
+        assertEquals("No cause recorded", Banlist.banCauseWords(null));
     }
 
     /**

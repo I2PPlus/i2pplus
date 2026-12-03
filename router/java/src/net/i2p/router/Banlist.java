@@ -763,10 +763,11 @@ public class Banlist {
     }
 
     /**
-     * A cause written for translation carries `{0}` and keeps the value in the
-     * entry's code - the console's banlist page fills it with `_t(cause, code)`.
-     * Everywhere else the placeholder has to be filled by hand, or the reader is
-     * shown `Excessive clock skew ({0})` where a duration belongs.
+     * A cause written for translation carries {@code {0}} and keeps the value in
+     * the entry's code - the console's banlist page fills it with
+     * {@code _t(cause, code)}. Everywhere else the placeholder has to be filled
+     * by hand, or the reader is shown {@code Excessive clock skew ({0})} where a
+     * duration belongs.
      *
      * @param entry the ban being described, its cause and code already stored
      * @return the cause with its placeholder filled, "" when there is no cause
@@ -780,13 +781,12 @@ public class Banlist {
     }
 
     /**
-     * The reason a ban was recorded, in the words stored with the entry, with the
-     * console's markup and any leading arrow marker stripped - a reason is stored
-     * for the banlist page and read back here as a value inside a log line. A
-     * `{0}` written for translation is filled from the entry's code, the same way
-     * the banlist page fills it. An entry with no reason stored - one read back
-     * from an older banlist file, or one made by a caller with nothing to say -
-     * says so rather than printing null.
+     * The reason a ban was recorded, in the words stored with the entry, with
+     * its whitespace collapsed for one line - a reason is stored in the words
+     * the console shows and read back here as a value inside a log line. A
+     * {@code {0}} written for translation is filled from the entry's code, the
+     * same way the banlist page fills it. An entry with no reason stored - one
+     * made by a caller with nothing to say - says so rather than printing null.
      *
      * @param entry the ban being reported, or null for a ban that was never stored
      * @return the reason to log, never null
@@ -918,40 +918,26 @@ public class Banlist {
     }
 
     /**
-     * Markup a ban reason carries for the console's banlist page - the `<b>`
-     * around the arrow that separates the reason from the subject in a table
-     * cell, and the escaped form of the same thing.
-     */
-    private static final Pattern BAN_CAUSE_MARKUP =
-        Pattern.compile("</?[a-zA-Z][^>]*>|&lt;/?[a-zA-Z][^&]*&gt;");
-
-    /**
-     * A leading arrow on a ban reason, in every form the tree writes one: the
-     * ASCII spine, the heavy arrows the console renders, and the character
-     * references they arrive as once something has escaped them.
-     */
-    private static final Pattern BAN_CAUSE_ARROW =
-        Pattern.compile("^(?:\\s*(?:->|\u279c|\u2192|&#8594;|&#x2192;|&rarr;))+\\s*");
-
-    /**
      * A parenthetical that carries a version, a date or a count instead of a
-     * different cause. `Old and slow (0.9.56 / LU)` and the same cause at
-     * `Old and slow (0.9.61 / LU)` are one rule firing on peers of two ages, and
-     * a `RouterInfo from the future` ban names the timestamp it tripped on, which
-     * differs every time. A qualifier with no digit in it, like the `(Floodfill)`
-     * on one of the lookup limits, says something the head does not: it stays.
+     * different cause. {@code Old and slow (0.9.56 / LU)} and the same cause at
+     * {@code Old and slow (0.9.61 / LU)} are one rule firing on peers of two
+     * ages, and a {@code RouterInfo from the future} ban names the timestamp it
+     * tripped on, which differs every time. A qualifier with no digit in it,
+     * like the {@code (Floodfill)} on one of the lookup limits, says something
+     * the head does not: it stays.
      */
     private static final Pattern BAN_CAUSE_QUALIFIER = Pattern.compile("\\s*\\([^()]*\\d[^()]*\\)$");
 
     /**
-     * The cause of a ban in words fit to log: the console's markup and any
-     * leading arrow marker gone, and runs of whitespace collapsed.
+     * The cause of a ban in words fit to log: runs of whitespace collapsed, so a
+     * cause written across several lines cannot break the line it is printed on.
      * <p>
-     * A reason is stored for the console's banlist page, where the arrow in
-     * front of it sets it apart from the subject in a table cell. In a log
-     * message the reason is a value inside a line that already carries its own
-     * `Event -> Result` spine, so that marker reads as a broken arrow, and the
-     * markup around it reads as angle brackets.
+     * A cause used to carry a leading arrow wrapped in {@code <b>}, the marker
+     * the console's banlist page put between the subject and the reason in a
+     * table cell. Nothing writes one any more, and a log line already carries
+     * its own arrow, so the marker is not stripped here: a cause that starts
+     * with one is a producer leaving markup in a stored string, not a form this
+     * method accepts.
      *
      * @param reason the cause as the caller stored it, may be null
      * @return the cause in words, "No cause recorded" when there are none
@@ -959,18 +945,17 @@ public class Banlist {
      */
     static String banCauseWords(String reason) {
         if (reason == null || reason.isEmpty()) {return "No cause recorded";}
-        String s = BAN_CAUSE_MARKUP.matcher(reason).replaceAll(" ");
-        s = BAN_CAUSE_ARROW.matcher(s).replaceFirst("").replaceAll("\\s+", " ").trim();
+        String s = reason.replaceAll("\\s+", " ").trim();
         return s.isEmpty() ? "No cause recorded" : s;
     }
 
     /**
-     * The two version-floor bans under one name. `LU Router (0.9.68)` is the
-     * RouterInfo check and `Old and slow (0.9.56 / LU)` is the handshake check,
-     * and both are the same finding - a peer below the version floor - reached
-     * from two directions, with the version and bandwidth qualifier varying on
-     * every row. The banlist page keeps each cause in full; the tally row names
-     * the finding once.
+     * The two version-floor bans under one name. {@code LU Router (0.9.68)} is
+     * the RouterInfo check and {@code Old and slow (0.9.56 / LU)} is the
+     * handshake check, and both are the same finding - a peer below the version
+     * floor - reached from two directions, with the version and bandwidth
+     * qualifier varying on every row. The banlist page keeps each cause in full;
+     * the tally row names the finding once.
      */
     private static final Pattern BAN_CAUSE_ALIAS =
         Pattern.compile("^(?:LU Router|Old and slow)(?!\\w)");
@@ -1011,7 +996,7 @@ public class Banlist {
 
     /**
      * How long the cause line may run before the remaining causes are collapsed
-     * into it. The breakdown sits on one ` * `-separated line, so the house
+     * into it. The breakdown sits on one {@code *}-separated line, so the house
      * limit for an emitted line is what caps how many causes get named.
      */
     private static final int MINT_TALLY_LINE_MAX = 90;
@@ -1045,16 +1030,16 @@ public class Banlist {
 
     /**
      * The bans minted since the last tally line: how many peers were banned, then
-     * the causes, busiest first, on one ` * `-separated line.
+     * the causes, busiest first, on one {@code *}-separated line.
      * <p>
      * A ban is a per-peer event and a router mints hundreds a minute, so the
      * per-peer records - which name the peer - are not a view of what is happening.
      * This line is: it says which rule is firing and how often, which is the part
      * an operator can act on. The causes are folded together first - see
-     * {@link #banCauseKey(String)} - because `Old and slow (0.9.56 / LU)` and
-     * `Old and slow (0.9.61 / LU)` are one rule firing on peers of two ages, and
-     * three rows for it spend the one line the other causes get. The banlist
-     * page still shows every cause in full.
+     * {@link #banCauseKey(String)} - because {@code Old and slow (0.9.56 / LU)}
+     * and {@code Old and slow (0.9.61 / LU)} are one rule firing on peers of two
+     * ages, and three rows for it spend the one line the other causes get. The
+     * banlist page still shows every cause in full.
      *
      * @param counts cause in words to bans minted, non-empty
      * @return the line to log: the total, then the causes on one line, never null
@@ -1972,7 +1957,7 @@ public class Banlist {
      * temporary logging to each caller.
      *
      * @param peer the router hash to check
-     * @return the recorded cause code or reason, with a `{0}` written for
+     * @return the recorded cause code or reason, with a {@code {0}} written for
      * translation filled from the code, or null when the peer is not
      * currently banlisted or no cause was recorded
      * @since 0.9.71+

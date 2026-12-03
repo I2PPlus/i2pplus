@@ -127,13 +127,14 @@ public class BanLiftLineTest {
     }
 
     /**
-     * A cause written for translation carries `{0}` and keeps the value in the
-     * entry's code, so a log line or a build-rejection diagnostic fills it the
-     * way the console's banlist page does - the operator does not read `{0}`.
+     * A cause written for translation carries {@code {0}} and keeps the value in
+     * the entry's code, so a log line or a build-rejection diagnostic fills it
+     * the way the console's banlist page does - the operator does not read
+     * {@code {0}}. A cause stored across two lines is collapsed onto one.
      */
     @Test
     public void aTranslatedCauseFillsItsPlaceholder() {
-        Banlist.Entry e = entry(" <b>\u279c</b> Excessive clock skew ({0})");
+        Banlist.Entry e = entry("Excessive clock skew\n   ({0})");
         e.causeCode = "1m";
         assertEquals("Excessive clock skew (1m)", Banlist.banReason(e));
         // no code stored: the placeholder is all there is, and it stays

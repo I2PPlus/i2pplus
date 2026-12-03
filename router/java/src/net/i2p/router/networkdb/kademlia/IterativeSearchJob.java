@@ -945,8 +945,8 @@ public class IterativeSearchJob extends FloodSearchJob {
      * The record for a search that had to widen its candidate list to confirm what
      * it found, and how many candidates it now holds.
      * <p>
-     * The line written before this one said "widening candidates -> Beta
-     * confirmation": a gerund that never said what was widened, and an outcome
+     * The line written before this one said {@code widening candidates -> Beta
+     * confirmation}: a gerund that never said what was widened, and an outcome
      * made of two nouns.
      *
      * @param kind the entry kind, from {@link #entryKind(boolean)}

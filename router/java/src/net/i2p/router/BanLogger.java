@@ -705,7 +705,7 @@ public class BanLogger {
      *
      * @param hashStr the router's base64 hash, or "UNKNOWN" for an IP-only ban
      * @param ip the banned address with port, "UNKNOWN" when it is not known
-     * @param reason the ban reason as shown in the console, HTML markup is stripped
+     * @param reason the ban reason as shown in the console, collapsed onto one line
      * @param durationStr the ban duration already formatted, "FOREVER" for a permanent ban
      * @param caps the router's capabilities string, null or empty leaves the field blank
      * @param version the router's version string, null or empty leaves the field blank
@@ -714,8 +714,8 @@ public class BanLogger {
      */
     private void writeLog(String hashStr, String ip, String reason, String durationStr,
                           String caps, String version, String country, String host) {
-        // Strip the console's markup and any leading arrow from the reason for
-        // the plain text log file - see Banlist.banCauseWords()
+        // Collapse the reason onto one line for the plain text log file - see
+        // Banlist.banCauseWords()
         if (reason != null) {
             reason = Banlist.banCauseWords(reason);
         }
