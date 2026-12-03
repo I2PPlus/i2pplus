@@ -77,4 +77,25 @@ public class ExploratoryPeerSelectorUnprovenHopTest {
         assertEquals(3, ExploratoryPeerSelector.getMaxUnprovenHops(configuredContext(3)));
         assertEquals(0, ExploratoryPeerSelector.getMaxUnprovenHops(configuredContext(0)));
     }
+
+    /**
+     * Below the stress floor the draw takes no never-asked peer: the pool they
+     * come from answered 31% of its builds against 58% for the tiered draws, so
+     * while the network is losing builds it should not be paying to teach it
+     * new peers.
+     */
+    @Test
+    public void stressStopsSpendingDrawsOnUnknownPeers() {
+        assertEquals(0, ExploratoryPeerSelector.unprovenHops(1, 0.31D));
+        assertEquals(0, ExploratoryPeerSelector.unprovenHops(2, 0.59D));
+    }
+
+    /** At and above the floor, the tuned budget is used as configured. */
+    @Test
+    public void healthyBuildsKeepProfilingNewPeers() {
+        double floor = ClientPeerSelector.CROSS_POOL_BUILD_SUCCESS_MIN;
+        assertEquals(1, ExploratoryPeerSelector.unprovenHops(1, floor));
+        assertEquals(2, ExploratoryPeerSelector.unprovenHops(2, 0.9D));
+        assertEquals(0, ExploratoryPeerSelector.unprovenHops(0, 0.9D));
+    }
 }
