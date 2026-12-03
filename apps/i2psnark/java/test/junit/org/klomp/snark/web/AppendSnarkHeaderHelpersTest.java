@@ -112,6 +112,7 @@ public class AppendSnarkHeaderHelpersTest {
     @Test
     public void testBuildLinkEmptyExtra() {
         assertEquals(PATH + "?p=1", I2PSnarkServlet.buildLink(PATH, "?p=1", ""));
-        assertEquals(PATH + "?", I2PSnarkServlet.buildLink(PATH, "", ""));
+        // no view state and no extra is no query string at all, not a bare '?'
+        assertEquals(PATH, I2PSnarkServlet.buildLink(PATH, "", ""));
     }
 }

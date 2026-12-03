@@ -10,19 +10,23 @@ import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.Serializable;
 import java.io.StringWriter;
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLEncoder;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.Normalizer;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -1339,7 +1343,7 @@ public class I2PSnarkServlet extends BasicServlet {
 
         target.write(TABLE_HEADER);
         paginator(target, req, start, pageSize, total, filter, noThinsp, isForm, searchActive, (searchActive ? search.length() : 0));
-        target.write(appendSnarkHeader(req, snarks, start, pageSize, filter, peerParam, srt, _contextPath));
+        target.write(appendSnarkHeader(req, snarks, start, pageSize, peerParam, srt, _contextPath));
         target.flush();
 
         boolean showDebug = "2".equals(peerParam);
@@ -1428,7 +1432,6 @@ public class I2PSnarkServlet extends BasicServlet {
      * @param snarks the list of torrent objects currently shown or filtered
      * @param start the starting index of the current page slice within the torrent list
      * @param pageSize the maximum number of torrents displayed per page
-     * @param filterParam the current filter parameter controlling torrent visibility
      * @param peerParam the current peer parameter controlling peer display toggling
      * @param currentSort the current sorting parameter for the torrent list
      * @param contextPath the context path prefix for constructing URLs
@@ -1436,7 +1439,7 @@ public class I2PSnarkServlet extends BasicServlet {
      * @since 0.9.68+
      */
     private String appendSnarkHeader(HttpServletRequest req, List<Snark> snarks, int start, int pageSize,
-                                     String filterParam, String peerParam, String currentSort, String contextPath) {
+                                     String peerParam, String currentSort, String contextPath) {
         StringBuilder buf = new StringBuilder(2048);
         boolean showSort = snarks.size() > 1;
         boolean isConnected = _manager.util().connected();
@@ -1457,19 +1460,10 @@ public class I2PSnarkServlet extends BasicServlet {
         final String txtStartAllTitle = _t("Start all torrents and the I2P tunnel");
         final String txtStartStoppedTitle = _t("Start all stopped torrents");
 
-        // Construct filterQuery string reliably; pairs inside it always join
-        // with '&' - buildLink() owns any leading '?'
-        String currentSearch = req.getParameter("search");
-        StringBuilder fq = new StringBuilder("filter=");
-        fq.append(filterParam == null || filterParam.isEmpty() ? "all" : urlEncode(filterParam));
-        if (currentSearch != null && !currentSearch.isEmpty()) {
-            fq.append("&search=").append(urlEncode(currentSearch));
-        }
-        String filterQuery = fq.toString();
-
+        // The header links carry the whole view state - filter and search
+        // included - out of getQueryString(), so no filter query is built here.
         TorrentActivityScan scan = scanTorrentActivity(snarks, start, pageSize, total);
-        SortHeaderContext hc = new SortHeaderContext(req, contextPath, currentSort,
-                                                     filterParam, filterQuery, showSort);
+        SortHeaderContext hc = new SortHeaderContext(req, contextPath, currentSort, showSort);
 
         // Start building header row
         buf.append("<tr>");
@@ -1484,7 +1478,7 @@ public class I2PSnarkServlet extends BasicServlet {
         buf.append("<th class=tName></th>");
         appendEtaHeader(buf, hc, txtETA, isConnected, noSnarks, scan);
         appendRxHeader(buf, hc, txtRX, noSnarks);
-        appendRateDownHeader(buf, hc, txtRXRate, txtRX, peerParam, isConnected, noSnarks, scan);
+        appendRateDownHeader(buf, hc, txtRXRate, txtRX, isConnected, noSnarks, scan);
         appendTxHeader(buf, hc, txtTX);
         appendRateUpHeader(buf, hc, txtTXRate, isConnected, noSnarks, scan);
         // Action buttons header (Start/Stop all)
@@ -1496,6 +1490,19 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
+     * The path a torrent-list link is built on: the context path with exactly one
+     * trailing '/'. A root-mounted standalone build hands us "/", and "//" reads
+     * to the browser as a protocol-relative URL rather than a path in this app.
+     *
+     * @param contextPath the servlet context path, never null
+     * @return the same path ending in exactly one '/'
+     * @since 0.9.72+
+     */
+    static String linkPath(String contextPath) {
+        return contextPath.endsWith("/") ? contextPath : contextPath + '/';
+    }
+
+    /**
      * Request-derived inputs shared by every sortable torrent-list header
      * cell; replaces a thirteen-parameter signature. Package-visible for testing.
      *
@@ -1504,14 +1511,10 @@ public class I2PSnarkServlet extends BasicServlet {
     static class SortHeaderContext {
         /** The request the header links are built for. */
         final HttpServletRequest req;
-        /** Link path prefix: contextPath with trailing '/'. */
+        /** Link path prefix: the context path with exactly one trailing '/'. */
         final String pathPrefix;
         /** Current sort key, may be null when unsorted. */
         final String currentSort;
-        /** Active status filter key, may be null when no filter is applied. */
-        final String filterParam;
-        /** Query string of the applied filters, preserved across sort links. */
-        final String filterQuery;
         /** More than one torrent is listed, so the columns are sortable. */
         final boolean showSort;
 
@@ -1520,19 +1523,15 @@ public class I2PSnarkServlet extends BasicServlet {
      * pathPrefix from contextPath.
      *
      * @param req the request the header links are built for
-     * @param contextPath the servlet context path, without a trailing slash
+     * @param contextPath the servlet context path, "/" when mounted at the root
      * @param currentSort the active sort key, may be null
-     * @param filterParam the active status filter key, may be null
-     * @param filterQuery the applied filters as a query string
      * @param showSort more than one torrent is listed
      */
     SortHeaderContext(HttpServletRequest req, String contextPath, String currentSort,
-                      String filterParam, String filterQuery, boolean showSort) {
+                      boolean showSort) {
         this.req = req;
-        this.pathPrefix = contextPath + '/';
+        this.pathPrefix = linkPath(contextPath);
         this.currentSort = currentSort;
-        this.filterParam = filterParam;
-        this.filterQuery = filterQuery;
         this.showSort = showSort;
         }
     }
@@ -1697,19 +1696,16 @@ public class I2PSnarkServlet extends BasicServlet {
         buf.append("<th class=peerCount>");
         if (isConnected && !noSnarks && scan.hasPeers) {
             boolean showPeers = peerParam != null;
-            String qs = showPeers ? getQueryString(hc.req, "", null, null, null)
-                                  : getQueryString(hc.req, "1", null, null, null);
-            String link = buildLink(hc.pathPrefix, qs, hc.filterQuery);
+            // "" for p on the hide link: this is the one link that must not carry
+            // the current peer display forward. The rest of the view - sort, page,
+            // page size, filter and search - is inherited from the request, and
+            // buildLink() owns the separators. The hand-rolled join that stood here
+            // used to rewrite the filter separator instead, and emitted
+            // "/i2psnark/??filter=all" or "/i2psnark/?p=1&&filter=all".
+            String qs = getQueryString(hc.req, showPeers ? "" : "1", null, null, null);
+            String link = buildLink(hc.pathPrefix, qs, "");
             String tx = showPeers ? _t("Hide Peers") : _t("Show Peers");
             String img = showPeers ? "hidepeers" : "showpeers";
-            String filterPrefix = showPeers ? "?filter=" : "&filter=";
-            // Adjust filter prefix within link if needed
-            if (link.contains("filter=")) {
-                int index = link.indexOf("filter=");
-                link = link.substring(0, index) + link.substring(index).replaceFirst("filter=", filterPrefix);
-            } else {
-                link += filterPrefix;
-            }
             buf.append("<a class=\"sorter ").append(showPeers ? "hidePeers" : "showPeers")
                .append("\" href=\"").append(link).append("\">");
             appendIcon(buf, img, tx, tx, true, false);
@@ -1804,8 +1800,6 @@ public class I2PSnarkServlet extends BasicServlet {
      * @param txtRXRate localized label for the download-rate column
      * @param txtRX localized label for the downloaded-bytes column, used in
      *              the sort tooltip
-     * @param peerParam the p request parameter when peers are shown, null
-     *                  when they are hidden
      * @param isConnected the router is connected to the I2P network
      * @param noSnarks no torrents are loaded
      * @param scan activity flags computed from the listed torrents; the
@@ -1813,7 +1807,7 @@ public class I2PSnarkServlet extends BasicServlet {
      * @since 0.9.71+
      */
     private void appendRateDownHeader(StringBuilder buf, SortHeaderContext hc, String txtRXRate, String txtRX,
-                                      String peerParam, boolean isConnected, boolean noSnarks,
+                                      boolean isConnected, boolean noSnarks,
                                       TorrentActivityScan scan) {
         if (!(isConnected && !noSnarks && scan.isDownloading)) {
             buf.append("<th class=rateDown></th>");
@@ -1821,8 +1815,6 @@ public class I2PSnarkServlet extends BasicServlet {
         }
         String nextSort = "-8".equals(hc.currentSort) ? "8" : "-8";
         boolean desc8 = "8".equals(hc.currentSort);
-        // Determine peerFlag for getQueryString
-        String peerFlag = (peerParam != null) ? "1" : "0";
         buf.append("<th class=rateDown><span class=sortIcon>");
         if (desc8) {
             buf.append("<span class=descending></span>");
@@ -1830,7 +1822,7 @@ public class I2PSnarkServlet extends BasicServlet {
             buf.append("<span class=ascending></span>");
         }
         buf.append("<a class=sorter href=\"")
-           .append(buildLink(hc.pathPrefix, getQueryString(hc.req, peerFlag, nextSort, hc.filterParam, null), hc.filterQuery))
+           .append(buildLink(hc.pathPrefix, getQueryString(hc.req, null, null, nextSort, null), ""))
            .append("\">");
         appendIcon(buf, "head_rx", txtRXRate, hc.showSort ? _t("Sort by {0}", txtRX) : "", true, false);
         buf.append("</a></span></th>");
@@ -1886,7 +1878,7 @@ public class I2PSnarkServlet extends BasicServlet {
             buf.append("<span class=descending></span>");
         }
         buf.append("<a class=sorter href=\"")
-           .append(buildLink(hc.pathPrefix, getQueryString(hc.req, null, null, nextSort, null), hc.filterQuery))
+           .append(buildLink(hc.pathPrefix, getQueryString(hc.req, null, null, nextSort, null), ""))
            .append("\">");
         appendIcon(buf, "head_txspeed", txtTXRate, hc.showSort ? _t("Sort by {0}", _t("Up Rate")) : "", true, false);
         buf.append("</a></span></th>");
@@ -1968,7 +1960,7 @@ public class I2PSnarkServlet extends BasicServlet {
         }
 
         buf.append("<a class=sorter href=\"")
-           .append(buildLink(hc.pathPrefix, getQueryString(hc.req, null, null, newSort, null), hc.filterQuery))
+           .append(buildLink(hc.pathPrefix, getQueryString(hc.req, null, null, newSort, null), ""))
            .append("\">");
 
         appendIcon(buf, iconName, title, _t("Sort by {0}", title), true, false);
@@ -2256,10 +2248,35 @@ public class I2PSnarkServlet extends BasicServlet {
             buf.append(qs);
             if (!extra.isEmpty()) {buf.append('&');}
         } else {
-            buf.append('?');
+            // A bare '?' with nothing after it is a query string of nothing at
+            // all, which is what a link with no view state and no extra needs.
+            if (!extra.isEmpty()) {buf.append('?');}
         }
         buf.append(extra);
         return buf.toString();
+    }
+
+    /**
+     * The URL prefix every filter button's href is built on: the current view
+     * state with the status filter left off, so the id appended to it names the
+     * filter being asked for.
+     * <p>{@link #getQueryString} owns the separators and the encoding. The
+     * hand-rolled join this replaces appended a trailing '&amp;' per parameter,
+     * then went looking for a filter parameter to delete - one it had never
+     * written - and trimmed the trailing '&amp;' again by hand.
+     *
+     * @param req the current request, for the inherited view state
+     * @param contextPath the servlet context path, never null
+     * @return the URL ending in {@code filter=}, ready for the filter id
+     * @since 0.9.72+
+     */
+    static String filterBarBase(HttpServletRequest req, String contextPath) {
+        // "" for filter: the bar is about to name the filter it is offering,
+        // and the one in the request is the one being replaced. "" for st as
+        // well - a different filter is a different list, so its page one is
+        // the entry to land on, not the offset into the old list.
+        String qs = getQueryString(req, null, "", null, null, "", null);
+        return buildLink(linkPath(contextPath), qs, "filter=");
     }
 
     /**
@@ -2277,12 +2294,7 @@ public class I2PSnarkServlet extends BasicServlet {
      */
     private void renderFilterBar(PrintWriter out, HttpServletRequest req, List<Snark> sortedSnarks,
                                  int searchResults) throws IOException {
-        String filter = req.getParameter("filter");
-        filter = filter != null ? filter : "";
-        String peerParam = req.getParameter("p");
-        String psize = req.getParameter("ps");
         String search = req.getParameter("search");
-        String srt = normalizeSortParam(req.getParameter("sort"));
         String reqURL = req.getRequestURL().toString();
 
         int pageSizeConf = _manager.getPageSize();
@@ -2292,33 +2304,7 @@ public class I2PSnarkServlet extends BasicServlet {
         int maxPageSize = Math.max(pageSizeConf, 10);
         boolean searchActive = (search != null && !search.isEmpty());
 
-        StringBuilder activeQuery = new StringBuilder("/i2psnark/?");
-        // these go straight into href attributes - encode so a quote or
-        // ampersand in the search text cannot break out of the URL
-        if (peerParam != null) activeQuery.append("p=").append(urlEncode(peerParam)).append("&");
-        if (srt != null) activeQuery.append("sort=").append(urlEncode(srt)).append("&");
-        if (searchActive) activeQuery.append("search=").append(urlEncode(search)).append("&");
-        if (psize != null) activeQuery.append("ps=").append(urlEncode(psize)).append("&");
-
-        // Remove existing filter parameter from activeQuery if present
-        String existingFilter = "filter=" + filter;
-        int filterIndex = activeQuery.indexOf(existingFilter);
-        if (filterIndex >= 0) {
-            activeQuery.delete(filterIndex, filterIndex + existingFilter.length());
-            // Remove trailing '&' that may remain after deletion
-            if (filterIndex < activeQuery.length() && activeQuery.charAt(filterIndex) == '&') {
-                activeQuery.deleteCharAt(filterIndex);
-            }
-        }
-
-        // Trim trailing '&' if present
-        if (activeQuery.length() > 0 && activeQuery.charAt(activeQuery.length() - 1) == '&') {
-            activeQuery.setLength(activeQuery.length() - 1);
-        }
-
-        String buttonUrl = activeQuery.toString();
-        if (buttonUrl.endsWith("?")) {buttonUrl += "filter=";}
-        else {buttonUrl += "&filter=";}
+        String buttonUrl = filterBarBase(req, _contextPath);
 
         final String badge = "<span class=badge></span>";
 
@@ -2433,27 +2419,46 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Hidden inputs for the nonce and parameters p, st, and sort.
-     * Emitted in a fixed order; absent request values are omitted.
+     * Hidden inputs for the nonce and the view-state parameters p, st, ps, sort
+     * and filter. Emitted in a fixed order; absent request values are omitted.
      *
      * @param buf appends to it
-     * @param req the HTTP request, read for the p, st, sort and search parameters
+     * @param req the HTTP request, read for the carried parameters
      * @param action if non-null, add it as the action
      * @since 0.9.16
      */
     void writeHiddenInputs(StringBuilder buf, HttpServletRequest req, String action) {
         appendHiddenInput(buf, "nonce", String.valueOf(getNonce()), false);
-        String p = req.getParameter("p");
-        if (p != null) {appendHiddenInput(buf, "p", DataHelper.stripHTML(p), false);}
-        String st = req.getParameter("st");
-        if (st != null) {appendHiddenInput(buf, "st", DataHelper.stripHTML(st), false);}
+        appendHiddenParam(buf, req, "p");
+        appendHiddenParam(buf, req, "st");
+        appendHiddenParam(buf, req, "ps");
         String sort = normalizeSortParam(req.getParameter("sort"));
         if (sort != null) {appendHiddenInput(buf, "sort", DataHelper.stripHTML(sort), false);}
+        appendHiddenParam(buf, req, "filter");
         if (action != null) {appendHiddenInput(buf, "action", DataHelper.stripHTML(action), false);}
         // for buttons, keep the search term readable rather than stripped
         String search = req.getParameter("search");
         if (search != null) {appendHiddenInput(buf, "search", DataHelper.escapeHTML(search), true);}
         buf.append('\n');
+    }
+
+    /**
+     * Append one hidden input for a view-state parameter, only if the request
+     * carries a value that is valid for that name. This is the form-side twin of
+     * {@link #appendQueryParam}: a form that posts back without the filter and
+     * the page size lands on a different list than the one the button was
+     * clicked on.
+     *
+     * @param buf destination for the input markup
+     * @param req the HTTP request
+     * @param name the parameter name to carry
+     * @since 0.9.72+
+     */
+    private void appendHiddenParam(StringBuilder buf, HttpServletRequest req, String name) {
+        String value = req.getParameter(name);
+        if ("sort".equals(name)) {value = normalizeSortParam(value);}
+        if (!isEmittableParam(name, value)) {return;}
+        appendHiddenInput(buf, name, DataHelper.stripHTML(value), false);
     }
 
     /**
@@ -2551,38 +2556,146 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Query string with an optional search override.
-     *
-     * Parameters are emitted in fixed p, sort, st, search order. Only values
-     * that are exactly signed integers are emitted, so a free-text search
-     * override never round-trips through these URLs.
+     * Query string carrying the torrent list's view state: which peers are shown,
+     * the sort, the page, the page size, the status filter and the search text.
+     * <p>Every value is validated against its parameter name before it is emitted
+     * and percent-encoded on the way out. The form this replaced accepted only
+     * exact integers, so a search phrase and a per-torrent peer view, a base64
+     * info hash in {@code p}, were dropped from every generated link: paging lost
+     * the filter and the search, a post/redirect/get round trip lost both, and
+     * turning the peer display on was undone by the next click.
      *
      * @param req the current request, for inherited values
-     * @param p page override, or null to inherit and sanitize from the request
-     * @param st start-index override, or null to inherit and sanitize
-     * @param so sort override, or null to inherit and normalize
-     * @param search search override, or null to inherit and HTML-escape
+     * @param p peer-display override - an integer, or a torrent info hash in
+     *          base64; null to inherit from the request, "" to omit
+     * @param st start-index override, null to inherit, "" to omit
+     * @param so sort override, null to inherit and normalize, "" to omit
+     * @param search search override, null to inherit, "" to omit
+     * @param filter status-filter override, null to inherit, "" to omit
+     * @param ps page-size override, null to inherit, "" to omit
      * @return the query string, beginning with '?' or empty
-     * @since 0.9.58
+     * @since 0.9.72+ carries the whole view state; the five-argument form is 0.9.58
      */
-    private static String getQueryString(HttpServletRequest req, String p, String st, String so, String search) {
+    static String getQueryString(HttpServletRequest req, String p, String st, String so,
+                                 String search, String filter, String ps) {
         StringBuilder buf = new StringBuilder(64);
         appendQueryParam(buf, req, "p", p);
         appendQueryParam(buf, req, "sort", so);
         appendQueryParam(buf, req, "st", st);
+        appendQueryParam(buf, req, "ps", ps);
+        appendQueryParam(buf, req, "filter", filter);
         appendQueryParam(buf, req, "search", search);
         return buf.toString();
     }
 
     /**
-     * Append one query pair to buf if it resolves to an emittable value.
+     * As the seven-argument form of {@code getQueryString} with the status filter
+     * and the page size inherited from the request.
      *
-     * A null override inherits the value from the request, applying the
-     * per-name sanitization the legacy map-based implementation used:
-     * sort is normalized, p/sort/st are HTML-stripped, search is
-     * HTML-escaped. Explicit overrides are trusted as caller-provided
-     * constants. Emission requires an exact signed integer, matching the
-     * validation applied when such links are later parsed.
+     * @param req the current request, for inherited values
+     * @param p peer-display override, null to inherit, "" to omit
+     * @param st start-index override, null to inherit, "" to omit
+     * @param so sort override, null to inherit and normalize, "" to omit
+     * @param search search override, null to inherit, "" to omit
+     * @return the query string, beginning with '?' or empty
+     * @since 0.9.58
+     */
+    static String getQueryString(HttpServletRequest req, String p, String st, String so, String search) {
+        return getQueryString(req, p, st, so, search, null, null);
+    }
+
+    /**
+     * Status-filter ids the filter bar offers. An id outside this set is not a
+     * filter, and emitting it would carry a made-up value through every link.
+     *
+     * @since 0.9.72+
+     */
+    private static final Set<String> KNOWN_FILTERS = Collections.unmodifiableSet(
+            new HashSet<String>(Arrays.asList(
+                    "all", "search", "active", "inactive", "connected", "downloading",
+                    "seeding", "complete", "incomplete", "stopped")));
+
+    /**
+     * Longest search phrase carried into a link. The list is rebuilt per request,
+     * and one link is emitted per filter button, per sort column and per page
+     * control, so an unbounded phrase is paid for many times over on one page.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_SEARCH_LENGTH = 200;
+
+    /**
+     * Whether a value may be emitted for this parameter name.
+     * <p>Integers for the paging, sort and page-size names; a known status-filter
+     * id; a peer value that is either an integer or a 32-byte info hash in base64;
+     * and search text of a bounded length. Anything else is dropped rather than
+     * written into a link, which is what keeps a crafted parameter from being
+     * echoed back through every link on the page.
+     *
+     * @param name the query parameter name
+     * @param value the candidate value, may be null
+     * @return true to emit {@code name=value} in a generated query string
+     * @since 0.9.72+
+     */
+    static boolean isEmittableParam(String name, String value) {
+        if (value == null || value.isEmpty()) {return false;}
+        if ("filter".equals(name)) {return KNOWN_FILTERS.contains(value);}
+        if ("search".equals(name)) {return value.length() <= MAX_SEARCH_LENGTH;}
+        if ("p".equals(name)) {return RedirectQuery.isValidNumeric(value) || isInfoHash(value);}
+        return RedirectQuery.isValidNumeric(value);
+    }
+
+    /**
+     * Whether the value is a torrent info hash in base64 - the form {@code p}
+     * takes when the peer display is limited to one torrent.
+     *
+     * @param value the candidate value, not null
+     * @return true if it decodes to exactly one 32-byte hash
+     * @since 0.9.72+
+     */
+    static boolean isInfoHash(String value) {
+        // 44 characters is the longest base64 for 32 bytes; anything longer is
+        // not a hash and decoding it would be wasted work on every link.
+        if (value.length() > 44) {return false;}
+        try {
+            byte[] decoded = Base64.decode(value);
+            return decoded != null && decoded.length == Hash.HASH_LENGTH;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Percent-encode one query value.
+     * <p>Integers are written as written. Everything else goes through the
+     * URL encoder, which is what lets a search phrase holding a space, an
+     * ampersand or a quote survive the round trip - and what keeps the '~' and
+     * '=' of an I2P-alphabet base64 info hash from being read as something
+     * other than the torrent it named.
+     *
+     * @param value the value to place in a query string, not null
+     * @return the value, encoded when it is not an integer
+     * @since 0.9.72+
+     */
+    static String encodeQueryValue(String value) {
+        if (RedirectQuery.isValidNumeric(value)) {return value;}
+        try {
+            return URLEncoder.encode(value, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            // UTF-8 is required of every JVM; this cannot happen.
+            return value;
+        }
+    }
+
+    /**
+     * Append one query pair if the value for that name is emittable.
+     *
+     * A null override inherits the value from the request, normalizing a sort
+     * key first; an empty override omits the parameter outright, which is how a
+     * caller asks for the page link without the start index, or the filter bar
+     * without the filter it is about to replace. Emission is then gated by
+     * {@link #isEmittableParam} and the value is encoded by
+     * {@link #encodeQueryValue}.
      *
      * @param buf destination buffer, prefix '?' or '&amp;' chosen by its state
      * @param req the current request, for inherited values
@@ -2592,21 +2705,15 @@ public class I2PSnarkServlet extends BasicServlet {
      */
     private static void appendQueryParam(StringBuilder buf, HttpServletRequest req,
                                          String name, String override) {
+        if (override != null && override.isEmpty()) {return;}
         String value = override;
         if (value == null) {
             value = req.getParameter(name);
-            if (value != null) {
-                if ("sort".equals(name)) {value = normalizeSortParam(value);}
-                if ("search".equals(name)) {
-                    value = DataHelper.escapeHTML(value);
-                } else {
-                    value = DataHelper.stripHTML(value);
-                }
-            }
+            if (value != null && "sort".equals(name)) {value = normalizeSortParam(value);}
         }
-        if (RedirectQuery.isValidNumeric(value)) {
-            buf.append(buf.length() > 0 ? '&' : '?').append(name).append('=').append(value);
-        }
+        if (!isEmittableParam(name, value)) {return;}
+        buf.append(buf.length() > 0 ? '&' : '?').append(name).append('=')
+           .append(encodeQueryValue(value));
     }
 
     /**
@@ -2639,10 +2746,14 @@ public class I2PSnarkServlet extends BasicServlet {
 
         if (showNav && navVisible) {
             StringBuilder buf = new StringBuilder(1024);
+            // buildLink() owns the separators, and getQueryString() carries the
+            // filter, the search and the page size through, so paging keeps the
+            // list the operator is looking at instead of falling back to page
+            // one of everything.
+            String path = linkPath(_contextPath);
 
             // First
-            buf.append("<a href=\"").append(_contextPath)
-               .append(getQueryString(req, null, "", null, null))
+            buf.append("<a href=\"").append(buildLink(path, getQueryString(req, null, "", null, null), ""))
                .append("\"").append(start > 0 ? "" : " class=disabled")
                .append("><span id=first>");
             appendIcon(buf, "first", _t("First"), _t("First page"), true, true);
@@ -2650,8 +2761,7 @@ public class I2PSnarkServlet extends BasicServlet {
 
             // Back
             int prev = Math.max(0, start - pageSize);
-            buf.append("<a href=\"").append(_contextPath)
-               .append(getQueryString(req, null, String.valueOf(prev), null, null))
+            buf.append("<a href=\"").append(buildLink(path, getQueryString(req, null, String.valueOf(prev), null, null), ""))
                .append("\"").append(prev > 0 ? "" : " class=disabled")
                .append("><span id=previous>");
             appendIcon(buf, "previous", _t("Prev"), _t("Previous page"), true, true);
@@ -2668,8 +2778,7 @@ public class I2PSnarkServlet extends BasicServlet {
 
             // Next
             int next = start + pageSize;
-            buf.append("<a href=\"").append(_contextPath)
-               .append(getQueryString(req, null, String.valueOf(next), null, null))
+            buf.append("<a href=\"").append(buildLink(path, getQueryString(req, null, String.valueOf(next), null, null), ""))
                .append("\"").append(next < total ? "" : " class=disabled")
                .append("><span id=next>");
             appendIcon(buf, "next", _t("Next"), _t("Next page"), true, true);
@@ -2677,8 +2786,7 @@ public class I2PSnarkServlet extends BasicServlet {
 
             // Last
             int last = ((total - 1) / pageSize) * pageSize;
-            buf.append("<a href=\"").append(_contextPath)
-               .append(getQueryString(req, null, String.valueOf(last), null, null))
+            buf.append("<a href=\"").append(buildLink(path, getQueryString(req, null, String.valueOf(last), null, null), ""))
                .append("\"").append(start + pageSize < total ? "" : " class=disabled")
                .append("><span id=last>");
             appendIcon(buf, "last", _t("Last"), _t("Last page"), true, true);
@@ -7753,7 +7861,7 @@ public class I2PSnarkServlet extends BasicServlet {
      * Sort query string for torrent file-list links, where the value is a
      * servlet-generated numeric sort key. Distinct from the request-based
      * getQueryString() builders: no request context, and the value is
-     * HTML-stripped unconditionally rather than validated numerically.
+     * HTML-stripped unconditionally rather than validated per parameter name.
      *
      * @param so sort key, may be null or empty for no sorting
      * @return "?sort=..." or ""
