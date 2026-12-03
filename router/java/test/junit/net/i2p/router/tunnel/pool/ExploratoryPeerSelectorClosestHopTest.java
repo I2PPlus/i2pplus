@@ -1,6 +1,6 @@
 package net.i2p.router.tunnel.pool;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
@@ -25,11 +25,11 @@ public class ExploratoryPeerSelectorClosestHopTest {
 
     /**
      * The hop next to us is picked for the evidence we hold about a peer, not
-     * for the evidence we lack. Middle hops still prefer unknowns, so new peers
+     * for the evidence we lack. Middle hops still take unknowns, so new peers
      * are still profiled.
      */
     @Test
-    public void closestHopDoesNotPreferUnknownPeers() {
-        assertFalse(ExploratoryPeerSelector.PREFER_UNKNOWN_CLOSEST_HOP);
+    public void closestHopDoesNotTakeUnknownPeers() {
+        assertEquals(0, ExploratoryPeerSelector.MAX_UNPROVEN_CLOSEST_HOP);
     }
 }

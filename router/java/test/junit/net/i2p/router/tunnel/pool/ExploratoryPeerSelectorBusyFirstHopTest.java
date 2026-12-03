@@ -132,7 +132,7 @@ public class ExploratoryPeerSelectorBusyFirstHopTest {
             matches.add(hash(2));
             return null;
         }).when(_po).selectNotFailingPeers(anyInt(), any(Set.class), any(Set.class),
-                                          anyBoolean(), anyInt(), any(), anyBoolean());
+                                          anyBoolean(), anyInt(), any(), anyInt());
 
         TunnelManagerFacade tmf = mock(TunnelManagerFacade.class);
         when(tmf.getGhostPeerManager()).thenReturn(null);

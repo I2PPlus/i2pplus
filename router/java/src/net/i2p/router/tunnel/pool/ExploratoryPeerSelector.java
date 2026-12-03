@@ -64,18 +64,18 @@ import net.i2p.util.SystemVersion;
         }
 
         /**
-         * Whether the hop next to us is drawn first from peers we have never
-         * asked to build.
-         * <p>False. That hop carries every build request and RouterInfo lookup
+         * How many of the hops next to us may be peers we have never asked to
+         * build.
+         * <p>Zero. That hop carries every build request and RouterInfo lookup
          * we send, so it is picked for the evidence we hold about it, not for the
          * evidence we lack: 45% of the gateways of expired exploratory builds had
          * never answered a build at all, against 4% of the gateways of builds
-         * that succeeded. Middle hops still prefer unknowns, so new peers are
-         * still profiled.
+         * that succeeded. Middle hops still take unknowns, so new peers are
+         * still profiled - see {@link #getMaxUnprovenHops}.
          *
          * @since 0.9.72+
          */
-        static final boolean PREFER_UNKNOWN_CLOSEST_HOP = false;
+        static final int MAX_UNPROVEN_CLOSEST_HOP = 0;
 
     /**
      * Cooldown entries for exploratory selections, recorded when checkTunnel
@@ -407,7 +407,7 @@ import net.i2p.util.SystemVersion;
                              " -> Selecting a not-failing peer" +
                              formatExcludedPeers(closestExclude));
                 ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false,
-                                                             ipRestriction, ipSet, PREFER_UNKNOWN_CLOSEST_HOP);
+                                                             ipRestriction, ipSet, MAX_UNPROVEN_CLOSEST_HOP);
             }
             // D1: Post-selection first-hop quality check for closest hop
             if (!closest.isEmpty() && !isInbound) {
@@ -419,7 +419,7 @@ import net.i2p.util.SystemVersion;
                     closestExclude.add(peer);
                     closest.clear();
                     ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false,
-                                                                 ipRestriction, ipSet, PREFER_UNKNOWN_CLOSEST_HOP);
+                                                                 ipRestriction, ipSet, MAX_UNPROVEN_CLOSEST_HOP);
                     if (closest.isEmpty()) {
                         ctx.profileOrganizer().selectFastPeers(1, closestExclude, closest, ipRestriction, ipSet);
                     }
@@ -431,7 +431,7 @@ import net.i2p.util.SystemVersion;
                         closestExclude.add(peer);
                         closest.clear();
                         ctx.profileOrganizer().selectNotFailingPeers(1, closestExclude, closest, false,
-                                                                     ipRestriction, ipSet, PREFER_UNKNOWN_CLOSEST_HOP);
+                                                                     ipRestriction, ipSet, MAX_UNPROVEN_CLOSEST_HOP);
                         if (closest.isEmpty()) {
                             ctx.profileOrganizer().selectFastPeers(1, closestExclude, closest, ipRestriction, ipSet);
                         }
@@ -539,7 +539,8 @@ import net.i2p.util.SystemVersion;
                 if (log.shouldInfo())
                     log.info("Exploratory peer selection " + length + " hops " + (isInbound ? "inbound" : "outbound") +
                              " -> Drawing from the not-failing tier" + formatExcludedPeers(exclude));
-                ctx.profileOrganizer().selectNotFailingPeers(length, exclude, matches, false, ipRestriction, ipSet, true);
+                ctx.profileOrganizer().selectNotFailingPeers(length, exclude, matches, false, ipRestriction, ipSet,
+                                                             getMaxUnprovenHops(ctx));
                 if (matches.isEmpty()) {
                     // Fallback: try fast peers if not-failing is empty
                     ctx.profileOrganizer().selectFastPeers(length, exclude, matches, ipRestriction, ipSet);
@@ -675,6 +676,24 @@ import net.i2p.util.SystemVersion;
      */
     private static int getMinNonfailingPct(RouterContext ctx) {
         return ctx.getProperty("i2p.tunnel.exploratoryPeer.minNonfailingPct", 15);
+    }
+    /**
+     * How many of the hops drawn from the not-failing pool may be peers we have
+     * never asked to build.
+     * <p>One of them, not all of them. That pool is where exploratory builds
+     * profile new peers, and it is also where their builds fail: once the
+     * startup gate lifts, 96% of exploratory selections drew from it, and those
+     * builds answered at 31% against 58% for the tiered draws the client pools
+     * make. An uncapped draw put a never-asked peer in every middle hop of a
+     * 3-hop tunnel, so the build paid two unknowns' failure rate at once. One
+     * unknown per draw still profiles a new peer on every build.
+     *
+     * @param ctx the router's context
+     * @return the count, from the config; 0 stops profiling peers this way
+     * @since 0.9.72+
+     */
+    static int getMaxUnprovenHops(RouterContext ctx) {
+        return ctx.getProperty("i2p.tunnel.exploratoryPeer.maxUnprovenHops", 1);
     }
     /**
      * Minimum active peers before the startup gate lifts.

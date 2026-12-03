@@ -1,0 +1,80 @@
+package net.i2p.router.tunnel.pool;
+
+import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import net.i2p.router.RouterContext;
+
+import org.junit.Test;
+
+/**
+ * The tuning knob for how many never-asked peers an exploratory draw takes.
+ * <p>
+ * Exploratory builds are how we learn which new peers answer a build request,
+ * and that learning is paid for in failed builds: after the startup gate
+ * lifted, 96% of exploratory selections drew from the not-failing pool and
+ * answered at 31%, against 58% for the tiered draws. The default keeps one new
+ * peer per draw - profiling continues on every build - instead of putting an
+ * unknown in every middle hop.
+ *
+ * @since 0.9.72+
+ */
+public class ExploratoryPeerSelectorUnprovenHopTest {
+
+    /** The config key this selection reads. */
+    private static final String KEY = "i2p.tunnel.exploratoryPeer.maxUnprovenHops";
+
+    /** Runs the config decisions; the class holds no state. */
+    public ExploratoryPeerSelectorUnprovenHopTest() {
+    }
+
+    /**
+     * A context with nothing configured answers with the default it was handed,
+     * the way {@code I2PAppContext.getProperty(String, int)} does.
+     *
+     * @return a context that falls through to the caller's default
+     */
+    private static RouterContext unconfiguredContext() {
+        RouterContext ctx = mock(RouterContext.class);
+        when(ctx.getProperty(anyString(), anyInt()))
+            .thenAnswer(inv -> inv.getArgument(1, Integer.class));
+        return ctx;
+    }
+
+    /**
+     * A context holding a value for every int property request.
+     *
+     * @param value the value to return
+     * @return a context that reports that value
+     */
+    private static RouterContext configuredContext(int value) {
+        RouterContext ctx = mock(RouterContext.class);
+        when(ctx.getProperty(anyString(), anyInt())).thenReturn(value);
+        return ctx;
+    }
+
+    /** One new peer per draw is the shipped default. */
+    @Test
+    public void defaultIsOneNewPeerPerDraw() {
+        assertEquals(1, ExploratoryPeerSelector.getMaxUnprovenHops(unconfiguredContext()));
+    }
+
+    /** The key read is the documented one, not a literal invented at the call. */
+    @Test
+    public void readsTheDocumentedKey() {
+        RouterContext ctx = unconfiguredContext();
+        ExploratoryPeerSelector.getMaxUnprovenHops(ctx);
+        verify(ctx).getProperty(KEY, 1);
+    }
+
+    /** An operator may widen the draw, or set 0 to stop profiling this way. */
+    @Test
+    public void configuredValueIsHonoured() {
+        assertEquals(3, ExploratoryPeerSelector.getMaxUnprovenHops(configuredContext(3)));
+        assertEquals(0, ExploratoryPeerSelector.getMaxUnprovenHops(configuredContext(0)));
+    }
+}
