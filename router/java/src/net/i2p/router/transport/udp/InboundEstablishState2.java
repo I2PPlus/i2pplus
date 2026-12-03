@@ -1253,10 +1253,11 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                           + "\n* Reason: " + EstablishmentManager.corruptConfirmReason(re)
                           + (suppressed > 0 ? " * Suppressed: " + suppressed : ""));
             }
-            // Track probing attempts (skip if already blocklisted)
-            if (!_context.blocklist().isBlocklisted(Addresses.toString(_aliceIP))) {
-                _context.banlist().badPacket(Addresses.toString(_aliceIP), null);
-            }
+            // No bad-packet strike here. The exception is rethrown below and
+            // EstablishmentManager.receiveSessionConfirmed() strikes for every
+            // failure out of this method, including this one, against the same
+            // bare address - striking here as well charged two strikes per
+            // corrupt packet and halved the blocklist threshold it is tuned to.
             fail();
             throw re;
         }

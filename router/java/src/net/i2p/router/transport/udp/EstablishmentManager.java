@@ -49,6 +49,7 @@ import net.i2p.router.OutNetMessage;
 import net.i2p.router.BanLogger;
 import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
+import net.i2p.router.networkdb.kademlia.RouterInfoPolicyException;
 import net.i2p.router.transport.TransportUtil;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateAverages;
@@ -443,6 +444,63 @@ public class EstablishmentManager {
         // catch as IllegalArgumentException from one path and IllegalStateException
         // from another.
         return msg;
+    }
+
+    /**
+     * Did this handshake failure come from our own netdb declining the RouterInfo
+     * the confirmation carried?
+     * <p>
+     * Every reason behind that rejection is a decision this router makes about an
+     * entry that parsed and verified cleanly: the peer is banlisted, its
+     * capability mix is one we ban (LU, XG), it is stale, slow or unreachable,
+     * published in the future, below the version floor, or in a blocked country.
+     * The peer broke no rule, so it must not be charged a bad packet for it, and
+     * the row must not be logged as a corrupt confirmation.
+     * <p>
+     * Classified by type rather than by matching the message text. The reasons
+     * are built in eight places in the netdb and most of them are prefixed with
+     * the peer's own capability letters, so a text allowlist only covers the
+     * names someone thought to write down: one router's log held nine distinct
+     * rejection reasons behind this catch, and an allowlist naming two of them
+     * left 39% of the events still striking the peer.
+     * <p>
+     * Pure decision - no state, safe for unit tests.
+     *
+     * @param e the failure thrown out of the handshake, may be null
+     * @return true if a netdb policy rejection is anywhere in the cause chain
+     * @since 0.9.72+
+     */
+    static boolean isLocalPolicyReject(Throwable e) {
+        while (e != null) {
+            if (e instanceof RouterInfoPolicyException) {
+                return true;
+            }
+            Throwable cause = e.getCause();
+            // A Throwable is its own cause until one is set; stop rather than spin.
+            e = cause == e ? null : cause;
+        }
+        return false;
+    }
+
+    /**
+     * Log a SessionConfirmed that failed only because our netdb declined to store
+     * the RouterInfo it carried.
+     * <p>
+     * Debug, and outside the corrupt-confirm throttle: the throttle exists for
+     * remote-paced traffic, and this is our own policy applied to a well-formed
+     * packet. Counting it against the corrupt-confirm budget is what hid the real
+     * corrupt confirmations - one router suppressed 54,511 rows behind this catch,
+     * and half of the rows sampled across the ring were policy rejections, with
+     * the genuine faults scrolled out of sight beside them.
+     *
+     * @param state the inbound state that failed, non-null
+     * @param e the failure out of the handshake, non-null
+     */
+    private void logPolicyReject(InboundEstablishState2 state, RuntimeException e) {
+        if (!_log.shouldDebug()) {return;}
+        _log.debug("[SSU] SessionConfirmed declined -> RouterInfo rejected by local policy"
+                   + "\n* Peer: " + state.toShortString()
+                   + " * Reason: " + corruptConfirmReason(e));
     }
 
     /**
@@ -1876,19 +1934,23 @@ public class EstablishmentManager {
         try {state.receiveSessionConfirmed(packet);}
         catch (RuntimeException e) {
             if (state != null && !isPeerBanned(state)) {
-                if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
-                    long suppressed = getCorruptConfirmSuppressed();
-                    _log.warn("[SSU] Corrupt SessionConfirmed received from " + state.toShortString()
-                              + " -> Rejected"
-                              + "\n* Reason: " + corruptConfirmReason(e)
-                              + (suppressed > 0 ? " * Suppressed: " + suppressed : ""));
-                }
-                // Track probing attempts, keyed on the bare address: the
-                // blocklist takes no port, and one tracker entry per port would
-                // let a probe flood outrun the tracker before it could ban.
-                RemoteHostId probe = state.getRemoteHostId();
-                if (probe.getIP() != null) {
-                    _context.banlist().badPacket(Addresses.toString(probe.getIP()), null);
+                if (isLocalPolicyReject(e)) {
+                    logPolicyReject(state, e);
+                } else {
+                    if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
+                        long suppressed = getCorruptConfirmSuppressed();
+                        _log.warn("[SSU] Corrupt SessionConfirmed received from " + state.toShortString()
+                                  + " -> Rejected"
+                                  + "\n* Reason: " + corruptConfirmReason(e)
+                                  + (suppressed > 0 ? " * Suppressed: " + suppressed : ""));
+                    }
+                    // Track probing attempts, keyed on the bare address: the
+                    // blocklist takes no port, and one tracker entry per port would
+                    // let a probe flood outrun the tracker before it could ban.
+                    RemoteHostId probe = state.getRemoteHostId();
+                    if (probe.getIP() != null) {
+                        _context.banlist().badPacket(Addresses.toString(probe.getIP()), null);
+                    }
                 }
             }
             _inboundStates.remove(state.getRemoteHostId());

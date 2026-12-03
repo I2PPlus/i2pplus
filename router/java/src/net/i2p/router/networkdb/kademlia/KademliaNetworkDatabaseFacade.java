@@ -3522,7 +3522,17 @@ return false;
 
         String err = validate(key, routerInfo);
         if (err != null) {
-            throw new IllegalArgumentException("Invalid NetDbStore attempt - " + err);
+            // Two different findings come out of validate(), and a caller that
+            // decides whether to blame the peer has to tell them apart. The four
+            // reasons named in isWireFault() are defects in the entry the peer
+            // sent us; every other reason is this router's own policy about an
+            // entry that verified cleanly, and the peer that sent it broke no
+            // rule. Say which one it was, by type, instead of leaving the caller
+            // to match the wording.
+            if (isWireFault(err)) {
+                throw new IllegalArgumentException("Invalid NetDbStore attempt - " + err);
+            }
+            throw new RouterInfoPolicyException("Invalid NetDbStore attempt - " + err);
         }
         if (shouldBanlistByCapability(routerInfo)) {
             handleCustomCapabilityBan(routerInfo, key, null);
@@ -3536,6 +3546,38 @@ return false;
         _ds.put(key, routerInfo, persist);
         if (rv == null) {addContact(key, routerInfo);}
         return rv;
+    }
+
+    /**
+     * Does this rejection reason describe a defect in the RouterInfo itself,
+     * rather than a decision this router's policy made about an entry that
+     * verified cleanly?
+     * <p>
+     * These are the complete set of reasons {@link #validate(Hash, RouterInfo)}
+     * raises about the entry as sent: the key does not match the identity it
+     * carries, the signature does not verify, the network ID is not ours, or a
+     * family signature is bad. Everything {@code validate()} can return after
+     * them comes from {@link #validate(RouterInfo)} and is local policy - the
+     * peer is banlisted, its capability mix is one we ban, it is stale, slow,
+     * unreachable, published in the future, below the version floor or in a
+     * blocked country.
+     * <p>
+     * Kept here, beside the code that writes the strings, so a caller classifies
+     * by type at one remove instead of matching wording in its own package.
+     * A reason added to {@code validate()} reads as policy, which is the
+     * direction that cannot get an innocent peer banned.
+     * <p>
+     * Pure decision - no state, safe for unit tests.
+     *
+     * @param reason the reason {@code validate()} returned, non-null
+     * @return true if the peer's own RouterInfo is what is wrong with it
+     * @since 0.9.72+
+     */
+    static boolean isWireFault(String reason) {
+        return "Key does not match routerInfo.identity".equals(reason) ||
+               "Invalid RouterInfo signature".equals(reason) ||
+               "Not in our network".equals(reason) ||
+               reason.startsWith("BAD Family ");
     }
 
     /**
