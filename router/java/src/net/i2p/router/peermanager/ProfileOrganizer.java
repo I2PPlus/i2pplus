@@ -2208,6 +2208,13 @@ public class ProfileOrganizer {
      * peer counted as unknown and was picked first - exploratory build gateways
      * were silent-profiled peers far more often than the gateways of builds that
      * succeeded.
+     * <p>Being asked counts too. An expired build charges only the hop we
+     * contacted, so its other hops kept a zero record and stayed fresh unknowns
+     * forever: measured on a live router, 96% of exploratory selections drew
+     * from this pool once the startup gate lifted and answered at 31%, and the
+     * pool never drained because failure left no mark on it. A peer we have
+     * asked and never heard from has now been probed, and probing it again buys
+     * nothing new.
      *
      * @param hist the peer's tunnel build history, or null when it has none
      * @return true to treat the peer as unprofiled and prefer it for probing
@@ -2215,7 +2222,8 @@ public class ProfileOrganizer {
      */
     static boolean isUnprofiledForBuilds(TunnelHistory hist) {
         return hist == null ||
-               hist.getLifetimeAgreedTo() + hist.getLifetimeRejected() + hist.getLifetimeTimedOut() == 0;
+               (hist.getLifetimeAgreedTo() + hist.getLifetimeRejected() + hist.getLifetimeTimedOut() == 0 &&
+                hist.getLifetimeAsked() == 0);
     }
 
     /**

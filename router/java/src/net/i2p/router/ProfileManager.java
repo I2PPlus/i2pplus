@@ -77,6 +77,19 @@ public interface ProfileManager {
     void tunnelTimedOut(Hash peer);
 
     /**
+     * Note that a build we sent included this router and expired unanswered.
+     * <p>This is not a verdict on the router - it says only that we have already
+     * probed it, so selection must not keep treating it as a peer never asked
+     * to build. Every hop of an expired build is noted here, while
+     * {@link #tunnelTimedOut(Hash)} charges only the hop we contacted, because
+     * the request may never have reached the others.
+     *
+     * @param peer who the build was sent through
+     * @since 0.9.72+
+     */
+    void tunnelAsked(Hash peer);
+
+    /**
      * Note that a tunnel that the router is participating in
      * was successfully tested with the given round trip latency.
      *

@@ -151,6 +151,21 @@ public class ProfileManagerImpl implements ProfileManager {
     }
 
     /**
+     * Note that a build we sent included this peer and expired unanswered.
+     * <p>Records that we asked, not that the peer failed: no rate stat, no
+     * demotion, no cooldown. It exists because {@link #tunnelTimedOut(Hash)}
+     * deliberately indicts only the hop we contacted, which left the other hops
+     * of an expired build with no record at all - so exploratory selection read
+     * them as never-asked peers and bet on the same silent ones every pass.
+     */
+    @Override
+    public void tunnelAsked(Hash peer) {
+        PeerProfile data = getProfile(peer);
+        if (data == null) return;
+        data.getTunnelHistory().incrementAsked();
+    }
+
+    /**
      * Note that a tunnel that the router is participating in
      * was successfully tested with the given round trip latency
      * <p>

@@ -25,6 +25,12 @@ public class TunnelHistory {
     private final AtomicLong _lifetimeRejected = new AtomicLong();
     /** Builds that timed out, lifetime. */
     private final AtomicLong _lifetimeTimedOut = new AtomicLong();
+    /**
+     * Builds we sent that included this peer and expired with no answer from
+     * it, lifetime. Recorded for every hop of an expired build, unlike the
+     * timeout counter, which only the peer we contacted earns.
+     */
+    private final AtomicLong _lifetimeAsked = new AtomicLong();
     /** When we last agreed to a build request. */
     private volatile long _lastAgreedTo;
     /** When we last rejected for a critical reason. */
@@ -103,6 +109,17 @@ public class TunnelHistory {
      * {@link #decayLifetimeCounters(long)}
      */
     public long getLifetimeTimedOut() {return _lifetimeTimedOut.get();}
+    /**
+     * Total builds we sent that included this peer and expired with no answer
+     * from it. This is a record of being asked, not a verdict: it carries no
+     * blame, feeds no failure gate, and exists so a peer we have already tried
+     * is not picked again as a fresh unknown forever.
+     *
+     * @return the count since the last decay, applied every 8 hours by
+     * {@link #decayLifetimeCounters(long)}
+     * @since 0.9.72+
+     */
+    public long getLifetimeAsked() {return _lifetimeAsked.get();}
     /**
      * Total tunnels the peer has agreed to participate in that were later marked as failed prematurely.
      *
@@ -332,6 +349,24 @@ public class TunnelHistory {
     }
 
     /**
+     * Count a build that we sent through this peer and that expired unanswered.
+     * <p>Every hop of an expired build earns this, while only the peer we
+     * contacted earns {@link #incrementTimedOut()}: the request may never have
+     * reached the others, so charging them a timeout would penalise them for a
+     * failure this file cannot attribute. Recording the ask costs nothing and
+     * fixes what that care left broken - an expired build used to leave no mark
+     * at all on its middle hops, so they stayed "never asked" candidates and
+     * exploratory selection kept betting on the same silent peers.
+     * <p>No rate stat and no timestamp: this is not evidence about the peer,
+     * only a note that probing it already bought its answer.
+     *
+     * @since 0.9.72+
+     */
+    public void incrementAsked() {
+        _lifetimeAsked.incrementAndGet();
+    }
+
+    /**
      * Define this rate as the probability it really failed.
      *
      * @param pct = probability * 100
@@ -392,6 +427,7 @@ public class TunnelHistory {
         decayCounter(_lifetimeAgreedTo, "lifetimeAgreedTo");
         decayCounter(_lifetimeRejected, "lifetimeRejected");
         decayCounter(_lifetimeTimedOut, "lifetimeTimedOut");
+        decayCounter(_lifetimeAsked, "lifetimeAsked");
         decayCounter(_lifetimeFailed, "lifetimeFailed");
         decayCounter(_lifetimeTestSucceeded, "lifetimeTestSucceeded");
         decayCounter(_lifetimeTestFailed, "lifetimeTestFailed");
@@ -400,7 +436,7 @@ public class TunnelHistory {
     /**
      * Coalesce the rate statistics and periodically decay lifetime counters.
      * <p>Lifetime counters {@link #_lifetimeAgreedTo}, {@link #_lifetimeRejected},
-     * {@link #_lifetimeTimedOut}, {@link #_lifetimeFailed},
+     * {@link #_lifetimeTimedOut}, {@link #_lifetimeAsked}, {@link #_lifetimeFailed},
      * {@link #_lifetimeTestSucceeded} and {@link #_lifetimeTestFailed} are decayed
      * at 75% per 8 hours (matching {@link DBHistory}).  This prevents unbounded
      * growth across restarts and ensures stale history does not permanently
@@ -475,6 +511,7 @@ public class TunnelHistory {
         if (_lifetimeAgreedTo.get() > 0) {add(buf, addComments, "lifetimeAgreedTo", _lifetimeAgreedTo.get(), "Total tunnels peer agreed to participate in: " + _lifetimeAgreedTo.get());}
         if (_lifetimeRejected.get() > 0) {add(buf, addComments, "lifetimeRejected", _lifetimeRejected.get(), "Total tunnels peer refused to participate in: " + _lifetimeRejected.get());}
         if (_lifetimeTimedOut.get() > 0) {add(buf, addComments, "lifetimeTimedOut", _lifetimeTimedOut.get(), "Total tunnel builds that timed out waiting for response: " + _lifetimeTimedOut.get());}
+        if (_lifetimeAsked.get() > 0) {add(buf, addComments, "lifetimeAsked", _lifetimeAsked.get(), "Total builds sent through this peer that expired unanswered: " + _lifetimeAsked.get());}
         if (_lifetimeFailed.get() > 0) {add(buf, addComments, "lifetimeFailed", _lifetimeFailed.get(), "Total failed tunnels peer agreed to participate in: " + _lifetimeFailed.get());}
         if (_lifetimeTestSucceeded.get() > 0) {add(buf, addComments, "lifetimeTestSucceeded", _lifetimeTestSucceeded.get(), "Total tunnel tests the peer passed: " + _lifetimeTestSucceeded.get());}
         if (_lifetimeTestFailed.get() > 0) {add(buf, addComments, "lifetimeTestFailed", _lifetimeTestFailed.get(), "Total tunnel tests the peer failed: " + _lifetimeTestFailed.get());}
@@ -532,6 +569,7 @@ public class TunnelHistory {
         _lifetimeFailed.set(getLong(props, "tunnels.lifetimeFailed"));
         _lifetimeRejected.set(getLong(props, "tunnels.lifetimeRejected"));
         _lifetimeTimedOut.set(getLong(props, "tunnels.lifetimeTimedOut"));
+        _lifetimeAsked.set(getLong(props, "tunnels.lifetimeAsked"));
         _lifetimeTestSucceeded.set(getLong(props, "tunnels.lifetimeTestSucceeded"));
         _lifetimeTestFailed.set(getLong(props, "tunnels.lifetimeTestFailed"));
         try {

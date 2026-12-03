@@ -2968,6 +2968,12 @@ public class BuildExecutor implements Runnable {
                 bwTier = ri.getBandwidthTier();
             }
             _context.statManager().addRateData("tunnel.tierExpire" + bwTier, 1);
+            // Every hop of an expired build was asked, including the ones this
+            // failure cannot be attributed to. The marker carries no blame - no
+            // rate stat, no strike, no demotion - and does one thing: it stops
+            // selection reading the peer as a never-asked unknown, which is how
+            // the same silent middle hops got picked pass after pass.
+            _context.profileManager().tunnelAsked(peer);
             if (peer.equals(contacted)) {
                 didNotReply(cfg.getReplyMessageId(), peer);
                 _context.profileManager().tunnelTimedOut(peer);
