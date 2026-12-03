@@ -19,7 +19,9 @@
  *   - startup asks the worker for exactly one init, carrying the viewport, the
  *     pixel ratio and the theme colour, and asks it before anything is fetched;
  *   - the atlas is built from the shapes the worker generates, and the six
- *     hand-drawn files are fetched only if the worker sent none of its own.
+ *     hand-drawn files are fetched only if the worker sent none of its own;
+ *   - in the mode where the page paints, the card's pause wipes the canvas, so a
+ *     stopped field is off the screen rather than frozen on it.
  *
  * @license AGPL3 or later
  */
@@ -125,13 +127,17 @@ function openPage(options = {}) {
       height: 0,
       style: {},
       parentNode: null,
-      getContext: () => ({
-        setTransform() {},
-        clearRect() {},
-        drawImage() {},
-        globalAlpha: 1
-      }),
+      // One context per canvas, and every clearRect recorded: the pause test needs to see
+      // the page wipe its own flakes off the backing store it paints into.
+      clears: [],
+      getContext: () => made.ctx,
       remove: () => {}
+    };
+    made.ctx = {
+      setTransform() {},
+      clearRect(x, y, width, height) {made.clears.push([x, y, width, height]);},
+      drawImage() {},
+      globalAlpha: 1
     };
     made.parentNode = {removeChild: () => {made.parentNode = null;}};
     canvases.push(made);
@@ -222,6 +228,8 @@ function openPage(options = {}) {
   return {
     gates: ctx.window.snowGates, boot: ctx.window.snowBoot, workers, canvases, listeners,
     fetches, store, appended,
+    /** The page's own global, so a test can put a card module on it before the page looks. */
+    window: ctx.window,
     /** The script URLs the loader injected, in order, empty when it fetched nothing. */
     scripts: () => appended.filter(el => el.tagName === "SCRIPT").map(el => el.src)
   };
@@ -507,4 +515,45 @@ test("the override stops the worker and takes the canvas with it", async () => {
   assert.equal(page.canvases[0].parentNode, null, "the canvas is taken out of the page");
   assert.equal(page.gates.status().running, false);
   assert.equal(page.store.get("snowMode"), "off", "and the choice is remembered");
+});
+
+/**
+ * Puts a stand-in for the tuning card on the page and hands back its message channel.
+ *
+ * The card's own behaviour is pinned in dom/snowHud.test.js; what belongs here is the
+ * page's half of what the card asks for, which is a message the page forwards to the
+ * worker and, for one of them, acts on itself.
+ *
+ * @param {Object} page an openPage() result
+ * @returns {function(Object): void} post one message as the card would
+ */
+function attachCard(page) {
+  let send = () => {};
+  page.window.SNOWHUD = {
+    attach: options => {
+      send = options.send;
+      return {prefs: {}, applyTo: () => {}, open: () => {}, close: () => {},
+              stats: () => {}, field: () => {}};
+    }
+  };
+  page.gates.openHud();
+  return message => send(message);
+}
+
+test("the card's pause takes the flakes off the page's own canvas", async () => {
+  const page = openPage({date: "2026-12-20T12:00:00"});
+  await sendReady(page);
+  await settle();
+  const card = attachCard(page);
+  const canvas = page.canvases[0];
+  assert.ok(canvas.ctx, "this is the mode where the page paints the canvas, so the page owns the pixels");
+  canvas.clears.length = 0;
+  card({type: "visible", visible: false});
+  assert.ok(canvas.clears.length >= 1,
+            "a paused field is wiped, not left holding the frame it stopped on");
+  assert.deepEqual(canvas.clears[canvas.clears.length - 1], [0, 0, canvas.width, canvas.height],
+                   "the whole canvas, at the size the page gave it");
+  const told = page.workers[0].sent.filter(each => each.type === "visible").pop();
+  assert.deepEqual(told, {type: "visible", visible: false},
+                   "and the worker is told as well — the card's message is forwarded, not replaced");
 });

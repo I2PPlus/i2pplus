@@ -303,8 +303,9 @@
 /*
  * The slider. The native track is replaced outright: at this width the default one is a
  * hairline that disappears against the card, so the filled part is drawn as a gradient
- * stop that panel.js keeps in step with the value (--pct), and the thumb is a disc with
- * the card's own colour ringed around it so it reads against either half of the track.
+ * run whose two ends hud.js keeps in step with the value (--from and --to), and the
+ * thumb is a disc with the card's own colour ringed around it so it reads against either
+ * half of the track.
  */
 #hud input[type=range] {
   -webkit-appearance: none;
@@ -320,8 +321,25 @@
   height: 4px;
   border-radius: 2px;
   background: linear-gradient(90deg,
-                              #7fc4f5 0 var(--pct, 50%),
-                              #8cbef033 var(--pct, 50%) 100%);
+                              #8cbef033 0 var(--from, 0%),
+                              #7fc4f5 var(--from, 0%) var(--to, 50%),
+                              #8cbef033 var(--to, 50%) 100%);
+}
+
+/*
+ * The one slider whose neutral setting is the middle of its track. A notch marks the
+ * middle, so the reader can find the setting the field starts with without moving the
+ * thumb past it, and the fill runs out from that middle in whichever direction the thumb
+ * went — hud.js puts --from and --to around the slider's own zero for exactly that.
+ */
+#hud input[type=range].hud-center::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, transparent calc(50% - .5px),
+                              #d8ecff66 calc(50% - .5px) calc(50% + .5px),
+                              transparent calc(50% + .5px)),
+              linear-gradient(90deg,
+                              #8cbef033 0 var(--from, 50%),
+                              #7fc4f5 var(--from, 50%) var(--to, 50%),
+                              #8cbef033 var(--to, 50%) 100%);
 }
 
 #hud input[type=range]::-webkit-slider-thumb {
@@ -338,13 +356,29 @@
 #hud input[type=range]::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: #8cbef033;
+  background: linear-gradient(90deg,
+                              #8cbef033 0 var(--from, 0%),
+                              #7fc4f5 var(--from, 0%) var(--to, 50%),
+                              #8cbef033 var(--to, 50%) 100%);
 }
 
+#hud input[type=range].hud-center::-moz-range-track {
+  background: linear-gradient(90deg, transparent calc(50% - .5px),
+                              #d8ecff66 calc(50% - .5px) calc(50% + .5px),
+                              transparent calc(50% + .5px)),
+              linear-gradient(90deg,
+                              #8cbef033 0 var(--from, 50%),
+                              #7fc4f5 var(--from, 50%) var(--to, 50%),
+                              #8cbef033 var(--to, 50%) 100%);
+}
+
+/*
+ * The fill lives in the track gradient now, on both engines, so the native progress run
+ * would paint a second one — and on a centred slider it would paint it from the wrong
+ * end, filling the left half whenever the field blows to the right.
+ */
 #hud input[type=range]::-moz-range-progress {
-  height: 4px;
-  border-radius: 2px;
-  background: #7fc4f5;
+  background: transparent;
 }
 
 #hud input[type=range]::-moz-range-thumb {

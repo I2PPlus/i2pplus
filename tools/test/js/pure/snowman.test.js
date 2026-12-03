@@ -19,6 +19,10 @@
  *   - a resize retargets each flake's travel budget, which the original captured
  *     once at construction and never updated;
  *   - the count the quality controller asks for is the count the next frame holds;
+ *   - the panel's direction slider adds one steady sideways rate the whole field
+ *     shares, its middle being the field exactly as it was dealt;
+ *   - a pause takes the pixels off the canvas the worker holds, and the flakes
+ *     themselves survive it;
  *   - the flake shapes are generated here rather than fetched: one arm of filled
  *     spikes replicated six times, so the six-fold symmetry is structural, every
  *     slot gets its own crystal, and the markup stays smaller than the files it
@@ -123,6 +127,49 @@ function openPrepared(options = {}) {
       return last;
     }
   };
+}
+
+/**
+ * A 2D context that accepts whatever the worker's paint path asks of one.
+ *
+ * @param {Array<Array<number>>} clears every clearRect is recorded here
+ * @returns {Object} the stand-in context
+ */
+function paintContext(clears) {
+  const ctx = {globalAlpha: 1};
+  for (const name of ["save", "restore", "translate", "scale", "rotate", "beginPath", "moveTo",
+                      "lineTo", "closePath", "stroke", "fill", "drawImage", "setTransform",
+                      "setLineDash"]) {
+    ctx[name] = () => {};
+  }
+  ctx.clearRect = (x, y, width, height) => {clears.push([x, y, width, height]);};
+  return ctx;
+}
+
+/**
+ * Loads the worker in the mode where the page has handed it the canvas, with the canvas,
+ * the atlas and the shape paths all stood in for: enough of OffscreenCanvas and Path2D
+ * that the handshake completes and the worker paints into objects a test can read.
+ *
+ * @returns {{w: Object, canvas: Object, clears: Array<Array<number>>}} the worker, the
+ *   canvas it was given, and every clear it has issued
+ */
+function openOffscreen() {
+  const clears = [];
+  const canvas = {width: 1, height: 1, getContext: () => paintContext(clears)};
+  const worker = openWorker({
+    OffscreenCanvas: function OffscreenCanvas(width, height) {
+      this.width = width;
+      this.height = height;
+      this.getContext = () => paintContext(clears);
+    },
+    Path2D: function Path2D() {}
+  });
+  worker.send({type: "init", width: 800, height: 600, dpr: 1, baseColor: "#78c3f2",
+               seed: 5, canvas});
+  const ready = worker.take("ready");
+  if (!ready || !ready.offscreen) {throw new Error("the worker did not take the canvas");}
+  return {w: worker, canvas, clears};
 }
 
 test("flake count scales with the viewport and stays inside its bounds", () => {
@@ -999,6 +1046,83 @@ test("a paused worker stays silent until it is released", () => {
   run.w.send({type: "stop"});
   run.w.send({type: "tick", t: run.at() + FRAME_MS * 3});
   assert.deepEqual(run.w.messages(), [], "stop halts it");
+});
+
+test("a pause takes the flakes off the canvas and keeps the field", () => {
+  const field = openOffscreen();
+  field.w.send({type: "tick", t: FRAME_MS});
+  const before = field.w.take("frame");
+  assert.ok(before && before.count > 0, "the field is running before the pause");
+  field.clears.length = 0;
+  field.w.send({type: "visible", visible: false});
+  assert.equal(field.clears.length, 1, "the pause wipes the canvas the worker holds");
+  assert.deepEqual(field.clears[0], [0, 0, field.canvas.width, field.canvas.height],
+                   "the whole viewport, not the rectangles the last frame left behind");
+  field.w.send({type: "tick", t: FRAME_MS * 2});
+  assert.deepEqual(field.w.messages(), [], "and nothing is drawn while it is paused");
+  field.w.send({type: "visible", visible: true});
+  field.w.send({type: "tick", t: FRAME_MS * 3});
+  const after = field.w.take("frame");
+  assert.ok(after && after.count === before.count,
+            "releasing the pause brings the same field back, not a rebuilt one");
+});
+
+test("the direction slider blows the field sideways, and its middle is the field as dealt", () => {
+  const helpers = api();
+  const steps = 12;
+  const width = 900;
+  // The accumulator takes whole fixed steps out of whatever elapsed time the page
+  // reports, so a run of N ticks simulates N or a few fewer — the existing fixed-step
+  // test allows for the same thing. What is exact is how the field moves relative to
+  // itself at two settings, and the rate is pinned to within a step.
+  const dealt = openPrepared({seed: 909, width});
+  const full = openPrepared({seed: 909, width});
+  const half = openPrepared({seed: 909, width});
+  const back = openPrepared({seed: 909, width});
+  full.w.send({type: "motion", direction: 1});
+  half.w.send({type: "motion", direction: 0.5});
+  back.w.send({type: "motion", direction: -1});
+  const straight = dealt.ticks(steps);
+  const blown = full.ticks(steps);
+  const eased = half.ticks(steps);
+  const reversed = back.ticks(steps);
+  const stride = dealt.ready.stride;
+  const east = [];
+  for (let i = 0; i < straight.count; i++) {
+    const at = i * stride;
+    // A flake that recycled in either field has a different x by construction. Its y
+    // jumped back to the top, which is the tell, and the fall itself is unaffected by
+    // the direction, so an unchanged y says the two x values are the same flake.
+    if (Math.abs(blown.buf[at + 1] - straight.buf[at + 1]) > 1) {continue;}
+    const dx = blown.buf[at] - straight.buf[at];
+    const atHalf = eased.buf[at] - straight.buf[at];
+    const atBack = reversed.buf[at] - straight.buf[at];
+    assert.ok(dx > 0, `flake ${i} travels with the wind, not against it`);
+    assert.ok(Math.abs(dx - 2 * atHalf) < 1e-3,
+              `half the setting is half the travel: ${atHalf} vs ${dx}`);
+    assert.ok(Math.abs(atBack + dx) < 1e-3,
+              `the other end of the slider is the same rate the other way: ${atBack} vs ${dx}`);
+    east.push(dx);
+  }
+  assert.ok(east.length > straight.count * 0.6, `${east.length} of ${straight.count} flakes compared`);
+  const median = east.slice().sort((p, q) => p - q)[Math.floor(east.length / 2)];
+  const rate = helpers.DRIFT_MAX;
+  assert.ok(median >= (steps - 2) * rate && median <= steps * rate,
+            `the field travels at DRIFT_MAX per step: ${median}px in ${steps} ticks`);
+});
+
+test("a direction past either end of the range is that end", () => {
+  const steps = 12;
+  const over = openPrepared({seed: 909, width: 900});
+  const full = openPrepared({seed: 909, width: 900});
+  over.w.send({type: "motion", direction: 9});
+  full.w.send({type: "motion", direction: 1});
+  const a = over.ticks(steps);
+  const b = full.ticks(steps);
+  assert.equal(a.buf.length, b.buf.length);
+  for (let i = 0; i < a.buf.length; i++) {
+    assert.equal(a.buf[i], b.buf[i], `slot ${i} of a clamped field is identical`);
+  }
 });
 
 test("the worker reports the rate it was driven at", () => {

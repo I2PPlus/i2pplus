@@ -2,10 +2,11 @@
  * @module hud
  * @description The snow field's review and tuning card: hidden until it is asked for by
  * typing hud anywhere on the page, and holding the field's controls — how many flakes,
- * how often their crystals are replaced, and which of the crystal habits are in play at
- * all, each shown as a thumbnail of the crystal itself. Nothing about the shapes is drawn
- * out on the page: the viewport stays the field and nothing else. Everything the reviewer
- * touches is kept in localStorage, so a half-tuned field survives a reload.
+ * how often their crystals are replaced, which way the field blows, and which of the
+ * crystal habits are in play at all, each shown as a thumbnail of the crystal itself.
+ * Nothing about the shapes is drawn out on the page: the viewport stays the field and
+ * nothing else. Everything the reviewer touches is kept in localStorage, so a half-tuned
+ * field survives a reload.
  *
  * The card talks to the worker only through the page's own message channel, which is what
  * makes it usable both here and from a harness that drives the worker by hand.
@@ -80,6 +81,12 @@
       spinVar: params.has("spinVar") ? Number(params.get("spinVar"))
                                      : (saved.spinVar === undefined ? H.DEFAULT_SPIN_VAR * 100
                                                                     : Number(saved.spinVar)),
+      // Which way the field blows, -100 (left) to 100 (right). The middle is what the
+      // worker was dealt before the control existed, so a reader who never touches it
+      // sees the snow fall straight down as it always did.
+      direction: params.has("direction") ? Number(params.get("direction"))
+                                         : (Number.isFinite(Number(saved.direction))
+                                            ? Number(saved.direction) : 0),
       size: params.has("size") ? Number(params.get("size"))
                                : (Number.isFinite(Number(saved.size)) ? Number(saved.size)
                                                                       : H.DEFAULT_SIZE * 100),
@@ -133,16 +140,30 @@
 
     /**
      * Keeps a slider's filled track in step with its value. The track is a gradient with
-     * one stop, and the stop is this number, so the filled part ends exactly under the
-     * thumb rather than approximately where it looks like it should.
+     * two stops, `--from` and `--to`, and the filled part runs between them, so it ends
+     * exactly under the thumb rather than approximately where it looks like it should.
+     *
+     * A slider that straddles zero — the card's one direction control, marked by the class
+     * this reads — fills from its zero point instead of its left end. Its default is the
+     * middle of the track, and a fill running from the left would paint the whole track at
+     * the setting the field starts with.
      *
      * @param {HTMLInputElement} range the slider
      * @returns {void}
      */
     function paint(range) {
-      const span = Number(range.max) - Number(range.min);
-      const pct = span > 0 ? ((Number(range.value) - Number(range.min)) / span) * 100 : 0;
-      range.style.setProperty("--pct", pct.toFixed(1) + "%");
+      // The attributes rather than the input's own min/max properties: the attributes are
+      // what the markup states, and the properties are a derived pair not every
+      // implementation of the element fills in.
+      const min = Number(range.getAttribute("min"));
+      const span = Number(range.getAttribute("max")) - min;
+      const pct = span > 0 ? ((Number(range.value) - min) / span) * 100 : 0;
+      // Where this slider's zero sits along its own track, so the fill starts there
+      // rather than at a geometric middle that only happens to be zero.
+      const centred = range.classList.contains("hud-center");
+      const zero = centred && span > 0 ? ((0 - min) / span) * 100 : 0;
+      range.style.setProperty("--from", Math.min(pct, zero).toFixed(1) + "%");
+      range.style.setProperty("--to", Math.max(pct, zero).toFixed(1) + "%");
     }
 
     /** @returns {boolean} whether a variant is in play @param {string} name the habit */
@@ -176,6 +197,10 @@
       '<div class="hud-row"><span class="hud-k">spin var</span>' +
       '<input type="range" id="hud-spin-var" min="0" max="' + H.SPIN_VAR_MAX * 100 + '" step="5">' +
       '<span class="hud-v" id="hud-spin-var-v"></span></div>' +
+      '<div class="hud-row"><span class="hud-k">direction</span>' +
+      '<input type="range" id="hud-direction" class="hud-center" min="-100" max="100" step="5" ' +
+      'title="which way the field blows; the middle is straight down">' +
+      '<span class="hud-v" id="hud-direction-v"></span></div>' +
       '<div class="hud-row"><span class="hud-k">size</span>' +
       '<input type="range" id="hud-size" min="' + H.SIZE_MIN * 100 + '" max="' + H.SIZE_MAX * 100 + '" step="5">' +
       '<span class="hud-v" id="hud-size-v"></span></div>' +
@@ -376,10 +401,10 @@
      * The panel's sliders: what each one sets, how its value is shown, and what the
      * worker is told when it moves.
      *
-     * One table rather than eight near-identical handler blocks, because the reset button
-     * and the panel's own start-up both have to know every setting there is, and a list
-     * that has to be kept in step with itself in three places is how a setting ends up
-     * reset by two of them and missed by the third.
+     * One table rather than one near-identical handler block per setting, because the
+     * reset button and the panel's own start-up both have to know every setting there is,
+     * and a list that has to be kept in step with itself in three places is how a setting
+     * ends up reset by two of them and missed by the third.
      */
     const SLIDERS = [
       {id: "hud-count", key: "count", text: v => String(v),
@@ -408,6 +433,12 @@
        send: v => ({type: "motion", spin: v / 100})},
       {id: "hud-spin-var", key: "spinVar", text: v => v + "%",
        send: v => ({type: "motion", spinVar: v / 100})},
+      // The one control whose value is signed: the middle of the track is the field
+      // falling straight down, and the two ends blow it sideways at the worker's
+      // DRIFT_MAX. The arrows say which way without needing the label beside them.
+      {id: "hud-direction", key: "direction",
+       text: v => v === 0 ? "down" : (v < 0 ? "\u2190" + Math.abs(v) + "%" : Math.abs(v) + "%\u2192"),
+       send: v => ({type: "motion", direction: v / 100})},
       {id: "hud-size", key: "size", text: v => v + "%",
        send: v => ({type: "size", scale: v / 100})},
       {id: "hud-size-var", key: "sizeVar", text: v => v + "%",
@@ -430,8 +461,31 @@
       });
     }
 
-    /** The flakes slider, needed by the arrow-key shortcut below. */
-    const count = root.querySelector("#hud-count");
+    /**
+     * Moves one slider by a key press and pushes the new value where the slider would
+     * have pushed it.
+     *
+     * The arrow keys are the same control the sliders are, so they go through the same
+     * table entry: the row says how the value is shown and what the worker is told, and a
+     * shortcut that formats its own text or sends its own message is how a slider and its
+     * shortcut end up disagreeing about the setting they share.
+     *
+     * @param {string} key the prefs key the row is written under
+     * @param {number} step how far the key moves the value, in the slider's own units
+     * @returns {void}
+     */
+    function nudge(key, step) {
+      const row = SLIDERS.find(entry => entry.key === key);
+      const control = root.querySelector("#" + row.id);
+      const lo = Number(control.getAttribute("min"));
+      const hi = Number(control.getAttribute("max"));
+      prefs[key] = Math.max(lo, Math.min(hi, Number(prefs[key]) + step));
+      control.value = prefs[key];
+      paint(control);
+      root.querySelector("#" + row.id + "-v").textContent = row.text(prefs[key]);
+      save();
+      send(row.send(prefs[key]));
+    }
 
     const pause = root.querySelector("#hud-pause");
 
@@ -691,6 +745,9 @@
       prefs.gravityVar = H.DEFAULT_GRAVITY_VAR * 100;
       prefs.spin = 100;
       prefs.spinVar = H.DEFAULT_SPIN_VAR * 100;
+      // Back to the middle: the field falls straight down, which is what it did before
+      // the control existed.
+      prefs.direction = 0;
       prefs.size = H.DEFAULT_SIZE * 100;
       prefs.sizeVar = H.DEFAULT_SIZE_VAR * 100;
       prefs.cycle = false;
@@ -725,6 +782,9 @@
       prefs.gravityVar = pick(0, 100, 5);
       prefs.spin = pick(0, 240, 5);
       prefs.spinVar = pick(0, H.SPIN_VAR_MAX * 100, 5);
+      // A field blowing one way or the other is most of what makes one randomization
+      // read differently from the last, so the whole range is in play here.
+      prefs.direction = pick(-100, 100, 5);
       // Sizes stay inside the middle of the range: a field of very large or very small
       // flakes is a randomization that stops looking like snow at all.
       prefs.size = pick(70, 160, 5);
@@ -778,13 +838,11 @@
       } else if (event.key === " ") {
         setPaused(!prefs.paused);
       } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-        const step = event.key === "ArrowUp" ? 2 : -2;
-        prefs.count = Math.max(0, Math.min(H.TUNING_MAX_FLAKES, prefs.count + step));
-        count.value = prefs.count;
-        paint(count);
-        root.querySelector("#hud-count-v").textContent = String(prefs.count);
-        save();
-        send({type: "quality", count: prefs.count});
+        nudge("count", event.key === "ArrowUp" ? 2 : -2);
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        // The same pair of keys, the other axis: the field blows left or right without
+        // the reader reaching for the slider.
+        nudge("direction", event.key === "ArrowRight" ? 5 : -5);
       }
     });
 
@@ -844,7 +902,7 @@
        */
       stats: msg => {
         if (!stats) {return;}
-        stats.textContent = "seed " + prefs.seed + "  " + Math.round(msg.fps || 0) + " fps";
+        stats.textContent = "seed " + prefs.seed + " • " + Math.round(msg.fps || 0) + " fps";
         applySlots(msg.slots);
       },
       /**

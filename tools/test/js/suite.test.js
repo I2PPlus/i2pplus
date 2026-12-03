@@ -17,6 +17,7 @@ import "./pure/changelogColumns.test.js";
 import "./pure/snowBoot.test.js";
 import "./pure/snowGates.test.js";
 import "./pure/snowman.test.js";
+import "./dom/snowHud.test.js";
 import "./pure/suiteCoverage.test.js";
 import "./pure/navigationJav8.test.js";
 import "./dom/refreshPayload.test.js";

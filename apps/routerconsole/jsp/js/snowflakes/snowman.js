@@ -192,6 +192,18 @@
   const WIND_SPEEDS = [0.15, 0.25, 0.35, 0.5, 0.8];
 
   /**
+   * Sideways rate, in pixels per fixed step, the panel's direction slider asks for at
+   * full deflection.
+   *
+   * It is the strongest sway a flake is ever dealt — the top of {@link WIND_SPEEDS} — so
+   * either end of the slider travels sideways no faster than the liveliest flake in the
+   * field already does. What changes is that the travel is one way and steady instead of
+   * a swing about the flake's own column, which is what makes it read as a wind direction
+   * rather than as more sway.
+   */
+  const DRIFT_MAX = 0.8;
+
+  /**
    * Edge length, in the generator's own units, of the square a generated flake
    * fills. The atlas cell is {@link CELL} pixels and the shape is drawn to fill
    * it, so this only fixes the generator's coordinate scale.
@@ -2382,8 +2394,9 @@
 
   /**
    * Advances one flake by a single fixed step: drift, wind that strengthens as
-   * the flake ages, the size and opacity envelope over its travel, the sparkle
-   * flicker, and the death spin once it has shrunk past the removal threshold.
+   * the flake ages, the field-wide sideways rate the panel's direction slider asks
+   * for, the size and opacity envelope over its travel, the sparkle flicker, and
+   * the death spin once it has shrunk past the removal threshold.
    *
    * The step count, not the clock, drives the death spin, so the effect is the
    * same whatever the display refresh rate.
@@ -2425,6 +2438,10 @@
     // deviation, drawn when it was made, which is what the variation settings widen.
     const gravity = state.gravity * (1 + (flake.speedDev || 0) * state.gravityVar);
     const spin = state.spin;
+    // The panel's direction, as a sideways rate every flake shares. It is added to the
+    // sway rather than replacing it, so the field still sways about a column and the
+    // column itself moves; at 0 this is the field exactly as it was dealt.
+    const drift = state.direction * DRIFT_MAX;
     if (flake.isDying && flake.deathAge >= DEATH_SPIN_STEPS) {
       flake.deathFallSpeed += DEATH_FALL_ACCEL;
       flake.vy = flake.deathFallSpeed;
@@ -2444,7 +2461,7 @@
       // A flake tumbling fast does not fall along a straight line: a little of the
       // spin comes back out as sideways travel, which is what makes the path read
       // as a spiral rather than as a spin in place.
-      flake.x += flake.driftVx +
+      flake.x += flake.driftVx + drift +
                  Math.sin(flake.rotation) * flake.deathSpinSpeed * SPIN_LATERAL + flake.gustVx;
     } else {
       flake.windPhase += WIND_STEP;
@@ -2454,7 +2471,7 @@
         flake.rotation += scaleSpin(spinSpeed(flake), spin, flake.wire ? WIRE_SPIN_MAX : Infinity) +
                           flake.gustSpin;
       }
-      flake.x += flake.vx + flake.gustVx;
+      flake.x += flake.vx + drift + flake.gustVx;
     }
     flake.y += flake.vy * gravity + flake.gustVy;
     flake.totalDistance += flake.vy * gravity;
@@ -2612,6 +2629,11 @@
     gravityVar: DEFAULT_GRAVITY_VAR,
     spin: 1,
     spinVar: DEFAULT_SPIN_VAR,
+    // Which way the field blows, -1 (left) through 0 (straight down, the way the field is
+    // dealt) to 1 (right), as a fraction of DRIFT_MAX. Read where the motion is applied,
+    // like the gravity and spin multipliers, so moving the slider moves the flakes already
+    // on the field.
+    direction: 0,
     // Size multiplier and per-flake size spread, read where a flake's size is written
     // rather than only when it is made — see setSize. The spread is a fraction of each
     // flake's own deviation from BASE_SIZE, exactly as the gravity and spin spreads are.
@@ -3204,11 +3226,18 @@
    * of that deviation per crystal, and its default of 1 is the spread the field has always
    * been dealt — the setting narrows it below that, or widens it past it.
    *
+   * The direction setting is the one motion setting with no per-flake deviation behind it:
+   * it is a signed field-wide sideways rate, so 0 is the field as dealt — straight down,
+   * each flake swaying about its own column — and either end blows the field sideways at
+   * {@link DRIFT_MAX}. Flakes already on the field pick it up on their next step, and a
+   * flake that leaves the viewport on the far side comes back on the near one.
+   *
    * @param {Object} msg the page's motion message; anything it leaves out is unchanged
    * @param {number} msg.gravity fall-rate multiplier, 1 is the field as dealt
    * @param {number} msg.gravityVar per-flake gravity spread, 0 to 1
    * @param {number} msg.spin rotation-rate multiplier, 0 stops the spin
    * @param {number} msg.spinVar per-crystal spin deviation range, 0 to {@link SPIN_VAR_MAX}
+   * @param {number} msg.direction sideways rate, -1 left to 1 right, 0 straight down
    * @returns {void}
    */
   function setMotion(msg) {
@@ -3216,6 +3245,7 @@
     state.gravityVar = clampSetting(msg.gravityVar, state.gravityVar, 0, 1);
     state.spin = clampSetting(msg.spin, state.spin, 0, MOTION_MAX);
     state.spinVar = clampSetting(msg.spinVar, state.spinVar, 0, SPIN_VAR_MAX);
+    state.direction = clampSetting(msg.direction, state.direction, -1, 1);
   }
 
   /**
@@ -3768,8 +3798,33 @@
   }
 
   /**
-   * Stops the simulation, leaving the flake field in place so a hidden tab
-   * resumes where it left off instead of rebuilding.
+   * Wipes the pixels off a canvas the worker paints into, leaving the flake field itself
+   * in place.
+   *
+   * The panel's pause is why this exists: a stopped loop leaves the last frame hanging on
+   * the page, so a paused field still looks like snow that has forgotten to move, and the
+   * reader is asking for no snow at all. The flakes keep their positions, sizes and
+   * crystals — the same reason a hidden tab is paused rather than torn down — so releasing
+   * the pause brings that same field back, and {@link start} already marks the whole
+   * canvas dirty for the first frame after it.
+   *
+   * Only the offscreen mode has a canvas here to wipe: in the physics mode the page owns
+   * the canvas and clears its own when it sends the pause.
+   *
+   * @returns {void}
+   */
+  function clearField() {
+    if (!state.ctx || !state.canvas) {return;}
+    state.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    state.ctx.globalAlpha = 1;
+    state.ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+    state.dirty = 0;
+    state.dirtyAll = true;
+  }
+
+  /**
+   * Stops the simulation and takes its pixels off the screen, leaving the flake field in
+   * place so a hidden tab or a paused panel resumes where it left off instead of rebuilding.
    *
    * @returns {void}
    */
@@ -3778,6 +3833,7 @@
     if (state.timer !== null && state.timer !== undefined) {self.clearTimeout(state.timer);}
     state.timer = null;
     state.accumulator = 0;
+    clearField();
   }
 
   /**
@@ -3955,6 +4011,7 @@
     REMOVAL_SIZE,
     DEATH_SPIN_MAX, DEATH_SPIN_BIAS, DEATH_SPIN_REVERSE, DEATH_WOBBLE_MIN, DEATH_WOBBLE_MAX,
     DEATH_DRIFT_DECAY, SPIN_LATERAL, DEATH_FALL_ACCEL, SOFT_REACH, SEPARATION, GUST_DECAY,
+    DRIFT_MAX,
     GUST_MAX, GRAZE_SPIN, WARP_CHANCE, WARP_MAX, SPIRAL_CHANCE, CRYSTAL_REFRESH_CHANCE,
     CYCLE_DEGREES_PER_SEC,
     FRAMES, FRAME_BEATS,

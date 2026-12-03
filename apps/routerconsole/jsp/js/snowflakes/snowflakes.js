@@ -829,6 +829,10 @@
       state.hud = api.attach({
         root,
         send: message => {
+          // The panel's pause is the one message the page acts on as well as forwarding:
+          // in the mode where the page paints, the worker has no canvas to wipe, so this
+          // is what takes the flakes off the screen. The worker does its own half.
+          if (message && message.type === 'visible' && !message.visible) {clearField();}
           if (state.worker) {state.worker.postMessage(message);}
         },
         baseColor: themeColor()
@@ -1064,6 +1068,29 @@
       state.dirtyAll = true;
       startPump();
     }
+  }
+
+  /**
+   * Takes every flake off the canvas without stopping the field or rebuilding it.
+   *
+   * The panel's pause is what calls this: a stopped loop leaves the last frame hanging
+   * where it was drawn, so a paused field still looks like snow that has forgotten to
+   * move, and the reader is asking for no snow. Only the pixels go — the worker keeps its
+   * flakes, so releasing the pause brings the same field back. This is the page's half of
+   * it: in the mode where the page paints, the worker has no canvas to wipe.
+   *
+   * @returns {void}
+   */
+  function clearField() {
+    if (state.ctx && state.canvas) {
+      state.ctx.setTransform(1, 0, 0, 1, 0, 0);
+      state.ctx.globalAlpha = 1;
+      state.ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+    }
+    // Nothing is left to erase on the next frame, and the frame after that paints the
+    // whole viewport rather than trying to clean up rectangles from this one.
+    state.dirty = 0;
+    state.dirtyAll = true;
   }
 
   /**
