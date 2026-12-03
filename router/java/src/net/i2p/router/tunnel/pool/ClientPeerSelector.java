@@ -4,7 +4,6 @@ package net.i2p.router.tunnel.pool;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -2039,10 +2038,10 @@ class ClientPeerSelector extends TunnelPeerSelector {
         if (isInbound) {rv.add(0, ctx.routerHash());}
         else {rv.add(ctx.routerHash());}
 
-        // Same quality pre-filtering both directions: swap poorly performing
-        // hops for proven responders, then drop anything still unreliable
-        // when surplus hops remain. The swap replaces hops in place rather
-        // than reordering the list, so the vetted first hop keeps its slot
+        // Same quality pre-filtering both directions and both selectors: swap
+        // poorly performing hops for proven responders, then drop anything still
+        // unreliable when surplus hops remain. The swap replaces hops in place
+        // rather than reordering the list, so the vetted first hop keeps its slot
         // at the end of rv in both directions.
         List<Hash> nonSelf = new ArrayList<>(rv);
         nonSelf.remove(ctx.routerHash());
@@ -2067,23 +2066,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
             // tunnels.  A proven candidate never went through them.
             int from = isInbound ? 0 : 1;
             int to = nonSelf.size() - 1;
-            int swaps = preferProven(nonSelf, from, to,
-                                     _provenResponders, ctx.clock().now(),
-                                     PROVEN_RESPONDER_WINDOW_MS,
-                                     provenCandidates(poolActive).iterator());
-            Set<Hash> unreliable = findUnreliable(nonSelf, ctx.clock().now());
-            // Entry/exit role-correlation guard: a peer slated to hold both a
-            // monitoring position here and the opposite one in another of our
-            // tunnels is swapped above when proof allows, else dropped while
-            // surplus hops remain
-            unreliable.addAll(positionalConflicts(nonSelf, isInbound, dest, ctx.clock().now()));
-            boolean dropped = dropUnreliable(nonSelf, unreliable, 2);
-            if (swaps > 0 || dropped) {
-                if (log.shouldInfo()) {
-                    log.info("Quality pre-filter for " + settings.getDestinationNickname() +
-                              " (" + (isInbound ? "in" : "out") + "): " + swaps +
-                              " proven swap(s), " + (dropped ? 1 : 0) + " drop(s)");
-                }
+            if (qualityPreFilter(log, ctx, nonSelf, from, to, dest, poolActive,
+                                 settings.getDestinationNickname(), isInbound)) {
                 rv.clear();
                 if (isInbound) {
                     rv.add(ctx.routerHash());
@@ -2300,154 +2284,12 @@ class ClientPeerSelector extends TunnelPeerSelector {
                 continue;
             }
             PeerProfile profile = ctx.profileOrganizer().getProfile(peer);
-            if (profile != null && isReliable(profile, now, tenMinutes, thirtyMinutes)) {
+            if (profile != null && TunnelPeerSelector.isReliable(ctx, profile, now,
+                                                                 tenMinutes, thirtyMinutes)) {
                 result.add(peer);
             }
         }
         return result;
-    }
-
-    /**
-     * Fresh proven responders, freshest first, filtered for basic
-     * eligibility: not us, not banlisted, not on selection cooldown,
-     * with a locally cached RouterInfo so a build can reach them, and
-     * not already active in the destination's pools (a swap must never
-     * introduce a per-pool duplicate).
-     *
-     * @param excludePeers peers to exclude because they are already active
-     *                     in this destination's tunnels
-     * @return eligible proven candidates for hop swaps, never null
-     */
-    private List<Hash> provenCandidates(Set<Hash> excludePeers) {
-        long now = ctx.clock().now();
-        Banlist banlist = ctx.banlist();
-        // Filter at read time over the (bounded) shared map instead of copying the
-        // whole entrySet, removeIf-ing, and sorting every entry. Only the eligible
-        // candidates are collected.
-        List<Hash> rv = new ArrayList<>(16);
-        Map<Hash, Long> stamps = new HashMap<>(32);
-        for (Map.Entry<Hash, Long> e : _provenResponders.entrySet()) {
-            long stamp = e.getValue();
-            if (!isProvenResponder(stamp, now)) {continue;}
-            Hash h = e.getKey();
-            if (h.equals(ctx.routerHash())) {continue;}
-            if (excludePeers != null && excludePeers.contains(h)) {continue;}
-            if (banlist != null && banlist.isBanlisted(h)) {continue;}
-            Long cd = _peerCooldowns.get(h);
-            if (cd != null && now - cd < PEER_SELECTION_COOLDOWN_MS) {continue;}
-            if (ctx.netDb().lookupLocallyWithoutValidation(h) == null) {continue;}
-            rv.add(h);
-            stamps.put(h, stamp);
-        }
-        // Order the eligible candidates freshest-first from the local snapshot.
-        // Reading the shared map inside the comparator let build-thread puts
-        // and stale-entry sweeps change the order mid-sort, and TimSort threw
-        // "Comparison method violates its general contract!".
-        rv.sort((a, b) -> Long.compare(stamps.get(b), stamps.get(a)));
-        // Anti-concentration: randomize within the freshest few so repeated
-        // swaps never funnel this destination's traffic through one popular
-        // proven peer (a magnet hop is a monitoring target)
-        int k = Math.min(4, rv.size());
-        Collections.shuffle(rv.subList(0, k), ctx.random());
-        return rv;
-    }
-
-    /**
-     * Selected hops whose placement would give a single peer concurrent
-     * entry and exit visibility across this destination's pools — the
-     * pairing that enables traffic correlation. Two rules are checked:
-     * <ul>
-     * <li>inbound selection: the chosen IBGW already serves as the OBEP
-     * of one of our active outbound tunnels</li>
-     * <li>outbound selection: the chosen OBEP already serves as the IBGW
-     * of one of our active inbound tunnels</li>
-     * </ul>
-     *
-     * @param nonSelf the selected non-self peers, gateway-first order
-     * @param isInbound true when selecting for an inbound tunnel
-     * @param dest the destination hash, or null
-     * @param now current time from the router clock
-     * @return conflicting peers, possibly empty
-     */
-    private Set<Hash> positionalConflicts(List<Hash> nonSelf, boolean isInbound,
-                                          Hash dest, long now) {
-        Set<Hash> rv = new HashSet<>(0);
-        if (dest == null || nonSelf.isEmpty()) {return rv;}
-        TunnelManagerFacade tmf = ctx.tunnelManager();
-        Hash us = ctx.routerHash();
-        Set<Hash> ibGateways = new HashSet<>(4);
-        Set<Hash> obEndpoints = new HashSet<>(4);
-        TunnelPool ibPool = tmf.getInboundPool(dest);
-        if (ibPool != null) {
-            for (TunnelInfo ti : ibPool.listTunnels()) {
-                Hash gw = ti.getPeer(0);
-                if (gw != null && !us.equals(gw)) {ibGateways.add(gw);}
-            }
-        }
-        TunnelPool obPool = tmf.getOutboundPool(dest);
-        if (obPool != null) {
-            for (TunnelInfo ti : obPool.listTunnels()) {
-                int last = ti.getLength() - 1;
-                if (last >= 0) {
-                    Hash ep = ti.getPeer(last);
-                    if (ep != null && !us.equals(ep)) {obEndpoints.add(ep);}
-                }
-            }
-        }
-        if (isInbound) {
-            Hash gw = nonSelf.get(0);
-            if (obEndpoints.contains(gw)) {rv.add(gw);}
-        } else {
-            Hash ep = nonSelf.get(nonSelf.size() - 1);
-            if (ibGateways.contains(ep)) {rv.add(ep);}
-        }
-        return rv;
-    }
-
-    /**
-     * The selected hops that fail the reliability gate. Peers without a
-     * profile are unknown rather than poor — they are never returned.
-     *
-     * @param hops the selected non-self peers
-     * @param now current time from the router clock
-     * @return the subset failing the reliability gate, never null
-     */
-    private Set<Hash> findUnreliable(List<Hash> hops, long now) {
-        Set<Hash> rv = new HashSet<>(hops.size());
-        long tenMinutes = 10 * 60 * 1000L;
-        long thirtyMinutes = 30 * 60 * 1000L;
-        for (Hash h : hops) {
-            PeerProfile profile = ctx.profileOrganizer().getProfile(h);
-            if (profile != null && !isReliable(profile, now, tenMinutes, thirtyMinutes)) {
-                rv.add(h);
-            }
-        }
-        return rv;
-    }
-
-    /**
-     * Reliability gate: the acceptance ratio must be at least 0.3, and the
-     * peer must show a recent tunnel-test success, recent activity, or an
-     * established connection. Each signal is consulted exactly once.
-     *
-     * @param profile the peer profile (may be null)
-     * @param now current time from the router clock
-     * @param tenMinutes tunnel-test recency window in ms
-     * @param thirtyMinutes activity recency window in ms
-     * @return true if the peer passes the reliability gate
-     */
-    boolean isReliable(PeerProfile profile, long now, long tenMinutes, long thirtyMinutes) {
-        if (profile == null) {return false;}
-        if (profile.getTunnelAcceptanceRatio() < 0.3) {return false;}
-        long lastTested = profile.getLastTestedSuccessfully();
-        if (lastTested > 0 && now - lastTested < tenMinutes) {return true;}
-        long lastHeardFrom = profile.getLastHeardFrom();
-        long lastSendSuccessful = profile.getLastSendSuccessful();
-        if ((lastHeardFrom > 0 && now - lastHeardFrom < thirtyMinutes) ||
-            (lastSendSuccessful > 0 && now - lastSendSuccessful < thirtyMinutes)) {
-            return true;
-        }
-        return ctx.commSystem().isEstablished(profile.getPeer());
     }
 
     /**

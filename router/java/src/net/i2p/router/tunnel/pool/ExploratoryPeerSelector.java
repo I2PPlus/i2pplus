@@ -625,6 +625,19 @@ import net.i2p.util.SystemVersion;
                 log.debug("Exploratory selection dropped " + (before.size() - rv.size()) + " banlisted peers");
             }
         }
+        // The same quality pre-filter the client pools run: swap hops carrying no
+        // fresh build proof for proven responders, then drop the unreliable ones
+        // while surplus hops remain. The exploratory pools never ran it, and
+        // measured live on 2026-12-03 they built at 37% against the client pools'
+        // 59% while those swapped 3272 hops over 2763 passes.
+        //
+        // Every slot is replaceable here, unlike a client pool: orderPeers() has
+        // sorted this list by hash, so no slot holds a role the selection vetted
+        // through its own gateway or endpoint checks, and a swap candidate is
+        // already filtered for eligibility, banlist and cooldown. The exclusion
+        // set keeps out peers already active in the exploratory pools, so a swap
+        // cannot create a per-pool duplicate.
+        qualityPreFilter(log, ctx, rv, 0, rv.size(), null, exclude, "Exploratory", isInbound);
         if (isInbound)
             rv.add(0, ctx.routerHash());
         else

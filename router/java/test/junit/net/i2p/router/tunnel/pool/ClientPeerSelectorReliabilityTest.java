@@ -25,9 +25,10 @@ import net.i2p.util.Clock;
 import net.i2p.util.LogManager;
 
 /**
- * Unit tests for the reliability gate in ClientPeerSelector
- * (isReliable / filterByReliability). Each signal is consulted
- * exactly once; the filter preserves input order and never ranks.
+ * Unit tests for the reliability gate shared by both selectors
+ * (TunnelPeerSelector.isReliable / ClientPeerSelector.filterByReliability).
+ * Each signal is consulted exactly once; the filter preserves input order and
+ * never ranks.
  */
 public class ClientPeerSelectorReliabilityTest {
 
@@ -94,55 +95,57 @@ public class ClientPeerSelectorReliabilityTest {
 
     @Test
     public void testNullProfileNotReliable() {
-        assertFalse(_selector.isReliable(null, NOW, TEN_MIN, THIRTY_MIN));
+        assertFalse(TunnelPeerSelector.isReliable(_ctx, null, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     @Test
     public void testLowAcceptanceRatioNotReliable() {
         PeerProfile p = profile(0.2, NOW - 1000, NOW - 1000, NOW - 1000, true);
-        assertFalse(_selector.isReliable(p, NOW, TEN_MIN, THIRTY_MIN));
+        assertFalse(TunnelPeerSelector.isReliable(_ctx, p, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     @Test
     public void testRecentTunnelTestReliable() {
         PeerProfile p = profile(0.4, NOW - 1000, 0, 0, false);
-        assertTrue(_selector.isReliable(p, NOW, TEN_MIN, THIRTY_MIN));
+        assertTrue(TunnelPeerSelector.isReliable(_ctx, p, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     @Test
     public void testRecentHeardFromReliable() {
         PeerProfile p = profile(0.4, 0, NOW - 1000, 0, false);
-        assertTrue(_selector.isReliable(p, NOW, TEN_MIN, THIRTY_MIN));
+        assertTrue(TunnelPeerSelector.isReliable(_ctx, p, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     @Test
     public void testRecentSendSuccessfulReliable() {
         PeerProfile p = profile(0.4, 0, 0, NOW - 1000, false);
-        assertTrue(_selector.isReliable(p, NOW, TEN_MIN, THIRTY_MIN));
+        assertTrue(TunnelPeerSelector.isReliable(_ctx, p, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     @Test
     public void testEstablishedReliable() {
         PeerProfile p = profile(0.4, 0, 0, 0, true);
-        assertTrue(_selector.isReliable(p, NOW, TEN_MIN, THIRTY_MIN));
+        assertTrue(TunnelPeerSelector.isReliable(_ctx, p, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     @Test
     public void testNoRecentSignalsNotReliable() {
         PeerProfile p = profile(0.4, 0, 0, 0, false);
-        assertFalse(_selector.isReliable(p, NOW, TEN_MIN, THIRTY_MIN));
+        assertFalse(TunnelPeerSelector.isReliable(_ctx, p, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     @Test
     public void testStaleSignalsNotReliable() {
         PeerProfile p = profile(0.4, NOW - TEN_MIN, NOW - THIRTY_MIN, NOW - THIRTY_MIN, false);
-        assertFalse(_selector.isReliable(p, NOW, TEN_MIN, THIRTY_MIN));
+        assertFalse(TunnelPeerSelector.isReliable(_ctx, p, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     @Test
     public void testThresholdBoundary() {
-        assertFalse(_selector.isReliable(profile(0.3 - 0.0001, NOW - 1000, 0, 0, false), NOW, TEN_MIN, THIRTY_MIN));
-        assertTrue(_selector.isReliable(profile(0.3, NOW - 1000, 0, 0, false), NOW, TEN_MIN, THIRTY_MIN));
+        PeerProfile under = profile(0.3 - 0.0001, NOW - 1000, 0, 0, false);
+        PeerProfile at = profile(0.3, NOW - 1000, 0, 0, false);
+        assertFalse(TunnelPeerSelector.isReliable(_ctx, under, NOW, TEN_MIN, THIRTY_MIN));
+        assertTrue(TunnelPeerSelector.isReliable(_ctx, at, NOW, TEN_MIN, THIRTY_MIN));
     }
 
     // ---------- filterByReliability ----------
