@@ -314,21 +314,25 @@ class Connection {
     private final AtomicBoolean _nextSendFreshConnection = new AtomicBoolean();
 
     /**
-     * Whether this connect has already rotated its outbound tunnel once. A
-     * rotation costs a fresh tunnel selection from the pool and discards the
-     * tunnel a SYN-ACK may be travelling back on, so it is a one-shot recovery
-     * attempt. Measured un-latched, one connect rotated on every resend: 2,186
+     * How many outbound-tunnel rotations this connect has spent. A rotation
+     * costs a fresh tunnel selection from the pool and discards the tunnel a
+     * SYN-ACK may be travelling back on, so it is bounded rather than one per
+     * resend: measured un-latched, one connect rotated on every resend - 2,186
      * rotations after two sends, 2,087 after three, 1,898 after four, down to 3
      * after thirteen, 12,918 rotations against 1,046 successful opens, and the
      * SYN cadence collapsed to roughly one send per 9s against a nominal 916ms
      * interval. Rotating repeatedly slows the handshakes it is meant to rescue.
+     * The bound is what the handshake's own budget can pay for, not a constant
+     * - see {@link #synRotationAllowance(long, long, int)}.
      */
-    private final AtomicBoolean _synRotated = new AtomicBoolean();
+    private final AtomicInteger _synRotations = new AtomicInteger();
 
     /**
-     * When this connect spent its one outbound-tunnel rotation, or 0 while it has
-     * not. Volatile: written on the retransmit timer thread, read on the ACK path
-     * and at disconnect.
+     * When this connect spent its most recent outbound-tunnel rotation, or 0
+     * while it has spent none. The wait gate for the next rotation is measured
+     * from here, not from the SYN's age, so a repeat rotation cannot fire on the
+     * resend right after the first. Volatile: written on the retransmit timer
+     * thread, read on the ACK path and at disconnect.
      *
      * @since 0.9.72+
      */
@@ -1520,24 +1524,30 @@ class Connection {
     synchronized void setNextSendFreshConnection() { _nextSendFreshConnection.set(true); }
 
     /**
-     * Claim this connect's one outbound-tunnel rotation, if it is still unspent.
+     * Claim one of this connect's outbound-tunnel rotations, if its allowance
+     * has any left.
      * <p>A rotation is not free: it discards the tunnel a SYN-ACK may be
      * travelling back on and asks the pool for a fresh selection, which on a
      * degraded pool is itself a delay. Spending it on every resend measured as
      * one SYN per ~9s, so the recovery starved the handshakes it was chasing.
-     * One rotation per connect, then the wall-clock budget
-     * ({@link #getSynPhaseBudgetMs()}) decides.
+     * The allowance from {@link #synRotationAllowance(long, long, int)} is what
+     * the handshake's own wall-clock budget can pay for, and the caller's age
+     * and room gates decide when each one may be spent.
      *
-     * @return true on the first call for this connection, false on every
-     *         subsequent one
+     * @param allowance rotations this connect may spend, at least 1
+     * @return true if this call took one, false once the allowance is spent
      * @since 0.9.72+
      */
-    boolean claimSynRotation() {
-        if (!_synRotated.compareAndSet(false, true))
-            return false;
-        long now = _context.clock().now();
-        _synRotatedAt = now;
-        return true;
+    boolean claimSynRotation(int allowance) {
+        int used = _synRotations.get();
+        while (used < Math.max(1, allowance)) {
+            if (_synRotations.compareAndSet(used, used + 1)) {
+                _synRotatedAt = _context.clock().now();
+                return true;
+            }
+            used = _synRotations.get();
+        }
+        return false;
     }
 
     /**
@@ -1566,7 +1576,7 @@ class Connection {
     }
 
     /**
-     * Count the one outbound-tunnel rotation this handshake spent as what it was
+     * Count the last outbound-tunnel rotation this handshake spent as what it was
      * spent for, once its synchronize packet is acknowledged, and clear the
      * tracker so a connection reports at most once. The acknowledgement is the
      * peer's SYN-ACK on a connection we opened, or its ACK of our SYN-ACK on one
@@ -3938,6 +3948,94 @@ class Connection {
     static boolean synRotationWaitedEnough(long ageMs, int synIntervalMs) {
         if (synIntervalMs <= 0) {return true;}
         return ageMs >= (long) SYN_ROTATION_MIN_PERIODS * synIntervalMs;
+    }
+
+    /**
+     * Ceiling on the outbound-tunnel rotations one handshake may spend, however
+     * long its budget is.
+     * <p>Each rotation is a fresh tunnel selection and a fresh set of SYN
+     * retransmits; past a handful the connect is no longer trying paths, it is
+     * holding a caller thread and a pool slot. Measured live on 2026-12-04, one
+     * 27-minute window carried 137 failed connects, every one of them at the
+     * full 48s wall-clock budget with 8 unanswered SYN sends
+     * (stream.synUnackedSends average 8.0) and a single tunnel, while connects
+     * to live destinations opened in 1.1-2.4s.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_ROTATION_MAX = 3;
+
+    /**
+     * Pure decision: how many outbound-tunnel rotations this handshake's
+     * wall-clock budget can pay for.
+     * <p>A rotation only counts as a try at a new path if the new tunnel gets
+     * the patience the first one got - {@link #SYN_ROTATION_MIN_PERIODS}
+     * retransmit intervals of its own - otherwise it is a second chance spent on
+     * a tunnel this connect cannot use. Dividing the budget by that much is the
+     * whole rule, clamped to [1, {@code maxRotations}]. A budget of 0 means the
+     * caller set no wall-clock bound, so nothing runs out and the ceiling
+     * applies. Measured live on 2026-12-04: the failed connects gave up after 8
+     * unanswered SYN sends in a 48s phase, a SYN every ~6s, and that budget buys
+     * two tunnels where they used exactly one.
+     *
+     * @param budgetMs the handshake's wall-clock budget, from
+     *                 {@link #computeSynPhaseBudgetMs(long, int, int)}; 0 or
+     *                 less means no bound
+     * @param intervalMs the SYN retransmit interval, from
+     *                   {@link #getSynRetransmitInterval()}; 0 or less means no
+     *                   cadence is known
+     * @param maxRotations the ceiling, see {@link #SYN_ROTATION_MAX}
+     * @return rotations this connect may spend, never below 1
+     * @since 0.9.72+
+     */
+    static int synRotationAllowance(long budgetMs, long intervalMs, int maxRotations) {
+        if (maxRotations <= 1) {return Math.max(1, maxRotations);}
+        if (budgetMs <= 0 || intervalMs <= 0) {return maxRotations;}
+        long periods = budgetMs / ((long) SYN_ROTATION_MIN_PERIODS * intervalMs);
+        if (periods < 1) {return 1;}
+        return (int) Math.min(maxRotations, periods);
+    }
+
+    /**
+     * Pure decision: does the handshake still have enough budget left for a
+     * rotated tunnel to be worth rotating to?
+     * <p>The room is asked for in SYN retransmit intervals: a fresh tunnel has to
+     * be selected, carry a SYN and bring the answer back at all, and less than
+     * one interval of budget left means it cannot do that much. Measured live on
+     * 2026-12-04, stream.synRotationRoomMs recorded 16.5s of room at the
+     * rotations that did happen and stream.synRotationOpened shows those
+     * handshakes opening 5.9s later, so this gate refuses only the rotations
+     * spent with seconds to go. A handshake with no wall-clock bound never runs
+     * out, so this gate cannot refuse one.
+     *
+     * @param budgetMs the handshake's wall-clock budget, 0 or less for no bound
+     * @param ageMs how long the unacknowledged-SYN phase has already run
+     * @param intervalMs the SYN retransmit interval, 0 or less if unknown
+     * @return true if a rotated tunnel still has a chance to pay
+     * @since 0.9.72+
+     */
+    static boolean synRotationRoomEnough(long budgetMs, long ageMs, long intervalMs) {
+        if (intervalMs <= 0 || budgetMs <= 0) {return true;}
+        return budgetMs - Math.max(0, ageMs) >= intervalMs;
+    }
+
+    /**
+     * Pure decision: how long this connect has waited on the outbound tunnel it
+     * is about to blame.
+     * <p>The first rotation is judged against the SYN's own age. A repeat
+     * rotation has to be judged against the previous rotation instead, or the
+     * age gate that cleared for the first one clears for the second on the very
+     * next resend, and the connect rotates twice over one lost packet - the
+     * pattern that measured as one SYN per ~9s once upon a time.
+     *
+     * @param nowMs the current router time
+     * @param lastRotationAtMs when the previous rotation was spent, 0 if none
+     * @param synAgeMs the unacknowledged-SYN phase's age
+     * @return the wait to measure against {@link #SYN_ROTATION_MIN_PERIODS}
+     * @since 0.9.72+
+     */
+    static long synRotationWaitMs(long nowMs, long lastRotationAtMs, long synAgeMs) {
+        return lastRotationAtMs > 0 ? Math.max(0, nowMs - lastRotationAtMs) : synAgeMs;
     }
 
     /**
@@ -6747,22 +6845,28 @@ class Connection {
                     // healthy connects at the first PTO (2,656 rotations after a
                     // single real SYN), and re-arming it on every resend collapsed
                     // the SYN cadence to ~1 send per 9s, so: hard sends only, and
-                    // one rotation per connect. The send count is not a measure of
+                    // only as many rotations as this handshake's budget can pay
+                    // for. The send count is not a measure of
                     // time, though - the resend interval tracks the path - so the
                     // age gate below is what makes the patience the same on every
                     // path.
-                    long synAgeMs = synPhaseAgeMs(_context.clock().now(),
-                                                  packet.getCreatedOn());
+                    long synNowMs = _context.clock().now();
+                    long synAgeMs = synPhaseAgeMs(synNowMs, packet.getCreatedOn());
+                    long synBudgetMs = getSynPhaseBudgetMs();
+                    int synIntervalMs = getSynRetransmitInterval();
                     if (synResendNeedsFreshTunnel(packet.isFlagSet(Packet.FLAG_SYNCHRONIZE),
                                                   _highestAckedThrough.get() < 0,
                                                   synHardSends(packet.getNumSends(),
                                                                packet.getNumSoftResends(),
                                                                packet.getNumTlpProbes()),
                                                   SYN_RESEND_ROTATION_SENDS)
-                        && synRotationWaitedEnough(synAgeMs, getSynRetransmitInterval())
-                        && claimSynRotation()) {
+                        && synRotationWaitedEnough(synRotationWaitMs(synNowMs, _synRotatedAt,
+                                                                     synAgeMs), synIntervalMs)
+                        && synRotationRoomEnough(synBudgetMs, synAgeMs, synIntervalMs)
+                        && claimSynRotation(synRotationAllowance(synBudgetMs, synIntervalMs,
+                                                                 SYN_ROTATION_MAX))) {
                         setNextSendFreshConnection();
-                        long room = synRotationRoomMs(getSynPhaseBudgetMs(), synAgeMs);
+                        long room = synRotationRoomMs(synBudgetMs, synAgeMs);
                         _context.statManager().addRateData("stream.synRotationRoomMs", room);
                         // 20,234 of these in one 80-minute window at DEBUG, 2.3% of the
                         // whole log - so throttled rather than per-send, and at a level

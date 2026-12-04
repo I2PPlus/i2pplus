@@ -20,8 +20,9 @@ import org.junit.Test;
  * {@link net.i2p.client.streaming.impl.PacketLocal#getNumSends()} raw rotated
  * healthy connects at the first tail loss probe, 2,656 rotations after a single
  * real SYN, and re-arming on every resend collapsed the SYN cadence to about
- * one send per 9 s. Hence {@link Connection#synHardSends(int, int, int)} and one
- * rotation per connect.
+ * one send per 9 s. Hence {@link Connection#synHardSends(int, int, int)} and a
+ * rotation count bounded by what the handshake's own budget can pay for
+ * ({@link Connection#synRotationAllowance(long, long, int)}).
  *
  * <p>A send count is not a measure of time, though. SYN resends are paced at an
  * interval that tracks the path, so the same count means a different amount of
@@ -212,5 +213,121 @@ public class ConnectionSynRotationDecisionTest {
     @Test
     public void testFloorIsThreePeriods() {
         assertEquals(3, PERIODS);
+    }
+
+    // ---------- how many tunnels one handshake may try ----------
+
+    /** The production ceiling, used by the cases that pin the constant. */
+    private static final int MAX_ROTATIONS = Connection.SYN_ROTATION_MAX;
+
+    /**
+     * The production allowance at the ceiling, spelled short so the cases below
+     * stay inside this file's width.
+     *
+     * @param budgetMs the handshake's wall-clock budget, 0 or less for no bound
+     * @param intervalMs the SYN retransmit interval, 0 or less if unknown
+     * @return rotations the budget pays for
+     * @since 0.9.72+
+     */
+    private static int allowance(long budgetMs, long intervalMs) {
+        return Connection.synRotationAllowance(budgetMs, intervalMs, MAX_ROTATIONS);
+    }
+
+    /**
+     * The measured shape: the failed connects of a 27-minute live window on
+     * 2026-12-04 gave up after 8 unanswered SYN sends in a 48s phase — a SYN
+     * every ~6s — and every one of them tried exactly one outbound tunnel, while
+     * the rotations that did fire opened their handshake 5.9s later. That budget
+     * buys two tunnels.
+     */
+    @Test
+    public void testMeasuredBudgetPaysForTwoTunnels() {
+        assertEquals(2, allowance(48_000, 6_000));
+    }
+
+    /** One allowance unit is three retransmit periods of new tunnel, exactly. */
+    @Test
+    public void testAllowanceIsThreePeriodsPerRotation() {
+        int interval = 2_000;
+        long period = (long) PERIODS * interval;
+        for (int want = 1; want <= MAX_ROTATIONS; want++) {
+            assertEquals(want, allowance(want * period, interval));
+            assertEquals(want, allowance(want * period + period - 1, interval));
+        }
+    }
+
+    /** A budget shorter than one rotation's patience still gets the first one. */
+    @Test
+    public void testFirstRotationIsAlwaysPaidFor() {
+        assertEquals(1, allowance(1, 12_000));
+        assertEquals(1, allowance((long) PERIODS * 12_000 - 1, 12_000));
+    }
+
+    /** No wall-clock bound, or no cadence to divide by, means the ceiling applies. */
+    @Test
+    public void testNoBoundUsesTheCeiling() {
+        assertEquals(MAX_ROTATIONS, allowance(0, 6_000));
+        assertEquals(MAX_ROTATIONS, allowance(-1, 6_000));
+        assertEquals(MAX_ROTATIONS, allowance(48_000, 0));
+    }
+
+    /**
+     * A long budget is capped: past a few tunnels a connect is only parking a
+     * caller thread, and a ceiling of 1 is the pre-existing one-rotation rule.
+     */
+    @Test
+    public void testAllowanceIsCapped() {
+        assertEquals(MAX_ROTATIONS, allowance(30 * 60_000L, 1_000));
+        assertEquals(1, Connection.synRotationAllowance(48_000, 6_000, 1));
+        assertEquals(1, Connection.synRotationAllowance(48_000, 6_000, 0));
+    }
+
+    /**
+     * A rotation with less than one SYN interval of budget left cannot even put a
+     * SYN on the new tunnel. The live rotations recorded 16.5s of room and
+     * opened 5.9s later, so the gate that refuses these never refused those.
+     */
+    @Test
+    public void testRotationNeedsRoomToPay() {
+        int interval = 8_000;
+        assertTrue(Connection.synRotationRoomEnough(48_000, 48_000 - interval, interval));
+        assertFalse(Connection.synRotationRoomEnough(48_000, 40_001, interval));
+        assertFalse(Connection.synRotationRoomEnough(20_000, 19_000, interval));
+        assertTrue(Connection.synRotationRoomEnough(48_000, 31_500, interval));
+    }
+
+    /** No budget bound, or no cadence to measure room in, and the gate cannot refuse. */
+    @Test
+    public void testRoomGateSkippedWithoutABudget() {
+        assertTrue(Connection.synRotationRoomEnough(0, 600_000, 8_000));
+        assertTrue(Connection.synRotationRoomEnough(48_000, 47_000, 0));
+    }
+
+    /**
+     * The second rotation waits from the first, not from the SYN: the age gate
+     * that cleared for the first rotation clears again on the very next resend,
+     * and rotating twice over one lost packet is the pattern that measured as
+     * one SYN per ~9s when the latch came off.
+     */
+    @Test
+    public void testRepeatRotationWaitsFromTheLastRotation() {
+        assertEquals(30_000, Connection.synRotationWaitMs(30_000, 0, 30_000));
+        assertEquals(6_000, Connection.synRotationWaitMs(30_000, 24_000, 30_000));
+        assertFalse(Connection.synRotationWaitedEnough(
+                        Connection.synRotationWaitMs(30_000, 24_000, 30_000), 6_000));
+        assertTrue(Connection.synRotationWaitedEnough(
+                        Connection.synRotationWaitMs(42_000, 24_000, 42_000), 6_000));
+    }
+
+    /** A clock that stepped backwards past the rotation has waited no time. */
+    @Test
+    public void testClockStepBackwardsHasWaited() {
+        assertEquals(0, Connection.synRotationWaitMs(10_000, 24_000, 30_000));
+    }
+
+    /** The ceiling is three tunnels, and it is a ceiling, not an allowance. */
+    @Test
+    public void testCeilingIsThreeTunnels() {
+        assertEquals(3, MAX_ROTATIONS);
     }
 }
