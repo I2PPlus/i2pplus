@@ -2204,14 +2204,16 @@ class ConnectionManager {
                     _packetHandler.sendResetUnverified(synPacket);
                     return null;
                 }
-                if (sigOk && _log.shouldInfo()) {
-                    // Throttled per sender: this is a routine validation that
-                    // passed, and one sender retransmitting a SYN over and over
-                    // writes it once per retransmit. 497,531 lines from 1,115
-                    // senders in five hours made it the largest INFO source in
-                    // the log; the failure case above stays an unthrottled WARN.
-                    _log.infoThrottled("syn-nacks " + fromHash.toShortBase32(),
-                                       "Validated SYN NACKS from [" + fromHash.toShortBase32() + "]");
+                if (sigOk && _log.shouldDebug()) {
+                    // A routine validation that passed, so DEBUG, and guarded so a
+                    // SYN at the default level builds no key at all: throttled per
+                    // sender it still wrote 5,466 INFO lines and swallowed 473,290
+                    // repeats in one 42-minute live window - 21% of every line in
+                    // the log - because a sender retransmitting a SYN writes it
+                    // once per retransmit. The failure case above stays an
+                    // unthrottled WARN.
+                    _log.debugThrottled("syn-nacks " + fromHash.toShortBase32(),
+                                        "Validated SYN NACKS from [" + fromHash.toShortBase32() + "]");
                 }
             }
         }
