@@ -1370,6 +1370,10 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             _log.debug("Received PATH RESPONSE block, length: " + data.length + " from " + from + ' ' + this);
         }
 
+        // Set when this path response is the failure that tips the peer over the
+        // ban threshold. The session is ended outside the migration lock, so the
+        // establisher's teardown cannot be reached through it.
+        boolean banned = false;
         synchronized (_migrationLock) {
             switch (_migrationState) {
                 case MIGRATION_STATE_PENDING:
@@ -1415,11 +1419,22 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                                 _log.warn("[SSU] Path response data mismatch. Expected: " + HexDump.dump(_pathChallengeData)
                                         + " Received: " + HexDump.dump(data) + this);
                             } else if (_log.shouldWarn()) {
-                                _log.warn("[SSU] Path response data mismatch " + toShortString());
+                                // Throttled: the failure re-arms the migration against
+                                // every packet the peer sends from the pending address,
+                                // so it runs at the peer's packet rate. One peer produced
+                                // 1,960 of these rows a second for 12 minutes.
+                                _log.warnThrottled("ssu-path-mismatch",
+                                                   "[SSU] Path response rejected -> The reply is not our challenge" +
+                                                   "\n* " + toShortString());
                             }
+                            _context.statManager().addRateData("udp.pathResponseMismatch", 1);
                             _migrationState = MigrationState.MIGRATION_STATE_NONE; // Reset on failure
                             pathVerified();
                             messagePartiallyReceived(); // ACK-eliciting
+                            byte[] failIP = from.getIP();
+                            if (failIP != null) {
+                                banned = _context.banlist().pathFailure(_remotePeer, Addresses.toString(failIP));
+                            }
                         }
                     } else if (_pathChallengeData != null && DataHelper.eq(data, _pathChallengeData)) {
                         // Challenge verified but address changed - same peer with new port (NAT remap)
@@ -1479,6 +1494,34 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                     break;
             }
         }
+        if (banned) {
+            destroyBannedSession();
+        }
+    }
+
+    /**
+     * End the session of a peer that was just banned for failing path
+     * verification. Without this the ban changes nothing about the flood: the
+     * peer already holds the session key, so its packets keep decrypting and
+     * keep re-arming a migration we keep losing. Destroying the session makes
+     * the ban bite - the peer has to establish again, and establishment refuses
+     * a banned router.
+     *
+     * @since 0.9.72+
+     */
+    private void destroyBannedSession() {
+        if (_dead) {return;}
+        UDPPacket pkt = null;
+        try {
+            pkt = _transport.getBuilder2().buildSessionDestroyPacket(SSU2Util.REASON_BANNED, this);
+            _transport.send(pkt);
+        } catch (IOException ioe) {
+            if (_log.shouldWarn()) {
+                _log.warn("[SSU] Failed to send SessionDestroy -> " + ioe.getMessage());
+            }
+        }
+        _transport.getEstablisher().receiveSessionDestroy(_remoteHostId, this);
+        _dead = true;
     }
 
     /**

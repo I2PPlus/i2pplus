@@ -57,6 +57,8 @@ public class Banlist {
     private final ConcurrentHashMap<String, long[]> _badPacketIPs;
     /** Port hopping offenses by IP address, with times. */
     private final ConcurrentHashMap<String, long[]> _portHoppingIPs;
+    /** Failed path verifications by peer hash, with times. */
+    private final ConcurrentHashMap<String, long[]> _pathFailures;
     /**
      * Most source addresses one offense tracker will hold at once. A
      * spoofed-source flood presents a new source per packet, so this ceiling,
@@ -241,6 +243,14 @@ public class Banlist {
      * Ban duration for repeat bad packet offenders.
      */
     public static final long BANLIST_DURATION_BAD_PACKETS = 60*60*1000L; // 1 hour
+    /**
+     * Ban duration for a peer that keeps failing path verification. A day, not
+     * an hour: the failure repeats at the peer's packet rate, so it is a
+     * property of that router's implementation and not a transient.
+     *
+     * @since 0.9.72+
+     */
+    public static final long BANLIST_DURATION_PATH_FAILURE = 24*60*60*1000L; // 24 hours
     /** Wait before the cleanup job first runs. */
     private static final long BANLIST_CLEANER_START_DELAY = BANLIST_DURATION_PARTIAL;
 
@@ -318,6 +328,7 @@ public class Banlist {
         _maxBanEntries = maxBanEntries();
         _badPacketIPs = new ConcurrentHashMap<>(64);
         _portHoppingIPs = new ConcurrentHashMap<>(64);
+        _pathFailures = new ConcurrentHashMap<>(64);
         _context.jobQueue().addJob(new Cleanup(_context));
         banlistRouterForever(Hash.FAKE_HASH, "" + "Invalid Hash"); // i2pd bug?
         banlistRouterForever(HASH_ZERORI, "" + "Invalid Hash (All zeros)");
@@ -366,6 +377,7 @@ public class Banlist {
         _entries.clear();
         _badPacketIPs.clear();
         _portHoppingIPs.clear();
+        _pathFailures.clear();
     }
 
     /**
@@ -1522,6 +1534,67 @@ public class Banlist {
     }
 
     /**
+     * Record one failed SSU2 path verification by an established peer, and ban
+     * the peer for a day once it has failed often enough.
+     * <p>
+     * The wrong reply can only come from a peer that already holds the session
+     * key, so this is not something a stranger can aim at an address of its
+     * choosing: the count is kept against the peer and the ban is the peer's. A
+     * router publishes one address, so a peer that answers our challenge with
+     * data that is not its challenge, and keeps sending from that address, is
+     * broken or hostile rather than multihomed. It is also self-amplifying -
+     * every packet it sends from that address re-arms the migration, so the
+     * challenge, the reply and the failure all run at the peer's packet rate.
+     * One peer ran it at 1,960 a second for 12 minutes with nothing charged.
+     * <p>
+     * Not gated on a switch the way the bad-packet and port-hop strikes are:
+     * the reply is never correct on an authenticated session, so there is
+     * nothing for an operator to opt into.
+     *
+     * @param hash Router hash of the peer the session is authenticated to (non-null)
+     * @param observedIP address the path response arrived from, for the ban log (non-null)
+     * @return true if this failure reached the threshold and the peer was banned
+     * @since 0.9.72+
+     */
+    public boolean pathFailure(Hash hash, String observedIP) {
+        if (hash == null || observedIP == null) return false;
+        if (_context.router().getUptime() < _startupGrace) return false;
+        String key = hash.toBase64();
+        long now = _context.clock().now();
+
+        long[] data = _pathFailures.get(key);
+        if (data == null) {
+            // First failure from this peer
+            addFirstOffense(_pathFailures, key, now);
+            return false;
+        }
+
+        if (now - data[0] > _offenseWindow) {
+            // Window expired, reset count
+            data[0] = now;
+            data[1] = 1;
+        } else {
+            data[1]++;
+        }
+
+        if (data[1] < _maxOffenses) {return false;}
+
+        String reason = "SSU2 path failure";
+        if (_log.shouldWarn()) {
+            _log.warn("Banning [" + hash.toShortBase64() + "] -> " + reason);
+        }
+
+        BanLogger banLogger = new BanLogger();
+        banLogger.initialize(_context);
+        banLogger.logBan(hash, offenseIP(observedIP), reason, BANLIST_DURATION_PATH_FAILURE,
+                         _context.netDb().lookupRouterInfoLocally(hash));
+
+        _pathFailures.remove(key);
+        banlistRouter(hash, reason, null, null, now + BANLIST_DURATION_PATH_FAILURE);
+        return true;
+    }
+
+    /**
      * Reduce a source address to the bare IP the offense counters and the
      * blocklist key on. Callers hold socket addresses and hand them over with
      * the port attached, and the blocklist takes only a bare address, so a
@@ -1570,6 +1643,7 @@ public class Banlist {
     void pruneOffenses(long now) {
         pruneOffenses(now, _badPacketIPs);
         pruneOffenses(now, _portHoppingIPs);
+        pruneOffenses(now, _pathFailures);
     }
 
     /**
