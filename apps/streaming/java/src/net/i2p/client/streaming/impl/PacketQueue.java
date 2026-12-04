@@ -444,10 +444,12 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                 // router netDB; the retransmit succeeds once the LeaseSet is
                 // fetched, so INFO (not WARN) keeps observability without
                 // treating expected network provisioning as an error.
-                if (_log.shouldInfo()) {
-                    _log.info("Received No LeaseSet status (" + status + ") -> Retransmit scheduled" +
-                              " * MsgID: " + msgId + " on " + con.shortLabel());
-                }
+                // Throttled per connection: a first contact to a destination the
+                // router's netDB has not fetched yet retransmits on every pass,
+                // and one destination produced 3,141 identical rows in 75 minutes.
+                _log.infoThrottled("statusNoLeaseSet-" + con.shortLabel(),
+                                   "Received No LeaseSet status (" + status + ") -> Retransmit scheduled" +
+                                   " * MsgID: " + msgId + " on " + con.shortLabel());
                 _messageStatusMap.remove(id);
                 con.scheduleSoftFailureRetransmit();
                 break;

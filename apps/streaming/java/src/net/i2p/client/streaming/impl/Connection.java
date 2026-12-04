@@ -3505,8 +3505,8 @@ class Connection {
      * from a single connection, with the tail reaching 181 sends of one packet.
      * The first sends of a packet are where a stall becomes visible, so keep
      * those and every tenth send, and let {@link #logResend(PacketLocal)} collapse
-     * the first group per connection while writing the tenth-and-later group in
-     * full.
+     * the first group per connection and the tenth-and-later group per
+     * connection, writing only the crossing into the second group in full.
      *
      * @param numSends times this packet has been sent, as reported in the line
      * @return true if this resend should be logged
@@ -3529,18 +3529,53 @@ class Connection {
      * of 11,585 resend rows in one 33-minute window were a packet's second or
      * third send, from a few hundred connections, and each row said only that the
      * peer had not acknowledged yet. Those collapse to one row per connection per
-     * minute carrying how many it stands in for. A packet on its tenth or later
-     * send is a finding by itself and is written every time.
+     * minute carrying how many it stands in for. A packet's tenth send is written
+     * in full, once; the sends past it collapse to a second row per connection per
+     * minute, so a stream held open on purpose reports its depth without printing
+     * every pass over it.
      *
      * @param packet the packet queued for another send
      */
     private void logResend(PacketLocal packet) {
         String line = resendLine(shortLabel(), packet);
-        if (packet.getNumSends() >= RESEND_ESCALATION_SENDS) {
+        if (isResendEscalation(packet.getNumSends())) {
             _log.info(line);
         } else {
-            _log.infoThrottled("resend-" + shortLabel(), line);
+            _log.infoThrottled(resendThrottleKey(packet.getNumSends(), shortLabel()), line);
         }
+    }
+
+    /**
+     * Pure decision: is this the send at which a packet stops being one hiccup
+     * and starts being a stalled stream?
+     * <p>Only the crossing is written in full. Every send past it measures the
+     * same stall over again, and one stream held open on purpose produced 1,913
+     * past-the-crossing rows for a single connection in a 75-minute window.
+     *
+     * @param numSends times this packet has been sent, as reported in the line
+     * @return true if this resend is the crossing and should be written unthrottled
+     * @since 0.9.72+
+     */
+    static boolean isResendEscalation(int numSends) {
+        return numSends == RESEND_ESCALATION_SENDS;
+    }
+
+    /**
+     * The throttle key for one resend row, so a routine resend and a deep one
+     * collapse separately and each connection keeps its own counter.
+     * <p>Deep resends used to be written unthrottled, on the theory that a
+     * packet's tenth send is a finding by itself. It is - once. Past the
+     * crossing each further send says the same thing about the same stream, and
+     * one held stream produced 1,913 such rows for a single connection in a
+     * 75-minute window.
+     *
+     * @param numSends times this packet has been sent, as reported in the line
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @return a stable throttle key, non-null
+     * @since 0.9.72+
+     */
+    static String resendThrottleKey(int numSends, String label) {
+        return (numSends >= RESEND_ESCALATION_SENDS ? "resend-deep-" : "resend-") + label;
     }
 
     /**

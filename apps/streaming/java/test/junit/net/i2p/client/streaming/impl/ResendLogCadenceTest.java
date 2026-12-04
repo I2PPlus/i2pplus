@@ -18,7 +18,9 @@ import net.i2p.util.LogSuppressor;
  * router's log, 71% of them from one connection, with the tail at 181 sends of a
  * single packet. The first sends of a packet are where a stall first becomes
  * visible, so those are logged in full and then every tenth send, which keeps the
- * growing count reportable at a tenth of the volume.
+ * growing count reportable at a tenth of the volume. The two groups then collapse
+ * per connection through the house suppressor, and only the crossing from the
+ * first group to the second is written unthrottled.
  *
  * <p>The rest of the tests cover the recurring lines: when a resend line carries
  * the full packet dump, and the suppressor keys that let the router collapse the
@@ -85,6 +87,89 @@ public class ResendLogCadenceTest {
     public void testNonPositiveSendsLogged() {
         assertTrue(Connection.shouldLogResend(0));
         assertTrue(Connection.shouldLogResend(-1));
+    }
+
+    // ---------- how the surviving lines are collapsed ----------
+
+    /** The stream label, in the form the resend line writes it. */
+    private static final String LABEL = "From: [qiii4iqr] * To: [ug62npbj]";
+
+    /** The send at which a routine resend becomes a deep one. */
+    private static final int DEEP = Connection.RESEND_ESCALATION_SENDS;
+
+    /**
+     * Every routine send on one connection shares one key whatever packet it
+     * is, so the suppressor collapses them to one line a minute.
+     */
+    @Test
+    public void testRoutineSendsShareOneKeyPerConnection() {
+        String first = Connection.resendThrottleKey(0, LABEL);
+        assertEquals("resend-" + LABEL, first);
+        for (int sends = 1; sends < DEEP; sends++)
+            assertEquals("sends=" + sends, first,
+                         Connection.resendThrottleKey(sends, LABEL));
+    }
+
+    /**
+     * A deep resend collapses on a key of its own, so a stream held open on
+     * purpose still reports its depth once a minute instead of once a pass, and
+     * the two groups cannot collapse into each other.
+     */
+    @Test
+    public void testDeepSendsCollapseOnTheirOwnKey() {
+        for (int sends = DEEP; sends <= 1280; sends += 7)
+            assertEquals("resend-deep-" + LABEL,
+                         Connection.resendThrottleKey(sends, LABEL));
+        assertNotEquals("the groups stay separate",
+                        Connection.resendThrottleKey(3, LABEL),
+                        Connection.resendThrottleKey(DEEP, LABEL));
+        assertNotEquals("one key per connection",
+                        Connection.resendThrottleKey(3, LABEL),
+                        Connection.resendThrottleKey(3, "From: [by7luzwh]"));
+    }
+
+    /**
+     * Only the crossing into the deep group is written in full: the send before
+     * it is still routine, and every send after it measures the same stall
+     * again. The crossing also has to sit exactly where the key switches to the
+     * deep group, or the line written in full and the key that collapses the
+     * rest drift apart.
+     */
+    @Test
+    public void testOnlyTheCrossingIsWrittenInFull() {
+        assertFalse(Connection.isResendEscalation(DEEP - 1));
+        assertTrue(Connection.isResendEscalation(DEEP));
+        assertFalse(Connection.isResendEscalation(DEEP + 1));
+        assertFalse(Connection.isResendEscalation(183));
+        for (int sends = 0; sends <= 60; sends++) {
+            String key = Connection.resendThrottleKey(sends, LABEL);
+            assertEquals("sends=" + sends, sends >= DEEP,
+                         key.startsWith("resend-deep-"));
+        }
+    }
+
+    /**
+     * The measured deep-resend run through the house suppressor: one connection
+     * wrote 1,919 resend lines in a 75-minute window of a live router's log,
+     * 1,913 of them past the crossing, several sharing one millisecond. Under
+     * the deep key they collapse to one line a minute carrying the count, so
+     * the stall stays reportable and the window loses 99% of its rows.
+     */
+    @Test
+    public void testSuppressorCollapsesTheMeasuredDeepResendRun() {
+        LogSuppressor sup = new LogSuppressor();
+        String key = Connection.resendThrottleKey(DEEP, LABEL);
+        long now = 1_700_000_000_000L;
+        int written = 0;
+        // The measured spacing: 1,913 rows across 60 minutes.
+        for (int i = 0; i < 1_913; i++) {
+            now += 1881;
+            if (sup.record(key, now).log) {written++;}
+        }
+        assertTrue("the stall still reports, only " + written + " lines",
+                   written >= 10);
+        assertTrue("a 20-fold cut at least, got " + written + " of 1,913",
+                   written * 20 <= 1_913);
     }
 
     // ---------- recurring lines ----------
