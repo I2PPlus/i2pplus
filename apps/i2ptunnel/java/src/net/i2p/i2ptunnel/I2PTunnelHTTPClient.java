@@ -2306,24 +2306,24 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             // This is normal for keepalive when the browser closed the socket,
             // or a SocketTimeoutException if we gave up first
             if (_log.shouldInfo()) {
-                _log.info(getPrefix(requestId) + "Error trying to connect", ex);
+                _log.info(getPrefix(requestId) + "Error trying to connect\n" + ex.getMessage());
             }
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } catch(I2PException ex) {
             if (_log.shouldInfo()) {
-                _log.info(getPrefix(requestId) + "Error trying to connect", ex);
+                _log.info(getPrefix(requestId) + "Error trying to connect\n" + ex.getMessage());
             }
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } catch(OutOfMemoryError oom) {
             IOException ex = new IOException("OOM");
-            _log.error(getPrefix(requestId) + "Error trying to connect", oom);
+            _log.error(getPrefix(requestId) + "Error trying to connect\n" + oom.getMessage());
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } catch(RuntimeException ex) {
             // e.g. IllegalArgumentException from verifySocketManager() while rebuilding
             // the shared client session, or a tunnel build failure.
             // Without this the browser gets a dead connection instead of an error page.
             if (_log.shouldWarn()) {
-                _log.warn(getPrefix(requestId) + "Error trying to connect", ex);
+                _log.warn(getPrefix(requestId) + "Error trying to connect\n" + ex.getMessage());
             }
             writeServiceUnavailable(out, ex.getMessage());
         } finally {
