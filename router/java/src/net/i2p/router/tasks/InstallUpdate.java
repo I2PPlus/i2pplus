@@ -124,18 +124,28 @@ public class InstallUpdate {
                                " -> Installing"); // NOSONAR post-update
             // verify the whole thing first
             boolean ok = FileUtil.verifyZip(updateFile);
+            Map<String, String> config = null;
             if (ok) {
-                Map<String, String> config = new HashMap<>(4);
+                // Built here, before the extract, not where it is saved: reading
+                // RouterVersion loads that class, and after the extract the jars on
+                // disk are the new ones while this JVM still runs the old classes.
+                config = new HashMap<>(4);
                 config.put("router.updateLastInstalled", "" + System.currentTimeMillis());
                 config.put("router.previousVersion", RouterVersion.VERSION);
                 config.put("router.previousFullVersion", RouterVersion.FULL_VERSION);
-                r.saveConfig(config, null);
                 ok = FileUtil.extractZip(updateFile, context.getBaseDir());
                 if (ok) {
                     // FileUtil and this class are already loaded, so the execute
                     // bit is still settable here, unlike anything not yet loaded.
                     makeWrapperScriptsExecutable(context.getBaseDir());
                 }
+            }
+            if (ok) {
+                // Saved only once the archive is on disk. Written before the extract,
+                // an update that failed halfway was still recorded as installed with
+                // the running version pinned as the previous one, so nothing retried
+                // and the console reported a version the router was not running.
+                r.saveConfig(config, null);
             }
 
             // Very important - we have now trashed our jars.
