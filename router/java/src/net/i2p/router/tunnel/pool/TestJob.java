@@ -3945,8 +3945,12 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             // simply waits for the traffic like any other busy tunnel.
             if (_cfg.getTestStatus() != TunnelTestStatus.UNTESTED &&
                 ctx.clock().now() - _cfg.getLastTransferred() < getMaxTestDelay(ctx)) {
-                if (_log.shouldInfo()) {
-                    _log.info("Skipping test on " + _cfg + " -> Data recently received");
+                // A routine skip on a busy tunnel, and busy is the normal state:
+                // 3,615 of these in one 62-minute window, one per test round on
+                // every tunnel carrying traffic. The row is only useful when
+                // chasing why one particular tunnel went untested.
+                if (_log.shouldDebug()) {
+                    _log.debug("Skipping test on " + _cfg + " -> Data recently received");
                 }
                 if (!scheduleRetest(false)) {
                     cleanupTunnelTracking();
@@ -5327,8 +5331,12 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 int recentExemptions = _cfg.getRecentTestExemptions();
                 if (recentExemptions < 1) {
                     _cfg.incrementRecentTestExemptions();
-                    if (_log.shouldInfo()) {
-                        _log.info("Tunnel Test failed -> Keeping data-carrying" +
+                    // Routine on a busy tunnel — 1,476 of these in one 62-minute
+                    // window, one per shielded test failure. What matters is the
+                    // budget running out, and that stays an unthrottled WARN
+                    // below.
+                    if (_log.shouldDebug()) {
+                        _log.debug("Tunnel Test failed -> Keeping data-carrying" +
                                   " tunnel (exemption " + (recentExemptions + 1) + "/1)" +
                                   "\n* " + _cfg + " * Verified bytes: " +
                                   _cfg.getVerifiedBytesTransferred() +
