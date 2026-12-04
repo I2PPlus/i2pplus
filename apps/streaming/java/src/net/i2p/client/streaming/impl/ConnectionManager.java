@@ -2178,6 +2178,22 @@ class ConnectionManager {
         // response, accounting). Computed once — calculateHash() on a fresh
         // SYN payload is real work.
         Hash fromHash = from.calculateHash();
+        // A dest already under a temporary ban is dropped here, before its
+        // signature is verified. The verification is the expensive part of a SYN,
+        // and the gate that has meant this since 0.9.29 sits below it, so a
+        // banned dest pays full price per SYN. Measured live on 2026-12-04: one
+        // peer put 481,013 SYNs through full verification in 42 minutes, 190 a
+        // second and 89% of every inbound SYN this router validated, while the
+        // autoban was in force.
+        long banNow = _context.clock().now();
+        if (isTempBanned(fromHash, banNow)) {
+            if ((!_defaultOptions.getDisableRejectLogging()) && _log.shouldDebug()) {
+                _log.debugThrottled("streaming-syn-banned-drop",
+                                    "Dropped a SYN from a temp-banned destination [" +
+                                    fromHash.toShortBase32() + "]");
+            }
+            return null;
+        }
         ByteArray ba = _cache.acquire();
         boolean sigOk = synPacket.verifySignature(_context, ba.getData());
         // verifySignature() hashes the received buffer in place, or rebuilds
