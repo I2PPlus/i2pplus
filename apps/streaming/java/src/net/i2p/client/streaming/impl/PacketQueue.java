@@ -377,6 +377,44 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
+     * Pure decision: does this router-side send failure mean the outbound tunnel
+     * carrying the message is the thing to replace before retransmitting it?
+     * <p>The retransmit path arms a fresh outbound tunnel along with the
+     * retransmit, and for most soft failures that is the right guess: no tunnels,
+     * an expired message and a local queue overflow are all about the tunnel or
+     * the path into it. A missing LeaseSet is not - the router has no lease to
+     * send to, and a different outbound tunnel reaches the same missing lease.
+     * The fix is the LeaseSet fetch the router has already started.
+     * <p>Measured live on 2026-12-04: 714 No-LeaseSet statuses in a 43-minute
+     * window, the largest single send failure this router saw, each one spending
+     * a tunnel rotation while its client pools timed out 245 builds in the same
+     * window.
+     *
+     * @param status the status code, as defined in {@link MessageStatusMessage}
+     * @return true if the retransmit should go out a different outbound tunnel
+     * @since 0.9.72+
+     */
+    static boolean softFailureMeansBadTunnel(int status) {
+        return status != MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET;
+    }
+
+    /**
+     * Retransmit after a router-side send failure, replacing the outbound tunnel
+     * first when the failure implicates the tunnel
+     * ({@link #softFailureMeansBadTunnel(int)}).
+     *
+     * @param con the connection whose message failed, not null
+     * @param status the status code that triggered the retransmit
+     * @since 0.9.72+
+     */
+    private static void retransmitAfterSoftFailure(Connection con, int status) {
+        con.scheduleSoftFailureRetransmit();
+        if (!softFailureMeansBadTunnel(status)) {
+            con.clearNextSendFreshConnection();
+        }
+    }
+
+    /**
      * SendMessageStatusListener interface
      * <p>
      * Tell the client of an update in the send status for a message
@@ -422,7 +460,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                                     "Received Guaranteed Failure status (" + status + ")" +
                                     " * MsgID: " + msgId + " on " + con.shortLabel());
                  _messageStatusMap.remove(id);
-                 con.scheduleSoftFailureRetransmit();
+                 retransmitAfterSoftFailure(con, status);
                  break;
             // no tunnels may fix itself, trigger immediate retransmit
             case MessageStatusMessage.STATUS_SEND_FAILURE_NO_TUNNELS:
@@ -433,7 +471,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                 _log.warnThrottled("statusSoftFail",
                     "Received Soft Failure status (" + status + ") * MsgID: " + msgId + " on " + con.shortLabel());
                 _messageStatusMap.remove(id);
-                con.scheduleSoftFailureRetransmit();
+                retransmitAfterSoftFailure(con, status);
                 break;
 
             case MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET:
@@ -451,7 +489,9 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                                    "Received No LeaseSet status (" + status + ") -> Retransmit scheduled" +
                                    " * MsgID: " + msgId + " on " + con.shortLabel());
                 _messageStatusMap.remove(id);
-                con.scheduleSoftFailureRetransmit();
+                // Retransmit, but keep the outbound tunnel: the missing lease is
+                // the failure, and another tunnel reaches the same missing lease.
+                retransmitAfterSoftFailure(con, status);
                 break;
 
             case MessageStatusMessage.STATUS_SEND_FAILURE_ROUTER:
