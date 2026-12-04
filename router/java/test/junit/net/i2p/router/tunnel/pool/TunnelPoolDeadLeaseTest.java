@@ -271,6 +271,91 @@ public class TunnelPoolDeadLeaseTest {
         assertTrue(TunnelPool.withholdDeadLease(4, 4));
     }
 
+    // ---- the drop-from-pool decision ----
+
+    /**
+     * A lost-session tunnel is dropped from the pool once the live tunnels alone
+     * carry a reachable LeaseSet - the same floor the hold-back above uses, so the
+     * two agree on when the dead tunnel stopped mattering. Below it the pool is in
+     * a transport outage, and dropping everything into a rebuild that fails the
+     * same way achieves nothing.
+     */
+    @Test
+    public void aLostSessionTunnelIsDroppedOnceLiveTunnelsCarryTheSet() {
+        assertFalse("a pool with no live tunnel dropped its last lease",
+                    TunnelPool.canDropLostSessionTunnel(0, 4));
+        assertFalse("a pool below the usable minimum dropped a tunnel",
+                    TunnelPool.canDropLostSessionTunnel(1, 4));
+        assertTrue(TunnelPool.canDropLostSessionTunnel(2, 4));
+        assertTrue(TunnelPool.canDropLostSessionTunnel(4, 4));
+        // the floor is the hold-back floor, not a second threshold of its own
+        for (int wanted = 1; wanted <= 8; wanted++) {
+            int floor = TunnelPool.usableLeaseMinimum(wanted);
+            assertEquals("the drop floor moved away from the hold-back floor",
+                         TunnelPool.withholdDeadLease(floor, wanted),
+                         TunnelPool.canDropLostSessionTunnel(floor, wanted));
+        }
+    }
+
+    /**
+     * The drop is not only decided, it happens: a GOOD tunnel whose session has
+     * been gone past the hysteresis leaves the pool, freeing the slot
+     * {@link TunnelPool#addTunnel} counts against the target. This is the path that
+     * never ran on a live router - 236 health-count exclusions over 219 minutes
+     * produced 0 drops, because the test status the tunnel earned while its session
+     * was up protected it.
+     */
+    @Test
+    public void aGoodTunnelWithALostSessionIsDroppedFromThePool() {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        for (int i = 0; i < 4; i++) {
+            pool.addTunnel(good(tunnel(pool, 1000 + i, i + 1)));
+        }
+        pool.addTunnel(good(sessionGoneSince(tunnel(pool, 1100, 9),
+                                             now - TunnelPool.LOST_SESSION_DROP_HYSTERESIS_MS -
+                                             1000L)));
+        assertEquals("the pool did not take all five tunnels", 5, pool.size());
+        assertEquals("the lost-session tunnel was not dropped", 1, pool.dropLostSessionTunnels());
+        assertEquals("the lost-session tunnel is still in the pool", 4, pool.size());
+    }
+
+    /**
+     * Below the floor the pool keeps the tunnel: with one live tunnel against a
+     * target of four, dropping the second leaves a destination nobody can reach,
+     * and its own expiry clears it.
+     */
+    @Test
+    public void aGoodTunnelIsKeptWhileThePoolCannotAffordToLoseIt() {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        pool.addTunnel(good(tunnel(pool, 1000, 1)));
+        pool.addTunnel(good(sessionGoneSince(tunnel(pool, 1100, 9),
+                                             now - TunnelPool.LOST_SESSION_DROP_HYSTERESIS_MS -
+                                             1000L)));
+        assertEquals("the pool dropped a tunnel it could not spare", 0,
+                     pool.dropLostSessionTunnels());
+        assertEquals(2, pool.size());
+    }
+
+    /**
+     * A session lost only a moment ago is not dropped, however healthy the rest of
+     * the pool is - the hysteresis is what lets a reconnect keep its tunnel.
+     */
+    @Test
+    public void aSessionLostInsideTheHysteresisKeepsItsTunnel() {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        for (int i = 0; i < 4; i++) {
+            pool.addTunnel(good(tunnel(pool, 1000 + i, i + 1)));
+        }
+        pool.addTunnel(good(sessionGoneSince(tunnel(pool, 1100, 9),
+                                             now - TunnelPool.LOST_SESSION_DROP_HYSTERESIS_MS +
+                                             1000L)));
+        assertEquals("a freshly lost session was dropped", 0, pool.dropLostSessionTunnels());
+        assertEquals(5, pool.size());
+    }
+
     // ---- the top-up tiers ----
 
     /**

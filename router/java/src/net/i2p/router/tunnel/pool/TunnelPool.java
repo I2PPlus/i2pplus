@@ -2304,7 +2304,7 @@ public class TunnelPool {
      *
      * @since 0.9.71+
      */
-    private static final long LOST_SESSION_DROP_HYSTERESIS_MS = 120_000L;
+    static final long LOST_SESSION_DROP_HYSTERESIS_MS = 120_000L;
 
     /**
      * Whether a tunnel whose local session is gone should be dropped from the pool.
@@ -2429,28 +2429,40 @@ public class TunnelPool {
      *
      * <p>Two protections keep this from being aggressive, because a session loss is
      * often transient: the tunnel must have been without its session for the full
-     * hysteresis, and it must pass the same {@link #isPrunableNonGood} test the
-     * ordinary prune applies — so a tunnel that is still GOOD and still published in
-     * a LeaseSet is never removed here, however long its session has been gone.
-     * Removing one of those would break client connections during the propagation
-     * window, which is exactly the hazard that prune documents.
+     * hysteresis, and it must be prunable — either by the same
+     * {@link #isPrunableNonGood} test the ordinary prune applies, or by
+     * {@link #canDropLostSessionTunnel(int, int)} below.
+     *
+     * <p>The non-good test alone never fired on a live router: over 219 minutes it
+     * dropped 0 tunnels while the health counts excluded a lost session 236 times,
+     * because a tunnel whose session died keeps the test status it earned while the
+     * session was up — GOOD or UNTESTED — and {@link #isPrunableNonGood} protects
+     * exactly those. The second path is what makes the exclusion actionable: the
+     * pool stops holding a slot for a tunnel that cannot carry anything, and
+     * {@link #addTunnel} stops counting it against the target so a replacement
+     * builds.
      *
      * @return the number of tunnels dropped
      * @since 0.9.71+
      */
-    private int dropLostSessionTunnels() {
+    int dropLostSessionTunnels() {
         long now = _context.clock().now();
         List<TunnelInfo> toDrop = null;
+        long oldest = 0;
         _tunnelsLock.lock();
         try {
+            int live = liveSessionTunnelCount(now);
+            int wanted = Math.min(_settings.getQuantity(), LeaseSet.MAX_LEASES);
             for (int i = 0; i < _tunnels.size(); i++) {
                 TunnelInfo t = _tunnels.get(i);
                 long missingSince = t.getLocalHopMissingSince();
                 if (missingSince <= 0) {continue;}
                 if (!shouldDropForLostSession(missingSince, now, LOST_SESSION_DROP_HYSTERESIS_MS)) {continue;}
-                if (!isPrunableNonGood(t, isServerPool())) {continue;}
+                if (!isPrunableNonGood(t, isServerPool()) &&
+                    !canDropLostSessionTunnel(live, wanted)) {continue;}
                 if (toDrop == null) {toDrop = new ArrayList<>(2);}
                 toDrop.add(t);
+                if (oldest == 0 || missingSince < oldest) {oldest = missingSince;}
             }
         } finally {_tunnelsLock.unlock();}
         if (toDrop == null) {return 0;}
@@ -2460,12 +2472,56 @@ public class TunnelPool {
             dropped++;
         }
         if (dropped > 0 && _log.shouldInfo()) {
-            long secs = LOST_SESSION_DROP_HYSTERESIS_MS / 1000;
-            _log.info("Dropping " + dropped + " tunnels -> Transport session gone over " + secs +
-                      "s [" + toString() + "]");
+            _log.info(toString() + " -> Dropping tunnels with no session to local hop" +
+                      " * Tunnels: " + dropped + " * Gone for: " +
+                      DataHelper.formatDuration(now - oldest));
         }
         _context.statManager().addRateData(STAT_LOST_SESSION_DROPPED, dropped);
         return dropped;
+    }
+
+    /**
+     * Tunnels in this pool that could still carry traffic right now: not expired,
+     * not failed, not ruled unusable by a test, and with a transport session to
+     * their local hop. The floor {@link #canDropLostSessionTunnel(int, int)} is
+     * measured against this, so a tunnel already excluded from the health counts
+     * for a lost session is not counted as cover for dropping another.
+     * <p>Called with {@link #_tunnelsLock} held.
+     *
+     * @param now current time in ms
+     * @return how many tunnels still have a session
+     */
+    private int liveSessionTunnelCount(long now) {
+        int count = 0;
+        for (TunnelInfo t : _tunnels) {
+            if (t.getExpiration() <= now) {continue;}
+            if (t.getTunnelFailed() || t.getTestStatus().isUnusable()) {continue;}
+            if (t.getLocalHopMissingSince() > 0) {continue;}
+            count++;
+        }
+        return count;
+    }
+
+    /**
+     * Whether a tunnel whose session is gone may be dropped from the pool even
+     * though its test status would otherwise protect it.
+     * <p>The bar is the one the lease hold-back uses —
+     * {@link #usableLeaseMinimum(int)} of the LeaseSet target — so the two
+     * mechanisms agree on when a lost session stops mattering: once the live
+     * tunnels alone carry a reachable LeaseSet, the dead one is advertised no
+     * more, and removing it costs the network nothing it was still getting.
+     * Below that floor the pool is in a transport outage rather than losing one
+     * tunnel, rebuilding into it would only fail again, and the tunnels' own
+     * expiry clears them.
+     *
+     * @param liveTunnels tunnels that still have a session to their local hop
+     * @param wantedLeases the LeaseSet target, the pool's configured quantity
+     * @return true if a lost-session tunnel may be dropped regardless of its test
+     *         status
+     * @since 0.9.72+
+     */
+    static boolean canDropLostSessionTunnel(int liveTunnels, int wantedLeases) {
+        return liveTunnels >= usableLeaseMinimum(wantedLeases);
     }
 
     /**
