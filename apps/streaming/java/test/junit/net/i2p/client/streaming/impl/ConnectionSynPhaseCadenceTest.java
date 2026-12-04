@@ -96,19 +96,21 @@ public class ConnectionSynPhaseCadenceTest {
      * A seed RTO is not a measurement, and the handshake's budgets are sized from
      * the SYN interval, so a seed shorter than that interval must not shorten the
      * gap. This is the case the faster pre-measurement seed creates: a Snark
-     * connect window of 171,950ms fits twelve probes at 9s each, and a 2s seed
-     * would have spent that budget in 24s of a handshake the caller said could run
-     * for three minutes.
+     * connect window of 171,950ms once fitted twelve probes at 9s each, and a 2s
+     * seed would have spent that budget in 24s of a handshake the caller said
+     * could run for three minutes. The window-derived spacing is now capped at
+     * {@link Connection#SYN_RTO_NO_EVIDENCE_MAX}, so the seed has to be compared
+     * against the cap.
      */
     @Test
     public void seedRtoDoesNotShortenTheHandshakeGap() {
         int window = 171950;
         int interval = Connection.fitSynBudgetToWindow(INITIAL_RTO, window, CONFIGURED_SENDS);
-        assertEquals(9000, interval);
+        assertEquals(Connection.SYN_RTO_NO_EVIDENCE_MAX, interval);
         assertEquals("the seed is not evidence, so the interval holds", interval,
-                     Connection.computeRetransmitArmDelay(true, interval, 2005, false));
-        assertEquals("a measured 2005ms round trip does win", 2005,
-                     Connection.computeRetransmitArmDelay(true, interval, 2005, true));
+                     Connection.computeRetransmitArmDelay(true, interval, 1200, false));
+        assertEquals("a measured 1200ms round trip does win", 1200,
+                     Connection.computeRetransmitArmDelay(true, interval, 1200, true));
         long budget = Connection.computeSynPhaseBudgetMs(window, -1, interval);
         assertTrue("budget " + budget + "ms must stay inside the window", budget <= window);
         assertTrue("the armed gap must buy the probe floor",

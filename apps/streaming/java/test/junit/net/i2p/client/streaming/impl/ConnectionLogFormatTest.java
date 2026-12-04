@@ -46,8 +46,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void synGiveUpEntryCountsTheUnansweredSends() {
-        assertEquals("[abcdefgh] -> SYN not acknowledged, closing" +
-                     "\n* SYN sends: 12 * Soft resends: 3 * Age: 9s",
+        assertEquals("[abcdefgh] -> SYN not ACKed, closing" +
+                     " * SYN sends: 12 * Soft resends: 3 * Age: 9s",
                      Connection.synGiveUpLine("[abcdefgh]", false, 12, 3, 9000L));
     }
 
@@ -59,8 +59,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void synGiveUpEntryNamesTheSynAckOnAnInboundConnection() {
-        assertEquals("[abcdefgh] -> SYN-ACK not acknowledged, closing" +
-                     "\n* SYN-ACK sends: 4 * Soft resends: 0 * Age: 13s",
+        assertEquals("[abcdefgh] -> SYN-ACK not ACKed, closing" +
+                     " * SYN-ACK sends: 4 * Soft resends: 0 * Age: 13s",
                      Connection.synGiveUpLine("[abcdefgh]", true, 4, 0, 13000L));
     }
 
@@ -71,8 +71,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void rotationEntryStatesTheBudgetLeft() {
-        assertEquals("[abcdefgh] -> SYN not acknowledged after 3 sends, " +
-                     "rotating to a fresh outbound tunnel * Budget left: 6s",
+        assertEquals("[abcdefgh] -> SYN not ACKed after 3 sends, " +
+                     "rotating outbound tunnel * Budget left: 6s",
                      Connection.synRotationLine("[abcdefgh]", false, 3, 6000L));
     }
 
@@ -83,8 +83,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void rotationEntryNamesTheSynAckOnAnInboundConnection() {
-        assertEquals("[abcdefgh] -> SYN-ACK not acknowledged after 2 sends, " +
-                     "rotating to a fresh outbound tunnel * Budget left: 60s",
+        assertEquals("[abcdefgh] -> SYN-ACK not ACKed after 2 sends, " +
+                     "rotating outbound tunnel * Budget left: 60s",
                      Connection.synRotationLine("[abcdefgh]", true, 2, 60000L));
     }
 
@@ -127,8 +127,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void stallEntryStatesTheStallAndTheRotation() {
-        assertEquals("[abcdefgh] -> No forward ACK progress for 30s across 16 retransmit firings" +
-                     "\n* Rotating the next send to a fresh outbound tunnel",
+        assertEquals("[abcdefgh] -> No forward ACK progress for 30s" +
+                     " across 16 retransmits, rotating outbound tunnel",
                      Connection.stallRotationLine("[abcdefgh]", 30000L, 16));
     }
 
@@ -139,8 +139,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void stallEntryFormatsTheRunLengthInItsOwnUnits() {
-        assertEquals("[abcdefgh] -> No forward ACK progress for 3m across 24 retransmit firings" +
-                     "\n* Rotating the next send to a fresh outbound tunnel",
+        assertEquals("[abcdefgh] -> No forward ACK progress for 3m" +
+                     " across 24 retransmits, rotating outbound tunnel",
                      Connection.stallRotationLine("[abcdefgh]", 185000L, 24));
     }
 

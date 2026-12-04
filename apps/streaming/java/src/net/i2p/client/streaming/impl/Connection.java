@@ -933,6 +933,34 @@ class Connection {
     private static final int SYN_RTO_HEADROOM_PCT = 150;
 
     /**
+     * Ceiling on the SYN retransmit spacing (ms) for a handshake with no RTT
+     * evidence, however long its caller's window is.
+     * <p>The spacing on an unmeasured path is sized from the connect window so the
+     * configured probes fit inside it, and the SYN-phase wall-clock budget is
+     * {@link #SYN_PHASE_BUDGET_MIN_PROBES} probes at that spacing - so the window
+     * sets the spacing and the spacing sets how long the handshake waits. A 48s
+     * window therefore spaced its probes 4s apart and waited 32s for them, on a
+     * fabric whose own smoothed round trip was measured at 1,222ms and whose
+     * healthy handshakes to the same destination opened in 0.8-4.4s. Measured on a
+     * live router on 2026-12-04: {@code stream.synUnackedSends} averaged 7.997 -
+     * every give-up at the probe count, never the window - while
+     * {@code stream.connectFailed} averaged 54,475ms against 3,863ms for the
+     * connects that opened, and 43 of 91 outbound connects in ten minutes ended
+     * unanswered.
+     * <p>Spacing is a property of the path, not of the caller's patience, so cap it
+     * at 2s - 1.6x that measured round trip, the same headroom
+     * {@link #computeSynRetransmitInterval(int, int)} applies once an RTT sample
+     * exists. The probe count is unchanged at eight; they now all reach the fabric
+     * inside 16s instead of 32, and the phase ends in half the time so the caller's
+     * retry loop gets its fresh outbound tunnel sooner -
+     * {@code stream.synRotationOpened} records a rotated handshake opening
+     * 3,000ms later.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_RTO_NO_EVIDENCE_MAX = 2000;
+
+    /**
      * Whether this connection has unacknowledged data it could be stuck behind.
      * <p>Read without {@link #_outboundPacketsLock}: the verdict is evaluated from a
      * timer as well as from the ACK path, and taking the send lock from the timer
@@ -1117,10 +1145,10 @@ class Connection {
      * <p>Eight, not four. Measured on a live router on 2026-11-24, the outbound
      * give-ups were concentrated at exactly four sends — 16 of them, at ages of
      * 24s and 26s — which is this constant deciding, not the clock: on a path with
-     * no RTT sample the retransmit interval is the configured initial RTO, so four
-     * probes is about one window and the probe count binds first. Meanwhile the
-     * peer on the traced handshake was still answering: it re-sent the SYN-ACK in
-     * reply to the sixth SYN, roughly a second after our client stopped sending.
+     * no RTT sample the retransmit interval was then the configured initial RTO, so
+     * four probes was about one window and the probe count bound first. Meanwhile
+     * the peer on the traced handshake was still answering: it re-sent the SYN-ACK
+     * in reply to the sixth SYN, roughly a second after our client stopped sending.
      * The server side gives up on its SYN-ACK after four sends too, so a client
      * that also stops at four guarantees both sides stop on the same probe with
      * the two packets in flight past each other.
@@ -1697,10 +1725,10 @@ class Connection {
      * any sample - does not get to shorten it. The handshake's wall-clock and
      * send-count budgets are both sized from the SYN interval, so arming a
      * shorter gap than the one they were sized from ends the handshake before the
-     * probes they promised: with a 171,950ms Snark window the interval is 9s and
-     * the budget buys twelve probes, and a 2s seed would have spent that budget
-     * in the first 24 seconds of a handshake the caller said could take three
-     * minutes.
+     * probes they promised: with a 171,950ms Snark window the interval is the
+     * {@link #SYN_RTO_NO_EVIDENCE_MAX} cap and the wall-clock budget buys its eight
+     * probes in 16s, and a 1.2s seed would have spent that budget in the first
+     * 9.6s of a handshake the caller said could take three minutes.
      *
      * @param rtoMs the RTO the established path would arm with
      * @return the arm delay in ms
@@ -1748,6 +1776,9 @@ class Connection {
      * <p>Never below {@link #SYN_RTO_MIN}: round trips inside the network are
      * seconds, and a SYN re-fired faster than that is a storm against a peer
      * that is merely slow to answer.
+     * <p>Never above {@link #SYN_RTO_NO_EVIDENCE_MAX} either: a long window buys
+     * patience, not silence between probes, and a 4s spacing on a path whose
+     * round trip is 1.2s spends the caller's window waiting between SYNs.
      * <p>Only ever shortens the interval, so a short window cannot make the
      * handshake louder than the configured initial RTO already had it.
      *
@@ -1764,6 +1795,7 @@ class Connection {
         if (intervalMs <= 0 || connectWindowMs <= 0 || configuredSends <= 0) {return intervalMs;}
         long fit = (connectWindowMs + configuredSends - 1) / configuredSends;
         if (fit < SYN_RTO_MIN) {fit = SYN_RTO_MIN;}
+        if (fit > SYN_RTO_NO_EVIDENCE_MAX) {fit = SYN_RTO_NO_EVIDENCE_MAX;}
         return (int) Math.min(fit, intervalMs);
     }
 
@@ -5751,8 +5783,8 @@ class Connection {
     static String synGiveUpLine(String label, boolean inbound, int synSends,
                                 int softResends, long ageMs) {
         String packet = inbound ? "SYN-ACK" : "SYN";
-        return label + " -> " + packet + " not acknowledged, closing" +
-               "\n* " + packet + " sends: " + synSends + " * Soft resends: " + softResends +
+        return label + " -> " + packet + " not ACKed, closing" +
+               " * " + packet + " sends: " + synSends + " * Soft resends: " + softResends +
                " * Age: " + DataHelper.formatDuration(ageMs);
     }
 
@@ -5776,8 +5808,8 @@ class Connection {
      */
     static String synRotationLine(String label, boolean inbound, int sends, long roomMs) {
         String packet = inbound ? "SYN-ACK" : "SYN";
-        return label + " -> " + packet + " not acknowledged after " + sends +
-               " sends, rotating to a fresh outbound tunnel" +
+        return label + " -> " + packet + " not ACKed after " + sends +
+               " sends, rotating outbound tunnel" +
                " * Budget left: " + DataHelper.formatDuration(roomMs);
     }
 
@@ -5795,8 +5827,7 @@ class Connection {
      */
     static String stallRotationLine(String label, long ageMs, int firings) {
         return label + " -> No forward ACK progress for " + DataHelper.formatDuration(ageMs) +
-               " across " + firings + " retransmit firings" +
-               "\n* Rotating the next send to a fresh outbound tunnel";
+               " across " + firings + " retransmits, rotating outbound tunnel";
     }
 
     /**
