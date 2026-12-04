@@ -2306,24 +2306,24 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             // This is normal for keepalive when the browser closed the socket,
             // or a SocketTimeoutException if we gave up first
             if (_log.shouldInfo()) {
-                _log.info(getPrefix(requestId) + "Error trying to connect\n" + ex.getMessage());
+                _log.info(getPrefix(requestId) + "Error trying to connect\n" + errorMessage(ex));
             }
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } catch(I2PException ex) {
             if (_log.shouldInfo()) {
-                _log.info(getPrefix(requestId) + "Error trying to connect\n" + ex.getMessage());
+                _log.info(getPrefix(requestId) + "Error trying to connect\n" + errorMessage(ex));
             }
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } catch(OutOfMemoryError oom) {
             IOException ex = new IOException("OOM");
-            _log.error(getPrefix(requestId) + "Error trying to connect\n" + oom.getMessage());
+            _log.error(getPrefix(requestId) + "Error trying to connect\n" + errorMessage(oom));
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } catch(RuntimeException ex) {
             // e.g. IllegalArgumentException from verifySocketManager() while rebuilding
             // the shared client session, or a tunnel build failure.
             // Without this the browser gets a dead connection instead of an error page.
             if (_log.shouldWarn()) {
-                _log.warn(getPrefix(requestId) + "Error trying to connect\n" + ex.getMessage());
+                _log.warn(getPrefix(requestId) + "Error trying to connect\n" + errorMessage(ex));
             }
             writeServiceUnavailable(out, ex.getMessage());
         } finally {
@@ -2341,6 +2341,21 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                 try { i2ps.close(); } catch (IOException ioe) { /* ignored */ }
             }
         }
+    }
+
+    /**
+     * The reason an exception carries, for a log row that deliberately prints no
+     * stack trace. An exception with no message - an OutOfMemoryError usually
+     * has none - is named by its class instead, so the row never ends with the
+     * bare word null.
+     *
+     * @param t the exception whose message is the finding
+     * @return its message, or its simple class name when it carries none
+     * @since 0.9.72+
+     */
+    static String errorMessage(Throwable t) {
+        String msg = t.getMessage();
+        return msg != null ? msg : t.getClass().getSimpleName();
     }
 
     /**
