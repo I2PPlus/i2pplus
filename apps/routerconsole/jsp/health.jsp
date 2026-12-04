@@ -42,7 +42,9 @@
   import {refreshElements} from "/js/refreshElements.js";
   var targets = "#hsPerfRings, #hsTransportRings, #hsNetworkRings";
   <% if (healthHelper.isFloodfill()) { %>targets += ", #hsFFRings";<% } %>
-  refreshElements(targets, "/health", 5000);
+  // head.jsi publishes the sidebar's interval in seconds; the rings move at it,
+  // floored at 1s the same way the sidebar graph floors it.
+  refreshElements(targets, "/health", Math.max((refresh ?? 3) * 1000, 1000));
 </script>
 </body>
 </html>

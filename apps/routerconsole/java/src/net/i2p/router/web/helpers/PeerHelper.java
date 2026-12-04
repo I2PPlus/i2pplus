@@ -510,13 +510,21 @@ public class PeerHelper extends HelperBase {
     /**
      * Render a single named element for the contentonly fragment mode.
      * Renders nothing for ids the current transport view does not own.
+     * <p>
+     * The ring grid is the exception: it is rendered only on the summary view,
+     * the one view with no transport selected, so it is refreshed without
+     * looking a transport up at all.
      *
      * @param id the element id
      * @throws IOException if an I/O error occurs
      * @since 0.9.70+
      */
     public void renderFragment(String id) throws IOException {
-        if (_context.commSystem().isDummy() || _transport == null) {return;}
+        if (_context.commSystem().isDummy()) {return;}
+        if (_transport == null) {
+            if ("peerstats".equals(id)) {renderPeerRings(_out);}
+            return;
+        }
         _fragmentKeys = true;
         SortedMap<String, Transport> transports = _context.commSystem().getTransports();
         for (Map.Entry<String, Transport> e : transports.entrySet()) {

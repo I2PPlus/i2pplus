@@ -96,9 +96,13 @@ import { refreshElements } from "./refreshElements.js";
    * @returns {void}
    */
   function setupRefreshes() {
-    // Refresh the profile summary rings every 15 seconds, silently
+    // The rings are a renderer of their own and get a loop of their own, paced
+    // by the interval head.jsi publishes for the sidebar; the lists and the ban
+    // table keep this page's 15s cadence.
+    const ringInterval = Math.max((refresh ?? 3) * 1000, 1000);
+    // Refresh the profile summary rings at the sidebar interval, silently
     if (rings) {
-      refreshElements("#profilestats", uri, 15000, false, true, "profilestats");
+      refreshElements("#profilestats", uri, ringInterval, false, true, "profilestats");
     }
 
     // Refresh profile list every 15 seconds; rows are diffed in a worker.
@@ -113,8 +117,8 @@ import { refreshElements } from "./refreshElements.js";
     if (ff) {
       const targetSelectors = ffprofiles ? `#ffProfiles` : `#floodfills`;
       refreshElements(targetSelectors, uri, 15000, false, false, ffprofiles ? "ffProfiles" : "floodfills", ffprofiles ? "ffProfiles" : null);
-      // Refresh the floodfill health rings, silently
-      refreshElements("#ffstats", uri, 15000, false, true, "ffstats");
+      // Refresh the floodfill health rings at the sidebar interval, silently
+      refreshElements("#ffstats", uri, ringInterval, false, true, "ffstats");
     }
 
     // Refresh session bans every 15 seconds; rows are diffed in a worker.

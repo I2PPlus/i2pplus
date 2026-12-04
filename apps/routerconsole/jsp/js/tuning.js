@@ -93,7 +93,11 @@ function restoreTuningState() {
  * @returns {void}
  */
 document.addEventListener("DOMContentLoaded", function() {
-  refreshElements(["td.value", "td.history", "#health", "#tuningstats"], "/tuning", 5000);
+  // The ring grid is a renderer of its own and gets a loop of its own, paced by
+  // the interval head.jsi publishes for the sidebar; the parameter rows and the
+  // health sentence keep this page's cadence.
+  refreshElements("#tuningstats", "/tuning", Math.max((refresh ?? 3) * 1000, 1000));
+  refreshElements(["td.value", "td.history", "#health"], "/tuning", 5000);
   initTuningToggles();
   setupToggles("thead.section", "thead.section + tbody", "table-row-group", true, false);
   restoreTuningState();

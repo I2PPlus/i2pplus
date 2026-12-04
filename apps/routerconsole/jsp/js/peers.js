@@ -144,6 +144,11 @@ import { refreshElements } from '/js/refreshElements.js';
   function setupSummaryRefresh() {
     if (!summary) {return;}
     refreshElements("#transportSummary", "/peers", REFRESH_INTERVAL);
+    // The rings are a renderer of their own and get a loop of their own, paced
+    // by the interval head.jsi publishes for the sidebar, and fetched as a
+    // fragment so a ring refresh never re-renders the transport summary.
+    const ringInterval = Math.max((refresh ?? 3) * 1000, 1000);
+    refreshElements("#peerstats", "/peers", ringInterval, false, true, "peerstats");
   }
 
   progressx.hide();
