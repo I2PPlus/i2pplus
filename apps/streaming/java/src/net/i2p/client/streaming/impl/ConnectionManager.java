@@ -489,6 +489,11 @@ class ConnectionManager {
      * <p>A stream that died <em>after</em> it established is different evidence,
      * about a peer that was reached and then went away, and it keeps the full
      * configured ceiling.
+     * <p>This is the ceiling on the record, not on what one caller waits:
+     * {@link #cooldownGate(long[], long, long, long, long, long)} also holds a
+     * connect-phase window down to the budget the caller itself offered, so a
+     * browser leg with 8s in hand is never parked for a minute and is never
+     * locked out of trying at all.
      *
      * @param record the destination's record {@code {failedOn, strikes, fromPath}},
      *               or null when it has never failed
@@ -519,24 +524,35 @@ class ConnectionManager {
      * counts it, so the stat that justifies the feature stayed empty while the
      * feature ran. One decision, one exit, is what keeps the counting and the
      * branching from drifting apart again.
-     * <p>A cooldown wait is invisible to the caller: it is not part of the
-     * connect timeout the caller asked for, and nothing measured it. A live
-     * router reported failed outbound connects averaging 49,894ms against a
-     * 30,000ms connect timeout - the wait stacked on top of the handshake
-     * window, so a caller that budgeted 30s for one attempt parked for 20s of
-     * it and then paid for the handshake as well. Sitting out a cooldown longer
-     * than the time the caller has left cannot help that caller: the attempt
-     * runs out of window either way, so refuse now and let it fail over.
+     * <p>A cooldown wait is invisible to the caller: it is not part of the connect
+     * timeout the caller asked for, and nothing measured it. A live router reported
+     * failed outbound connects averaging 49,894ms against a 30,000ms connect
+     * timeout - the wait stacked on top of the handshake window, so a caller that
+     * budgeted 30s for one attempt parked for 20s of it and then paid for the
+     * handshake as well. A caller that states its window is therefore held for at
+     * most half of it, leaving the other half for the handshake, and it is not
+     * refused for the length of the window: measured live on 2026-12-04, browser
+     * legs with 8.4s of connect window each were refused for a full minute
+     * ("Cooldown left: 60s") against a destination at 7 strikes, a page burned its
+     * 35-step retry ladder in seconds, and a 4MB transfer ended having sent no
+     * bytes at all - a leg that is refused never sends a SYN. Only a caller whose
+     * window is already spent - one that could not run a handshake inside its own
+     * promise - is refused, and callers that state no window at all keep the
+     * refusal by length, having offered nothing to protect.
      *
      * @param record the destination's failure record {@code {failedOn, strikes,
      *               fromPath}}, or null when it has never failed
      * @param now the current clock reading, in ms since the epoch
      * @param baseMs the window a first failure arms, 0 or less disables the cooldown
      * @param maxMs the ceiling the window escalates to
-     * @param refuseAfterMs the cooldown left past which a connect is refused
-     *                      rather than held, non-positive to always hold
-     * @param callerBudgetMs milliseconds left in the caller's own connect
-     *                       window, negative when the caller set no window
+     * @param refuseAfterMs the cooldown left past which a connect that stated no
+     *                      window is refused rather than held, non-positive to
+     *                      always hold
+     * @param callerBudgetMs milliseconds left in the caller's own connect window;
+     *                       such a caller is held at most half of it, is refused
+     *                       only when that window is already spent, and is never
+     *                       refused for the length of the cooldown; negative when
+     *                       the caller set no window
      * @return the outcome to act on, never null
      * @since 0.9.72+
      */
@@ -549,8 +565,25 @@ class ConnectionManager {
         long elapsed = now - record[0];
         if (!cooldownRunning(elapsed, cooldown)) {return new CooldownGate(false, 0, strikes, 0);}
         long remaining = cooldown - elapsed;
-        boolean outlivesCaller = callerBudgetMs >= 0 && remaining > callerBudgetMs;
-        return refuseCooldown(remaining, refuseAfterMs) || outlivesCaller
+        if (callerBudgetMs >= 0) {
+            // A stated window is a promise, and the cooldown may not spend it. The
+            // application is the one trying to reach this peer, and a leg that is
+            // parked past its own deadline - or refused outright, which is what the
+            // old outlives-the-caller rule did - never loads what it asked for.
+            // Measured live on 2026-12-04: browser legs with about 8s of connect
+            // window each were refused for a full minute against a destination that
+            // had reached 7 strikes ("Cooldown left: 60s"), the page burned its
+            // 35-step retry ladder in seconds, and a 4MB download ended having sent
+            // no bytes at all. Hold at most half of what the caller offered, so the
+            // handshake keeps the other half, and always let the attempt run.
+            // A caller with none of it left cannot run a handshake at all, and
+            // queueing one would repeat the 49,894ms leg against a 30,000ms window.
+            return callerBudgetMs == 0
+                ? new CooldownGate(true, 0, strikes, remaining)
+                : new CooldownGate(false, Math.min(remaining, callerBudgetMs / 2),
+                                   strikes, remaining);
+        }
+        return refuseCooldown(remaining, refuseAfterMs)
             ? new CooldownGate(true, 0, strikes, remaining)
             : new CooldownGate(false, remaining, strikes, remaining);
     }
@@ -2895,7 +2928,9 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
               // not be allowed to spend time the caller never offered it.
               long legMs = opts.getConnectTimeout() > 0 ? opts.getConnectTimeout()
                                                        : getDefaultStreamDelayMax();
-              long callerLeftMs = legMs - (_context.clock().now() - connectStart);
+              // Clamped at zero, not passed raw: a negative value is how the gate
+              // spells "this caller stated no window", and this caller stated one.
+              long callerLeftMs = Math.max(0, legMs - (_context.clock().now() - connectStart));
               CooldownGate gate = cooldownGate(failure, _context.clock().now(), getDestCooldownMs(),
                                               getDestCooldownMaxMs(), getDestCooldownRefuseMs(),
                                               callerLeftMs);

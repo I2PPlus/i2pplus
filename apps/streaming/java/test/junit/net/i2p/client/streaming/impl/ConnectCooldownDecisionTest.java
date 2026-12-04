@@ -24,7 +24,9 @@ import org.junit.Test;
  * the cooldown parked every thread dialing the peer and then let all of them
  * send at once, so the escalation bought a burst of attempts instead of one
  * attempt per window - each paying three SYNs, a fresh outbound tunnel and the
- * full connect timeout. These are the decisions that refuse the extras.
+ * full connect timeout. These are the decisions that pace those extras, and the
+ * ones that bound what a caller which stated its own connect window may be made
+ * to wait by it.
  *
  * @since 0.9.72+
  */
@@ -691,26 +693,21 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * Capping the escalation does not disarm the gate: a window the caller cannot
-     * sit out inside its own connect leg is refused, and once the capped window is
-     * past the refuse threshold it is refused whatever the caller's leg holds -
-     * that is what makes the escalation cost anything instead of just parking
-     * every thread dialing the peer until the window lapses.
+     * Capping the escalation does not disarm the gate for a caller that stated no
+     * window: a 60s cooldown left is refused outright, which is what makes the
+     * escalation cost anything instead of just parking every thread dialing the
+     * peer until the window lapses. A caller that did state a window is held, not
+     * refused - see {@link #testMeasuredBrowserLegIsHeldNotRefused()}.
      */
     @Test
-    public void testCappedWindowStillRefusesACallerThatCannotWaitItOut() {
+    public void testCappedWindowStillRefusesACallerThatStatedNoWindow() {
         long now = 1_700_000_000_000L;
         long[] connect = new long[] {now - 1000, 6, 0};
-        ConnectionManager.CooldownGate shortLeg = gate(connect, now, 10 * 1000L);
-        assertTrue(shortLeg.refused);
-        assertEquals(2 * REFUSE_AFTER - 1000, shortLeg.remainingMs);
-        // a caller with the whole capped window in hand is refused all the same
-        ConnectionManager.CooldownGate longLeg = gate(connect, now, 2 * REFUSE_AFTER);
-        assertTrue(longLeg.refused);
-        assertEquals(2 * REFUSE_AFTER - 1000, longLeg.remainingMs);
-        // under the threshold, a caller that can sit the window out is held
-        ConnectionManager.CooldownGate held =
-            gate(new long[] {now - 1000, 3, 0}, now, 20 * 1000L);
+        ConnectionManager.CooldownGate unbudgeted = gate(connect, now);
+        assertTrue(unbudgeted.refused);
+        assertEquals(2 * REFUSE_AFTER - 1000, unbudgeted.remainingMs);
+        // under the threshold, even an unbounded caller just sits the window out
+        ConnectionManager.CooldownGate held = gate(new long[] {now - 1000, 3, 0}, now);
         assertFalse(held.refused);
         assertEquals(20 * 1000L - 1000, held.waitMs);
     }
@@ -800,40 +797,49 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A cooldown longer than the time the caller has left is refused, not waited
-     * out. The wait is not part of the connect timeout the caller asked for, so
-     * parking there spends time that was never offered: a live router reported
-     * failed connects averaging 49,894ms against a 30,000ms connect timeout,
-     * because the wait stacked on top of the handshake window.
+     * A cooldown longer than the time the caller has left is held down to half that
+     * window, not refused and not waited out in full. The wait is not part of the
+     * connect timeout the caller asked for, so parking there spends time that was
+     * never offered - a live router reported failed connects averaging 49,894ms
+     * against a 30,000ms connect timeout, the wait stacked on top of the handshake
+     * window - while refusing the leg leaves the caller's transfer unserved.
      */
     @Test
-    public void testGateRefusesWhenTheCooldownOutlivesTheCaller() {
+    public void testGateHoldsHalfTheWindowWhenTheCooldownOutlivesTheCaller() {
         long now = 1_700_000_000_000L;
         // 3 strikes arm 20s with 19s left - under the 30s refuse threshold, so on
-        // its own that is a wait. With 8s left of the caller's window it cannot be.
+        // its own that is a wait. With 8s left of the caller's window it is a 4s
+        // wait, and the handshake keeps the other 4s.
         long[] record = new long[] {now - 1000, 3, 1};
         assertFalse(gate(record, now).refused);
         ConnectionManager.CooldownGate g = gate(record, now, 8 * 1000);
-        assertTrue(g.refused);
+        assertFalse(g.refused);
+        assertEquals(4 * 1000L, g.waitMs);
         assertEquals(19 * 1000L, g.remainingMs);
-        assertEquals(0, g.waitMs);
+        assertEquals(3, g.strikes);
     }
 
     /**
-     * A caller with no time left is refused outright: there is no window in which
-     * the handshake could run, so the attempt would park and then fail anyway.
+     * A caller whose window is already spent is refused: there is no time in which
+     * a handshake could run, so queueing the SYN would buy the 49,894ms leg again
+     * while serving nothing. One millisecond left is not spent time, and the
+     * attempt still runs - with no hold, since half a millisecond buys nothing.
      */
     @Test
-    public void testGateRefusesAnOutOfTimeCaller() {
+    public void testGateRefusesOnlyACallerWhoseWindowIsSpent() {
         long now = 1_700_000_000_000L;
         long[] record = new long[] {now - 1000, 1, 0};
-        assertTrue(gate(record, now, 0).refused);
-        // One millisecond of window left cannot cover a 4s cooldown either.
-        assertTrue(gate(record, now, 1).refused);
+        ConnectionManager.CooldownGate spent = gate(record, now, 0);
+        assertTrue(spent.refused);
+        assertEquals(0, spent.waitMs);
+        assertEquals(BASE - 1000, spent.remainingMs);
+        ConnectionManager.CooldownGate lastMs = gate(record, now, 1);
+        assertFalse(lastMs.refused);
+        assertEquals(0, lastMs.waitMs);
     }
 
     /**
-     * A caller with more time than the cooldown left keeps the old behaviour: it
+     * A caller with twice the cooldown left or more keeps the old behaviour: it
      * waits the window out and connects, because for it the wait is affordable.
      * A negative budget means the caller set no window and stays unbounded.
      */
@@ -851,19 +857,24 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The measured live case: a 30s caller facing a destination whose escalated
-     * window still had 40s left. Before, it parked 40s and then paid for a
-     * handshake it had no budget for; now the refusal comes back with no SYN
-     * sent and the caller fails over to another tunnel leg.
+     * The regression this replaces: a browser leg with 8.4s of connect window
+     * against a destination whose connect-phase record had reached 7 strikes -
+     * 60s armed, 59s left. The old gate refused it in 0 ms ("Cooldown left: 60s"),
+     * the page's retry ladder burned 35 attempts in seconds, and a 4MB transfer
+     * over a working tunnel ended having sent no bytes. Now the leg waits 4.2s and
+     * sends its SYN, and the ladder keeps making attempts that reach the peer.
      */
     @Test
-    public void testMeasuredCallerIsRefusedALongerWindow() {
+    public void testMeasuredBrowserLegIsHeldNotRefused() {
         long now = 1_700_000_000_000L;
-        long[] record = new long[] {now - 1000, 4, 1};
-        ConnectionManager.CooldownGate g = gate(record, now, 30 * 1000);
-        assertTrue(g.refused);
-        assertEquals(39 * 1000L, g.remainingMs);
-        assertEquals(4, g.strikes);
+        long[] seven = new long[] {now - 1000, 7, 0};
+        ConnectionManager.CooldownGate leg = gate(seven, now, 8400);
+        assertFalse(leg.refused);
+        assertEquals(4200, leg.waitMs);
+        assertEquals(2 * REFUSE_AFTER - 1000, leg.remainingMs);
+        assertEquals(7, leg.strikes);
+        // the same record does refuse a caller that stated no window at all
+        assertTrue(gate(seven, now).refused);
     }
 
     /**
@@ -901,9 +912,10 @@ public class ConnectCooldownDecisionTest {
         record = ConnectionManager.recordFailure(record, t + 80 * 1000, false, BASE);
         assertEquals(5, record[1]);
         assertEquals(2 * REFUSE_AFTER - 1000, gate(record, t + 81 * 1000).remainingMs);
-        // A caller whose leg cannot cover the window is refused all the same.
+        // A caller that stated a 10s window is held 5s of it and still attempts.
         ConnectionManager.CooldownGate shortLeg = gate(record, t + 81 * 1000, 10 * 1000);
-        assertTrue(shortLeg.refused);
+        assertFalse(shortLeg.refused);
+        assertEquals(5 * 1000L, shortLeg.waitMs);
         assertEquals(2 * REFUSE_AFTER - 1000, shortLeg.remainingMs);
     }
 
