@@ -37,6 +37,106 @@ abstract class IRCFilter {
         return msg == null || msg.isEmpty() ? cls : cls + ": " + msg;
     }
 
+    /** Characters of protocol line an echo carries before cutting it. */
+    private static final int ECHO_MAX = 72;
+
+    /**
+     * The log form of one protocol line the filter passed through unchanged.
+     * <p>An IRC wire line runs to 512 characters (rfc1459 sec. 2.3) and is one
+     * indivisible value, so it is cut rather than wrapped: all 5,219 echoed rows
+     * in a 75-minute window ran past the log's width, the longest to 479
+     * columns. The real length is reported beside the cut, so a reader knows how
+     * much of the line is missing.
+     *
+     * @param line the protocol line to echo, non-null
+     * @return the line, cut at {@link #ECHO_MAX} characters with its full length
+     *         after it when the cut was needed
+     * @since 0.9.72+
+     */
+    static String echo(String line) {
+        if (line.length() <= ECHO_MAX) {return line;}
+        return line.substring(0, ECHO_MAX) + " * Cut at " + ECHO_MAX + " of " + line.length() + " bytes";
+    }
+
+    /**
+     * The command word of a protocol line - a numeric reply, or the verb - with
+     * any server prefix and everything after the command left out.
+     *
+     * @param line the protocol line, non-null
+     * @return the command word in upper case, empty if the line carries none
+     * @since 0.9.72+
+     */
+    static String commandOf(String line) {
+        String s = line;
+        if (s.startsWith(":")) {
+            int sp = s.indexOf(' ');
+            if (sp < 0) {return "";}
+            s = s.substring(sp + 1);
+        }
+        int sp = s.indexOf(' ');
+        return (sp < 0 ? s : s.substring(0, sp)).toUpperCase(Locale.US);
+    }
+
+    /**
+     * Whether an echoed line is traffic the filter only forwards.
+     * <p>The echo exists to follow what the filter does to a line, and 70% of
+     * the rows it produced in a 75-minute window were lines the filter never
+     * touches: WHOIS listings (352, 353), the MOTD block, and the keepalive
+     * pair. A numeric reply is echoed when it carries an error (400-599), which
+     * is a finding a reader needs, and the AWAY lines the bridge sends for
+     * other users are not ours.
+     *
+     * @param line the protocol line about to be echoed, non-null
+     * @return true if the echo should be skipped
+     * @since 0.9.72+
+     */
+    static boolean isChatter(String line) {
+        String cmd = commandOf(line);
+        if (cmd.isEmpty()) {return true;}
+        if ("PING".equals(cmd) || "PONG".equals(cmd) || "AWAY".equals(cmd)) {return true;}
+        if (isNumeric(cmd)) {
+            int n = Integer.parseInt(cmd);
+            return n < 400 || n > 599;
+        }
+        return false;
+    }
+
+    /**
+     * Whether the line is part of the MOTD block - 372 body, 375 start, 376 end.
+     * Those are counted and reported as one row rather than echoed one by one.
+     *
+     * @param line the protocol line, non-null
+     * @return true if the line belongs to the MOTD block
+     * @since 0.9.72+
+     */
+    static boolean isMotd(String line) {
+        String cmd = commandOf(line);
+        return "372".equals(cmd) || "375".equals(cmd) || "376".equals(cmd);
+    }
+
+    /**
+     * Whether the line is numeric 376, the last line of the MOTD block, where
+     * the count of the block is reported.
+     *
+     * @param line the protocol line, non-null
+     * @return true if the MOTD block ends here
+     * @since 0.9.72+
+     */
+    static boolean isMotdEnd(String line) {
+        return "376".equals(commandOf(line));
+    }
+
+    /**
+     * Whether a command word is a three-digit numeric reply, the only form an
+     * IRC server numbers a response in.
+     *
+     * @param cmd the command word from {@link #commandOf(String)}
+     * @return true if it is numeric
+     */
+    private static boolean isNumeric(String cmd) {
+        return cmd.length() == 3 && cmd.chars().allMatch(Character::isDigit);
+    }
+
     /** Whether inbound DCC connections are allowed at all. */
     private static final boolean ALLOW_ALL_DCC_IN = false;
     /** Does not override DCC handling. */

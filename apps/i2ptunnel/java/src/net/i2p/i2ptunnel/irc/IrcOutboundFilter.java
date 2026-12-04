@@ -101,8 +101,8 @@ public class IrcOutboundFilter implements Runnable {
                             _log.warnThrottled("irc-outbound-rewritten",
                                                "[IRC Client] Outbound message rewritten -> " + outmsg +
                                                " * Was: " + inmsg);
-                        } else if (_log.shouldDebug()) {
-                            _log.debug("[IRC Client] Outbound message [" + outmsg + "]");
+                        } else if (_log.shouldDebug() && !IRCFilter.isChatter(outmsg)) {
+                            _log.debug("[IRC Client] Outbound message -> " + IRCFilter.echo(outmsg));
                         }
                         outmsg = outmsg + "\r\n"; // rfc1459 sec. 2.3
                         toServer = true;
