@@ -122,25 +122,20 @@ h3 .b32{margin:0 4px 0 0;display:inline-block;vertical-align:middle;border:var(-
 .underline{margin:0 0 10px 0;padding:5px 0;border-bottom:1px solid var(--ink)}
 .wideload h2{border-radius:0}
 .widepanel h3{padding:8px 10px;word-spacing:.1em;letter-spacing:.08em;text-align:left;text-transform:uppercase;font-size:10.5pt;border-radius:0;border:var(--border)}
-.widescroll{overflow:auto}
 .widescroll table{white-space:nowrap}
 #newtab{width:24px;height:20px;float:right;letter-spacing:0;text-align:right;font-size:8pt;background:var(--newtab) var(--center)}
 #newtab:hover{background:var(--newtab_hover) var(--center)}
 #newtab img{opacity:0}
 
 /* sidebar */
-#sidebar :-moz-broken{opacity:0}
 p:empty+.sb_notice{margin-top:9px}
-.sb_notice:empty{display:none}
 .sb_notice{margin:-5px 0 -7px -1px;padding:9px 8px;line-height:1.1;font-weight:700;box-shadow:var(--note_shadow),inset 0 0 2px 1px #040,0 0 0 1px #030;background:#010}
 .sb_notice+.sb_notice{margin-top:-5px}
 .sb table{margin:-5px auto -6px -1px;width:calc(100% + 1px);position:relative;overflow:hidden;text-align:center;font-size:8pt;border:0;border-collapse:collapse;box-shadow:var(--bevel_hard)}
 .sb table:not(#sb_localtunnels):not(#sb_services):not(#sb_advanced) tr::before{width:calc(100% - 3px);transform:scaleX(0);height:1px;position:absolute;top:-3px;left:1px;z-index:0;display:block;background:linear-gradient(to right,rgba(255,96,0,.3),#f50,rgba(255,96,0,.3));opacity:.25;content:"";animation:bar .03s steps(3) reverse;backface-visibility:hidden;will-change:transform}
 .warntext{color:#b00}
 #clock{margin:-7px 0 -9px -1px;padding:8px 0;position:relative;line-height:1;letter-spacing:.1em;font-size:18pt;font-weight:700;color:#ffa;text-shadow:var(--textshadow);box-shadow:var(--bevel);background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 2px,rgba(0,16,0,.2) 4px),linear-gradient(90deg,#010,#000,#010);opacity:.9}
-#clock::after{margin-left:3px;content:"UTC";display:inline-block;font-size:50%;vertical-align:middle}
 #clock::before{content:"";position:absolute;top:0;left:0;height:100%;width:100%;box-shadow:var(--bevel);background:repeating-linear-gradient(90deg,rgba(0,0,0,.3) 2px,rgba(0,16,0,.2) 4px)}
-#processSidebarForm{display:none!important}
 #sb_advanced,#sb_internals,#sb_services,#sb_help{margin-top:-7px}
 #sb_advanced,#sb_advancedgeneral,#sb_bandwidth,#sb_general,#sb_internals,#sb_localtunnels,#sb_newsheadings table,#sb_peers,#sb_peersadvanced,#sb_queue,#sb_services,#sb_tunnels{margin:-7px auto -9px -1px}
 #sb_advancedgeneral tr,#sb_bandwidth tr,#sb_general tr,#sb_localtunnels tr,#sb_peersadvanced tr,#sb_peers tr,#sb_queue tr,#sb_tunnels tr{background:var(--sb_row)}
@@ -157,9 +152,7 @@ p:empty+.sb_notice{margin-top:9px}
 #sb_localtunnels a:active{box-shadow:inset 2px 2px 2px #000;background:linear-gradient(90deg,#0000,#020)}
 #sb_localtunnels img{opacity:0}
 #sb_localtunnels{margin-bottom:-8px}
-#sb_localtunnels:not([hidden])+#localtunnelSummary{display:none}
 #sb_localtunnels td{padding:2px 0;line-height:1.4}
-#sidebar .sb_notice:empty,#sidebar .sb_notice:empty+hr{display:none}
 #sidebar #sb_localtunnels td:first-child{padding:2px 0 2px 9px;width:1%;text-align:left;background:var(--client) var(--center)/16px}
 #sidebar #sb_localtunnels td:nth-child(2){padding-left:0}
 #sidebar #sb_localtunnels td:last-child{padding:2px 6px 2px 0;width:1%;min-width:18px;text-align:right;background:var(--local_inprogress) no-repeat right 5px center/16px}
@@ -230,7 +223,6 @@ p:empty+.sb_notice{margin-top:9px}
 #sidebar #sb_shutdownStatus{margin-top:-7px;width:calc(100% - 1px)}
 #sidebar #sb_shutdownStatus #imminent{padding:5px;display:inline-block;font-size:110%;color:#58ce3a}
 #xhr{margin:0 auto 0 -9px;display:block;width:calc(100% + 19px)}
-#xhr,#xhr.fadein{animation:fade .1s ease 0s reverse both}
 .iframed #sb_wrap{display:none}
 
 /* sidebar news */
@@ -360,15 +352,7 @@ h3:hover .toggleSection{display:inline-block;z-index:999}
 .sb_icon#utility{background:var(--hardhat) no-repeat calc(50% - 3px) calc(50% + 2px)/14px,var(--configure) no-repeat 20% center/19px,var(--badge)}
 .sb_icon#transit{background:var(--share) no-repeat 25% center/19px,var(--badge)}
 .sb_icon#tcount{background:var(--hardhat) no-repeat 25% center/19px,var(--badge)}
-.sb_icon#fast:hover,.sb_icon#fast:focus{background:var(--fast) no-repeat 25% center/19px,var(--badge_hover)}
-.sb_icon#floodfill:hover,.sb_icon#focus:hover{background:var(--floodfill) no-repeat 25% center/19px,var(--badge_hover)}
-.sb_icon#firewalled:hover,.sb_icon#firewalled:focus{background:var(--net_firewalled) no-repeat 25% center/19px,var(--badge_hover)}
-.sb_icon#banned:hover,.sb_icon#banned:focus{background:var(--ban) no-repeat 25% center/19px,var(--badge_hover)}
-.sb_icon#service:hover,.sb_icon#service:focus{background:var(--server) no-repeat 25% center/19px,var(--badge_hover)}
 .sb_icon#service:hover,.sb_icon#service:focus{background:var(--server) no-repeat 17.5% calc(50% - 3px)/12px,var(--client) no-repeat calc(20% + 12px) calc(50% + 3px)/12px,var(--badge_hover)}
-.sb_icon#utility:hover,.sb_icon#utility:focus{background:var(--hardhat) no-repeat calc(50% - 3px) calc(50% + 2px)/14px,var(--configure) no-repeat 20% center/19px,var(--badge_hover)}
-.sb_icon#transit:hover,.sb_icon#transit:focus{background:var(--share) no-repeat 25% center/19px,var(--badge_hover)}
-.sb_icon#tcount:hover,.sb_icon#tcount:focus{background:var(--hardhat) no-repeat 25% center/19px,var(--badge_hover)}
 .sb_icon#fast:active{background:var(--fast) no-repeat 25% center/19px,var(--badge_active)}
 .sb_icon#floodfill:active{background:var(--floodfill) no-repeat 25% center/19px,var(--badge_active)}
 .sb_icon#firewalled:active{background:var(--net_firewalled) no-repeat 25% center/19px,var(--badge_active)}
@@ -390,27 +374,20 @@ h3:hover .toggleSection{display:inline-block;z-index:999}
 #sidebar td .badge:not(#newHosts):empty::after{display:inline;content:"---"}
 #sidebar #tunnelCount{animation:none}
 #sb_updatesection h3.collapsed:not(.updating) a::after{content:"*"}
-#sb_updatesection.collapsed>*:not(h3){display:none}
-#updatespinner{display:inline-block;height:20px;width:20px;background:var(--update) no-repeat fixed center center/20px;animation:spin 3s ease 0s both}
 #sidebar #localtunnelsActive,#sidebar #localtunnelsActive td{text-align:center;background:none;padding:3px 0;line-height:16px;vertical-align:middle;text-align:center}
 #sidebar #localtunnelsActive span{display:inline-block;font-size:90%;font-weight:600;text-transform:lowercase;vertical-align:middle;margin:1px 5px;line-height:16px;width:auto;letter-spacing:2px}
-#sidebar #localtunnelsActive span.count_0{display:none}
 #sidebar #localtunnelsActive img{width:16px;height:16px;line-height:16px;margin:0 0 0 -2px;vertical-align:middle;display:inline-block}
 #sidebar #localtunnelSummary{margin:-7px auto -8px -1px}
 #sidebar #sb_internals.collapsed td,#sidebar #sb_advanced.collapsed td,#sidebar #sb_services.collapsed td{padding:1px;vertical-align:middle;display:flex;width:calc(100% - 2px);max-width:100%}
-#sidebar #sb_internals.collapsed a:not(.sb_icon),#sidebar #sb_advanced.collapsed a:not(.sb_icon),#sidebar #sb_services.collapsed a:not(.sb_icon){display:none}
 #sidebar #sb_internals.collapsed,#sidebar #sb_advanced.collapsed,#sidebar #sb_services.collapsed{display:table}
 #sidebar #sb_internals:not(.collapsed) .sb_icon,#sidebar #sb_advanced:not(.collapsed) .sb_icon,#sidebar #sb_services:not(.collapsed) .sb_icon{display:none}
 #sidebar #sb_internals.collapsed .sb_icon,#sidebar #sb_advanced.collapsed .sb_icon,#sidebar #sb_services.collapsed .sb_icon{margin:1px 0;max-width:100%;display:inline-block;vertical-align:middle;background:var(--badge);padding:5px;box-shadow:var(--bevel);flex:auto}
 #sidebar #sb_internals.collapsed .sb_icon:hover,#sidebar #sb_advanced.collapsed .sb_icon:hover,#sidebar #sb_services.collapsed .sb_icon:hover,#sidebar #sb_internals.collapsed .sb_icon:focus,#sidebar #sb_advanced.collapsed .sb_icon:focus,#sidebar #sb_services.collapsed .sb_icon:focus{box-shadow:var(--bevel_hover);background:var(--badge_hover)}
 #sidebar #sb_internals.collapsed .sb_icon img,#sidebar #sb_advanced.collapsed .sb_icon img,#sidebar #sb_services.collapsed .sb_icon img{margin:0;width:19px;height:19px;display:inline-block;vertical-align:middle;mix-blend-mode:luminosity}
-#sidebar #sb_internals.collapsed .sb_icon:hover img,#sidebar #sb_advanced.collapsed .sb_icon:hover img,#sidebar #sb_services.collapsed .sb_icon:hover img{transform:scale(1.1);mix-blend-mode:normal}
 #sidebar #sb_internals.collapsed .sb_icon:active,#sidebar #sb_advanced.collapsed .sb_icon:active,#sidebar #sb_services.collapsed .sb_icon:active{box-shadow:var(--bevel_hover),4px 4px 4px rgba(0,0,0,.7) inset;background:var(--badge_active)}
-#sidebar #sb_internals.collapsed .sb_icon:active img,#sidebar #sb_advanced.collapsed .sb_icon:active img,#sidebar #sb_services.collapsed .sb_icon:active img{transform:scale(.9) translateY(2px);mix-blend-mode:luminosity}
 #sidebar #sb_internals .sb_icon span,#sidebar #sb_advanced .sb_icon span,#sidebar #sb_services .sb_icon span{margin:0;display:inline-block}
 #sidebar table.collapsed+hr{display:block}
 #sb_peers[hidden]+#sb_peers_condensed,#sb_tunnels[hidden]+#sb_tunnels_condensed{display:table}
-#sb_peers_condensed[hidden],#sb_tunnels_condensed[hidden]{display:none}
 #sb_peers_condensed+hr,#sb_tunnels_condensed+hr{display:block}
 #sb_peers_condensed,#sb_tunnels_condensed{margin:-7px -1px -9px -1px;width:calc(100% + 1px);padding:3px 0}
 #sidebar #sb_peers_condensed td,#sidebar #sb_tunnels_condensed td{padding:2px;display:flex;max-width:unset}
@@ -448,7 +425,6 @@ div[id^="config_"].main{padding-bottom:14px}
 
 /* news */
 .messages #newsDisplay{margin-right:4px;float:right;white-space:nowrap;color:#0000}
-.messages #newsDisplay a:first-child{display:none}
 .messages #newsDisplay a:last-child{font-size:smaller}
 .newsAuthor{margin-right:2px;padding:0 0 0 18px;float:right;font-size:8pt;text-transform:none;background:var(--user) no-repeat 2px center/12px;opacity:.7}
 .newscontent a[href="/configadvanced"]+tt{margin-left:.35em} /* temp fix for .9.36 news */
@@ -623,8 +599,6 @@ input[type=file]::file-selector-button{font-size:8.5pt}
 #graphs .messages:not(.canClose){position:absolute;top:-3px;right:8px;box-shadow:var(--highlight),inset 0 0 2px 0 #393,4px 4px 4px #0008;animation:toast 3s ease 3s both}
 #graphs .widepanel{margin:-4px 0 17px}
 #gform{margin:-11px -11px -18px;padding:0;border:var(--border);border-radius:0 0 3px 3px;background:#000}
-#gform hr{margin:0 -1px 8px}
-#gform table{border:0;margin:0}
 #gform input,#gform select{margin:3px 5px 3px 0}
 #graphs input[type=text]{width:60px;min-width:60px;text-align:right}
 #graphs td{padding:5px;white-space:nowrap;text-align:left;font-weight:400;border-top:0}
@@ -633,7 +607,6 @@ input[type=file]::file-selector-button{font-size:8.5pt}
 #graphing{margin:-7px 0 5px;padding:4px 3px 0;border-left:0;border-right:0}
 #graphopts{margin:30px -10px -1px;padding:10px;border-top:var(--border);text-align:center;background:rgba(0,16,0,.5)}
 #graphopts a{margin:3px -1px;padding:1px 10px;display:inline-block;line-height:1.3;text-transform:capitalize;border:var(--border_badge);filter:none}
-#graphopts a:empty{display:none}
 #graphinfo{margin:-1px -11px 0;padding-left:20px;word-spacing:normal;letter-spacing:normal;text-transform:capitalize;border:var(--border);border-radius:0}
 #graph_single{animation:grid-fade .15s ease .4s forwards both}
 #graph_single .graphspanel{margin-top:16px}
@@ -651,12 +624,8 @@ h3.toggle:active,#graphdisplay:active,#i2pupdates~.tabletitle:active,#miscConfig
 
 /* graphs filter */
 #graphFilter{margin:0;position:absolute;right:16px;top:13px;animation:fade .15s ease 1s reverse both}
-#graphFilter button,#graphFilter input[type=text]{padding:5px 24px;vertical-align: middle;}
 #graphFilter button{margin:-2px -14px 0 -46px;width:16px;height:23px;min-width:0;display:inline-block;position:relative;z-index:999;background:var(--no) no-repeat center center/12px;border:0;box-shadow:none;font-size:0}
-#graphFilter:not(:hover) button{opacity:.4}
 #graphFilter input[type=text]{width:200px;background:#000 var(--filter) no-repeat 7px center/12px;background-blend-mode:luminosity}
-#graphFilter input[type=text]:focus{background-blend-mode:normal}
-#graphFilter input[type=text]::placeholder{opacity:0}
 
 /* jobs */
 .jobcount{font-weight:400;font-size:85%}
@@ -781,7 +750,6 @@ h3.stats{border:var(--border);border-radius:0}
 #stats h3{border-width:1px;border-radius:0}
 #stats h3 a:hover{color:var(--ink)}
 #stats input:checked+h3+.statlist{margin-bottom:-13px;display:block}
-#stats label{display:inline-block}
 #stats .confignav{display:flex;position:sticky;top:-1px;z-index:999;flex-wrap:wrap}
 #stats .noevents,.statlist li li:last-child::after{margin-bottom:0}
 #stats .noevents{margin-bottom:5px;padding:5px 0 20px}
@@ -793,7 +761,6 @@ h3.stats{border:var(--border);border-radius:0}
 #stats .statsName b,.statsName i{display:inline-block}
 #stats .statsName b{width:calc(100% - 24px)}
 #stats .tab,#stats .tab2{margin:0 -1px -1px 0;padding:5px 8px;font-size:80%;flex-grow:0.1;flex-shrink:1}
-#stats .tab:not(.tab2){color:var(--a)}
 #stats .tab:not(.tab2):hover{color:var(--hover)}
 #stats .tab:not(.tab2):active{color:var(--ink)}
 #stats .tab2{text-shadow:var(--textshadow);box-shadow:var(--highlight),inset 3px 3px 2px #010;background:linear-gradient(180deg,#030,#003800)}
@@ -850,7 +817,6 @@ td.ipv6{width:1%;max-width:24px}
 #peerdefs{margin-bottom:11px}
 #peerdefs td{padding:4px;line-height:1.4;background:repeating-linear-gradient(180deg,#000,#000 1px,#000800 2px,#000800 3px)}
 #peerdefs ul{margin:0;width:100%;display:inline-block;columns:500px auto;column-gap:0}
-#peers #autorefresh{margin-right:4px}
 #peers td:nth-child(n+7) span:not(.left),#peers tfoot td:nth-child(n+7) span:not(.left){display:inline-block;text-align:right}
 #peers .caps{width:1%;white-space:nowrap;text-align:center}
 #peers .cells tbody td,#tunnels .cells,#profilelist td:not(.separator),#transportSummary tr:not(.tablefooter) td{box-shadow:var(--highlight);border-right:var(--border_softer)}
@@ -899,13 +865,9 @@ td.ipv6{width:1%;max-width:24px}
 #topCount td span{padding:1px 3px 1px;min-width:16px;display:inline-block;position:absolute;right:1px;top:1px;text-align:center;font-size:80%;letter-spacing:-.01em;font-weight:400;border-radius:0 0 0 2px;background:rgba(0,0,0,.3)}
 #topCount td#ff{background:linear-gradient(135deg,#0000 88%,rgba(192,80,0,.8) 88%),var(--badge)}
 #topCount td#u{background:linear-gradient(45deg,#0000 88%,rgba(234,0,0,.9) 88%),var(--badge)}
-#transports:hover .script,#ntcpcon:hover .script,#udpcon:hover .script{display:inline-block;opacity:1;transition:ease .2s}
-#transports:hover span,#ntcpcon:hover .reachability,#udpcon:hover .reachability{display:none}
 #transports .script,#ntcpcon .script,#udpcon .script{margin:-4px 0 -6px;float:right;text-transform:capitalize;font-size:80%;font-weight:400;letter-spacing:normal;opacity:0;transition:ease .2s}
 #transportSummary th,#transportSummary td,#transportSummary .tablefooter td{padding:8px;width:20%}
 #transportSummary th:last-child,#transportSummary td:last-child,#transportSummary .tablefooter td:last-child{padding:8px;width:40%}
-#transportSummary th.in span,#transportSummary th.out span{width:16px;height:12px;display:inline-block;vertical-align:text-top;font-size:0;background:var(--in) no-repeat center center/12px}
-#transportSummary th.out span{background:var(--out) no-repeat center center/12px}
 #udpconnections .tablefooter:hover td{border-top:var(--border)}
 #udpconnections table i{font-weight:700;line-height:1.5;letter-spacing:.1em}
 #udpconnections table{overflow-x:auto}
@@ -981,13 +943,11 @@ td.ipv6{width:1%;max-width:24px}
 #profilelist .version{line-height:1.375;vertical-align:middle}
 #profilelist .viewprofile,#profilelist .configpeer{margin:1px}
 #profilelist .viewedit{padding:1px}
-#profilelist .nospeed{text-align:center}
 #floodfills td:empty::before,#ntcpconnections td:not(:last-child):empty::before,#udpconnections td:not(:last-child):empty::before,#profilelist td:empty::before,#tunnels .cells:empty::after{width:100%;display:inline-block;text-align:center;content:"\2013";opacity:.8}
 #profilelist td:nth-last-child(3) span,#profilelist td:nth-last-child(2) span{min-width:20px;display:inline-block;vertical-align:middle;text-align:center}
 #profilelist td:nth-child(7){width:unset;min-width:unset;text-align:center}
 #profilelist .lowlatency,#profilelist .highlatency{width:12px;min-width:0;display:inline-block;text-align:center;color:#373}
 #profilelist .highlatency{color:#900}
-#profilelist .nospeed{text-align:center}
 #view_profile h3{margin:10px auto 13px;position:relative;vertical-align:middle;border-width:1px;border-radius:0}
 #view_profile h3 a{letter-spacing:0;font-size:90%;text-transform:none}
 #view_profile .confignav{margin-bottom:0}
@@ -1010,9 +970,7 @@ a[href^="configpeer?peer"]:active::after{background:var(--edit_active) var(--cen
 #profile_defs{margin-bottom:9px}
 #profile_defs td{padding:5px}
 #profile_defs td:first-child{padding:3px 10px;width:5%;white-space:nowrap;text-align:right;border-right:var(--border_soft)}
-#profile_defs td:nth-child(2)::first-letter{text-transform:uppercase}
 #profile_defs td:last-child{white-space:normal;line-height:1.2}
-#profile_defs b{text-transform:capitalize}
 #profile_defs+hr{display:none}
 #profiles .percentBarOuter,#profiles .percentBarOuter,#profiles .percentBarText,#tunnels .percentBarOuter,#tunnels .percentBarOuter,#tunnels .percentBarText{display:inline-block;box-sizing:border-box;float:none}
 #profiles .percentBarOuter,#tunnels .percentBarOuter{height:16px;overflow:hidden}
@@ -1030,11 +988,9 @@ a[href^="configpeer?peer"]:active::after{background:var(--edit_active) var(--cen
 #capabilities_key table tr:first-child td{border-top:0}
 #capabilities_key table tr,#capabilities_key table td:first-child{border-left:0}
 #capabilities_key table td:first-child,#capabilities_key td:nth-child(3){width:1%;text-align:center}
-#capabilities_key td{padding:0}
 #capabilities_key td:nth-child(2),#capabilities_key td:nth-child(3){border-right:var(--border_soft)}
 #capabilities_key td:last-child{border-right:0}
 #capabilities_key table{margin:0;border:0;border-top:var(--border);border-bottom:var(--border)}
-#capabilities_key table td{padding:3px 5px}
 #capabilities_key a b,#capabilities_key span{padding:2px;border-radius:0;box-shadow:var(--highlight)}
 #profiles #capabilities_key,#profiles #capabilities_key tr,#profiles #capabilities_key td:last-child{border-right:0}
 #capabilities_key b{padding:1px 2px;min-width:16px;display:inline-block;text-align:center;text-transform:none;text-shadow:var(--textshadow);border-radius:2px;background:#002000}
@@ -1042,7 +998,6 @@ a[href^="configpeer?peer"]:active::after{background:var(--edit_active) var(--cen
 #floodfills td:empty,#tunnels .cells:empty{text-align:center;vertical-align:middle}
 #profiles span[hidden],#viewprofile[hidden]{display:none}
 #viewprofile.tabulated td,#viewprofile.tabulated th{box-shadow:var(--highlight)}
-#viewprofile.tabulated td:first-child{border-right:var(--border_softer)}
 #viewprofile.tabulated tr:nth-child(even) td{background:#000400}
 #viewprofile.tabulated tr:nth-child(odd) td{background:#000d00}
 #viewprofile.tabulated tr:hover td{background:#020}
@@ -1140,7 +1095,6 @@ form[action="/events"]>.formaction{margin-bottom:-11px;margin-right:-21px;margin
 #participating,#participating~h3{padding-bottom:8px}
 #peercount{position:relative;background:var(--hardhat) no-repeat 8px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
 #peercount img,#participating img{margin:0 0 -2px;padding:8px 6px 6px;vertical-align:middle;border:0}
-#refreshPage{cursor:pointer}
 #transitbypeer .infohelp{margin:12px 0 10px}
 #transitFast .tablewrap,#transitRecent .tablewrap{margin-bottom:9px}
 #transitSummary{margin-bottom:10px}
@@ -1172,7 +1126,6 @@ form[action="/events"]>.formaction{margin-bottom:-11px;margin-right:-21px;margin
 #tunnelPeerCount tbody tr td:not(.rih):not(.rbw),#transitSummary tbody tr td:not(.rih):not(.rbw){padding:4px;border:var(--border_softer)}
 #tunnelPeerCount tfoot td{padding:5px;font-size:90%;border-top:var(--border);background:#000}
 #tunnelPeerCount th:first-child,#tunnels #tunnelPeerCount td:first-child{border-left:var(--border)}
-#tunnelPeerCount th:first-child,#transitSummary th:first-child{font-size:0}
 #tunnelPeerCount th:first-child::before,#transitSummary th:first-child::before,#sessionBanned th.country::before{width:12px;height:10px;display:inline-block;vertical-align:middle;font-size:0;background:url(/themes/console/images/planet.svg) no-repeat left center/10px;content:""}
 #tunnelPeerCount tr:last-child td:not(.rih):not(.rbw),#transitSummary tr:last-child td:not(.rih):not(.rbw){border-bottom:var(--border)}
 .statusnotes td{padding:8px;border-top-width:2px!important;background:var(--th)}
@@ -1473,7 +1426,6 @@ th>img[src^="/imagegen"],.identicon{margin:0 0 0 3px;height:26px;width:26px;bord
 #leasesetdebug th,#leasesetsummary th{padding:8px 10px;line-height:1.5;word-spacing:.1em;letter-spacing:.08em;font-size:10pt;font-weight:700;text-transform:uppercase}
 #leasesetdebug th,#leasesetsummary th:first-child{white-space:nowrap;text-align:left}
 #leasesetdebug th:last-child,#leasesetsummary th:last-child{border-right:var(--border)}
-#leasesetsummary td:empty{display:none}
 #netdb .confignav{position:relative;z-index:9999}
 #netdb .netdbentry,#netdb .leaseset{margin-bottom:10px;width:100%;box-shadow:var(--border_table)}
 #netdb .netdbentry{margin:2px auto 14px;width:calc(100% - 6px)}
@@ -1615,16 +1567,10 @@ h3.sybils+div,h3.sybils+a[name]+table{margin-top:-1px}
 #sybilSearch input[type=text]{width:calc(50% - 66px)}
 #sybilSearch td:nth-child(2){text-align:left}
 #sybils_summary{padding:20px 24px 20px 58px;line-height:2;background:#000 var(--floodfill) no-repeat 18px center/28px}
-#sybilTask input[type=checkbox]{margin:14px 8px}
 #sybilTask{margin:31px 0 9px}
 #sybilTask .nowrap{padding:5px 0;margin:1px;height:48px;width:100%;display:inline-block;vertical-align:middle;background:#010}
 #sybilTask .nowrap:hover{box-shadow:none;background:#020}
-#sybilTask .nowrap::before{height:48px;display:inline-block;vertical-align:middle;content:""}
-#sybilTask .optionlist b{padding-right:5px;display:inline-block;min-width:220px;vertical-align:middle;text-align:right}
 #sybilTask .optionlist,#sybilTask .optionlist:hover{padding:1px 3px 1px 1px;text-align:left;border:0;box-shadow:none;background:#000;columns:500px 3;column-gap:2px}
-#sybilTask select,#sybilTask input{margin:6px}
-#sybilTask input[type=text]{width:80px}
-#sybilTask select{width:140px}
 #sybilTask td{padding:1px 2px 1px 0;padding:0;background:#000}
 #sybilTask th{padding-left:8px;text-transform:uppercase;letter-spacing:.1em;font-size:11pt;text-align:left}
 #sybil_totals{font-weight:400}
@@ -1646,7 +1592,6 @@ h3.sybils+div,h3.sybils+a[name]+table{margin-top:-1px}
 #bannedips table{margin-bottom:-1px}
 #bannedips table tr:last-child{border-bottom:var(--border)}
 #bannedips td,#permabanned td{box-shadow:none}
-#bannedips td{padding:0;width:50%;vertical-align:top}
 #bannedips table td{padding:5px 2px;text-align:center;border-top:var(--border_softer)}
 #permabanned,#banneduntilrestart{margin-top:-1px;border:0}
 #permabanned{margin-top:-1px;margin-bottom:9px}
@@ -1752,7 +1697,6 @@ h3.sybils+div,h3.sybils+a[name]+table{margin-top:-1px}
 #searchbar button,#searchbar select,#searchbar input[type=text]{margin-top:-2px;height:calc(100% + 6px);box-sizing:border-box;border-top:0;border-bottom:0}
 #searchbar button,#searchbar select{margin:-2px 0 0;box-shadow:inset 0 0 0 1px #151,inset 0 0 0 2px #000,inset 0 0 2px 2px #040,inset 0 0 0 3px #000}
 #searchbar button{padding:0 3px 0 0;position:absolute;right:-1px;top:-1px;font-size:0;width:38px;min-width:0;border:0;border-right:1px solid var(--border);border-radius:0 2px 2px 0;background:var(--search) var(--center)/14px,var(--btn);background-blend-mode:luminosity}
-#searchbar button:hover,#searchbar select:hover,#searchbar button:focus,#searchbar select:focus{box-shadow:var(--highlight)}
 #searchbar button:hover,#searchbar button:focus{background-blend-mode:normal}
 #searchbar button:active{background-size:12px;background-blend-mode:luminosity}
 #searchbar button:active{box-shadow:var(--btn_shadow_active)}
@@ -1805,7 +1749,6 @@ td.optionsave,.buckets,.formaction,#certs h4,#certs p,#certs textarea,#config_ad
 #config_advanced td.optionsave,#config_bandwidth td.optionsave,#config_clients .formaction,#config_homepage .formaction,#config_i2cp td.optionsave,#config_keyring .optionsave,#config_logging td.optionsave,#config_network td.optionsave,#config_peers .configtable tr:last-child td,#config_peers .configtable tr:nth-child(4) td,#config_service .formaction,#configstats tr.tablefooter,#config_summarybar .formaction,#config_ui .formaction,#graphing.formaction,#config_update tr:nth-child(2),#config_update tr.tablefooter,#pluginconfigactions.formaction,#reseedconfig td.optionsave,#sidebarconf tr:last-child,#sybilTask .optionsave,#tunnelconfigsave.formaction,#webappconfigactions.formaction{background:var(--h3),var(--footer);background-size:2px,100%}
 #externali2cp tr,#config_update tr,#joinfamily tr,#manualreseed tr,#netconfig tr,#newfamily tr:last-child,#plugininstall,#plugininstall2,#reseedconfig tr{box-shadow:var(--bevel_cell);background:none}
 #configstats tr.tablefooter td.optionsave,#sidebarconf tr:last-child td,#config_update tr.tablefooter td{background:#0000}
-#externali2cp input[name="port"]{margin-left:6px}
 #externali2cp td{padding:5px}
 #netconfig .suboption,#externali2cp .suboption{padding-top:3px;padding-bottom:3px}
 #netconfig td.infohelp,#reseedconfig td.infohelp{box-shadow:var(--bevel_cell);background:#000 var(--infohelp) no-repeat 15px center/32px}
@@ -1864,7 +1807,6 @@ td.optionsave,.buckets,.formaction,#certs h4,#certs p,#certs textarea,#config_ad
 #configstats .tablefooter:last-child td{text-align:right;background:#000}
 #configstats td b{color:var(--ink)}
 #configstats input.optbox{display:none}
-#config_stats #graphchoice{margin-bottom:-2px}
 #enablefullstats{margin-top:5px;padding:20px 24px 20px 58px;border:var(--border);background:var(--stats) no-repeat 15px center/28px,var(--msg)}
 #enablefull td{background:var(--th)}
 #enablefull td:last-child{width:1%;white-space:nowrap}
@@ -1873,8 +1815,6 @@ td.optionsave,.buckets,.formaction,#certs h4,#certs p,#certs textarea,#config_ad
 #configstats .graphableStat td{padding:4px 6px;white-space:normal}
 #configstats label{position:relative;font-size:90%}
 #configstats label::after{padding:4px 8px;position:absolute;top:-26px;left:-20px;z-index:10;display:none;white-space:nowrap;font-size:110%;color:#eeb;border:var(--border_badge);border-radius:1px;box-shadow:0 0 1px 1px #000;background:#000;content:attr(data-tooltip)}
-#configstats label:hover::after{display:inline-block}
-#statconfig{margin:0 auto 10px}
 #configstats .graphableStat td{padding:5px 4px;display:flex;flex-wrap:wrap;width:100%}
 #configstats label{margin:-1px 1px}
 #configstats label::after{font-size:95%}
@@ -2074,7 +2014,6 @@ tr.addnew,tr.addnew:hover{border-top:var(--border);background:#000800}
 #langui{margin:7px -8px -15px;padding:5px;border:var(--border);background:#000}
 #submitconsolepass{padding: 8px 5px 5px}
 #themeoptions{margin:0 -7px 5px;padding:8px 10px 8px 5px;position:relative;top:8px;clear:both;border-top:var(--border);border-bottom:var(--border);background:#000800}
-#themeoptions br{display:none}
 #themeoptions input,#enablefull input{margin:1px 10px 1px 2px}
 #themeoptions label,#enablefull label{margin:4px 0 4px 6px;padding:10px;width:calc(50% - 28px);min-width:400px;display:inline-block;white-space:nowrap;border-radius:4px;box-shadow:var(--bevel);background:var(--tr)}
 #themeoptions label:hover,#enablefull label:hover{box-shadow:var(--outline),var(--highlight),0 0 2px 1px #f60}
@@ -2101,18 +2040,14 @@ form[action="/createreseed"]>h3{margin-bottom:-13px;padding:10px;word-spacing:.1
 #reseedconfig tr:nth-child(2) br{display:none}
 #reseedconfig tr:nth-child(2) label{margin-right:10px;white-space:nowrap}
 #reseedconfig td:first-child{line-height:1.2}
-#reseedconfig .optbox[type=checkbox]{vertical-align:sub}
-#config_reseed .reload,#config_reseed .download{float:left}
 #config_reseed .download{margin-left:8px}
 #config_reseed .optionsingle{margin:0;background:#010}
 #config_reseed .optionsingle:hover{border:var(--border);box-shadow:var(--option_highlight);transition:ease box-shadow .5s}
 #config_reseed .optionsingle.optiontextarea textarea{margin:7px 6px;padding:2px 5px;width:calc(100% - 12px);height:90px;min-height:90px}
 #resetreseed{padding:5px 5px 0 0}
 #reseedconfig th label,#config_update th label{vertical-align:text-top}
-#reseedconfig .nowrap b,#externali2cp .nowrap b{margin:0 3px 0 5px;min-width:120px;display:inline-block;text-align:right}
 #reseedconfig th[colspan="2"],#config_update th[colspan="2"]{padding:8px;vertical-align:middle}
 #reseedconfig th label,#config_update th label{margin-right:10px}
-#reseedconfig td:first-child label{white-space:nowrap;display:inline-block}
 #reseed_urlselection.optionsingle,#reseedproxytype{columns:3 auto;column-gap:1px}
 #reseed_urlselection.optionsingle,#reseedproxytype,#config_reseed .optionlist:hover,#graphs .optionlist:hover,#config_network .optionlist:hover,#config_i2cp .optionlist:hover{background:#000}
 #reseedproxysslhostport.optionlist,#reseedproxysslhostport.optionlist:hover{margin:1px -1px 0;padding:0;border:1px solid #000;border-top:0;border-bottom:0}
@@ -2144,20 +2079,14 @@ form[action="/createreseed"]>h3{margin-bottom:-13px;padding:10px;word-spacing:.1
 #defaultswork{margin-bottom:11px;padding:15px 10px 15px 45px}
 #upnpconfig,#ipchange,#ipv6config,#tcpconfig,#confignotes,#defaultswork{margin-top:-12px;margin-bottom:-13px;padding:10px}
 #confignotes{margin-bottom:-21px;padding:20px 24px 20px 58px;background:var(--infohelp) no-repeat 15px center}
-#netconfig tr:first-child td.infohelp{background-image:url(/themes/console/images/networkconfig.svg)}
 #netconfig .optbox{margin:8px 6px;display:inline-block}
-#netconfig input[type=text]{transition:ease width .1s;will-change:transform}
-#netconfig input[name*="ost"]{width:250px}
-#netconfig .optbox:not(:checked)+input[type=text][name="ntcphost"]:not(:focus),#netconfig .optbox:not(:checked)+input[type=text][name="udpHost1"]:not(:focus){width:140px;min-width:140px;transition:ease width .1s}
 #netconfig tr,#config_update tr,#config_reseed tr{background:#000}
 #config_update td,#config_reseed td,#config_plugins td{border-top:var(--border)}
-#netconfig tr:nth-last-child(3) .optionlist{margin-bottom:-1px}
 #reseedconfig th.options,#config_update th.options{padding-left:3px}
-#netconfig label,#externali2cp .optionlist label,#externali2cp .nowrap,#reseedconfig .nowrap,#newsupdateconfig .nowrap,#updatehelper .nowrap,#updateProxyHostPort .nowrap,#config_update .nowrap,#manualreseed .nowrap,#graphs .nowrap{min-width:480px;width:calc(100% - 11px);display:inline-block;margin:1px 0;padding:2px 5px 0;background:#010;line-height:1}
+#netconfig label,#externali2cp .optionlist label,#externali2cp .nowrap,#reseedconfig .nowrap,#newsupdateconfig .nowrap,#updatehelper .nowrap,#updateProxyHostPort .nowrap,#config_update .nowrap,#manualreseed .nowrap,#graphs .nowrap{margin:1px 0 -3px;padding:2px 5px 3px;min-width:480px;width:calc(100% - 11px);display:inline-block;line-height:1;background:#010}
 #netconfig label>b{margin-left:6px}
 #netconfig label:hover,#externali2cp .optionlist label:hover,#externali2cp .optionlist .nowrap:hover,#updateHelper .optionlist .nowrap:hover,#updateProxyHostPort .optionlist .nowrap:hover,#config_update .nowrap:hover,#reseedconfig .nowrap:hover,#reseed_urlselection label:hover,#config_reseed .optionsingle.optiontextarea:hover{background:#002500}
 #externali2cp .optionlist label::before,#externali2cp .optionlist .nowrap::before,#netconfig label::before,#reseedconfig .nowrap::before,#manualreseed .nowrap::before,#graphs .nowrap::before{min-height:48px}
-#externaltcp{padding:0}
 
 /* advanced */
 input[name="ff"]+br{display:none}
@@ -2174,13 +2103,8 @@ input[type=hidden]+p+p{margin-top:20px;margin-bottom:-21px;padding:10px;border:v
 #advconf.readonly th{padding:6px 8px;border-bottom:var(--border_soft)}
 #advconf.readonly .section th{position:relative;border-top:var(--border);border-bottom:var(--border);transition:ease color .15s}
 #advconf.readonly .section th::after{margin-top:3px;width:10px;height:10px;float:right;background:var(--dropdown);transform:rotate(-90deg);content:""}
-#advconf.readonly .section th:hover::after{background:var(--dropdown_hover)}
-#advconf.readonly .section.active th{padding-left:13px}
 #advconf.readonly .section.active th::before{display:block;position:absolute;top:0;bottom:0;left:0;width:5px;background:#242;content:""}
-#advconf.readonly .section.active th::after{transform:none}
 #advconf.readonly td:not(.infohelp){padding:5px 8px;line-height:1.2;font-family:var(--monospaced);font-weight:600;box-shadow:0 0 0 1px #000 inset}
-#advconf.readonly td:not(.infohelp):first-child{width:1%;white-space:nowrap;border-right:var(--border_softer)}
-#advconf.readonly td:nth-child(2){word-break:break-all}
 #advconf.readonly .section+tr td{border-top:var(--border)}
 #advconf .configline:hover td:not(:focus):not(.delete),#advconf #addNew td:hover td:not(:focus):not(.delete){background:#020}
 #advconf .configline td,#advconf #addNew td{padding:5px 8px;line-height:1.2;vertical-align:top;border:var(--border_soft);box-shadow:var(--highlight),5px 5px 3px #0008 inset;outline:none;background:linear-gradient(180deg,#000a,#0108)}
@@ -2244,7 +2168,6 @@ input[type=hidden]+p+p{margin-top:20px;margin-bottom:-21px;padding:10px;border:v
 #tunnelconfig .inbound,#tunnelconfig .outbound{padding-left:30px;width:auto;height:auto;display:table-cell;background:var(--in) no-repeat 10px center/14px,var(--th)}
 #tunnelconfig .outbound{background:var(--out) no-repeat 10px center/14px,var(--th)}
 #tunnelconfig th:not(.th_title)[colspan="4"]{padding:12px 10px 12px 34px;text-transform:none;letter-spacing:0;word-spacing:0;text-shadow:var(--textshadow);background:var(--infowarn) no-repeat 10px center,linear-gradient(180deg,rgba(128,128,128,.05),rgba(0,0,0,.3)),repeating-linear-gradient(180deg,#300 2px,#100 4px);background-size:18px,100%,100% 4px}
-#tunnelconfig th:not([colspan="4"]):first-child,#tunnelconfig th:not([colspan="4"]):last-child{width:30%}
 #tunnelconfig td:first-child{text-align:right;font-weight:700;white-space:nowrap}
 #tunnelconfig input[type=text]{margin:6px 16px 6px 0;width:calc(100% - 4px)}
 #tunnelconfigsave{margin-top:0;border-top:var(--border)}
@@ -2415,7 +2338,6 @@ html.hasCollapsedElement #plugmanage{display:none}
 #bandwidthconfig tr:nth-child(2) .net_bwrate::before{background:url(/themes/console/images/inbound.svg) var(--center)}
 #bandwidthconfig tr:nth-child(3) .net_bwrate::before,#bandwidthconfig tr:nth-child(4) .net_bwrate::before{background:url(/themes/console/images/outbound.svg) var(--center)}
 #bandwidthconfig tr:nth-last-child(n+3) td{background-color:#000800}
-#config_bandwidth tr:nth-last-child(2) .infohelp b{margin-right:-1px;font-size:120%}
 
 /* update */
 #checkforupdates{text-align:center}
@@ -2431,9 +2353,7 @@ html.hasCollapsedElement #plugmanage{display:none}
 #config_update input[type=text]:read-only{pointer-events:none}
 #config_update textarea{height:76px;min-height:32px}
 #config_update textarea{margin:6px 0 6px 10px;padding:3px 5px;height:76px;min-height:76px}
-#config_update .optiontextarea .nowrap::after{content:none}
 #config_update .optiontextarea .nowrap b{margin-top:-18px;margin-bottom:-28px;height:76px;vertical-align:middle}
-#config_update .suboption label[for="newsThroughProxy"]{margin-right:20px}
 #config_update b.suboption{padding:3px 8px 4px 10px}
 #config_update .suboption .optbox{margin:-2px 3px 0 -5px}
 #config_update h3.tabletitle{margin-bottom:-2px}
@@ -2445,12 +2365,10 @@ html.hasCollapsedElement #plugmanage{display:none}
 #updateHelper .nowrap::after,#updateProxyHostPort .nowrap::after,#config_update .nowrap::after{min-height:42px}
 #config_update .optionsave{border-bottom:var(--border)}
 #miscConfig:not(:checked)+label.tabletitle{margin-bottom:-3px;background:var(--h1);background-size:2px,100% 4px,100%,256px;background-repeat:repeat,repeat,no-repeat,repeat}
-#miscConfig+label.tabletitle:hover{color:var(--hover)}
 #miscConfig+label.tabletitle::after{width:12px;display:inline-block;height:12px;position:absolute;right:10px;top:calc(50% - 6px);background:var(--dropdown);content:""}
 #miscConfig+label.tabletitle:hover::after{width:12px;display:inline-block;height:12px;position:absolute;right:10px;top:calc(50% - 6px);background:var(--dropdown_hover);content:""}
 #miscConfig:not(:checked)+label.tabletitle::after{width:12px;display:inline-block;height:12px;position:absolute;right:10px;top:calc(50% - 6px);background:var(--dropdown);content:"";transform:rotate(-90deg)}
 #miscConfig:not(:checked)+label.tabletitle:hover::after{width:12px;display:inline-block;height:12px;position:absolute;right:10px;top:calc(50% - 6px);background:var(--dropdown_hover);content:"";transform:rotate(-90deg)}
-#miscConfig:not(:checked)~#newsupdateconfig{display:none}
 
 /* reseed */
 #reseedconfig td{width:50%}
@@ -2524,7 +2442,6 @@ a[href^="/netdb"]:hover span{color:var(--hover)}
 #debug .skm_key td:first-child b{color:var(--ink)}
 #debug ul,#debug li{margin:0;text-align:left}
 #debug ul,.debug_targetinfo{columns:400px 2;column-rule:var(--border_soft);column-gap:30px}
-#debug .tx_header th::before{background:url(images/favicon.svg) no-repeat center center/20px}
 #debug .tab a{width:unset}
 #debug #tx_summary .infohelp{margin:15px auto 24px}
 #debug #tx_summary hr+h2{margin-top:10px!important}
@@ -2577,7 +2494,6 @@ a[href^="/netdb"]:hover span{color:var(--hover)}
 
 /* reseed help ordered list */
 #reseedhelp ol{display:block;margin-right:30px}
-#reseedhelp ol ul li{list-style-type:square}
 #reseedhelp ol li{list-style-type:decimal;display:list-item}
 #reseedhelp ol ul li:first-child{margin-top:5px}
 #reseedhelp ol ul li:last-child{margin-bottom:-10px}
@@ -2631,10 +2547,8 @@ a[href^="/netdb"]:hover span{color:var(--hover)}
 
 /* routerinfo */
 #routerinfo p{padding:0;margin:10px -5px 5px;border:0;filter:none}
-#routerinfo table{margin:0}
 #routerinfo a{margin:-3px 5px -3px 0;padding:3px 10px;display:inline-block;white-space:nowrap;font-size:smaller}
 #routerinfo td{padding:8px 4px;width:25%;border-bottom:var(--border)}
-#routerinfo td:first-child,#routerinfo td:nth-child(3){text-align:right;white-space:nowrap}
 #routerinfo td:nth-child(2):not([colspan]){white-space:nowrap;border-right:var(--border)}
 #routerinformation{padding-bottom:12px}
 #routerinformation h3{margin-bottom:-2px;background:var(--title)}
@@ -2677,14 +2591,12 @@ table[id$="logs"] ul{margin:-6px 12px -5px -18px}
 #bugreports{margin-top:11px}
 #bugreports td{padding:20px 24px 20px 58px;background:var(--infohelp) no-repeat 15px center}
 #criticallogs{margin-bottom:10px}
-#criticallogs tr:first-child{display:none}
 #criticallogs .logwrap td ,#routerlogs .logwrap td,#eventlogs td,#wrapperlogs .logwrap td{padding:5px 10px;font-weight:400;border-top:var(--border)}
 #criticallogs ul{margin:-6px -11px;border:var(--border)}
 #criticallogs ul:empty{display:none}
 #critLogsHead{margin-bottom:-2px}
 #enviro #revision{padding-left:16px;background:var(--gitlab) no-repeat left center/14px}
 #errorCount{margin:-2px 0 -2px 3px;padding:2px 5px;min-width:12px;display:inline-block;font-size:90%;box-shadow:var(--bevel);background:var(--badge)}
-.tab:hover #errorCount{display:none}
 #logs a.configure:active::after{transform:rotate(90deg);transition:linear transform .2s}
 #logs a.delete{margin-left:8px}
 #logs a.delete:hover::after{background:var(--close_hover) var(--center)/14px}
@@ -2697,7 +2609,6 @@ table[id$="logs"] ul{margin:-6px 12px -5px -18px}
 #logs #enviro:hover td{color:#9d0;border-top:1px inset #0000;border-bottom:1px inset #0000;border-right:1px inset #0000;box-shadow:none;background:#010}
 #logs #eventlogLink{margin-right:7px;display:none;font-size:0;border-bottom:0;background:none}
 #logs #eventlogLink::after{width:18px;height:16px;display:none;float:right;background:url(/themes/console/images/logs.svg) var(--center)/14px;content:"";filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000)}
-#logs #eventlogLink:hover::after{transform:scale(1.2)}
 #logs h3 a{margin:-8px 0;padding:10px 2px 9px 10px;border-left:var(--border)}
 #logs h3 a:first-of-type::after{margin-right:-3px}
 #logs h3{margin-bottom:-2px}
@@ -2709,11 +2620,9 @@ table[id$="logs"] ul{margin:-6px 12px -5px -18px}
 #logs li:last-child{border-bottom:1px solid #001800}
 #logs li:hover{text-shadow:var(--textshadow);box-shadow:inset 0 0 0 1px rgba(192,192,0,.4),inset 0 0 0 2px #000;border-color:rgba(192,192,0,.4);background:repeating-linear-gradient(90deg,rgba(0,0,0,.3) 2px,rgba(96,96,0,.3) 4px),repeating-linear-gradient(180deg,#002800 2px,#010 4px);background-size:4px 100%,100% 4px}
 #logs li::before{margin-left:0;margin-right:5px;content:"";display:inline-block;width:6px;height:6px;vertical-align:calc(1px);color:#777;border-radius:50%;filter:saturate(1);transform:none;animation:linear ping .1s}
-#logs li a:not(:hover){color:inherit}
 #logs li a[href^="/netdb?ip"]::before{width:14px;background:url(/themes/console/images/globe.svg) no-repeat center center/14px}
 #logs li a[href^="/netdb?l="]::before{margin:0 1px 0 -3px;white-space:nowrap;background:var(--key) no-repeat center center/12px}
 #logs li a[href^="/netdb?r="]::before{background:var(--client) no-repeat center center/16px}
-#logs li a.isFF[href^="/netdb?r="]::before{background:var(--floodfill) no-repeat center center/16px}
 #logs li:hover span{text-shadow:none;box-shadow:none}
 #logs li a:not([href*="?port"])::before{margin:0 3px 0 0;width:16px;height:16px;display:inline-block;vertical-align:text-bottom;content:"";mix-blend-mode:luminosity}
 #logs .nologs{padding:5px 10px 7px}
@@ -2738,7 +2647,6 @@ table[id$="logs"] ul{margin:-6px 12px -5px -18px}
 #toggleRefresh.disabled:hover{background:var(--start_hover) no-repeat center center/14px}
 #refreshPeriod,#logFilter{width:auto;display:none;float:right;transform:scale(80%)}
 #refreshPeriod{margin:-10px 0}
-#routerlogs tr:first-child:hover #refreshPeriod,#refreshPeriod:focus-within{margin:-26px -14px -4px 0;display:block!important}
 #logFilter{margin:-6px -10px -6px 0;display:block}
 #logFilterInput{margin:-1px -2px -1px 0;padding-left:30px;width:160px;min-width:0;caret-color:var(--ink)!important;background:#000 var(--filter) no-repeat 8px center/16px;background-blend-mode:luminosity}
 #logRefreshInterval{margin:-1px -2px -1px 0;padding-left:28px;width:80px;background:#000 var(--refresh) no-repeat 6px center/16px}
@@ -2820,7 +2728,6 @@ body.hasExpandedElement #configinfo tr.config:not(.expanded) th{color:#770;trans
 #fullhistory a::before{width:19px;height:20px;display:inline-block;vertical-align:middle;background:var(--eye) no-repeat left 45%/16px;content:""}
 #fullhistory a:hover::before{background-image:var(--eye_hover)}
 #fullhistory{margin-top:-14px;margin-bottom:10px;padding:10px;position:relative;z-index:999;text-align:right;border:var(--border);background:#000}
-#glossary b{font-size:110%}
 #help #advancedsettings{padding:0 15px 10px}
 #help #advancedsettings h2{margin:-1px -16px 15px}
 #help #configinfo .infowarn{padding:7px 10px 7px 36px;border:0;border-bottom:1px solid #000;box-shadow:none;background-size:20px}
@@ -2904,7 +2811,6 @@ h2#jsonrpc{padding-left:38px;background:url(../images/i2cp.svg) no-repeat 10px c
 #portfaq th{padding:8px 5px;text-align:left}
 #portfaq th[colspan="3"]{padding:8px 10px;text-align:left;word-spacing:.1em;letter-spacing:.08em;font-size:10.5pt;border-top:0}
 #portfaq td[colspan="3"]{font-weight:400}
-#portfaq td:nth-child(2){white-space:nowrap}
 #portfaq td:not(.infohelp):first-child{padding-left:10px}
 #portfaq td:not(.infohelp):last-child,#portfaq td[colspan="3"]{padding-right:10px;text-align:justify}
 
@@ -2984,7 +2890,6 @@ svg.spark{position:relative;border:var(--border);background:linear-gradient(180d
 #dns{padding:0;min-width:650px}
 #i2psnarkframe{margin-bottom:-2px}
 #i2ptunnelframe{margin:1px auto -1px 3px;width:calc(100% - 4px)}
-iframe{height:0}
 iframe.iframed{margin:15px 0 0}
 #jsRequired{margin:20px!important}
 #tunnelmgr #jsRequired{margin:20px 10px!important}
@@ -3244,7 +3149,6 @@ h4 span[style="float:right;"] .unbold{max-width:300px}
 #jardump th:nth-child(3),#jardump th:nth-child(4),#jardump th:nth-child(5),#jardump th:nth-child(6),#jardump td:nth-child(3),#jardump td:nth-child(4),#jardump td:nth-child(5),#jardump td:nth-child(6){display:none}
 #netdblookup input[type=text]{min-width:0}
 #netdblookup td:nth-child(even){width:auto}
-#reseedconfig tr:nth-child(3) td label{padding:5px 4px 5px 0;width:calc(100% - 4px)}
 #sb_wrap{position:absolute}
 span.inbound,span.outbound{background-size:12px}
 table:not(:first-of-type).netdbentry th:first-child,table:not(:first-of-type).netdbentry td:first-child,#netdb table:not(:first-of-type).netdbentry td:first-child b{width:0;min-width:0;max-width:0}
@@ -3263,8 +3167,6 @@ table:not(:first-of-type).netdbentry tr:nth-child(2) td:nth-child(2)::before{dis
 @media (max-width:900px){
 th{font-size:8pt}
 .tunneldisplay .cells{padding:4px 2px}
-#ntcpconnections th:last-child{font-size:0}
-#ntcpconnections th:last-child::before{content:var(--err)}
 #ntcpconnections td:last-child{width:24px;white-space:nowrap}
 }
 
@@ -3276,7 +3178,6 @@ th{font-size:8pt}
 #singleLS+.leaseset .ls_crypto{columns:4 380px}
 #terms{padding:5px 0 15px;columns:2 auto;column-gap:35px;column-rule:1px solid #020}
 #terms p{break-inside:avoid}
-#terms p:first-child{margin-top:0}
 }
 
 @media (min-width:1280px){
@@ -3358,6 +3259,7 @@ span#newtab{margin-top:4px}
 #applinks,#help h3,#sitelinks,#sybilTask th{font-size:12pt}
 #banlist li,#banlist li:first-child{min-height:52px}
 #banlist+h3.tabletitle{margin-bottom:-2px}
+#browseronstart + p.infohelp{padding:30px 24px 10px 58px;min-height:37.5px}
 #certs.main p+p:empty+h4{margin-top:-15px}
 #clock{margin-left:-1px}
 #consolepass input[name="name"],#consolepass input[name="name"]:focus,#consolepass input[name="nofilter_pw"],#consolepass input[name="nofilter_pw"]:focus,#externali2cp input[name="nofilter_pw"],#externali2cp input[name="nofilter_pw"]:focus{padding:7px 9px 7px 25px;background-position:6px center}
