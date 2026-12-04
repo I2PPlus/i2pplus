@@ -368,6 +368,14 @@ class Connection {
      * ~200ms.  Written on the router callback thread, read on itself.
      */
     private volatile long _lastSoftFailRetransmit;
+
+    /**
+     * How many No LeaseSet statuses the router has reported for this connection.
+     * Counted apart from the soft-failure retransmit pacing because it decides when
+     * a connect stops being worth attempting, not when the next resend may run.
+     * Written on the router callback thread, read on itself.
+     */
+    private final AtomicInteger _noLeaseSetStatuses = new AtomicInteger();
     /** Connection event. */
     private final ConEvent _connectionEvent;
     /** Retransmit event. */
@@ -903,6 +911,27 @@ class Connection {
     /** Accurate error set when an outbound SYN is never acknowledged within its retransmit budget.
      *  @since 0.9.71+ */
     static final String ERR_SYN_NOT_ACKNOWLEDGED = "Connection timed out: SYN not acknowledged";
+
+    /**
+     * Accurate error set when the router reported, repeatedly, that it has no
+     * LeaseSet for the destination: nothing was ever put on the wire for the peer
+     * to acknowledge, so reporting a SYN timeout blames the peer for this router's
+     * missing routing information.
+     *
+     * @since 0.9.72+
+     */
+    static final String ERR_NO_LEASESET = "Connection failed: No LeaseSet for destination";
+
+    /**
+     * How many No LeaseSet reports a connection that has never been acknowledged
+     * tolerates before the connect is abandoned. Enough for the router to run a
+     * LeaseSet search and hold the send through it, and no more: 56% of the failed
+     * connects in one 62-minute window were this status repeating, at 9.4 SYNs and
+     * 16-61s per connect, none of which reached the peer.
+     *
+     * @since 0.9.72+
+     */
+    static final int NO_LEASESET_STATUS_LIMIT = 3;
 
     /** Accurate error set when an established data packet exceeds its retransmit limit.
      *  @since 0.9.71+ */
@@ -4229,6 +4258,53 @@ class Connection {
     }
 
     /**
+     * Record one No LeaseSet status from the router, and decide whether this
+     * connect should be abandoned rather than resent.
+     * <p>The router holds a client message while it searches for the destination's
+     * LeaseSet, so a second and third report are the search failing again, not a
+     * transient gap. At the limit the connect ends with {@link #ERR_NO_LEASESET} -
+     * the accurate reason, which the SYN give-up path otherwise hides behind
+     * "SYN not acknowledged" - and the destination is recorded as a path failure so
+     * the per-destination cooldown applies to the next attempt.
+     *
+     * @return true if the connect was abandoned, so the caller must not resend
+     * @since 0.9.72+
+     */
+    boolean reportNoLeaseSetStatus() {
+        int reports = _noLeaseSetStatuses.incrementAndGet();
+        _context.statManager().addRateData("stream.con.noLeaseSetStatus", 1);
+        if (!noLeaseSetAbandonsConnect(reports, _highestAckedThrough.get() >= 0,
+                                       NO_LEASESET_STATUS_LIMIT)) {
+            return false;
+        }
+        _context.statManager().addRateData("stream.con.noLeaseSetAbandoned", 1);
+        if (_connectionError == null) {setConnectionError(ERR_NO_LEASESET);}
+        _log.warnThrottled("noLeaseSet-" + remoteTag(),
+                           "Connect abandoned to " + getRemotePeerString() +
+                           " -> No LeaseSet for the destination * Reports: " + reports);
+        recordPathFailure();
+        disconnect(false);
+        return true;
+    }
+
+    /**
+     * Pure decision: has this connection been told often enough that the router has
+     * no LeaseSet for the destination to stop attempting the connect?
+     * <p>An established connection is left alone: the status describes a send that
+     * could not be routed, and a connection already carrying acknowledged data has
+     * a LeaseSet that works.
+     *
+     * @param reports No LeaseSet statuses reported on this connection so far
+     * @param established true once the peer has acknowledged any data
+     * @param limit how many reports a not-yet-established connection tolerates
+     * @return true if the connect should be abandoned
+     * @since 0.9.72+
+     */
+    static boolean noLeaseSetAbandonsConnect(int reports, boolean established, int limit) {
+        return !established && reports >= limit;
+    }
+
+    /**
      * This sends all 'normal' packets (acks and data) for the first time.
      * Retransmits are done in ResendPacketEvent below.
      * Resets, pings, and pongs are done elsewhere in this class,
@@ -5839,6 +5915,7 @@ class Connection {
         if (rv == null || rv.isEmpty()) {return "No cause recorded on the connection";}
         if (ERR_RETRANSMIT_LIMIT.equals(rv)) {return "Retransmission limit reached";}
         if (ERR_SYN_NOT_ACKNOWLEDGED.equals(rv)) {return "SYN not acknowledged";}
+        if (ERR_NO_LEASESET.equals(rv)) {return "No LeaseSet for the destination";}
         if (ERR_CONNECTION_REFUSED.equals(rv)) {return "Closed by remote before establishment";}
         if (ERR_CONNECTION_TIMED_OUT.equals(rv)) {return "Timed out while connecting";}
         return rv;
