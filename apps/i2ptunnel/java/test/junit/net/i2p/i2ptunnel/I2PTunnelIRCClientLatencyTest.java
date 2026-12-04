@@ -59,17 +59,21 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * The resend ceiling is the same 320s window counted in resends, not a
-     * second figure to keep in step by hand: streaming's derived ceiling,
-     * four times the 30-send connect budget, is worth about 120s at the
-     * measured one resend per second - the bound that was closing these
-     * streams.
+     * The resend ceiling is four times the 320s tolerance counted in sends, so
+     * it stays clear of every liveness bound instead of racing them. At the
+     * measured one resend a second, one send per second of tolerance lands the
+     * cap in the same 320s as the socket read timeout - and 49 sessions were
+     * closed by that counter before it moved.
      */
     @Test
-    public void testEstablishedResends_MatchesTheTolerance() {
-        assertEquals(320, I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS);
-        assertEquals(I2PTunnelIRCClient.IRC_LATENCY_TOLERANCE_MS / 1000L,
+    public void testEstablishedResends_ClearOfTheLivenessBounds() {
+        assertEquals(1280, I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS);
+        assertEquals(4 * I2PTunnelIRCClient.IRC_LATENCY_TOLERANCE_MS / 1000L,
                      I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS);
+        // the counter has to outlast the read timeout, or the counter is what
+        // ends the session
+        assertTrue(I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS >
+                   I2PTunnelIRCClient.readTimeoutMs(null) / 1000L);
     }
 
     /**
@@ -84,7 +88,7 @@ public class I2PTunnelIRCClientLatencyTest {
         String resends = I2PTunnelIRCClient.PROP_ESTABLISHED_MAX_RESENDS;
         assertEquals("320000", opts.getProperty(giveup));
         assertEquals("320000", opts.getProperty(silence));
-        assertEquals("320", opts.getProperty(resends));
+        assertEquals("1280", opts.getProperty(resends));
     }
 
     /**

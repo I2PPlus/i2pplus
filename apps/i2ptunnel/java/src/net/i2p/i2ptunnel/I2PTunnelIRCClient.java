@@ -281,21 +281,24 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     static final long IRC_LATENCY_TOLERANCE_MS = 320 * 1000L;
 
     /**
-     * How many times one packet of an established IRC stream may be resent
-     * before the stream is dropped (320 sends).
-     * <p>Streaming derives this ceiling from the connect-phase budget - four
-     * times 30 sends - and that is what ended the IRC connections measured on a
-     * live router: 122 sends of one head-of-line packet in 128 seconds, about one
-     * resend a second, the floor the retransmit timer settles at once the RTO has
-     * backed off. Four times 30 is therefore worth barely two minutes, not the
-     * 320s of silence an IRC path is allowed above, so the two bounds disagreed
-     * and the shorter one won. One send per second of tolerance makes them the
-     * same window; a path resending that long without any forward ACK is gone.
+     * How many times one packet of an established IRC stream may be resent before
+     * streaming drops the stream (1280 sends).
+     * <p>This is not a liveness bound, and measured over 15.5 hours it never saved
+     * a session either: 49 IRC sessions were closed by "Established retransmit
+     * budget exhausted, closing * Sends: 122 * Cap: 120", and after the ceiling
+     * moved to 320 the same sessions were closed by the socket read timeout at the
+     * same rate. The cap only binds a stream that has already acknowledged data,
+     * so what it ends is a working session with one hole in it.
+     * <p>A head-of-line packet is resent about once a second once the RTO has
+     * backed off, so one send per second of tolerance lands the cap in the same
+     * 320s as the read timeout, and whichever fires first is what names the
+     * teardown. Four times that keeps the counter clear of every liveness bound, so
+     * what ends a session is the peer going silent, not a send count.
      *
      * @since 0.9.72+
      */
     static final int IRC_ESTABLISHED_MAX_RESENDS =
-            (int) (IRC_LATENCY_TOLERANCE_MS / 1000L);
+            (int) (4 * IRC_LATENCY_TOLERANCE_MS / 1000L);
 
     /**
      * Client option key for the wall-clock bound an established stream may hold an
@@ -328,13 +331,13 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     static final String PROP_ESTABLISHED_MAX_RESENDS = "i2p.streaming.establishedMaxResends";
 
     /**
-     * Raises the three streaming teardown bounds an IRC session trips to
-     * {@link #IRC_LATENCY_TOLERANCE_MS} - the two time bounds to that window,
-     * and the per-packet resend ceiling to {@link #IRC_ESTABLISHED_MAX_RESENDS}
-     * sends, the same window counted in resends. A value the operator set in
-     * i2ptunnel.config wins outright and is left alone. Package-visible, and it
-     * touches nothing but its argument, so the keys and the non-overriding rule
-     * are testable without a tunnel.
+     * Raises the three streaming teardown bounds an IRC session trips: the two
+     * time bounds to {@link #IRC_LATENCY_TOLERANCE_MS}, and the per-packet resend
+     * ceiling to {@link #IRC_ESTABLISHED_MAX_RESENDS} sends - four times that
+     * window counted in resends, so the counter never becomes the bound that ends
+     * the session. A value the operator set in i2ptunnel.config wins outright and
+     * is left alone. Package-visible, and it touches nothing but its argument, so
+     * the keys and the non-overriding rule are testable without a tunnel.
      *
      * @param opts the tunnel's client options, modified in place, non-null
      * @since 0.9.72+
