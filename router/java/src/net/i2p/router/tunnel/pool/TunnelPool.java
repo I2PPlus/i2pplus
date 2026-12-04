@@ -3971,40 +3971,8 @@ public class TunnelPool {
         if (goodTunnels.size() > wantedLeases) {
             goodTunnels = new ArrayList<>(goodTunnels.subList(0, wantedLeases));
         } else if (goodTunnels.size() < wantedLeases) {
-            // Top up with UNTESTED tunnels that have provably carried real
-            // inbound traffic (verified bytes within the proof window).  Once
-            // any GOOD tunnel exists, collectLeaseTunnels excludes UNTESTED
-            // from the LeaseSet entirely — so a pool with one GOOD tunnel
-            // would otherwise publish a thin LeaseSet while several proven
-            // inbound tunnels stand idle.  Verified arrival is end-to-end
-            // proof the tunnel works, so publishing it is safe; it fills the
-            // LeaseSet to the configured target instead of leaving it short.
-            List<TunnelInfo> provenUntested = collectTrafficProvenUntested(tunnels, expireAfter);
-            // These can already be in goodTunnels: when the pool has no GOOD tunnel at all,
-            // leaseRejection() admits UNTESTED ones, so collectLeaseTunnels() has already
-            // picked up every tunnel this method is about to return. Adding them again inflated
-            // the offered list, which the lease set then collapsed back by identity - so the
-            // top-up filled nothing and the shortfall it exists to close stayed open. Dropping
-            // what is already selected also makes the arithmetic count distinct tunnels, which
-            // is what wantedLeases means.
-            Set<Long> selected = new HashSet<>();
-            for (TunnelInfo tunnel : goodTunnels) {
-                selected.add(leaseKeyOf(tunnel));
-            }
-            provenUntested.removeIf(tunnel -> selected.contains(leaseKeyOf(tunnel)));
-            int remaining = wantedLeases - goodTunnels.size();
-            if (provenUntested.size() > remaining) {
-                provenUntested = new ArrayList<>(provenUntested.subList(0, remaining));
-            }
-            goodTunnels = new ArrayList<>(goodTunnels);
-            goodTunnels.addAll(provenUntested);
-            // The collection pass counted every one of these as a rejection, so
-            // publishing them without taking them back out would report the same
-            // tunnel twice on the shortfall line - once in "Have N" and once
-            // under the reason that turned it away.
-            for (TunnelInfo tunnel : provenUntested) {
-                unrejectTunnel(selection.rejected, tunnel, hasGood, expireAfter);
-            }
+            goodTunnels = topUpLeaseTunnels(goodTunnels, tunnels, expireAfter, wantedLeases,
+                                            hasGood, selection.rejected);
         }
 
         TreeSet<Lease> leases = buildLeases(goodTunnels, selection.zeroHop);
@@ -4299,6 +4267,151 @@ public class TunnelPool {
         if (lastTraffic <= 0 || now - lastTraffic >= TestJob.TRAFFIC_PROOF_MS) {return false;}
         if (tunnel.getVerifiedBytesTransferred() <= 0) {return false;}
         return true;
+    }
+
+    /**
+     * Fill a short LeaseSet from tunnels the pool holds but did not offer, best
+     * evidence first.
+     * <p>Tier one is the tunnels that have provably carried real inbound traffic
+     * ({@link #collectTrafficProvenUntested}) - arrival through the endpoint is
+     * end-to-end proof the tunnel works. Tier two is tunnels that are fully built
+     * and never tested at all, and it runs only while the set is still short of
+     * the target, never past it.
+     * <p>Tier two exists because tier one cannot fire on a tunnel that has only
+     * just been built: inbound traffic arrives through a published lease, so a
+     * replacement sits idle until it is advertised and is not advertised until it
+     * has carried traffic. Measured over one 216-minute window of a live router's
+     * log, 143 LeaseSet shortfalls left 368 pool tunnels idle behind the leases
+     * published, 296 of them withheld as {@code Not GOOD}, and 109 of the sets
+     * went out with a single lease. A destination advertised by one tunnel is
+     * reachable through exactly one tunnel: when that lease rotates or expires the
+     * peer's sends land nowhere until the next publication propagates, which is
+     * how a long-lived client session dies - an IRC tunnel's inbound direction
+     * went silent for 4 to 20 minutes, repeatedly, while its outbound direction
+     * kept working.
+     * <p>An untested tunnel is a completed build over live hops, and the pool
+     * already advertises these whenever it holds no GOOD tunnel at all
+     * ({@link #leaseRejection}); this widens that same posture to a set that came
+     * out short, and never past the configured target.
+     * <p>Package-visible, and it reads nothing but its arguments and the pool's
+     * own settings, so the tiering is testable without running a publish cycle.
+     *
+     * @param goodTunnels the tunnels the collection pass offered, best first
+     * @param tunnels every tunnel the pool holds, searched for the top-up
+     * @param expireAfter the propagation deadline the collection pass applied
+     * @param wantedLeases how many leases this set was assembled to carry
+     * @param hasGood whether the pool holds a publishable GOOD tunnel, as the
+     *                collection pass saw it
+     * @param rejected the shortfall tally, corrected for anything published here
+     * @return the tunnels to advertise, never fewer than were offered and never
+     *         more than {@code wantedLeases}
+     * @since 0.9.72+
+     */
+    List<TunnelInfo> topUpLeaseTunnels(List<TunnelInfo> goodTunnels, List<TunnelInfo> tunnels,
+                                       long expireAfter, int wantedLeases, boolean hasGood,
+                                       Map<LeaseRejection, Integer> rejected) {
+        List<TunnelInfo> rv = new ArrayList<>(goodTunnels);
+        // Dedupe against what the collection pass already offered: when the pool
+        // has no GOOD tunnel at all, leaseRejection() admits UNTESTED tunnels, so
+        // both collectors below re-list tunnels that are already selected. Adding
+        // them again inflated the offered list, which the lease set then collapsed
+        // back by identity - so the top-up filled nothing and the shortfall it
+        // exists to close stayed open. Deduping also makes the arithmetic count
+        // distinct tunnels, which is what wantedLeases means.
+        Set<Long> selected = new HashSet<>();
+        for (TunnelInfo tunnel : rv) {
+            selected.add(leaseKeyOf(tunnel));
+        }
+        int room = wantedLeases - rv.size();
+        int provenAdded = addTopUp(rv, selected, collectTrafficProvenUntested(tunnels, expireAfter),
+                                   room);
+        int untestedAdded = 0;
+        room -= provenAdded;
+        if (room > 0) {
+            untestedAdded = addTopUp(rv, selected, collectUntestedTunnels(tunnels, expireAfter),
+                                     room);
+            if (untestedAdded > 0 && _log.shouldInfo()) {
+                _log.infoThrottled("pool-untested-lease-" + toString(),
+                                   toString() + " -> LeaseSet topped up with untested tunnels" +
+                                   " * Leases: " + rv.size() + " of " + wantedLeases +
+                                   " * Added: " + untestedAdded);
+            }
+        }
+        // The collection pass counted every one of these as a rejection, so
+        // publishing them without taking them back out would report the same
+        // tunnel twice on the shortfall line - once in "Have N" and once under
+        // the reason that turned it away.
+        for (int i = goodTunnels.size(); i < rv.size(); i++) {
+            unrejectTunnel(rejected, rv.get(i), hasGood, expireAfter);
+        }
+        return rv;
+    }
+
+    /**
+     * Take up to {@code room} tunnels from a top-up tier into the offered list,
+     * skipping any whose lease is already represented.
+     *
+     * @param rv the offered list, extended in place
+     * @param selected the lease keys already represented, updated in place
+     * @param candidates this tier's tunnels, best first
+     * @param room how many more leases the set can take
+     * @return how many tunnels this tier contributed
+     */
+    private int addTopUp(List<TunnelInfo> rv, Set<Long> selected, List<TunnelInfo> candidates,
+                         int room) {
+        int added = 0;
+        for (TunnelInfo tunnel : candidates) {
+            if (added >= room) {break;}
+            long key = leaseKeyOf(tunnel);
+            if (selected.contains(key)) {continue;}
+            selected.add(key);
+            rv.add(tunnel);
+            added++;
+        }
+        return added;
+    }
+
+    /**
+     * UNTESTED tunnels that could carry a lease - fully built, not failed, and
+     * not expiring inside the propagation deadline, but with no traffic proof and
+     * no test result yet. The last tier of {@link #topUpLeaseTunnels}, used only
+     * while the set is short of its target. Inbound-only:
+     * an outbound tunnel is never advertised at all.
+     *
+     * @param tunnels candidate tunnels to inspect
+     * @param expireAfter skip tunnels near enough to expiry that the LeaseSet
+     *                    could not propagate before the lease lapsed
+     * @return the untested candidates, quality-sorted, never null
+     * @since 0.9.72+
+     */
+    private List<TunnelInfo> collectUntestedTunnels(List<TunnelInfo> tunnels, long expireAfter) {
+        List<TunnelInfo> rv = new ArrayList<>();
+        for (TunnelInfo tunnel : tunnels) {
+            if (!_settings.isInbound()) {continue;}
+            if (isUntestedTopUpCandidate(tunnel, expireAfter)) {rv.add(tunnel);}
+        }
+        Collections.sort(rv, QUALITY_COMPARATOR);
+        return rv;
+    }
+
+    /**
+     * Pure decision: is this tunnel fit to be advertised purely because the
+     * LeaseSet needs leases?
+     * <p>Not failed and still UNTESTED - a FAILING or TOO_SLOW status is a
+     * negative result and stays withheld - and expiring late enough for the
+     * LeaseSet to propagate before the lease lapses. No traffic and no test
+     * result are required - that is the whole question - because the tunnel
+     * that has never been advertised is the one that cannot have either.
+     *
+     * @param tunnel the tunnel to test
+     * @param expireAfter the earliest expiration a tunnel may have to be advertised
+     * @return true if the tunnel may carry a lease as last-resort reachability
+     * @since 0.9.72+
+     */
+    static boolean isUntestedTopUpCandidate(TunnelInfo tunnel, long expireAfter) {
+        if (tunnel.getTunnelFailed()) {return false;}
+        if (tunnel.getTestStatus() != TunnelTestStatus.UNTESTED) {return false;}
+        return tunnel.getExpiration() > expireAfter;
     }
 
     /**
