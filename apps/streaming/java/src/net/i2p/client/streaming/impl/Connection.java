@@ -6762,11 +6762,14 @@ synchronized boolean checkRetransmitStall() {
                 // The peer is still answering, so the session is not dead and this
                 // stream is left to retransmit. The row is what makes the hold
                 // countable: without it a stall that used to be a disconnect row
-                // leaves no trace at all.
+                // leaves no trace at all. The head packet's send count says how
+                // deep the hole is, which is the one number that separates a hole
+                // that closes from one that does not.
                 _log.warnThrottled("connStallHeld",
                                    "Oldest unacked packet stalled -> Holding the stream, the peer is still sending" +
                                    "\n* Stalled on this path: " + DataHelper.formatDuration(now - anchor) +
-                                   " * Last received: " + DataHelper.formatDuration(now - _lastReceivedOn));
+                                   " * Last received: " + DataHelper.formatDuration(now - _lastReceivedOn) +
+                                   " * Resends: " + first.getValue().getNumSends());
             }
             if (remoteSilentTooLong(_lastReceivedOn, (int) inactivityWindow, now)) {
                 _log.warnThrottled("connPeerSilent",
