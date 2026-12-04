@@ -18,9 +18,14 @@ import net.i2p.util.LogSuppressor;
  * router's log, 71% of them from one connection, with the tail at 181 sends of a
  * single packet. The first sends of a packet are where a stall first becomes
  * visible, so those are logged in full and then every tenth send, which keeps the
- * growing count reportable at a tenth of the volume. The two groups then collapse
- * per connection through the house suppressor, and only the crossing from the
- * first group to the second is written unthrottled.
+ * growing count reportable at a tenth of the volume.
+ *
+ * <p>Collapsing the survivors per connection was not enough either: a live router
+ * wrote 19,600 resend rows in 107 minutes, 118 a minute, because they came from
+ * 844 destinations and the suppressor allows one row a minute per key. The routine
+ * resends now share one key for the whole router, and only the deep ones - a
+ * destination that has stopped acknowledging - keep a key of their own, since
+ * there the destination is the finding.
  *
  * <p>The rest of the tests cover the recurring lines: when a resend line carries
  * the full packet dump, and the suppressor keys that let the router collapse the
@@ -98,16 +103,19 @@ public class ResendLogCadenceTest {
     private static final int DEEP = Connection.RESEND_ESCALATION_SENDS;
 
     /**
-     * Every routine send on one connection shares one key whatever packet it
-     * is, so the suppressor collapses them to one line a minute.
+     * Every routine send shares one key, whatever the connection: the row says
+     * only that a peer has not acknowledged yet, so a key per destination makes the
+     * volume the destination count.
      */
     @Test
-    public void testRoutineSendsShareOneKeyPerConnection() {
+    public void testRoutineSendsShareOneKey() {
         String first = Connection.resendThrottleKey(0, LABEL);
-        assertEquals("resend-" + LABEL, first);
+        assertEquals("resend", first);
         for (int sends = 1; sends < DEEP; sends++)
             assertEquals("sends=" + sends, first,
                          Connection.resendThrottleKey(sends, LABEL));
+        assertEquals("one key for every destination", first,
+                     Connection.resendThrottleKey(3, "From: [by7luzwh]"));
     }
 
     /**
@@ -123,29 +131,46 @@ public class ResendLogCadenceTest {
         assertNotEquals("the groups stay separate",
                         Connection.resendThrottleKey(3, LABEL),
                         Connection.resendThrottleKey(DEEP, LABEL));
-        assertNotEquals("one key per connection",
-                        Connection.resendThrottleKey(3, LABEL),
-                        Connection.resendThrottleKey(3, "From: [by7luzwh]"));
+        assertNotEquals("one key per destination for the deep group",
+                        Connection.resendThrottleKey(DEEP, LABEL),
+                        Connection.resendThrottleKey(DEEP, "From: [by7luzwh]"));
     }
 
     /**
-     * Only the crossing into the deep group is written in full: the send before
-     * it is still routine, and every send after it measures the same stall
-     * again. The crossing also has to sit exactly where the key switches to the
-     * deep group, or the line written in full and the key that collapses the
-     * rest drift apart.
+     * The crossing into the deep group sits exactly where the key switches, so the
+     * row written in full and the key that collapses the rest cannot drift apart.
      */
     @Test
-    public void testOnlyTheCrossingIsWrittenInFull() {
-        assertFalse(Connection.isResendEscalation(DEEP - 1));
-        assertTrue(Connection.isResendEscalation(DEEP));
-        assertFalse(Connection.isResendEscalation(DEEP + 1));
-        assertFalse(Connection.isResendEscalation(183));
+    public void testTheKeySwitchesAtTheCrossing() {
         for (int sends = 0; sends <= 60; sends++) {
             String key = Connection.resendThrottleKey(sends, LABEL);
             assertEquals("sends=" + sends, sends >= DEEP,
                          key.startsWith("resend-deep-"));
         }
+    }
+
+    /**
+     * The measured shallow flood run through one key: 12,612 second- and
+     * third-send rows from 844 destinations in a 107-minute window of a live
+     * router's log, 118 rows a minute. Under one key they collapse to one row a
+     * minute carrying the count, so the condition stays reportable and the window
+     * loses 99% of its rows.
+     */
+    @Test
+    public void testSuppressorCollapsesTheMeasuredShallowFlood() {
+        LogSuppressor sup = new LogSuppressor();
+        String key = Connection.resendThrottleKey(2, LABEL);
+        long now = 1_700_000_000_000L;
+        int written = 0;
+        // The measured rate: 12,612 rows across 107 minutes.
+        long spacing = (107 * 60 * 1000L) / 12_612;
+        for (int i = 0; i < 12_612; i++) {
+            now += spacing;
+            if (sup.record(key, now).log) {written++;}
+        }
+        assertTrue("the condition still reports, only " + written + " rows", written >= 10);
+        assertTrue("a 100-fold cut at least, got " + written + " of 12,612",
+                   written * 100 <= 12_612);
     }
 
     /**

@@ -3620,44 +3620,34 @@ class Connection {
 
     /**
      * Write one resend row, collapsing the routine ones.
-     * <p>A packet's first few resends are the ordinary shape of a stall: 11,411
-     * of 11,585 resend rows in one 33-minute window were a packet's second or
-     * third send, from a few hundred connections, and each row said only that the
-     * peer had not acknowledged yet. Those collapse to one row per connection per
-     * minute carrying how many it stands in for. A packet's tenth send is written
-     * in full, once; the sends past it collapse to a second row per connection per
-     * minute, so a stream held open on purpose reports its depth without printing
-     * every pass over it.
+     * <p>A packet's first few resends are the ordinary shape of a stall: 12,612 of
+     * 19,600 resend rows in one 107-minute window of a live router's log were a
+     * packet's second or third send. Collapsing them per connection did not
+     * contain them: the suppressor allows one row a minute per key, and those rows
+     * came from 844 destinations, so the volume was the destination count - 118
+     * rows a minute. They share one key now, and the row that survives carries the
+     * count of everything it stands for.
+     * <p>A packet's tenth send used to be written unthrottled, once per packet. It
+     * is a finding, but 6,369 packets crossed it in that window from 227
+     * destinations, and the crossing of a destination's second packet says no more
+     * than the first. It rides the destination's deep-resend key now, where the
+     * suppressor writes the first of them in full and one a minute after that.
      *
      * @param packet the packet queued for another send
      */
     private void logResend(PacketLocal packet) {
-        String line = resendLine(shortLabel(), packet);
-        if (isResendEscalation(packet.getNumSends())) {
-            _log.info(line);
-        } else {
-            _log.infoThrottled(resendThrottleKey(packet.getNumSends(), shortLabel()), line);
-        }
+        String label = shortLabel();
+        _log.infoThrottled(resendThrottleKey(packet.getNumSends(), label),
+                           resendLine(label, packet));
     }
 
     /**
-     * Pure decision: is this the send at which a packet stops being one hiccup
-     * and starts being a stalled stream?
-     * <p>Only the crossing is written in full. Every send past it measures the
-     * same stall over again, and one stream held open on purpose produced 1,913
-     * past-the-crossing rows for a single connection in a 75-minute window.
-     *
-     * @param numSends times this packet has been sent, as reported in the line
-     * @return true if this resend is the crossing and should be written unthrottled
-     * @since 0.9.72+
-     */
-    static boolean isResendEscalation(int numSends) {
-        return numSends == RESEND_ESCALATION_SENDS;
-    }
-
-    /**
-     * The throttle key for one resend row, so a routine resend and a deep one
-     * collapse separately and each connection keeps its own counter.
+     * The throttle key for one resend row.
+     * <p>A routine resend names nothing a reader can act on - the peer has not
+     * acknowledged a packet yet - so all of them share one key and the router
+     * reports the condition once a minute. A deep resend is the opposite: the
+     * destination is the finding, so each keeps its own counter and reports its own
+     * stall once a minute.
      * <p>Deep resends used to be written unthrottled, on the theory that a
      * packet's tenth send is a finding by itself. It is - once. Past the
      * crossing each further send says the same thing about the same stream, and
@@ -3670,7 +3660,7 @@ class Connection {
      * @since 0.9.72+
      */
     static String resendThrottleKey(int numSends, String label) {
-        return (numSends >= RESEND_ESCALATION_SENDS ? "resend-deep-" : "resend-") + label;
+        return numSends >= RESEND_ESCALATION_SENDS ? "resend-deep-" + label : "resend";
     }
 
     /**
