@@ -2,6 +2,7 @@ package net.i2p.router.message;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Collections;
@@ -9,6 +10,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import net.i2p.crypto.EncType;
+import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.LeaseSet;
 import net.i2p.data.LeaseSet2;
@@ -54,6 +56,9 @@ public class SendFailureCopyTest {
         assertEquals("Malformed LeaseSet",
                      OutboundClientMessageOneShotJob.sendFailureName(
                              MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET));
+        assertEquals("Expired LeaseSet",
+                     OutboundClientMessageOneShotJob.sendFailureName(
+                             MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED_LEASESET));
         assertEquals("No LeaseSet",
                      OutboundClientMessageOneShotJob.sendFailureName(
                              MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET));
@@ -73,6 +78,33 @@ public class SendFailureCopyTest {
         assertEquals("Send rejected", s);
         assertFalse(OutboundClientMessageOneShotJob.sendFailureName(
                             MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED).matches("\\d+"));
+    }
+
+    /**
+     * A LeaseSet we hold whose leases are all past their end date is an expired
+     * destination, not a malformed entry. The two codes reach the client through
+     * its own strings — "Destination lease set expired" against "Local router
+     * failure" — so reporting the stale case as malformed told the user our router
+     * was broken when the destination had simply stopped publishing. An entry that
+     * is not a LeaseSet at all keeps the malformed code.
+     */
+    @Test
+    public void aStaleLeaseSetIsReportedAsExpiredNotMalformed() {
+        assertEquals(MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED_LEASESET,
+                     OutboundClientMessageOneShotJob.noLiveLeaseFailureCode(
+                             DatabaseEntry.KEY_TYPE_LEASESET));
+        assertEquals(MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED_LEASESET,
+                     OutboundClientMessageOneShotJob.noLiveLeaseFailureCode(
+                             DatabaseEntry.KEY_TYPE_LS2));
+        assertEquals("a non-LeaseSet entry was called expired",
+                     MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET,
+                     OutboundClientMessageOneShotJob.noLiveLeaseFailureCode(
+                             DatabaseEntry.KEY_TYPE_META_LS2));
+        assertNotEquals("the two conditions share client-facing words",
+                        OutboundClientMessageOneShotJob.sendFailureName(
+                                MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED_LEASESET),
+                        OutboundClientMessageOneShotJob.sendFailureName(
+                                MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET));
     }
 
     /** A v1 lease set carries one key, and its type is what gets printed. */

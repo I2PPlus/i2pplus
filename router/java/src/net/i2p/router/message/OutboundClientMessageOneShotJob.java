@@ -1362,6 +1362,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 return "Meta LeaseSet cannot receive messages";
             case MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET:
                 return "Malformed LeaseSet";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED_LEASESET:
+                return "Expired LeaseSet";
             case MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET:
                 return "No LeaseSet";
             case MessageStatusMessage.STATUS_SEND_FAILURE_NO_TUNNELS:
@@ -1369,6 +1371,31 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             default:
                 return "Send rejected";
         }
+    }
+
+    /**
+     * Pure decision: which send-failure code a LeaseSet we already hold deserves
+     * when it cannot carry the message.
+     * <p>The two conditions used to share one code. A LeaseSet that arrived and
+     * parsed but whose leases are all past their end date is an <b>expired</b>
+     * destination — status 20, what that code was defined for — while an entry
+     * that is not a LeaseSet we could send to at all is a <b>malformed</b> one,
+     * status 19. The distinction is not cosmetic: the client library keeps its own
+     * copy of each string, so the stale case reached the user as "Local router
+     * failure" and the log as "Malformed LeaseSet", sending the reader off to
+     * check a destination that was simply not publishing.
+     *
+     * @param lsType the entry's key type, a {@link DatabaseEntry} key type
+     * @return {@link MessageStatusMessage#STATUS_SEND_FAILURE_EXPIRED_LEASESET} for
+     *         a LeaseSet or LS2 entry, otherwise
+     *         {@link MessageStatusMessage#STATUS_SEND_FAILURE_BAD_LEASESET}
+     * @since 0.9.72+
+     */
+    static int noLiveLeaseFailureCode(int lsType) {
+        if (lsType == DatabaseEntry.KEY_TYPE_LEASESET || lsType == DatabaseEntry.KEY_TYPE_LS2) {
+            return MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED_LEASESET;
+        }
+        return MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET;
     }
 
     /**
@@ -1487,7 +1514,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 _log.debug("No live lease in the LeaseSet for " + _toString +
                            (nick != null ? " ('" + nick + "')" : ""));
             }
-            return MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET;
+            // EXPIRED, not BAD: the entry arrived and parsed, and what failed is
+            // that every lease in it is past its end date and no replacement
+            // landed. See noLiveLeaseFailureCode() for why the two codes are not
+            // interchangeable.
+            return noLiveLeaseFailureCode(_leaseSet.getType());
         }
 
         // randomize the ordering (so leases with equal # of failures per next sort are randomly ordered)
