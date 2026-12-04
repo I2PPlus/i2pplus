@@ -39,6 +39,13 @@ public class FileUtil {
     public FileUtil() {}
 
     /**
+     * Suffix of the file an extracted zip entry is written to before it is
+     * renamed onto its target, so an entry that fails halfway never leaves a
+     * half-written jar at the target path.
+     */
+    private static final String TMP_SUFFIX = ".tmp";
+
+    /**
      * Delete the path as well as any files or directories underneath it.
      *
      * @param path path to the directory being deleted
@@ -165,10 +172,21 @@ public class FileUtil {
                         }
                     }
                 } else {
+                    // Write the entry next to its target and move it in only once
+                    // the whole entry is on disk. Writing straight onto the target
+                    // truncates it first, so an entry that fails halfway - a full
+                    // disk, a JVM killed mid-update, a .pack that will not unpack -
+                    // leaves a zero-length or half-written jar in lib/, which is how
+                    // a failed update ends up booting a router into
+                    // NoClassDefFoundError. A rename is also the only form that is
+                    // safe for a jar this same JVM still holds open: its descriptor
+                    // keeps pointing at the old inode.
+                    File tmp = new File(target.getParentFile(), target.getName() + TMP_SUFFIX);
                     try (InputStream in = zip.getInputStream(entry)) {
                         if (entry.getName().endsWith(".jar.pack") || entry.getName().endsWith(".war.pack")) {
                             target = new File(targetDir, entry.getName().substring(0, entry.getName().length() - ".pack".length()));
-                            try (JarOutputStream jos = new JarOutputStream(new FileOutputStream(target))) {
+                            tmp = new File(target.getParentFile(), target.getName() + TMP_SUFFIX);
+                            try (JarOutputStream jos = new JarOutputStream(new FileOutputStream(tmp))) {
                                 unpack(in, jos);
                             }
                             if (logLevel <= Log.INFO) {
@@ -176,7 +194,7 @@ public class FileUtil {
                                                    "] extracted and unpacked");
                             }
                         } else {
-                            try (FileOutputStream fos = new FileOutputStream(target)) {
+                            try (FileOutputStream fos = new FileOutputStream(tmp)) {
                                 // We do NOT use DataHelper.copy() because it loads new classes
                                 // and causes the update to crash.
                                 // DataHelper.copy(in, fos);
@@ -190,7 +208,15 @@ public class FileUtil {
                                 }
                             }
                         }
+                        if (!replaceFile(target, tmp)) {
+                            if (logLevel <= Log.ERROR) {
+                                System.err.println("Unable to move the extracted file into place [" +
+                                                   entry.getName() + "]");
+                            }
+                            return false;
+                        }
                     } catch (IOException ioe) {
+                        tmp.delete();
                         if (logLevel <= Log.ERROR) {
                             System.err.println("Error extracting the zip entry (" +
                                                entry.getName() + ')');
@@ -200,6 +226,7 @@ public class FileUtil {
                         }
                         return false;
                     } catch (Exception e) {
+                        tmp.delete();
                         // Oracle unpack() should throw an IOE but other problems can happen, e.g:
                         // java.lang.reflect.InvocationTargetException
                         // Caused by: java.util.zip.ZipException: duplicate entry: xxxxx
@@ -220,6 +247,45 @@ public class FileUtil {
             }
             return false;
         }
+    }
+
+    /**
+     * Move a fully written file onto its target path, replacing whatever is
+     * already there.
+     * <p>
+     * A rename, and not a write onto the target, is what keeps a failed or
+     * interrupted update from leaving a truncated jar at a path the next boot
+     * will load classes from. It is also safe for a jar this JVM already has
+     * open: the open descriptor keeps the old file's inode. The rename is atomic
+     * where POSIX rename semantics hold; Windows refuses to rename onto an
+     * existing file, so there the old one is removed first - the JVM opens the
+     * jars it has loaded with delete sharing, so removing one is allowed.
+     * <p>
+     * A rename replaces the inode, so the mode of the file that was there is
+     * carried over by hand: the update ships scripts such as lib/wrapper, and
+     * they would otherwise lose their execute bit.
+     *
+     * @param target the path the entry ends up at
+     * @param tmp the fully written temporary file sitting beside it
+     * @return true if the target now holds the temporary file's bytes; the
+     *         temporary file is gone either way. A temporary file that is not
+     *         there is reported as false with the target left exactly as it was.
+     * @since 0.9.72+
+     */
+    static boolean replaceFile(File target, File tmp) {
+        if (!tmp.isFile()) {return false;}
+        boolean wasExecutable = target.canExecute();
+        boolean ok = tmp.renameTo(target);
+        if (!ok && target.exists()) {
+            // Windows only: make room, then move in
+            if (target.delete()) {ok = tmp.renameTo(target);}
+        }
+        if (ok) {
+            if (wasExecutable) {target.setExecutable(true);}
+        } else {
+            tmp.delete();
+        }
+        return ok;
     }
 
     /**
