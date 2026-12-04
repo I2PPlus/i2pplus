@@ -3499,6 +3499,59 @@ class Connection {
     }
 
     /**
+     * Pure decision: an established stream has spent its per-packet resend
+     * budget on one packet - does that end the stream, or is it still alive in
+     * the direction the remote is sending?
+     * <p>The budget borrows its patience from the connect phase, where nothing
+     * has ever been acknowledged and an unanswered packet is the only evidence
+     * there is. Once the stream has carried data, the remote's own packets say
+     * whether the path works: a download keeps the remote audible for minutes
+     * while one head-of-line packet digs a hole, and closing then throws away a
+     * transfer the fabric is still carrying. Measured on a live router, 33
+     * streams died at this ceiling in 57 minutes and every one of them at 121 or
+     * 122 sends of a cap of 120 - the ceiling ended them, not the path - while
+     * the same window held 60 stalls open because the peer was still sending.
+     * <p>Holding is bounded, not unbounded: the terminal bound is the remote
+     * going silent for a full inactivity window, the same bound the stall
+     * backstop applies ({@link #sendStallIsFatal(long, long, long, long, int)}),
+     * and the inactivity job closes the stream on its own schedule. A stream that
+     * has never received a packet has no live peer to wait for, so the ceiling
+     * still ends it.
+     *
+     * @param now current time in ms since epoch
+     * @param lastReceivedOn when the remote last sent us anything, in ms since
+     *                       epoch, or {@code <= 0} if it never has
+     * @param inactivityWindow the remote-silence window, from
+     *                         {@link #effectiveInactivityTimeout(int, int)}
+     * @return true to close the stream on the exhausted budget; false to hold it
+     *         open and keep retransmitting
+     * @since 0.9.72+
+     */
+    static boolean establishedCapClosesConnection(long now, long lastReceivedOn, int inactivityWindow) {
+        return lastReceivedOn <= 0 || remoteSilentTooLong(lastReceivedOn, inactivityWindow, now);
+    }
+
+    /**
+     * The row for an established stream held past its resend budget because the
+     * remote is still sending. The send count and the cap say how deep the hole
+     * is; how long the remote has been audible for says why the stream was not
+     * closed, and is the number that separates a hold that recovers from one
+     * that runs to the inactivity window.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param sends times this packet has been sent
+     * @param cap the budget those sends have passed
+     * @param peerSilentMs how long ago the remote last sent us a packet
+     * @return the log row, with the values on a continuation line
+     * @since 0.9.72+
+     */
+    static String establishedHoldLine(String label, int sends, int cap, long peerSilentMs) {
+        return label + " -> Established retransmit budget exhausted, holding the stream" +
+               "\n* Sends: " + sends + " * Cap: " + cap +
+               " * Peer last sent: " + DataHelper.formatDuration(peerSilentMs) + " ago";
+    }
+
+    /**
      * Pure decision: log this resend, or let a later line carry the count?
      * <p>One line per send per packet is the largest single producer of log
      * volume in this layer: 123,962 lines in one 22-minute rotation, 71% of them
@@ -6514,26 +6567,35 @@ class Connection {
                 // unbounded. Measured on a live router, one head-of-line packet
                 // was resent 181 times in the 90s before the wall clock closed the
                 // stream; this bounds that at four times the connect-phase budget.
-                // Same
-                // error as the connect-phase give-up so the application sees one
-                // failure shape, and the destination is cooled down because this
-                // is the death the connect-time cooldown never recorded.
+                // The ceiling ends the stream only once the remote has gone silent
+                // as well - see establishedCapClosesConnection() below.
+                // Same error as the connect-phase give-up so the application sees
+                // one failure shape, and the destination is cooled down because
+                // this is the death the connect-time cooldown never recorded.
                 // Throttled with no shouldWarn() guard, like the stall backstop:
                 // the suppressor has to see every occurrence for its count.
                 if (forwardProgress &&
                     establishedResendBudgetExceeded(nResends, packet.getNumSoftResends(),
                                                     _options.getEstablishedMaxResends(),
                                                     _options.getMaxResends())) {
-                    _log.warnThrottled("streaming-established-cap",
-                                       shortLabel() + " -> Established retransmit budget exhausted, closing" +
-                                       " * Sends: " + nResends + " * Cap: " +
-                                       effectiveEstablishedMaxResends(_options.getEstablishedMaxResends(),
-                                                                      _options.getMaxResends()));
-                    packet.cancelled();
-                    if (_connectionError == null) {setConnectionError(ERR_RETRANSMIT_LIMIT);}
-                    recordPathFailure();
-                    disconnect(false);
-                    return;
+                    int cap = effectiveEstablishedMaxResends(_options.getEstablishedMaxResends(),
+                                                              _options.getMaxResends());
+                    long capNow = _context.clock().now();
+                    if (establishedCapClosesConnection(capNow, _lastReceivedOn,
+                                                       effectiveInactivityTimeout(_options.getInactivityTimeout(),
+                                                                                  REMOTE_SILENT_FALLBACK_MS))) {
+                        _log.warnThrottled("streaming-established-cap",
+                                           shortLabel() + " -> Established retransmit budget exhausted, closing" +
+                                           " * Sends: " + nResends + " * Cap: " + cap);
+                        packet.cancelled();
+                        if (_connectionError == null) {setConnectionError(ERR_RETRANSMIT_LIMIT);}
+                        recordPathFailure();
+                        disconnect(false);
+                        return;
+                    }
+                    _log.warnThrottled("streaming-established-hold",
+                                       establishedHoldLine(shortLabel(), nResends, cap,
+                                                           capNow - _lastReceivedOn));
                 }
                 if (packet.getNumSends() >= 3 &&
                            packet.isFlagSet(Packet.FLAG_CLOSE) &&

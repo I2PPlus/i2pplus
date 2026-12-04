@@ -23,6 +23,14 @@ import org.junit.Test;
  * carried data again. A ceiling of 60 sat just above the hole that closed and
  * just below the one that did not.
  *
+ * <p>The ceiling ends a stream only once the remote has gone silent as well
+ * ({@link Connection#establishedCapClosesConnection(long, long, int)}). In a
+ * 57-minute window 33 streams died at it, every one at 121 or 122 sends of a cap
+ * of 120, while the same window held 60 stalls open because the peer was still
+ * sending - so the ceiling, not the path, was what ended those 33, and a
+ * download that keeps its remote audible no longer loses its transfer to a
+ * head-of-line hole.
+ *
  * @since 0.9.72+
  */
 public class ConnectionEstablishedResendBudgetTest {
@@ -159,6 +167,102 @@ public class ConnectionEstablishedResendBudgetTest {
             int est = Connection.effectiveEstablishedMaxResends(0, max);
             assertTrue("max=" + max + " est=" + est, est >= max);
             assertFalse(Connection.establishedResendBudgetExceeded(max + 1, 0, 0, max));
+        }
+    }
+
+    // ---- what the exhausted ceiling actually ends ----
+
+    /** The remote-silence window the ceiling is gated on, as configured. */
+    private static final int SILENCE_WINDOW = 120000;
+
+    /** A clock reading all the gate cases are measured from. */
+    private static final long NOW = 1_700_000_000_000L;
+
+    /**
+     * A remote that is still sending keeps the stream: the ceiling borrowed its
+     * patience from the connect phase, and once data has been acknowledged the
+     * remote's own packets are the evidence about the path.
+     */
+    @Test
+    public void testAudiblePeerHoldsTheStream() {
+        assertFalse(Connection.establishedCapClosesConnection(NOW, NOW - 4000,
+                                                              SILENCE_WINDOW));
+        assertFalse(Connection.establishedCapClosesConnection(NOW,
+                                                              NOW - SILENCE_WINDOW + 1000,
+                                                              SILENCE_WINDOW));
+    }
+
+    /**
+     * A remote silent for the full window is a dead path, and the ceiling ends
+     * the stream exactly where the stall backstop would.
+     */
+    @Test
+    public void testSilentPeerClosesTheStream() {
+        assertTrue(Connection.establishedCapClosesConnection(NOW,
+                                                             NOW - SILENCE_WINDOW - 1,
+                                                             SILENCE_WINDOW));
+        assertTrue(Connection.establishedCapClosesConnection(NOW,
+                                                             NOW - 10 * 60 * 1000L,
+                                                             SILENCE_WINDOW));
+    }
+
+    /**
+     * The boundary is the same exact-inequality one the rest of the liveness
+     * code uses: a remote on the edge of the window is still a live peer.
+     */
+    @Test
+    public void testBoundaryOnTheWindowHolds() {
+        long edge = NOW - SILENCE_WINDOW;
+        assertFalse(Connection.establishedCapClosesConnection(NOW, edge, SILENCE_WINDOW));
+        assertTrue(Connection.establishedCapClosesConnection(NOW, edge - 1,
+                                                             SILENCE_WINDOW));
+    }
+
+    /**
+     * A stream that has never received a packet has no live peer to wait for, so
+     * the ceiling still ends it - the hold must not make the backstop
+     * unreachable.
+     */
+    @Test
+    public void testNeverReceivedAnythingStillCloses() {
+        assertTrue(Connection.establishedCapClosesConnection(NOW, 0, SILENCE_WINDOW));
+        assertTrue(Connection.establishedCapClosesConnection(NOW, -1, SILENCE_WINDOW));
+    }
+
+    /**
+     * The measured window: 33 streams died at this ceiling in 57 minutes, every
+     * one at 121 or 122 sends of a cap of 120. Run the same sends against a peer
+     * that was audible a few seconds earlier - the state a download is in while
+     * it streams - and none of them closes.
+     */
+    @Test
+    public void testMeasuredCeilingKillsWouldBeHeld() {
+        int cap = Connection.effectiveEstablishedMaxResends(0, CONNECT_MAX);
+        assertEquals(120, cap);
+        for (int sends = 121; sends <= 122; sends++) {
+            boolean over = Connection.establishedResendBudgetExceeded(sends, 0,
+                                                                      0, CONNECT_MAX);
+            assertTrue("sends=" + sends, over);
+            assertFalse("sends=" + sends,
+                        Connection.establishedCapClosesConnection(NOW, NOW - 6000,
+                                                                  SILENCE_WINDOW));
+        }
+    }
+
+    /**
+     * The hold row says what was exhausted, what it was held for, and how deep
+     * the hole is, and stays inside the log's width on every line it renders.
+     */
+    @Test
+    public void testHoldLineStatesTheHoldAndFitsTheLog() {
+        String line = Connection.establishedHoldLine("From: [by7luzwh] * To: [hswsavpm]",
+                                                     121, 120, 4000);
+        assertTrue("[" + line + "]",
+                   line.contains("budget exhausted, holding the stream"));
+        assertTrue("[" + line + "]", line.contains("Sends: 121 * Cap: 120"));
+        assertTrue("[" + line + "]", line.contains("Peer last sent: 4000ms ago"));
+        for (String seg : line.split("\n")) {
+            assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
         }
     }
 }
