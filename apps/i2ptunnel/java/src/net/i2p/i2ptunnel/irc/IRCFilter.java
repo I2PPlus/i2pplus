@@ -1,5 +1,6 @@
 package net.i2p.i2ptunnel.irc;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
@@ -20,6 +21,21 @@ abstract class IRCFilter {
 
      IRCFilter() {}
 
+    /**
+     * Why a stream call failed, as one log segment and no stack trace. The class
+     * name is the diagnosis: SocketTimeoutException is our read timeout,
+     * SocketException is the peer hanging up, and Socket closed is a session the
+     * other filter already ended.
+     *
+     * @param e the failure to name, non-null
+     * @return the class name, with the message after a colon when there is one
+     * @since 0.9.72+
+     */
+    static String failureReason(IOException e) {
+        String cls = e.getClass().getSimpleName();
+        String msg = e.getMessage();
+        return msg == null || msg.isEmpty() ? cls : cls + ": " + msg;
+    }
 
     /** Whether inbound DCC connections are allowed at all. */
     private static final boolean ALLOW_ALL_DCC_IN = false;

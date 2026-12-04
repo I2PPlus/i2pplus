@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.Socket;
 import net.i2p.client.streaming.I2PSocket;
+import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
@@ -70,12 +71,17 @@ public class IrcInboundFilter implements Runnable {
             in = new BufferedReader(new InputStreamReader(remote.getInputStream(), StandardCharsets.ISO_8859_1));
             output=local.getOutputStream();
         } catch (IOException e) {
-            if (_log.shouldWarn())
-                _log.warn("[IRC Client] Inbound Filter: No streams",e);
+            _log.warn("[IRC Client] Inbound streams not opened -> " + IRCFilter.failureReason(e));
             return;
         }
         if (_log.shouldDebug())
             _log.debug("[IRC Client] Inbound Filter: Running");
+        // When the session last carried a line, and whether the failure below was on
+        // the read from the server or the write to the client: the age is what tells a
+        // read timeout from a peer that hung up, and the two failures want naming
+        // differently.
+        long lastLineAt = System.currentTimeMillis();
+        boolean toClient = false;
         try {
             while(true)
             {
@@ -83,6 +89,7 @@ public class IrcInboundFilter implements Runnable {
                     String inmsg = in.readLine();
                     if(inmsg == null)
                         break;
+                    lastLineAt = System.currentTimeMillis();
                     if(inmsg.endsWith("\r"))
                         inmsg=inmsg.substring(0,inmsg.length()-1);
                     String outmsg = IRCFilter.inboundFilter(inmsg, expectedPong, _dccHelper);
@@ -90,32 +97,42 @@ public class IrcInboundFilter implements Runnable {
                     {
                         if(!inmsg.equals(outmsg)) {
                             _log.warnThrottled("irc-inbound-rewritten",
-                                               "[IRC Client] Inbound message rewritten -> Forwarded the new line" +
-                                               "\n* In: " + inmsg + " * Out: " + outmsg);
+                                               "[IRC Client] Inbound message rewritten -> " + outmsg +
+                                               " * Was: " + inmsg);
                         } else {
                             if (_log.shouldDebug())
                                 _log.debug("[IRC Client] Inbound message [" + outmsg + "]");
                         }
                         outmsg = outmsg + "\r\n";   // rfc1459 sec. 2.3
+                        toClient = true;
                         output.write(outmsg.getBytes(StandardCharsets.ISO_8859_1));
                         // probably doesn't do much but can't hurt
                         if (!in.ready())
                             output.flush();
+                        toClient = false;
                     } else {
                         _log.warnThrottled("irc-inbound-blocked",
-                                           "[IRC Client] Inbound message blocked -> Not forwarded" +
-                                           "\n* In: " + inmsg);
+                                           "[IRC Client] Inbound message blocked -> " + inmsg);
                     }
                 } catch (IOException e1) {
-                    if (_log.shouldInfo())
-                        _log.info("[IRC Client] Inbound Filter: Disconnected", e1);
-                    else if (_log.shouldWarn())
-                        _log.warn("[IRC Client] Inbound Filter: Disconnected");
+                    // One row, at WARN, no stack trace: a teardown is not a defect, and
+                    // the exception's class is the diagnosis - SocketTimeoutException is
+                    // our own read timeout, SocketException is the client hanging up. The
+                    // old WARN branch printed neither, leaving the teardown cause-free.
+                    String row = "[IRC Client] " +
+                                 (toClient ? "Client write" : "Server read") +
+                                 " failed -> " + IRCFilter.failureReason(e1) +
+                                 " * Idle: " +
+                                 DataHelper.formatDuration(System.currentTimeMillis() - lastLineAt);
+                    if (_log.shouldDebug())
+                        _log.debug(row, e1);
+                    else
+                        _log.warn(row);
                     break;
                 }
             }
         } catch (RuntimeException re) {
-            _log.error("Error filtering inbound data", re);
+            _log.error("[IRC Client] Inbound filtering failed", re);
         } finally {
             try { in.close(); } catch (IOException e) { /* ignored */ }
             try { local.close(); } catch(IOException e) { /* ignored */ }

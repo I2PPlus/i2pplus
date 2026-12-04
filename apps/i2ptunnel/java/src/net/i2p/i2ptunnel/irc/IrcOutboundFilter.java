@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.Socket;
 import net.i2p.client.streaming.I2PSocket;
+import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
@@ -70,12 +71,16 @@ public class IrcOutboundFilter implements Runnable {
             in = new BufferedReader(new InputStreamReader(local.getInputStream(), StandardCharsets.ISO_8859_1));
             output=remote.getOutputStream();
         } catch (IOException e) {
-            if (_log.shouldWarn())
-                _log.warn("[IRC Client] Outbound Filter: No streams", e);
+            _log.warn("[IRC Client] Outbound streams not opened -> " + IRCFilter.failureReason(e));
             return;
         }
         if (_log.shouldDebug())
             _log.debug("[IRC Client] Outbound Filter: Running");
+        // When the session last carried a line, and whether the failure below was on
+        // the read from the client or the write to the server: the two failures want
+        // naming differently, and the age says how long the client has been quiet.
+        long lastLineAt = System.currentTimeMillis();
+        boolean toServer = false;
         try {
             while(true)
             {
@@ -83,40 +88,55 @@ public class IrcOutboundFilter implements Runnable {
                     String inmsg = in.readLine();
                     if(inmsg==null)
                         break;
+                    lastLineAt = System.currentTimeMillis();
                     if(inmsg.endsWith("\r"))
                         inmsg=inmsg.substring(0,inmsg.length()-1);
                     String outmsg = IRCFilter.outboundFilter(inmsg, expectedPong, _dccHelper);
                     if(outmsg!=null)
                     {
+                        // The line is logged at DEBUG only: an IRC session is a line
+                        // per keystroke of channel traffic, and the client's own lines
+                        // carry its password in the clear (PRIVMSG NickServ :IDENTIFY).
                         if(!inmsg.equals(outmsg)) {
-                            if (_log.shouldInfo()) {
-                                _log.info("[IRC Client] Outbound message FILTERED [" + outmsg + "]");
-                                _log.info("[IRC Client] Outbound message [" + inmsg + "]");
-                            }
-                        } else {
-                            if (_log.shouldInfo())
-                                _log.info("[IRC Client] Outbound message [" + outmsg + "]");
+                            _log.warnThrottled("irc-outbound-rewritten",
+                                               "[IRC Client] Outbound message rewritten -> " + outmsg +
+                                               " * Was: " + inmsg);
+                        } else if (_log.shouldDebug()) {
+                            _log.debug("[IRC Client] Outbound message [" + outmsg + "]");
                         }
                         outmsg = outmsg + "\r\n"; // rfc1459 sec. 2.3
+                        toServer = true;
                         output.write(outmsg.getBytes(StandardCharsets.ISO_8859_1));
                         // save 250 ms in streaming
                         // Check ready() so we don't split the initial handshake up into multiple streaming messages
                         if (!in.ready())
                             output.flush();
+                        toServer = false;
                     } else {
-                        if (_log.shouldWarn())
-                            _log.warn("[IRC Client] Outbound message BLOCKED [" + inmsg + "]");
+                        _log.warnThrottled("irc-outbound-blocked",
+                                           "[IRC Client] Outbound message blocked -> " + inmsg);
                     }
                 } catch (IOException e1) {
-                    if (_log.shouldInfo())
-                        _log.info("[IRC Client] Outbound Filter: Disconnected", e1);
-                    else if (_log.shouldWarn())
-                        _log.warn("[IRC Client] Outbound Filter: Disconnected");
+                    // One row, at WARN, no stack trace: a teardown is not a defect, and
+                    // the exception's class is the diagnosis - SocketTimeoutException is
+                    // our own read timeout, SocketException is the client hanging up, and
+                    // IOException: Socket closed means the other filter got here first.
+                    // The old WARN branch printed none of that.
+                    String row = "[IRC Client] " +
+                                 (toServer ? "Server write" : "Client read") +
+                                 " failed -> " + IRCFilter.failureReason(e1) +
+                                 " * Idle: " +
+                                 DataHelper.formatDuration(System.currentTimeMillis() - lastLineAt);
+                    if (_log.shouldDebug())
+                        _log.debug(row, e1);
+                    else
+                        _log.warn(row);
                     break;
                 }
             }
         } catch (RuntimeException re) {
-            _log.error("[IRC Client] Error filtering outbound data", re);
+            // Unexpected - a filter bug - so this is the one place the trace is wanted.
+            _log.error("[IRC Client] Outbound filtering failed", re);
         } finally {
             try { remote.close(); } catch (IOException e) { /* ignored */ }
         }

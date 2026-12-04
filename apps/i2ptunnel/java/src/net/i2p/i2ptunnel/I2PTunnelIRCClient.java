@@ -163,8 +163,8 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
     @Override
     protected void clientConnectionRun(Socket s) {
         if (_log.shouldInfo())
-            _log.info("[IRC Client] New connection - local address is: " + s.getLocalAddress() +
-                      " from: " + s.getInetAddress());
+            _log.info("[IRC Client] New connection -> Client: " + s.getInetAddress() +
+                      " * Local port: " + s.getLocalPort());
         I2PSocket i2ps = null;
         int failures = 0;
         int destBase;
@@ -232,20 +232,11 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
             Runnable out = new IrcOutboundFilter(s,i2ps, expectedPong, _log, dcc);
             // we are called from an unlimited thread pool, so run inline
             out.run();
-        } catch (IOException ex) {
-            // generally NoRouteToHostException
-            if (_log.shouldWarn())
-                _log.warn("[IRC Client] Error connecting: " + ex.getMessage() + " after " + failures + " attempt(s)");
-            try {
-                // Send a response so the user doesn't just see a disconnect
-                // and blame his router or the network.
-                String name = addr != null ? addr.getHostName() : "undefined";
-                String msg = ":" + name + " 499 you :" + ex + "\r\n";
-                s.getOutputStream().write(DataHelper.getUTF8(msg));
-            } catch (IOException ioe) { /* ignored */ }
-        } catch (I2PException ex) {
-            if (_log.shouldWarn())
-                _log.warn("[IRC Client] Error connecting: " + ex.getMessage() + " after " + failures + " attempt(s)");
+        } catch (IOException | I2PException ex) {
+            // generally NoRouteToHostException or a connect timeout
+            String reason = ex.getMessage();
+            _log.warn("[IRC Client] Connect failed after " + failures + " attempts -> " +
+                      (reason != null ? reason : ex.getClass().getSimpleName()));
             try {
                 // Send a response so the user doesn't just see a disconnect
                 // and blame his router or the network.
@@ -521,7 +512,7 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
             int size = _addrs.size();
             if (size <= 0) {
                 if (_log.shouldError())
-                    _log.error("[IRC Client] No client targets?!");
+                    _log.error("[IRC Client] No destination configured -> Nothing to connect to");
                 return null;
             }
             return _addrs.get(destinationIndexForAttempt(attempt, size, base));
