@@ -3092,10 +3092,16 @@ public class BuildExecutor implements Runnable {
                 oldestDeadline = calculateAdaptiveTimeout(oldest, cpuLoad, rttFloor);
                 overdue = oldestDeadline > 0 && oldestAge >= oldestDeadline;
             }
-            _log.info("Building map -> Active: " + concurrent + " * Expired: " + expiredCount +
-                      " * Oldest age: " + oldestAge + "ms * Oldest deadline: " + oldestDeadline + "ms" +
-                      "\n* Reply budget: " + _adaptiveDeadlineInbound + "ms inbound * " +
-                      _adaptiveDeadlineOutbound + "ms outbound" + " * Overdue: " + overdue);
+            // One row a minute, not one per pass: this is a snapshot of the
+            // map, not an event, and with builds in flight it fired every two
+            // seconds - 2,213 rows in 75 minutes. An overdue build is the one
+            // snapshot a reader needs, so it collapses on its own key and can
+            // never be swallowed by the routine ones.
+            _log.infoThrottled(buildMapThrottleKey(overdue),
+                               "Building map -> Active: " + concurrent + " * Expired: " + expiredCount +
+                               " * Oldest age: " + oldestAge + "ms * Oldest deadline: " + oldestDeadline + "ms" +
+                               "\n* Reply budget: " + _adaptiveDeadlineInbound + "ms inbound * " +
+                               _adaptiveDeadlineOutbound + "ms outbound" + " * Overdue: " + overdue);
         }
         // In-flight builds belonging to a pool that dispatched a pre-emergency burst
         // are governed by that pool's own cap, not by this global budget, so they are
@@ -3141,6 +3147,24 @@ public class BuildExecutor implements Runnable {
             }
         }
         return oldestCfg;
+    }
+
+    /**
+     * The throttle key for one building-map snapshot, so a snapshot in which a
+     * build is past its own deadline collapses separately from the routine
+     * ones.
+     * <p>The snapshot is state, not an event: with builds in flight it used to
+     * be written once per build pass, every two seconds, and 2,213 rows in a
+     * 75-minute window said the same thing about the same map. Collapsing it to
+     * one row a minute is only safe if the one state a reader acts on - an
+     * overdue build - cannot be hidden behind a minute of routine rows.
+     *
+     * @param overdue whether the oldest build in the map is past its own deadline
+     * @return a stable throttle key, non-null
+     * @since 0.9.72+
+     */
+    static String buildMapThrottleKey(boolean overdue) {
+        return overdue ? "build-map-overdue" : "build-map";
     }
 
     /**
