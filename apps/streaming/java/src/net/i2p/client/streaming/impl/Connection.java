@@ -5796,6 +5796,48 @@ class Connection {
         return leftMs > INACTIVITY_RESCHEDULE_FLOOR_MS;
     }
 
+    /**
+     * Pure decision: the inactivity window has elapsed and the disconnect action
+     * is configured - does the stream still have data on our side that the
+     * application has not read?
+     * <p>A remote that has sent nothing for the window while we are still
+     * holding unread bytes is not evidence about the path. We are the side that
+     * cannot take more: the receive buffer holds what the application has not
+     * consumed, and the sender's own estimate of our room runs down to match it.
+     * Ending the stream there throws away a transfer the fabric already
+     * delivered, and the application has to reconnect and re-request it - the
+     * shape a large download dies in.
+     * <p>Holding is bounded: the buffer is capped, so the memory is not open
+     * ended, and a remote that is genuinely gone closes the stream with its own
+     * inactivity timer, which we then read as a close rather than a timeout.
+     *
+     * @param readyBytes bytes received and ready but not yet read, from
+     *                   {@link MessageInputStream#getTotalReadySize()}
+     * @return true to re-arm the timer instead of disconnecting
+     * @since 0.9.72+
+     */
+    static boolean inactivityHoldsForUnreadData(long readyBytes) {
+        return readyBytes > 0;
+    }
+
+    /**
+     * The row for an inactivity timeout that did not close the stream because
+     * the application still has unread data in hand. The unread count is the
+     * number that says how far behind the reader is, which is what separates a
+     * slow application from a dead path.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param readyBytes bytes received and ready but not yet read
+     * @param windowMs the inactivity window that elapsed
+     * @return the log row, with the values on a continuation line
+     * @since 0.9.72+
+     */
+    static String inactivityHoldLine(String label, long readyBytes, long windowMs) {
+        return label + " -> Inactivity window elapsed, holding for unread data" +
+               "\n* Unread: " + readyBytes + " bytes * Window: " +
+               DataHelper.formatDuration(windowMs);
+    }
+
     /** Reset activity timer. */
     private void resetActivityTimer() {
         long howLong = _options.getInactivityTimeout();
@@ -5888,14 +5930,30 @@ class Connection {
                 case ConnectionOptions.INACTIVITY_ACTION_DISCONNECT:
                     // fall through
                 default:
+                    // The application has not read what we already have, so the
+                    // remote's silence is not evidence about the path - our own
+                    // buffer is the thing that can be holding the transfer.
+                    // Re-arm and let the application catch up instead of ending a
+                    // download the fabric already delivered. 216 inactivity
+                    // closes fired in a 57-minute window; the row below makes the
+                    // ones this hold catches countable.
+                    long unread = _inputStream.getTotalReadySize();
+                    if (inactivityHoldsForUnreadData(unread)) {
+                        _log.infoThrottled("connInactivityHeld",
+                                           inactivityHoldLine(shortLabel(), unread,
+                                                              effectiveInactivityTimeout(_options.getInactivityTimeout(),
+                                                                                         REMOTE_SILENT_FALLBACK_MS)));
+                        resetActivityTimer();
+                        return;
+                    }
                     // One record for the event, not two: a class at DEBUG passes the
                     // INFO record too, so the separate counters record was a second
                     // line for the same timeout, and it divided the timeout by 1000
                     // by hand, which printed "0s" for any sub-second setting.
                     if (_log.shouldInfo()) {
                         long now = _context.clock().now();
-                        _log.info(shortLabel() + " -> Closing the connection on the inactivity timeout" +
-                                  "\n* Timeout: " + DataHelper.formatDuration(_options.getInactivityTimeout()) +
+                        _log.info(shortLabel() + " -> Closing inactive connection " +
+                                  " * Timeout: " + DataHelper.formatDuration(_options.getInactivityTimeout()) +
                                   " * Last sent: " + DataHelper.formatDuration(now - _lastSendTime) +
                                   " * Last received: " + DataHelper.formatDuration(now - _lastReceivedOn));
                     }

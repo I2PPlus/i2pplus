@@ -18,6 +18,13 @@ import org.junit.Test;
  * up to 51 fires in a single second; every one of them wrote a DEBUG line, and
  * the fire that did act wrote an INFO line as well.
  *
+ * <p>The action the timer takes is gated on the application as well: a window
+ * that elapsed while our receive buffer still held bytes the application had
+ * not read re-arms instead of disconnecting
+ * ({@link Connection#inactivityHoldsForUnreadData(long)}). 216 inactivity
+ * closes fired in a 57-minute live window, and a download the fabric had
+ * already delivered dies in exactly those.
+ *
  * @since 0.9.72+
  */
 public class ConnectionInactivityCadenceTest {
@@ -125,5 +132,48 @@ public class ConnectionInactivityCadenceTest {
         assertEquals("no measured remainder is worth waiting for", 0, reArms);
         assertTrue(measuredReArms + " re-arms removed from " + measuredFires +
                    " fires", measuredReArms * 2 <= measuredFires);
+    }
+
+    // ---- the disconnect the application has earned ----
+
+    /** A stream label, in the form the inactivity rows write it. */
+    private static final String LABEL = "From: [by7luzwh] * To: [hswsavpm]";
+
+    /**
+     * Data the application has not read yet is still on our side of the
+     * stream, so the remote's silence says nothing about the path and the
+     * stream is held rather than closed.
+     */
+    @Test
+    public void testUnreadDataHoldsTheStream() {
+        assertTrue(Connection.inactivityHoldsForUnreadData(1));
+        assertTrue(Connection.inactivityHoldsForUnreadData(8192));
+        assertTrue(Connection.inactivityHoldsForUnreadData(8 * 1024 * 1024));
+    }
+
+    /**
+     * A caught-up application has nothing queued, so the timeout is the
+     * configured action: an idle stream is closed, not held open forever.
+     */
+    @Test
+    public void testCaughtUpApplicationDoesNotHold() {
+        assertFalse(Connection.inactivityHoldsForUnreadData(0));
+        assertFalse(Connection.inactivityHoldsForUnreadData(-1));
+    }
+
+    /**
+     * The hold row names what was held and how far behind the reader is, and
+     * every line it renders stays inside the log's width.
+     */
+    @Test
+    public void testHoldRowStatesTheHoldAndFitsTheLog() {
+        String row = Connection.inactivityHoldLine(LABEL, 8192, 120000);
+        assertTrue("[" + row + "]", row.contains("holding for unread data"));
+        assertTrue("[" + row + "]", row.contains("Unread: 8192 bytes"));
+        assertTrue("[" + row + "]", row.contains("Window: "));
+        for (String line : row.split("\n")) {
+            assertTrue("[" + line.length() + " " + line + "]",
+                       line.length() <= 100);
+        }
     }
 }
