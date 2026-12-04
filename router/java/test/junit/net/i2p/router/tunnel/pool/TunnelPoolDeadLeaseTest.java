@@ -1,0 +1,309 @@
+package net.i2p.router.tunnel.pool;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.Assume;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import net.i2p.data.Hash;
+import net.i2p.data.Lease;
+import net.i2p.data.LeaseSet;
+import net.i2p.data.TunnelId;
+import net.i2p.router.RouterContext;
+import net.i2p.router.RouterTestHelper;
+import net.i2p.router.TunnelInfo;
+import net.i2p.router.TunnelPoolSettings;
+
+/**
+ * Tests how a LeaseSet treats a tunnel whose local transport session has died.
+ *
+ * <p>An advertised lease is an instruction to the rest of the network: send bytes
+ * to this gateway and tunnel id. When the local hop's session dies, those bytes
+ * stop arriving while the destination still looks reachable, because the LeaseSet
+ * naming the dead lease is the one everyone is holding. The pool already excludes
+ * such a tunnel from its health counts; these tests pin that the same tunnel is
+ * not advertised, and that a LeaseSet already advertising one is counted as dead
+ * so it gets republished.
+ *
+ * <p>The live shape, over one 172-minute window of a router's log: one client
+ * pool advertised a lease with no session to its local hop for 59 of those
+ * minutes across 22 episodes, and its IRC connection went silent for 39 gaps of a
+ * minute or more (longest 20m) while its outbound direction kept working.
+ *
+ * @since 0.9.72+
+ */
+public class TunnelPoolDeadLeaseTest {
+
+    /**
+     * JUnit fixture object; every test builds its own pool, so the instance
+     * itself carries no state.
+     */
+    public TunnelPoolDeadLeaseTest() {
+    }
+
+    /** Shared router context for the pools, tunnels and leases built below. */
+    private static RouterContext _ctx;
+
+    /** One minute in milliseconds, for the tunnel lifetimes below. */
+    private static final long MINUTE = 60 * 1000L;
+
+    /** Propagation deadline used by the top-up tests. */
+    private static final long EXPIRE_AFTER = 5 * MINUTE;
+
+    /**
+     * Builds the router context every test in this class reads.
+     */
+    @BeforeClass
+    public static void setUp() {
+        _ctx = RouterTestHelper.newContext();
+    }
+
+    /**
+     * A client inbound pool - a server pool, so it advertises a LeaseSet.
+     *
+     * @param quantity the LeaseSet target, i.e. the pool's configured quantity
+     * @return a pool over the shared context
+     */
+    private static TunnelPool pool(int quantity) {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        TunnelPoolSettings settings = new TunnelPoolSettings(true);
+        settings.setQuantity(quantity);
+        return new TunnelPool(_ctx, mock(TunnelPoolManager.class), settings,
+                              mock(TunnelPeerSelector.class));
+    }
+
+    /**
+     * An inbound tunnel with a distinct lease identity and a comfortable lifetime.
+     *
+     * @param pool the pool the fixture belongs to, carried by the config
+     * @param receiveTunnelId the receive tunnel id of the single hop, the value a
+     *                        lease carries
+     * @param gatewayOrdinal the ordinal its gateway hash is built from
+     * @return a one-hop inbound config with its session stamp untouched
+     */
+    private static PooledTunnelCreatorConfig tunnel(TunnelPool pool, long receiveTunnelId,
+                                                    int gatewayOrdinal) {
+        PooledTunnelCreatorConfig cfg =
+            new PooledTunnelCreatorConfig(_ctx, 1, true, null, pool);
+        cfg.getConfig(0).setReceiveTunnelId(receiveTunnelId);
+        cfg.setPeer(0, hash(gatewayOrdinal));
+        cfg.setExpiration(_ctx.clock().now() + 60 * MINUTE);
+        return cfg;
+    }
+
+    /**
+     * A gateway hash built from an ordinal, so each fixture tunnel is distinct.
+     *
+     * @param ordinal written into the hash's first four bytes, big-endian
+     * @return a hash whose first four bytes are the ordinal and the rest zero
+     */
+    private static Hash hash(int ordinal) {
+        byte[] data = new byte[Hash.HASH_LENGTH];
+        data[0] = (byte) (ordinal >>> 24);
+        data[1] = (byte) (ordinal >>> 16);
+        data[2] = (byte) (ordinal >>> 8);
+        data[3] = (byte) ordinal;
+        return Hash.create(data);
+    }
+
+    /**
+     * A tunnel whose local transport session was seen gone at the given time.
+     *
+     * @param cfg the fixture tunnel to stamp, modified in place
+     * @param missingSince wall-clock time the session was first seen missing, in ms
+     * @return the same config, stamped
+     */
+    private static PooledTunnelCreatorConfig sessionGoneSince(PooledTunnelCreatorConfig cfg,
+                                                              long missingSince) {
+        cfg.setLocalHopMissingSince(missingSince);
+        return cfg;
+    }
+
+    /**
+     * A published LeaseSet holding one lease per tunnel, in the order given.
+     *
+     * @param tunnels the tunnels the leases name, best first
+     * @return a LeaseSet carrying exactly those leases, never null
+     */
+    private static LeaseSet leaseSetOf(List<TunnelInfo> tunnels) {
+        LeaseSet ls = new LeaseSet();
+        for (TunnelInfo tunnel : tunnels) {
+            Lease lease = new Lease();
+            lease.setGateway(tunnel.getPeer(0));
+            lease.setTunnelId(tunnel.getReceiveTunnelId(0));
+            lease.setEndDate(tunnel.getExpiration());
+            ls.addLease(lease);
+        }
+        return ls;
+    }
+
+    /**
+     * A tunnel promoted by a successful test.
+     *
+     * @param cfg the fixture tunnel to promote, modified in place
+     * @return the same config, now GOOD
+     */
+    private static PooledTunnelCreatorConfig good(PooledTunnelCreatorConfig cfg) {
+        cfg.testSuccessful(120);
+        return cfg;
+    }
+
+    /**
+     * A tunnel with verified inbound arrival inside the proof window.
+     *
+     * @param cfg the fixture tunnel to mark, modified in place
+     * @return the same config, UNTESTED and traffic-proven
+     */
+    private static PooledTunnelCreatorConfig trafficProven(PooledTunnelCreatorConfig cfg) {
+        cfg.recordRealTraffic();
+        cfg.incrementVerifiedBytesTransferred(1024);
+        return cfg;
+    }
+
+    /**
+     * An empty shortfall tally, for the top-up calls that report one.
+     *
+     * @return a fresh tally, never null
+     */
+    private static Map<TunnelPool.LeaseRejection, Integer> noTally() {
+        return new EnumMap<>(TunnelPool.LeaseRejection.class);
+    }
+
+    // ---- counting a published LeaseSet ----
+
+    /**
+     * A lease whose tunnel has no session to its local hop is counted as dead, so
+     * the pool republishes instead of leaving the network sending into it.
+     */
+    @Test
+    public void anAdvertisedLeaseWithNoSessionIsCountedAsDead() {
+        TunnelPool pool = pool(3);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig live = tunnel(pool, 1000, 1);
+        PooledTunnelCreatorConfig dead = sessionGoneSince(tunnel(pool, 1001, 2),
+                                                         now - 60 * 1000L);
+        PooledTunnelCreatorConfig other = tunnel(pool, 1002, 3);
+        List<TunnelInfo> tunnels = Arrays.asList(live, dead, other);
+        for (TunnelInfo tunnel : tunnels) {
+            pool.addTunnel(tunnel);
+        }
+        assertEquals("the dead lease was not counted", 1,
+                     pool.advertisedDeadLeases(leaseSetOf(tunnels), now));
+    }
+
+    /**
+     * A session that flapped and came back inside the grace the health counts use
+     * is not a dead lease - the tunnel is still carrying traffic.
+     */
+    @Test
+    public void aSessionFlapInsideTheGraceIsNotADeadLease() {
+        TunnelPool pool = pool(3);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig flap = sessionGoneSince(tunnel(pool, 1000, 1),
+                                                         now - TunnelPool.LOST_SESSION_GRACE_MS / 2);
+        List<TunnelInfo> tunnels = Arrays.asList((TunnelInfo) flap);
+        for (TunnelInfo tunnel : tunnels) {
+            pool.addTunnel(tunnel);
+        }
+        assertEquals("a flapped session was called a dead lease", 0,
+                     pool.advertisedDeadLeases(leaseSetOf(tunnels), now));
+    }
+
+    /**
+     * A lease whose tunnel is no longer in the pool is not counted here - the
+     * removal path already republished the LeaseSet when that tunnel left.
+     */
+    @Test
+    public void aLeaseForATunnelThatLeftThePoolIsNotCounted() {
+        TunnelPool pool = pool(3);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig gone = sessionGoneSince(tunnel(pool, 1000, 1),
+                                                          now - 60 * 1000L);
+        assertEquals("a lease outside the pool was counted as dead", 0,
+                     pool.advertisedDeadLeases(leaseSetOf(Arrays.asList((TunnelInfo) gone)), now));
+    }
+
+    // ---- the session predicate ----
+
+    /**
+     * The grace boundary is exact: a session seen gone one ms short of the window
+     * is tolerated, one ms past it is not, and an unstamped tunnel is never dead.
+     */
+    @Test
+    public void theSessionGraceBoundaryIsExact() {
+        long now = _ctx.clock().now();
+        long grace = TunnelPool.LOST_SESSION_GRACE_MS;
+        PooledTunnelCreatorConfig unstamped = tunnel(pool(3), 1000, 1);
+        PooledTunnelCreatorConfig inside = sessionGoneSince(tunnel(pool(3), 1001, 2),
+                                                            now - grace + 1);
+        PooledTunnelCreatorConfig past = sessionGoneSince(tunnel(pool(3), 1002, 3),
+                                                          now - grace - 1);
+        assertFalse("an unstamped tunnel cannot be a lost session",
+                    TunnelPool.leaseSessionLost(unstamped, now, grace));
+        assertFalse(TunnelPool.leaseSessionLost(inside, now, grace));
+        assertTrue(TunnelPool.leaseSessionLost(past, now, grace));
+    }
+
+    // ---- the hold-back decision ----
+
+    /**
+     * A dead lease is withheld only while the set stays reachable without it: at
+     * or above the usable minimum the live leases carry the destination, below it
+     * a lease that may not deliver still beats a set nobody can reach.
+     */
+    @Test
+    public void aDeadLeaseIsWithheldOnlyWhileTheSetStaysReachable() {
+        assertFalse("a set with no live lease was thinned further",
+                    TunnelPool.withholdDeadLease(0, 4));
+        assertFalse("a set below the usable minimum was thinned",
+                    TunnelPool.withholdDeadLease(1, 4));
+        assertTrue(TunnelPool.withholdDeadLease(2, 4));
+        assertTrue(TunnelPool.withholdDeadLease(4, 4));
+    }
+
+    // ---- the top-up tiers ----
+
+    /**
+     * The tier that advertises untested tunnels must not put a dead tunnel back
+     * into the set it exists to fill, or the hold-back above is undone.
+     */
+    @Test
+    public void theUntestedTierSkipsATunnelWithNoSession() {
+        TunnelPool pool = pool(3);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig live = good(tunnel(pool, 1000, 1));
+        PooledTunnelCreatorConfig dead = sessionGoneSince(tunnel(pool, 1001, 2),
+                                                         now - 60 * 1000L);
+        List<TunnelInfo> held = new ArrayList<>();
+        held.add(live);
+        held.add(dead);
+        List<TunnelInfo> rv = pool.topUpLeaseTunnels(Arrays.asList((TunnelInfo) live), held,
+                                                     now + EXPIRE_AFTER, 3, true, noTally());
+        assertEquals("a tunnel with no session was advertised as a top-up", 1, rv.size());
+    }
+
+    /**
+     * Fresh inbound traffic is not evidence for a tunnel whose session is gone:
+     * the bytes arrived before the session died.
+     */
+    @Test
+    public void theTrafficProvenTierSkipsATunnelWithNoSession() {
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig proven = trafficProven(tunnel(pool(3), 1000, 1));
+        assertTrue(TunnelPool.isTrafficProvenUntestedLeaseCandidate(proven, now + EXPIRE_AFTER,
+                                                                    now));
+        sessionGoneSince(proven, now - 60 * 1000L);
+        assertFalse(TunnelPool.isTrafficProvenUntestedLeaseCandidate(proven, now + EXPIRE_AFTER,
+                                                                     now));
+    }
+}

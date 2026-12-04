@@ -345,9 +345,11 @@ public class TunnelPoolUntestedLeaseTest {
     public void theDeadlineBoundaryIsExclusive() {
         long now = _ctx.clock().now();
         PooledTunnelCreatorConfig onDeadline = tunnel(1000, 1, EXPIRE_AFTER);
+        onDeadline.setExpiration(now + EXPIRE_AFTER);
         PooledTunnelCreatorConfig pastDeadline = tunnel(1001, 2, EXPIRE_AFTER + 1);
-        assertFalse(TunnelPool.isUntestedTopUpCandidate(onDeadline, now + EXPIRE_AFTER));
-        assertTrue(TunnelPool.isUntestedTopUpCandidate(pastDeadline, now + EXPIRE_AFTER));
+        pastDeadline.setExpiration(now + EXPIRE_AFTER + 1);
+        assertFalse(TunnelPool.isUntestedTopUpCandidate(onDeadline, now + EXPIRE_AFTER, now));
+        assertTrue(TunnelPool.isUntestedTopUpCandidate(pastDeadline, now + EXPIRE_AFTER, now));
     }
 
     /**
@@ -356,16 +358,23 @@ public class TunnelPoolUntestedLeaseTest {
      */
     @Test
     public void onlyUntestedTunnelsQualify() {
-        long far = _ctx.clock().now() + 60 * MINUTE;
+        long now = _ctx.clock().now();
+        long far = now + 60 * MINUTE;
         PooledTunnelCreatorConfig good = good(tunnel(1000, 1, 60 * MINUTE));
         PooledTunnelCreatorConfig failing = tunnel(1001, 2, 60 * MINUTE);
         failing.setTestFailing();
         PooledTunnelCreatorConfig testing = tunnel(1002, 3, 60 * MINUTE);
         testing.setTestStarted();
         PooledTunnelCreatorConfig untested = tunnel(1003, 4, 60 * MINUTE);
-        assertFalse(TunnelPool.isUntestedTopUpCandidate(good, far));
-        assertFalse(TunnelPool.isUntestedTopUpCandidate(failing, far));
-        assertFalse(TunnelPool.isUntestedTopUpCandidate(testing, far));
-        assertTrue(TunnelPool.isUntestedTopUpCandidate(untested, far));
+        // Pinned to the same clock reading as the deadline: the fixture helper
+        // reads the clock a moment later, and a tunnel landing exactly on the
+        // deadline is not a candidate.
+        for (PooledTunnelCreatorConfig cfg : Arrays.asList(failing, testing, untested)) {
+            cfg.setExpiration(far + 1);
+        }
+        assertFalse(TunnelPool.isUntestedTopUpCandidate(good, far, now));
+        assertFalse(TunnelPool.isUntestedTopUpCandidate(failing, far, now));
+        assertFalse(TunnelPool.isUntestedTopUpCandidate(testing, far, now));
+        assertTrue(TunnelPool.isUntestedTopUpCandidate(untested, far, now));
     }
 }

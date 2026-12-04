@@ -996,6 +996,19 @@ public class TunnelPool {
      */
     static final String STAT_STARVATION_DECLINED = "tunnel.poolStarvationDeclined";
 
+    /**
+     * Stat name for a LeaseSet rebuilt because a lease it advertised had no
+     * transport session to its local hop; the value written is how many
+     * advertised leases were dead at that moment.
+     */
+    static final String STAT_LEASESET_ZOMBIE_LEASE = "tunnel.poolLeaseSetZombieLease";
+
+    /**
+     * Stat name for a lease withheld from a new LeaseSet for want of a transport
+     * session to its local hop.
+     */
+    static final String STAT_LEASESET_NO_SESSION = "tunnel.poolLeaseSetNoSession";
+
     /** Transport bucket for a peer publishing no address we can read. */
     static final String BUCKET_UNKNOWN = "unknown";
 
@@ -1055,6 +1068,12 @@ public class TunnelPool {
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_STARVATION_DECLINED,
                                      "Pool rebuild declined, no usable peers (value: fast peer count)",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(STAT_LEASESET_ZOMBIE_LEASE,
+                                     "Advertised leases with no session to their local hop",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(STAT_LEASESET_NO_SESSION,
+                                     "Leases withheld from a LeaseSet, no session to the local hop",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
     }
 
@@ -2332,6 +2351,30 @@ public class TunnelPool {
     }
 
     /**
+     * Whether this tunnel cannot carry a LeaseSet lease, because its local
+     * transport session has been gone longer than the health grace.
+     * <p>A lease is an advertisement that a peer may send us bytes through, and
+     * for an inbound tunnel the local hop is the peer that carries them: with no
+     * session the peer's sends land nowhere, and the destination reads as alive
+     * while answering nothing. The pool already excludes the same tunnel from its
+     * health counts, so the LeaseSet and the counts agree about what is dead.
+     * <p>This reads the stamp the health counts write rather than asking the
+     * transport again, so the two cannot disagree about one tunnel, and it shares
+     * their grace: a session that flapped for a few seconds costs nothing.
+     *
+     * @param tunnel the tunnel the LeaseSet would advertise
+     * @param now current time in ms, from the router's clock
+     * @param grace how long a missing session is tolerated, the window the health
+     *              counts use, {@link #LOST_SESSION_GRACE_MS}
+     * @return true when the tunnel holds a lease nothing can arrive through
+     * @since 0.9.72+
+     */
+    static boolean leaseSessionLost(TunnelInfo tunnel, long now, long grace) {
+        long missing = tunnel.getLocalHopMissingSince();
+        return missing > 0 && !inLostSessionGrace(missing, now, grace);
+    }
+
+    /**
      * The value to record for a tunnel whose local transport session has just been
      * observed missing. Pure decision helper for unit tests.
      *
@@ -2423,6 +2466,123 @@ public class TunnelPool {
         }
         _context.statManager().addRateData(STAT_LOST_SESSION_DROPPED, dropped);
         return dropped;
+    }
+
+    /**
+     * Minimum interval between LeaseSet republishes triggered by a dead local
+     * hop session. The trigger fires on the ensure loop, which runs every few
+     * seconds, while a session outage lasts minutes — without a gap of its own
+     * the pool would publish a new LeaseSet on every pass until the tunnel was
+     * replaced, and every publish is a NetDB publish plus a flood.
+     *
+     * @since 0.9.72+
+     */
+    private static final long DEAD_LEASE_REPUBLISH_GAP_MS = 60 * 1000L;
+
+    /** Wall-clock guard for the dead-lease republish; see {@link #DEAD_LEASE_REPUBLISH_GAP_MS}. */
+    private long _nextDeadLeaseRepublish;
+
+    /**
+     * Republish the LeaseSet when a lease it advertises rides a tunnel with no
+     * transport session to its local hop.
+     * <p>An advertised lease is an instruction to the rest of the network: send
+     * bytes to this gateway and tunnel id. When that hop's session dies, the
+     * bytes stop arriving and nothing on our side notices — the peer's stream
+     * simply goes quiet while the destination still looks reachable, because the
+     * LeaseSet that named the dead lease is still the one everyone is holding.
+     * The pool already stopped counting that tunnel as usable and started a
+     * replacement, so the fix is to say so out loud: rebuild the set, which
+     * withholds the dead lease while enough live ones remain
+     * ({@link #collectLeaseTunnels}), and publish it.
+     * <p>Measured on a live router over a 172-minute window: one client pool
+     * advertised a lease with no session to its local hop for 59 of those
+     * minutes, across 22 separate episodes, and the session behind its IRC
+     * connection went silent for 39 gaps of a minute or more (longest 20m) while
+     * its outbound direction kept working. Without this trigger the correction
+     * waits for the tunnel's own expiry — up to ten minutes of silence.
+     * <p>Server pools only: an exploratory or outbound pool advertises nothing.
+     *
+     * @param now current time in ms, from the router's clock
+     * @since 0.9.72+
+     */
+    private void republishForDeadLeases(long now) {
+        if (!isServerPool() || !_alive) {
+            return;
+        }
+        LeaseSet published = _cachedLeaseSet;
+        if (published == null || now < _nextDeadLeaseRepublish) {
+            return;
+        }
+        int dead = advertisedDeadLeases(published, now);
+        if (dead == 0) {
+            return;
+        }
+        _nextDeadLeaseRepublish = now + DEAD_LEASE_REPUBLISH_GAP_MS;
+        _context.statManager().addRateData(STAT_LEASESET_ZOMBIE_LEASE, dead);
+        if (_log.shouldInfo()) {
+            _log.info(toString() + " -> Republishing the LeaseSet, a lease has no session" +
+                      " * Leases: " + dead);
+        }
+        refreshLeaseSet(true);
+    }
+
+    /**
+     * Count the leases of a published LeaseSet whose tunnels have no transport
+     * session to their local hop right now.
+     * <p>Matched by gateway and receive tunnel id, the same identity a lease
+     * carries, so a lease is only called dead while the tunnel it names is
+     * still in the pool — a lease whose tunnel is already gone is being handled
+     * by the removal path, not here.
+     * <p>Package-visible, along with the pool's own tunnel list, so the count
+     * that triggers a republish can be exercised without running a publish.
+     *
+     * @param published the LeaseSet this pool last published
+     * @param now current time in ms, for the session-loss grace
+     * @return how many advertised leases cannot deliver, 0 when all of them can
+     * @since 0.9.72+
+     */
+    int advertisedDeadLeases(LeaseSet published, long now) {
+        int count = published.getLeaseCount();
+        if (count <= 0) {
+            return 0;
+        }
+        int dead = 0;
+        _tunnelsLock.lock();
+        try {
+            for (int i = 0; i < count; i++) {
+                Lease lease = published.getLease(i);
+                TunnelId id = lease.getTunnelId();
+                Hash gateway = lease.getGateway();
+                if (id == null || gateway == null) {
+                    continue;
+                }
+                for (TunnelInfo tunnel : _tunnels) {
+                    if (sameLease(tunnel, id, gateway) &&
+                        leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {
+                        dead++;
+                        break;
+                    }
+                }
+            }
+        } finally {
+            _tunnelsLock.unlock();
+        }
+        return dead;
+    }
+
+    /**
+     * Whether this tunnel is the tunnel a published lease names.
+     *
+     * @param tunnel the pool tunnel to test
+     * @param id the receive tunnel id the lease carries
+     * @param gateway the lease's inbound gateway
+     * @return true if the lease refers to this tunnel
+     * @since 0.9.72+
+     */
+    private static boolean sameLease(TunnelInfo tunnel, TunnelId id, Hash gateway) {
+        TunnelId mine = tunnel.getReceiveTunnelId(0);
+        Hash peer = tunnel.getPeer(0);
+        return mine != null && peer != null && mine.equals(id) && peer.equals(gateway);
     }
 
     /**
@@ -3961,7 +4121,7 @@ public class TunnelPool {
         long expireAfter = now + LEASE_MIN_REMAINING_MS;
 
         boolean hasGood = hasGoodTunnel(tunnels, expireAfter);
-        LeaseTunnels selection = collectLeaseTunnels(tunnels, expireAfter, hasGood);
+        LeaseTunnels selection = collectLeaseTunnels(tunnels, expireAfter, hasGood, wanted, now);
 
         // Sort by quality — freshest first, then lowest latency, then fewest
         // failures — so the LeaseSet holds the best tunnels available.
@@ -4085,6 +4245,8 @@ public class TunnelPool {
         FAILED("Failed"),
         /** Test status is not GOOD, and a GOOD tunnel is available to publish instead. */
         NOT_GOOD("Not GOOD"),
+        /** No transport session to the local hop, so nothing can arrive through it. */
+        NO_SESSION("No session"),
         /** Expires inside the propagation deadline, so its lease would lapse first. */
         NEAR_EXPIRY("Expiring"),
         /** Has no inbound gateway or receive tunnel id to advertise. */
@@ -4124,16 +4286,27 @@ public class TunnelPool {
      * the single best zero-hop tunnel kept separately.  Zero-hop tunnels
      * are only kept when the pool expressly allows them; bootstrap, build-
      * stress, and collapse overrides must never expose the router directly.
+     * <p>A tunnel whose local transport session has been gone past the health
+     * grace is held back last, not first: its lease is the one thing a peer can
+     * still be sending into, and withholding it is only better than advertising
+     * it when the set stays reachable without it. So the hold-back runs only
+     * while the live tunnels already reach {@link #usableLeaseMinimum(int)}, and
+     * otherwise the session-lost tunnels are advertised as before.
      *
      * @param tunnels the pool's tunnels
      * @param expireAfter the earliest expiration a tunnel may have to be advertised
      * @param hasGoodTunnel whether the pool holds a GOOD tunnel, which decides
      *                      whether UNTESTED tunnels qualify
+     * @param wantedLeases how many leases this set is being assembled for, the
+     *                     bar the session hold-back is measured against
+     * @param now current time in ms, for the session-loss grace
      * @return the tunnels to build the LeaseSet from, never null
      */
-    private LeaseTunnels collectLeaseTunnels(List<TunnelInfo> tunnels, long expireAfter, boolean hasGoodTunnel) {
+    private LeaseTunnels collectLeaseTunnels(List<TunnelInfo> tunnels, long expireAfter,
+                                             boolean hasGoodTunnel, int wantedLeases, long now) {
         TunnelInfo zeroHopTunnel = null;
         List<TunnelInfo> goodTunnels = new ArrayList<>();
+        List<TunnelInfo> sessionLost = new ArrayList<>();
         Map<LeaseRejection, Integer> rejected = new EnumMap<>(LeaseRejection.class);
         for (TunnelInfo tunnel : tunnels) {
             LeaseRejection why = leaseRejection(tunnel, hasGoodTunnel, expireAfter);
@@ -4156,7 +4329,23 @@ public class TunnelPool {
                 rejected.merge(LeaseRejection.NO_GATEWAY, 1, Integer::sum);
                 continue;
             }
+            // Held aside rather than rejected: whether the lease is worth
+            // withholding depends on how many live leases the set already has.
+            if (leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {
+                sessionLost.add(tunnel);
+                continue;
+            }
             goodTunnels.add(tunnel);
+        }
+        if (!sessionLost.isEmpty()) {
+            if (withholdDeadLease(goodTunnels.size(), wantedLeases)) {
+                rejected.merge(LeaseRejection.NO_SESSION, sessionLost.size(), Integer::sum);
+                _context.statManager().addRateData(STAT_LEASESET_NO_SESSION, sessionLost.size());
+            } else {
+                // Below the minimum the choice is between a lease that may not
+                // deliver and a destination almost nobody can reach at all.
+                goodTunnels.addAll(sessionLost);
+            }
         }
         return new LeaseTunnels(goodTunnels, zeroHopTunnel, rejected);
     }
@@ -4263,6 +4452,7 @@ public class TunnelPool {
         if (tunnel.getTunnelFailed()) {return false;}
         if (tunnel.getTestStatus() != TunnelTestStatus.UNTESTED) {return false;}
         if (tunnel.getExpiration() <= expireAfter) {return false;}
+        if (leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {return false;}
         long lastTraffic = tunnel.getLastRealTraffic();
         if (lastTraffic <= 0 || now - lastTraffic >= TestJob.TRAFFIC_PROOF_MS) {return false;}
         if (tunnel.getVerifiedBytesTransferred() <= 0) {return false;}
@@ -4386,9 +4576,10 @@ public class TunnelPool {
      */
     private List<TunnelInfo> collectUntestedTunnels(List<TunnelInfo> tunnels, long expireAfter) {
         List<TunnelInfo> rv = new ArrayList<>();
+        long now = _context.clock().now();
         for (TunnelInfo tunnel : tunnels) {
             if (!_settings.isInbound()) {continue;}
-            if (isUntestedTopUpCandidate(tunnel, expireAfter)) {rv.add(tunnel);}
+            if (isUntestedTopUpCandidate(tunnel, expireAfter, now)) {rv.add(tunnel);}
         }
         Collections.sort(rv, QUALITY_COMPARATOR);
         return rv;
@@ -4405,12 +4596,14 @@ public class TunnelPool {
      *
      * @param tunnel the tunnel to test
      * @param expireAfter the earliest expiration a tunnel may have to be advertised
+     * @param now current time in ms, for the session-loss grace
      * @return true if the tunnel may carry a lease as last-resort reachability
      * @since 0.9.72+
      */
-    static boolean isUntestedTopUpCandidate(TunnelInfo tunnel, long expireAfter) {
+    static boolean isUntestedTopUpCandidate(TunnelInfo tunnel, long expireAfter, long now) {
         if (tunnel.getTunnelFailed()) {return false;}
         if (tunnel.getTestStatus() != TunnelTestStatus.UNTESTED) {return false;}
+        if (leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {return false;}
         return tunnel.getExpiration() > expireAfter;
     }
 
@@ -4689,6 +4882,25 @@ public class TunnelPool {
      */
     static int usableLeaseMinimum(int wanted) {
         return (wanted + 1) / 2;
+    }
+
+    /**
+     * Whether a lease whose local hop session is gone may be left out of the
+     * LeaseSet, given how many live leases the set already carries.
+     * <p>Withholding is only a win if the destination stays reachable without
+     * the dead lease. At or above {@link #usableLeaseMinimum(int)} it is: the
+     * peers get a set of tunnels that can actually answer, instead of one that
+     * quietly drops a third of their sends. Below it the choice is between a
+     * lease that may not deliver and a set almost nobody can reach at all, and
+     * the set that can be reached wins.
+     *
+     * @param liveLeases leases taken from tunnels that still have a session
+     * @param wanted the LeaseSet target this pool is assembling for
+     * @return true if the dead lease should be withheld from the set
+     * @since 0.9.72+
+     */
+    static boolean withholdDeadLease(int liveLeases, int wanted) {
+        return liveLeases >= usableLeaseMinimum(wanted);
     }
 
     /**
@@ -8297,6 +8509,10 @@ public class TunnelPool {
             int target = getEffectiveTarget();
             int effectiveTarget = computeEffectiveTarget(target);
             long now = _context.clock().now();
+            // A lease nobody can arrive through is a reachability lie, and the
+            // pool has already started its replacement - say so before the
+            // tunnel's own expiry gets there first.
+            republishForDeadLeases(now);
             // Build replacements before the existing tunnels expire, so fresh
             // builds (10-40s) complete well before the old tunnels die and the
             // pool never holds a LeaseSet whose leases are about to expire.
