@@ -313,6 +313,84 @@ public class ConnectCooldownDecisionTest {
         assertTrue(ConnectionManager.failureRecordExpired(1000L, 1001L, 0L));
     }
 
+    // ---- forgetsOnCooldownLapse ----
+
+    /**
+     * A window that has run out is not a record that has outlived its use: the
+     * record is 40s old, its window was 30s, and the ceiling it can still escalate
+     * to is 5 minutes, so the next failure has to find the strikes already on it.
+     */
+    @Test
+    public void testALapsedWindowKeepsARecordThatCanStillEscalate() {
+        long now = 1_700_000_000_000L;
+        long[] record = new long[] {now - 40 * 1000L, 3, 0};
+        assertFalse(ConnectionManager.forgetsOnCooldownLapse(record, now, MAX));
+    }
+
+    /** Older than any window it could arm, the record is spent and goes. */
+    @Test
+    public void testARecordPastTheCeilingIsForgotten() {
+        long now = 1_700_000_000_000L;
+        assertTrue(ConnectionManager.forgetsOnCooldownLapse(new long[] {now - MAX - 1000, 9, 0},
+                                                            now, MAX));
+    }
+
+    /** No record, nothing to forget - the predicate never invents a removal. */
+    @Test
+    public void testNoRecordIsNothingToForget() {
+        assertFalse(ConnectionManager.forgetsOnCooldownLapse(null, 1_700_000_000_000L, MAX));
+    }
+
+    /**
+     * The measured dead-peer cadence, and the defect the reset caused: one
+     * destination dialed by three threads, 42 connects in 63 minutes, each
+     * handshake 48s, each dial starting about a minute after the previous failure
+     * - always past the 5s-to-30s window. Every arrival found the record, retired
+     * it because the window had lapsed, and failed into a fresh strike-1 record, so
+     * the escalation never reached its second step and 255 failed connects produced
+     * 4 refusals. Keeping the record makes the same cadence escalate.
+     */
+    @Test
+    public void testFailuresSpacedPastTheWindowStillEscalate() {
+        long t = 1_700_000_000_000L;
+        long[] record = null;
+        long[] armed = new long[5];
+        for (int i = 0; i < 5; i++) {
+            ConnectionManager.CooldownGate g = gate(record, t);
+            assertFalse("attempt " + (i + 1) + " arrives past the window", g.refused);
+            if (ConnectionManager.forgetsOnCooldownLapse(record, t, MAX)) {
+                record = null;
+            }
+            // the attempt runs its 48s and dies with the SYN unacknowledged
+            record = ConnectionManager.recordFailure(record, t + 48 * 1000L, false, BASE);
+            armed[i] = ConnectionManager.destCooldownMs((int) record[1], BASE,
+                                                        ConnectionManager.destCooldownCeiling(
+                                                            record, MAX, REFUSE_AFTER));
+            t += 108 * 1000L;
+        }
+        assertArrayEquals(new long[] {5000L, 10000L, 20000L, 40000L, 60000L}, armed);
+    }
+
+    /**
+     * What the surviving record buys: the concurrent dialers. Measured, 75 of 255
+     * failed connects landed within 20s of the previous failure to the same
+     * destination - threads parked by the window, all sending the moment it lapsed,
+     * each paying a fresh handshake, SYNs and an outbound tunnel. With the record
+     * carried to 5 strikes the window is 60s, so a dialer arriving 1s in is refused
+     * with 59s left instead of paying 48s of SYN.
+     */
+    @Test
+    public void testConcurrentDialersAreRefusedInsideTheEscalatedWindow() {
+        long now = 1_700_000_000_000L;
+        long[] record = new long[] {now - 1000, 5, 0};
+        ConnectionManager.CooldownGate g = gate(record, now);
+        assertTrue(g.refused);
+        assertEquals(60 * 1000L - 1000, g.remainingMs);
+        // the same arrival against a reset record sends a full handshake instead
+        assertFalse(gate(null, now).refused);
+        assertEquals(0, gate(null, now).waitMs);
+    }
+
     // ---- refuseCooldown ----
 
     /**
@@ -396,9 +474,8 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The attempt that arrives when the window has lapsed runs: the record is
-     * dropped and one real probe goes out per window, which is the whole point
-     * of refusing the ones inside it.
+     * The attempt that arrives when the window has lapsed runs: one real probe
+     * goes out per window, which is the whole point of refusing the ones inside it.
      */
     @Test
     public void testAttemptAtTheWindowBoundaryRuns() {
@@ -575,37 +652,50 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * The escalation a connect-phase failure buys stops at the point where the
-     * gate would stop waiting and refuse outright. Past that the window is no
-     * longer pacing the caller, it is locking out a destination the caller has
-     * every reason to reach again — and in a tunnel network a connect failure is
-     * evidence about one of our outbound tunnels at least as often as about the
+     * The escalation a connect-phase failure buys stops one doubling past the
+     * point where the gate stops waiting and refuses. Capping it at the threshold
+     * itself made the refusal unreachable: the window could never hold more than
+     * the threshold, and a refusal needs strictly more than it, so a connect
+     * record escalated 5s, 10s, 20s, 30s and then stopped mattering. The bound is
+     * still what a connect failure deserves: in a tunnel network a connect failure
+     * is evidence about one of our outbound tunnels at least as often as about the
      * peer. Measured live on 2026-11-24: a destination whose server re-sent the
-     * SYN-ACK two seconds after our client gave up reached 4 strikes, and 308
-     * legs were then refused in 0 ms against 49 that ever sent a SYN.
+     * SYN-ACK two seconds after our client gave up reached 4 strikes, and 308 legs
+     * were then refused in 0 ms against 49 that ever sent a SYN - so the window
+     * stops at 60s here, not at the 160s a path death arms.
      */
     @Test
-    public void testConnectPhaseEscalationStopsAtTheRefuseThreshold() {
+    public void testConnectPhaseEscalationStopsOneDoublingPastTheRefuseThreshold() {
         long now = 1_700_000_000_000L;
-        // 6 strikes: 160s for a stream that died after it established, 30s for a
+        // 6 strikes: 160s for a stream that died after it established, 60s for a
         // connect that never did.
         long[] connect = new long[] {now - 1000, 6, 0};
         long[] path = new long[] {now - 1000, 6, 1};
         ConnectionManager.CooldownGate capped = gate(connect, now);
         ConnectionManager.CooldownGate full = gate(path, now);
-        assertEquals(REFUSE_AFTER - 1000, capped.remainingMs);
-        assertFalse(capped.refused);
-        assertEquals(REFUSE_AFTER - 1000, capped.waitMs);
+        assertEquals(2 * REFUSE_AFTER - 1000, capped.remainingMs);
+        assertTrue(capped.refused);
+        assertEquals(0, capped.waitMs);
         assertTrue(full.refused);
         assertEquals(160 * 1000L - 1000, full.remainingMs);
         // the strike count is still reported, capped window or not
         assertEquals(6, capped.strikes);
+        // the fourth failure is where a connect record crosses the threshold
+        ConnectionManager.CooldownGate four = gate(new long[] {now - 1000, 4, 0}, now);
+        assertEquals(40 * 1000L - 1000, four.remainingMs);
+        assertTrue(four.refused);
+        // the third is still short enough to sit out
+        ConnectionManager.CooldownGate three = gate(new long[] {now - 1000, 3, 0}, now);
+        assertEquals(20 * 1000L - 1000, three.waitMs);
+        assertFalse(three.refused);
     }
 
     /**
      * Capping the escalation does not disarm the gate: a window the caller cannot
-     * sit out inside its own connect leg is still refused, so a dead destination
-     * costs one leg per window rather than one leg per attempt.
+     * sit out inside its own connect leg is refused, and once the capped window is
+     * past the refuse threshold it is refused whatever the caller's leg holds -
+     * that is what makes the escalation cost anything instead of just parking
+     * every thread dialing the peer until the window lapses.
      */
     @Test
     public void testCappedWindowStillRefusesACallerThatCannotWaitItOut() {
@@ -613,11 +703,16 @@ public class ConnectCooldownDecisionTest {
         long[] connect = new long[] {now - 1000, 6, 0};
         ConnectionManager.CooldownGate shortLeg = gate(connect, now, 10 * 1000L);
         assertTrue(shortLeg.refused);
-        assertEquals(REFUSE_AFTER - 1000, shortLeg.remainingMs);
-        // a caller with the whole window in hand is held, not refused
-        ConnectionManager.CooldownGate longLeg = gate(connect, now, REFUSE_AFTER);
-        assertFalse(longLeg.refused);
-        assertEquals(REFUSE_AFTER - 1000, longLeg.waitMs);
+        assertEquals(2 * REFUSE_AFTER - 1000, shortLeg.remainingMs);
+        // a caller with the whole capped window in hand is refused all the same
+        ConnectionManager.CooldownGate longLeg = gate(connect, now, 2 * REFUSE_AFTER);
+        assertTrue(longLeg.refused);
+        assertEquals(2 * REFUSE_AFTER - 1000, longLeg.remainingMs);
+        // under the threshold, a caller that can sit the window out is held
+        ConnectionManager.CooldownGate held =
+            gate(new long[] {now - 1000, 3, 0}, now, 20 * 1000L);
+        assertFalse(held.refused);
+        assertEquals(20 * 1000L - 1000, held.waitMs);
     }
 
     /** The ceiling is a cap, never a floor, and switching refusal off leaves it alone. */
@@ -626,7 +721,8 @@ public class ConnectCooldownDecisionTest {
         long now = 1_700_000_000_000L;
         long[] connect = new long[] {now - 1000, 3, 0};
         long[] path = new long[] {now - 1000, 3, 1};
-        assertEquals(REFUSE_AFTER,
+        // one doubling past the threshold, so the fourth failure can be refused
+        assertEquals(2 * REFUSE_AFTER,
                      ConnectionManager.destCooldownCeiling(connect, MAX, REFUSE_AFTER));
         assertEquals(MAX, ConnectionManager.destCooldownCeiling(path, MAX, REFUSE_AFTER));
         assertEquals(MAX, ConnectionManager.destCooldownCeiling(null, MAX, REFUSE_AFTER));
@@ -634,12 +730,17 @@ public class ConnectCooldownDecisionTest {
         assertEquals(MAX, ConnectionManager.destCooldownCeiling(connect, MAX, 0));
         // a refuse threshold above the ceiling cannot raise the ceiling
         assertEquals(MAX, ConnectionManager.destCooldownCeiling(connect, MAX, MAX * 2));
+        // a threshold at the ceiling leaves the ceiling, and a huge one cannot
+        // overflow the doubling into a negative cap
+        assertEquals(MAX, ConnectionManager.destCooldownCeiling(connect, MAX, MAX));
+        assertEquals(Long.MAX_VALUE, ConnectionManager.destCooldownCeiling(
+                                          connect, Long.MAX_VALUE, Long.MAX_VALUE - 1));
     }
 
     /**
-     * Once the window has run out the connect goes through and the record is
-     * retired - the gate must not hold a destination past the window its failures
-     * bought, and it must not refuse an attempt that is already allowed to run.
+     * Once the window has run out the connect goes through - the gate must not
+     * hold a destination past the window its failures bought, and it must not
+     * refuse an attempt that is already allowed to run.
      */
     @Test
     public void testGateRunsOnceTheWindowHasRun() {
@@ -770,9 +871,9 @@ public class ConnectCooldownDecisionTest {
      * recorded through recordFailure() and each later attempt consulted through
      * the gate. This is the sequence the counting defect hid - the refusals were
      * happening and the stat that reports them stayed empty.
-     * <p>A connect that never established stops escalating at the refuse
-     * threshold, so the attempt after the fourth failure is held rather than
-     * refused; what refuses it is a caller whose own leg cannot cover the window.
+     * <p>A connect that never established escalates to one doubling past the
+     * refuse threshold, so the fourth failure is refused outright and the fifth
+     * cannot push the window past 60s.
      */
     @Test
     public void testSustainedFailuresEscalateToARefusal() {
@@ -784,7 +885,7 @@ public class ConnectCooldownDecisionTest {
         assertEquals(BASE - 1000, gate(record, t + 1000).waitMs);
 
         // Failures spaced past the base window are separate events, so each one
-        // buys the next doubling: 10s, then 20s, then the ceiling.
+        // buys the next doubling: 10s, then 20s, still inside the threshold.
         record = ConnectionManager.recordFailure(record, t + 8 * 1000, false, BASE);
         record = ConnectionManager.recordFailure(record, t + 20 * 1000, false, BASE);
         assertEquals(3, record[1]);
@@ -793,17 +894,17 @@ public class ConnectCooldownDecisionTest {
         record = ConnectionManager.recordFailure(record, t + 42 * 1000, false, BASE);
         assertEquals(4, record[1]);
         ConnectionManager.CooldownGate g = gate(record, t + 43 * 1000);
-        assertFalse(g.refused);
-        assertEquals(REFUSE_AFTER - 1000, g.waitMs);
-        // The escalation stops there: a fifth failure cannot push a connect-phase
-        // record past the threshold at which the gate would stop waiting.
+        assertTrue(g.refused);
+        assertEquals(40 * 1000L - 1000, g.remainingMs);
+        // The escalation stops one doubling past the threshold: a fifth failure
+        // cannot push a connect-phase record past 60s.
         record = ConnectionManager.recordFailure(record, t + 80 * 1000, false, BASE);
         assertEquals(5, record[1]);
-        assertEquals(REFUSE_AFTER - 1000, gate(record, t + 81 * 1000).waitMs);
+        assertEquals(2 * REFUSE_AFTER - 1000, gate(record, t + 81 * 1000).remainingMs);
         // A caller whose leg cannot cover the window is refused all the same.
         ConnectionManager.CooldownGate shortLeg = gate(record, t + 81 * 1000, 10 * 1000);
         assertTrue(shortLeg.refused);
-        assertEquals(REFUSE_AFTER - 1000, shortLeg.remainingMs);
+        assertEquals(2 * REFUSE_AFTER - 1000, shortLeg.remainingMs);
     }
 
     /**

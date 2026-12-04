@@ -266,6 +266,33 @@ class ConnectionManager {
     }
 
     /**
+     * Pure decision: may a connect that arrived after the destination's cooldown
+     * lapsed retire the failure record it found?
+     * <p>Retiring it there resets the strike count for every attempt that happens
+     * to arrive past the window - which is what a caller whose retry cadence is
+     * longer than the window always does. Measured live on 2026-12-04: three
+     * threads dialing one destination that never answered ran 42 connects in 63
+     * minutes, 48s each, arriving 40-100s after the previous failure and so always
+     * past the 5s-to-30s window. Each one found the record, retired it, and failed
+     * into a fresh strike-1 record, so the escalation never reached its second
+     * step and 4 refusals came out of 255 failed connects. A record is retired by a
+     * connect that succeeded ({@link #forgetsOnConnectSuccess(long[])}) and by
+     * pruning once it is older than any window it could arm
+     * ({@link #failureRecordExpired(long, long, long)}); an attempt that was merely
+     * allowed to run is not evidence about the peer.
+     *
+     * @param record the record this connect found, or null when there is none
+     * @param now the current clock reading, in ms since the epoch
+     * @param maxCooldownMs the longest cooldown the escalation can reach
+     * @return true if the record may be dropped because it can no longer arm a
+     *         cooldown, not merely because this attempt was allowed to run
+     * @since 0.9.72+
+     */
+    static boolean forgetsOnCooldownLapse(long[] record, long now, long maxCooldownMs) {
+        return record != null && failureRecordExpired(record[0], now, maxCooldownMs);
+    }
+
+    /**
      * The error a connect carries when the destination's own connect cooldown
      * has grown too long to sit out: the attempt was refused before a SYN went
      * out, not rejected by the peer.
@@ -438,15 +465,27 @@ class ConnectionManager {
 
     /**
      * Pure decision: the ceiling this particular record may escalate to.
-     * <p>A connect that never established escalates only as far as the point where
-     * the gate stops waiting and refuses outright. Past that the window stops
-     * pacing the caller and starts locking the destination out, and a connect
-     * failure is weak evidence about a peer in a tunnel network: the path that
-     * failed is one of our outbound tunnels, not the peer's address. Measured on a
-     * live router on 2026-11-24, one destination that was demonstrably answering
-     * — its server re-sent the SYN-ACK two seconds after our client gave up —
-     * escalated to 4 strikes and a 40s window, and 308 legs were then refused in
-     * 0 ms against 49 that ever sent a SYN.
+     * <p>A connect that never established escalates to one doubling past the point
+     * where the gate stops waiting and refuses outright, and no further. Past that
+     * the window stops pacing the caller and starts locking the destination out, and
+     * a connect failure is weak evidence about a peer in a tunnel network: the path
+     * that failed is one of our outbound tunnels, not the peer's address. Measured
+     * on a live router on 2026-11-24, one destination that was demonstrably
+     * answering — its server re-sent the SYN-ACK two seconds after our client gave
+     * up — reached 4 strikes and 308 legs were refused in 0 ms against 49 that ever
+     * sent a SYN, which is why the cap is one doubling and not the 5-minute ceiling
+     * a path death earns.
+     * <p>Capping it at the threshold itself made the refusal unreachable: the window
+     * could never hold more than {@code refuseAfterMs}, and
+     * {@link #refuseCooldown(long, long)} refuses only what is strictly longer than
+     * it, so a connect-phase record escalated 5s, 10s, 20s, 30s and then stopped
+     * mattering at every strike count. Measured live on 2026-12-04: 255 failed
+     * connects to 24 destinations in 63 minutes produced 4 refusals, and 75 of
+     * those failures landed within 20s of the previous failure to the same
+     * destination - the concurrent burst the refusal exists to stop, each still
+     * paying a full handshake. Reaching 4 strikes now takes four separate failures,
+     * because {@link #recordFailure(long[], long, boolean, long)} counts a burst of
+     * simultaneous ones as one.
      * <p>A stream that died <em>after</em> it established is different evidence,
      * about a peer that was reached and then went away, and it keeps the full
      * configured ceiling.
@@ -461,7 +500,10 @@ class ConnectionManager {
      */
     static long destCooldownCeiling(long[] record, long maxMs, long refuseAfterMs) {
         if (record != null && record[2] == 0 && refuseAfterMs > 0) {
-            return Math.min(maxMs, refuseAfterMs);
+            // One doubling past the threshold, written without overflow: the
+            // multiply only runs when 2 * refuseAfterMs is below maxMs, and a
+            // threshold at or above the configured ceiling leaves the ceiling.
+            return refuseAfterMs >= maxMs - refuseAfterMs ? maxMs : refuseAfterMs * 2;
         }
         return maxMs;
     }
@@ -2884,7 +2926,12 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                       // report a 49,894ms average.
                       _context.statManager().addRateData("stream.connectCooldownMs", waited);
                   }
-              } else if (failure != null) {
+              } else if (forgetsOnCooldownLapse(failure, _context.clock().now(),
+                                                getDestCooldownMaxMs())) {
+                  // Not "the window ran out, so forget it" - that reset the strike
+                  // count on every attempt arriving past the window, which is how
+                  // a destination that never answers stayed at strike 1 forever.
+                  // Only a record older than any window it could arm is retired.
                   _destFailures.remove(destHash, failure);
               }
           }
