@@ -4952,8 +4952,12 @@ class Connection {
                 // reverse.  The extra safety is worth the occasional extra
                 // timeout slot.
                 if (cro > 0 && cro < cso && getUnackedPacketsSent() <= 0) {
-                    if (_log.shouldInfo()) {
-                        _log.info(shortLabel() + " -> Skipping TIME-WAIT, both CLOSEs acknowledged");
+                    // One row for every clean close — 3,017 of them in one
+                    // 62-minute window on a router doing short HTTP fetches. The
+                    // skip is the normal outcome of a two-CLOSE handshake, not a
+                    // finding; what would be one is failing to reach it.
+                    if (_log.shouldDebug()) {
+                        _log.debug(shortLabel() + " -> Skipping TIME-WAIT, both CLOSEs acknowledged");
                     }
                     // They sent the first CLOSE.
                     // We do not need to enter TIME-WAIT, we are done.

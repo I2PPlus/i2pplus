@@ -341,10 +341,14 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
         }
 
         long enqueueElapsed = _context.clock().now() - enqueueStart;
-        if (packet.isFlagSet(Packet.FLAG_SYNCHRONIZE))
-            _log.infoThrottled("streaming-syn-enqueue",
-                               "SYN packet enqueue -> Sent: " + sent + " * Elapsed: " + enqueueElapsed + "ms" +
-                               packet.formatAsString(false));
+        // One row per SYN, and a SYN is every connect - 799 of them in one
+        // 62-minute window, each carrying a packet dump. Guarded so a router at
+        // the default level builds neither the timing nor the dump.
+        if (packet.isFlagSet(Packet.FLAG_SYNCHRONIZE) && _log.shouldDebug()) {
+            _log.debugThrottled("streaming-syn-enqueue",
+                                "SYN packet enqueue -> Sent: " + sent + " * Elapsed: " +
+                                enqueueElapsed + "ms" + packet.formatAsString(false));
+        }
 
         if (!sent) {
             if (_log.shouldWarn() && !isLogged) {_log.warn("Packet send failed -> Not sent" + packet.formatAsString(false));}
