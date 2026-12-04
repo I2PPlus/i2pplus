@@ -785,6 +785,27 @@ class ConnectionManager {
                 "Stream", RTX_RATIO_RATES);
     }
 
+    /**
+     * Register the two stats that count a connect the router could not route
+     * because it has no LeaseSet for the destination: how many sends it refused,
+     * and how many connects it ended for that reason.
+     * <p>Registration is not decoration — {@link StatManager#addRateData(String, long)}
+     * looks the name up and drops the sample when the name was never created, so
+     * an undeclared stat records nothing and reads as absent rather than wrong.
+     * Separated from the constructor, like
+     * {@link #registerRtxRatioStats(StatManager)}, so a test can register against
+     * a fresh stat manager without building a whole connection manager.
+     *
+     * @param sm stat manager to register with, non-null
+     * @since 0.9.72+
+     */
+    static void registerNoLeaseSetStats(StatManager sm) {
+        sm.createRequiredRateStat("stream.con.noLeaseSetStatus",
+                "Sends refused by the router for want of a LeaseSet (count)", "Stream", RATES);
+        sm.createRequiredRateStat("stream.con.noLeaseSetAbandoned",
+                "Connects ended because the router said so twice (count)", "Stream", RATES);
+    }
+
     /** Cache of the property to detect changes. */
     private static volatile String currentBlacklist = "";
     /** Destinations blacklisted across all managers. */
@@ -1953,6 +1974,7 @@ class ConnectionManager {
         _context.statManager().createRateStat("stream.con.lifetimeDupBytesSent", "How many bytes we resend on a stream", "Stream", EVENT_RATES);
         _context.statManager().createRateStat("stream.con.lifetimeDupMessagesReceived", "Number of duplicate messages we receive on a stream", "Stream", RATES);
         registerRtxRatioStats(_context.statManager());
+        registerNoLeaseSetStats(_context.statManager());
         // Loss-recovery decisions. The fast-retransmit branch is a debug line on
         // a logger the standard config does not enable, so the decision is
         // counted here too: the pair separates "we acted on a NACK storm" from
