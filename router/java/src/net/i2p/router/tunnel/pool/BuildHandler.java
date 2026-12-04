@@ -439,6 +439,113 @@ public class BuildHandler implements Runnable {
     }
 
     /**
+     * Pure decision: when this hop must stop waiting for a next-hop lookup.
+     * <p>The lookup is granted {@code lookupTimeoutMs} per attempt, but that is a
+     * request to the netdb, not a bound: the search job runs to its own adaptive
+     * RouterInfo cap and can requeue, so the callback that ends the wait can land
+     * long after the grant. Measured live on 2026-12-04 over 896 rejected builds:
+     * the hop waited a median 6000ms, p90 12734ms and a maximum 17463ms, while the
+     * Tuner holds the originator's build reply timeout at 5000ms - so 568 of those
+     * 896 rejections (63%) happened after the originator had already given up on the
+     * build, and 172 of them more than 10s after. Each one held a build-handler
+     * queue entry and one of the 64 next-hop lookup slots for a tunnel nobody was
+     * waiting for any more.
+     * <p>The chain is therefore bounded by the budget the originator itself
+     * publishes ({@link BuildRequestor#getRequestTimeout}), the same bound
+     * {@link #shouldRetryLookup(int, long, long, int, int)} and
+     * {@link #pendingLookupMaxAge(long, long)} already apply to the retry and to the
+     * pending queue. Nothing here changes how long a lookup that succeeds is allowed
+     * to take - successful next-hop lookups complete in about 30ms
+     * ({@code tunnel.nextHopLookupSuccessTime}) - only how long a failed one may
+     * hold a request that is already dead.
+     *
+     * @param startedMs wall-clock time the lookup chain began, in ms since the epoch
+     * @param lookupTimeoutMs per-attempt lookup grant, in ms
+     * @param attempts total lookup attempts allowed (initial plus retries)
+     * @param requestTimeoutMs the originator's build reply timeout, in ms;
+     *                         non-positive when it is not configured
+     * @param marginMs grace so a callback already in flight wins the race
+     * @return the wall-clock time to reject the join at, in ms since the epoch
+     * @since 0.9.72+
+     */
+    static long nextHopLookupDeadline(long startedMs, int lookupTimeoutMs, int attempts,
+                                      int requestTimeoutMs, long marginMs) {
+        long chain = (long) Math.max(1, attempts) * Math.max(0, lookupTimeoutMs);
+        long budget = requestTimeoutMs > 0 ? Math.min(chain, requestTimeoutMs) : chain;
+        return startedMs + budget + marginMs;
+    }
+
+    /**
+     * Arm the point past which this hop stops waiting for the next-hop lookup.
+     * <p>{@link #scheduleLookupDeadline} reclaims the concurrency slot at the end of
+     * the whole attempt chain; that is a leak guard, not a bound on the request, and
+     * with the reply timeout at 5s the chain-length deadline is twice the budget the
+     * request has left. This one rejects the join and releases the slot as soon as
+     * the originator's budget is spent, which frees the slot for the queued lookups
+     * that still have a build behind them.
+     *
+     * @param state the build request state being waited on
+     * @param req the record of the request being joined
+     * @param nextPeer the next hop being looked up
+     * @param decremented exactly-once slot-release flag shared with the callbacks
+     * @param deadlineMs wall-clock time to fire at, in ms since the epoch
+     */
+    private void scheduleLookupBudgetDeadline(BuildMessageState state, BuildRequestRecord req,
+                                              Hash nextPeer, AtomicBoolean decremented,
+                                              long deadlineMs) {
+        JobImpl deadline = new JobImpl(_context) {
+            @Override
+            public String getName() {return "Next-hop lookup budget deadline";}
+            @Override
+            public void runJob() {
+                if (!decremented.getAndSet(true)) {
+                    releaseLookupKey(_lookupKeys, nextPeer);
+                    drainPendingLookups();
+                }
+                if (state.claimHandled()) {
+                    rejectUnresolvedJoin(state, req, nextPeer,
+                                         "Next-hop lookup spent the build's whole budget");
+                }
+            }
+        };
+        deadline.getTiming().setStartAfter(deadlineMs);
+        _context.jobQueue().addJob(deadline);
+    }
+
+    /**
+     * Reject a build request whose next hop never resolved, and say why. Shared by
+     * the lookup timeout and the budget deadline so both leave the same history
+     * entry, the same stats and the same shape of log line.
+     *
+     * @param state the build request being rejected
+     * @param req the record of the request
+     * @param nextPeer the next hop that was never resolved
+     * @param outcome what ended the wait, used as the first half of the log line
+     */
+    private void rejectUnresolvedJoin(BuildMessageState state, BuildRequestRecord req,
+                                      Hash nextPeer, String outcome) {
+        _context.statManager().addRateData("tunnel.rejectTimeout", 1);
+        _context.statManager().addRateData("tunnel.buildLookupSuccess", 0);
+        Hash from = state.fromHash;
+        if (_log.shouldInfo()) {
+            if (from == null && state.from != null) {from = state.from.calculateHash();}
+            long started = state.getLookupStartTime();
+            long elapsed = started > 0 ? System.currentTimeMillis() - started : -1;
+            String how = elapsed >= 0 ? elapsed + "ms"
+                                      : "the full " +
+                                        DataHelper.formatDuration(getNextHopLookupTimeout(_context)) +
+                                        " budget";
+            _log.info(outcome + " -> Rejecting the build" +
+                      " * Waited: " + how +
+                      " * From: [" + (from != null ? from.toShortBase64() : "none") + "]" +
+                      req);
+        }
+        _context.messageHistory().tunnelRejected(state.fromHash,
+                                                 new TunnelId(req.readReceiveTunnelId()),
+                                                 nextPeer, "lookup fail");
+    }
+
+    /**
      * Whether a timed-out next-hop lookup deserves one more attempt.
      * Retry only when a full extra lookup still fits inside the originator's
      * build-request budget. Past that, the originator has given up and
@@ -1235,6 +1342,12 @@ public class BuildHandler implements Runnable {
                                                                  MAX_NEXT_HOP_LOOKUP_RETRIES), getNextHopLookupTimeout(_context));
                 scheduleLookupDeadline(state, nextPeer, decremented,
                                        MAX_NEXT_HOP_LOOKUP_RETRIES + 1);
+                scheduleLookupBudgetDeadline(state, req, nextPeer, decremented,
+                                             nextHopLookupDeadline(lookupStartTime,
+                                                                   getNextHopLookupTimeout(_context),
+                                                                   MAX_NEXT_HOP_LOOKUP_RETRIES + 1,
+                                                                   BuildRequestor.getRequestTimeout(_context),
+                                                                   LOOKUP_DEADLINE_MARGIN_MS));
             } else {
                 int maxPending = getMaxPendingLookups(_context);
                 if (_pendingLookups.size() < maxPending) {
@@ -1477,23 +1590,7 @@ public class BuildHandler implements Runnable {
                         getNextHopLookupTimeout(_context));
                 return;
             } else if (_state.claimHandled()) {
-                getContext().statManager().addRateData("tunnel.rejectTimeout", 1);
-                getContext().statManager().addRateData("tunnel.buildLookupSuccess", 0);
-                Hash from = _state.fromHash;
-                if (_log.shouldInfo()) {
-                    if (from == null && _state.from != null) {from = _state.from.calculateHash();}
-                    long started = _state.getLookupStartTime();
-                    long elapsed = started > 0 ? System.currentTimeMillis() - started : -1;
-                    String how = elapsed >= 0 ? elapsed + "ms"
-                                              : "the full " +
-                                                DataHelper.formatDuration(getNextHopLookupTimeout(_context)) +
-                                                " budget";
-                    _log.info("Lookup for next hop failed -> Rejecting the build" +
-                              " * Waited: " + how +
-                              " * From: [" + (from != null ? from.toShortBase64() : "none") + "]" +
-                              _req);
-                }
-                _context.messageHistory().tunnelRejected(_state.fromHash, new TunnelId(_req.readReceiveTunnelId()), _nextPeer, "lookup fail");
+                rejectUnresolvedJoin(_state, _req, _nextPeer, "Lookup for next hop failed");
             } else if (_log.shouldInfo()) {
                 _log.info("Lookup for [" + _nextPeer.toShortBase64() + "] completed after the timeout fired" +
                           " -> Ignoring the reply * MsgID: " + _state.msg.getUniqueId());
