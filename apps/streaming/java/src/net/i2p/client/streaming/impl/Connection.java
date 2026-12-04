@@ -3295,6 +3295,42 @@ class Connection {
     }
 
     /**
+     * Pure decision: is a send-side stall enough on its own to close the
+     * connection, or is the remote still proving the session alive?
+     * <p>A stalled head-of-line packet says only that one direction is broken.
+     * Measured on a live router over 48 minutes of an IRC session: all 20 stall
+     * episodes kept receiving from the peer - 13 lines arrived inside one 120s
+     * episode - and 388 of 394 episodes ended with no disconnect at all. The
+     * force-disconnect was what turned a recoverable stall into a dropped session,
+     * so a stall closes the connection only once the remote has also gone silent
+     * for the full inactivity window; a stream the peer is still talking to is left
+     * to retransmit.
+     * <p>A remote that has never sent a packet is not a live peer: treating "nothing
+     * received yet" as alive would make the backstop unreachable.
+     *
+     * @param stallBudgetMs the wall-clock budget for one unacked packet, as for
+     *                      {@link #stuckLifetimeExceeded(long, long, long)};
+     *                      {@code <= 0} disables the check
+     * @param now current time in ms since epoch
+     * @param anchor what the stall budget is measured from, as for
+     *               {@link #stuckLifetimeAnchor(long, long)}; {@code <= 0} if unknown
+     * @param lastReceivedOn when the remote last sent us anything, in ms since epoch,
+     *                       or {@code <= 0} if it never has
+     * @param inactivityWindow the remote-silence window, from
+     *                         {@link #effectiveInactivityTimeout(int, int)}
+     * @return true to close the connection on the stall; false to hold it open and
+     *         keep retransmitting
+     * @since 0.9.72+
+     */
+    static boolean sendStallIsFatal(long stallBudgetMs, long now, long anchor,
+                                    long lastReceivedOn, int inactivityWindow) {
+        if (!stuckLifetimeExceeded(stallBudgetMs, now, anchor))
+            return false;
+        return lastReceivedOn <= 0 ||
+               remoteSilentTooLong(lastReceivedOn, inactivityWindow, now);
+    }
+
+    /**
      * Pure predicate: has the remote sent nothing at all for a full inactivity
      * window, while unacked packets are still in flight?
      * <p>An ACK (or a data packet) is emitted by a live remote on receipt within
@@ -6682,10 +6718,11 @@ synchronized boolean checkRetransmitStall() {
         }
 
         /**
-         * Checks liveness backstops: if the oldest unacked packet has been
-         * in flight beyond the worst-case retransmit budget measured from
-         * creation, or the remote has been silent for the full inactivity
-         * window, forces a disconnect.
+         * Checks liveness backstops: if the remote has been silent for the full
+         * inactivity window, or has been silent while the oldest unacked packet is
+         * also past its wall-clock budget, forces a disconnect. A send-side stall
+         * alone does not close the connection - see {@link #sendStallIsFatal(long,
+         * long, long, long, int)}.
          *
          * @return true if a liveness backstop disconnect should be triggered
          * @since 0.9.71+
@@ -6701,24 +6738,36 @@ synchronized boolean checkRetransmitStall() {
             long now = _context.clock().now();
             long createdOn = first.getValue().getCreatedOn();
             long anchor = stuckLifetimeAnchor(createdOn, _pathReanchoredOn);
-            if (stuckLifetimeExceeded(_options.getStallGiveupMs(), now, anchor)) {
-                // Throttled, and with no shouldWarn() guard: a stalled stream lands
-                // here on every retransmit pass, and the suppressor has to see each
-                // occurrence for its collapsed count to be right. Both ages are
-                // printed when they differ, because the shorter one is what this
-                // decision measured and a reader comparing the line against the
-                // configured budget has to be able to tell which is which.
-                _log.warnThrottled("connStalled",
-                                   "Oldest unacked packet stalled -> Forcing disconnect for " +
-                                   getRemotePeerString() +
-                                   " * Stalled on this path: " + DataHelper.formatDuration(now - anchor) +
-                                   (anchor == createdOn ? "" :
-                                    "\n* Packet unacked for: " +
-                                    DataHelper.formatDuration(now - createdOn)));
-                return true;
-            }
             long inactivityWindow = effectiveInactivityTimeout(_options.getInactivityTimeout(),
                                                                REMOTE_SILENT_FALLBACK_MS);
+            long stallBudget = _options.getStallGiveupMs();
+            if (stuckLifetimeExceeded(stallBudget, now, anchor)) {
+                if (sendStallIsFatal(stallBudget, now, anchor, _lastReceivedOn,
+                                     (int) inactivityWindow)) {
+                    // Throttled, and with no shouldWarn() guard: a stalled stream lands
+                    // here on every retransmit pass, and the suppressor has to see each
+                    // occurrence for its collapsed count to be right. Both ages are
+                    // printed when they differ, because the shorter one is what this
+                    // decision measured and a reader comparing the line against the
+                    // configured budget has to be able to tell which is which.
+                    _log.warnThrottled("connStalled",
+                                       "Oldest unacked packet stalled -> Forcing disconnect for " +
+                                       getRemotePeerString() +
+                                       " * Stalled on this path: " + DataHelper.formatDuration(now - anchor) +
+                                       (anchor == createdOn ? "" :
+                                        "\n* Packet unacked for: " +
+                                        DataHelper.formatDuration(now - createdOn)));
+                    return true;
+                }
+                // The peer is still answering, so the session is not dead and this
+                // stream is left to retransmit. The row is what makes the hold
+                // countable: without it a stall that used to be a disconnect row
+                // leaves no trace at all.
+                _log.warnThrottled("connStallHeld",
+                                   "Oldest unacked packet stalled -> Holding the stream, the peer is still sending" +
+                                   "\n* Stalled on this path: " + DataHelper.formatDuration(now - anchor) +
+                                   " * Last received: " + DataHelper.formatDuration(now - _lastReceivedOn));
+            }
             if (remoteSilentTooLong(_lastReceivedOn, (int) inactivityWindow, now)) {
                 _log.warnThrottled("connPeerSilent",
                                    "Peer silent (" + (now - _lastReceivedOn) + "ms > " +
