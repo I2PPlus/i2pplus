@@ -150,8 +150,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     /** When the lease set lookup started. */
     private long _leaseSetLookupBegin;
     /**
-     * How many times this send has waited for a LeaseSet search that was already
-     * running for the target, capped at {@code LS_HOLD_LIMIT}.
+     * How many times this send has waited for the reason it could not search for
+     * the target's LeaseSet to lapse, capped at {@code LS_HOLD_LIMIT}.
      */
     private int _lsHolds;
     /**
@@ -217,28 +217,39 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_HOLD_POLL_MS = 1500;
 
     /**
-     * Shortest wait for the running search, in ms, so a marker stamped in this
-     * same millisecond cannot spin the job queue.
+     * Longest single wait when the instant a window lapses is already known - the
+     * LeaseSet fail cooldown - in ms. Long enough that one wait usually reaches the
+     * lapse and the re-probe runs, short enough that a send whose caller has a
+     * tighter deadline is failed on that deadline rather than parked here.
+     *
+     * @since 0.9.72+
+     */
+    private static final long LS_HOLD_MAX_WAIT_MS = 10*1000L;
+
+    /**
+     * Shortest wait, in ms, so a window lapsing in this same millisecond cannot
+     * spin the job queue.
      *
      * @since 0.9.72+
      */
     private static final long LS_HOLD_MIN_MS = 250;
 
     /**
-     * How many times one send may wait for the running search before it fails the
-     * way it used to. Each wait is one poll, so this is the budget for covering the
-     * search's own window: at the Tuner's 15s cap a search is given about 16s, and
-     * eight polls of {@code LS_HOLD_POLL_MS} watch it closely enough to send the
-     * moment the LeaseSet lands, while the send's own expiration still cuts the
-     * wait short when it cannot afford the rest of the send.
+     * How many times one send may wait before it fails the way it used to. This is
+     * the budget for covering the window being waited out: at the Tuner's 15s cap a
+     * search is given about 16s, so polls of {@code LS_HOLD_POLL_MS} watch it
+     * closely enough to send the moment the LeaseSet lands, and waits of
+     * {@code LS_HOLD_MAX_WAIT_MS} reach a cooldown lapse in two or three passes.
+     * The send's own expiration still cuts any wait short when it cannot afford the
+     * rest of the send.
      *
      * @since 0.9.72+
      */
     private static final int LS_HOLD_LIMIT = 8;
 
     /**
-     * Time that must still be left for the send itself, in ms, once a wait for the
-     * search ends - a message with no room left to be sent is not worth holding.
+     * Time that must still be left for the send itself, in ms, once a wait ends - a
+     * message with no room left to be sent is not worth holding.
      *
      * @since 0.9.72+
      */
@@ -268,26 +279,29 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Pure decision: how long should a send wait for a LeaseSet search that is
-     * already running for the same destination, or should it fail now instead?
-     * <p>The gate that asks this used to throw the send away: the search was
-     * deduplicated, the message died with NO_LEASESET, and the caller resent it
-     * into the same running search. Holding it costs no network work - the search
-     * is already paid for - and the send goes out the moment the LeaseSet lands.
+     * Pure decision: how long should a send wait before it may try again for the
+     * destination's LeaseSet, or should it fail now instead?
+     * <p>The gates that ask this used to throw the send away: a search already
+     * running deduplicated the send, the message died with NO_LEASESET, and the
+     * caller resent it into the same running search. Waiting costs no network work
+     * - the search is already paid for, or already paced - and the send goes out
+     * the moment the LeaseSet lands.
      *
-     * @param inFlightEnd when the running search's marker lapses, ms since the epoch
+     * @param retryAt when the reason for waiting lapses and a search may run again,
+     *                ms since the epoch
      * @param now the current clock time, in ms since the epoch
      * @param overallExpiration when this send gives up entirely, ms since the epoch
-     * @param pollMs longest single wait, so a search that ends early is noticed soon
-     * @param minMs shortest wait, so a marker stamped in this same millisecond
+     * @param maxWaitMs longest single wait - one poll while a search runs, longer
+     *                  when a known window's lapse is what is being waited for
+     * @param minMs shortest wait, so a window lapsing in this same millisecond
      *              cannot spin the job queue
      * @param sendMarginMs time that must remain for the send itself once the wait ends
      * @return the wait in ms, or -1 if this send cannot afford to wait
      * @since 0.9.72+
      */
-    static long leaseSetSearchHoldMs(long inFlightEnd, long now, long overallExpiration,
-                                     long pollMs, long minMs, long sendMarginMs) {
-        long wait = Math.min(Math.max(inFlightEnd - now, minMs), pollMs);
+    static long leaseSetRetryHoldMs(long retryAt, long now, long overallExpiration,
+                                    long maxWaitMs, long minMs, long sendMarginMs) {
+        long wait = Math.min(Math.max(retryAt - now, minMs), maxWaitMs);
         return overallExpiration - (now + wait) >= sendMarginMs ? wait : -1;
     }
 
@@ -354,38 +368,42 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * Wait for the LeaseSet search that is already running for the target, then
-     * re-run this send, instead of failing it because starting a second search
-     * would be redundant.
-     * <p>The search is already paid for; only the message was being thrown away.
-     * Each wait is one poll of {@link #leaseSetSearchHoldMs(long, long, long, long, long, long)},
-     * so a search that lands early is picked up on the next pass and a search that
-     * fails still ends the send with NO_LEASESET, through the same gates as before.
+     * Wait for the reason this send cannot search for the target's LeaseSet to
+     * lapse, then re-run the send, instead of failing the message now.
+     * <p>Two reasons ask for this: a search already running, which the send was
+     * being deduplicated away into, and a search that failed recently, whose
+     * cooldown is meant to pace the next search and not to refuse the message that
+     * is asking for it. Each wait is bounded by {@link #leaseSetRetryHoldMs(long, long, long, long, long, long)},
+     * so a window that lapses early is noticed on the next pass, and a search that
+     * fails still ends the send with NO_LEASESET through the same gates as before.
      *
-     * @param inFlightEnd when the running search's marker lapses, ms since the epoch
+     * @param retryAt when the reason for waiting lapses and a search may run again,
+     *                ms since the epoch
      * @param now the current clock time, in ms since the epoch
+     * @param maxWaitMs longest single wait - one poll of a running search, longer for
+     *                  a cooldown window whose lapse is already known
+     * @param why what is being waited for, for the log
      * @return true if this send is being held and must not be failed now
      * @since 0.9.72+
      */
-    private boolean holdForLeaseSetSearch(long inFlightEnd, long now) {
+    private boolean holdForLeaseSetRetry(long retryAt, long now, long maxWaitMs, String why) {
         if (_lsHolds >= LS_HOLD_LIMIT) {
             return false;
         }
-        long waitMs = leaseSetSearchHoldMs(inFlightEnd, now, _overallExpiration,
-                                           LS_HOLD_POLL_MS, LS_HOLD_MIN_MS, LS_HOLD_SEND_MARGIN_MS);
+        long waitMs = leaseSetRetryHoldMs(retryAt, now, _overallExpiration,
+                                          maxWaitMs, LS_HOLD_MIN_MS, LS_HOLD_SEND_MARGIN_MS);
         if (waitMs < 0) {
             return false;
         }
         _lsHolds++;
-        getContext().statManager().addRateData("client.leaseSetHoldSearch", 1);
+        getContext().statManager().addRateData("client.leaseSetHoldRetry", 1);
         if (_log.shouldInfo()) {
             _log.infoThrottled(debugKey(_toString, "leaseset-hold"),
-                               "Holding send to " + _toString +
-                               " -> LeaseSet search already running" +
+                               "Holding send to " + _toString + " -> " + why +
                                " * Retry in: " + DataHelper.formatDuration(waitMs) +
                                " * Waits: " + _lsHolds);
         }
-        LeaseSetSearchHoldEvent hold = new LeaseSetSearchHoldEvent();
+        LeaseSetRetryHoldEvent hold = new LeaseSetRetryHoldEvent();
         hold.schedule(waitMs);
         return true;
     }
@@ -629,7 +647,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         ctx.statManager().createRateStat("client.leaseSetSkipStoreReject", "Send skipped (LS just failed store validation; no re-probe)", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.leaseSetSkipCooldown", "Send skipped (LS fail cooldown active)", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.leaseSetSkipInFlight", "Send skipped (LS lookup already running for this dest)", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.leaseSetHoldSearch", "Send held for the LeaseSet lookup already running for this dest", "ClientMessages", RATES);
+        ctx.statManager().createRateStat("client.leaseSetHoldRetry", "Send held for the LeaseSet lookup already running for this dest", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.leaseSetStaleReject", "Send failed (the LeaseSet held no live lease), how far past expiry",
                                          "ClientMessages", RATES);
         ctx.statManager().createRequiredRateStat("client.sendAckTime", "Message round trip time (ms)", "ClientMessages", RATES);
@@ -756,7 +774,22 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 // the search that would have resolved the destination was still
                 // running, and every one of them was a streaming SYN the caller then
                 // retransmitted for 8-61s before reporting "SYN not acknowledged".
-                if (!cooling && holdForLeaseSetSearch(inFlightEnd.longValue(), now)) {
+                if (!cooling &&
+                    holdForLeaseSetRetry(inFlightEnd.longValue(), now, LS_HOLD_POLL_MS,
+                                         "LeaseSet search already running")) {
+                    return;
+                }
+                // The cooldown only says that a search recently failed. For a
+                // destination whose LeaseSet was valid inside the transient-gap
+                // grace that is no verdict, and the send arriving inside the window
+                // is exactly the re-probe the cooldown exists to pace - so it waits
+                // the window out and searches again rather than dying. 1,828 sends
+                // in 62 minutes were refused this way, and 784 of the 959
+                // destinations whose search failed had a LeaseSet again inside the
+                // window the cooldown was holding them off.
+                if (cooling && recentlyValid &&
+                    holdForLeaseSetRetry(cooldownEnd.longValue(), now, LS_HOLD_MAX_WAIT_MS,
+                                         "Last LeaseSet search failed, re-probing")) {
                     return;
                 }
                 // Counted apart: a lookup in flight is deduplication of work we are
@@ -2819,11 +2852,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      *
      * @since 0.9.72+
      */
-    private class LeaseSetSearchHoldEvent extends SimpleTimer2.TimedEvent {
+    private class LeaseSetRetryHoldEvent extends SimpleTimer2.TimedEvent {
         /**
          * Waits on this router's shared timer, then re-queues the send it holds.
          */
-        LeaseSetSearchHoldEvent() {
+        LeaseSetRetryHoldEvent() {
             super(getContext().simpleTimer2());
         }
 
