@@ -12,6 +12,7 @@
  */
 
 import {sectionScrollTarget} from "./sectionScroll.js";
+import {sectionRestoreTarget} from "./sectionRestore.js";
 
 (function toggleSnarkSections() {
 
@@ -157,6 +158,30 @@ import {sectionScrollTarget} from "./sectionScroll.js";
   }
 
   /**
+   * Puts one window back at the offset captured when the section was expanded,
+   * clamped to what its document allows now that the section is gone.
+   *
+   * @param {Window} win - the window to move
+   * @param {number} savedY - the offset the reader was at when the section opened
+   * @returns {void}
+   */
+  function restoreWindow(win, savedY) {
+    const limit = win.document.documentElement.scrollHeight - win.innerHeight;
+    const target = sectionRestoreTarget(savedY, limit, win.scrollY);
+    if (target === null) {return;}
+    // Instant, not smooth. The document loses the section's height in this same
+    // frame, so an animation started toward the geometry the section left behind
+    // is cut short by the shorter document and stops wherever it had reached -
+    // measured 32 px short of the saved offset on a live page.
+    win.scrollTo({top: target, behavior: "auto"});
+    // The page's own scroll anchoring moves it again once the collapse is laid
+    // out, so put it back if it drifted off the target.
+    requestAnimationFrame(() => {
+      if (Math.abs(win.scrollY - target) > 1) {win.scrollTo({top: target, behavior: "auto"});}
+    });
+  }
+
+  /**
    * Returns this window and, when embedded, the host page to the offsets captured when
    * the section was expanded.
    *
@@ -167,10 +192,8 @@ import {sectionScrollTarget} from "./sectionScroll.js";
     const saved = savedScrolls.get(key);
     if (saved === undefined) {return;}
     savedScrolls.delete(key);
-    window.scrollTo({top: saved.y, behavior: "smooth"});
-    if (isIframed) {
-      parent.window.scrollTo({top: saved.parentY, behavior: "smooth"});
-    }
+    restoreWindow(window, saved.y);
+    if (isIframed) {restoreWindow(parent.window, saved.parentY);}
   }
 
   /**
