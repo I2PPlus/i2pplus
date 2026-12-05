@@ -370,6 +370,16 @@ class Connection {
     private volatile long _lastSoftFailRetransmit;
 
     /**
+     * Wall-clock time (ms) of the last outbound-tunnel rotation asked for by
+     * {@link #scheduleSoftFailureRetransmit}. Gates the rotation, not the
+     * resend: one soft-failure storm asked the router for a fresh tunnel on
+     * every permitted pass and moved the pair between two tunnels while a full
+     * window was in flight. Written on the router callback thread, read on
+     * itself.
+     */
+    private volatile long _lastSoftFailRotation;
+
+    /**
      * How many No LeaseSet statuses the router has reported for this connection.
      * Counted apart from the soft-failure retransmit pacing because it decides when
      * a connect stops being worth attempting, not when the next resend may run.
@@ -952,6 +962,22 @@ class Connection {
      * a peer that is merely slow to complete the handshake.
      */
     static final int SYN_RTO_MIN = 750;
+
+    /**
+     * How often one connection may ask the router for a fresh outbound tunnel
+     * after a soft failure.
+     * <p>The router holds a source-destination pair on the tunnel it has just
+     * moved to for 5s before it will switch again
+     * ({@code OutboundClientMessageOneShotJob.MIN_TUNNEL_USAGE}), so asking more
+     * often than that does not rotate any faster - it makes the pair flip back
+     * and forth, and every flip splits the window of in-flight packets across
+     * two paths with different latency and loss. Measured on a live 350 MB
+     * download: 93 soft failures in 19 minutes for one stream, 23 rotations of
+     * that pair's outbound tunnel, and a window of 126-270 packets in flight.
+     * Twice the router's hold is the spacing that lets one rotation be judged
+     * before the next is asked for.
+     */
+    static final long SOFT_ROTATION_SPACING_MS = 10 * 1000L;
 
     /**
      * Headroom factor applied to a measured path RTT to derive the SYN retransmit
@@ -4208,7 +4234,10 @@ class Connection {
                 return;
             }
         }
-        long minSpacing = _highestAckedThrough.get() < 0 ? getSynRetransmitInterval() : SYN_RTO_MIN;
+        long minSpacing = softFailureSpacingMs(_highestAckedThrough.get() < 0,
+                                               getSynRetransmitInterval(),
+                                               _options.getRTO(),
+                                               SYN_RTO_MIN);
         long now = _context.clock().now();
         if (shouldRateLimitSoftRetransmit(now, _lastSoftFailRetransmit, minSpacing)) {
             // The retransmit timer is already armed at the SYN interval (SYN
@@ -4228,7 +4257,15 @@ class Connection {
         // Mark the resulting pass as soft so the resend loop doesn't count it
         // against the hard retransmit budget (tunnel outage != on-wire loss).
         _softFailureResendPending.set(true);
-        _nextSendFreshConnection.set(true);
+        // Ask for a different outbound tunnel, but at most once per spacing:
+        // see SOFT_ROTATION_SPACING_MS. The resend and the rotation are gated
+        // apart because the retry has to be prompt while the rotation has to be
+        // rare - a rotation moves the next packet to another path while the
+        // rest of the window is still in flight on the old one.
+        if (shouldRotateOnSoftFailure(now, _lastSoftFailRotation, SOFT_ROTATION_SPACING_MS)) {
+            _lastSoftFailRotation = now;
+            _nextSendFreshConnection.set(true);
+        }
         _retransmitEvent.forceRescheduleNow();
         if (_log.shouldInfo()) {
             _log.info("Soft failure -> Scheduled immediate retransmit to " +
@@ -4255,6 +4292,61 @@ class Connection {
             return false;
         }
         return now - lastSoftFailRetransmit < minSpacingMs;
+    }
+
+    /**
+     * Pure decision: how long must pass before a soft-failure report may force
+     * another immediate retransmit pass?
+     * <p>An established connection is paced by its own retransmit timeout, not
+     * by the SYN-phase floor. The floor is a SYN constant - 750ms, chosen for a
+     * handshake with no RTT evidence - and an established connection has
+     * measured the path: on a live 350 MB download the smoothed RTT was 1.1s
+     * and the RTO 1.65s or more, so a 750ms floor re-sent the window roughly
+     * twice per round trip. Each forced pass cancels the armed retransmit timer
+     * and resends up to half the window, so the exponential backoff of
+     * RFC 6298 section 5.5 never runs: the head-of-line packet of that stream
+     * went from 10 sends to 110 in 61s (1.6 resends per second), 86% of the
+     * router's streaming messages became duplicates, and the stream died at the
+     * established retransmit cap of 120 sends - a budget that paced at the RTO
+     * covers a quarter hour of silence rather than 90 seconds. A retry faster
+     * than one round trip is not recovery, it is the loss.
+     * <p>The SYN phase keeps its path-derived interval: there is no RTT to pace
+     * by and a stalled handshake is what the interval exists to rescue.
+     *
+     * @param synPhase true while no packet of this connection has been acknowledged
+     * @param synIntervalMs the SYN-phase resend interval, already path-derived
+     * @param rtoMs the connection's current retransmit timeout
+     * @param floorMs the minimum spacing, so a degenerately small RTO cannot
+     *                re-fire faster than the fabric can round-trip
+     * @return the minimum ms between immediate retransmit passes
+     * @since 0.9.72+
+     */
+    static long softFailureSpacingMs(boolean synPhase, long synIntervalMs, long rtoMs, long floorMs) {
+        if (synPhase) {
+            return synIntervalMs;
+        }
+        return Math.max(rtoMs, floorMs);
+    }
+
+    /**
+     * Pure decision: may this soft failure ask the router for a fresh outbound
+     * tunnel, or has the connection rotated recently enough that another ask
+     * would only move the pair again?
+     * <p>See {@link #SOFT_ROTATION_SPACING_MS} for why the rotation is paced
+     * apart from the resend it travels with.
+     *
+     * @param now wall-clock time of this soft-failure report (ms)
+     * @param lastSoftFailRotation wall-clock time of the last rotation asked for
+     *                             (ms), 0 if none yet this connection
+     * @param spacingMs minimum ms between rotation requests
+     * @return true if the next send may carry the fresh-tunnel marker
+     * @since 0.9.72+
+     */
+    static boolean shouldRotateOnSoftFailure(long now, long lastSoftFailRotation, long spacingMs) {
+        if (lastSoftFailRotation <= 0) {
+            return true;
+        }
+        return now - lastSoftFailRotation >= spacingMs;
     }
 
     /**
