@@ -4764,6 +4764,63 @@ public class TunnelPool {
     }
 
     /**
+     * How recently a tunnel must have carried real traffic for the lease in front
+     * of it to be worth protecting from rotation.
+     * <p>Five minutes is the same order as the pool's own activity windows, and
+     * well inside the lifetime of the lease being considered: the oldest lease is
+     * the nearest one to expiring on its own, so withholding costs a propagation
+     * event and buys a live connection.
+     *
+     * @since 0.9.72+
+     */
+    static final long LEASE_TRAFFIC_WINDOW_MS = 5 * 60 * 1000L;
+
+    /**
+     * Consecutive rotations this pool may withhold because the oldest lease is
+     * carrying traffic, before propagation wins.
+     * <p>The bound is what keeps a busy router from never re-flooding its
+     * LeaseSet: after this many passes the rotation happens whatever it costs.
+     *
+     * @since 0.9.72+
+     */
+    static final int ROTATION_WITHHOLD_MAX = 3;
+
+    /**
+     * Rotations withheld in a row for want of an idle lease, reset by the
+     * rotation that eventually goes ahead.
+     *
+     * @since 0.9.72+
+     */
+    private int _rotationWithholds;
+
+    /**
+     * Whether to hold this rotation back because the lease it would drop sits
+     * under a live connection.
+     * <p>Rotation picks the oldest lease for a reason: the floodfill keys the
+     * LeaseSet on its earliest end time, so dropping any other lease leaves that
+     * date alone and the set never re-floods. That makes the oldest lease the
+     * right one to drop and, when a stream is sitting on it, the expensive one -
+     * a long-lived IRC or HTTP session loses its inbound path for a propagation
+     * event. Holding the rotation costs nothing the lease is not already paying:
+     * it is the nearest one to expiring.
+     * <p>Pure decision - no context access, safe for unit tests.
+     *
+     * @param tunnel the tunnel behind the oldest lease, null if the pool no
+     *               longer holds it
+     * @param now current time from the router clock
+     * @param window how recent real traffic has to be to count as live
+     * @param withheld rotations already held back in a row
+     * @return true to skip this rotation and leave the set as it is
+     * @since 0.9.72+
+     */
+    static boolean shouldWithholdRotation(TunnelInfo tunnel, long now, long window, int withheld) {
+        if (withheld >= ROTATION_WITHHOLD_MAX) {return false;}
+        if (tunnel == null) {return false;}
+        long last = tunnel.getLastRealTraffic();
+        return last > 0 && now - last < window;
+    }
+
+    /**
      * Rotate out the oldest lease when its end time matches the previous
      * publication's earliest end time, so floodfill peers see wasNew=true
      * and propagate the LeaseSet onward.  Without this, a stable tunnel set
@@ -4799,6 +4856,21 @@ public class TunnelPool {
             }
             return;
         }
+        Lease oldest = leases.first();
+        TunnelInfo oldestTunnel = tunnelForLease(tunnels, oldest);
+        long now = _context.clock().now();
+        if (shouldWithholdRotation(oldestTunnel, now, LEASE_TRAFFIC_WINDOW_MS, _rotationWithholds)) {
+            _rotationWithholds++;
+            if (_log.shouldDebug()) {
+                Hash gw = oldestTunnel.getPeer(0);
+                _log.debug(toString() + " -> Withheld lease rotation for a live connection" +
+                           "\n* Gateway: " + (gw != null ? "[" + gw.toShortBase64() + "]" : "unknown") +
+                           " * Last traffic: " + DataHelper.formatDuration(now - oldestTunnel.getLastRealTraffic()) +
+                           " ago * Withheld: " + _rotationWithholds);
+            }
+            return;
+        }
+        _rotationWithholds = 0;
         Lease rotated = leases.pollFirst();
         if (_log.shouldInfo()) {
             long delta = earliest - _context.clock().now();
@@ -4898,14 +4970,27 @@ public class TunnelPool {
      * @since 0.9.72+
      */
     static boolean holdsTunnelFor(List<TunnelInfo> tunnels, Lease lease) {
-        if (lease == null || tunnels == null) {return false;}
+        return tunnelForLease(tunnels, lease) != null;
+    }
+
+    /**
+     * The pool's tunnel behind one lease, matched by the same
+     * (gateway, receive tunnel id) pair as {@link #holdsTunnelFor}.
+     *
+     * @param tunnels the pool's current tunnels
+     * @param lease the lease to look for, may be null
+     * @return the matching tunnel, or null if the pool holds none for that lease
+     * @since 0.9.72+
+     */
+    static TunnelInfo tunnelForLease(List<TunnelInfo> tunnels, Lease lease) {
+        if (lease == null || tunnels == null) {return null;}
         Hash gw = lease.getGateway();
         TunnelId id = lease.getTunnelId();
-        if (gw == null || id == null) {return false;}
+        if (gw == null || id == null) {return null;}
         for (TunnelInfo tunnel : tunnels) {
-            if (id.equals(tunnel.getReceiveTunnelId(0)) && gw.equals(tunnel.getPeer(0))) {return true;}
+            if (id.equals(tunnel.getReceiveTunnelId(0)) && gw.equals(tunnel.getPeer(0))) {return tunnel;}
         }
-        return false;
+        return null;
     }
 
     /**
