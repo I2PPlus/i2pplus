@@ -770,9 +770,46 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
+     * Whether a failed flood check publishes the entry again.
+     * <p>
+     * The same reasoning as {@link #blameVerifyPeerForMissing(Hash, Hash, Set)}
+     * applies to the re-publish: the flood check asks a floodfill other than the
+     * ones we stored to, so "no key" from that peer is the answer we should
+     * expect, and on a live router it was 1,193 of 1,211 flood-check failures.
+     * Each of those started a new store, and every store starts a flood check
+     * that answers the same way 20 seconds later - a loop with no exit, cycling
+     * about every 45 seconds per entry. Only an answer from a peer that was
+     * offered the entry says the publish did not stick.
+     *
+     * @param result the flood check's answer
+     * @param target the floodfill that answered, may be null
+     * @param sentTo the peer the store succeeded on, may be null
+     * @param storeAttempted the peers this store job offered the entry to, may be null
+     * @return true if the entry should be published again
+     * @since 0.9.72+
+     */
+    static boolean shouldResendAfterFloodCheck(FloodCheckResult result, Hash target, Hash sentTo,
+                                               Set<Hash> storeAttempted) {
+        if (result == FloodCheckResult.FRESH) {return false;}
+        // An older copy is a finding about the store peer whatever peer reported it.
+        if (result == FloodCheckResult.STALE) {return true;}
+        // Nothing answered: the store is unverified, so try it again.
+        if (target == null) {return true;}
+        // The store peer itself has lost an entry we published through it.
+        if (target.equals(sentTo)) {return true;}
+        // With no offer list we cannot tell an outsider from a peer we asked, so
+        // the answer is taken at face value.
+        if (storeAttempted == null) {return true;}
+        // A peer we did offer the entry to also has nothing to say about it.
+        return storeAttempted.contains(target);
+    }
+
+    /**
      * Phase 2 still missing or stale after any retry — blame the store peer for
      * not flooding, and the verify peer as well when it was offered the entry and
-     * still has no answer for us, then resend.
+     * still has no answer for us. Re-publish when the answer says the entry did
+     * not stick; see {@link #shouldResendAfterFloodCheck(FloodCheckResult, Hash, Hash, Set)}
+     * for when it does not.
      *
      * @param result FRESH is not a failure
      * @param delayMs reply latency for stats
@@ -781,12 +818,18 @@ class FloodfillVerifyStoreJob extends JobImpl {
         ProfileManager pm = getContext().profileManager();
         boolean blameVerify = result != FloodCheckResult.MISSING ||
                               blameVerifyPeerForMissing(_target, _sentTo, _storeAttempted);
+        boolean republish = shouldResendAfterFloodCheck(result, _target, _sentTo, _storeAttempted);
         if (result == FloodCheckResult.MISSING) {
             getContext().statManager().addRateData("netDb.floodfillVerifyFailNoKey", delayMs);
             if (_log.shouldInfo()) {
-                _log.info("Floodfill verify of [" + _key.toShortBase32() + "] -> Peer [" +
-                          _target.toShortBase64() + "] does not hold the key" +
-                          " * Charged: " + (blameVerify ? "yes" : "no"));
+                if (republish) {
+                    _log.info("Floodfill verify of [" + _key.toShortBase32() + "] -> Peer [" +
+                              _target.toShortBase64() + "] does not hold the key" +
+                              " * Charged: " + (blameVerify ? "yes" : "no"));
+                } else {
+                    _log.info("Floodfill verify of [" + _key.toShortBase32() + "] -> Peer [" +
+                              _target.toShortBase64() + "] was never offered the key, not re-publishing");
+                }
             }
         } else {
             getContext().statManager().addRateData("netDb.floodfillVerifyFailStale", delayMs);
@@ -806,7 +849,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
         if (blameVerify && !_target.equals(_sentTo)) {pm.dbLookupFailed(_target);}
         getContext().statManager().addRateData("netDb.floodfillVerifyFail", delayMs);
         finishVerify();
-        resend();
+        if (republish) {resend();}
     }
 
     /**
