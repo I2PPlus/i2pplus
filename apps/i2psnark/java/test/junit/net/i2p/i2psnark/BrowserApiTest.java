@@ -114,6 +114,61 @@ public class BrowserApiTest {
         }
     }
 
+    @Test
+    public void testConfiguredDataDirIsNeverRefused() throws Exception {
+        // the default data dir is relative to the app dir, so it lands inside the
+        // config tree on an install whose app dir is its config dir - the form
+        // pre-fills it, and refusing it rejects the user's own setting
+        File base = Files.createTempDirectory("snarkcfg").toFile();
+        try {
+            File config = new File(base, ".i2p");
+            assertTrue(config.mkdir());
+            File configured = new File(config, "i2psnark");
+            assertFalse(I2PSnarkServlet.denyDataDir(configured, config, configured));
+            // not there yet, and still allowed: a fresh install uses the same default
+            assertFalse(configured.isDirectory());
+            assertFalse(I2PSnarkServlet.denyDataDir(new File(config, "i2psnark"), config, configured));
+        } finally {
+            deleteRecursive(base);
+        }
+    }
+
+    @Test
+    public void testOnlyADirectoryCreatedByTheRequestIsRefused() throws Exception {
+        File base = Files.createTempDirectory("snarkcfg").toFile();
+        try {
+            File config = new File(base, ".i2p");
+            assertTrue(config.mkdir());
+            File configured = new File(base, "Downloads/i2psnark");
+            // a directory already on disk creates nothing and leaves nothing behind
+            File existing = new File(config, "torrents");
+            assertTrue(existing.mkdirs());
+            assertFalse(I2PSnarkServlet.denyDataDir(existing, config, configured));
+            // a directory the request would create inside the config tree
+            assertTrue(I2PSnarkServlet.denyDataDir(new File(config, "clients.config.d"), config, configured));
+            // the config directory itself is already there, so it is not created here
+            assertFalse(I2PSnarkServlet.denyDataDir(config, config, configured));
+            assertTrue(I2PSnarkServlet.denyDataDir(new File(config, "newdir"), config, configured));
+            // and anywhere else is the user's business
+            assertFalse(I2PSnarkServlet.denyDataDir(new File(base, "Downloads/x"), config, configured));
+            assertFalse(I2PSnarkServlet.denyDataDir(new File(config, "x"), null, configured));
+        } finally {
+            deleteRecursive(base);
+        }
+    }
+
+    @Test
+    public void testNoDirectoryIsNotRefused() throws Exception {
+        File base = Files.createTempDirectory("snarkcfg").toFile();
+        try {
+            File config = new File(base, ".i2p");
+            assertTrue(config.mkdir());
+            assertFalse(I2PSnarkServlet.denyDataDir(null, config, new File(config, "i2psnark")));
+        } finally {
+            deleteRecursive(base);
+        }
+    }
+
     // ----- info hash validation -----
 
     @Test

@@ -3083,6 +3083,51 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
+     * Whether two files name the same location once symlinks are resolved.
+     *
+     * @param a a file, may be null
+     * @param b a file, may be null
+     * @return true if both resolve to one path; false if either cannot be resolved
+     * @since 0.9.72+
+     */
+    private static boolean sameCanonicalPath(File a, File b) {
+        if (a == null || b == null) {return false;}
+        try {
+            return a.getCanonicalPath().equals(b.getCanonicalPath());
+        } catch (IOException ioe) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether the add path must refuse a data directory: inside the router's config
+     * directory, and a directory this request would have to create.
+     * <p>
+     * Only a directory created by the request can be left behind in the config tree,
+     * so an existing one is allowed through. This matters because the add form
+     * pre-fills the field with the configured data directory, and the default for
+     * that is relative to the app directory - {@code ~/.i2p/i2psnark} on an install
+     * whose app directory is its config directory, which is how most installs have
+     * kept their torrents for years. Refusing the configured directory, or one that
+     * is already there, rejects the user's own setting rather than the request.
+     *
+     * @param dir the data directory the request names, non-null
+     * @param configDir the router's config directory, may be null for a context
+     *                  that has none
+     * @param configuredDir the data directory snark is configured to use, may be null
+     * @return true if the directory must not be used
+     * @since 0.9.72+
+     */
+    public static boolean denyDataDir(File dir, File configDir, File configuredDir) {
+        if (dir == null) {return false;}
+        // Already on disk: nothing is being created, so nothing can be left behind.
+        if (dir.isDirectory()) {return false;}
+        // The directory snark is configured for is our own value, not the request's.
+        if (sameCanonicalPath(dir, configuredDir)) {return false;}
+        return isInsideConfigDir(dir, configDir);
+    }
+
+    /**
      * Validate the browser API payload and extract a display name for the OK reply.
      * Mirrors the formats accepted by {@link #handleAddURL(String, File, RequestWrapper, boolean)}.
      *
@@ -3230,7 +3275,10 @@ public class I2PSnarkServlet extends BasicServlet {
                 }
                 // Checked before the mkdirs below: refusing to add a torrent is
                 // cheap, leaving a directory behind in the config tree is not.
-                if (isInsideConfigDir(dir, _context.getConfigDir())) {
+                // Only a directory this request would create qualifies - the form
+                // pre-fills the configured data directory, and its default sits in
+                // the config tree on most installs.
+                if (denyDataDir(dir, _context.getConfigDir(), _manager.getDataDir())) {
                     String msg = _t("Data directory cannot be inside the router's config directory") + ": " + dir;
                     _manager.addMessageAndPrint(msg);
                     return;
