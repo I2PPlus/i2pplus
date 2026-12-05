@@ -3,8 +3,10 @@ package net.i2p.router.crypto.ratchet;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.southernstorm.noise.crypto.x25519.Curve25519;
@@ -391,7 +393,10 @@ public final class ECIESAEADEngine {
             } else {
                 decrypted = null;
                 if (_log.shouldWarn()) {
-                    _log.warn(nsrTooSmallLine(st, key, data.length, min));
+                    String suffix = nsrWarnSuffix("Below the minimum for the type", key);
+                    if (suffix != null) {
+                        _log.warn(nsrTooSmallLine(st, key, data.length, min) + suffix);
+                    }
                 }
             }
             if (decrypted == null) {
@@ -446,6 +451,111 @@ public final class ECIESAEADEngine {
         return "NewSessionReply too short to decrypt -> Below the minimum for the type" +
                "\n* Tag: " + st.fingerprint() + " * Peer key: " + peerKeyOf(key) +
                "\n* Data size: " + size + " bytes * Minimum: " + min + " bytes";
+    }
+
+    /**
+     * Minimum gap between NewSessionReply failure warnings for one peer and one
+     * reason.
+     * <p>
+     * A peer that cannot finish a handshake answers every attempt with a reply
+     * that will not decrypt, and every attempt carries its own session tag, so
+     * each failure is a separate event and one row per failure is one row per
+     * attempt. Measured on a live router: 22,477 such rows in a 15 h ring, every
+     * one with a distinct tag, and a single peer wrote 568 of them in one minute
+     * - a third of everything the ring held that minute, for a finding that
+     * changes nothing about what the router does next. The first failure of a
+     * kind is written in full and the rest are counted onto the next one.
+     *
+     * @since 0.9.72+
+     */
+    static final long NSR_WARN_INTERVAL_MS = 60 * 1000L;
+
+    /**
+     * How long a peer's failure record is kept after its last row. A peer that
+     * stops failing stops holding a record, so the map tracks current offenders
+     * rather than every peer ever handshake-failed with.
+     */
+    static final long NSR_WARN_TTL_MS = 10 * 60 * 1000L;
+
+    /** Records held before the stale ones are pruned. @since 0.9.72+ */
+    static final int NSR_WARN_MAX_RECORDS = 64;
+
+    /**
+     * Peer-and-reason key to {when the row was last written, rows counted since
+     * then}. Its own monitor, not the engine's: the failure rate is tens a
+     * minute, so the lock costs nothing and it keeps the read-modify-write of the
+     * counter atomic, which an unguarded map would race on.
+     */
+    private static final Map<String, long[]> _nsrWarns = new HashMap<>(16);
+
+    /**
+     * Whether a NewSessionReply failure of this reason for this peer is written
+     * now, and what has been counted away since the last time it was.
+     *
+     * @param peerKey the peer's static-key fingerprint, as the row prints it,
+     *                never null
+     * @param reason the failure, as it appears after the arrow, never null
+     * @param now current time in ms
+     * @return the text to append to the row - empty, or {@code " * Suppressed: N"}
+     *         for the N failures counted since the last row - or null when this
+     *         failure is only counted and no row is written
+     * @since 0.9.72+
+     */
+    static String nsrWarnSuffix(String peerKey, String reason, long now) {
+        String key = peerKey + ' ' + reason;
+        synchronized (_nsrWarns) {
+            long[] rec = _nsrWarns.get(key);
+            if (rec == null) {
+                pruneNSRWarns(now);
+                _nsrWarns.put(key, new long[] {now, 0});
+                return "";
+            }
+            if (now - rec[0] < NSR_WARN_INTERVAL_MS) {
+                rec[1]++;
+                return null;
+            }
+            long suppressed = rec[1];
+            rec[0] = now;
+            rec[1] = 0;
+            return suppressed > 0 ? " * Suppressed: " + suppressed : "";
+        }
+    }
+
+    /**
+     * Drops records that have not written a row for {@link #NSR_WARN_TTL_MS}, and
+     * clears the rest if the map is still over the cap, so a router that
+     * handshakes with thousands of peers cannot grow it without bound. Call with
+     * the map's monitor held.
+     *
+     * @param now current time in ms
+     */
+    private static void pruneNSRWarns(long now) {
+        if (_nsrWarns.size() < NSR_WARN_MAX_RECORDS) {return;}
+        _nsrWarns.values().removeIf(rec -> now - rec[0] > NSR_WARN_TTL_MS);
+        if (_nsrWarns.size() >= NSR_WARN_MAX_RECORDS) {_nsrWarns.clear();}
+    }
+
+    /**
+     * How many peer failure records the limiter is holding.
+     *
+     * @return the number of records, for the tests that pin the cap and the pruning
+     * @since 0.9.72+
+     */
+    static int nsrWarnRecordCount() {
+        synchronized (_nsrWarns) {return _nsrWarns.size();}
+    }
+
+    /**
+     * The suppression suffix for one NewSessionReply failure row, keyed on the
+     * peer the reply came from and the reason it failed.
+     *
+     * @param reason the failure, as it appears after the arrow
+     * @param key the key and nonce the tag was consumed with
+     * @return the suffix to append to the row, or null to write no row
+     * @since 0.9.72+
+     */
+    private String nsrWarnSuffix(String reason, SessionKeyAndNonce key) {
+        return nsrWarnSuffix(peerKeyOf(key), reason, _context.clock().now());
     }
 
     /**
@@ -1034,8 +1144,12 @@ public final class ECIESAEADEngine {
         try {
             state = oldState.clone();
         } catch (CloneNotSupportedException e) {
-            if (_log.shouldWarn())
-                _log.warn(nsrFailureLine("State clone failed", st, key), e);
+            if (_log.shouldWarn()) {
+                String suffix = nsrWarnSuffix("State clone failed", key);
+                if (suffix != null) {
+                    _log.warn(nsrFailureLine("State clone failed", st, key) + suffix, e);
+                }
+            }
             return null;
         }
 
@@ -1047,8 +1161,12 @@ public final class ECIESAEADEngine {
         PublicKey k = Elligator2.decode(yy);
         if (k == null) {
             // very unlikely
-            if (_log.shouldWarn())
-                _log.warn(nsrFailureLine("Ephemeral key did not decode", st, key));
+            if (_log.shouldWarn()) {
+                String suffix = nsrWarnSuffix("Ephemeral key did not decode", key);
+                if (suffix != null) {
+                    _log.warn(nsrFailureLine("Ephemeral key did not decode", st, key) + suffix);
+                }
+            }
             data[TAGLEN + KEYLEN - 1] = yy31;
             state.destroy();
             return null;
@@ -1068,15 +1186,16 @@ public final class ECIESAEADEngine {
         try {
             state.readMessage(data, 8, tmplen, ZEROLEN, 0);
         } catch (GeneralSecurityException gse) {
-            if (_log.shouldWarn()) {
+            String suffix = _log.shouldWarn() ? nsrWarnSuffix("MAC check failed on part 1", key) : null;
+            if (suffix != null) {
                 // The AEAD tag exception carries no message on most JDKs, so the
                 // reason is written here and the message is only added when it says
                 // something.
                 String why = gse.getMessage() != null && !gse.getMessage().isEmpty()
                              ? "\n* Error: " + gse.getMessage() : "";
-                _log.warn(nsrFailureLine("MAC check failed on part 1", st, key) + why);
-                if (_log.shouldDebug()) {_log.debug("State at failure: " + state);}
+                _log.warn(nsrFailureLine("MAC check failed on part 1", st, key) + why + suffix);
             }
+            if (_log.shouldDebug()) {_log.debug("State at failure: " + state);}
             // restore original data for subsequent ElG attempt
             // unlikely since we already matched the tag
             System.arraycopy(yy, 0, data, TAGLEN, KEYLEN - 1);
