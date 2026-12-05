@@ -1040,6 +1040,11 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat("tunnel.buildStaggeredOut", "Tunnel build dropped (1st hop dispatched too recently)", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildStalePruned", "Builds pruned due to stale queue", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildNoSession", "Build abandoned (first hop has no session)", "Tunnels", RATES);
+        // The first-hop selector ranks candidates by their build record; these two
+        // say whether that record is worth anything. Registered here because this is
+        // where the tunnel.* table is declared, and addRateData() drops a sample whose
+        // name was never created - see ClientPeerSelector.registerFirstHopStats.
+        ClientPeerSelector.registerFirstHopStats(stats);
         stats.createRequiredRateStat("tunnel.buildBanFiltered", "Tunnel build dropped (banlisted hop)", "Tunnels", RATES);
         stats.createRequiredRateStat(buildDirectionStat(true, "Attempted"), "Inbound builds", "Tunnels", RATES);
         stats.createRequiredRateStat(buildDirectionStat(false, "Attempted"), "Outbound builds", "Tunnels", RATES);

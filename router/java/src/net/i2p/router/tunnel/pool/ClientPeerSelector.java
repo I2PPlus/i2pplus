@@ -4,12 +4,14 @@ package net.i2p.router.tunnel.pool;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
@@ -23,8 +25,11 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.peermanager.FloodfillReliability;
 import net.i2p.router.peermanager.PeerProfile;
 import net.i2p.router.peermanager.ProfileOrganizer;
+import net.i2p.router.peermanager.TunnelHistory;
 import net.i2p.router.util.MaskedIPSet;
 import net.i2p.router.util.PeerLogFormatter;
+import net.i2p.stat.RateConstants;
+import net.i2p.stat.StatManager;
 import net.i2p.util.ArraySet;
 
 /**
@@ -80,6 +85,42 @@ class ClientPeerSelector extends TunnelPeerSelector {
      * @since 0.9.71+
      */
     static final double CONNECTING_PREF_BUILD_SUCCESS = 0.60;
+    /**
+     * Every Nth first hop is spent on a peer we have no build record for, so the
+     * records keep growing instead of freezing at whatever was learned in the
+     * first hour of the session.
+     * <p>Ranking first hops by their build record without this ossifies them onto
+     * the handful of peers that answered early, and a peer that turns bad - or
+     * turns good - is never rediscovered. Five is deliberately modest: measured
+     * on 2026-12-05, 440 abandoned builds spread over 277 distinct hops, about
+     * 1.6 asks each, so nearly every peer is a guess and the router is already
+     * exploring far more than one build in five - by accident, with no ordering
+     * and no accounting. This makes the exploration a budget instead of a defect.
+     *
+     * @since 0.9.72+
+     */
+    static final int FIRST_HOP_PROBE_EVERY = 5;
+    /**
+     * Stat: the confidence-adjusted build record of the first hop we chose,
+     * 0-100. Its mean over a session is the direct test of whether profiling
+     * compounds - it should climb as records fill in.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_FIRST_HOP_SCORE = "tunnel.firstHopAnswerScore";
+    /**
+     * Stat: first hops taken deliberately to probe a peer with no build record.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_FIRST_HOP_PROBE = "tunnel.firstHopProbe";
+    /**
+     * First-hop selections since startup, to space the probe budget across every
+     * client pool rather than once per pool.
+     *
+     * @since 0.9.72+
+     */
+    private static final AtomicInteger _firstHopSelections = new AtomicInteger();
     /** How often the accepted-first-hop tier line may be written, per tier. @since 0.9.71+. */
     private static final long TIER_LOG_INTERVAL_MS = 60L * 1000;
     /** Last write time per accepted tier key, for rate limiting. @since 0.9.71+. */
@@ -1198,10 +1239,19 @@ class ClientPeerSelector extends TunnelPeerSelector {
             // would reach it on its own.
             int tier = (matches.size() < 3
                       || params.buildSuccess < CONNECTING_PREF_BUILD_SUCCESS) ? 1 : 0;
+            // One selection in FIRST_HOP_PROBE_EVERY orders the batch unknown-first,
+            // so the build records keep filling in instead of freezing at what the
+            // first hour of the session happened to learn.
+            boolean probe = shouldProbeFirstHop(_firstHopSelections.incrementAndGet(),
+                                                params.buildSuccess, matches.size());
             while (qualityAttempts < 16 && !matches.isEmpty()) {
                 qualityAttempts++;
                 tier = firstHopQualityTier(qualityAttempts, inStartup, tier);
-                Hash firstHop = matches.iterator().next();
+                // Best record first, not whichever peer the tier handed back first:
+                // the profiles get more accurate across a session and taking the head
+                // of the batch discarded that accuracy on every pass.
+                Map<Hash, TunnelHistory> histories = firstHopHistories(matches);
+                Hash firstHop = nextFirstHopCandidate(matches, histories, probe);
                 // A first hop the executor is already building to is rejected
                 // here, not merely tested for after selection: re-rolling the
                 // whole selection and hoping for a different gateway returned
@@ -1274,15 +1324,23 @@ class ClientPeerSelector extends TunnelPeerSelector {
                 acceptedFirstHop = firstHop;
                 acceptedTier = tier;
                 acceptedAttempt = qualityAttempts;
+                recordFirstHopEvidence(ctx, histories.get(firstHop), probe);
                 break;
             }
             logAcceptedFirstHopTier(ctx, acceptedFirstHop, acceptedTier, acceptedAttempt,
                                     qualityAttempts, matches.size(), params.buildSuccess);
         }
+        // Nothing cleared every gate. Spend the build on the leftover with the best
+        // build record rather than on whichever peer the tier happened to hand back
+        // first - the same ordering the loop used, applied to what it left behind.
+        if (acceptedFirstHop == null && matches.size() > 1) {
+            acceptedFirstHop = nextFirstHopCandidate(matches, firstHopHistories(matches), false);
+        }
         // Keep only the accepted candidate. The batch is an input to the quality loop, not a
         // set of hops: every caller does rv.addAll(matches), so leaving the rejects in place
-        // would splice 2-3 unvetted peers into the tunnel path. The accepted peer is first by
-        // construction, since the loop takes matches.iterator().next() each attempt.
+        // would splice 2-3 unvetted peers into the tunnel path. The accepted peer is kept by
+        // identity, not by position - the loop tries the best-evidenced candidate first, not
+        // the head of the batch.
         trimToAcceptedFirstHop(matches, acceptedFirstHop);
         // Fallback: if the quality loop exhausted every candidate without finding a suitable
         // peer, accept whatever remains rather than returning empty — one attempt with a
@@ -1320,11 +1378,12 @@ class ClientPeerSelector extends TunnelPeerSelector {
 
     /**
      * Reduce a first-hop candidate batch to the single peer the quality loop accepted.
-     * <p>When the loop accepted a candidate it is the one to keep, and it is the head of the set
-     * because every attempt takes {@code iterator().next()}. When nothing was accepted the loop
-     * has already ejected everything it vetted and rejected, so whatever remains was never
-     * cleared — kept deliberately rather than discarded, since returning empty costs the cycle
-     * a build outright.
+     * <p>When the loop accepted a candidate it is the one to keep, identified by
+     * value - the loop tries candidates in build-record order, so it is not the
+     * head of the set. When nothing was accepted the loop has already ejected
+     * everything it vetted and rejected, so whatever remains was never
+     * cleared — kept deliberately rather than discarded, since returning empty
+     * costs the cycle a build outright.
      * <p>No side effects beyond the set, so unit tests exercise it directly.
      *
      * @param matches the candidate batch, modified to hold at most the accepted peer
@@ -1747,6 +1806,136 @@ class ClientPeerSelector extends TunnelPeerSelector {
         if (attempts > CONNECTING_PREF_ATTEMPTS) return 2;
         if (attempts > ESTABLISHED_PREF_ATTEMPTS) return 1;
         return currentTier;
+    }
+
+    /**
+     * Pick which candidate the first-hop quality loop tries next.
+     * <p>The tiers hand back their batch in their own order, and the loop used to
+     * take the head of it, so a peer's build record decided nothing: one that has
+     * answered forty builds and one we have never asked were the same candidate
+     * until a gate happened to notice. Ordering the batch by
+     * {@code TunnelHistory.getAnswerScore()} makes the record decide instead,
+     * and it is the only way the profiling the router already does can pay off -
+     * the record gets more accurate across a session, and taking the head of the
+     * batch throws that accuracy away on every pass.
+     * <p>On a probe pass the order is reversed for the unknowns: a peer with no
+     * build record at all goes first, because that is the ask that buys the most
+     * information. A peer with a record that says it does not answer keeps its
+     * low score there too, so a probe never turns into a lottery.
+     * <p>Ties keep the batch's own order, so the choice stays varied rather than
+     * pinned to one peer.
+     * <p>Pure decision - the records are fetched by the caller, so unit tests
+     * exercise the ordering without a context.
+     *
+     * @param matches the candidate batch, in tier order
+     * @param histories build record per candidate; a candidate missing from the
+     *                  map has no record and ranks as unknown
+     * @param probe true to spend this selection probing an unknown peer
+     * @return the candidate to try, or null if the batch is empty
+     * @since 0.9.72+
+     */
+    static Hash nextFirstHopCandidate(Iterable<Hash> matches, Map<Hash, TunnelHistory> histories,
+                                      boolean probe) {
+        Hash pick = null;
+        double pickScore = -1;
+        for (Hash h : matches) {
+            TunnelHistory th = histories.get(h);
+            if (probe && (th == null || th.getBuildSampleCount() == 0)) {
+                return h;
+            }
+            double score = th != null ? th.getAnswerScore() : 0d;
+            if (score > pickScore) {
+                pickScore = score;
+                pick = h;
+            }
+        }
+        return pick;
+    }
+
+    /**
+     * Fetch the build records for a first-hop candidate batch. Called once per
+     * quality-loop attempt so a refill's new candidates are covered; the batch is
+     * at most {@link #FIRST_HOP_CANDIDATES} entries, and a profile lookup is a
+     * map read.
+     *
+     * @param matches the candidate batch
+     * @return peer to build record, never null, empty if no candidate has a profile
+     * @since 0.9.72+
+     */
+    private Map<Hash, TunnelHistory> firstHopHistories(Iterable<Hash> matches) {
+        Map<Hash, TunnelHistory> rv = new HashMap<>(FIRST_HOP_CANDIDATES * 2);
+        for (Hash h : matches) {
+            PeerProfile prof = ctx.profileOrganizer().getProfile(h);
+            if (prof != null) {
+                TunnelHistory th = prof.getTunnelHistory();
+                if (th != null) {rv.put(h, th);}
+            }
+        }
+        return rv;
+    }
+
+    /**
+     * Whether this selection should spend its first hop probing a peer we have
+     * no build record for.
+     * <p>Only when the network is building well enough to afford the ask: under
+     * stress the marginal build is worth more to the pool than it is worth to the
+     * records, and a probe is the one kind of build that is expected to fail.
+     * <p>Pure decision - no context access, safe for unit tests.
+     *
+     * @param selection the selection number, counting up from one
+     * @param buildSuccess the build success ratio, NaN when there is no data yet
+     * @param candidates how many candidates the batch holds
+     * @return true to order the batch by unknown-first
+     * @since 0.9.72+
+     */
+    static boolean shouldProbeFirstHop(int selection, double buildSuccess, int candidates) {
+        // no data yet is startup: the tiers are thin and every peer is unknown
+        // anyway, so spend the asks on the peers the tiers rank best
+        if (Double.isNaN(buildSuccess) || buildSuccess <= ATTACK_THRESHOLD) {return false;}
+        // nothing to choose between
+        return candidates > 1 && selection % FIRST_HOP_PROBE_EVERY == 0;
+    }
+
+    /**
+     * Record how much evidence stood behind the first hop we settled on.
+     * <p>The mean of {@link #STAT_FIRST_HOP_SCORE} is the only way to see whether
+     * ranking by build record is doing anything: it should climb across a session
+     * as records fill in, and sit flat if the tiers keep handing back peers nobody
+     * has asked. A hop with no record contributes 0, so the mean also reports how
+     * often we build on a guess.
+     *
+     * @param ctx the router context
+     * @param history the chosen peer's build record, null if it has none
+     * @param probe whether this hop was chosen as a probe
+     * @since 0.9.72+
+     */
+    static void recordFirstHopEvidence(RouterContext ctx, TunnelHistory history, boolean probe) {
+        StatManager stats = ctx.statManager();
+        // no stat manager is the bare-test-context case, never a running router's
+        if (stats == null) {return;}
+        double score = history != null ? history.getAnswerScore() : 0d;
+        stats.addRateData(STAT_FIRST_HOP_SCORE, (long) (100 * score));
+        if (probe) {
+            stats.addRateData(STAT_FIRST_HOP_PROBE, 1);
+        }
+    }
+
+    /**
+     * Register the first-hop evidence stats.
+     * <p>{@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
+     * up in the stat table and drops the sample when the name was never created,
+     * so a stat that is written but not registered answers no question at all.
+     * Called from {@link BuildExecutor}, which owns the {@code tunnel.*} table.
+     *
+     * @param stats the router's stat manager
+     * @since 0.9.72+
+     */
+    static void registerFirstHopStats(StatManager stats) {
+        long[] rates = {RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR};
+        stats.createRequiredRateStat(STAT_FIRST_HOP_SCORE,
+                                     "Build record of the chosen first hop (0-100)", "Tunnels", rates);
+        stats.createRequiredRateStat(STAT_FIRST_HOP_PROBE,
+                                     "First hops chosen to probe an unknown peer", "Tunnels", rates);
     }
 
     /**
