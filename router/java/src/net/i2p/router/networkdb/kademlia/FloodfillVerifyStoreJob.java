@@ -1,5 +1,6 @@
 package net.i2p.router.networkdb.kademlia;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -34,8 +35,10 @@ import net.i2p.util.Log;
  * Two-phase floodfill store verification.
  * <p>
  * Phase 1 queries the peer we stored to, confirming it still holds a fresh
- * entry (store acceptance that outlives the DSM reply). Phase 2 waits longer
- * for the flood to propagate, then queries a different floodfill. A missing
+ * entry (store acceptance that outlives the DSM reply). Phase 2 waits longer,
+ * then queries the other floodfill this store published to - a peer that was
+ * actually offered the entry, so its answer is about our publish - falling back
+ * to a floodfill nearest the routing key when the entry went to only one peer. A missing
  * or stale reply in phase 2 is retried once against the same peer before
  * blaming the store and flooding again — a single under-aged sample must not
  * condemn a flood that is merely in flight.
@@ -83,6 +86,23 @@ class FloodfillVerifyStoreJob extends JobImpl {
      * @since 0.9.72+
      */
     private final Set<Hash> _storeAttempted;
+    /**
+     * The peers this store offered the entry to, other than the one that accepted
+     * it, in the order the flood check should ask them. Empty when the entry went
+     * to a single floodfill, which is the case the outsider query is for.
+     *
+     * @since 0.9.72+
+     */
+    private final List<Hash> _offeredPeers;
+    /**
+     * Peers the flood check has already queried, so a timeout or a retry moves on
+     * to the next candidate instead of asking the same peer twice. Kept apart from
+     * {@link #_ignore}, which already holds every peer in
+     * {@link #_storeAttempted} and so cannot answer "have I asked this one".
+     *
+     * @since 0.9.72+
+     */
+    private final Set<Hash> _floodAsked;
     /** Masked IPs of floodfills already tried. */
     private final MaskedIPSet _ipSet;
 
@@ -220,6 +240,54 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
+     * The flood-check candidates among the peers this store was asked to write the
+     * entry to, excluding the peer that accepted it.
+     * <p>
+     * A lease set is published to two floodfills, and only the second of them can
+     * answer a question about our own publish. The flood check used to ask a
+     * floodfill that had never been offered the entry, and on a live router 201 of
+     * the 229 flood-check answers in 79 minutes came back "no key" from exactly
+     * such a peer while 24 confirmed anything, so the lookup cost a tunnel round
+     * trip and reported nothing. Asking the peer we did offer the entry to turns
+     * the same lookup into a check that the second copy is still there.
+     * RouterInfos and stores that reached a single floodfill leave this list empty,
+     * and the nearest-to-key query stays for them: a direct RouterInfo store really
+     * is re-flooded by the floodfill, so an unrelated peer's answer there does say
+     * something about the flood.
+     *
+     * @param storeAttempted the peers this store offered the entry to, may be null
+     * @param sentTo the peer the store succeeded on, may be null
+     * @return the candidates in the order to ask them, never null and possibly empty
+     * @since 0.9.72+
+     */
+    static List<Hash> offeredVerifyPeers(Set<Hash> storeAttempted, Hash sentTo) {
+        if (storeAttempted == null || storeAttempted.isEmpty()) {return Collections.emptyList();}
+        List<Hash> rv = new ArrayList<>(storeAttempted.size());
+        for (Hash h : storeAttempted) {
+            if (h != null && !h.equals(sentTo)) {rv.add(h);}
+        }
+        return Collections.unmodifiableList(rv);
+    }
+
+    /**
+     * Whether a peer we were offered the entry to can still be asked about it.
+     * <p>
+     * The same storeability gates {@link #pickTarget()} applies to its own
+     * candidates: a peer we would no longer store to is not worth a lookup, and
+     * runJob() gives up on the whole verify if it is handed a target whose
+     * RouterInfo it cannot resolve locally.
+     *
+     * @param ri the candidate's RouterInfo as we hold it, null if we have none
+     * @param type the database entry type being verified
+     * @return true if the candidate may be queried
+     * @since 0.9.72+
+     */
+    static boolean verifyOfferedPeer(RouterInfo ri, int type) {
+        if (ri == null || !StoreJob.shouldStoreTo(ri)) {return false;}
+        return type != DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2 || StoreJob.shouldStoreEncLS2To(ri);
+    }
+
+    /**
      * Absolute time phase 2 may start, relative to verify-job creation.
      *
      * @param createdMs when the verify job was created
@@ -268,6 +336,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
         // the store jobs keep adding to, and the flood check needs the set as it
         // was when this store finished.
         _storeAttempted = toSkip != null ? new HashSet<Hash>(toSkip) : Collections.<Hash>emptySet();
+        _offeredPeers = offeredVerifyPeers(_storeAttempted, sentTo);
+        _floodAsked = new HashSet<>(4);
         if (sentTo != null) {
             _ipSet = new MaskedIPSet(ctx, sentTo, IP_CLOSE_BYTES);
             _ignore.add(_sentTo);
@@ -368,6 +438,11 @@ class FloodfillVerifyStoreJob extends JobImpl {
             }
             return;
         }
+
+        // Tracked here, not where the target was chosen: the store-check phase and
+        // the same-peer retry both land in runJob(), and only a phase-2 query is a
+        // flood-check attempt.
+        if (_phase == PHASE_FLOOD_CHECK) {_floodAsked.add(_target);}
 
         final RouterContext ctx = getContext();
         boolean isInboundExploratory;
@@ -588,12 +663,37 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Pick a responsive floodfill close to the key, but not the one we sent to.
+     * The next peer this store offered the entry to that has not been asked yet and
+     * can still be reached, or null when there is none left.
+     *
+     * @return the flood-check target, or null to fall back to the nearest-to-key selection
+     */
+    private Hash pickOfferedPeer() {
+        for (Hash peer : _offeredPeers) {
+            if (_floodAsked.contains(peer)) {continue;}
+            RouterInfo ri = getContext().netDb().lookupRouterInfoLocally(peer);
+            if (!verifyOfferedPeer(ri, _type)) {
+                if (_log.shouldDebug()) {
+                    _log.debug("Skipping Floodfill Verify for offered Router [" + peer.toShortBase64() +
+                               "] -> We would not store to it now");
+                }
+                continue;
+            }
+            return peer;
+        }
+        return null;
+    }
+
+    /**
+     * Pick a floodfill to ask about the entry: first a peer this store offered it
+     * to, then a responsive floodfill close to the key, but not the one we sent to.
      *
      * @return the floodfill to verify against; falls back to the floodfill we
      *         already stored to when no other peer is available
      */
     private Hash pickTarget() {
+        Hash offered = pickOfferedPeer();
+        if (offered != null) {return offered;}
         Hash rkey = getContext().routingKeyGenerator().getRoutingKey(_key);
         FloodfillPeerSelector sel = (FloodfillPeerSelector)_facade.getPeerSelector();
         Certificate keyCert = null;
@@ -746,14 +846,17 @@ class FloodfillVerifyStoreJob extends JobImpl {
      * Whether the floodfill that answered the flood check is charged with the
      * missing entry.
      * <p>
-     * A lease set is published to two floodfills, and the flood check deliberately
-     * asks a different one of the floodfills nearest the routing key. On a live
+     * A lease set is published to two floodfills, and the flood check used to ask a
+     * different one of the floodfills nearest the routing key. On a live
      * router 453 checks an hour came back "no key" from a peer that had never been
      * offered the entry, and charging each of them a failed db lookup pushed
      * innocent floodfills down the {@link FloodfillPeerSelector} ordering and, for
      * one that is also a peer of ours, into the BAD floodfill classification that
      * takes it out of tunnel selection - a penalty for a store it was never asked
      * to make. Only a peer we did offer the entry to has an answer worth recording.
+     * The flood check now prefers such a peer, so what reaches this predicate is
+     * the nearest-to-key selection, which by construction excludes every peer this
+     * store wrote to.
      *
      * @param target the floodfill that answered the flood check, may be null
      * @param sentTo the peer the store succeeded on, may be null
