@@ -13,6 +13,7 @@
 
 import {sectionScrollTarget} from "./sectionScroll.js";
 import {sectionRestoreTarget} from "./sectionRestore.js";
+import {preferFreshOffset} from "./sectionOffset.js";
 
 (function toggleSnarkSections() {
 
@@ -31,6 +32,21 @@ import {sectionRestoreTarget} from "./sectionRestore.js";
    * before that section opened even while another section is still open.
    */
   const savedScrolls = new Map();
+
+  /**
+   * @type {Map<string, Object>}
+   * @description Scroll offsets captured when a pointer went down on each toggle, keyed
+   * by the toggle's id, so the reader's own position is saved rather than the position
+   * the browser scrolled to while activating the hidden checkbox.
+   */
+  const pendingScrolls = new Map();
+
+  /**
+   * @type {number}
+   * @description How old a pointer-down capture may be and still be trusted, in ms.
+   * A capture older than this belongs to a click that never fired a change.
+   */
+  const CAPTURE_MAX_AGE_MS = 1500;
 
   /**
    * @type {number}
@@ -154,7 +170,14 @@ import {sectionRestoreTarget} from "./sectionRestore.js";
    * @returns {void}
    */
   function saveScroll(key) {
-    savedScrolls.set(key, {y: window.pageYOffset, parentY: isIframed ? parent.window.pageYOffset : 0});
+    const pending = pendingScrolls.get(key);
+    pendingScrolls.delete(key);
+    const age = pending === undefined ? -1 : Date.now() - pending.at;
+    const y = preferFreshOffset(pending === undefined ? null : pending.y, window.pageYOffset,
+                                age, CAPTURE_MAX_AGE_MS);
+    const parentY = preferFreshOffset(pending === undefined ? null : pending.parentY,
+                                      isIframed ? parent.window.pageYOffset : 0, age, CAPTURE_MAX_AGE_MS);
+    savedScrolls.set(key, {y: y, parentY: parentY});
   }
 
   /**
@@ -209,6 +232,42 @@ import {sectionRestoreTarget} from "./sectionRestore.js";
   }
 
   /**
+   * Finds the toggle checkbox a pointer-down was made on, whether the pointer hit the
+   * hidden input itself or the label that stands in for it.
+   *
+   * @param {EventTarget} node - the event target
+   * @returns {?Element} the toggle input, or null when the pointer was not on a toggle
+   */
+  function toggleBoxFor(node) {
+    if (!(node instanceof Element)) {return null;}
+    if (node.classList.contains("toggle_input")) {return node;}
+    const label = node.closest("label");
+    if (label === null) {return null;}
+    const input = label.htmlFor ? document.getElementById(label.htmlFor)
+                                : label.querySelector("input.toggle_input");
+    return input !== null && input.classList.contains("toggle_input") ? input : null;
+  }
+
+  /**
+   * Records where the reader is the moment a pointer goes down on a toggle. Activating
+   * the toggle scrolls the page first - the hidden checkbox is focused and scrolled into
+   * view before the change event arrives - so the offset read in the change handler is
+   * the browser's, not the reader's.
+   *
+   * @param {PointerEvent} event - the pointer-down event
+   * @returns {void}
+   */
+  function captureBeforeActivation(event) {
+    const box = toggleBoxFor(event.target);
+    if (box === null) {return;}
+    const key = box.id || box.name;
+    if (!key) {return;}
+    pendingScrolls.set(key, {y: window.pageYOffset,
+                             parentY: isIframed ? parent.window.pageYOffset : 0,
+                             at: Date.now()});
+  }
+
+  /**
    * Handles expansion and collapse of any of the page's toggle sections. Expanded, the
    * section is placed in the viewport by sectionScrollTarget() and the reader's position
    * is saved. Collapsed, that position is restored.
@@ -236,4 +295,5 @@ import {sectionRestoreTarget} from "./sectionRestore.js";
   }
 
   document.addEventListener("change", toggleSection, true);
+  document.addEventListener("pointerdown", captureBeforeActivation, true);
 }());

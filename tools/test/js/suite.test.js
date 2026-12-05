@@ -11,6 +11,7 @@
 import "./pure/uiLogic.test.js";
 import "./pure/toggleSections.test.js";
 import "./pure/sectionRestore.test.js";
+import "./pure/sectionOffset.test.js";
 import "./pure/routerControlState.test.js";
 import "./pure/tunnelManagerState.test.js";
 import "./pure/logTags.test.js";
