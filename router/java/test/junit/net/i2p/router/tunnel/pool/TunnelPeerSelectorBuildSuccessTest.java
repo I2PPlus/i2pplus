@@ -54,6 +54,9 @@ private static final double ATTACK = TunnelPeerSelector.ATTACK_THRESHOLD;
       when(p.getLastHeardFrom()).thenReturn(lastHeardFrom);
       when(p.getLastSendSuccessful()).thenReturn(lastSendSuccessful);
       when(p.getTunnelAcceptanceRatio()).thenReturn(acceptanceRatio);
+      // The score is the acceptance ratio discounted for sample size, as a
+      // record of about ten outcomes would give it: 0.7 -> 0.44, 0.5 -> 0.29.
+      when(p.getBuildAnswerScore()).thenReturn(acceptanceRatio * 0.64);
       TunnelHistory th = mock(TunnelHistory.class);
       when(th.getLastTestedSuccessfully()).thenReturn(lastTested);
       when(p.getTunnelHistory()).thenReturn(th);

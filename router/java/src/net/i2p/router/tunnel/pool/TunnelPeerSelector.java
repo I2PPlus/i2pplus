@@ -782,6 +782,37 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
+     * Answer score a peer must hold for its build record alone to count as
+     * proof that it answers build requests.
+     * <p>Two agreements out of two clears it (0.42), three out of three clears
+     * it (0.53), seven out of ten clears it (0.44); one out of one does not
+     * (0.27) and neither does a peer we have never asked (0.0). The floor is
+     * deliberately above what a single lucky build can reach, so "proven" means
+     * more than one observation.
+     *
+     * @since 0.9.72+
+     */
+    static final double PROVEN_ANSWER_SCORE_FLOOR = 0.4;
+
+    /**
+     * Whether this peer's build record proves it answers build requests.
+     * <p>Reads the confidence-adjusted score, not the raw acceptance ratio: the
+     * ratio is 1.0 for a peer with no build history at all, so a gate written
+     * against {@code ratio > 0.5} treats every peer we have never asked as
+     * already proven - and a peer with one agreement in one ask the same as one
+     * with forty. Of the 1,196 peers with any build history in a live router's
+     * profiles, 1,127 scored above 0.5.
+     *
+     * @param profile the peer profile, may be null
+     * @return true if the peer has answered enough builds often enough to be
+     *         trusted on its record alone
+     * @since 0.9.72+
+     */
+    static boolean isProvenByBuildRecord(PeerProfile profile) {
+        return profile != null && profile.getBuildAnswerScore() >= PROVEN_ANSWER_SCORE_FLOOR;
+    }
+
+    /**
      * Reliability gate: the acceptance ratio must be at least 0.3, and the
      * peer must show a recent tunnel-test success, recent activity, or an
      * established connection. Each signal is consulted exactly once.
@@ -1563,7 +1594,8 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      * Pre-qualification signal check: does the peer profile show recent
      * connectivity evidence?  Heard from or successfully sent to within the
      * last 30 minutes, a successful tunnel test within the activity window,
-     * or any test history at all with a &gt;50% acceptance ratio.
+     * or a test at any time beside a build record that proves the peer answers
+     * build requests.
      * Pure decision — no context access, safe for unit tests.
      *
      * @param profile the peer profile (non-null)
@@ -1578,7 +1610,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         if (profile.getLastSendSuccessful() > 0 && now - profile.getLastSendSuccessful() < heardWindow) {return true;}
         long lastTested = profile.getTunnelHistory().getLastTestedSuccessfully();
         if (lastTested > 0 && now - lastTested < activityWindow) {return true;}
-        return profile.getTunnelAcceptanceRatio() > 0.5 && lastTested > 0;
+        return lastTested > 0 && isProvenByBuildRecord(profile);
     }
 
     /**

@@ -1751,8 +1751,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
 
     /**
      * Builds the soft-fallback exclusion set: a copy of the first-hop
-     * exclusion set without no-signal-excluded peers that have proven track
-     * records (tunnel acceptance &gt; 50% and at least one successful test),
+     * exclusion set without no-signal-excluded peers whose build record proves
+     * they answer build requests and that have at least one successful test,
      * giving them a chance when all standard tiers fail.  No side effects.
      *
      * @param exclude the current first-hop exclusion set
@@ -1768,8 +1768,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
             String reason = ex.excluder._reasons.get(h);
             if ("no-signal".equals(reason)) {
                 PeerProfile prof = ctx.profileOrganizer().getProfile(h);
-                if (prof != null && prof.getTunnelAcceptanceRatio() > 0.5 &&
-                    prof.getTunnelHistory().getLastTestedSuccessfully() > 0) {
+                if (prof != null && prof.getTunnelHistory().getLastTestedSuccessfully() > 0 &&
+                    isProvenByBuildRecord(prof)) {
                     softExclude.remove(h);
                 }
             }

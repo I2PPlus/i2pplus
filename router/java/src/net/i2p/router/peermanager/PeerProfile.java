@@ -800,6 +800,35 @@ public class PeerProfile {
     }
 
     /**
+     * Confidence-adjusted share of the build requests this peer answered by
+     * agreeing to take part - the lower bound of a Wilson interval over its
+     * recorded build outcomes, so a peer with no build record scores 0 rather
+     * than the perfect 1.0 an empty {@link #getTunnelAcceptanceRatio()} returns.
+     * <p>Rank first hops by this; gate on the ratio only to rule a peer out.
+     *
+     * @return the score in [0.0, 1.0]; 0 when nothing is recorded
+     * @since 0.9.72+
+     */
+    public double getBuildAnswerScore() {
+        TunnelHistory th = getTunnelHistory();
+        if (th == null) {return 0.0;}
+        return th.getAnswerScore();
+    }
+
+    /**
+     * How many build outcomes back this peer's acceptance ratio - agreements,
+     * rejections and timeouts. A ratio over a count this small is a guess.
+     *
+     * @return the recorded outcome count, 0 if the peer has no build record
+     * @since 0.9.72+
+     */
+    public int getBuildSampleCount() {
+        TunnelHistory th = getTunnelHistory();
+        if (th == null) {return 0;}
+        return th.getBuildSampleCount();
+    }
+
+    /**
      * When the peer last passed a tunnel test successfully.
      *
      * @return timestamp, or 0 if never

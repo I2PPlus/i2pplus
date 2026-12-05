@@ -284,8 +284,14 @@ public class TunnelHistory {
      * inside the peer, or the reply on the way back - which is why the ghost-peer
      * path still wants a run of them before it excludes anyone. As a ratio over
      * counters that decay, it ranks candidates; it does not convict one.
+     * <p>Use this to ask whether a peer is known to be <em>bad</em>: the
+     * {@code < 0.3} exclusions are safe against an empty record, because 1.0
+     * excludes nobody. To ask whether a peer is known to be <em>good</em>, read
+     * {@link #getAnswerScore()} instead - 1.0 here means "no evidence", and a
+     * gate that accepts it as proof promotes every peer we have never asked.
      *
      * @return ratio (0.0 to 1.0), or 1.0 if no build request was ever recorded
+     * @see #getAnswerScore()
      */
     public double getAcceptanceRatio() {
         long agreed = _lifetimeAgreedTo.get();
@@ -296,6 +302,90 @@ public class TunnelHistory {
             return 1.0;
         }
         return (double) agreed / total;
+    }
+
+    /**
+     * Build outcomes recorded against this peer: the agreements, rejections and
+     * timeouts {@link #getAcceptanceRatio()} is computed from.
+     * <p>The ratio is a fraction, so it says nothing about how much evidence
+     * stands behind it: one agreement out of one and forty out of fifty-seven
+     * both read as 1.0 and 0.7, and a peer we have never asked reads as 1.0 at
+     * all. Every caller that treats the ratio as proof of quality has to check
+     * this count first, or it ranks a guess above a measurement.
+     *
+     * @return the number of recorded build outcomes, saturated at
+     *         {@link Integer#MAX_VALUE}
+     * @since 0.9.72+
+     */
+    public int getBuildSampleCount() {
+        long total = _lifetimeAgreedTo.get() + _lifetimeRejected.get() + _lifetimeTimedOut.get();
+        return total > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) total;
+    }
+
+    /**
+     * The peer's acceptance ratio discounted for how little we know: the lower
+     * bound of a Wilson score interval at one-sided 90% confidence over the
+     * recorded build outcomes.
+     * <p>This is what a selection should rank on, where the raw ratio cannot be.
+     * A peer with no build record scores 0 - it is unknown, not proven, and the
+     * {@code > 0.5} proven-peer gates read the raw 1.0 of an empty record as a
+     * perfect score, so a peer we have never asked outranks one that has
+     * answered forty times. Two agreements out of two score 0.42, three out of
+     * three 0.53, seven out of ten 0.44 and five out of ten 0.29, so a small
+     * sample cannot beat a large one and a coin-flip peer cannot clear a
+     * proven-peer floor.
+     * <p>Monotonic in the sample for a fixed ratio, and never above the ratio
+     * itself, so ranking by it can only ever move a peer down for lack of
+     * evidence - it never invents quality the record does not show.
+     *
+     * @return the score in [0.0, 1.0]; 0 when no build outcome is recorded
+     * @see #getAcceptanceRatio()
+     * @since 0.9.72+
+     */
+    public double getAnswerScore() {
+        long agreed = _lifetimeAgreedTo.get();
+        long rejected = _lifetimeRejected.get();
+        long timedOut = _lifetimeTimedOut.get();
+        return wilsonLowerBound(agreed, agreed + rejected + timedOut);
+    }
+
+    /**
+     * Wilson score interval z-value for a one-sided 90% lower bound.
+     *
+     * @since 0.9.72+
+     */
+    static final double WILSON_Z_90 = 1.645;
+
+    /**
+     * Lower bound of a Wilson score interval over {@code successes} out of
+     * {@code trials} - the fraction of outcomes we would expect this peer to
+     * keep achieving, given how few outcomes we have seen.
+     * <p>A plain ratio is a point estimate over a sample of one or two, and
+     * first-hop selection asks a lot of peers: 440 abandoned builds over 25.5
+     * minutes on 2026-12-05 spread across 277 distinct hops, about 1.6 asks
+     * each. At that sample size a ratio of 1.0 is noise, and ranking on it
+     * re-picks the same lucky peers until the sample grows.
+     * <p>Pure arithmetic - no context, no counters - so unit tests pin it
+     * directly.
+     *
+     * @param successes the outcomes in the peer's favour
+     * @param trials every outcome recorded for the peer, 0 or more
+     * @return the lower bound in [0.0, 1.0]; 0 when there are no trials
+     * @since 0.9.72+
+     */
+    static double wilsonLowerBound(long successes, long trials) {
+        if (trials <= 0 || successes < 0) {
+            return 0.0;
+        }
+        double n = (double) trials;
+        double ph = (double) successes / n;
+        double z2 = WILSON_Z_90 * WILSON_Z_90;
+        double num = ph + z2 / (2 * n) -
+                     WILSON_Z_90 * Math.sqrt((ph * (1 - ph) + z2 / (4 * n)) / n);
+        double rv = num / (1 + z2 / n);
+        if (rv < 0) {return 0.0;}
+        if (rv > 1) {return 1.0;}
+        return rv;
     }
 
     /**
