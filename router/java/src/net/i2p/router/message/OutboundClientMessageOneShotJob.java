@@ -2042,11 +2042,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 if (getContext().tunnelManager().isValidTunnel(_from.calculateHash(), tunnel)) {
                     boolean backlogged = tunnel.getLength() > 1 &&
                         getContext().commSystem().isBacklogged(tunnel.getPeer(1));
-                    boolean stalled = backlogged ? false : isStalledForRotation();
+                    boolean stalled = backlogged ? false : stallBlamesCachedTunnel();
                     if (!backlogged && !stalled) {
                         // Reusing it, and the stall mark that set it aside has
-                        // expired, so stop holding this tunnel apart from the
-                        // pool for this pair.
+                        // expired or blamed a tunnel this pair no longer rides,
+                        // so stop holding this tunnel apart from the pool.
                         _cache.stalledTunnelCache.remove(_hashPair, tunnel);
                         return tunnel;
                     }
@@ -2482,6 +2482,53 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         if (cooldown <= 0) {return false;}
         return StallRegistry.recentlyStalled(_to.calculateHash(),
                                             getContext().clock().now(), cooldown);
+    }
+
+    /**
+     * Whether the stall mark blames the outbound tunnel this pair is riding now,
+     * rather than one it was moved off earlier in the same cooldown.
+     * <p>The registry records that a <b>destination</b> stalled, and the mark
+     * stays in effect for the whole cooldown. Applied to whatever tunnel is
+     * cached, it condemns the replacement chosen by the rotation that mark
+     * caused: the pair is set aside again, the replacement draw hands back the
+     * tunnel just blamed, and the pair alternates between the two for the rest
+     * of the cooldown - no faster than once per {@link #MIN_TUNNEL_USAGE}, which
+     * is 5s. Measured on a live router: 33 stall switches for one destination in
+     * 19 minutes, with a stalled stream's packets split across both paths - the
+     * out-of-order delivery the {@link #MIN_TUNNEL_USAGE} hold exists to prevent.
+     * <p>The switch time is the discriminator: a mark raised before this pair
+     * moved was acted on, and a mark raised after it is a new verdict on the
+     * tunnel now in use.
+     *
+     * @return true if the cached tunnel is the one the stall blames
+     * @since 0.9.72+
+     */
+    private boolean stallBlamesCachedTunnel() {
+        long cooldown = getContext().getProperty("router.tunnel.stallRotation", STALL_ROTATION_COOLDOWN_MS);
+        if (cooldown <= 0) {return false;}
+        long now = getContext().clock().now();
+        long markAge = StallRegistry.stallAge(_to.calculateHash(), now, cooldown);
+        if (markAge >= cooldown) {return false;}
+        Long since = _cache.tunnelStartTime.get(_hashPair);
+        // No recorded switch time: the pair has been on this tunnel at least as
+        // long as the mark has existed, so treat the mark as blaming it.
+        long usageAge = since == null ? Long.MAX_VALUE : now - since.longValue();
+        return stallMarkPostdatesSwitch(markAge, usageAge);
+    }
+
+    /**
+     * Pure decision: does the stall verdict postdate the switch onto the tunnel
+     * in use?
+     *
+     * @param markAgeMs ms since the destination was marked stalled, less than the
+     *                  cooldown (a mark in effect)
+     * @param usageAgeMs ms since this pair started riding the tunnel in use,
+     *                   {@code Long.MAX_VALUE} when the switch time is unknown
+     * @return true when the tunnel in use is the one the stall blames
+     * @since 0.9.72+
+     */
+    static boolean stallMarkPostdatesSwitch(long markAgeMs, long usageAgeMs) {
+        return markAgeMs < usageAgeMs;
     }
 
     /**
