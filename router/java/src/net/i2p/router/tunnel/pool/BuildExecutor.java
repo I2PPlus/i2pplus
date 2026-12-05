@@ -28,6 +28,7 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.TunnelTestStatus;
 import net.i2p.router.peermanager.PeerProfile;
+import net.i2p.router.peermanager.ProfileOrganizer;
 import net.i2p.router.tunnel.HopConfig;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 import net.i2p.router.util.PeerLogFormatter;
@@ -4345,19 +4346,25 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Check whether a peer has recently failed as a first hop more than
-     * {@link #_firstHopFailureThreshold} times within the cooldown window.
-     * Used by {@link #hasBuildInFlightToFirstHop} to skip peers with a
-     * pattern of repeated first-hop failures.
+     * Check whether a peer has recently failed as a first hop as often as its
+     * record allows - {@link #_firstHopFailureThreshold} for a peer we know
+     * nothing about, fewer for one whose build record already says it does not
+     * answer, more for one that does. See {@link #firstHopStrikeThreshold}.
      *
      * @param hash the first-hop peer identity
-     * @return true if the peer has exceeded the failure threshold
+     * @return true if the peer has exceeded its failure threshold
      * @since 0.9.71+
      */
     boolean hasRecentlyFailedAsFirstHop(Hash hash) {
         if (hash == null) {return false;}
         long[] state = _firstHopFailureHistory.get(hash);
         if (state == null) {return false;}
+        // Read the record outside the state lock: it is a different object and the
+        // lookup is a map read, not something to hold a lock across.
+        ProfileOrganizer po = _context.profileOrganizer();
+        PeerProfile prof = po != null ? po.getProfile(hash) : null;
+        double score = prof != null ? prof.getBuildAnswerScore() : 0d;
+        int samples = prof != null ? prof.getBuildSampleCount() : 0;
         synchronized (state) {
             if (state[1] == 0) {return false;}
             long now = _context.clock().now();
@@ -4366,8 +4373,52 @@ public class BuildExecutor implements Runnable {
                 _firstHopFailureHistory.remove(hash);
                 return false;
             }
-            return state[0] >= _firstHopFailureThreshold;
+            return state[0] >= firstHopStrikeThreshold(score, samples, _firstHopFailureThreshold);
         }
+    }
+
+    /**
+     * Strikes a peer whose build record says it does not answer builds may take
+     * as first hop before the gate holds a build back.
+     *
+     * @since 0.9.72+
+     */
+    static final int POOR_RECORD_FIRST_HOP_STRIKES = 2;
+
+    /**
+     * Extra strikes given to a peer whose build record proves it answers builds.
+     *
+     * @since 0.9.72+
+     */
+    static final int PROVEN_RECORD_EXTRA_STRIKES = 3;
+
+    /**
+     * How many first-hop failures set a peer aside, scaled by what its build
+     * record already says about it.
+     * <p>The Tuner's threshold is one number for every peer, so the router proves
+     * the same lesson about a peer over and over: 24.6 builds a minute were held
+     * by "Failing hop" on 2026-12-05, each one re-learning from zero what the
+     * lifetime record in the profile already says.
+     * <p>A peer whose record proves it answers builds gets more rope - a bad
+     * minute against a hundred good asks is the network, not the peer. A peer
+     * whose record says it does not answer needs two strikes, not seven. A peer
+     * with no record keeps the configured number: nothing is known against it,
+     * and the strikes are how it gets known.
+     * <p>Pure decision - no context access, safe for unit tests.
+     *
+     * @param answerScore confidence-adjusted share of build requests the peer
+     *                    answered, see {@code TunnelHistory.getAnswerScore()}
+     * @param samples build outcomes on record, 0 when the peer is unknown
+     * @param configured the Tuner's threshold, the baseline for an unknown peer
+     * @return the strike count that sets the peer aside, at least 1
+     * @since 0.9.72+
+     */
+    static int firstHopStrikeThreshold(double answerScore, int samples, int configured) {
+        if (samples <= 0) {return Math.max(1, configured);}
+        if (answerScore < TunnelPeerSelector.PROVEN_ANSWER_SCORE_FLOOR) {
+            return Math.max(1, Math.min(POOR_RECORD_FIRST_HOP_STRIKES, configured));
+        }
+        return configured + PROVEN_RECORD_EXTRA_STRIKES;
     }
 
     /**
