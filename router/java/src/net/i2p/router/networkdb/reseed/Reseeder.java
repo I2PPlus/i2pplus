@@ -288,6 +288,26 @@ public class Reseeder {
      */
     private static boolean isSNISupported() {return SystemVersion.isJava7() || SystemVersion.isAndroid();}
 
+    /**
+     * Whether the configured https reseed proxy can carry proxy credentials at
+     * all.
+     * <p>
+     * SOCKS 4 has no credential exchange: SSLEepGet refuses to connect through a
+     * SOCKS 4 proxy when a user name and password are set, so turning on proxy
+     * authentication with that proxy type stops reseeding without an answer from
+     * any host. The reseed page offers the proxy type and the authentication
+     * checkbox beside each other, so the combination is reported when it is
+     * saved instead of failing at fetch time, an hour later and in the logs.
+     *
+     * @param proxyType the value of {@link #PROP_SPROXY_TYPE}, may be null
+     * @param authEnabled whether proxy authentication was requested
+     * @return true if authentication was asked of a proxy type that cannot use it
+     * @since 0.9.72+
+     */
+    public static boolean proxyAuthUnsupported(String proxyType, boolean authEnabled) {
+        return authEnabled && "SOCKS4".equalsIgnoreCase(proxyType);
+    }
+
     /** Runs one reseed download attempt. */
     private class ReseedRunner implements Runnable, EepGet.StatusListener {
         /** True while this attempt is running. */

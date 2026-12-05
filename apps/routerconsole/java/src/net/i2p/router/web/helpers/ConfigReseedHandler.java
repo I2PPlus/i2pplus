@@ -205,6 +205,13 @@ public class ConfigReseedHandler extends FormHandler {
         boolean senable = pmode != null && !pmode.isEmpty();
         changes.put(Reseeder.PROP_SPROXY_ENABLE, Boolean.toString(senable));
         saveString(Reseeder.PROP_SPROXY_TYPE, "pmode");
+        // SOCKS 4 has no credential exchange, and SSLEepGet refuses to connect
+        // through a SOCKS 4 proxy when credentials are set, so this combination
+        // stops reseeding entirely - say so here, not an hour later in the logs.
+        if (Reseeder.proxyAuthUnsupported(pmode, getJettyString("sauth") != null)) {
+            changes.put(Reseeder.PROP_SPROXY_AUTH_ENABLE, "false");
+            addFormError(_t("Proxy authentication requires SOCKS 5 - SOCKS 4 has no password field, so authentication is not enabled"), true);
+        }
         if (_context.router().saveConfig(changes, removes))
             addFormNotice(_t("Configuration saved successfully."));
         else
