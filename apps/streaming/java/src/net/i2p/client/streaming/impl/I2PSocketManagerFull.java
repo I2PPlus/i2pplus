@@ -752,7 +752,6 @@ public class I2PSocketManagerFull implements I2PSocketManager {
              opts = new ConnectionOptions((ConnectionOptions)options);
          else
              opts = new ConnectionOptions(options);
-         long connectStart = _context.clock().now();
          String hashPrefix = peer.calculateHash().toShortBase64();
          if (_log.shouldInfo()) {
              // Only what differs from the manager's defaults: a connect carries
@@ -791,21 +790,20 @@ public class I2PSocketManagerFull implements I2PSocketManager {
          verifySession(session);
          // the following blocks unless connect delay > 0
          Connection con = _connectionManager.connect(peer, opts, session);
-         long connectElapsed = _context.clock().now() - connectStart;
          if (con == null)
              throw new TooManyStreamsException("Too many streams, max " + _defaultOptions.getMaxConns());
          I2PSocketFull socket = new I2PSocketFull(con,_context);
          con.setSocket(socket);
          if (con.getConnectionError() != null) {
-             long totalElapsed = _context.clock().now() - connectStart;
-             if (_log.shouldInfo())
-                 _log.info("Connect failed to [" + hashPrefix + "] after " +
-                           totalElapsed + "ms: " + con.getConnectionError());
+             // No result row here, and none below for the success either:
+             // ConnectionManager already logs this connect's outcome for the same
+             // destination, in the house form and with its own elapsed. On a live
+             // router 656 failed and 425 successful connects in 79 minutes were each
+             // written twice, the second copy naming the destination as 6 base64
+             // characters, which the console log does not link as a destination.
              con.disconnect(false);
              throw new NoRouteToHostException(con.getConnectionError());
          }
-         if (_log.shouldInfo())
-             _log.info("Connected to [" + hashPrefix + "] in " + connectElapsed + "ms");
         return socket;
     }
 
