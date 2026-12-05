@@ -4286,7 +4286,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         bindReflectorTargets("net.i2p.i2ptunnel.TunnelControllerGroup",
                              "getClientDefaultMaxConnections", "getClientRunnerMax",
-                             "getIOMaxPoolUtilization", "getIOStallTimeoutMs",
+                             "getIOMaxPoolUtilization", "getIOPoolCount",
+                             "getIOStallTimeoutMs", "getIOSumPoolMaxima",
+                             "getIOTransferActiveCount",
                              "getIOTransferThreads", "getLiveServerHandlerActiveCount",
                              "getLiveServerHandlerQueueDepth", "getServerBacklogQueueCapacity",
                              "getServerHandlerPoolCount", "getServerHandlerThreads",
@@ -14899,12 +14901,16 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tuner param for the I/O transfer pool size (Server→Client data forwarding).
+     * Tuner param for the global Server→Client I/O transfer thread budget.
      * Ceiling set by max heap (scales with available memory).
-     * Budget is split across per-tunnel pools with an 8-thread floor so
-     * concurrent downloads never starve a body Sender behind two threads.
-     * Growth reacts to active+queued pressure on the 5s fast cycle with
-     * large steps under saturation; shrink only when clearly idle.
+     *
+     * <p>The budget is a cap on what the per-tunnel pools may commit to, not an
+     * equal split: each live tunnel holds one reserved worker and takes more on
+     * demand at submit time. Growth reacts to absolute demand — transfers
+     * running plus transfers queued across every pool — on the 5s fast cycle,
+     * doubling when demand reaches the budget; shrink only when demand is under
+     * a fifth of it, and never below the live tunnel count, so every tunnel
+     * keeps its reserved worker however long the router stays quiet.
      *
      * @since 0.9.71+
      */
@@ -14934,32 +14940,51 @@ protected int computeTarget(double observed) {
         }
 
         protected double getObservedStat(RouterContext ctx) {
-            return I2PTunnelReflector.invokeGetDouble("getIOMaxPoolUtilization");
+            return I2PTunnelReflector.invokeGetDouble(IO_DEMAND_SIGNAL);
         }
 
         protected int computeTarget(double observed) {
-            return computeIOTransferTarget(getRuntimeValue(), observed, _min, _max);
+            // The floor is not the static _min: every live tunnel is guaranteed
+            // one reserved body-transfer worker, so the budget can never be
+            // shrunk below the number of tunnels actually transferring.
+            int floor = Math.max(_min, I2PTunnelReflector.invokeGetInt("getIOPoolCount"));
+            return computeIOTransferTarget(getRuntimeValue(), observed, floor, _max);
         }
     }
+
+    /**
+     * Reflector name of the signal the I/O transfer budget tunes from: absolute
+     * transfers running plus queued across every per-tunnel pool. Named at the
+     * class level so the test can pin the signal without reaching into the
+     * private param that reads it.
+     *
+     * @since 0.9.72+
+     */
+    static final String IO_DEMAND_SIGNAL = "getIOTransferActiveCount";
 
     /**
      * Pure growth policy for the global Server→Client I/O budget.
      * Extracted (package-visible, static) so unit tests can exercise the
      * policy without a live RouterContext.
-     * <p>Observed is the busiest pool's utilization — active plus queued
-     * transfers divided by that pool's present maximum — not a global sum.
-     * Ten pools sharing one budget means the summed pressure divided by the
-     * budget reads low even when one pool is saturated; the per-pool ratio
-     * makes a saturated pool visible regardless of how quiet the others are.
-     * Above 90% the step doubles the current budget so a download burst
-     * cannot wait out a +2-per-cycle crawl; between 70–90% growth is
-     * still aggressive. Below 20% the budget shrinks by one so a quiet
-     * router does not hold threads it does not need.
+     * <p>Observed is absolute demand — transfers running plus transfers queued
+     * across every per-tunnel pool — not a utilisation ratio. A ratio whose
+     * denominator is the pool's own maximum measures the pool against itself:
+     * the tuner sets that maximum, so at a small budget a single blocked
+     * transfer reads as half-utilised and lands in the hold band no matter how
+     * much work queues behind it, and the budget parks at its floor for the
+     * router's whole uptime. Demand is compared against the budget instead, so
+     * the budget tracks the transfers the router is actually serving.
+     * <p>At or above the budget the step doubles it, because an I/O thread is
+     * blocked for a whole body transfer and a download burst must not wait out
+     * a small additive crawl; above 70% of it growth is still aggressive. Below
+     * 20% the budget steps down by one, floored at {@code min} — which the
+     * caller raises to the live tunnel count so the shrink can never strand a
+     * tunnel's reserved worker.
      *
      * @param current current runtime budget (clamped to [min,max] first)
-     * @param observed the busiest pool's utilization rate; NaN or negative
+     * @param observed transfers running plus queued across all pools; NaN or negative
      *                 leaves the value unchanged
-     * @param min inclusive lower bound
+     * @param min inclusive lower bound (the caller floors it at the live pool count)
      * @param max inclusive upper bound
      * @return target budget in [min, max]
      * @since 0.9.71+
@@ -14969,13 +14994,15 @@ protected int computeTarget(double observed) {
         if (current > max) {current = max;}
         if (Double.isNaN(observed) || observed < 0) {return current;}
         int target;
-        if (observed > 0.9) {
+        if (observed >= current) {
+            // Demand at or over the whole budget: transfers are queued behind
+            // workers that will not free until a body finishes.
             long step = Math.max(16L, (long) current);
             target = (int) Math.min((long) max, (long) current + step);
-        } else if (observed > 0.7) {
+        } else if (observed > current * 0.7d) {
             int step = Math.max(8, current / 4);
             target = Math.min(max, current + step);
-        } else if (observed < 0.2 && current > min) {
+        } else if (observed < current * 0.2d && current > min) {
             target = Math.max(min, current - 1);
         } else {
             target = current;

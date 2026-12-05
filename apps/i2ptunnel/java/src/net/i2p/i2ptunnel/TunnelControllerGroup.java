@@ -286,6 +286,33 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
+     * Threads committed to body transfers across every live per-tunnel I/O pool
+     * — the sum of the pools' maxima, not the budget the router is willing to
+     * spend. The tuner grows the budget when demand presses against this, so
+     * the elastic per-pool growth in {@code growIOExecutorForDemand} has room
+     * to work before the budget itself has to move.
+     *
+     * @return committed I/O threads, 0 when no pool exists
+     * @since 0.9.72+
+     */
+    public static int getIOSumPoolMaxima() {
+        return I2PTunnelHTTPServer.getIOSumPoolMaxima();
+    }
+
+    /**
+     * Live per-tunnel I/O pool count, i.e. the number of server tunnels
+     * currently transferring bodies. The tuner floors the global budget at this
+     * number so every live tunnel is guaranteed its one reserved worker no
+     * matter how far the shrink policy runs the budget down.
+     *
+     * @return live I/O pools, 0 when none exist
+     * @since 0.9.72+
+     */
+    public static int getIOPoolCount() {
+        return I2PTunnelHTTPServer.getIOPoolCount();
+    }
+
+    /**
      * I/O stall timeout in ms for Server→Client transfers.
      *
      * @return the current stall timeout

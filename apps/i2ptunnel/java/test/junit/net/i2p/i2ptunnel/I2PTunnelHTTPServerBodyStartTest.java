@@ -48,14 +48,21 @@ public class I2PTunnelHTTPServerBodyStartTest {
         }
     }
 
-    /** Per-tunnel floor must leave room for several concurrent body transfers. */
+    /**
+     * The per-tunnel reservation is one worker, and a pool is never built below
+     * it. Concurrency does not come from the reservation — it is taken on demand
+     * at submit by {@link I2PTunnelHTTPServer#growIOExecutorForDemand}, pinned
+     * down in {@link IOPoolElasticTest}. The old contract here demanded a floor
+     * of 8, but the floor was a share of the global budget, and the budget was
+     * tuned from a ratio of that share to itself, so the pair parked at 2 and
+     * one bulk download filled a tunnel's whole pool.
+     */
     @Test
-    public void testIOPoolFloorAllowsConcurrentBodies() {
-        assertTrue("I/O pool floor too low for concurrent downloads: " +
-                   I2PTunnelHTTPServer.ioPoolFloor(),
-                   I2PTunnelHTTPServer.ioPoolFloor() >= 8);
+    public void testIOPoolFloorReservesOneWorker() {
+        assertEquals("reservation must be one worker per tunnel",
+                     1, I2PTunnelHTTPServer.ioPoolFloor());
         _pool = I2PTunnelHTTPServer.createIOExecutor(1);
-        assertTrue("pool must respect raised floor",
+        assertTrue("pool must respect the reservation",
                    _pool.getCorePoolSize() >= I2PTunnelHTTPServer.ioPoolFloor());
         assertTrue("core == max for fixed pool",
                    _pool.getCorePoolSize() == _pool.getMaximumPoolSize());

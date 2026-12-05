@@ -221,12 +221,30 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     static volatile int ioTransferThreads =
         Math.max(32, Math.min(128, Runtime.getRuntime().availableProcessors() * 4));
     /**
-     * Absolute floor for the global I/O budget. Two transfers minimum so a
-     * quiet router can still serve a page and its assets; the per-tunnel
-     * floor is derived from the budget in {@link #ioPoolFloor}.
+     * Absolute floor for the global I/O budget. One transfer minimum, so the
+     * budget can never be tuned below the per-tunnel reservation in
+     * {@link #IO_POOL_FLOOR}; the per-pool floor is derived from it in
+     * {@link #ioPoolFloor}.
      * @since 0.9.71+
      */
-    static final int IO_THREADS_MIN = 2;
+    static final int IO_THREADS_MIN = 1;
+    /**
+     * Guaranteed I/O transfer threads for one live server tunnel.
+     *
+     * <p>One, not a larger number: a reservation exists so a tunnel's body
+     * transfer can never wait forever behind other tunnels, and one worker per
+     * tunnel is all that guarantees. A bigger reservation is unaffordable in the
+     * same way a bigger floor always is — the global budget has to cover every
+     * live tunnel before any of them gets load-based headroom, so a floor of 4
+     * strands the budget on a router with a couple of eepsites and starves it on
+     * a router with a dozen. One per tunnel means the budget covers N tunnels
+     * for any N the router actually runs, and the elastic path in
+     * {@link #growIOExecutorForDemand} supplies the concurrency a busy tunnel
+     * needs when it arrives rather than at startup.
+     *
+     * @since 0.9.72+
+     */
+    static final int IO_POOL_FLOOR = 1;
     /** Maximum global I/O budget (Tuner max must match). @since 0.9.71+. */
     static final int IO_THREADS_MAX = maxIOThreads();
     /**
@@ -437,6 +455,14 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     /**
      * Rebalance every live I/O pool from the global ioTransferThreads budget.
      * Must run under {@link #_ioExecutorLock}.
+     *
+     * <p>Grows pools only. A pool's ceiling is where its elastic headroom is
+     * remembered; its idle threads are already reclaimed by the pool's own
+     * 30-second core-thread timeout, so a generous ceiling costs nothing while
+     * the tunnel is quiet, and clamping the ceiling back between two transfers
+     * of one burst would make the pool pay the grow path again on every submit.
+     * The budget caps what the pools may commit to, not what each is pinned to.
+     *
      * @since 0.9.71+
      */
     private static void rebalanceIOPools() {
@@ -465,7 +491,9 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         for (ThreadPoolExecutor ex : _ioPools.values()) {
             int want = alloc[idx++];
             if (ex == null || ex.isShutdown()) {continue;}
-            resizeIOExecutor(ex, want);
+            // Never shrink: the reservation, and any headroom a burst already
+            // claimed, stay. The budget only ever sets a higher ceiling.
+            if (want > ex.getMaximumPoolSize()) {resizeIOExecutor(ex, want);}
         }
     }
 
@@ -532,12 +560,15 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * by its present maximum, as a rate that may exceed 1.0 when the queue is
      * backing up past the pool's ceiling.
      *
-     * <p>The growth signal must be per-pool, not a global sum. Ten pools
-     * sharing one budget means the summed pressure divided by the budget reads
-     * low even when one pool is saturated — a tracker under load can sit at its
-     * allocation while the global ratio stays below the growth step. This
-     * returns the busiest pool's own utilization against its own maximum, so a
-     * saturated pool is visible regardless of how quiet the others are.
+     * <p>Operator-facing only — this is NOT the tuner's growth signal, and it
+     * cannot be. The denominator is the pool's own maximum, which the tuner set,
+     * so the ratio measures the pool against itself rather than against demand:
+     * at the budget's floor of 8 with four tunnels the floor came to 2, one
+     * bulk transfer read as 0.5 utilisation, and that sat exactly in the policy's
+     * hold band — the budget could neither grow nor shrink however many transfers
+     * queued behind it. The tuner reads absolute demand from
+     * {@link #getIOTransferActiveCount()} instead, and
+     * {@link #getIOSumPoolMaxima()} is what that demand is compared against.
      *
      * @return the busiest pool's utilization rate, or 0.0 when no pools exist
      * @since 0.9.71+
@@ -559,21 +590,106 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     /**
      * The floor for one I/O pool, proportional to the budget and pool count.
      *
-     * <p>A fixed floor scales linearly with tunnel count and can consume the
-     * whole budget before any load-based allocation — ten pools at a floor of
-     * 8 leave 16 of 96 threads for load. The floor is a quarter of one pool's
-     * fair share, so it shrinks as pools multiply and always leaves the
-     * majority of the budget for pressure-based distribution.
+     * <p>Every earlier derivation of this number was a share of the global
+     * budget, and every share of the budget is a function of the budget: at the
+     * Tuner's floor of 8 with four tunnels the floor came to 2, so one bulk
+     * download filled a pool and the next queued behind it. Measured live on
+     * update.skank: a 347 MB body copy held one of those two threads and moved
+     * 0 bytes in 16 seconds while the tracker's announces took the other.
+     *
+     * <p>The floor is now a flat reservation of one worker per tunnel, which is
+     * the minimum that guarantees a tunnel's body is never blocked behind
+     * another tunnel's, and which the budget can cover for any tunnel count the
+     * router actually runs. Concurrency beyond the reservation is not allocated
+     * at all — it is taken on demand at submit time by
+     * {@link #growIOExecutorForDemand}, and reclaimed by the pool's own 30-second
+     * core-thread timeout, so an idle tunnel holds threads whether its ceiling
+     * is 1 or 1000.
      *
      * @return the per-pool floor, never below {@link #IO_THREADS_MIN}
      * @since 0.9.71+
      */
     static int ioPoolFloor() {
+        return Math.max(IO_THREADS_MIN, IO_POOL_FLOOR);
+    }
+
+    /**
+     * Sum of the maxima of every live I/O pool — the thread count the router
+     * has actually committed to body transfers, as opposed to the budget it
+     * is willing to commit. {@link #growIOExecutorForDemand} grows one pool
+     * only while that sum leaves room under {@link #ioTransferThreads}, and the
+     * Tuner raises the budget when demand presses against the committed sum.
+     *
+     * @return threads committed across all live pools, 0 if none exist
+     * @since 0.9.72+
+     */
+    static int getIOSumPoolMaxima() {
         synchronized (_ioExecutorLock) {
-            int pools = Math.max(1, _ioPools.size());
-            int share = Math.max(IO_THREADS_MIN, ioTransferThreads / (pools * 4));
-            return share;
+            int total = 0;
+            for (ThreadPoolExecutor ex : _ioPools.values()) {
+                if (ex != null && !ex.isShutdown()) {total += ex.getMaximumPoolSize();}
+            }
+            return total;
         }
+    }
+
+    /**
+     * Live per-tunnel I/O pool count — the server tunnels currently registered
+     * for body transfer. The global budget is floored at this number so every
+     * live tunnel keeps its one reserved worker.
+     *
+     * @return live I/O pools, 0 when none exist
+     * @since 0.9.72+
+     */
+    public static int getIOPoolCount() {
+        synchronized (_ioExecutorLock) {
+            int n = 0;
+            for (ThreadPoolExecutor ex : _ioPools.values()) {
+                if (ex != null && !ex.isShutdown()) {n++;}
+            }
+            return n;
+        }
+    }
+
+    /**
+     * Grow one tunnel's I/O pool to match the transfer demand it is actually
+     * seeing, called immediately before a body is submitted.
+     *
+     * <p>The pool is created at the one-worker reservation and nothing else, so
+     * this is the only path that gives a busy tunnel a second concurrent
+     * transfer. It fires when a submit would find no free worker — every worker
+     * busy, or work already queued — which is the instant the tunnel needs more
+     * than its reservation, and it is a lock-free queue read plus an active
+     * count on the quiet path.
+     *
+     * <p>Grows only. Shrinking here would race the next submit and park the pool
+     * at the floor between two transfers of the same burst; an idle pool's
+     * threads are reclaimed by {@code allowCoreThreadTimeOut} instead, at no cost.
+     * The growth is bounded by the global budget so one tunnel cannot commit
+     * every worker the router is willing to spend, and the budget itself is
+     * raised by the Tuner when demand presses against the committed total.
+     *
+     * @param ioPool the pool about to receive a body; ignored if null or shut down
+     * @return the pool's maximum after any growth
+     * @since 0.9.72+
+     */
+    static int growIOExecutorForDemand(ThreadPoolExecutor ioPool) {
+        if (ioPool == null || ioPool.isShutdown()) {return 0;}
+        int current = ioPool.getMaximumPoolSize();
+        // Only when this submit genuinely cannot be served by an idle worker.
+        if (ioPool.getQueue().isEmpty() && ioPool.getActiveCount() < current) {return current;}
+        int budget = ioTransferThreads;
+        if (current >= budget) {return current;}
+        int room = budget - getIOSumPoolMaxima();
+        if (room <= 0) {return current;}
+        // Double the pool rather than stepping by one: a tunnel that needs a
+        // second transfer of a multi-hundred-megabyte body needs several, and
+        // each of its threads is blocked for the whole transfer, so a +1-per-
+        // submit ramp spends the burst climbing instead of moving data.
+        int want = Math.min(Math.max(current * 2, current + 1), Math.min(budget, current + room));
+        if (want <= current) {return current;}
+        resizeIOExecutor(ioPool, want);
+        return want;
     }
 
     /**
@@ -638,16 +754,19 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * Publish a pool's load for the operator-facing view on /stats and the graphs
      * page.
      *
-     * <p>Explicitly *not* the Tuner's input, despite the name matching its param:
-     * {@code I2PTunnelServerIOTransferParam.getObservedStat} reads the live
-     * {@link #getIOTransferActiveCount} total instead, on the fast five-second
-     * cycle, so the ceiling reacts to load in seconds rather than to a rate
-     * window. An earlier revision of this javadoc claimed this stat unblocked that
-     * policy — it does not, and the frozen pool it was meant to explain was
-     * caused by {@link #rebalanceIOPools} splitting the budget equally across
-     * every pool, which left a busy tracker at the 8-thread floor alongside nine
-     * idle eepsites. Load-weighting that rebalance is the fix; this stat is how an
-     * operator sees the same pressure over time.
+     * <p>This is the operator-facing history of the same quantity the Tuner
+     * reads live: {@code I2PTunnelServerIOTransferParam.getObservedStat} takes
+     * the instantaneous {@link #getIOTransferActiveCount} total on the fast
+     * five-second cycle rather than a rate window, so the budget reacts to load
+     * in seconds. The stat carries the history an operator needs to see the
+     * pressure over time.
+     *
+     * <p>It is sampled on every submit, including the ones that succeed, so the
+     * view is not limited to the moments the pool was already full. An earlier
+     * revision of this comment blamed an equal-split rebalance for a pool frozen
+     * at its floor; the actual cause was the Tuner's growth signal dividing by
+     * the pool's own maximum — a number the Tuner had set — which read a
+     * saturated pool as half-idle and parked the budget at its floor.
      *
      * @param ioPool the pool to sample; ignored if null or shut down
      * @since 0.9.71+
@@ -723,12 +842,12 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             return false;
         }
         // Publish the pool's load on every transfer so the operator-facing stat has
-        // per-window history, not just the moments the pool was already full. No
-        // growth happens here: raising the budget is the Tuner's job — it reads
-        // getIOTransferActiveCount() live on the fast cycle and
-        // setIOTransferThreads rebalances every pool — which leaves handOffBody's
-        // abort below as the overload valve it is documented to be.
+        // per-window history, not just the moments the pool was already full. Then
+        // take the worker this transfer needs before submitting: the pool starts at
+        // the one-worker reservation, and a body that arrives while that worker is
+        // busy would otherwise queue behind a multi-minute transfer or abort here.
         sampleIOLoad(pool);
+        growIOExecutorForDemand(pool);
         try {
             pool.execute(task);
             return true;
@@ -2929,11 +3048,13 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                  s.run();
                  return;
              }
-             // Publish load every transfer, matching handOffBody. Growth is the
-             // Tuner's job — setIOTransferThreads rebalances every live pool — so
-             // nothing grows here and the inline fallback below stays the
-             // overload valve it is documented to be.
+             // Publish load every transfer, matching handOffBody, then take the
+             // worker this transfer needs before submitting — the pool starts at
+             // the one-worker reservation, and a keepalive body that arrives while
+             // that worker is busy would otherwise queue behind it while this
+             // handler thread waits on the very queue it is blocked in.
              sampleIOLoad(ioPool);
+             growIOExecutorForDemand(ioPool);
              try {
                  f = ioPool.submit(s);
              } catch (RejectedExecutionException ree) {
