@@ -120,7 +120,7 @@ public class HttpHeaderFormatterLogTest {
 
     /**
      * A header sent with nothing after the colon reports nothing. Measured on
-     * 2026-11-26 over 6,481 eepserver request dumps: 1,375 of the 2,800
+     * 2026-11-26 over 6,481 HTTP server request dumps: 1,375 of the 2,800
      * Accept-Encoding lines were empty, each one a line that says nothing.
      */
     @Test

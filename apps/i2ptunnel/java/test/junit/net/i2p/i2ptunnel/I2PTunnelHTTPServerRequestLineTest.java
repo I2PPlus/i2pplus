@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * What the eepserver log carries about a request it forwards.
+ * What the HTTP server log carries about a request it forwards.
  *
  * <p>At info the server dumped the whole request header block for every request
  * - three or four lines each, 2,132 records in an 18-minute ring - the same text
