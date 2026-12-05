@@ -893,6 +893,23 @@ public class EepGet {
     }
 
     /**
+     * Bytes to show on a progress line: what this attempt has written plus what
+     * a resume started with.
+     * <p>A resumed fetch has to report where the file is, not where the attempt
+     * began - otherwise a 350 MB file already a twelfth down shows 0K and 0.0%
+     * until the new attempt has written that much back.
+     *
+     * @param written bytes written by the current attempt
+     * @param resumedBefore bytes already on disk when a resume began, 0 when the
+     *                      fetch started over or the server refused the range
+     * @return the byte figure to display
+     * @since 0.9.72+
+     */
+    static long progressReceivedBytes(long written, long resumedBefore) {
+        return resumedBefore > 0 ? written + resumedBefore : written;
+    }
+
+    /**
      * Reports fetch progress to the command line, one mark per markSize bytes
      * and a summary line every lineSize marks.
      */
@@ -978,7 +995,10 @@ public class EepGet {
             if (timeToSend > 0) {
                 StringBuilder buf = new StringBuilder(50);
                 Formatter fmt = new Formatter(buf);
-                float received = (float) _written / 1024;
+                // Include what a resume started with: a resumed fetch has to
+                // show where the file is, not where this attempt began, or the
+                // figure restarts at 0K on a 350 MB file already a twelfth down.
+                float received = (float) progressReceivedBytes(_written, _previousWritten) / 1024;
                 if (received > 1024) {
                     received = received / 1024;
                     fmt.format("%3.2f", received);
@@ -996,7 +1016,7 @@ public class EepGet {
                 buf.append("KB/s");
 
                 if (bytesRemaining > 0) {
-                    double pct = 100 * ((double)_written + _previousWritten) /
+                    double pct = 100 * (double) progressReceivedBytes(_written, _previousWritten) /
                                  ((double)alreadyTransferred + (double)currentWrite + bytesRemaining);
                     buf.append("  [");
                     fmt.format("%4.1f", Double.valueOf(pct));
