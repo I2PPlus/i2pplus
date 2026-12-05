@@ -818,7 +818,12 @@ public class SSLEepGet extends EepGet {
                             break;
 
                         case SOCKS4:
-                            socksProxyConnect(false, host, port);
+                            if (useSocks5Fallback(_proxyType, host)) {
+                                warnThrottledSocks4IPv6(host, port);
+                                socksProxyConnect(true, host, port);
+                            } else {
+                                socksProxyConnect(false, host, port);
+                            }
                             break;
 
                         case SOCKS5:
@@ -1016,16 +1021,56 @@ public class SSLEepGet extends EepGet {
     }
 
     /**
-     * Connect to a SOCKS proxy.
-     * Proxy address must be in _proxyHost and _proxyPort.
-     * Side effects: Sets _proxy, _proxyIn, _proxyOut,
-     * and other globals via readHeaders().
+     * Whether a connect must use SOCKS 5 even though the configured proxy type is
+     * SOCKS 4.
+     * <p>
+     * SOCKS 4 has no way to name an IPv6 destination: {@link
+     * net.i2p.socks.SOCKS4Client#connect} throws "IPv6 not supported in SOCKS 4"
+     * while building the request, before the proxy is asked anything, so a SOCKS 4
+     * proxy cannot reach an IPv6 site at all while the same proxy speaks SOCKS 5
+     * happily. Upgrading that one connect cannot turn a working fetch into a failing
+     * one - the alternative is an exception before the proxy is contacted - and it
+     * carries proxy credentials too, which SOCKS 4 refuses outright.
+     *
+     * @param type the configured proxy type, may be null
+     * @param host the host the proxy should connect to, may be null
+     * @return true to use SOCKS 5 for this connect instead
+     * @since 0.9.72+
+     */
+    static boolean useSocks5Fallback(ProxyType type, String host) {
+        return type == ProxyType.SOCKS4 && host != null && Addresses.isIPv6Address(host);
+    }
+
+    /**
+     * Says out loud that a SOCKS 4 proxy was upgraded to SOCKS 5 for one connect.
+     * Throttled because a proxy that cannot do SOCKS 4 over IPv6 is asked on every
+     * fetch, not once.
+     *
+     * @param host the IPv6 host the proxy was asked for
+     * @param port the port the proxy was asked for
+     * @since 0.9.72+
+     */
+    private void warnThrottledSocks4IPv6(String host, int port) {
+        _log.warnThrottled("socks4-ipv6-fallback",
+                           "SOCKS 4 proxy cannot name an IPv6 destination -> Connecting through SOCKS 5" +
+                           "\n* Target: " + host + " * Port: " + port +
+                           " * Proxy: " + _proxyHost + ':' + _proxyPort);
+    }
+
+    /**
+     * Connects to a SOCKS proxy and asks it to reach the URL's host and port.
+     * <p>
+     * Side effects: opens the TCP connection to <code>_proxyHost</code>:
+     * <code>_proxyPort</code>, runs the SOCKS handshake over it, then stores the
+     * socket in <code>_proxy</code> and its streams in <code>_proxyIn</code> and
+     * <code>_proxyOut</code>. No HTTP is exchanged here - the caller writes its own
+     * request over those streams once the proxy has built the circuit.
      *
      * @param isSocks5 true to use SOCKS 5, false for SOCKS 4
      * @param host what the proxy should connect to
      * @param port what the proxy should connect to
-     * @throws IOException if connecting to the proxy fails, or credentials are
-     *                     set while using SOCKS 4
+     * @throws IOException if the connection to the proxy fails, the proxy refuses
+     *                     the circuit, or credentials are set while using SOCKS 4
      * @since 0.9.33
      */
     private void socksProxyConnect(boolean isSocks5, String host, int port) throws IOException {
