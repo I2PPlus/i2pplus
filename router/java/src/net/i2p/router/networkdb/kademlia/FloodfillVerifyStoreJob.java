@@ -73,6 +73,16 @@ class FloodfillVerifyStoreJob extends JobImpl {
     private MessageWrapper.WrappedMessage _wrappedMessage;
     /** Floodfills not to query again. */
     private final Set<Hash> _ignore;
+
+    /**
+     * The peers this store job was asked to write the entry to, captured before
+     * {@link #_ignore} starts growing. The flood check deliberately asks a
+     * different floodfill, and whether that one was ever offered the entry is what
+     * decides whether its answer says anything about it.
+     *
+     * @since 0.9.72+
+     */
+    private final Set<Hash> _storeAttempted;
     /** Masked IPs of floodfills already tried. */
     private final MaskedIPSet _ipSet;
 
@@ -254,6 +264,10 @@ class FloodfillVerifyStoreJob extends JobImpl {
         if (toSkip != null) {
             synchronized(toSkip) {_ignore.addAll(toSkip);}
         }
+        // Copied, not kept by reference: the caller's skip set is the same object
+        // the store jobs keep adding to, and the flood check needs the set as it
+        // was when this store finished.
+        _storeAttempted = toSkip != null ? new HashSet<Hash>(toSkip) : Collections.<Hash>emptySet();
         if (sentTo != null) {
             _ipSet = new MaskedIPSet(ctx, sentTo, IP_CLOSE_BYTES);
             _ignore.add(_sentTo);
@@ -729,19 +743,50 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
-     * Phase 2 still missing or stale after any retry — blame store peer for
-     * not flooding and the verify peer for not having it, then resend.
+     * Whether the floodfill that answered the flood check is charged with the
+     * missing entry.
+     * <p>
+     * A lease set is published to two floodfills, and the flood check deliberately
+     * asks a different one of the floodfills nearest the routing key. On a live
+     * router 453 checks an hour came back "no key" from a peer that had never been
+     * offered the entry, and charging each of them a failed db lookup pushed
+     * innocent floodfills down the {@link FloodfillPeerSelector} ordering and, for
+     * one that is also a peer of ours, into the BAD floodfill classification that
+     * takes it out of tunnel selection - a penalty for a store it was never asked
+     * to make. Only a peer we did offer the entry to has an answer worth recording.
+     *
+     * @param target the floodfill that answered the flood check, may be null
+     * @param sentTo the peer the store succeeded on, may be null
+     * @param storeAttempted the peers this store job offered the entry to, may be null
+     * @return true if a "no key" answer is a finding about this peer
+     * @since 0.9.72+
+     */
+    static boolean blameVerifyPeerForMissing(Hash target, Hash sentTo, Set<Hash> storeAttempted) {
+        if (target == null) {return false;}
+        // The store peer is charged through dbStoreFailed() instead, and charging
+        // it twice would count one failure as two.
+        if (target.equals(sentTo)) {return false;}
+        return storeAttempted != null && storeAttempted.contains(target);
+    }
+
+    /**
+     * Phase 2 still missing or stale after any retry — blame the store peer for
+     * not flooding, and the verify peer as well when it was offered the entry and
+     * still has no answer for us, then resend.
      *
      * @param result FRESH is not a failure
      * @param delayMs reply latency for stats
      */
     private void failFloodCheck(FloodCheckResult result, long delayMs) {
         ProfileManager pm = getContext().profileManager();
+        boolean blameVerify = result != FloodCheckResult.MISSING ||
+                              blameVerifyPeerForMissing(_target, _sentTo, _storeAttempted);
         if (result == FloodCheckResult.MISSING) {
             getContext().statManager().addRateData("netDb.floodfillVerifyFailNoKey", delayMs);
             if (_log.shouldInfo()) {
-                _log.info("Floodfill verify failed for [" + _key.toShortBase32() + "] -> Queried peer [" +
-                          _target.toShortBase64() + "] does not have the key");
+                _log.info("Floodfill verify of [" + _key.toShortBase32() + "] -> Peer [" +
+                          _target.toShortBase64() + "] does not hold the key" +
+                          " * Charged: " + (blameVerify ? "yes" : "no"));
             }
         } else {
             getContext().statManager().addRateData("netDb.floodfillVerifyFailStale", delayMs);
@@ -752,12 +797,13 @@ class FloodfillVerifyStoreJob extends JobImpl {
         }
         // blame the sent-to peer, but not if we never had one
         if (_sentTo != null) {pm.dbStoreFailed(_sentTo);}
-        // Blame the verify peer also.
+        // Blame the verify peer also, when the answer says something about it.
         // We must use dbLookupFailed() or dbStoreFailed(), neither of which is exactly correct,
         // but we have to use one of them to affect the FloodfillPeerSelector ordering.
         // If we don't do this we get stuck using the same verify peer every time even
-        // though it is the real problem.
-        if (!_target.equals(_sentTo)) {pm.dbLookupFailed(_target);}
+        // though it is the real problem - and an unresponsive one is still charged on
+        // the timeout path, which is the case that comment was written for.
+        if (blameVerify && !_target.equals(_sentTo)) {pm.dbLookupFailed(_target);}
         getContext().statManager().addRateData("netDb.floodfillVerifyFail", delayMs);
         finishVerify();
         resend();
