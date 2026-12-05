@@ -308,10 +308,10 @@ test("the extractors still find what they are looking for", () => {
     [["/js/k.js", ""], ["/js/k.js", "?version="]],
     "the query is kept, so one page naming the same file both ways is caught");
 
-  // two webapps ship a togglePanels.js, and the URL of an asset does not mirror
-  // its path in the tree, so this is where a resolver quietly picks the wrong one
+  // an asset's URL does not mirror its path in the tree, and two webapps ship a
+  // script of the same name, so this is where a resolver quietly picks the wrong one
   const susidns = resolve("susidns/js/togglePanels.js", join(APPS, "susidns", "src", "jsp", "a.jsp"));
-  const snark = resolve("js/togglePanels.js", join(APPS, "i2psnark", "java", "src", "S.java"));
+  const snark = resolve("js/toggleSections.js", join(APPS, "i2psnark", "java", "src", "S.java"));
   assert.ok(susidns !== undefined && susidns.includes("susidns"),
     "an absolute webapp path resolves inside that webapp");
   assert.ok(snark !== undefined && snark.includes("i2psnark"),

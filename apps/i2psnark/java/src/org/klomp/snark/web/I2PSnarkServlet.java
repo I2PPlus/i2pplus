@@ -930,7 +930,7 @@ public class I2PSnarkServlet extends BasicServlet {
      *
      * @param out writer positioned just before the footer
      * @param isConfigure true on the configuration page, which omits the
-     *                    toggleLinks and toggleAddCreate scripts
+     *                    toggleLinks and toggleSections scripts
      * @throws IOException if writing the scripts or footer fails
      * @since 0.9.71+
      */
@@ -939,7 +939,7 @@ public class I2PSnarkServlet extends BasicServlet {
 
         if (!isConfigure) {
             out.write(jsPath + "toggleLinks.js type=module></script>\n");
-            out.write(jsPath + "toggleAddCreate.js type=module></script>\n");
+            out.write(jsPath + "toggleSections.js type=module></script>\n");
         }
         out.write(jsPath + "setFilterQuery.js type=module></script>\n");
         out.write(jsPath + "realtimeSearch.js type=module></script>\n");
@@ -1012,7 +1012,7 @@ public class I2PSnarkServlet extends BasicServlet {
                .append("<link rel=modulepreload href=").append(resourcePath).append("js/snarkSort.js>\n")
                .append("<link rel=modulepreload href=").append(resourcePath).append("js/toggleLinks.js>\n")
                .append("<link rel=modulepreload href=").append(resourcePath).append("js/toggleLog.js>\n")
-               .append("<link rel=modulepreload href=").append(resourcePath).append("js/toggleAddCreate.js>\n");
+               .append("<link rel=modulepreload href=").append(resourcePath).append("js/toggleSections.js>\n");
             if (showStatusFilter) {
                 buf.append("<link rel=modulepreload href=").append(resourcePath).append("js/filterBar.js>\n")
                    .append("<link rel=modulepreload href=").append(resourcePath).append("js/setFilterQuery.js>\n");
@@ -6291,7 +6291,7 @@ public class I2PSnarkServlet extends BasicServlet {
         if (counters.imgCount > 0) {buf.append("<script src=").append(_resourcePath).append("js/getImgDimensions.js></script>\n");}
         if (counters.txtCount > 0) {buf.append("<script src=").append(_resourcePath).append("js/textView.js></script>\n");}
         buf.append("<script src=").append(_resourcePath).append("js/togglePriorities.js></script>\n")
-           .append("<script src=").append(_resourcePath).append("js/togglePanels.js type=module></script>\n");
+           .append("<script src=").append(_resourcePath).append("js/toggleSections.js type=module></script>\n");
 
         renderCommentsSection(snark, er, ec, esc, _t("Comments"), buf);
 
