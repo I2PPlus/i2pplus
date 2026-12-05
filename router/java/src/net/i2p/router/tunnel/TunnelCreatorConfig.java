@@ -717,6 +717,10 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
         clearSoftFailures();
         clearFirstHopFailures();
         _recentTestExemptions.set(0);
+        // Own traffic is the stronger proof, so it also consumes the pair
+        // evidence of the same instant - a pair stamp no newer than this must
+        // not buy a second refill a moment later.
+        _lastPairRefill = _lastRealTraffic;
     }
 
     /**
@@ -725,6 +729,53 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      * @since 0.9.71+
      */
     public long getLastRealTraffic() {return _lastRealTraffic;}
+
+    /**
+     * The pair-traffic time that last refilled the exemption budget, so one
+     * advance in the opposite direction's clock buys at most one refill.
+     * @since 0.9.72+
+     */
+    private volatile long _lastPairRefill;
+
+    /**
+     * Refill the recent-traffic test exemption budget from data carried by the
+     * opposite direction of this destination's tunnel pair instead of by this
+     * tunnel.
+     * <p>An outbound tunnel's own stamp is set only when a guaranteed message
+     * comes back ACKed, so a bulk streaming transfer credits it with a
+     * kilobyte or two no matter how much it actually delivered, and the
+     * exemption budget that traffic is supposed to refill never refills.  The
+     * pair carries the proof the counters miss: bytes arriving on the inbound
+     * half exist only because something was delivered on the outbound half, so
+     * a live inbound leg is evidence that the destination's outbound path
+     * works.
+     * <p>Weaker than own-leg proof, and stated so on purpose: the inbound bytes
+     * may answer a message sent through a different tunnel of the same pool, so
+     * this proves the pool's direction, not this tunnel's leg.  It is bounded by
+     * the caller's recent-traffic window, so it shields a busy pool and stops
+     * shielding as soon as the pair goes quiet.
+     *
+     * @param pairTrafficMs wall-clock ms of the newest real traffic on the
+     *                      opposite-direction pool, or 0 when that pool has none
+     * @return true if the budget was refilled from a pair stamp not seen before
+     * @since 0.9.72+
+     */
+    public boolean refillExemptionsFromPairTraffic(long pairTrafficMs) {
+        if (pairTrafficMs <= 0 || pairTrafficMs <= _lastPairRefill) {
+            return false;
+        }
+        _lastPairRefill = pairTrafficMs;
+        _recentTestExemptions.set(0);
+        return true;
+    }
+
+    /**
+     * The newest pair-traffic time already credited to this tunnel.
+     *
+     * @return the wall-clock ms, or 0 if pair traffic has never refilled it
+     * @since 0.9.72+
+     */
+    public long getLastPairRefill() {return _lastPairRefill;}
 
     /**
      * The tunnel failed a test, so (maybe) stop using it.

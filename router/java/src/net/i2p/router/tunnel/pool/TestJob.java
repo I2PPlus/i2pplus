@@ -1598,6 +1598,86 @@ public class TestJob extends JobImpl {
     }
 
     /**
+     * The clock that proves the direction under test works: the newer of the
+     * tunnel's own last real traffic and the newest real traffic carried by the
+     * opposite direction of the same destination.
+     * <p>The pair is the unit that a streaming transfer proves.  An outbound
+     * tunnel's own stamp moves only when a guaranteed message is ACKed, so
+     * during a bulk download it stays months-old in effect while the inbound
+     * half of the same destination delivers megabytes every second — which is
+     * how a live, working outbound tunnel was condemned three times in seven
+     * minutes while it was mid-transfer.  Bytes arriving on one half cannot
+     * exist unless the other half delivered what produced them, so the newer of
+     * the two clocks is the honest proof of the pair.
+     * <p>Static and taking both clocks as arguments so the pairing itself is
+     * testable: a call site that passed only its own tunnel's stamp would look
+     * correct and change nothing.
+     *
+     * @param ownTrafficMs when the tunnel under test last carried real traffic,
+     *                     0 if never
+     * @param pairTrafficMs when the opposite direction last carried real
+     *                      traffic, 0 if never or if there is no opposite pool
+     * @return the newer of the two stamps, 0 when neither has one
+     * @since 0.9.72+
+     */
+    static long proofClockMs(long ownTrafficMs, long pairTrafficMs) {
+        return Math.max(ownTrafficMs, pairTrafficMs);
+    }
+
+    /**
+     * Whether the proof shielding this round came from the opposite direction
+     * rather than from the tunnel under test.  The log has to say so: the
+     * tunnel's own byte counter reports a kilobyte or two while the pair moved
+     * megabytes, and a reader comparing the two would otherwise conclude the
+     * shield was granted on almost nothing.
+     *
+     * @param ownTrafficMs when the tunnel under test last carried real traffic
+     * @param pairTrafficMs when the opposite direction last carried real traffic
+     * @return true when the pair's clock is the newer of the two
+     * @since 0.9.72+
+     */
+    static boolean proofFromPair(long ownTrafficMs, long pairTrafficMs) {
+        return pairTrafficMs > ownTrafficMs;
+    }
+
+    /**
+     * The row naming which leg the data-trust proof came from, empty when the
+     * tunnel under test supplied it itself.  Its own {@code \n* } row because
+     * the value rows above it are already at the line limit, and the source of
+     * the proof is a separate fact from its age.
+     *
+     * @param fromPair true when the newer clock belongs to the opposite direction
+     * @return the log row, never null
+     * @since 0.9.72+
+     */
+    static String proofSourceSegment(boolean fromPair) {
+        return fromPair ? "\n* Proof: paired leg" : "";
+    }
+
+    /**
+     * Newest real traffic carried by the opposite-direction client pool of the
+     * destination under test, or 0 when there is no such pool to ask.
+     * <p>Exploratory rounds have no destination and therefore no pair, and a
+     * client destination whose opposite pool was never created has none
+     * either — both answer 0, which
+     * {@link #proofClockMs(long, long)} ignores.
+     *
+     * @return the wall-clock ms of the paired pool's newest real traffic, or 0
+     * @since 0.9.72+
+     */
+    private long pairRealTrafficMs() {
+        if (_pool == null || !_pool.isAlive()) {return 0;}
+        TunnelPoolManager mgr = poolManager();
+        if (mgr == null) {return 0;}
+        Hash dest = _pool.getSettings().getDestination();
+        if (dest == null) {return 0;}
+        TunnelPool pair = _pool.getSettings().isInbound()
+                          ? mgr.getOutboundPool(dest)
+                          : mgr.getInboundPool(dest);
+        return pair == null ? 0 : pair.getNewestRealTraffic();
+    }
+
+    /**
      * Start a per-context reset of the batch-dispatch subsystem: a router
      * restart, as called from {@code TunnelPoolManager.restart()} before the
      * pools are torn down.  Offers and dispatch are refused while the state is
@@ -5314,14 +5394,17 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // than draining once per tunnel lifetime, and it is only refilled from
         // the real delivery sites — the test round cannot grant it, since it
         // no longer stamps the last-transferred clock.
-        if (_cfg.getVerifiedBytesTransferred() > 0 && _cfg.getLastTransferred() > 0) {
+        long ownTrafficMs = _cfg.getLastRealTraffic();
+        long pairTrafficMs = pairRealTrafficMs();
+        long proofMs = proofClockMs(ownTrafficMs, pairTrafficMs);
+        if (proofMs > 0) {
             getContext().statManager().addRateData(
                 "tunnel.testFailedDataTrust", _cfg.getVerifiedBytesTransferred());
-            long lastTransfer = _cfg.getLastTransferred();
             long nowMs = System.currentTimeMillis();
-            long staleMs = nowMs - lastTransfer;
-            boolean recentProof = isRecentDataTransfer(lastTransfer, nowMs);
+            long staleMs = nowMs - proofMs;
+            boolean recentProof = isRecentDataTransfer(proofMs, nowMs);
             String proofAge = DataHelper.formatDuration(staleMs);
+            String proofSource = proofSourceSegment(proofFromPair(ownTrafficMs, pairTrafficMs));
             if (recentProof) {
                 // Recently carried data — likely a reply-path false negative.
                 // Allow 1 exemption per refill; once spent it counts as a
@@ -5329,6 +5412,16 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 // which is what keeps a genuinely broken tunnel from becoming
                 // immortal while a busy one stays shielded.
                 int recentExemptions = _cfg.getRecentTestExemptions();
+                // A busy pair refills the budget the way a busy tunnel does.
+                // The outbound tunnel's own stamp cannot see a streaming
+                // transfer, so without this the single exemption is spent and
+                // the shield is gone for the rest of the tunnel's life even
+                // while the pair moves megabytes a second.
+                if (recentExemptions >= 1 &&
+                    _cfg.refillExemptionsFromPairTraffic(pairTrafficMs)) {
+                    recentExemptions = 0;
+                    getContext().statManager().addRateData("tunnel.testFailedPairTrust", 1);
+                }
                 if (recentExemptions < 1) {
                     _cfg.incrementRecentTestExemptions();
                     // Routine on a busy tunnel — 1,476 of these in one 62-minute
@@ -5340,7 +5433,8 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                                   " tunnel (exemption " + (recentExemptions + 1) + "/1)" +
                                   "\n* " + _cfg + " * Verified bytes: " +
                                   _cfg.getVerifiedBytesTransferred() +
-                                  " * Last transfer: " + DataHelper.formatDuration(staleMs) + " ago");
+                                  " * Last transfer: " + DataHelper.formatDuration(staleMs) +
+                                  " ago" + proofSource);
                     }
                     if (!scheduleRetest(false)) {
                         cleanupTunnelTracking();
@@ -5354,7 +5448,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                               " counting the failure" +
                               "\n* " + _cfg.toShortString() +
                               " * Verified: " + _cfg.getVerifiedBytesTransferred() +
-                              " bytes * Last transfer: " + proofAge + " ago");
+                              " bytes * Last transfer: " + proofAge + " ago" + proofSource);
                 }
             }
             // Stale data or exhausted exemptions — count failure toward the
@@ -5376,7 +5470,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                               currentFailures + " consecutive failures" +
                               "\n* " + _cfg.toShortString() +
                               " * Verified: " + _cfg.getVerifiedBytesTransferred() +
-                              " bytes * Last transfer: " + proofAge + " ago");
+                              " bytes * Last transfer: " + proofAge + " ago" + proofSource);
                 }
                 getContext().statManager().addRateData(
                     isExploratory ? "tunnel.testExploratoryFailedCompletelyTime" : "tunnel.testFailedCompletelyTime",
@@ -5397,7 +5491,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             }
             if (_log.shouldInfo()) {
                 _log.info(keepDataCarryingLine(_cfg.toShortString(), _cfg.getVerifiedBytesTransferred(),
-                                               currentFailures, maxFailures, staleMs));
+                                               currentFailures, maxFailures, staleMs) + proofSource);
             }
             // Normal delay — don't monopolize the test slot with ASAP retries
             if (!scheduleRetest(false)) {
@@ -6021,7 +6115,10 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             // Wait for a free test slot, but only for a bounded window:
             // long enough to be worth waiting (floor), short enough that the
             // job comes back while the tunnel is still alive (cap).
-            long lastTraffic = _cfg.getLastRealTraffic();
+            // The paired direction's clock counts too: an outbound tunnel
+            // mid-transfer has a stale stamp of its own, and holding its
+            // retest while the pair is busy is what keeps the pool at strength.
+            long lastTraffic = proofClockMs(_cfg.getLastRealTraffic(), pairRealTrafficMs());
             long remaining = lastTraffic > 0 ? TRAFFIC_DEFER_MS - (now - lastTraffic) : 0;
             delay = (int) activeGoodDeferDelay(remaining, delay);
         }
@@ -6033,7 +6130,8 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             // A tunnel that is carrying real traffic is exempt: there the ASAP
             // round is how the pool gets a working tunnel back, and a passing
             // test is cheaper than the build it would otherwise wait behind.
-            boolean carriesTraffic = isRecentDataTransfer(_cfg.getLastRealTraffic(), now);
+            boolean carriesTraffic = isRecentDataTransfer(
+                    proofClockMs(_cfg.getLastRealTraffic(), pairRealTrafficMs()), now);
             if (shouldDeferFailingRetest(_pool.size(), _cfg.getTunnelFailures(), carriesTraffic)) {
                 if (_log.shouldDebug()) {
                     _log.debug(thinPoolRetestLine(_pool.size(), _cfg.getTunnelFailures()));

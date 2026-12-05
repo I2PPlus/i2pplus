@@ -2921,6 +2921,37 @@ public class TunnelPool {
     }
 
     /**
+     * When any tunnel in this pool last carried real (non-test) traffic, as a
+     * wall-clock time, or 0 if none of them ever has.
+     * <p>This is the pool-level view of
+     * {@link net.i2p.router.TunnelInfo#getLastRealTraffic()}, and it is
+     * what lets one direction of a client destination prove the other.  An
+     * outbound tunnel's own stamp is set only when a guaranteed message is
+     * ACKed, so a bulk streaming transfer through the pair leaves every outbound
+     * stamp stale while the inbound half shows bytes arriving by the megabyte.
+     * {@link TestJob} reads this to decide whether a test failure against one
+     * direction is evidence about that direction at all.
+     *
+     * @return the newest real-traffic time in ms, or 0 when the pool has none
+     * @since 0.9.72+
+     */
+    public long getNewestRealTraffic() {
+        long newest = 0;
+        _tunnelsLock.lock();
+        try {
+            for (int i = 0; i < _tunnels.size(); i++) {
+                long when = _tunnels.get(i).getLastRealTraffic();
+                if (when > newest) {
+                    newest = when;
+                }
+            }
+        } finally {
+            _tunnelsLock.unlock();
+        }
+        return newest;
+    }
+
+    /**
      * Count valid (non-failed, not expired) tunnels in the pool.
      * Includes untested and testing tunnels — suitable for exploratory pools
      * and build management.
