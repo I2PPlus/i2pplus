@@ -189,6 +189,64 @@ public class Reseeder {
     /** Splits the reseed URL list entries. */
     private static final Pattern URL_SPLIT_PATTERN = Pattern.compile("[ ,]+");
 
+    /** The proxy types a reseed fetch can be configured to use. */
+    private static final String RESEED_PROXY_TYPES = "HTTP, SOCKS4, SOCKS5, INTERNAL, NONE";
+
+    /**
+     * Resolves the configured reseed proxy type to one the fetch can actually use.
+     * <p>
+     * {@link SSLEepGet.ProxyType} has seven values and a reseed can use five of them.
+     * HTTPS and TRANSPARENT are the other two, and neither is a choice a reseed can
+     * make: {@link SSLEepGet} throws "Unsupported proxy type" for both from its
+     * connect switch, so every reseed URL fails with that one line and no reseed
+     * happens. A name that is not one of the seven is worse: {@link Enum#valueOf}
+     * throws out of the reseed request itself, and the operator sees "Reseed failed
+     * to start" over a stack trace naming neither the property nor the value. Both
+     * come from a hand-typed router.config line - the reseed config page has no
+     * control for this property - so both are resolved here to HTTP, the default and
+     * the type the same host and port work with.
+     *
+     * @param configured the raw {@link #PROP_SPROXY_TYPE} value, null or empty for the
+     *                   default
+     * @return the type to fetch with, never null, never HTTPS or TRANSPARENT
+     * @since 0.9.72+
+     */
+    static SSLEepGet.ProxyType reseedProxyType(String configured) {
+        if (configured == null || configured.trim().isEmpty())
+            return SSLEepGet.ProxyType.HTTP;
+        SSLEepGet.ProxyType type;
+        try {
+            type = SSLEepGet.ProxyType.valueOf(configured.trim().toUpperCase(Locale.US));
+        } catch (IllegalArgumentException e) {
+            return SSLEepGet.ProxyType.HTTP;
+        }
+        switch (type) {
+            case HTTPS:
+            case TRANSPARENT:
+                return SSLEepGet.ProxyType.HTTP;
+            default:
+                return type;
+        }
+    }
+
+    /**
+     * Whether {@link #reseedProxyType(String)} had to replace what was configured,
+     * i.e. whether the substitution is worth a log line.
+     * <p>
+     * An unset property is the documented HTTP default, not a bad value, and this
+     * runs on every reseed - reporting it would put a warning in the log of every
+     * router that has SSL proxying enabled and never typed the property.
+     *
+     * @param configured the raw {@link #PROP_SPROXY_TYPE} value, may be null
+     * @param resolved the type that will be used, never null
+     * @return true to say that the configured value was not used
+     * @since 0.9.72+
+     */
+    static boolean proxyTypeWasReplaced(String configured, SSLEepGet.ProxyType resolved) {
+        return configured != null && !configured.trim().isEmpty() &&
+               !resolved.name().equals(configured.trim().toUpperCase(Locale.US));
+    }
+
     /**
      * Holds context and checker references for reseed operations.
      *
@@ -1016,13 +1074,19 @@ public class Reseeder {
         /**
          * Resolve the SSL proxy type from configuration.
          *
-         * @return non-null proxy type
-         * @throws IllegalArgumentException if unknown, default is HTTP
+         * @return non-null proxy type, never one {@link SSLEepGet} refuses to connect with
          * @since 0.9.33
          */
-        private SSLEepGet.ProxyType getProxyType() throws IllegalArgumentException {
-            String sptype = _context.getProperty(PROP_SPROXY_TYPE, "HTTP").toUpperCase(Locale.US);
-            return SSLEepGet.ProxyType.valueOf(sptype);
+        private SSLEepGet.ProxyType getProxyType() {
+            String configured = _context.getProperty(PROP_SPROXY_TYPE);
+            SSLEepGet.ProxyType type = reseedProxyType(configured);
+            if (proxyTypeWasReplaced(configured, type)) {
+                _log.warn("Reseed SSL proxy type unusable -> Fetching over HTTP instead" +
+                          "\n* Configured: " + configured.trim() +
+                          " * Property: " + PROP_SPROXY_TYPE +
+                          " * Valid: " + RESEED_PROXY_TYPES);
+            }
+            return type;
         }
 
         /**
