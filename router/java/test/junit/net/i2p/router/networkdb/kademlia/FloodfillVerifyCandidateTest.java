@@ -213,6 +213,22 @@ public class FloodfillVerifyCandidateTest {
     }
 
     /**
+     * A flood check keeps moving to the next candidate until it has given up on as
+     * many peers as it would have spent round trips on, so a key whose reply crypto
+     * no floodfill can answer cannot walk the candidate list forever.
+     */
+    @Test
+    public void testSetupFailuresAreBoundedLikeSendAttempts() {
+        int max = 8;
+        for (int i = 0; i < max; i++) {
+            assertTrue(FloodfillVerifyStoreJob.shouldTryNextCandidate(i, max));
+        }
+        assertFalse(FloodfillVerifyStoreJob.shouldTryNextCandidate(max, max));
+        assertFalse(FloodfillVerifyStoreJob.shouldTryNextCandidate(max + 1, max));
+        assertFalse("no candidate at all", FloodfillVerifyStoreJob.shouldTryNextCandidate(0, 0));
+    }
+
+    /**
      * The point of asking an offered peer: its "no key" answer is a finding, so it
      * is charged and the entry is published again. The nearest-to-key selection
      * cannot produce this answer, because its skip set already excludes every peer

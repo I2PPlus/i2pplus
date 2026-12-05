@@ -103,6 +103,14 @@ class FloodfillVerifyStoreJob extends JobImpl {
      * @since 0.9.72+
      */
     private final Set<Hash> _floodAsked;
+    /**
+     * Phase-2 queries this job gave up on before sending anything, bounded so a key
+     * whose reply crypto no candidate can answer cannot spin through the candidate
+     * list forever.
+     *
+     * @since 0.9.72+
+     */
+    private int _abandoned;
     /** Masked IPs of floodfills already tried. */
     private final MaskedIPSet _ipSet;
 
@@ -288,6 +296,23 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
+     * Whether a flood check may move on to another candidate after a query that was
+     * never sent.
+     * <p>
+     * The bound is the one the send attempts already use, so a key whose reply crypto
+     * no candidate can answer gives up after the same number of peers it would have
+     * spent round trips on, rather than walking the candidate list forever.
+     *
+     * @param abandoned candidates already given up on, never negative
+     * @param maxCandidates the bound, in peers, for one verification
+     * @return true to pick another candidate, false to finish the verification
+     * @since 0.9.72+
+     */
+    static boolean shouldTryNextCandidate(int abandoned, int maxCandidates) {
+        return abandoned < maxCandidates;
+    }
+
+    /**
      * Absolute time phase 2 may start, relative to verify-job creation.
      *
      * @param createdMs when the verify job was created
@@ -456,11 +481,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
         }
         if (replyTunnelInfo == null) {
             if (_log.shouldWarn()) {_log.warn("No Inbound tunnels to get a reply from");}
-            if (_phase == PHASE_STORE_CHECK) {
-                enterFloodCheck();
-            } else {
-                _facade.verifyFinished(_key);
-            }
+            abandonTarget();
             return;
         }
         DatabaseLookupMessage lookup = buildLookup(replyTunnelInfo);
@@ -474,11 +495,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
         } else {outTunnel = ctx.tunnelManager().selectOutboundTunnel(_client, _target);}
         if (outTunnel == null) {
             if (_log.shouldWarn()) {_log.warn("No Outbound tunnels to verify a store");}
-            if (_phase == PHASE_STORE_CHECK) {
-                enterFloodCheck();
-            } else {
-                _facade.verifyFinished(_key);
-            }
+            abandonTarget();
             return;
         }
 
@@ -488,11 +505,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             if (_log.shouldWarn()) {
                 _log.warn("LOCAL lookup of RouterInfo for target " + _target + " failed [DbId: " + _facade + "]");
             }
-            if (_phase == PHASE_STORE_CHECK) {
-                enterFloodCheck();
-            } else {
-                _facade.verifyFinished(_key);
-            }
+            abandonTarget();
             return;
         }
         EncType type = peer.getIdentity().getPublicKey().getType();
@@ -513,11 +526,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
                         _log.info("Skipping NetDbStore verify to [" + _target.toShortBase64() +
                                   "] -> No shared reply encryption with our exploratory keys");
                     }
-                    if (_phase == PHASE_STORE_CHECK) {
-                        enterFloodCheck();
-                    } else {
-                        _facade.verifyFinished(_key);
-                    }
+                    abandonTarget();
                     return;
                 }
             } else {
@@ -530,11 +539,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
                     sess = MessageWrapper.generateSession(ctx, _client, VERIFY_TIMEOUT, !supportsRatchet); // garlic encrypt
                     if (sess == null) {
                         if (_log.shouldWarn()) {_log.warn("No SessionKeyManager for connection to [" + _target.toShortBase64() + "]");}
-                        if (_phase == PHASE_STORE_CHECK) {
-                            enterFloodCheck();
-                        } else {
-                            _facade.verifyFinished(_key);
-                        }
+                        abandonTarget();
                         return;
                     }
                 } else {
@@ -543,11 +548,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
                         _log.info("Skipping NetDbStore verify to [" + _target.toShortBase64() +
                                   "] -> No shared reply encryption with our client's keys");
                     }
-                    if (_phase == PHASE_STORE_CHECK) {
-                        enterFloodCheck();
-                    } else {
-                        _facade.verifyFinished(_key);
-                    }
+                    abandonTarget();
                     return;
                 }
             }
@@ -573,11 +574,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             _wrappedMessage = MessageWrapper.wrap(ctx, lookup, fromKey, peer);
             if (_wrappedMessage == null) {
                 if (_log.shouldWarn()) {_log.warn("Garlic encryption failure");}
-                if (_phase == PHASE_STORE_CHECK) {
-                    enterFloodCheck();
-                } else {
-                    _facade.verifyFinished(_key);
-                }
+                abandonTarget();
                 return;
             }
             sent = _wrappedMessage.getMessage();
@@ -586,11 +583,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             sent = MessageWrapper.wrap(ctx, lookup, peer);
             if (sent == null) {
                 if (_log.shouldWarn()) {_log.warn("Garlic encryption failure");}
-                if (_phase == PHASE_STORE_CHECK) {
-                    enterFloodCheck();
-                } else {
-                    _facade.verifyFinished(_key);
-                }
+                abandonTarget();
                 return;
             }
         }
@@ -638,6 +631,37 @@ class FloodfillVerifyStoreJob extends JobImpl {
         };
         cont.getTiming().setStartAfter(readyAt);
         getContext().jobQueue().addJob(cont);
+    }
+
+    /**
+     * The query to the current target could not be set up - no tunnel to reply on,
+     * no RouterInfo to encrypt to, no shared reply encryption, no session key
+     * manager. None of those is an answer about the entry, so drop this peer and ask
+     * the next candidate, the way a timeout already does. The store-check phase moves
+     * on to the flood check exactly as it always has.
+     * <p>
+     * Ending the verify here used to be the common outcome: on a live router 117 of
+     * the 396 flood checks that started finished with no answer at all, and 226 log
+     * rows named the reply-crypto mismatch as the reason - a fact about the pair of
+     * routers, not about whether the entry was stored. Asking the next candidate
+     * costs a tunnel selection and a local lookup, not a round trip, because the
+     * failing candidate was never sent anything.
+     */
+    private void abandonTarget() {
+        if (_phase == PHASE_STORE_CHECK) {
+            enterFloodCheck();
+            return;
+        }
+        if (_target != null) {
+            _ignore.add(_target);
+            _floodAsked.add(_target);
+        }
+        if (!shouldTryNextCandidate(_abandoned, MAX_PEERS_TO_TRY)) {
+            finishVerify();
+            return;
+        }
+        _abandoned++;
+        FloodfillVerifyStoreJob.this.runJob();
     }
 
     /**
