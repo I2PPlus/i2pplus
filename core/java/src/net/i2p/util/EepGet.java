@@ -909,6 +909,247 @@ public class EepGet {
         return resumedBefore > 0 ? written + resumedBefore : written;
     }
 
+    /** Marker glyph that leads the progress line, and its ASCII stand-in. */
+    private static final String PROGRESS_MARKER = "◼ ";
+    private static final String ASCII_MARKER = "* ";
+    /**
+     * Cells in the progress bar's track. The bar is drawn at 1/8-cell resolution
+     * so it advances smoothly; the cell count only fixes the column width.
+     */
+    static final int PROGRESS_BAR_CELLS = 18;
+    /**
+     * Width of the whole progress line, marker included: 2 marker + 18 bar + 1 +
+     * 7 percent + 2 + 9 size + 3 separator + 9 total + 2 + 11 rate + 6 eta label
+     * + 8 eta. Short enough that an 80-column terminal never wraps it, and fixed,
+     * so no field slides when another one's digits change.
+     */
+    static final int PROGRESS_LINE_WIDTH = 78;
+    /** Filled cell, unfilled cell, and the fractional head cells at 1/8 steps. */
+    private static final char PROGRESS_FILL = '█';
+    private static final char PROGRESS_TRACK = '░';
+    private static final char[] PROGRESS_HEAD = {'▏', '▎', '▍', '▌', '▋', '▊', '▉'};
+    /** Stand-ins for a console that cannot render the block glyphs. */
+    private static final char ASCII_FILL = '#';
+    private static final char ASCII_TRACK = '-';
+    private static final char ASCII_HEAD = '>';
+    /** Placeholder for a figure the fetch cannot know - a chunked body, no rate yet. */
+    private static final String PROGRESS_UNKNOWN = "----";
+    /** Weight of the newest rate sample in the smoothed rate. */
+    private static final double SMOOTHING_FACTOR = 0.1; // Tune between 0.1 and 0.5
+
+    /**
+     * Whether the console can render the block glyphs the bar is drawn with.
+     * <p>Decided once per fetch, not per line: a legacy Windows codepage console
+     * or a {@code LANG=C} shell gets the ASCII track instead, in the same column
+     * widths, so the line stays fixed either way.
+     *
+     * @param encoding the console's charset name, possibly null
+     * @return true to draw the bar with block glyphs
+     * @since 0.9.72+
+     */
+    static boolean unicodeBarWanted(String encoding) {
+        if (encoding == null) {
+            return false;
+        }
+        String e = encoding.replace("_", "").replace("-", "").toUpperCase(Locale.ROOT);
+        return e.startsWith("UTF8") || e.startsWith("UTF16") || e.equals("CP65001");
+    }
+
+    /**
+     * Pure decision: the transfer rate of one progress line, in bytes per second.
+     * <p>The elapsed time is measured in ms, so the conversion is part of the
+     * figure - dividing bytes by ms and calling the result bytes per second reads
+     * a 2.6 MB/s transfer as 2.6 KB/s and inflates the eta a thousand-fold.
+     *
+     * @param lineBytes bytes transferred since the last progress line
+     * @param elapsedMs ms since the last progress line, 0 or less for no interval
+     * @return the rate in bytes per second, 0 when there is no interval to measure
+     * @since 0.9.72+
+     */
+    static double rateBytesPerSecond(double lineBytes, long elapsedMs) {
+        return elapsedMs > 0 ? lineBytes * 1000d / elapsedMs : 0d;
+    }
+
+    /**
+     * Pure decision: the smoothed transfer rate, in bytes per second.
+     * <p>An exponential average, so a single stalled read does not swing the
+     * readout and the eta by an order of magnitude.
+     *
+     * @param sampleBps the rate measured over the last progress line
+     * @param previousBps the smoothed rate as of the previous line
+     * @return the new smoothed rate
+     * @since 0.9.72+
+     */
+    static double smoothRate(double sampleBps, double previousBps) {
+        return (SMOOTHING_FACTOR * sampleBps) + ((1 - SMOOTHING_FACTOR) * previousBps);
+    }
+
+    /**
+     * Pure decision: how long the remaining bytes will take at the smoothed rate.
+     *
+     * @param remainingBytes bytes left to transfer, -1 when unknown
+     * @param rateBps the smoothed rate, 0 or less before the first sample
+     * @return the estimate in ms, or -1 when it cannot be estimated
+     * @since 0.9.72+
+     */
+    static long estimateEtaMs(long remainingBytes, double rateBps) {
+        if (remainingBytes <= 0 || rateBps <= 0) {
+            return -1;
+        }
+        double ms = remainingBytes * 1000d / rateBps;
+        return ms > Long.MAX_VALUE / 2d ? -1 : (long) ms;
+    }
+
+    /**
+     * The whole progress line, in fixed columns: marker, bar, percent, size,
+     * rate, eta. Always {@link #PROGRESS_LINE_WIDTH} wide.
+     * <p>Each figure is right-aligned in its own column and its unit lives in a
+     * column of its own, so switching KB to MB moves the unit, not the line.
+     *
+     * @param received bytes transferred so far, including a resume's head start
+     * @param total total bytes of the body, -1 when the server did not say
+     * @param rateBps the smoothed transfer rate
+     * @param etaMs time remaining, -1 when it cannot be estimated
+     * @param unicode true to draw the bar with block glyphs
+     * @return the line, never null
+     * @since 0.9.72+
+     */
+    static String formatProgressColumns(long received, long total, double rateBps, long etaMs, boolean unicode) {
+        double fraction = total > 0 ? Math.min(1d, Math.max(0d, (double) received / total)) : 0d;
+        double pct = total > 0 ? 100d * received / total : -1;
+        StringBuilder buf = new StringBuilder(PROGRESS_LINE_WIDTH + 8);
+        buf.append(unicode ? PROGRESS_MARKER : ASCII_MARKER);
+        buf.append(formatProgressBar(fraction, unicode));
+        buf.append(' ');
+        buf.append(formatProgressPercent(pct));
+        buf.append("  ");
+        buf.append(formatProgressSize(received));
+        buf.append(" / ");
+        buf.append(formatProgressSize(total));
+        buf.append("  ");
+        buf.append(formatProgressRate(rateBps));
+        buf.append("  ETA ");
+        buf.append(formatProgressEta(etaMs));
+        return buf.toString();
+    }
+
+    /**
+     * The bar: filled cells, one fractional head cell, then the unfilled track.
+     * Always {@link #PROGRESS_BAR_CELLS} wide.
+     *
+     * @param fraction of the body transferred, clamped to 0-1
+     * @param unicode true to draw with block glyphs, false for {@code #} and {@code -}
+     * @return the bar, never null
+     * @since 0.9.72+
+     */
+    static String formatProgressBar(double fraction, boolean unicode) {
+        char fill = unicode ? PROGRESS_FILL : ASCII_FILL;
+        char track = unicode ? PROGRESS_TRACK : ASCII_TRACK;
+        char[] head = unicode ? PROGRESS_HEAD : null;
+        // Count the fill in eighths of a cell and round there: rounding the cell
+        // count separately can leave a whole cell unfilled when the fraction
+        // rounds up to it, so the bar visibly shrinks as the transfer grows.
+        int eighths = (int) Math.round(Math.min(1d, Math.max(0d, fraction)) * PROGRESS_BAR_CELLS * 8);
+        int full = Math.min(PROGRESS_BAR_CELLS, eighths / 8);
+        int rem = eighths % 8;
+        StringBuilder buf = new StringBuilder(PROGRESS_BAR_CELLS);
+        for (int i = 0; i < full; i++) {
+            buf.append(fill);
+        }
+        if (buf.length() < PROGRESS_BAR_CELLS) {
+            if (rem > 0) {
+                buf.append(head != null ? head[rem - 1] : ASCII_HEAD);
+            } else {
+                buf.append(track);
+            }
+            while (buf.length() < PROGRESS_BAR_CELLS) {
+                buf.append(track);
+            }
+        }
+        return buf.toString();
+    }
+
+    /**
+     * A percentage in a fixed 7-column field, right-aligned, or dashes when the
+     * total is unknown.
+     *
+     * @param pct percent transferred, negative when unknown
+     * @return the field, never null
+     * @since 0.9.72+
+     */
+    static String formatProgressPercent(double pct) {
+        if (pct < 0) {
+            return String.format("%6s%%", PROGRESS_UNKNOWN);
+        }
+        return String.format("%6.1f%%", Double.valueOf(Math.min(pct, 100d)));
+    }
+
+    /**
+     * A byte figure in a fixed 9-column field: the number in 6 columns and the
+     * unit in its own 2 columns, so KB to MB moves the unit and not the line.
+     *
+     * @param bytes the figure, negative for unknown
+     * @return the field, never null
+     * @since 0.9.72+
+     */
+    static String formatProgressSize(long bytes) {
+        if (bytes < 0) {
+            return String.format("%6s %2s", PROGRESS_UNKNOWN, "--");
+        }
+        double kb = bytes / 1024d;
+        if (kb < 1024) {
+            return String.format("%6.1f %2s", Double.valueOf(kb), "KB");
+        }
+        double mb = kb / 1024d;
+        if (mb < 1024) {
+            return String.format("%6.1f %2s", Double.valueOf(mb), "MB");
+        }
+        return String.format("%6.1f %2s", Double.valueOf(mb / 1024d), "GB");
+    }
+
+    /**
+     * A transfer rate in a fixed 11-column field: the number in 6 columns and
+     * the unit in its own 5, so the unit change cannot shift the eta.
+     *
+     * @param bps bytes per second, negative for unknown
+     * @return the field, never null
+     * @since 0.9.72+
+     */
+    static String formatProgressRate(double bps) {
+        if (bps < 0) {
+            return String.format("%6s %4s", PROGRESS_UNKNOWN, "--/s");
+        }
+        double kb = bps / 1024d;
+        if (kb < 1024) {
+            return String.format("%6.1f %4s", Double.valueOf(kb), "KB/s");
+        }
+        return String.format("%6.1f %4s", Double.valueOf(kb / 1024d), "MB/s");
+    }
+
+    /**
+     * Time remaining in a fixed 8-column {@code H:MM:SS} field - not
+     * {@code DataHelper.formatDuration}, which renders {@code 500ms}, {@code 2h}
+     * and {@code 1d 2h} at different widths and would move the line.
+     *
+     * @param etaMs time remaining, negative for unknown; capped at 99 hours
+     * @return the field, never null
+     * @since 0.9.72+
+     */
+    static String formatProgressEta(long etaMs) {
+        if (etaMs < 0) {
+            return "--:--:--";
+        }
+        long hours = etaMs / 3_600_000L;
+        if (hours > 99) {
+            return "99:59:59";
+        }
+        long minutes = (etaMs / 60_000L) % 60;
+        long seconds = (etaMs / 1000L) % 60;
+        // The hours field is zero-padded too: an unpadded %d renders 0:02:11 and
+        // 10:02:11 at different widths, which slides the end of the line.
+        return String.format("%02d:%02d:%02d", Long.valueOf(hours), Long.valueOf(minutes), Long.valueOf(seconds));
+    }
+
     /**
      * Reports fetch progress to the command line, one mark per markSize bytes
      * and a summary line every lineSize marks.
@@ -934,10 +1175,13 @@ public class EepGet {
          * Default constructor, 1024-byte marks and 40 marks per line.
          */
         public CLIStatusListener() {this(1024, 40);}
-        /** Smoothed transfer rate, for display. */
+        /** Smoothed transfer rate, in bytes per second, for display. */
         private double _smoothedRate = 0.0;
-        /** Weight of the newest sample in the rate. */
-        private static final double SMOOTHING_FACTOR = 0.1; // Tune between 0.1 and 0.5
+        /**
+         * Whether to draw the progress bar with block glyphs, decided once from
+         * the console's charset rather than per line.
+         */
+        private final boolean _unicodeBar;
 
         /**
          * Constructor with custom mark and line size.
@@ -950,6 +1194,8 @@ public class EepGet {
             _lastComplete = _context.clock().now();
             _startedOn = _lastComplete;
             _firstTime = true;
+            _unicodeBar = unicodeBarWanted(System.getProperty("sun.stdout.encoding",
+                                                              System.getProperty("file.encoding")));
         }
 
         /**
@@ -980,9 +1226,14 @@ public class EepGet {
         }
 
         /**
-         * Prints one progress line: total received so far and the current transfer rate,
-         * throttled to one line per mark x line size bytes. Uses terminal control
-         * sequences to overwrite the previous line.
+         * Prints one progress line - bar, percent, size, rate and eta - throttled
+         * to one line per mark x line size bytes, overwriting the previous line
+         * with terminal control sequences.
+         * <p>Every field sits in a column of its own and the line is always
+         * {@link #PROGRESS_LINE_WIDTH} wide, so the readout does not reflow as the
+         * digits change. It used to widen at the KB/MB boundary, the rate changed
+         * width at 5.0 and on every new digit, and the percent at 100.0 - three
+         * independent jumps per transfer.
          *
          * @param bytesRemaining total bytes remaining, or -1 if unknown
          * @param alreadyTransferred bytes already transferred
@@ -991,70 +1242,23 @@ public class EepGet {
         private void formatProgressLine(long bytesRemaining, long alreadyTransferred, int currentWrite) {
             long now = _context.clock().now();
             long timeToSend = now - _lastComplete;
-            double timeInSeconds = timeToSend / 1000.0d;
             if (timeToSend > 0) {
-                StringBuilder buf = new StringBuilder(50);
-                Formatter fmt = new Formatter(buf);
                 // Include what a resume started with: a resumed fetch has to
                 // show where the file is, not where this attempt began, or the
-                // figure restarts at 0K on a 350 MB file already a twelfth down.
-                float received = (float) progressReceivedBytes(_written, _previousWritten) / 1024;
-                if (received > 1024) {
-                    received = received / 1024;
-                    fmt.format("%3.2f", received);
-                    buf.append("M  ");
-                } else {
-                    fmt.format("%3.0f", received);
-                    buf.append("K  ");
-                }
-                double lineKBytes = ((double)_markSize * (double)_lineSize) / 1024.0d;
-                double kbps = timeInSeconds > 0 ? lineKBytes / timeInSeconds : 0;
-                String formattedRate = formatSmoothedValue(kbps, true);
-
-                // Append the formatted rate (e.g., "4.3KB/s" or "12KB/s")
-                buf.append(formattedRate);
-                buf.append("KB/s");
-
-                if (bytesRemaining > 0) {
-                    double pct = 100 * (double) progressReceivedBytes(_written, _previousWritten) /
-                                 ((double)alreadyTransferred + (double)currentWrite + bytesRemaining);
-                    buf.append("  [");
-                    fmt.format("%4.1f", Double.valueOf(pct));
-                    buf.append("%]");
-                }
+                // figure restarts at 0 on a 350 MB file already a twelfth down.
+                long received = progressReceivedBytes(_written, _previousWritten);
+                long total = bytesRemaining > 0 ? alreadyTransferred + currentWrite + bytesRemaining : -1;
+                double lineBytes = (double) _markSize * (double) _lineSize;
+                _smoothedRate = smoothRate(rateBytesPerSecond(lineBytes, timeToSend), _smoothedRate);
+                String line = formatProgressColumns(received, total, _smoothedRate,
+                                                    estimateEtaMs(bytesRemaining, _smoothedRate),
+                                                    _unicodeBar);
                 if (SystemVersion.isWindows())
-                    System.out.println(" ◼ " + buf.toString());
+                    System.out.println(" " + line);
                 else
-                    System.out.println("\033[1A\033[K\r ◼ " + buf.toString());
-                fmt.close();
+                    System.out.println("\033[1A\033[K\r " + line);
             }
             _lastComplete = now;
-        }
-
-        /**
-         * Smooths the incoming value and returns a formatted string based on magnitude.
-         *
-         * @param currentValue the raw value (e.g., KB/s)
-         * @param isSmoothingEnabled whether to apply smoothing
-         * @return formatted string (e.g., "4.3KB/s", "12KB/s")
-         */
-        private String formatSmoothedValue(double currentValue, boolean isSmoothingEnabled) {
-            if (isSmoothingEnabled) {
-                // Apply exponential smoothing
-                _smoothedRate = (SMOOTHING_FACTOR * currentValue) + ((1 - SMOOTHING_FACTOR) * _smoothedRate);
-            } else {
-                _smoothedRate = currentValue;
-            }
-
-            double value = _smoothedRate;
-
-            if (value < 5.0) {
-                // Format to 1 decimal place
-                return String.format("%.1f", value);
-            } else {
-                // Format to 0 decimal places
-                return String.format("%.0f", value);
-            }
         }
 
         /**
