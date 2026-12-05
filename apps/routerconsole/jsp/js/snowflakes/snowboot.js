@@ -8,8 +8,8 @@
  * on the page only when something has asked for snow: the season (all of December and
  * 1-6 January, in the viewer's own calendar), the query (?snow=1 / ?snow=on, or ?hud=1,
  * which is asking to see the field), what the reader left the last page in localStorage,
- * or a typed gesture — 'snow' for the field, 'hud' for the card, Ctrl+Alt+S for the
- * field as well.
+ * or a typed gesture — 'snow' toggles the field, 'hud' the card, Ctrl+Alt+S the field
+ * as well.
  *
  * When the last of those stops holding, the scripts it loaded are taken back off the
  * page and the listener is put back, so the next gesture can bring them in.
@@ -594,10 +594,10 @@
   }
 
   /**
-   * Answers one gesture: fetch the field if it is not on the page, hand it to the field if
-   * it is.
+   * Answers one gesture: fetch the field if it is not on the page, toggle what the gesture
+   * names if it is.
    *
-   * @param {string} asked "snow" to toggle the field, "hud" to open the tuning card
+   * @param {string} asked "snow" to toggle the field, "hud" to toggle the tuning card
    * @returns {void}
    */
   function ask(asked) {
@@ -609,9 +609,13 @@
       return;
     }
     if (asked === 'hud') {
-      // Typing the gesture is the reader asking for the card, whether it is on the page
-      // already or was shut and taken off with its own files.
-      openHud();
+      // Typing the gesture toggles the card, the same way typing 'snow' toggles the field.
+      // The card's module being on the page is the whole of the question: the page side
+      // opens it whenever it puts the module there, so a loaded card is a visible card,
+      // and its own close button is the loader's closeHud() too. Taking it down that way
+      // forgets the card's key as well, which is what keeps the next page from fetching
+      // the two files back — and the field is left running, exactly as with the button.
+      if (hudLoaded()) {closeHud();} else {openHud();}
       return;
     }
     // The field's own toggle remembers the choice; switching it off leaves nothing on the

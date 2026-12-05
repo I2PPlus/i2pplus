@@ -15,8 +15,9 @@
  *   - a gesture typed while the field is on the page is handed to the field instead of
  *     fetching it a second time, and switching the field off takes the scripts back off
  *     the page — elements detached, globals dropped, keystream watched again;
- *   - the card has its own stored key, separate from the field's, and closing it takes the
- *     card's module and stylesheet back off a page whose field is still running;
+ *   - the card has its own stored key, separate from the field's, and the gesture toggles
+ *     it: typing it while the card is up closes it the way its own close button does,
+ *     taking the card's module and stylesheet back off a page whose field is still running;
  *   - the decision rules live here and nowhere else: the page side reads them off
  *     window.snowBoot rather than carrying a copy.
  *
@@ -328,6 +329,45 @@ test("a card shut on this page is not on the next one, and a gesture brings it b
   page.fire(fresh.find(el => el.href.endsWith("hud.css")), "load");
   assert.equal(page.window.hudOpened, 1, "then the card opens, styled");
   assert.equal(page.store.get("snowHud"), "on", "and the reopened card is remembered again");
+});
+
+test("typing the card gesture again takes the card back off the page", () => {
+  const page = openBoot({hud: "on"});
+  page.window.SNOWHUD = {};
+  let opened = 0;
+  let dropped = 0;
+  page.window.snowGates = {openHud: () => {opened++;}, dropHud: () => {dropped++;}};
+
+  // The card is up: the module is on the page, and the page side opens a card whenever it
+  // puts the module there, so a loaded card is a visible one.
+  word(page, "hud");
+
+  assert.equal(opened, 0, "the gesture is not another open while the card is up");
+  assert.equal(dropped, 1, "it is the same end the card's own close button gives it");
+  assert.equal(page.store.get("snowHud"), "off", "and the key that loads it next page says off");
+  assert.equal(page.window.SNOWHUD, undefined, "the global the module published is gone with it");
+  const card = page.appended.filter(el => el.href.endsWith("hud.css") || el.src.endsWith("hud.js"));
+  assert.equal(card.length, 2, "the card's stylesheet and its module are the two in question");
+  assert.ok(card.every(el => el.parentNode === null), "and both come off the page at once");
+  const field = page.appended.filter(el => !el.href.endsWith("hud.css") && !el.src.endsWith("hud.js"));
+  assert.ok(field.every(el => el.parentNode !== null),
+            "while the field it drives stays on, running or not running as it was");
+  assert.equal(page.store.get("snowMode"), undefined, "and the field's key is untouched");
+
+  // Typing it a third time is the reader changing their mind again: nothing of the card is
+  // on the page, so the gesture is an ask for its two files, and the card opens only once
+  // both have landed.
+  word(page, "hud");
+  assert.equal(page.store.get("snowHud"), "on", "the second typing asks for the card back");
+  const fresh = page.appended.filter(el => el.parentNode !== null);
+  assert.ok(fresh.some(el => el.href.endsWith("hud.css")), "the stylesheet is fetched again");
+  const script = fresh.find(el => el.src.endsWith("hud.js"));
+  assert.ok(script, "and so is the module");
+  assert.equal(opened, 0, "nothing opens while the files are still in flight");
+  page.window.SNOWHUD = {};
+  page.fire(script, "load");
+  page.fire(fresh.find(el => el.href.endsWith("hud.css")), "load");
+  assert.equal(opened, 1, "then the card opens, styled");
 });
 
 test("the decision rules are exported for the page side to read", () => {
