@@ -504,8 +504,8 @@ public class RepublishLeaseSetJob extends JobImpl {
         }
         if (recordPublishAttempt(_lastPublishLogTime, _dest, lastPubLog, now) &&
             _log.shouldInfo()) {
-            _log.info("Publishing LeaseSet" + name + " [" + shortHash() +
-                       "] (expires in " + DataHelper.formatDuration(timeUntilExpiry) + ")");
+            _log.info("Republish cycle for LeaseSet" + name + " [" + shortHash() +
+                       "] -> Stored copy expires in " + DataHelper.formatDuration(timeUntilExpiry));
         }
 
         int leaseCount = ls.getLeaseCount();
@@ -980,9 +980,9 @@ public class RepublishLeaseSetJob extends JobImpl {
         // nothing behind it.
         int staleLeases = pool != null ? pool.countLeasesWithoutTunnel(storedLeaseSet) : 0;
         if (_log.shouldInfo()) {
-            _log.info("Re-minting the LeaseSet " + name + " [" + shortHash() + "] -> Stored expiry " +
-                       DataHelper.formatDuration(timeUntilExpiry) + ", fresh expiry " +
-                       DataHelper.formatDuration(freshTimeUntilExpiry)
+            _log.info("Comparing the stored and pool LeaseSets" + name + " [" + shortHash() +
+                       "] -> Stored expiry " + DataHelper.formatDuration(timeUntilExpiry) +
+                       " * Fresh expiry " + DataHelper.formatDuration(freshTimeUntilExpiry)
                        + "\n* Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
                        " * Stale stored leases: " + staleLeases);
         }
