@@ -403,6 +403,44 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
+     * Pure decision: does this router-side send failure mean the packet has to go
+     * again now, rather than whenever the retransmit timer next fires?
+     * <p>The five unconditional codes are the ones where the router says the
+     * message did not leave: a guaranteed-delivery failure, no tunnels, an
+     * expired message, a local queue overflow, and a missing LeaseSet. Waiting a
+     * full RTO to send another copy spends a whole round trip of a handshake on a
+     * fact the router has already told us.
+     * <p>A best-effort failure is only definite for a connection that is still
+     * opening. Its next send is the SYN, and a SYN the router dropped is the same
+     * event as a guaranteed failure of that SYN: measured live on 2026-12-06, 22
+     * failed connects to one destination carried 7 of these statuses, each one
+     * logged, dropped from the status map, and left to wait out the SYN interval
+     * before another probe went out. An established stream keeps the old
+     * behaviour - its next resend is already armed at the RTO, and rotating a
+     * working tunnel on a report that guarantees nothing costs more than the wait.
+     *
+     * @param status the status code, as defined in {@link MessageStatusMessage}
+     * @param connectPhase true while nothing has been acknowledged on the
+     *                     connection yet, so the packet in question is a SYN
+     * @return true if the connection should schedule a retransmit immediately
+     * @since 0.9.72+
+     */
+    static boolean softFailureResendsNow(int status, boolean connectPhase) {
+        switch (status) {
+            case MessageStatusMessage.STATUS_SEND_GUARANTEED_FAILURE:
+            case MessageStatusMessage.STATUS_SEND_FAILURE_NO_TUNNELS:
+            case MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED:
+            case MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL:
+            case MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET:
+                return true;
+            case MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE:
+                return connectPhase;
+            default:
+                return false;
+        }
+    }
+
+    /**
      * Retransmit after a router-side send failure, replacing the outbound tunnel
      * first when the failure implicates the tunnel
      * ({@link #softFailureMeansBadTunnel(int)}).
@@ -453,10 +491,18 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
              case MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE:
                  // Best effort delivery failed — not guaranteed, may be transient
                  // Throttled: peers send these often enough to bury the log.
+                 // The router guarantees nothing either way, so what the status
+                 // means depends on the connection - see softFailureResendsNow().
+                 final boolean connectPhase = con.getHighestAckedThrough() < 0;
                  _log.warnThrottled("statusBestEffortFail",
                                     "Received Best Effort Failure status (" + status + ")" +
+                                    (connectPhase ? " -> Retransmit scheduled"
+                                                  : " -> Left to the retransmit timer") +
                                     " * MsgID: " + msgId + " on " + con.shortLabel());
                  _messageStatusMap.remove(id);
+                 if (softFailureResendsNow(status, connectPhase)) {
+                     retransmitAfterSoftFailure(con, status);
+                 }
                  break;
              case MessageStatusMessage.STATUS_SEND_GUARANTEED_FAILURE:
                  // Guaranteed delivery failed — message definitely not sent, trigger retransmit
