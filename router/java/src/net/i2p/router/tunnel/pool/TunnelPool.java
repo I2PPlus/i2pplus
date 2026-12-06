@@ -807,6 +807,25 @@ public class TunnelPool {
     private static final long LEASE_MIN_REMAINING_MS = 3L * 60 * 1000;
 
     /**
+     * How long after its last real byte a tunnel still counts as carrying data,
+     * and therefore as a path no prune may cut.
+     * <p>A streaming connection chooses its tunnel once, when the session is
+     * built, and then pushes bytes through it for as long as the transfer runs
+     * - minutes for a large download. The selection stamp
+     * {@link PooledTunnelCreatorConfig#isRecentlyActive()} reads is written only
+     * when a tunnel is <em>chosen</em>, so it goes stale half a minute into a
+     * transfer that is still moving 300 KB/s, and every prune path that consults
+     * it sees an idle tunnel and early-expires a live data path. This window
+     * reads the stamp written where bytes actually arrive or are ACKed.
+     * <p>Two minutes covers the gaps a healthy stream leaves - a window update,
+     * a retransmit round, a slow peer - without holding a tunnel that has gone
+     * quiet for longer than a lease's useful life.
+     *
+     * @since 0.9.72+
+     */
+    static final long TRAFFIC_HOLD_MS = 2L * 60 * 1000;
+
+    /**
      * Early expiry time for pruned tunnels.
      * Reads from {@code router.pruneEarlyExpiryDelay}, falling back to the legacy
      * {@code router.tunnel.pruneEarlyExpiryDelay} alias, then the default (120s).
@@ -3166,6 +3185,9 @@ public class TunnelPool {
 
         long now = _context.clock().now();
         List<TunnelInfo> toRemove = new ArrayList<>();
+        // Read once, outside the pool lock, and pass down: the paired
+        // direction's stamp needs the other pool's lock.
+        long pairTraffic = newestPairedRealTraffic();
 
         _tunnelsLock.lock();
         try {
@@ -3179,14 +3201,14 @@ public class TunnelPool {
             int target = _settings.getTotalQuantity();
             int currentSize = _tunnels.size();
             int pruneThreshold = computePruneThreshold(target, isServerPool());
-            pruneOverBudget(toRemove, isServerPool(), now, currentSize, pruneThreshold);
+            pruneOverBudget(toRemove, isServerPool(), now, currentSize, pruneThreshold, pairTraffic);
             // While a lease surge is in force the pool may be at, or under, its
             // active target yet still short of advertiseable tunnels. Prune the
             // soonest-expiring of those so the replacement builds have somewhere
             // to land and the pool does not sit full of leases it cannot publish.
             int leaseSurge = _leaseSurgeNeed;
             if (leaseSurge > 0) {
-                pruneForLeaseSurge(toRemove, leaseSurge, now);
+                pruneForLeaseSurge(toRemove, leaseSurge, now, pairTraffic);
             }
             markFailedTunnelsForEarlyExpiry(toRemove, target, now);
         } finally {_tunnelsLock.unlock();}
@@ -3213,12 +3235,16 @@ public class TunnelPool {
      * @param now current time in ms
      * @param currentSize tunnels currently in the pool
      * @param pruneThreshold size above which the excess is pruned
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, from {@link #newestPairedRealTraffic()}
      */
-    private void pruneOverBudget(List<TunnelInfo> toRemove, boolean isServerPool, long now, int currentSize, int pruneThreshold) {
+    private void pruneOverBudget(List<TunnelInfo> toRemove, boolean isServerPool, long now,
+                                 int currentSize, int pruneThreshold, long pairTraffic) {
         if (currentSize <= pruneThreshold) {return;}
-        int toPrune = markExcessTunnels(toRemove, isServerPool, _settings.getQuantity(), now, currentSize - pruneThreshold);
+        int toPrune = markExcessTunnels(toRemove, isServerPool, _settings.getQuantity(), now,
+                                        currentSize - pruneThreshold, pairTraffic);
         if (toPrune > 0 && !isServerPool) {
-            pruneExcessGoodTunnels(toRemove, toPrune, now);
+            pruneExcessGoodTunnels(toRemove, toPrune, now, pairTraffic);
         }
     }
 
@@ -3361,6 +3387,9 @@ public class TunnelPool {
      * recently GOOD, still referenced by the propagated LeaseSet; pruning
      * during the propagation window causes unreachable destinations.
      * Non-server pools keep at least quantity GOOD tunnels.
+     * <p>Nothing in any rank is pruned while it is a live data path or an
+     * advertised lease, unless it is genuinely out of service — see
+     * {@link #inActiveUse}.
      *
      * @param toRemove list the early-expired tunnels are added to
      * @param isServerPool true for a pool that publishes a LeaseSet, which never
@@ -3368,9 +3397,12 @@ public class TunnelPool {
      * @param goodTarget how many GOOD tunnels a non-server pool must keep
      * @param now current time in ms
      * @param toPrune how many tunnels still need pruning
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, from {@link #newestPairedRealTraffic()}
      * @return the remaining deficit not yet pruned
      */
-    private int markExcessTunnels(List<TunnelInfo> toRemove, boolean isServerPool, int goodTarget, long now, int toPrune) {
+    private int markExcessTunnels(List<TunnelInfo> toRemove, boolean isServerPool, int goodTarget,
+                                  long now, int toPrune, long pairTraffic) {
         List<TunnelInfo> sortedTunnels = new ArrayList<>(_tunnels);
         sortedTunnels.sort(new Comparator<TunnelInfo>() {
                                     /** Compare tunnels by prune rank, then expiration. */
@@ -3388,7 +3420,7 @@ public class TunnelPool {
                 goodKept++;
                 if (goodKept < goodTarget) {continue;}
             }
-            if (isProtectedFromPruning(info, isServerPool, now)) {continue;}
+            if (isProtectedFromPruning(info, isServerPool, pairTraffic, now)) {continue;}
             PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
             TunnelId gwId = _settings.isInbound() ? cfg.getReceiveTunnelId(0) : cfg.getSendTunnelId(0);
             scheduleEarlyExpiry(cfg, now, 0, true);
@@ -3403,27 +3435,155 @@ public class TunnelPool {
 
     /**
      * A tunnel is protected from pruning if it is a server-pool GOOD or
-     * FAILING tunnel, is actively carrying traffic (non-exploratory pools
-     * only. Without this carve-out, pools running live traffic never get
-     * pruned because every tunnel is recently active within the 30s window,
-     * so they accumulate unbounded), is already inside the early-expiry
-     * window, is not a pool config, or has no usable gateway tunnel ID.
+     * FAILING tunnel, is a live data path or an advertised lease
+     * ({@link #inActiveUse}), is already inside the early-expiry window, is
+     * not a pool config, or has no usable gateway tunnel ID.
      *
      * @param info the tunnel being considered for pruning
      * @param isServerPool true for a pool that publishes a LeaseSet
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, from {@link #newestPairedRealTraffic()}
      * @param now current time in ms
      * @return true if the tunnel must be left in the pool
      */
-    private boolean isProtectedFromPruning(TunnelInfo info, boolean isServerPool, long now) {
+    private boolean isProtectedFromPruning(TunnelInfo info, boolean isServerPool,
+                                           long pairTraffic, long now) {
         if (isServerPool && (info.getTestStatus() == TunnelTestStatus.GOOD ||
                              info.getTestStatus() == TunnelTestStatus.FAILING)) {return true;}
-        if (!_settings.isExploratory() && info instanceof PooledTunnelCreatorConfig &&
-            ((PooledTunnelCreatorConfig) info).isRecentlyActive()) {return true;}
+        if (inActiveUse(info, pairTraffic, now)) {return true;}
         if (info.getExpiration() < now + getPruneEarlyExpiry()) {return true;}
         if (!(info instanceof PooledTunnelCreatorConfig)) {return true;}
         PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
         TunnelId gwId = _settings.isInbound() ? cfg.getReceiveTunnelId(0) : cfg.getSendTunnelId(0);
         return gwId == null || gwId.getTunnelId() == 0;
+    }
+
+    /**
+     * Whether removing this tunnel from the pool would cut something that is
+     * working: a path carrying client data, or a lease the network is still
+     * advertising for this destination.
+     * <p>Both halves of the test exist because pruning is a capacity decision
+     * made by a sweep that has no idea a 190 MB transfer is three minutes into
+     * crossing this pool. A lease lasts ten minutes and a tunnel that built
+     * GOOD and has moved data keeps working for that whole life - measured on a
+     * live router, the tunnels a pool early-expires mid-transfer are replaced by
+     * tunnels that take another build round to prove themselves, and the stream
+     * dies in the gap. Only a tunnel that is genuinely out of service is worth
+     * removing while it is in use.
+     * <p>Exploratory pools keep the old exemption from the traffic test: they
+     * carry traffic by definition, so the test would disable pruning for the
+     * pool that needs it most. They publish no LeaseSet, so the second test is
+     * vacuous there.
+     *
+     * @param info the tunnel a prune wants to early-expire
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, 0 when it never has
+     * @param now current time in ms
+     * @return true while the tunnel must stay in the pool
+     * @since 0.9.72+
+     */
+    private boolean inActiveUse(TunnelInfo info, long pairTraffic, long now) {
+        if (trulyDead(info, now)) {return false;}
+        if (!_settings.isExploratory() && carriesTraffic(info, pairTraffic, now)) {return true;}
+        return isAdvertisedLease(info, _cachedLeaseSet);
+    }
+
+    /**
+     * Whether this tunnel is moving data for its destination right now.
+     * <p>Its own stamp is the direct answer. When that is stale, the other half
+     * of the same destination still answers: a bulk download stamps the inbound
+     * tunnel with every received block, while the outbound half of the pair only
+     * stamps when the far end ACKs a guaranteed message - a session pulling
+     * megabytes sends little, so its outbound stamp goes stale while the pair is
+     * plainly alive. Early-expiring that outbound half closes the reply leg under
+     * the stream and the transfer stalls with its window full.
+     * <p>The pair view only speaks for a tunnel that has itself carried verified
+     * bytes, so a fresh tunnel that has never been used is still prunable.
+     *
+     * @param tunnel the tunnel to test
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, 0 when it never has
+     * @param now current time in ms
+     * @return true while the tunnel counts as carrying traffic
+     * @since 0.9.72+
+     */
+    static boolean carriesTraffic(TunnelInfo tunnel, long pairTraffic, long now) {
+        long own = tunnel.getLastRealTraffic();
+        if (own > 0 && now - own < TRAFFIC_HOLD_MS) {return true;}
+        return pairTraffic > 0 && now - pairTraffic < TRAFFIC_HOLD_MS &&
+               tunnel.getVerifiedBytesTransferred() > 0;
+    }
+
+    /**
+     * Whether this tunnel is one of the leases this pool last published - the
+     * tunnels the rest of the network is currently sending this destination's
+     * traffic to.
+     * <p>Matched by gateway and receive tunnel id, the identity a lease carries,
+     * so a tunnel is only called advertised while it is the tunnel the lease
+     * names.
+     *
+     * @param tunnel the tunnel to test
+     * @param published the LeaseSet this pool last published, null for a pool
+     *                  that publishes none
+     * @return true while the network holds a lease naming this tunnel
+     * @since 0.9.72+
+     */
+    static boolean isAdvertisedLease(TunnelInfo tunnel, LeaseSet published) {
+        if (published == null) {return false;}
+        TunnelId mine = tunnel.getReceiveTunnelId(0);
+        Hash peer = tunnel.getPeer(0);
+        if (mine == null || peer == null) {return false;}
+        int count = published.getLeaseCount();
+        for (int i = 0; i < count; i++) {
+            Lease lease = published.getLease(i);
+            if (lease == null) {continue;}
+            if (mine.equals(lease.getTunnelId()) && peer.equals(lease.getGateway())) {return true;}
+        }
+        return false;
+    }
+
+    /**
+     * Whether this tunnel is out of service, and so worth removing even while
+     * it looks busy.
+     * <p>A failed config, a tunnel whose lease has run out, and a tunnel whose
+     * local hop has no transport session to carry anything through are all
+     * tunnels that cannot serve the destination whatever the traffic counters
+     * say. Everything else - slow, over budget, failing, untested - is a tunnel
+     * that is still delivering, and delivering is the only proof that matters
+     * while a transfer is running.
+     *
+     * @param tunnel the tunnel to test
+     * @param now current time in ms
+     * @return true when nothing can be expected of this tunnel any more
+     * @since 0.9.72+
+     */
+    static boolean trulyDead(TunnelInfo tunnel, long now) {
+        if (tunnel.getTunnelFailed() ||
+            tunnel.getTestStatus() == TunnelTestStatus.FAILED ||
+            tunnel.getExpiration() <= now) {return true;}
+        return leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS);
+    }
+
+    /**
+     * When this destination last carried real traffic through either direction's
+     * pool, so a prune pass can tell a live pair from an idle one.
+     * <p>Read before the pool lock is taken: the opposite pool's count needs its
+     * own lock, and taking it while holding this pool's would order two pools
+     * against each other.
+     *
+     * @return the newest real-traffic stamp for this destination, 0 when none
+     * @since 0.9.72+
+     */
+    private long newestPairedRealTraffic() {
+        long newest = getNewestRealTraffic();
+        if (_settings.isExploratory()) {return newest;}
+        Hash dest = _settings.getDestination();
+        TunnelPool opposite = _settings.isInbound() ? _manager.getOutboundPool(dest)
+                                                    : _manager.getInboundPool(dest);
+        if (opposite != null) {
+            newest = Math.max(newest, opposite.getNewestRealTraffic());
+        }
+        return newest;
     }
 
     /**
@@ -3448,13 +3608,16 @@ public class TunnelPool {
     /**
      * Fallback prune for non-server pools: when only GOOD tunnels remain
      * to prune, mark the soonest-expiring GOOD tunnels for early expiry,
-     * skipping tunnels actively carrying traffic.
+     * skipping tunnels that are carrying traffic or advertised.
      *
      * @param toRemove list the early-expired tunnels are added to
      * @param toPrune how many tunnels still need pruning
      * @param now current time in ms
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, from {@link #newestPairedRealTraffic()}
      */
-    private void pruneExcessGoodTunnels(List<TunnelInfo> toRemove, int toPrune, long now) {
+    private void pruneExcessGoodTunnels(List<TunnelInfo> toRemove, int toPrune, long now,
+                                        long pairTraffic) {
         List<TunnelInfo> goodTunnels = new ArrayList<>();
         for (TunnelInfo info : _tunnels) {
             if (!toRemove.contains(info) && info.getTestStatus() == TunnelTestStatus.GOOD &&
@@ -3465,8 +3628,8 @@ public class TunnelPool {
         goodTunnels.sort(EXPIRATION_COMPARATOR);
         for (TunnelInfo info : goodTunnels) {
             if (toPrune <= 0) break;
-            // Don't prune if tunnel is actively carrying traffic
-            if (((PooledTunnelCreatorConfig) info).isRecentlyActive()) {continue;}
+            // A tunnel moving data, or advertised to the network, stays put
+            if (inActiveUse(info, pairTraffic, now)) {continue;}
             scheduleEarlyExpiry((PooledTunnelCreatorConfig) info, now, 0, true);
             toRemove.add(info);
             toPrune--;
@@ -3479,10 +3642,10 @@ public class TunnelPool {
      * <p>Counts tunnels with at least {@link #LEASE_MIN_REMAINING_MS} of life
      * left -- the same bar {@code selectLeaseTunnels} applies -- and prunes the
      * soonest-expiring offenders until that many advertiseable tunnels remain, or
-     * there is nothing left to give. Tunnels that are {@code isRecentlyActive()}
-     * are never pruned: they may still be carrying client data, and evicting
-     * those to gain fresher replacements would trade LeaseSet lifetime for a data
-     * path outage, which is the worse failure.
+     * there is nothing left to give. A tunnel that is carrying client data, or
+     * that the published LeaseSet still names, is never pruned unless it is
+     * genuinely out of service: evicting one to gain a fresher replacement would
+     * trade a live data path for LeaseSet lifetime, which is the worse failure.
      * <p>Deliberately one-sided. This only ever gives up tunnels that cannot be
      * advertised; it never raises the target itself, so a pool already stocked
      * with fresh tunnels is left alone.
@@ -3490,10 +3653,14 @@ public class TunnelPool {
      * @param toRemove accumulates pruned tunnels, never null
      * @param leaseSurge how many advertiseable tunnels are needed
      * @param now current time in ms
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, from {@link #newestPairedRealTraffic()}
      * @since 0.9.71+
      */
-    private void pruneForLeaseSurge(List<TunnelInfo> toRemove, int leaseSurge, long now) {
-        List<TunnelInfo> candidates = leaseSurgeCandidates(_tunnels, toRemove, now);
+    private void pruneForLeaseSurge(List<TunnelInfo> toRemove, int leaseSurge, long now,
+                                    long pairTraffic) {
+        List<TunnelInfo> candidates =
+            leaseSurgeCandidates(_tunnels, toRemove, _cachedLeaseSet, pairTraffic, now);
         int advertiseable = countLeaseViableTunnels(_tunnels, toRemove, now);
         if (advertiseable >= leaseSurge || candidates.isEmpty()) {return;}
         // Soonest expiry first: the least useful tunnels are the ones closest to
@@ -3511,7 +3678,8 @@ public class TunnelPool {
     /**
      * Tunnels a lease surge may schedule for early expiry: GOOD, past the lease
      * admission floor (so they can no longer be advertised), not already being
-     * pruned, and not recently active.
+     * pruned, and not a live data path or an advertised lease unless they are
+     * genuinely out of service.
      * <p>Split out from {@link #pruneForLeaseSurge} as a pure function because
      * this is the decision that can remove a tunnel from the pool, and it needs
      * to be testable without standing up a populated pool. Soonest-expiry-first
@@ -3519,12 +3687,17 @@ public class TunnelPool {
      *
      * @param tunnels the pool's tunnels
      * @param toRemove already-scheduled prunes, excluded
+     * @param published the LeaseSet this pool last published, null for a pool
+     *                  that publishes none
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, 0 when it never has
      * @param now current time in ms
      * @return prunable tunnels, in pool order
      * @since 0.9.71+
      */
     static List<TunnelInfo> leaseSurgeCandidates(List<TunnelInfo> tunnels,
-                                                  List<TunnelInfo> toRemove, long now) {
+                                                  List<TunnelInfo> toRemove, LeaseSet published,
+                                                  long pairTraffic, long now) {
         long viable = now + LEASE_MIN_REMAINING_MS;
         List<TunnelInfo> candidates = new ArrayList<>();
         if (tunnels == null) {return candidates;}
@@ -3532,10 +3705,12 @@ public class TunnelPool {
             if (info == null || toRemove.contains(info)) {continue;}
             if (info.getTestStatus() != TunnelTestStatus.GOOD
                 || !(info instanceof PooledTunnelCreatorConfig)) {continue;}
-            if (info.getExpiration() < viable
-                && !((PooledTunnelCreatorConfig) info).isRecentlyActive()) {
-                candidates.add(info);
+            if (info.getExpiration() >= viable) {continue;}
+            if (!trulyDead(info, now) &&
+                (carriesTraffic(info, pairTraffic, now) || isAdvertisedLease(info, published))) {
+                continue;
             }
+            candidates.add(info);
         }
         return candidates;
     }
@@ -6938,7 +7113,8 @@ public class TunnelPool {
         if (publishedGateways == null) {return;}
         long now = _context.clock().now();
         int latencyThreshold = _context.getProperty("router.latencyBuildThreshold", 1500);
-        List<TunnelInfo> toRemove = collectNonPublishedTunnels(publishedGateways, latencyThreshold, now);
+        List<TunnelInfo> toRemove =
+            collectNonPublishedTunnels(publishedGateways, latencyThreshold, now, newestPairedRealTraffic());
         if (toRemove.isEmpty()) {return;}
         // Collapse guard: never prune if it would leave the pool below target.
         // Non-published tunnels are valid backups — they carry data and can be
@@ -6996,15 +7172,18 @@ public class TunnelPool {
      * @param latencyThreshold ms above which a non-published tunnel is too slow to
      *                         keep
      * @param now the current time in ms, from the router's clock
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, from {@link #newestPairedRealTraffic()}
      * @return the tunnels to prune, empty when every candidate is published or fresh
      */
-    private List<TunnelInfo> collectNonPublishedTunnels(Set<Hash> publishedGateways, int latencyThreshold, long now) {
+    private List<TunnelInfo> collectNonPublishedTunnels(Set<Hash> publishedGateways, int latencyThreshold,
+                                                        long now, long pairTraffic) {
         List<TunnelInfo> toRemove = new ArrayList<>();
         _tunnelsLock.lock();
         try {
             for (int i = 0; i < _tunnels.size(); i++) {
                 TunnelInfo t = _tunnels.get(i);
-                if (isPruneCandidate(t, publishedGateways, now, latencyThreshold)) {
+                if (isPruneCandidate(t, publishedGateways, now, latencyThreshold, pairTraffic)) {
                     toRemove.add(t);
                 }
             }
@@ -7014,21 +7193,28 @@ public class TunnelPool {
 
     /**
      * Whether the tunnel should be pruned: near expiry or slower than the
-     * latency threshold, not fresh, not UNTESTED, and not published in the
-     * current LeaseSet.
+     * latency threshold, not fresh, not UNTESTED, not carrying traffic, and not
+     * published in the current LeaseSet.
      *
      * @param t the tunnel under consideration
      * @param publishedGateways the gateways named by the published LeaseSet
      * @param now the current time in ms, from the router's clock
      * @param latencyThreshold ms above which the tunnel counts as too slow to keep
+     * @param pairTraffic when this destination last moved data in either
+     *                    direction, from {@link #newestPairedRealTraffic()}
      * @return true if the tunnel should be pruned
      */
-    private boolean isPruneCandidate(TunnelInfo t, Set<Hash> publishedGateways, long now, int latencyThreshold) {
+    private boolean isPruneCandidate(TunnelInfo t, Set<Hash> publishedGateways, long now,
+                                     int latencyThreshold, long pairTraffic) {
         if (t.getTunnelFailed()) return false;
         if (t.getLength() <= 1) return false;
         long timeLeft = t.getExpiration() - now;
         if (timeLeft > PRUNE_KEEP_IF_FRESH_MS) {return false;}
         if (t.getTestStatus() == TunnelTestStatus.UNTESTED) {return false;}
+        // Not published, but still the path a live session is using: this prune
+        // removes tunnels outright, not early, so a busy one goes straight out
+        // from under the transfer.
+        if (carriesTraffic(t, pairTraffic, now)) {return false;}
         Hash gw = t.getPeer(0);
         if (gw == null) return false;
         if (publishedGateways.contains(gw)) {

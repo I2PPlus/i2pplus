@@ -202,7 +202,7 @@ public class TunnelPoolLeaseSurgeTest {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
         List<TunnelInfo> tunnels = list(config(9 * MINUTE, TunnelTestStatus.GOOD));
         assertTrue("an advertiseable tunnel must never be pruned",
-                   TunnelPool.leaseSurgeCandidates(tunnels, new ArrayList<>(),
+                   TunnelPool.leaseSurgeCandidates(tunnels, new ArrayList<>(), null, 0,
                                                    _ctx.clock().now()).isEmpty());
     }
 
@@ -213,7 +213,8 @@ public class TunnelPoolLeaseSurgeTest {
         TunnelCreatorConfig dying = config(30 * 1000L, TunnelTestStatus.GOOD);
         List<TunnelInfo> tunnels = list(dying);
         List<TunnelInfo> prunable =
-            TunnelPool.leaseSurgeCandidates(tunnels, new ArrayList<>(), _ctx.clock().now());
+            TunnelPool.leaseSurgeCandidates(tunnels, new ArrayList<>(), null, 0,
+                                            _ctx.clock().now());
         assertEquals(1, prunable.size());
         assertEquals(dying, prunable.get(0));
     }
@@ -228,7 +229,7 @@ public class TunnelPoolLeaseSurgeTest {
         TunnelCreatorConfig viable = config(9 * MINUTE, TunnelTestStatus.GOOD);
         TunnelCreatorConfig dying = config(20 * 1000L, TunnelTestStatus.GOOD);
         List<TunnelInfo> prunable = TunnelPool.leaseSurgeCandidates(
-            list(viable, dying), new ArrayList<>(), _ctx.clock().now());
+            list(viable, dying), new ArrayList<>(), null, 0, _ctx.clock().now());
         assertEquals(1, prunable.size());
         assertEquals(dying, prunable.get(0));
     }
@@ -239,7 +240,7 @@ public class TunnelPoolLeaseSurgeTest {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
         List<TunnelInfo> tunnels = list(config(20 * 1000L, TunnelTestStatus.UNTESTED));
         assertTrue("an UNTESTED tunnel is not prunable by a lease surge",
-                   TunnelPool.leaseSurgeCandidates(tunnels, new ArrayList<>(),
+                   TunnelPool.leaseSurgeCandidates(tunnels, new ArrayList<>(), null, 0,
                                                    _ctx.clock().now()).isEmpty());
     }
 
@@ -250,21 +251,25 @@ public class TunnelPoolLeaseSurgeTest {
         TunnelCreatorConfig dying = config(20 * 1000L, TunnelTestStatus.GOOD);
         List<TunnelInfo> toRemove = new ArrayList<>();
         toRemove.add(dying);
-        assertTrue(TunnelPool.leaseSurgeCandidates(list(dying), toRemove,
+        assertTrue(TunnelPool.leaseSurgeCandidates(list(dying), toRemove, null, 0,
                                                    _ctx.clock().now()).isEmpty());
     }
 
     /**
      * A tunnel carrying traffic is never sacrificed for a fresher one. This is
      * the counterpart to {@link #unviableIdleGoodTunnelIsPrunable}: same
-     * expiration, same status, but recently active, so it stays.
+     * expiration, same status, but bytes of its own within the hold window, so
+     * it stays. The selection stamp the surge used to read says nothing here -
+     * a streaming session picks its tunnel once and then keeps the same stamp
+     * for minutes.
      */
     @Test
     public void recentlyActiveTunnelsAreNeverPruned() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
         TunnelCreatorConfig busy = config(20 * 1000L, TunnelTestStatus.GOOD, false);
+        busy.recordRealTraffic();
         assertTrue("a tunnel carrying traffic must not be pruned by a lease surge",
-                   TunnelPool.leaseSurgeCandidates(list(busy), new ArrayList<>(),
+                   TunnelPool.leaseSurgeCandidates(list(busy), new ArrayList<>(), null, 0,
                                                    _ctx.clock().now()).isEmpty());
     }
 
