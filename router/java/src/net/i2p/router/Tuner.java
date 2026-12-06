@@ -9489,7 +9489,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double failLifetime = getAdditionalStat(_context, "transport.sendMessageFailureLifetime");
 
             boolean congested = !Double.isNaN(failLifetime) && failLifetime > 8000;
-            boolean highRTT = !Double.isNaN(observed) && observed > 7000;
+            // Against the live clamp, not a fixed 7000 ms. stream.rtt is the
+            // smoothed value ConnectionOptions.clampRttSample() reins in to
+            // i2p.streaming.maxRtt, whose own floor is 5000 ms, so a threshold
+            // above the clamp is unsatisfiable and this branch - the only one
+            // that lifts a ceiling already pinned at its rttFloor() - never
+            // fires. See MaxRTOParam, which had the same defect.
+            boolean highRTT = rttPinnedToClamp(observed, rttClampMs());
             boolean highDups = isStreamLossy(lossRate);
             boolean inefficientAck = !Double.isNaN(sendsBeforeAck) && sendsBeforeAck > 8;
 
@@ -9538,7 +9544,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            // observed = udp.sendConfirmTime (ms, actual network RTT)
+            // observed = stream.rtt (ms, smoothed end-to-end streaming RTT;
+            //            udp.sendConfirmTime only as the fallback in getObservedRTT())
             // Cross-refs: stream.con.sendDuplicateSize (retransmit volume),
             //             stream.con.lifetimeSendWindowSize (connection health),
             //             transport.sendMessageFailureLifetime (congestion)
@@ -9547,7 +9554,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double failLifetime = getAdditionalStat(_context, "transport.sendMessageFailureLifetime");
 
             boolean congested = !Double.isNaN(failLifetime) && failLifetime > 8000;
-            boolean highRTT = !Double.isNaN(observed) && observed > 7000;
+            // Against the live clamp, as in MaxRTOParam and MaxResendDelayParam -
+            // stream.rtt cannot exceed i2p.streaming.maxRtt, so a fixed 7000 ms
+            // threshold is unsatisfiable once that clamp sits on its 5000 ms floor.
+            boolean highRTT = rttPinnedToClamp(observed, rttClampMs());
             boolean retransmitsWorking = !Double.isNaN(lossRate) && lossRate > 0;
             boolean healthyWindow = !Double.isNaN(lifetimeWindowSize) && lifetimeWindowSize > 32;
 
@@ -9951,15 +9961,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         if (current >= defaultValue - 1 && current <= defaultValue + 1 &&
             !dropping && !congested && !collapsed && networkHealthy &&
             !(strongGrowth && retransmitLow) &&
-            !(current > defaultValue && observed > 8000))
+            !(current > defaultValue && rttPinnedToClamp(observed, rttClampMs())))
             return current;
 
         // Completed streams slow + windows small = increase ramp (need faster ramp)
         if (streamsSlow && windowsSmall && !dropping && !congested && !collapsed && retransmitLow)
             return Math.min(max, current + step);
 
-        // Above default: decrease if RTT is high OR network unhealthy
-        if (current > defaultValue && (observed > 8000 || !networkHealthy))
+        // Above default: decrease if RTT is high OR network unhealthy. "High" is
+        // measured against the live i2p.streaming.maxRtt, not a fixed 8000 ms:
+        // stream.rtt is clamped to that value and the clamp's floor is 5000 ms,
+        // so the fixed test was never true and a pinned, slow path kept the
+        // aggressive ramp. Same defect as MaxRTOParam's old threshold.
+        if (current > defaultValue && (rttPinnedToClamp(observed, rttClampMs()) || !networkHealthy))
             return Math.max(recoveryFloor, current - step);
 
         return current;

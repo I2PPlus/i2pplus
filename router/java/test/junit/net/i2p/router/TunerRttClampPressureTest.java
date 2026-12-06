@@ -7,8 +7,9 @@ import org.junit.Test;
 
 /**
  * Tests the pure predicate {@link Tuner#rttPinnedToClamp}, used by the
- * {@code i2p.streaming.maxRtt} and {@code i2p.streaming.maxRTO} parameters in
- * place of a fixed "RTT above 7000 ms" test.
+ * {@code i2p.streaming.maxRtt}, {@code maxRTO}, {@code maxResendDelay},
+ * {@code maxRetransmissions} and slow-start growth parameters in place of a
+ * fixed "RTT above 7000 ms" or "above 8000 ms" test.
  *
  * <p>{@code ConnectionOptions.clampRttSample()} reins every RTT sample to
  * {@code i2p.streaming.maxRtt} before it enters the smoother, and
@@ -39,6 +40,24 @@ public class TunerRttClampPressureTest {
 
     /** The threshold the two parameters used before this predicate. */
     private static final int OLD_THRESHOLD = 7000;
+
+    /** The parameters whose observed stat is the clamped streaming RTT. */
+    private static final String[] CEILING_PARAMS = {
+        "MaxRTOParam", "MaxResendDelayParam", "MaxRetransmissionsParam",
+    };
+
+    /** The call that replaces a fixed threshold with the live clamp. */
+    private static final String CLAMP_CALL =
+        "rttPinnedToClamp(observed, rttClampMs())";
+
+    /** A fixed millisecond threshold applied to the observed stat. */
+    private static final java.util.regex.Pattern FIXED_THRESHOLD =
+        java.util.regex.Pattern.compile("observed\\s*>\\s*([0-9]+)");
+
+    /** Where a parameter class body begins in Tuner.java. */
+    private static final java.util.regex.Pattern PARAM_CLASS =
+        java.util.regex.Pattern.compile(
+            "\n    (?:private )?class \\w+Param extends BaseParam");
 
     /**
      * The clamp as streaming applies it: a positive clamp caps the sample.
@@ -132,5 +151,117 @@ public class TunerRttClampPressureTest {
         assertTrue(Tuner.rttPinnedToClamp(clamped(8000, clamp), clamp));
         assertTrue(Tuner.rttPinnedToClamp(justUnder, clamp));
         assertFalse(Tuner.rttPinnedToClamp(justUnder - 100, clamp));
+    }
+
+    /**
+     * Every Tuner parameter whose observed stat is {@code stream.rtt} must test
+     * RTT pressure against the live clamp, never against a fixed number of
+     * milliseconds.
+     * <p>{@code stream.rtt} is the smoothed value {@code clampRttSample()}
+     * reins in to {@code i2p.streaming.maxRtt}, and that clamp's own floor is
+     * 5000 ms, so a threshold above the clamp is unsatisfiable for the whole
+     * life of the router once the tighten branch has pulled the clamp down.
+     * Four parameters carried that dead comparison: {@code MaxRTOParam} was
+     * fixed first, and {@code MaxResendDelayParam},
+     * {@code MaxRetransmissionsParam} and {@code SlowStartGrowthParam} were
+     * left behind, reading a ceiling pinned at its floor - measured live at
+     * 2856 ms against a 20000 ms default. This scan is what keeps the next one
+     * from being written the same way.
+     * <p>Parameters reading a raw, unclamped sample - {@code initialRTT.in} and
+     * {@code initialRTT.out} record the sample before the smoother, so they can
+     * exceed the clamp - are deliberately not covered.
+     */
+    @Test
+    public void streamRttParamsTestAgainstTheClamp() {
+        String src = tunerSource();
+        if (src == null) {return;} // source tree not present; nothing to check
+        int checked = 0;
+        for (String block : paramBlocks(src)) {
+            if (!block.contains("\"stream.rtt\", _context")) {continue;}
+            checked++;
+            assertNoFixedRttThreshold(block);
+        }
+        // The scan is worthless if it silently matches nothing.
+        assertTrue("no stream.rtt parameter blocks found - the scan broke",
+                   checked >= 3);
+    }
+
+    /**
+     * The ceiling parameters a pinned RTT is meant to raise all call the
+     * clamp-pressure predicate. A parameter that stops calling it has gone back
+     * to a threshold its own stat cannot reach.
+     */
+    @Test
+    public void theCeilingParamsCallTheClampPredicate() {
+        String src = tunerSource();
+        if (src == null) {return;}
+        for (String name : CEILING_PARAMS) {
+            String block = paramBlock(src, name);
+            assertTrue(name + " not found", block != null);
+            assertTrue(name + " does not test the live clamp",
+                       block.contains(CLAMP_CALL));
+        }
+    }
+
+    /**
+     * A parameter reading the clamped stat may compare it only to a threshold
+     * the stat can actually reach.
+     *
+     * @param block one parameter class body, as read from Tuner.java
+     */
+    private static void assertNoFixedRttThreshold(String block) {
+        java.util.regex.Matcher m = FIXED_THRESHOLD.matcher(block);
+        while (m.find()) {
+            int threshold = Integer.parseInt(m.group(1));
+            String why = "observed > " + threshold + " is above the ";
+            assertTrue(why + CLAMP_FLOOR + " ms clamp floor",
+                       threshold <= CLAMP_FLOOR);
+        }
+    }
+
+    /**
+     * @return the Tuner source, or null when the source tree is not present
+     */
+    private static String tunerSource() {
+        java.io.File f = new java.io.File(
+            "router/java/src/net/i2p/router/Tuner.java");
+        if (!f.isFile()) {return null;}
+        try {
+            return new java.util.Scanner(f, "UTF-8").useDelimiter("\\A").next();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Split the Tuner source into one block per parameter class.
+     *
+     * @param src the whole Tuner source
+     * @return the parameter class bodies, in file order
+     */
+    private static java.util.List<String> paramBlocks(String src) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        java.util.List<Integer> starts = new java.util.ArrayList<>();
+        java.util.regex.Matcher m = PARAM_CLASS.matcher(src);
+        while (m.find()) {starts.add(m.start());}
+        for (int i = 0; i < starts.size(); i++) {
+            int end = i + 1 < starts.size() ? starts.get(i + 1) : src.length();
+            out.add(src.substring(starts.get(i), end));
+        }
+        return out;
+    }
+
+    /**
+     * @param src the whole Tuner source
+     * @param name the parameter class name, without the enclosing class
+     * @return that parameter's block, or null when it is not in the file
+     */
+    private static String paramBlock(String src, String name) {
+        for (String block : paramBlocks(src)) {
+            if (block.contains("class " + name + " extends BaseParam")) {
+                return block;
+            }
+        }
+        return null;
     }
 }
