@@ -224,6 +224,15 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     private static volatile int maxRTO = 8000;
 
     /**
+     * Highest any RTO ceiling may reach, in ms — the ceiling the setters apply and
+     * the bound {@link #rtoCeilingFor(int, int)} holds a path's own RTT evidence
+     * inside, so one pathological sample cannot make a timer unbounded.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_RTO_CEILING_MS = 60000;
+
+    /**
      * Ceiling the RTO backoff in {@link #doubleRTO} may reach.
      * @return the max RTO in ms
      * @since 0.9.70+
@@ -244,7 +253,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      * @since 0.9.70+
      */
     public static void setMaxRTO(int val) {
-        maxRTO = Math.max(1000, Math.min(60000, val));
+        maxRTO = Math.max(1000, Math.min(MAX_RTO_CEILING_MS, val));
     }
 
     /**
@@ -335,11 +344,6 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
             minResendDelay = maxResendDelay;
     }
 
-    /**
-     * Instance-scoped view of the effective global RTO backoff ceiling.
-     * @return the max RTO in ms
-     */
-    private int getMaxRTO() { return effectiveMaxRTO(); }
     /**
      * Instance-scoped view of the global minimum resend delay.
      * @return the min resend delay in ms
@@ -1312,7 +1316,49 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
             break;
         }
 
-        _retransmitTimeout = clampRto(_retransmitTimeout, getMinResendDelay(), getMaxResendDelay());
+        _retransmitTimeout = clampRto(_retransmitTimeout, getMinResendDelay(),
+                                      rtoCeilingFor(getMaxResendDelay(), pathRttCeilingMs()));
+    }
+
+    /**
+     * The round trip this connection's own evidence says it has, with headroom:
+     * one and a half smoothed RTTs, the same factor the first-sample RTO uses.
+     * <p>Headroom, not the full RFC 6298 figure: the ceiling is being raised
+     * because the path's round trip exceeds it, and a deviation term is not a
+     * round trip. A wild deviation must not lift a router-wide ceiling on its own.
+     *
+     * @return the RTT with headroom in ms, or -1 when the connection has measured
+     *         no RTT yet
+     */
+    private int pathRttCeilingMs() {
+        int rtt = _smoothedRtt;
+        return rtt > 0 ? rtt + rtt / 2 : -1;
+    }
+
+    /**
+     * Ceiling for a connection's retransmit timers: the global one, raised to what
+     * this connection's own RTT asks for if the global ceiling is below that.
+     * <p>A ceiling under one round trip retransmits a healthy stream: measured on a
+     * live router, the ceiling sat at 2147ms on a path whose RTT was 2191ms, so
+     * every backed-off resend fired before the ACK it was waiting for could return,
+     * and each spurious resend added to the head-of-line pressure that raised the
+     * RTT in the first place. The global ceiling is a router-wide number taken from
+     * an aggregate stat; it cannot know this path.
+     * <p>The raise is bounded by {@link #MAX_RTO_CEILING_MS}, the same ceiling the
+     * setters apply, so one pathological sample cannot make a timer unbounded. A
+     * configured ceiling above that is left alone - the bound is on the raise, not
+     * on what the operator set.
+     *
+     * @param globalCeilingMs the configured ceiling for this timer, in ms
+     * @param rttHeadroomMs the connection's RTT with headroom, from
+     *                      {@link #pathRttCeilingMs()}; &lt;= 0 means no evidence
+     *                      and leaves the global ceiling alone
+     * @return the ceiling to clamp this connection's timers to
+     * @since 0.9.72+
+     */
+    static int rtoCeilingFor(int globalCeilingMs, int rttHeadroomMs) {
+        if (rttHeadroomMs <= 0) {return globalCeilingMs;}
+        return Math.max(globalCeilingMs, Math.min(rttHeadroomMs, MAX_RTO_CEILING_MS));
     }
 
     /**
@@ -1332,7 +1378,10 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         }
         _lastRtoDoubleTime = now;
         int doubled = _retransmitTimeout * rtoMultiplier / 100;
-        int mrto = getMaxRTO();
+        // The ceiling is the global one raised to this path's own RTT evidence: a
+        // backoff capped under one round trip retransmits a healthy stream, and
+        // the aggregate stat the global ceiling comes from cannot know this path.
+        int mrto = rtoCeilingFor(effectiveMaxRTO(), pathRttCeilingMs());
         // Never let a backoff shrink the timer: the effective ceiling can sit
         // below an RTO that computeRTO() already reached from a real RTT sample,
         // so a plain clamp here would take an already-large RTO (e.g. 13500) down
