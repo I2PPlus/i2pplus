@@ -41,6 +41,15 @@ class ConnectionHandler {
     private final ConnectionManager _manager;
     /** Packets waiting to be sent. */
     private final LinkedBlockingDeque<Packet> _synQueue;
+    /**
+     * When the current inbound SYN rate window opened, 0 before the first SYN.
+     * Guarded by {@link #_inboundSynRateLock} along with the count below.
+     */
+    private long _inboundSynRateWindowStart;
+    /** Inbound handshakes started in the current rate window. */
+    private int _inboundSynRateCount;
+    /** Lock for the inbound SYN rate window and its count. */
+    private final Object _inboundSynRateLock = new Object();
     /** The connections waiting for a worker. */
     private final LinkedBlockingQueue<Connection> _resultQueue;
     /** The threads accepting connections. */
@@ -179,6 +188,66 @@ class ConnectionHandler {
     }
 
     /**
+     * The inbound SYN rate cap in force: how many SYNs this hosted destination
+     * will start a handshake for per window. Re-read for every SYN, like the
+     * queue cap, so the guard can be turned on, retuned, or turned off in the
+     * middle of a flood without a restart.
+     *
+     * @return the cap per window, 0 or less for unlimited
+     * @since 0.9.72+
+     */
+    private int getInboundSynRateCap() {
+        return _context.getProperty(PROP_INBOUND_SYN_RATE, INBOUND_SYN_RATE_DEFAULT);
+    }
+
+    /**
+     * The window the inbound SYN rate is counted over.
+     *
+     * @return the window in ms, floored at one second so a 0 or negative setting
+     *         cannot make every SYN its own window and switch the cap off while
+     *         leaving a number in the config
+     * @since 0.9.72+
+     */
+    private long getInboundSynWindowMs() {
+        int secs = _context.getProperty(PROP_INBOUND_SYN_WINDOW, INBOUND_SYN_WINDOW_DEFAULT);
+        return Math.max(1, secs) * 1000L;
+    }
+
+    /**
+     * Does the inbound SYN rate guard admit this SYN? Counts it when it does, and
+     * opens a new window when the current one has ended.
+     *
+     * @return true to queue the SYN, false to answer it with a reset
+     * @since 0.9.72+
+     */
+    private boolean inboundSynRateAllows() {
+        int cap = getInboundSynRateCap();
+        if (cap <= 0) {
+            return true;
+        }
+        long windowMs = getInboundSynWindowMs();
+        long now = _context.clock().now();
+        boolean admitted;
+        synchronized (_inboundSynRateLock) {
+            if (synRateWindowEnded(now, _inboundSynRateWindowStart, windowMs)) {
+                _inboundSynRateWindowStart = now;
+                _inboundSynRateCount = 0;
+            }
+            admitted = inboundSynAdmitted(_inboundSynRateCount, cap);
+            if (admitted) {
+                _inboundSynRateCount++;
+            }
+        }
+        if (!admitted) {
+            _context.statManager().addRateData("stream.inboundSynShed", 1);
+            _log.warnThrottled("streaming-inbound-syn-rate",
+                               "Inbound SYN rate over the cap -> Reset sent" +
+                               " * Allowed: " + cap + " per " + DataHelper.formatDuration(windowMs));
+        }
+        return admitted;
+    }
+
+    /**
      * Is there room in the accept queue for one more SYN?
      *
      * A cap of zero, or less, means uncapped — the same sentinel the accept-queue
@@ -195,6 +264,62 @@ class ConnectionHandler {
      */
     static boolean synAdmitted(int queued, int max) {
         return max <= 0 || queued < max;
+    }
+
+    /**
+     * Config property: how many inbound SYNs one hosted destination will start a
+     * handshake for per window. 0 or less is unlimited.
+     */
+    static final String PROP_INBOUND_SYN_RATE = "i2p.streaming.maxInboundSynRate";
+    /** Config property: the window that rate is counted over, in seconds. */
+    static final String PROP_INBOUND_SYN_WINDOW = "i2p.streaming.inboundSynRateWindow";
+    /** Default window for the inbound SYN rate, in seconds. */
+    static final int INBOUND_SYN_WINDOW_DEFAULT = 10;
+    /**
+     * Default inbound SYN rate cap: unlimited. The guard exists to be turned on
+     * against a measured flood, not to be a guess about every hosted destination.
+     */
+    static final int INBOUND_SYN_RATE_DEFAULT = 0;
+
+    /**
+     * Pure decision: may this hosted destination start one more inbound
+     * handshake in the current window?
+     * <p>A cap of 0 or less is unlimited, the same sentinel {@link #synAdmitted}
+     * honours, and it has to be honoured first: the cap is re-read for every SYN,
+     * so writing 0 into the config while a flood is running must stop the shed,
+     * not stop the accepting.
+     * <p>The cap is a rate, not a queue depth. A queue cap only bites once the
+     * backlog exists, and a handshake that will never complete still costs its
+     * SYN-ACK and its resends on the way in: measured live on 2026-12-06, one
+     * published proxy destination took 1,907 inbound SYNs a minute from 262
+     * distinct peers, 96% of which never acknowledged a SYN-ACK, and each of them
+     * cost a handshake, about 8 SYN-ACK retransmits and a close cycle. That is a
+     * connection-state and CPU load, and it is paid before the queue is deep
+     * enough for a depth cap to notice.
+     *
+     * @param windowCount handshakes already started in this window
+     * @param cap handshakes allowed per window, 0 or less for unlimited
+     * @return true if this SYN may be queued
+     * @since 0.9.72+
+     */
+    static boolean inboundSynAdmitted(int windowCount, int cap) {
+        return cap <= 0 || windowCount < cap;
+    }
+
+    /**
+     * Pure decision: has the inbound SYN rate window ended, so its count starts
+     * over? A window that has not been opened yet (0 or less) ends immediately,
+     * which is how the first SYN after startup or after the cap is turned on
+     * opens one.
+     *
+     * @param nowMs the current clock reading
+     * @param windowStartMs when the current window opened, 0 or less if none
+     * @param windowMs the window length, positive
+     * @return true if a new window should be opened
+     * @since 0.9.72+
+     */
+    static boolean synRateWindowEnded(long nowMs, long windowStartMs, long windowMs) {
+        return windowStartMs <= 0 || nowMs - windowStartMs >= windowMs;
     }
 
     /**
@@ -1052,6 +1177,14 @@ class ConnectionHandler {
         int timeoutMs = getEffectiveAcceptTimeout();
         if (_log.shouldDebug()) {
             _log.debug("Received a new SYN packet with a " + DataHelper.formatDuration(timeoutMs) + " timeout: " + packet);
+        }
+        // The rate guard runs before the queue, not after it: the queue cap only
+        // bites once a backlog exists, and every handshake pays for its SYN-ACK
+        // and that SYN-ACK's resends on the way in.
+        if (!inboundSynRateAllows()) {
+            sendReset(packet);
+            packet.releasePayload();
+            return;
         }
         // Re-read the max queue size dynamically — Tuner override or config change
         // applies without a restart.

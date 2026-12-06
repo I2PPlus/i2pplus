@@ -458,8 +458,7 @@ class ConnectionManager {
      *
      * @param fromPool true when the connect comes from the connection pool
      * @param skipRequested true when the caller asked this connect to ignore the
-     *                      cooldown, see
-     *                      {@link net.i2p.client.streaming.I2PSocketOptions#PROP_SKIP_CONNECT_COOLDOWN}
+     *                      cooldown, see {@code i2p.streaming.skipConnectCooldown}
      * @return true when the cooldown gate should be consulted
      * @since 0.9.72+
      */
@@ -2022,6 +2021,10 @@ class ConnectionManager {
         // Stats for Connection
         _context.statManager().createRequiredRateStat("stream.con.windowSizeAtCongestion", "Size of our send window when we send a dup", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
         _context.statManager().createRateStat("stream.connectionReceived", "Number of stream connections received", "Stream", RATES);
+        // Published by ConnectionHandler when the per-destination inbound SYN rate
+        // guard sheds a handshake. Read beside stream.connectionReceived to tell a
+        // flood being shed from a flood being answered.
+        _context.statManager().createRateStat("stream.inboundSynShed", "Inbound SYNs reset by the per-destination rate cap", "Stream", RATES);
         // Published by ConnectionHandler on each SYN sample-window rollover; read by the
         // Tuner (stream.con.synExpireRate) to tell latency-bound accept stalls (high
         // expire rate) from genuinely parallelizable load.
