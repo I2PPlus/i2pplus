@@ -4261,7 +4261,7 @@ public class TunnelPool {
         long expireAfter = now + LEASE_MIN_REMAINING_MS;
 
         boolean hasGood = hasGoodTunnel(tunnels, expireAfter);
-        LeaseTunnels selection = collectLeaseTunnels(tunnels, expireAfter, hasGood, wanted, now);
+        LeaseTunnels selection = collectLeaseTunnels(tunnels, expireAfter, hasGood, now);
 
         // Sort by quality — freshest first, then lowest latency, then fewest
         // failures — so the LeaseSet holds the best tunnels available.
@@ -4428,22 +4428,20 @@ public class TunnelPool {
      * stress, and collapse overrides must never expose the router directly.
      * <p>A tunnel whose local transport session has been gone past the health
      * grace is held back last, not first: its lease is the one thing a peer can
-     * still be sending into, and withholding it is only better than advertising
-     * it when the set stays reachable without it. So the hold-back runs only
-     * while the live tunnels already reach {@link #usableLeaseMinimum(int)}, and
-     * otherwise the session-lost tunnels are advertised as before.
+     * still be sending into, and a peer chooses one lease at random, so a dead
+     * lease in a set that has a live one costs connects rather than buying
+     * redundancy. So the hold-back runs whenever the set already has a live
+     * lease, and only a set with none advertises a session-lost tunnel at all.
      *
      * @param tunnels the pool's tunnels
      * @param expireAfter the earliest expiration a tunnel may have to be advertised
      * @param hasGoodTunnel whether the pool holds a GOOD tunnel, which decides
      *                      whether UNTESTED tunnels qualify
-     * @param wantedLeases how many leases this set is being assembled for, the
-     *                     bar the session hold-back is measured against
      * @param now current time in ms, for the session-loss grace
      * @return the tunnels to build the LeaseSet from, never null
      */
     private LeaseTunnels collectLeaseTunnels(List<TunnelInfo> tunnels, long expireAfter,
-                                             boolean hasGoodTunnel, int wantedLeases, long now) {
+                                             boolean hasGoodTunnel, long now) {
         TunnelInfo zeroHopTunnel = null;
         List<TunnelInfo> goodTunnels = new ArrayList<>();
         List<TunnelInfo> sessionLost = new ArrayList<>();
@@ -4478,7 +4476,7 @@ public class TunnelPool {
             goodTunnels.add(tunnel);
         }
         if (!sessionLost.isEmpty()) {
-            if (withholdDeadLease(goodTunnels.size(), wantedLeases)) {
+            if (withholdDeadLease(goodTunnels.size())) {
                 rejected.merge(LeaseRejection.NO_SESSION, sessionLost.size(), Integer::sum);
                 _context.statManager().addRateData(STAT_LEASESET_NO_SESSION, sessionLost.size());
             } else {
@@ -5112,20 +5110,28 @@ public class TunnelPool {
     /**
      * Whether a lease whose local hop session is gone may be left out of the
      * LeaseSet, given how many live leases the set already carries.
-     * <p>Withholding is only a win if the destination stays reachable without
-     * the dead lease. At or above {@link #usableLeaseMinimum(int)} it is: the
-     * peers get a set of tunnels that can actually answer, instead of one that
-     * quietly drops a third of their sends. Below it the choice is between a
-     * lease that may not deliver and a set almost nobody can reach at all, and
-     * the set that can be reached wins.
+     * <p>A peer chooses one lease from the set at random, so every dead lease
+     * added to a set that already has a live one is a connect flipped against
+     * the destination: one live lease out of four answers a quarter of the
+     * sends, while one live lease alone answers all of them. Padding below the
+     * target therefore costs reachability rather than buying it, and the only
+     * case where a dead lease is worth publishing is a set with no live lease
+     * at all, where the choice is between a lease that may not deliver and a
+     * destination nobody can reach. Measured on a live router: a proxy pool
+     * published a set whose leases had no session to their local hop, and 34
+     * SYNs reached the far end of the path with no SYN-ACK coming back for
+     * eight minutes while the pool's own tunnels were rebuilt inside a minute.
+     * <p>The pool's drop decision keeps the older, looser floor
+     * ({@link #canDropLostSessionTunnel(int, int)}): holding a dead tunnel is
+     * cheap insurance for pool capacity, while advertising it is a coin flip on
+     * every inbound connect.
      *
      * @param liveLeases leases taken from tunnels that still have a session
-     * @param wanted the LeaseSet target this pool is assembling for
      * @return true if the dead lease should be withheld from the set
      * @since 0.9.72+
      */
-    static boolean withholdDeadLease(int liveLeases, int wanted) {
-        return liveLeases >= usableLeaseMinimum(wanted);
+    static boolean withholdDeadLease(int liveLeases) {
+        return liveLeases > 0;
     }
 
     /**

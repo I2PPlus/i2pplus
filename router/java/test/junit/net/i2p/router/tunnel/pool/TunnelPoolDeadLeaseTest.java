@@ -258,28 +258,50 @@ public class TunnelPoolDeadLeaseTest {
     // ---- the hold-back decision ----
 
     /**
-     * A dead lease is withheld only while the set stays reachable without it: at
-     * or above the usable minimum the live leases carry the destination, below it
-     * a lease that may not deliver still beats a set nobody can reach.
+     * A dead lease is withheld as soon as the set has one live lease. A peer
+     * chooses a lease at random, so padding a one-lease set out to four with
+     * dead leases turns three quarters of inbound connects into sends that die
+     * at our own gateway, while the unpadded set answers every one of them.
      */
     @Test
-    public void aDeadLeaseIsWithheldOnlyWhileTheSetStaysReachable() {
+    public void aDeadLeaseIsWithheldOnceAnyLiveLeaseIsAdvertised() {
         assertFalse("a set with no live lease was thinned further",
-                    TunnelPool.withholdDeadLease(0, 4));
-        assertFalse("a set below the usable minimum was thinned",
-                    TunnelPool.withholdDeadLease(1, 4));
-        assertTrue(TunnelPool.withholdDeadLease(2, 4));
-        assertTrue(TunnelPool.withholdDeadLease(4, 4));
+                    TunnelPool.withholdDeadLease(0));
+        assertTrue("a set with one live lease still advertised a dead lease",
+                   TunnelPool.withholdDeadLease(1));
+        assertTrue(TunnelPool.withholdDeadLease(2));
+        assertTrue(TunnelPool.withholdDeadLease(4));
+    }
+
+    /**
+     * The publish decision and the drop-from-pool decision are deliberately
+     * asymmetric: advertising a dead lease is a coin flip on every inbound
+     * connect, while holding a dead tunnel in the pool is cheap insurance for
+     * capacity. The publish bar is one live lease, the drop bar the usable
+     * minimum, so the publish rule is strictly the stricter of the two.
+     */
+    @Test
+    public void publishingIsStricterThanDropping() {
+        for (int wanted = 2; wanted <= 8; wanted++) {
+            int floor = TunnelPool.usableLeaseMinimum(wanted);
+            for (int live = 1; live < floor; live++) {
+                assertTrue("the publish rule let a dead lease through where the drop rule did not",
+                           TunnelPool.withholdDeadLease(live));
+                assertFalse(TunnelPool.canDropLostSessionTunnel(live, wanted));
+            }
+            assertTrue(TunnelPool.withholdDeadLease(floor));
+            assertTrue(TunnelPool.canDropLostSessionTunnel(floor, wanted));
+        }
     }
 
     // ---- the drop-from-pool decision ----
 
     /**
      * A lost-session tunnel is dropped from the pool once the live tunnels alone
-     * carry a reachable LeaseSet - the same floor the hold-back above uses, so the
-     * two agree on when the dead tunnel stopped mattering. Below it the pool is in
-     * a transport outage, and dropping everything into a rebuild that fails the
-     * same way achieves nothing.
+     * carry a usable LeaseSet - the usable minimum. Below it the pool is in a
+     * transport outage, and dropping everything into a rebuild that fails the
+     * same way achieves nothing. This is looser than the publish bar above on
+     * purpose, and {@link #publishingIsStricterThanDropping()} pins the gap.
      */
     @Test
     public void aLostSessionTunnelIsDroppedOnceLiveTunnelsCarryTheSet() {
@@ -289,12 +311,13 @@ public class TunnelPoolDeadLeaseTest {
                     TunnelPool.canDropLostSessionTunnel(1, 4));
         assertTrue(TunnelPool.canDropLostSessionTunnel(2, 4));
         assertTrue(TunnelPool.canDropLostSessionTunnel(4, 4));
-        // the floor is the hold-back floor, not a second threshold of its own
+        // the drop floor is the usable minimum, not a threshold of its own
         for (int wanted = 1; wanted <= 8; wanted++) {
             int floor = TunnelPool.usableLeaseMinimum(wanted);
-            assertEquals("the drop floor moved away from the hold-back floor",
-                         TunnelPool.withholdDeadLease(floor, wanted),
-                         TunnelPool.canDropLostSessionTunnel(floor, wanted));
+            assertTrue("the drop floor moved above the usable minimum for " + wanted,
+                       TunnelPool.canDropLostSessionTunnel(floor, wanted));
+            assertFalse("the drop floor moved below the usable minimum for " + wanted,
+                        floor > 0 && TunnelPool.canDropLostSessionTunnel(floor - 1, wanted));
         }
     }
 
