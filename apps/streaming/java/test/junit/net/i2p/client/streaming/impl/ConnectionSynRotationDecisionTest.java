@@ -41,6 +41,9 @@ public class ConnectionSynRotationDecisionTest {
     /** The production time floor, used by the cases that pin the constant. */
     private static final int PERIODS = Connection.SYN_ROTATION_MIN_PERIODS;
 
+    /** The periods a rotation must be able to pay for, used by those cases too. */
+    private static final int AFFORD = Connection.SYN_ROTATION_AFFORD_PERIODS;
+
     /**
      * One instance per test method, as JUnit builds a fresh test object for each
      * one; the class carries no per-test state, only the measured send counts the
@@ -209,10 +212,30 @@ public class ConnectionSynRotationDecisionTest {
         assertFalse(Connection.synRotationWaitedEnough(Long.MIN_VALUE, 750));
     }
 
-    /** The floor is three periods, and it is a floor, not the whole patience. */
+    /**
+     * The wait floor stays at three periods. The measured false positive fired
+     * every rotation in one window about 2s into a 20s phase, on paths whose RTT
+     * was 600-2,000 ms, and three periods at the
+     * {@link Connection#SYN_RTO_MIN} interval floor is the shortest wait that
+     * stays past it.
+     */
     @Test
-    public void testFloorIsThreePeriods() {
-        assertEquals(3, PERIODS);
+    public void testWaitFloorStaysPastTheFalsePositive() {
+        assertTrue("the wait floor must stay past the 2s false positive",
+                   (long) PERIODS * Connection.SYN_RTO_MIN > 2_000);
+    }
+
+    /**
+     * What a rotation has to be able to pay for is the trigger's own probe count,
+     * and that is cheaper than the wait floor. One number serving both rules made
+     * the allowance unaffordable on exactly the paths that fail, see
+     * {@link Connection#SYN_ROTATION_AFFORD_PERIODS}.
+     */
+    @Test
+    public void testAffordPeriodsIsTheRotationTrigger() {
+        assertEquals(ROTATE_AFTER, AFFORD);
+        assertTrue("affording a rotation is cheaper than condemning a tunnel",
+                   AFFORD < PERIODS);
     }
 
     // ---------- how many tunnels one handshake may try ----------
@@ -238,18 +261,32 @@ public class ConnectionSynRotationDecisionTest {
      * 2026-12-04 gave up after 8 unanswered SYN sends in a 48s phase — a SYN
      * every ~6s — and every one of them tried exactly one outbound tunnel, while
      * the rotations that did fire opened their handshake 5.9s later. That budget
-     * buys two tunnels.
+     * pays for the ceiling.
      */
     @Test
-    public void testMeasuredBudgetPaysForTwoTunnels() {
-        assertEquals(2, allowance(48_000, 6_000));
+    public void testMeasuredBudgetPaysForTheCeiling() {
+        assertEquals(MAX_ROTATIONS, allowance(48_000, 6_000));
     }
 
-    /** One allowance unit is three retransmit periods of new tunnel, exactly. */
+    /**
+     * The case the two-period floor is for: a connect with no RTT evidence paces
+     * at the no-evidence interval cap, and the phase budget's floor is what binds.
+     * At three periods per rotation that budget bought exactly one tunnel — no
+     * rotation at all — and the connect died on the tunnel it started with.
+     * Measured on a live router on 2026-12-06: 22 connects to one hosted
+     * destination, none established.
+     */
     @Test
-    public void testAllowanceIsThreePeriodsPerRotation() {
+    public void testNoEvidenceBudgetBuysARotation() {
+        assertEquals(2, allowance(Connection.SYN_PHASE_BUDGET_MIN_MS,
+                                  Connection.SYN_RTO_NO_EVIDENCE_MAX));
+    }
+
+    /** One allowance unit is {@code AFFORD} retransmit periods of new tunnel, exactly. */
+    @Test
+    public void testAllowanceIsPeriodsPerRotation() {
         int interval = 2_000;
-        long period = (long) PERIODS * interval;
+        long period = (long) AFFORD * interval;
         for (int want = 1; want <= MAX_ROTATIONS; want++) {
             assertEquals(want, allowance(want * period, interval));
             assertEquals(want, allowance(want * period + period - 1, interval));
@@ -260,7 +297,7 @@ public class ConnectionSynRotationDecisionTest {
     @Test
     public void testFirstRotationIsAlwaysPaidFor() {
         assertEquals(1, allowance(1, 12_000));
-        assertEquals(1, allowance((long) PERIODS * 12_000 - 1, 12_000));
+        assertEquals(1, allowance((long) AFFORD * 12_000 - 1, 12_000));
     }
 
     /** No wall-clock bound, or no cadence to divide by, means the ceiling applies. */

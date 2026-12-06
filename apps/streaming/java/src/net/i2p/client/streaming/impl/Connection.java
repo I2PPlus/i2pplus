@@ -4081,10 +4081,37 @@ class Connection {
     /**
      * Retransmit periods an unanswered SYN must outlast before a resend may
      * rotate the connect onto a fresh outbound tunnel.
+     * <p>Three, not the rotation's own send count. The measured false positive
+     * fired every rotation in one 15-minute window about 2s into a 20s phase, on
+     * paths whose RTT was 600-2,000 ms — one round trip plus the probe already in
+     * flight. The resend interval is floored at {@link #SYN_RTO_MIN}, so three
+     * periods is the shortest wait that stays past that. How many tunnels a
+     * handshake can afford to try is a different question, and it is
+     * {@link #SYN_ROTATION_AFFORD_PERIODS}.
      *
      * @since 0.9.72+
      */
     static final int SYN_ROTATION_MIN_PERIODS = 3;
+
+    /**
+     * Retransmit periods a rotated tunnel must still have left in the handshake's
+     * budget for that rotation to be affordable.
+     * <p>Two, deliberately the same number that triggers the rotation,
+     * {@link #SYN_RESEND_ROTATION_SENDS}: a fresh tunnel is worth switching to
+     * when it can be given the probes it took to condemn the old one.
+     * <p>Reusing the three-period wait floor here made the allowance
+     * unaffordable exactly where connects fail. The allowance is
+     * {@code budget / (periods × interval)}, the phase budget's floor is
+     * {@link #SYN_PHASE_BUDGET_MIN_MS} at 8s, and with no RTT evidence the
+     * interval is capped at {@link #SYN_RTO_NO_EVIDENCE_MAX} at 2s, so
+     * {@code 8000 / (3 × 2000)} is 1 — one tunnel, and that was the one already
+     * dropping SYNs. Measured on a live router on 2026-12-06: 22 connects to one
+     * hosted destination established none of them, each spending its whole 8-13s
+     * on a single outbound tunnel.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_ROTATION_AFFORD_PERIODS = 2;
 
     /**
      * Pure decision: has this handshake waited long enough on the tunnel it
@@ -4136,15 +4163,15 @@ class Connection {
     /**
      * Pure decision: how many outbound-tunnel rotations this handshake's
      * wall-clock budget can pay for.
-     * <p>A rotation only counts as a try at a new path if the new tunnel gets
-     * the patience the first one got - {@link #SYN_ROTATION_MIN_PERIODS}
+     * <p>A rotation only counts as a try at a new path if the new tunnel gets the
+     * patience the first one got - {@link #SYN_ROTATION_AFFORD_PERIODS}
      * retransmit intervals of its own - otherwise it is a second chance spent on
      * a tunnel this connect cannot use. Dividing the budget by that much is the
      * whole rule, clamped to [1, {@code maxRotations}]. A budget of 0 means the
      * caller set no wall-clock bound, so nothing runs out and the ceiling
      * applies. Measured live on 2026-12-04: the failed connects gave up after 8
-     * unanswered SYN sends in a 48s phase, a SYN every ~6s, and that budget buys
-     * two tunnels where they used exactly one.
+     * unanswered SYN sends in a 48s phase, a SYN every ~6s, and that budget pays
+     * for the ceiling where they used exactly one tunnel.
      *
      * @param budgetMs the handshake's wall-clock budget, from
      *                 {@link #computeSynPhaseBudgetMs(long, int, int)}; 0 or
@@ -4159,7 +4186,7 @@ class Connection {
     static int synRotationAllowance(long budgetMs, long intervalMs, int maxRotations) {
         if (maxRotations <= 1) {return Math.max(1, maxRotations);}
         if (budgetMs <= 0 || intervalMs <= 0) {return maxRotations;}
-        long periods = budgetMs / ((long) SYN_ROTATION_MIN_PERIODS * intervalMs);
+        long periods = budgetMs / ((long) SYN_ROTATION_AFFORD_PERIODS * intervalMs);
         if (periods < 1) {return 1;}
         return (int) Math.min(maxRotations, periods);
     }
