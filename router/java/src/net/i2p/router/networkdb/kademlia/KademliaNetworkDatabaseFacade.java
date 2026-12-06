@@ -1131,11 +1131,14 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
 
     /**
      * Whether the key is one of our own destinations.
+     * <p>Also used by the floodfill facade to decide how widely to store an
+     * entry: only a LeaseSet we are authoritative for is worth placing on
+     * several floodfills at once.
      *
      * @param key destination hash to test, null returns false
      * @return true if the key is a destination currently registered locally
      */
-    private boolean isLocalDestination(Hash key) {
+    protected boolean isLocalDestination(Hash key) {
         return key != null && _context.clientManager() != null && _context.clientManager().isLocal(key);
     }
 

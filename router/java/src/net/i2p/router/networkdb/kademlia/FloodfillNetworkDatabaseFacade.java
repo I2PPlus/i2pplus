@@ -446,6 +446,50 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     private static final int INITIAL_CONCURRENT = 2;
 
     /**
+     * How many floodfills one of our own LeaseSets is stored on.
+     * <p>A store lands on the floodfills nearest our destination key as we
+     * currently see them, so a floodfill holding an older copy that has since
+     * fallen out of that set never receives the update, and it keeps answering
+     * lookups with it for as long as it considers the copy current - which is
+     * judged on the LeaseSet's <i>latest</i> lease with a 30 s fudge
+     * ({@link LeaseSet#isCurrent(long)}), not the earliest. A set whose first
+     * lease died at minute 2 of a 10-minute lease therefore answers dead leases
+     * for about eight more minutes, and a peer sent to a dead lease gets no
+     * answer at all: 34 of our SYNs reached the far end of one such path with
+     * no SYN-ACK coming back.
+     * <p>Two copies cannot cover that - the stale copy is by definition on a
+     * floodfill outside the pair. Ten widens the band we refresh on every
+     * publish to the same width the network's own healing uses: a router that
+     * searches for a LeaseSet re-stores what it found to up to
+     * {@link SearchJob#getLeaseResendCount()} of the floodfills that answered
+     * it, so ten is the depth at which our publishes and everyone else's
+     * searches refresh the same population.
+     * <p>Scoped to LeaseSets for destinations we host. Most LeaseSet stores are
+     * search-driven - 9.1 stores a minute against 3.4 publishes a minute on a
+     * live router - and widening those would multiply a load that is not ours
+     * to place.
+     *
+     * @since 0.9.72+
+     */
+    static final int LEASESET_STORE_FAN_OUT = 10;
+
+    /**
+     * How many floodfill peers a store for this entry should target.
+     * <p>Package-visible and pure so the placement rule can be exercised
+     * without a facade or a running store job.
+     *
+     * @param entryType the {@link DatabaseEntry} type, or -1 when the entry is
+     *                  unknown
+     * @param ours true when the key is a destination this router hosts
+     * @return the number of floodfill peers to select and store on
+     * @since 0.9.72+
+     */
+    static int storeFanOut(int entryType, boolean ours) {
+        return ours && DatabaseEntry.isLeaseSet(entryType)
+               ? LEASESET_STORE_FAN_OUT : INITIAL_CONCURRENT;
+    }
+
+    /**
      * Whether sendStore should wide-flood the entry via {@link #flood} when this
      * router participates in floodfill.
      * <p>
@@ -500,7 +544,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
      */
     @Override
     void sendStore(Hash key, DatabaseEntry ds, Job onSuccess, Job onFailure, long sendTimeout, Set<Hash> toIgnore) {
-        int concurrent = INITIAL_CONCURRENT;
+        int concurrent = storeFanOut(ds != null ? ds.getType() : -1, isLocalDestination(key));
         Set<Hash> floodfillParticipants = selectFloodfillParticipants(toIgnore, concurrent);
         if (floodfillParticipants == null || floodfillParticipants.isEmpty()) {
             if (onFailure != null) {
@@ -516,10 +560,10 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         // store to the same peer and the entry lands on a single floodfill - on a
         // live router 9.1 LeaseSet stores a minute against 3.4 publishes a minute,
         // about two sends for one copy. StoreState takes the skip set by reference
-        // and adds every peer it tries to it, so one shared set pushes the second
-        // job to the next nearest floodfill: two copies of the entry on the
-        // network for the same messages, and a searcher that cannot reach the
-        // first floodfill still finds the second.
+        // and adds every peer it tries to it, so one shared set pushes each job to
+        // the next nearest floodfill: one copy of the entry per job on the network
+        // for the same messages, and a searcher that cannot reach the first
+        // floodfill still finds another.
         Set<Hash> shared = sharedSkipSet(toIgnore);
         int idx = 0;
         for (Hash peer : floodfillParticipants) {

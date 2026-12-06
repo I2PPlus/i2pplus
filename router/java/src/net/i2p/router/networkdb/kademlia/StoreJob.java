@@ -334,6 +334,39 @@ abstract class StoreJob extends JobImpl {
     }
 
     /**
+     * Which tunnels carry a store message for a LeaseSet entry.
+     * <p>Extracted from the branch order in {@link #sendStore} so the
+     * anonymity-critical choice can be exercised without a facade, a peer or a
+     * running store job.
+     *
+     * @since 0.9.72+
+     */
+    enum StoreRoute { CLIENT, EXPLORATORY, WRAPPED_EXPLORATORY }
+
+    /**
+     * Pure decision: which tunnels carry a LeaseSet store.
+     * <p>A LeaseSet for a destination we host must leave through that
+     * destination's own client tunnels, garlic-wrapped as that client, so the
+     * floodfill sees the identity the destination always uses. Sent out an
+     * exploratory tunnel instead, the store ties that destination to this
+     * router's exploratory traffic, which is what widens the fan-out costs:
+     * eight stores on eight floodfills are eight chances to be correlated if
+     * they do not all leave through the same client's tunnels.
+     *
+     * @param isClientDb true when the store is issued by a client sub-NetDb
+     * @param ours true when the key is one of this router's own destinations
+     * @param entryType the {@link DatabaseEntry} type being stored
+     * @return the delivery route, never null
+     * @since 0.9.72+
+     */
+    static StoreRoute leaseSetStoreRoute(boolean isClientDb, boolean ours, int entryType) {
+        if (isClientDb) {return StoreRoute.CLIENT;}
+        if (ours) {return StoreRoute.EXPLORATORY;}
+        if (entryType == DatabaseEntry.KEY_TYPE_META_LS2) {return StoreRoute.WRAPPED_EXPLORATORY;}
+        return StoreRoute.CLIENT;
+    }
+
+    /**
      * Send a store message to a peer via the appropriate delivery method.
      *
      * @param msg the database store message to send
@@ -344,10 +377,20 @@ abstract class StoreJob extends JobImpl {
         RouterContext ctx = getContext();
         if (msg.getEntry().isLeaseSet()) {
             ctx.statManager().addRateData("netDb.storeLeaseSetSent", 1);
-            if (_facade.isClientDb()) {sendStoreThroughClient(msg, peer, expiration);} // if it is an encrypted leaseset...
-            else if (ctx.keyRing().get(msg.getKey()) != null) {sendStoreThroughExploratory(msg, peer, expiration);}
-            else if (msg.getEntry().getType() == DatabaseEntry.KEY_TYPE_META_LS2) {sendWrappedStoreThroughExploratory(msg, peer, expiration);}
-            else {sendStoreThroughClient(msg, peer, expiration);}
+            StoreRoute route = leaseSetStoreRoute(_facade.isClientDb(),
+                                                  ctx.keyRing().get(msg.getKey()) != null,
+                                                  msg.getEntry().getType());
+            switch (route) {
+                case EXPLORATORY:
+                    sendStoreThroughExploratory(msg, peer, expiration);
+                    break;
+                case WRAPPED_EXPLORATORY:
+                    sendWrappedStoreThroughExploratory(msg, peer, expiration);
+                    break;
+                default:
+                    sendStoreThroughClient(msg, peer, expiration);
+                    break;
+            }
         } else {
             ctx.statManager().addRateData("netDb.storeRouterInfoSent", 1);
             // Special handling if we're in the client context.
