@@ -470,6 +470,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             "How often a republish cycle re-minted a LeaseSet instead of re-flooding it",
             "NetworkDatabase", RATES); // RepublishLeaseSetJob
         context.statManager().createRateStat("netDb.republishLeaseSetFail", "How often we fail to republish a LeaseSet", "NetworkDatabase", RATES); // RepublishLeaseSetJob
+        context.statManager().createRateStat("netDb.leaseSetPublishUnconfirmed",
+            "Publications a floodfill did not hold when we checked after its store ack",
+            "NetworkDatabase", RATES); // RepublishLeaseSetJob
         context.statManager().createRateStat("netDb.storeNoTunnel", "Store attempts that found no tunnel to send on", "NetworkDatabase", RATES); // StoreJob
         context.statManager().createRateStat("netDb.storeFailedPeers", "Peers each NetDb must be sent to before failing completely", "NetworkDatabase", RATES);
         context.statManager().createRateStat("netDb.storeLeaseSetSent", "Sent LeaseSet store messages", "NetworkDatabase", RATES);
