@@ -3226,17 +3226,25 @@ class Connection {
      * An unacked SYN is a path or peer problem, bounded by
      * {@link #getMaxSynSends()} and answered by rotating to a fresh outbound
      * tunnel, not by shrinking a window nothing is using yet.
+     * <p>Every pass cuts once the connection has carried data. The rule used to be
+     * {@code sendsSoFar <= 2} as well, to discount a tail loss probe that re-sends
+     * the head of line and bumps the send count - but the count does not say which
+     * of its sends were probes, so after one probe the window was never cut again.
+     * A stream stuck on one unacknowledged packet kept its pre-loss window through
+     * 90-310 resends (measured live on 2026-12-06: p90 90, max 310, 294 events at
+     * ten or more), and the strike that drives the graduated 7/8 -&gt; 3/4 -&gt; 1/2
+     * backoff was never recorded, so the next real loss cut one tier too gently. A
+     * retransmit timeout is the congestion signal; the probe that preceded it is
+     * not a second one, and the graduated window is what escalates a packet that
+     * keeps timing out.
      *
      * @param hasForwardProgress true once any packet has been acknowledged on the
      *                           connection (Connection._highestAckedThrough &gt;= 0)
-     * @param sendsSoFar how many times the oldest unacknowledged packet has been
-     *                   sent; a tail loss probe re-sends the head of line without
-     *                   there being a real loss, so only the first two sends count
      * @return true if the window and the slow-start threshold should be cut
      * @since 0.9.72+
      */
-    static boolean cutsWindowOnLoss(boolean hasForwardProgress, int sendsSoFar) {
-        return hasForwardProgress && sendsSoFar <= 2;
+    static boolean cutsWindowOnLoss(boolean hasForwardProgress) {
+        return hasForwardProgress;
     }
 
     /**
@@ -6948,13 +6956,10 @@ class Connection {
                     return;
                 }
 
-                PacketLocal oldest = e.getValue();
-                // numSends may be 2 if a Tail Loss Probe was sent for this packet
-                // (TLP re-enqueues the same PacketLocal, incrementing numSends).
-                // Cut the window on the first real loss, and only once the
-                // connection has proved it can carry anything at all.
+                // Cut the window on every timeout, and only once the connection has
+                // proved it can carry anything at all - see cutsWindowOnLoss().
                 final boolean forwardProgress = _highestAckedThrough.get() >= 0;
-                if (cutsWindowOnLoss(forwardProgress, oldest.getNumSends())) {
+                if (cutsWindowOnLoss(forwardProgress)) {
                     debugPeriodic("window-cut", shortLabel() + " -> Cutting SlowStartThreshold and Window");
                     int wsize = _options.getWindowSize();
                     long now = _context.clock().now();
@@ -6981,8 +6986,9 @@ class Connection {
                     _options.setWindowSize(Math.min(ceiling, Math.min(maxSS, graduatedLossWindow(strikes, wsize))));
                     updatePacingRate();
                 } else {
-                    debugPeriodic("window-no-cut", shortLabel() + " -> Not cutting SlowStartThreshold and Window"
-                                  + (forwardProgress ? " -> Tail loss probe resend" : " -> Connect phase"));
+                    debugPeriodic("window-no-cut", shortLabel()
+                                  + " -> Not cutting SlowStartThreshold and Window"
+                                  + " -> Nothing acknowledged yet");
                 }
 
                 // The window map is a TreeMap, so values() already returns

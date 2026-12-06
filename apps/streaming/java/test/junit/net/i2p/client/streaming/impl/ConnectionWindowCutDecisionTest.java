@@ -6,7 +6,7 @@ import org.junit.Test;
 
 /**
  * Tests the gate in front of the RetransmitEvent window cut,
- * {@link Connection#cutsWindowOnLoss(boolean, int)}.
+ * {@link Connection#cutsWindowOnLoss(boolean)}.
  *
  * <p>The cut is a congestion response, so it needs a measured congestion. A
  * connection that has never had a packet acknowledged has completed no round
@@ -24,7 +24,14 @@ import org.junit.Test;
  * 3/4 tier instead of the intended 7/8 one. The tier pair below pins what that
  * spurious strike costs, and the gate is what prevents it being recorded.
  *
- * <p>{@link Connection#cutsWindowOnLoss(boolean, int)} is static and stateless:
+ * <p>The third is the opposite failure, and it is why the gate is one argument
+ * now: a send-count bound in front of the cut froze the window at whatever it
+ * was after two sends, so a stream whose head of line would not be acknowledged
+ * kept its pre-loss window through 90-310 resends and never recorded the strike
+ * that would have made it concede a tier. The escalation cases below pin the
+ * tiers a repeated timeout is supposed to walk.
+ *
+ * <p>{@link Connection#cutsWindowOnLoss(boolean)} is static and stateless:
  * testable without a running router.
  *
  * @since 0.9.72+
@@ -42,28 +49,23 @@ public class ConnectionWindowCutDecisionTest {
     /** Connect phase: nothing acknowledged yet, so there is no congestion to cut. */
     @Test
     public void testConnectPhaseNeverCuts() {
-        assertFalse(Connection.cutsWindowOnLoss(false, 1));
-        assertFalse(Connection.cutsWindowOnLoss(false, 2));
-        assertFalse(Connection.cutsWindowOnLoss(false, 3));
-        assertFalse(Connection.cutsWindowOnLoss(false, 12));
+        assertFalse(Connection.cutsWindowOnLoss(false));
     }
 
     /**
-     * Established connection, first real loss: cut. Send count 2 is included
-     * because a tail loss probe re-sends the head of line and bumps the count
-     * without there being a real loss.
+     * Established connection: every retransmit timeout cuts, whatever the head of
+     * line has been sent. The send count used to gate this at two, to discount a
+     * tail loss probe that re-sends the head of line and bumps the count, but the
+     * count does not say which of its sends were probes - so after one probe the
+     * window was never cut again. A stream stuck on one unacknowledged packet kept
+     * its pre-loss window through 90-310 resends (measured live on 2026-12-06:
+     * p90 90, max 310, 294 events at ten or more), and the strike that drives the
+     * graduated backoff was never recorded, so the next real loss cut one tier too
+     * gently.
      */
     @Test
-    public void testEstablishedFirstLossCuts() {
-        assertTrue(Connection.cutsWindowOnLoss(true, 1));
-        assertTrue(Connection.cutsWindowOnLoss(true, 2));
-    }
-
-    /** Established connection, already cut once by this loss: do not cut again. */
-    @Test
-    public void testEstablishedRepeatResendDoesNotRecut() {
-        assertFalse(Connection.cutsWindowOnLoss(true, 3));
-        assertFalse(Connection.cutsWindowOnLoss(true, 4));
+    public void testEveryTimeoutOnALiveConnectionCuts() {
+        assertTrue(Connection.cutsWindowOnLoss(true));
     }
 
     /**
@@ -77,8 +79,34 @@ public class ConnectionWindowCutDecisionTest {
     public void testGateMatchesForwardProgressBoundary() {
         long initial = -1L;      // Connection._highestAckedThrough initial value
         long firstAck = 0L;      // sequence number of the first ACKed packet
-        assertFalse(Connection.cutsWindowOnLoss(initial >= 0, 2));
-        assertTrue(Connection.cutsWindowOnLoss(firstAck >= 0, 2));
+        assertFalse(Connection.cutsWindowOnLoss(initial >= 0));
+        assertTrue(Connection.cutsWindowOnLoss(firstAck >= 0));
+    }
+
+    /**
+     * What escalating while one packet stays head of line buys: each timeout
+     * records a strike and the graduated profile concedes another tier, so a
+     * stream that has retransmitted the same packet repeatedly ends up sending a
+     * half window instead of the pre-loss one it was holding at resend 310.
+     */
+    @Test
+    public void testRepeatedTimeoutsConcedeTierAfterTier() {
+        int window = 128;
+        assertEquals(112, Connection.graduatedLossWindow(1, window));
+        assertEquals(96, Connection.graduatedLossWindow(2, window));
+        assertEquals(64, Connection.graduatedLossWindow(3, window));
+        assertEquals(64, Connection.graduatedLossWindow(9, window));
+    }
+
+    /**
+     * The escalation is floored, not open-ended: a window never goes below four
+     * packets, so a stream that has timed out many times still sends a usable
+     * amount per round trip.
+     */
+    @Test
+    public void testEscalationIsFlooredAtFourPackets() {
+        assertEquals(4, Connection.graduatedLossWindow(3, 8));
+        assertEquals(4, Connection.graduatedLossWindow(99, 4));
     }
 
     /**
