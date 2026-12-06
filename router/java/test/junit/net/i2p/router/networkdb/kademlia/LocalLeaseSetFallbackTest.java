@@ -49,4 +49,45 @@ public class LocalLeaseSetFallbackTest {
         assertFalse(KademliaNetworkDatabaseFacade.shouldFailLocalWithoutRemoteSearch(false, true));
         assertFalse(KademliaNetworkDatabaseFacade.shouldFailLocalWithoutRemoteSearch(false, false));
     }
+
+    /**
+     * The fallback above only helps if the mirror actually happened. A client that
+     * asks not to be published ({@code i2cp.dontPublishLeaseSet}, the HTTP proxy)
+     * used to return before the mirror, so the main NetDb never held the copy and
+     * every lookup of that key on the router that owns it failed: 52 of them for
+     * the proxy's own destination in 2m40s, and the reply path to it died - one
+     * packet was re-sent 130 times and a fetch through the proxy never got its
+     * SYN-ACK back.
+     */
+    @Test
+    public void hiddenLocalLeaseSetStillMirrorsToMain() {
+        assertTrue(KademliaNetworkDatabaseFacade.shouldMirrorLocalLeaseSet(true, false));
+    }
+
+    /**
+     * A published destination is mirrored, as before.
+     */
+    @Test
+    public void publishedLocalLeaseSetMirrorsToMain() {
+        assertTrue(KademliaNetworkDatabaseFacade.shouldMirrorLocalLeaseSet(true, true));
+    }
+
+    /**
+     * Hiding a destination from floodfills does not hide it from this router, so
+     * the publication flag must not reach the mirror decision at all.
+     */
+    @Test
+    public void publicationNeverChangesTheMirror() {
+        assertTrue(KademliaNetworkDatabaseFacade.shouldMirrorLocalLeaseSet(true, true) ==
+                   KademliaNetworkDatabaseFacade.shouldMirrorLocalLeaseSet(true, false));
+    }
+
+    /**
+     * The main facade is already the mirror target, so it stores once.
+     */
+    @Test
+    public void mainFacadeDoesNotMirrorToItself() {
+        assertFalse(KademliaNetworkDatabaseFacade.shouldMirrorLocalLeaseSet(false, true));
+        assertFalse(KademliaNetworkDatabaseFacade.shouldMirrorLocalLeaseSet(false, false));
+    }
 }

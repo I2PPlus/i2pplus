@@ -1973,9 +1973,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
 
     /**
      * Publishes a local LeaseSet to the network: stores it in this facade and,
-     * for a client facade, also in the floodfill facade, then schedules
-     * republishing.  LeaseSet expiry dates are validated first, so an
-     * expired LeaseSet is never published.
+     * for a client facade, also in the main (floodfill) facade, then schedules
+     * republishing.  The mirror to the main facade happens whether or not the
+     * destination is published to the network - see
+     * {@link #shouldMirrorLocalLeaseSet(boolean, boolean)}.  LeaseSet expiry dates
+     * are validated first, so an expired LeaseSet is never published.
      *
      * @param localLeaseSet the LeaseSet to publish
      * @throws IllegalArgumentException if the LeaseSet is invalid or expired
@@ -1993,10 +1995,26 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         validateLeaseSetExpiry(localLeaseSet);
 
         Hash hash = localLeaseSet.getHash();
+        boolean publishToNetwork = _context.clientManager().shouldPublishLeaseSet(hash);
         storeLocalLeaseSetCopy(localLeaseSet);
 
+        // Mirror into the main NetDb before either gate below. A destination we
+        // host is resolved from the main NetDb by everything else on this router -
+        // another local destination replying over a tunnel, the message router
+        // picking a path - and a copy held only in the publishing client's
+        // sub-NetDb is invisible there. Skipping this for a client that asks not
+        // to be published (i2cp.dontPublishLeaseSet, the HTTP proxy) left its
+        // LeaseSet unresolvable on the router that owns it: 52 lookups of the
+        // proxy's own key in 2m40s all answered "Locally hosted LeaseSet not in
+        // this NetDb", and the reply path died with it - one packet to that
+        // destination was re-sent 130 times, and a fetch through the proxy never
+        // got its SYN-ACK back.
+        if (shouldMirrorLocalLeaseSet(isClientDb(), publishToNetwork)) {
+            mirrorToMainFacade(localLeaseSet);
+        }
+
         // Skip publishing if client manager advises against it
-        if (!_context.clientManager().shouldPublishLeaseSet(hash)) {
+        if (!publishToNetwork) {
             handleNonPublishedLeaseSet(hash);
             return;
         }
@@ -2005,9 +2023,25 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             return;
         }
 
-        mirrorToMainFacade(localLeaseSet);
-
         scheduleRepublish(hash);
+    }
+
+    /**
+     * Whether a LeaseSet we just published is also stored in the router's main
+     * NetDb. Only a client sub-NetDb needs the copy - the main facade is already
+     * the store - and it is needed whether or not the destination is published to
+     * the network: hiding a destination from floodfills does not hide it from the
+     * router that hosts it.
+     *
+     * @param isClientDb true when the publishing facade is a client sub-NetDb
+     * @param publishedToNetwork true when the client allows network publication;
+     *                           does not change the answer, and is taken only so
+     *                           a caller cannot re-gate the mirror on it
+     * @return true to mirror the copy into the main NetDb
+     * @since 0.9.72+
+     */
+    static boolean shouldMirrorLocalLeaseSet(boolean isClientDb, boolean publishedToNetwork) {
+        return isClientDb;
     }
 
     /**
