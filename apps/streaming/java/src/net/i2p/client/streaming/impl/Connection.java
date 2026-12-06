@@ -224,6 +224,19 @@ class Connection {
      * count mean a different duration on every connection.
      */
     private long _retransmitStallSince;
+    /**
+     * How many outbound-tunnel rotations the current run of retransmit firings
+     * without forward ACK progress has asked for. Cleared when forward ACK
+     * progress resumes, so a recovered stream gets the whole allowance again.
+     * See {@link #stallRotationDue(int, int, int, int, int)}.
+     */
+    private int _stallRotations;
+    /**
+     * Firing count at which this stall episode last asked for a new outbound
+     * tunnel, so the next ask is spaced by {@link #STALL_ROTATION_PASSES}
+     * firings instead of landing on the pass that follows it.
+     */
+    private int _stallRotationAtPass;
 
     /**
      * Clock value at which a stalled connection was handed a different outbound
@@ -242,6 +255,31 @@ class Connection {
      * firing on a condition the other considers normal.
      */
     private static final long RETRANSMIT_STALL_MS = 30000;
+    /**
+     * Retransmit firings without forward ACK progress between two outbound-tunnel
+     * rotations for one stalled stream.
+     * <p>The stall verdict is measured in time because RTO doubling makes a firing
+     * count a different duration on every connection; the retry spacing is counted
+     * in firings because it has to track the path's own round trip. Four firings
+     * measured 5.4s on a live router (23 firings in 31s), about twice the 2.2s
+     * median round trip these destinations answer a handshake in, so each tunnel
+     * gets a round trip and a half to produce forward ACK progress before the
+     * stream moves off it.
+     *
+     * @since 0.9.72+
+     */
+    static final int STALL_ROTATION_PASSES = 4;
+    /**
+     * Outbound-tunnel rotations one stall episode may ask for.
+     * <p>Bounded so a destination that has simply gone cannot spend a whole pool
+     * through one stream: the measured episode ran 76s and 60 retransmits of a
+     * single head-of-line packet, which is six rotations at
+     * {@link #STALL_ROTATION_PASSES} firings apart, and the liveness backstop ends
+     * the stream after that whatever the rotations achieve.
+     *
+     * @since 0.9.72+
+     */
+    static final int STALL_ROTATION_MAX = 6;
     /**
      * Fixed-point congestion-avoidance credit for the deterministic growth
      * ratchet in {@code ConnectionPacketHandler.adjustWindow}. Increments are
@@ -297,19 +335,21 @@ class Connection {
      */
     private final AtomicBoolean _softFailureResendPending = new AtomicBoolean();
     /**
-     * Set when a soft failure triggers an immediate retransmit pass,
-     * so the next send through {@link PacketQueue#enqueue(PacketLocal)}
-     * uses {@link net.i2p.client.SendMessageOptions#setFreshConnection(boolean)} to rotate
-     * to a different outbound tunnel instead of retrying the same
-     * (possibly sick) tunnel that caused the stall.  Only the first
-     * packet in a soft-failure pass carries the marker; subsequent
-     * packets reuse the already rotated tunnel, so the handover settles
-     * before any data flows and an in-flight download is never disturbed.
-     * Written on the router callback thread in
-     * {@link #scheduleSoftFailureRetransmit}, consumed atomically on first use
-     * by {@link #consumeNextSendFreshConnection()} from
-     * {@link PacketQueue#enqueue(PacketLocal)}, and cleared on cancel — an
-     * AtomicBoolean because the setter and the consumer share no monitor.
+     * Asks the next send through {@link PacketQueue#enqueue(PacketLocal)} to use
+     * {@link net.i2p.client.SendMessageOptions#setFreshConnection(boolean)} and
+     * rotate to a different outbound tunnel instead of retrying the same one.
+     * Three sites arm it: a soft send failure
+     * ({@link #scheduleSoftFailureRetransmit}), a SYN or SYN-ACK the handshake has
+     * to give up on, and a retransmit stall on an established stream. Only the
+     * first packet after the arming carries the marker; the rest reuse the tunnel
+     * it picked, so the handover settles before any data flows and an in-flight
+     * download is never disturbed.
+     * <p>Consumed exactly once, by
+     * {@link #consumeNextSendFreshConnection()}, and deliberately not cleared when
+     * the retransmit timer is cancelled: cancelling is routine - every fully
+     * ACKed window does it - and dropping a pending rotation there threw away the
+     * one recovery a stalled stream had asked for. An AtomicBoolean because the
+     * setters and the consumer share no monitor.
      */
     private final AtomicBoolean _nextSendFreshConnection = new AtomicBoolean();
 
@@ -1072,6 +1112,33 @@ class Connection {
      */
     static boolean shouldLogStallEdge(boolean stallDetached, boolean alreadyLogged) {
         return stallDetached && !alreadyLogged;
+    }
+
+    /**
+     * Pure decision: does this stalled stream get another outbound tunnel?
+     * <p>The stall condition holds on every firing once the threshold is crossed,
+     * but the rotation used to be armed only on the rising edge because it shared
+     * its gate with the once-per-episode warning - so a log-volume rule decided how
+     * many times a stalled stream could change path, and the answer was once. One
+     * live download retransmitted a single head-of-line packet 60 times over 76s
+     * and changed path once, while a handshake in this same file changes path up
+     * to three times; measured over 100 minutes, 74 stall episodes produced 23
+     * tunnel moves.
+     *
+     * @param passesWithoutAck retransmit firings in the current run without forward
+     *                         ACK progress
+     * @param passesAtLastRotation firing count at which this episode last asked for
+     *                             a tunnel, 0 when it has not asked yet
+     * @param rotationsDone rotations this episode has already asked for
+     * @param spacingPasses firings between two rotations, {@link #STALL_ROTATION_PASSES}
+     * @param maxRotations rotations one episode may ask for, {@link #STALL_ROTATION_MAX}
+     * @return true to arm a fresh outbound tunnel for this firing
+     * @since 0.9.72+
+     */
+    static boolean stallRotationDue(int passesWithoutAck, int passesAtLastRotation,
+                                    int rotationsDone, int spacingPasses, int maxRotations) {
+        if (rotationsDone >= maxRotations) {return false;}
+        return passesWithoutAck - passesAtLastRotation >= spacingPasses;
     }
 
     /**
@@ -6531,7 +6598,8 @@ class Connection {
         public synchronized boolean cancel() {
             _scheduled = false;
             _softFailureResendPending.set(false);
-            _nextSendFreshConnection.set(false);
+            // _nextSendFreshConnection is left alone: it is a directive to the next
+            // send, not scheduling state, and the send that reads it clears it.
             return super.cancel();
         }
 
@@ -6685,20 +6753,30 @@ class Connection {
                 return;
             }
             if (stallDetected) {
+                // The rotation is level-triggered, the warning edge-triggered. They
+                // used to share the edge, so a log-volume rule capped the recovery at
+                // one path change: the measured stall below retransmitted one packet
+                // 60 times over 76s and moved tunnel once, at 31s, then sat on the
+                // replacement for the remaining 45s. Arming on a spacing keeps one
+                // warning line per episode and lets the stream keep trying tunnels.
+                int passes = _retransmitCount;
+                if (stallRotationDue(passes, _stallRotationAtPass, _stallRotations,
+                                     STALL_ROTATION_PASSES, STALL_ROTATION_MAX)) {
+                    _stallRotations++;
+                    _stallRotationAtPass = passes;
+                    // Arm the fresh-tunnel flag the send path honours in
+                    // PacketQueue.enqueue(), so the next packet of this pass -
+                    // resends go through enqueue() too - leaves on a different tunnel.
+                    setNextSendFreshConnection();
+                    _context.statManager().addRateData("stream.con.stallRotation", 1);
+                }
                 if (shouldLogStallEdge(true, _retransmitStallLogged)) {
                     _retransmitStallLogged = true;
                     // The stall edge is the only signal an established connection
                     // gets that its outbound tunnel is the problem, and until now it
                     // was only ever logged: a measured IRC path carried 16 retransmit
                     // firings of one packet for 91s without a single packet coming
-                    // back, and the application's own patience ran out first. Arm the
-                    // fresh-tunnel flag the send path already honours, so the next
-                    // packet of this pass - resends go through PacketQueue.enqueue()
-                    // too - leaves on a different tunnel. Once per stall episode, on
-                    // the same edge as the WARN: a stall that keeps stalling has to
-                    // still reach the liveness backstop.
-                    setNextSendFreshConnection();
-                    _context.statManager().addRateData("stream.con.stallRotation", 1);
+                    // back, and the application's own patience ran out first.
                     if (_log.shouldWarn()) {
                         _log.warnThrottled("streaming-no-ack-progress",
                                            stallRotationLine(shortLabel(),
@@ -6708,6 +6786,8 @@ class Connection {
                 }
             } else if (_retransmitStallLogged) {
                 _retransmitStallLogged = false;
+                _stallRotations = 0;
+                _stallRotationAtPass = 0;
                 if (_log.shouldInfo()) {
                     _log.info(shortLabel() + " -> Forward ACK progress resumed");
                 }
