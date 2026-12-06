@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import net.i2p.data.Base64;
+import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.SessionKey;
 import net.i2p.data.i2np.I2NPMessage;
@@ -20,6 +21,13 @@ public class TunnelPoolSettings {
     private final Hash _destination;
     /** Nickname for the destination, may be null. */
     private String _destinationNickname;
+    /**
+     * Wire format of the LeaseSet this pool's destination publishes, so the pool
+     * knows which date a floodfill compares when it decides the copy is new.
+     * Legacy by default - a pool that never learns the format keeps the behaviour
+     * of comparing lease dates.
+     */
+    private int _leaseSetType = DatabaseEntry.KEY_TYPE_LEASESET;
     /** Active tunnels wanted. */
     private int _quantity;
     /** Backup tunnels wanted. */
@@ -340,6 +348,30 @@ public class TunnelPoolSettings {
      * @return the client destination, or null for an exploratory pool
      */
     public Hash getDestination() { return _destination; }
+
+    /**
+     * Which LeaseSet format this destination is published in. A floodfill accepts a
+     * new copy by comparing the publish stamp when both copies are LS2 and the
+     * earliest lease end otherwise, so a pool has to know which of the two it is
+     * paying for before it drops a working tunnel to move a date.
+     *
+     * @return one of {@link DatabaseEntry#KEY_TYPE_LEASESET},
+     *         {@link DatabaseEntry#KEY_TYPE_LS2},
+     *         {@link DatabaseEntry#KEY_TYPE_ENCRYPTED_LS2} or
+     *         {@link DatabaseEntry#KEY_TYPE_META_LS2}
+     * @since 0.9.72+
+     */
+    public int getLeaseSetType() { return _leaseSetType; }
+
+    /**
+     * Record the LeaseSet format this destination is published in. Not written to
+     * router.config - the client re-states it through its session options every
+     * time it establishes, which is before the pool publishes anything.
+     *
+     * @param type the format, as a {@link DatabaseEntry} key type
+     * @since 0.9.72+
+     */
+    public void setLeaseSetType(int type) { _leaseSetType = type; }
 
     /**
      * Other destinations that use the same tunnel (or null if exploratory).

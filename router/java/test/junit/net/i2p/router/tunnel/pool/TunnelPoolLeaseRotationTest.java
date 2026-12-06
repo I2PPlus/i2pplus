@@ -10,6 +10,7 @@ import static org.mockito.Mockito.mock;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.LeaseSet;
 import net.i2p.router.RouterContext;
@@ -36,7 +37,13 @@ import net.i2p.router.TunnelPoolSettings;
  * lease left that date exactly where it was, the copy was refused as not newer,
  * and the pool lost its freshest tunnel for nothing.
  *
+ * <p>Rotation only applies to a legacy LeaseSet at all. A floodfill compares the
+ * publish stamp when both copies are LS2, and every destination this router
+ * publishes is an LS2, so the rotation was moving a date nobody reads while
+ * removing a working tunnel from the pool.
+ *
  * @see TunnelPool#shouldRotateLease(long, long, boolean)
+ * @see TunnelPool#rotatesLeasesForPropagation(int)
  * @since 0.9.72+
  */
 public class TunnelPoolLeaseRotationTest {
@@ -72,9 +79,23 @@ public class TunnelPoolLeaseRotationTest {
      * @return a pool over the shared context, never null
      */
     private static TunnelPool pool(int quantity) {
+        return pool(quantity, DatabaseEntry.KEY_TYPE_LEASESET);
+    }
+
+    /**
+     * A started client inbound pool wanting the given number of tunnels and
+     * publishing its LeaseSet in the given wire format.
+     *
+     * @param quantity tunnels the pool is configured to hold, its LeaseSet target
+     * @param leaseSetType the format the client publishes, a {@link DatabaseEntry}
+     *                     key type
+     * @return a pool over the shared context, never null
+     */
+    private static TunnelPool pool(int quantity, int leaseSetType) {
         assumeTrue("No RouterContext available", _ctx != null);
         TunnelPoolSettings settings = new TunnelPoolSettings(true);
         settings.setQuantity(quantity);
+        settings.setLeaseSetType(leaseSetType);
         TunnelPool pool = new TunnelPool(_ctx, mock(TunnelPoolManager.class), settings,
                                          mock(TunnelPeerSelector.class));
         pool._alive = true;
@@ -267,5 +288,54 @@ public class TunnelPoolLeaseRotationTest {
         assertTrue("the floodfill would refuse the second copy as not newer — earliest " +
                    first.getEarliestLeaseDate() + ", second " + second.getEarliestLeaseDate(),
                    second.getEarliestLeaseDate() > first.getEarliestLeaseDate());
+    }
+
+    // ---- the wire-format gate ----
+
+    /**
+     * Only a legacy LeaseSet is made new by dropping a lease.
+     *
+     * <p>{@code KademliaNetworkDatabaseFacade.isNewer()} compares the publish stamp
+     * when both copies are LS2, and the client stamps every publication at least a
+     * second past the previous one, so an LS2 destination is re-flooded with its
+     * lease dates untouched. Every destination this router publishes is an LS2 —
+     * {@code RequestLeaseSetMessageHandler} defaults to that format and overrides a
+     * client that asks for the legacy one — so the ungated rotation was spending a
+     * healthy tunnel on every republish of every pool.
+     */
+    @Test
+    public void onlyALegacyLeaseSetIsMadeNewByDroppingALease() {
+        assertTrue("a legacy LeaseSet stopped being re-flooded",
+                   TunnelPool.rotatesLeasesForPropagation(DatabaseEntry.KEY_TYPE_LEASESET));
+        assertFalse("an LS2 pool paid for a rotation no floodfill could see",
+                    TunnelPool.rotatesLeasesForPropagation(DatabaseEntry.KEY_TYPE_LS2));
+        assertFalse("an encrypted LS2 pool rotated",
+                    TunnelPool.rotatesLeasesForPropagation(
+                            DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2));
+        assertFalse("a meta LS2 pool rotated",
+                    TunnelPool.rotatesLeasesForPropagation(DatabaseEntry.KEY_TYPE_META_LS2));
+    }
+
+    /**
+     * A pool publishing an LS2 keeps both leases on a second mint of the same
+     * tunnel set. The copy is new to the floodfills by its publish stamp, so the
+     * pool has nothing to buy and loses no tunnel.
+     */
+    @Test
+    public void anLS2PoolKeepsEveryLeaseOnTheSecondMint() {
+        TunnelPool pool = pool(2, DatabaseEntry.KEY_TYPE_LS2);
+        pool.addTunnel(tunnel(pool, 1000, 1, 8 * MINUTE));
+        pool.addTunnel(tunnel(pool, 1001, 2, 9 * MINUTE));
+
+        LeaseSet first =
+            pool.getInboundTunnelsAsLeaseSet(TunnelPool.EMERGENCY_LEASE_MIN_REMAINING_MS);
+        assertNotNull(first);
+        assertEquals(2, first.getLeaseCount());
+
+        LeaseSet second =
+            pool.getInboundTunnelsAsLeaseSet(TunnelPool.EMERGENCY_LEASE_MIN_REMAINING_MS);
+        assertNotNull(second);
+        assertEquals("an LS2 pool dropped a working tunnel for a date no floodfill reads",
+                     2, second.getLeaseCount());
     }
 }

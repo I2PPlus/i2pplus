@@ -10,6 +10,7 @@ package net.i2p.router;
 
 import java.util.Map;
 import java.util.Properties;
+import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 
 /**
@@ -17,6 +18,8 @@ import net.i2p.data.Hash;
  *
  */
 public class ClientTunnelSettings {
+    /** I2CP session option naming the LeaseSet format the client publishes. */
+    private static final String PROP_LS_TYPE = "i2cp.leaseSetType";
     /** Settings for the client's inbound tunnels. */
     private final TunnelPoolSettings _inboundSettings;
     /** Settings for the client's outbound tunnels. */
@@ -46,14 +49,47 @@ public class ClientTunnelSettings {
     public TunnelPoolSettings getOutboundSettings() { return _outboundSettings; }
 
     /**
-     * Load settings from the given properties.
+     * Load settings from the given properties, including which LeaseSet format
+     * this client publishes.
      *
      * @param props the properties to load from
      */
     public void readFromProperties(Properties props) {
         _inboundSettings.readFromProperties("inbound.", props);
         _outboundSettings.readFromProperties("outbound.", props);
-   }
+        int type = leaseSetType(props);
+        _inboundSettings.setLeaseSetType(type);
+        _outboundSettings.setLeaseSetType(type);
+    }
+
+    /**
+     * The LeaseSet format the client will publish for this destination, read
+     * from the I2CP session option {@code i2cp.leaseSetType}.
+     * <p>An LS2 is what a modern client publishes: the option is absent for the
+     * common case, and a client that asks for the legacy format is overridden to
+     * LS2 — see {@code RequestLeaseSetMessageHandler.requiresLS2()}, whose
+     * {@code _ls2Type} defaults to LS2 the same way. Only a legacy LeaseSet is
+     * compared by its earliest lease end, so reading this as legacy when the client
+     * really publishes an LS2 costs the pool a healthy tunnel on every republish.
+     *
+     * @param props the client's session options, may be null
+     * @return a {@link DatabaseEntry} key type, never the legacy type unless the
+     *         client really does publish one
+     * @since 0.9.72+
+     */
+    static int leaseSetType(Properties props) {
+        String val = props == null ? null : props.getProperty(PROP_LS_TYPE);
+        if (val == null) {return DatabaseEntry.KEY_TYPE_LS2;}
+        try {
+            int type = Integer.parseInt(val.trim());
+            if (type == DatabaseEntry.KEY_TYPE_LEASESET) {
+                return DatabaseEntry.KEY_TYPE_LS2;
+            }
+            return type;
+        } catch (NumberFormatException e) {
+            return DatabaseEntry.KEY_TYPE_LS2;
+        }
+    }
 
     /**
      * Writes both pools' settings into the properties.

@@ -5115,6 +5115,28 @@ public class TunnelPool {
     }
 
     /**
+     * Whether dropping a lease is what makes this pool's LeaseSet new to the
+     * floodfills. Only the legacy format is compared by earliest lease end, the
+     * date a rotation moves:
+     * {@link net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade#isNewer}
+     * takes the publish stamp when both copies are LS2, and every LS2 publication
+     * carries a strictly later stamp than the last —
+     * {@code RequestLeaseSetMessageHandler} sets it at least a second past the
+     * previous signing — so an LS2 destination is re-flooded whether or not any
+     * lease date moved. Rotating for one spends a healthy tunnel to change a date
+     * no floodfill reads.
+     * <p>Pure decision - no context access, safe for unit tests.
+     *
+     * @param leaseSetType the format this destination is published in, a
+     *                     {@link net.i2p.data.DatabaseEntry} key type
+     * @return true when dropping a lease is what makes the copy new
+     * @since 0.9.72+
+     */
+    static boolean rotatesLeasesForPropagation(int leaseSetType) {
+        return leaseSetType == DatabaseEntry.KEY_TYPE_LEASESET;
+    }
+
+    /**
      * Rotate out the shortest-dated lease when the assembled copy would lead with
      * the same earliest lease end as the previous publication, so floodfill peers
      * see a newer entry and propagate the LeaseSet onward.  Without this, a stable
@@ -5126,6 +5148,8 @@ public class TunnelPool {
      * reads {@link LeaseSet#getEarliestLeaseDate()} for a legacy LeaseSet. Dropping
      * a longer lease leaves that date untouched — the copy is refused as not newer
      * and the pool has spent a healthy tunnel for nothing.
+     * <p>Gated by {@link #rotatesLeasesForPropagation(int)} — an LS2 pool does not
+     * pay for a rotation at all.
      *
      * @param leases the assembled lease set, modified in place when a lease is
      *               rotated out
@@ -5138,6 +5162,7 @@ public class TunnelPool {
      */
     private void rotateOldestLeaseForPropagation(TreeSet<Lease> leases, List<TunnelInfo> tunnels,
                                                  List<TunnelInfo> rotatedOut, int wanted) {
+        if (!rotatesLeasesForPropagation(_settings.getLeaseSetType())) {return;}
         if (leases.size() < 2) {return;}
         // The set is ordered newest-first, so the lease that decides whether the
         // copy is new — the shortest-dated one — sits at the end of it.
