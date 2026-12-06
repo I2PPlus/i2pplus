@@ -250,19 +250,80 @@ public class ConnectionEstablishedResendBudgetTest {
     }
 
     /**
-     * The hold row says what was exhausted, what it was held for, and how deep
-     * the hole is, and stays inside the log's width on every line it renders.
+     * The hold row says what was passed, how deep the hole is, how long the
+     * packet has held the head of line, and how recently the remote was audible -
+     * and stays inside the log's width on every line it renders.
      */
     @Test
     public void testHoldLineStatesTheHoldAndFitsTheLog() {
         String line = Connection.establishedHoldLine("From: [by7luzwh] * To: [hswsavpm]",
-                                                     121, 120, 4000);
-        assertTrue("[" + line + "]",
-                   line.contains("budget exhausted, holding the stream"));
+                                                     121, 120, 4000, 95_000);
+        assertTrue("[" + line + "]", line.contains("held past its bounds"));
         assertTrue("[" + line + "]", line.contains("Sends: 121 * Cap: 120"));
+        assertTrue("[" + line + "]", line.contains("Held: 95s"));
         assertTrue("[" + line + "]", line.contains("Peer last sent: 4000ms ago"));
         for (String seg : line.split("\n")) {
             assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
         }
+    }
+
+    /**
+     * The close row prints both bounds and both measurements, so the reader can
+     * tell which one ended the stream: sends past the cap is the count bound,
+     * held past the deadline is the clock bound.
+     */
+    @Test
+    public void testCloseLineShowsWhichBoundFired() {
+        String line = Connection.establishedCloseLine("From: [by7luzwh] * To: [hswsavpm]",
+                                                      513, 512, 121_000);
+        assertTrue("[" + line + "]", line.contains("given up, closing"));
+        assertTrue("[" + line + "]", line.contains("Sends: 513 * Cap: 512"));
+        assertTrue("[" + line + "]", line.contains("Held: 121s"));
+        for (String seg : line.split("\n")) {
+            assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
+        }
+    }
+
+    /**
+     * The clock bound is the deadline, inclusive: a packet that has held the head
+     * of line for exactly the deadline is expired, one millisecond short is not.
+     */
+    @Test
+    public void testHeadOfLineDeadlineIsInclusive() {
+        long created = NOW - Connection.HOL_DEADLINE_MS;
+        long deadline = Connection.HOL_DEADLINE_MS;
+        assertTrue(Connection.headOfLineDeadlineExceeded(created, NOW, deadline));
+        assertFalse(Connection.headOfLineDeadlineExceeded(created + 1, NOW, deadline));
+    }
+
+    /**
+     * A packet with no clock, and a disabled deadline, are never expired by the
+     * clock - the count bound still applies to them, and a stack with the bound
+     * turned off must not close a stream on a zero comparison.
+     */
+    @Test
+    public void testNoClockOrNoDeadlineNeverExpires() {
+        long deadline = Connection.HOL_DEADLINE_MS;
+        assertFalse(Connection.headOfLineDeadlineExceeded(0, NOW, deadline));
+        assertFalse(Connection.headOfLineDeadlineExceeded(-1, NOW, deadline));
+        assertFalse(Connection.headOfLineDeadlineExceeded(NOW - 600_000, NOW, 0));
+        assertFalse(Connection.headOfLineDeadlineExceeded(NOW - 600_000, NOW, -1));
+    }
+
+    /**
+     * The clock bound sits after the retransmit-stall grace period, so the stall
+     * rotation onto a different outbound tunnel is offered first, and it is far
+     * shorter than the count bound at the live defaults - 512 sends at a
+     * backed-off RTO runs past any caller's patience.
+     */
+    @Test
+    public void testTheClockBoundFollowsTheStallRotation() {
+        assertTrue("the stall rotation must get first chance",
+                   Connection.HOL_DEADLINE_MS > Connection.STALL_GRACE_MS);
+        int countBound = Connection.effectiveEstablishedMaxResends(0, 128);
+        assertEquals(512, countBound);
+        // 512 sends at the 8s RTO ceiling is 68 minutes of head-of-line blocking.
+        assertTrue("the clock bound must be the one that fires first",
+                   Connection.HOL_DEADLINE_MS < 512L * 8000);
     }
 }

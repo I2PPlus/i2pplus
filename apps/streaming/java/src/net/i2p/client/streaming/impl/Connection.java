@@ -568,10 +568,11 @@ class Connection {
     /**
      * Grace with no bytes at all before reporting a hard stall. Generous
      * relative to {@link #FLOOR_SAMPLE_MS} so a single quiet window does not
-     * trip it.
+     * trip it. Package-visible so the head-of-line deadline test can pin that it
+     * comes after this grace period.
      * @since 0.9.71+
      */
-    private static final long STALL_GRACE_MS = 30000;
+    static final long STALL_GRACE_MS = 30000;
 
     /**
      * Congestion window, in messages, at or below which a connection counts as
@@ -3726,6 +3727,46 @@ class Connection {
     }
 
     /**
+     * How long one packet may hold the head of an established stream's send
+     * window, in ms, however many times it has been resent.
+     * <p>Two minutes. The other bound is a send count - four times the
+     * connect-phase budget, 512 sends at the live defaults - and a count bounds
+     * the spin only if the interval is known: at a backed-off RTO the same 512
+     * sends is many minutes of a caller waiting on a byte that will not arrive.
+     * Measured on a live router: one head-of-line packet was resent 181 times in
+     * the 90s before the wall clock closed the stream, 220 streams were held past
+     * the count budget, 17 reached the stall backstop and 96 were disconnected
+     * anyway.
+     * <p>Longer than {@link #STALL_GRACE_MS}, deliberately: the retransmit-stall
+     * rotation gets first chance to move the stream onto a different outbound
+     * tunnel, and this bound assumes that recovery has already been offered.
+     *
+     * @since 0.9.72+
+     */
+    static final long HOL_DEADLINE_MS = 120_000;
+
+    /**
+     * Pure decision: has one packet held the head of an established stream's send
+     * window past the point where waiting longer can help?
+     * <p>The clock runs from the packet's creation, the same anchor the SYN-phase
+     * budget uses, so route lookup and the delayed-SYN wait are not charged to it.
+     * A packet with no clock (0 or less) is never expired by this bound - the
+     * count bound still applies to it.
+     *
+     * @param packetCreatedOnMs {@link
+     *                          net.i2p.client.streaming.impl.PacketLocal#getCreatedOn()}
+     *                          of the head-of-line packet; &lt;= 0 means no clock
+     * @param nowMs the current clock reading
+     * @param deadlineMs the bound, {@link #HOL_DEADLINE_MS}; &lt;= 0 disables it
+     * @return true if the packet has held the head of line for the whole bound
+     * @since 0.9.72+
+     */
+    static boolean headOfLineDeadlineExceeded(long packetCreatedOnMs, long nowMs, long deadlineMs) {
+        if (deadlineMs <= 0 || packetCreatedOnMs <= 0) {return false;}
+        return nowMs - packetCreatedOnMs >= deadlineMs;
+    }
+
+    /**
      * Pure decision: an established stream has spent its per-packet resend
      * budget on one packet - does that end the stream, or is it still alive in
      * the direction the remote is sending?
@@ -3759,23 +3800,45 @@ class Connection {
     }
 
     /**
-     * The row for an established stream held past its resend budget because the
-     * remote is still sending. The send count and the cap say how deep the hole
-     * is; how long the remote has been audible for says why the stream was not
-     * closed, and is the number that separates a hold that recovers from one
-     * that runs to the inactivity window.
+     * The row for an established stream held past its bounds because the remote is
+     * still sending. The send count and the cap say how deep the hole is; how long
+     * the packet has held the head of line says how close this stream is to the
+     * deadline that ends it, and how long the remote has been audible for says why
+     * it was not closed.
      *
      * @param label the connection's {@link #shortLabel()} prefix
      * @param sends times this packet has been sent
-     * @param cap the budget those sends have passed
+     * @param cap the send budget those sends have passed
      * @param peerSilentMs how long ago the remote last sent us a packet
+     * @param heldMs how long this packet has been unacknowledged
      * @return the log row, with the values on a continuation line
      * @since 0.9.72+
      */
-    static String establishedHoldLine(String label, int sends, int cap, long peerSilentMs) {
-        return label + " -> Established retransmit budget exhausted, holding the stream" +
+    static String establishedHoldLine(String label, int sends, int cap, long peerSilentMs,
+                                      long heldMs) {
+        return label + " -> Established stream held past its bounds" +
                "\n* Sends: " + sends + " * Cap: " + cap +
+               " * Held: " + DataHelper.formatDuration(heldMs) +
                " * Peer last sent: " + DataHelper.formatDuration(peerSilentMs) + " ago";
+    }
+
+    /**
+     * The row for an established stream given up on. Both bounds and both
+     * measurements are printed so the reader can see which one fired: sends past
+     * the cap is the count bound, held past {@link #HOL_DEADLINE_MS} is the clock
+     * bound.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param sends times this packet has been sent
+     * @param cap the send budget, printed even when the clock ended the stream
+     * @param heldMs how long the packet has held the head of line
+     * @return the log row, with the values on a continuation line
+     * @since 0.9.72+
+     */
+    static String establishedCloseLine(String label, int sends, int cap, long heldMs) {
+        return label + " -> Established stream given up, closing" +
+               "\n* Sends: " + sends + " * Cap: " + cap +
+               " * Held: " + DataHelper.formatDuration(heldMs);
     }
 
     /**
@@ -7081,30 +7144,39 @@ class Connection {
                     if (_log.shouldDebug())
                         _log.debug(shortLabel() + " -> Established, resends continue past the connect-phase budget");
                 }
-                // The established budget: past the connect-phase cap, but not
-                // unbounded. Measured on a live router, one head-of-line packet
-                // was resent 181 times in the 90s before the wall clock closed the
-                // stream; this bounds that at four times the connect-phase budget.
-                // The ceiling ends the stream only once the remote has gone silent
-                // as well - see establishedCapClosesConnection() below.
+                // The established bounds: past the connect-phase cap, but not
+                // unbounded, and bounded twice. The count bound is four times the
+                // connect-phase budget - measured on a live router, one
+                // head-of-line packet was resent 181 times in the 90s before the
+                // wall clock closed the stream. A count is not a wait: at a
+                // backed-off RTO 512 sends is minutes, so HOL_DEADLINE_MS bounds
+                // the same situation by the clock. Either bound ends the hold; the
+                // count bound ends the stream only once the remote has gone silent
+                // as well - see establishedCapClosesConnection() below - while the
+                // clock bound ends it outright, because a stream whose head of line
+                // has been unacknowledged for the whole deadline is not recovering.
                 // Same error as the connect-phase give-up so the application sees
                 // one failure shape, and the destination is cooled down because
                 // this is the death the connect-time cooldown never recorded.
                 // Throttled with no shouldWarn() guard, like the stall backstop:
                 // the suppressor has to see every occurrence for its count.
+                final long capNow = _context.clock().now();
+                final long heldMs = Math.max(0, capNow - packet.getCreatedOn());
+                final boolean heldPastDeadline = headOfLineDeadlineExceeded(packet.getCreatedOn(),
+                                                                           capNow, HOL_DEADLINE_MS);
                 if (forwardProgress &&
-                    establishedResendBudgetExceeded(nResends, packet.getNumSoftResends(),
-                                                    _options.getEstablishedMaxResends(),
-                                                    _options.getMaxResends())) {
+                    (heldPastDeadline ||
+                     establishedResendBudgetExceeded(nResends, packet.getNumSoftResends(),
+                                                     _options.getEstablishedMaxResends(),
+                                                     _options.getMaxResends()))) {
                     int cap = effectiveEstablishedMaxResends(_options.getEstablishedMaxResends(),
                                                               _options.getMaxResends());
-                    long capNow = _context.clock().now();
-                    if (establishedCapClosesConnection(capNow, _lastReceivedOn,
+                    if (heldPastDeadline ||
+                        establishedCapClosesConnection(capNow, _lastReceivedOn,
                                                        effectiveInactivityTimeout(_options.getInactivityTimeout(),
                                                                                   REMOTE_SILENT_FALLBACK_MS))) {
                         _log.warnThrottled("streaming-established-cap",
-                                           shortLabel() + " -> Established retransmit budget exhausted, closing" +
-                                           " * Sends: " + nResends + " * Cap: " + cap);
+                                           establishedCloseLine(shortLabel(), nResends, cap, heldMs));
                         packet.cancelled();
                         if (_connectionError == null) {setConnectionError(ERR_RETRANSMIT_LIMIT);}
                         recordPathFailure();
@@ -7113,7 +7185,7 @@ class Connection {
                     }
                     _log.warnThrottled("streaming-established-hold",
                                        establishedHoldLine(shortLabel(), nResends, cap,
-                                                           capNow - _lastReceivedOn));
+                                                           capNow - _lastReceivedOn, heldMs));
                 }
                 if (packet.getNumSends() >= 3 &&
                            packet.isFlagSet(Packet.FLAG_CLOSE) &&
