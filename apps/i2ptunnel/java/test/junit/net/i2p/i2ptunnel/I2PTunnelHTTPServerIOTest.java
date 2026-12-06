@@ -295,25 +295,10 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
         ThreadPoolExecutor pool = I2PTunnelHTTPServer.createIOExecutor(
                 I2PTunnelHTTPServer.ioPoolFloor());
         try {
-            int workers = pool.getCorePoolSize();
-            int cap = I2PTunnelHTTPServer.ioQueueCap(workers);
-            for (int i = 0; i < workers + cap; i++) {
-                I2PTunnelHTTPServer.Sender block =
-                        new I2PTunnelHTTPServer.Sender(
-                                new ByteArrayOutputStream(),
-                                new ByteArrayInputStream(new byte[0]), "block", null) {
-                            @Override
-                            public void run() {
-                                try {
-                                    blocker.await(10, TimeUnit.SECONDS);
-                                } catch (InterruptedException ie) {
-                                    Thread.currentThread().interrupt();
-                                }
-                            }
-                        };
-                assertTrue("saturation task " + i + " must be accepted",
-                           I2PTunnelHTTPServer.handOffBody(pool, block, "block"));
-            }
+            int cap = I2PTunnelHTTPServer.ioQueueCap(I2PTunnelHTTPServer.ioPoolFloor());
+            int accepted = fillUntilAbort(pool, blocker);
+            assertTrue("the pool must fill its whole queue before it aborts, accepted "
+                       + accepted, accepted > cap);
             assertEquals("queue must be full", cap, pool.getQueue().size());
 
             // Next submission is rejected. It must abort, transferring nothing.
@@ -349,24 +334,7 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
         ThreadPoolExecutor pool = I2PTunnelHTTPServer.createIOExecutor(
                 I2PTunnelHTTPServer.ioPoolFloor());
         try {
-            int workers = pool.getCorePoolSize();
-            int cap = I2PTunnelHTTPServer.ioQueueCap(workers);
-            for (int i = 0; i < workers + cap; i++) {
-                I2PTunnelHTTPServer.Sender block =
-                        new I2PTunnelHTTPServer.Sender(
-                                new ByteArrayOutputStream(),
-                                new ByteArrayInputStream(new byte[0]), "block", null) {
-                            @Override
-                            public void run() {
-                                try {
-                                    blocker.await(10, TimeUnit.SECONDS);
-                                } catch (InterruptedException ie) {
-                                    Thread.currentThread().interrupt();
-                                }
-                            }
-                        };
-                I2PTunnelHTTPServer.handOffBody(pool, block, "block");
-            }
+            fillUntilAbort(pool, blocker);
             // A Sender whose run() would block forever if it were invoked.
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             final CountDownLatch ran = new CountDownLatch(1);
@@ -382,12 +350,64 @@ public class I2PTunnelHTTPServerIOTest extends TestCase {
                             }
                         }
                     };
-            I2PTunnelHTTPServer.handOffBody(pool, never, "never");
-            assertFalse("body must not have been run on this thread", ran.await(250, TimeUnit.MILLISECONDS));
+            assertFalse("a saturated handoff must report an abort",
+                        I2PTunnelHTTPServer.handOffBody(pool, never, "never"));
+            assertFalse("body must not have been run on this thread",
+                        ran.await(250, TimeUnit.MILLISECONDS));
         } finally {
             blocker.countDown();
             pool.shutdownNow();
         }
+    }
+
+    /**
+     * Fill the pool with bodies that never finish, until handOffBody stops
+     * accepting them, and report how many it took.
+     *
+     * <p>The count is found, not computed from the pool's creation size. A
+     * handOffBody grows the pool on the way in
+     * ({@link I2PTunnelHTTPServer#growIOExecutorForDemand}), so a pool created at
+     * the one-worker reservation is not full at core plus queue - it is full when
+     * the growth stops, at the global ioTransferThreads budget plus the queue it
+     * was created with. Filling to the creation-time numbers left the last
+     * submission accepted, so these cases never reached the abort path at all.
+     *
+     * @param pool pool to fill with blocking bodies, not shut down
+     * @param blocker latch the bodies wait on, counted down by the caller
+     * @return bodies accepted before the first abort, never 0
+     * @throws IOException from the handoff API, not expected here
+     */
+    private static int fillUntilAbort(ThreadPoolExecutor pool, CountDownLatch blocker)
+            throws IOException {
+        // One more body than the largest pool the growth path can reach plus the
+        // queue it was created with, so a pool that never rejects anything fails
+        // here instead of looping.
+        int limit = I2PTunnelHTTPServer.ioTransferThreads +
+                    I2PTunnelHTTPServer.ioQueueCap(I2PTunnelHTTPServer.ioPoolFloor()) + 1;
+        int accepted = 0;
+        while (accepted < limit) {
+            I2PTunnelHTTPServer.Sender block =
+                    new I2PTunnelHTTPServer.Sender(
+                            new ByteArrayOutputStream(),
+                            new ByteArrayInputStream(new byte[0]), "block", null) {
+                        @Override
+                        public void run() {
+                            try {
+                                blocker.await(10, TimeUnit.SECONDS);
+                            } catch (InterruptedException ie) {
+                                Thread.currentThread().interrupt();
+                            }
+                        }
+                    };
+            if (!I2PTunnelHTTPServer.handOffBody(pool, block, "block")) {
+                assertTrue("the pool must take the reservation and the queue before "
+                           + "it aborts", accepted > 0);
+                return accepted;
+            }
+            accepted++;
+        }
+        fail("pool never saturated after " + accepted + " bodies");
+        return accepted;
     }
 
 
