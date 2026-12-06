@@ -862,6 +862,7 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         setMaxBufferSize(opts.getMaxBufferSize());
         setLocalPort(opts.getLocalPort());
         setPort(opts.getPort());
+        setSkipConnectCooldown(opts.getSkipConnectCooldown());
         update(opts);
     }
 

@@ -929,6 +929,9 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         // shorten every later connect that reuses these options.
         final long callerTimeoutMs = opt.getConnectTimeout();
         final long callerMaxMs = opt.getMaxConnectTimeout();
+        // Same discipline for the cooldown exemption: the walk owns the flag, the
+        // caller's value is handed back.
+        final boolean callerSkipCooldown = opt.getSkipConnectCooldown();
         try {
             for (int i = 0; i < tunnelCount; i++) {
                 long now = System.currentTimeMillis();
@@ -960,6 +963,16 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                 long legCapMs = legConnectCapMs(legTimeoutMs, callerMaxMs);
                 if (legCapMs > 0 && legCapMs != opt.getMaxConnectTimeout()) {
                     opt.setMaxConnectTimeout(legCapMs);
+                }
+                // Leg 1 earns the destination strike, and legs after it must not
+                // be refused by it. Streaming refuses a connect to a destination
+                // that just failed, before a SYN is queued, and the walk reads a
+                // refusal as a reason to stop - so one timeout ended the walk and
+                // the other configured tunnels were never tried. Measured on a
+                // live router on 2026-12-06: 138 walks stopped at leg 1 of 4 and
+                // 15 reached leg 2.
+                if (legSkipsConnectCooldown(i)) {
+                    opt.setSkipConnectCooldown(true);
                 }
                 try {
                     I2PSocket s = sockMgr.connect(dest, opt);
@@ -996,6 +1009,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         } finally {
             opt.setConnectTimeout(callerTimeoutMs);
             opt.setMaxConnectTimeout(callerMaxMs);
+            opt.setSkipConnectCooldown(callerSkipCooldown);
         }
         if (legsFailed > 0 || legsRefused > 0) {
             if (_log.shouldInfo()) {
@@ -1126,6 +1140,27 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         // Walk every configured leg: a timeout on leg 1 must not prevent
         // trying legs 2..N when the pool still has capacity.
         return attemptsMade < tunnelCount;
+    }
+
+    /**
+     * Pure decision: is this leg exempt from the per-destination connect
+     * cooldown the walk's own earlier legs may have earned?
+     * <p>Streaming refuses a connect to a destination that just failed, before a
+     * SYN is queued, and a refusal ends the walk
+     * ({@link #shouldContinueFailover(int, int, int, boolean, boolean, boolean)}).
+     * The strike that refuses leg 2 was earned by leg 1, on a different outbound
+     * tunnel, so the walk's remaining tunnels were never tried: measured on a
+     * live router on 2026-12-06, 138 walks stopped at leg 1 of 4 and only 15
+     * reached leg 2. The first leg stays subject to the cooldown — that is the
+     * case the cooldown exists for, a caller dialing a destination it failed to
+     * reach moments ago over the same paths.
+     *
+     * @param legIndex zero-based index of the leg about to be attempted
+     * @return true when this leg must not be refused by a running cooldown
+     * @since 0.9.72+
+     */
+    static boolean legSkipsConnectCooldown(int legIndex) {
+        return legIndex > 0;
     }
 
     /**

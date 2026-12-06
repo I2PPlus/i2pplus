@@ -24,6 +24,20 @@ public interface I2PSocketOptions {
      * @since 0.9.71+
      */
     public static final String PROP_MAX_CONNECT_TIMEOUT = "i2p.streaming.maxConnectTimeout";
+    /**
+     * Boolean, default false. When true, this connect ignores the escalating
+     * per-destination connect cooldown and reaches the fabric anyway.
+     * <p>A failed connect records a strike against the destination and the next
+     * connect to it inside the window is refused before a SYN is queued. That is
+     * right for a caller about to retry over the same path, and wrong for a
+     * caller part-way through a tunnel-failover walk: the walk reaches this one
+     * destination over a different outbound tunnel, and a strike earned by the
+     * first leg would refuse the rest of it.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_SKIP_CONNECT_COOLDOWN =
+        "i2p.streaming.skipConnectCooldown";
     /** How long to block on read. */
     public static final String PROP_READ_TIMEOUT = "i2p.streaming.readTimeout";
     /** How long to block on write/flush. */
@@ -199,4 +213,26 @@ public interface I2PSocketOptions {
      * @since 0.8.9
      */
     public void setLocalPort(int port);
+
+    /**
+     * Is this connect exempt from the escalating per-destination connect
+     * cooldown?
+     * <p>See {@link #PROP_SKIP_CONNECT_COOLDOWN}. A refusal is what stops a
+     * caller from hammering a destination it just failed to reach; a
+     * tunnel-failover walk is not that caller, and refusing its later legs is
+     * what leaves the walk's other outbound tunnels untried. Measured on a live
+     * router on 2026-12-06: 138 walks stopped at leg 1 of 4 and 15 reached leg 2.
+     *
+     * @return true when this connect ignores a running cooldown
+     * @since 0.9.72+
+     */
+    public boolean getSkipConnectCooldown();
+
+    /**
+     * Exempt this connect from the escalating per-destination connect cooldown.
+     *
+     * @param skip true to connect while the destination is cooling down
+     * @since 0.9.72+
+     */
+    public void setSkipConnectCooldown(boolean skip);
 }

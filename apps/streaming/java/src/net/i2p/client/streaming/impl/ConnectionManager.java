@@ -445,6 +445,29 @@ class ConnectionManager {
     }
 
     /**
+     * Pure decision: consult the escalating per-destination connect cooldown for
+     * this connect at all?
+     * <p>Two callers are exempt. A pooled connection was established long ago and
+     * is only being reused, so it is not evidence about reaching the destination.
+     * The other is a leg of a tunnel-failover walk: the walk reaches one
+     * destination over several of our outbound tunnels, and the strike that
+     * refuses its second leg was earned by its first leg, on a different
+     * tunnel. Measured on a live router on 2026-12-06, 138 walks stopped at leg 1
+     * of 4 and only 15 reached leg 2, because the refusal lands before any SYN of
+     * the next leg is queued and the walk reads a refusal as a reason to stop.
+     *
+     * @param fromPool true when the connect comes from the connection pool
+     * @param skipRequested true when the caller asked this connect to ignore the
+     *                      cooldown, see
+     *                      {@link net.i2p.client.streaming.I2PSocketOptions#PROP_SKIP_CONNECT_COOLDOWN}
+     * @return true when the cooldown gate should be consulted
+     * @since 0.9.72+
+     */
+    static boolean connectCooldownApplies(boolean fromPool, boolean skipRequested) {
+        return !fromPool && !skipRequested;
+    }
+
+    /**
      * Pure decision: consult one destination's cooldown for a connect about to
      * run, with no caller window to respect.
      *
@@ -2941,9 +2964,11 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                                              boolean fromPool) {
           // ok we're in...
           Hash destHash = peer.calculateHash();
-          // Skip cooldown for pooled connections — the connection is already established
+          // Skip the cooldown for pooled connections — the connection is
+          // already established — and for the later legs of a tunnel-failover
+          // walk, see connectCooldownApplies().
           boolean refused = false;
-          if (!fromPool) {
+          if (connectCooldownApplies(fromPool, opts.getSkipConnectCooldown())) {
               long[] failure = _destFailures.get(destHash);
               // What the caller itself budgeted for this connect, less whatever
               // the wait for a stream slot has already taken. The cooldown must

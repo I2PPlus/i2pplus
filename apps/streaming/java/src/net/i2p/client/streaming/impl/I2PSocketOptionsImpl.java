@@ -26,6 +26,11 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
     private int _localPort;
     /** The remote port of the socket. */
     private int _remotePort;
+    /**
+     * True when a connect using these options ignores the escalating
+     * per-destination connect cooldown, see {@link #PROP_SKIP_CONNECT_COOLDOWN}.
+     */
+    private boolean _skipConnectCooldown;
 
     /**
      * Default max buffer size.  Platform-dependent: a slow system, or one
@@ -72,6 +77,7 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
             _maxBufferSize = opts.getMaxBufferSize();
             _localPort = opts.getLocalPort();
             _remotePort = opts.getPort();
+            _skipConnectCooldown = opts.getSkipConnectCooldown();
         }
     }
 
@@ -108,6 +114,8 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
             _readTimeout = getInt(opts, PROP_READ_TIMEOUT, DEFAULT_READ_TIMEOUT);
         if (opts.getProperty(PROP_WRITE_TIMEOUT) != null)
             _writeTimeout = getInt(opts, PROP_WRITE_TIMEOUT, DEFAULT_WRITE_TIMEOUT);
+        if (opts.getProperty(PROP_SKIP_CONNECT_COOLDOWN) != null)
+            _skipConnectCooldown = getBoolean(opts, PROP_SKIP_CONNECT_COOLDOWN, false);
     }
 
     /**
@@ -121,6 +129,22 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
         _connectTimeout = getInt(opts, PROP_CONNECT_TIMEOUT, DEFAULT_CONNECT_TIMEOUT);
         _readTimeout = getInt(opts, PROP_READ_TIMEOUT, -1);
         _writeTimeout = getInt(opts, PROP_WRITE_TIMEOUT, DEFAULT_WRITE_TIMEOUT);
+        _skipConnectCooldown = getBoolean(opts, PROP_SKIP_CONNECT_COOLDOWN, false);
+    }
+
+    /**
+     * Parse a boolean property value, with a default on failure. Only "true"
+     * (case-insensitive) enables; anything else is the default.
+     *
+     * @param opts properties to read from, null yields the default
+     * @param name the property name to look up
+     * @param defaultVal returned when the property is absent
+     * @return the parsed boolean, or defaultVal when absent
+     */
+    protected static boolean getBoolean(Properties opts, String name, boolean defaultVal) {
+        if (opts == null) return defaultVal;
+        String val = opts.getProperty(name);
+        return val == null ? defaultVal : Boolean.parseBoolean(val.trim());
     }
 
     /**
@@ -360,5 +384,29 @@ class I2PSocketOptionsImpl implements I2PSocketOptions {
         if (port < 0 || port > 65535)
             throw new IllegalArgumentException("Bad port");
         _localPort = port;
+    }
+
+    /**
+     * Is a connect using these options exempt from the escalating
+     * per-destination connect cooldown?
+     *
+     * @return true when a running cooldown does not refuse the connect
+     * @since 0.9.72+
+     */
+    public boolean getSkipConnectCooldown() {
+        return _skipConnectCooldown;
+    }
+
+    /**
+     * Exempt a connect using these options from the escalating per-destination
+     * connect cooldown. Set it for the later legs of a tunnel-failover walk,
+     * whose whole purpose is to reach this destination over another outbound
+     * tunnel; leave it false for a caller retrying over the same path.
+     *
+     * @param skip true to connect while the destination is cooling down
+     * @since 0.9.72+
+     */
+    public void setSkipConnectCooldown(boolean skip) {
+        _skipConnectCooldown = skip;
     }
 }

@@ -340,6 +340,29 @@ public class ConnectFailoverDecisionTest {
     }
 
     /**
+     * Only the first leg is subject to the per-destination connect cooldown. A
+     * refusal ends the walk, and the strike that would refuse leg 2 was earned
+     * by leg 1, on a different outbound tunnel: measured on a live router on
+     * 2026-12-06, 138 walks stopped at leg 1 of 4 and only 15 reached leg 2.
+     */
+    @Test
+    public void testLaterLegsAreExemptFromTheCooldown() {
+        assertFalse(I2PTunnelClientBase.legSkipsConnectCooldown(0));
+        assertTrue(I2PTunnelClientBase.legSkipsConnectCooldown(1));
+        assertTrue(I2PTunnelClientBase.legSkipsConnectCooldown(3));
+    }
+
+    /**
+     * A refusal on the first leg still ends the walk. Exempting the later legs
+     * must not switch the cooldown off for a caller dialing a destination it
+     * failed to reach moments ago over the same paths.
+     */
+    @Test
+    public void testFirstLegRefusalStillEndsTheWalk() {
+        assertFalse(I2PTunnelClientBase.shouldContinueFailover(4, 1, 0, false, false, true));
+    }
+
+    /**
      * How many legs one walk starts when each one dies after legDeathMs. Mirrors
      * the loop in createI2PSocketWithFailover: size the leg from the share of the
      * budget left, stop when the walk says the leg is not startable, and charge

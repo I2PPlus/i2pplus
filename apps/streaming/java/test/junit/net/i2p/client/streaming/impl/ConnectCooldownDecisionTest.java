@@ -961,7 +961,35 @@ public class ConnectCooldownDecisionTest {
     }
 
     /**
-     * A 32-byte hash whose first byte is given, the rest zero, for the
+     * A pooled connect, or one the caller has marked as a leg of a
+     * tunnel-failover walk, never reaches the cooldown gate.
+     * <p>The walk reaches one destination over several of our outbound tunnels,
+     * and the strike that would refuse its second leg was earned by its first leg
+     * on a different tunnel. Measured on a live router on 2026-12-06: 138 walks
+     * stopped at leg 1 of 4 and only 15 reached leg 2, because the refusal lands
+     * before any SYN of the next leg is queued and the walk reads a refusal as a
+     * reason to stop.
+     */
+    @Test
+    public void testPoolAndFailoverLegsSkipTheGate() {
+        assertFalse(ConnectionManager.connectCooldownApplies(true, false));
+        assertFalse(ConnectionManager.connectCooldownApplies(false, true));
+        assertFalse(ConnectionManager.connectCooldownApplies(true, true));
+    }
+
+    /**
+     * The ordinary caller still gets the gate. Exempting the walk must not switch
+     * the cooldown off for everyone: 371 of 539 failed connects in one measured
+     * window landed within a minute of the previous failure to the same
+     * destination, and the gate is what stops those from dialling at once.
+     */
+    @Test
+    public void testOrdinaryConnectStillConsultsTheGate() {
+        assertTrue(ConnectionManager.connectCooldownApplies(false, false));
+    }
+
+    /**
+     * The 32-byte hash whose first byte is given, the rest zero, for the
      * destination form the refusal line prints.
      *
      * @param first the first byte of the hash
