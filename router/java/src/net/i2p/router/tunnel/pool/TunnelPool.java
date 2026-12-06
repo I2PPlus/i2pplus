@@ -6941,8 +6941,14 @@ public class TunnelPool {
             long earliestExpiry = cached.getEarliestLeaseDate();
             long minExpiry = now + 3L * 60 * 1000;
             if (earliestExpiry <= 0 || earliestExpiry < minExpiry) {
-                if (_log.shouldInfo())
-                    _log.info(toString() + " -> Rebuilding, cached LeaseSet expires soon");
+                if (_log.shouldInfo()) {
+                    // Carry the life that triggered the rebuild: this is the only
+                    // row that reports the published copy's remaining life from
+                    // the pool side, and without it the decay has to be read out
+                    // of the republish job's rows instead.
+                    _log.info(toString() + " -> Rebuilding, cached LeaseSet expires in " +
+                              DataHelper.formatDuration(Math.max(earliestExpiry - now, 0)));
+                }
                 cacheValid = false;
             }
         }
