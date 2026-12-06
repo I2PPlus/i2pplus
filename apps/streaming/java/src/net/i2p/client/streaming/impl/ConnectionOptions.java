@@ -451,8 +451,8 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
      * pipe: every stream opened by queueing 2 MB into a tunnel gate that drains in
      * tens of seconds, and with a hundred proxy connections up at once the sends
      * that overflowed came back as best-effort failures and were retransmitted -
-     * 895 of every 1000 messages sent were duplicates. i2pd starts at 10, the
-     * upstream Java stack at 64.
+     * 895 of every 1000 messages sent were duplicates. i2pd starts at 10 and the
+     * upstream Java stack at 3, with a 128-message ceiling.
      *
      * @since 0.9.70+ mutable for adaptive tuning
      */

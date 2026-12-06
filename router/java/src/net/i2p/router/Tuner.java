@@ -5957,7 +5957,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   // proxy connections up at once the overflow came back as
                   // best-effort failures to retransmit. Slow start doubles the window
                   // each RTT, so a clean path still reaches 128 in three round trips.
-                  // i2pd opens at 10, the upstream Java stack at 64.
+                  // i2pd opens at 10, the upstream Java stack at 3.
                   initialWindowSizeMin(), 1024, 64, "stream.con.initialRTT.in", _context,
                   null, initialWindowSizeMin());
         }
