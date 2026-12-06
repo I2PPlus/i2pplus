@@ -861,9 +861,12 @@ class Connection {
      * to this value, while its own BDP may lift the ceiling toward
      * {@link #ABSOLUTE_MAX_WINDOW} so a fast stream is not held back by
      * signals gathered from other streams.
-     * Raised from 1024 to 2048 to better utilize high-BDP paths.
+     * <p>512 on a slow box, 1024 elsewhere: i2pd caps a stream at 512 messages,
+     * and a measured live router ran 89 KB/s at a 1.5s RTT - a bandwidth-delay
+     * product of 8 messages - while streams reached a 629-message window, so 10 MB
+     * sat unacknowledged in tunnel queues that drain in tens of seconds.
      */
-    public static final int MAX_WINDOW_SIZE_DEFAULT = SystemVersion.isSlow() ? 1024 : 2048;
+    public static final int MAX_WINDOW_SIZE_DEFAULT = SystemVersion.isSlow() ? 512 : 1024;
 
     /**
      * Absolute ceiling on in-flight packets regardless of BDP estimate.
@@ -872,6 +875,19 @@ class Connection {
      * Raised from 4096 to 8192 for high-throughput bulk transfers.
      */
     public static final int ABSOLUTE_MAX_WINDOW = 8192;
+
+    /**
+     * Lowest ceiling floor the Tuner may park on every stream, in packets.
+     * <p>A measured live router ran 89 KB/s at a 1.5s streaming RTT - a bandwidth-
+     * delay product of 8 packets - and streams still reached a 629-packet window,
+     * so 10 MB sat unacknowledged in tunnel queues that drain in tens of seconds.
+     * The sends that overflowed came back as best-effort failures, and the stream
+     * retransmitted them: 895 of every 1000 messages sent were duplicates. A floor
+     * near the measured BDP is what lets a shrink reach a sick path at all.
+     *
+     * @since 0.9.72+
+     */
+    static final int MIN_GLOBAL_MAX_WINDOW = 64;
 
     /**
      * Window ceiling floor shared by every stream, in messages; the per-stream
@@ -887,12 +903,19 @@ class Connection {
     public static int getGlobalMaxWindowSize() { return maxWindowSize; }
     /**
      * Raise or lower the ceiling floor shared by every stream.
-     * @param val the global window ceiling in messages, clamped to [128, ABSOLUTE_MAX_WINDOW]
+     * <p>The floor of the band is {@value #MIN_GLOBAL_MAX_WINDOW} packets, not 128:
+     * a measured live router put its path at 89 KB/s with a 1.5s RTT, a bandwidth-
+     * delay product of 8 packets, and the smallest ceiling the old band allowed was
+     * 128 packets - 16 times the pipe. The Tuner could report a shrink all day and
+     * the setter rewrote it back.
+     *
+     * @param val the global window ceiling in messages, clamped to
+     *            [{@value #MIN_GLOBAL_MAX_WINDOW}, {@value #ABSOLUTE_MAX_WINDOW}]
      * @since 0.9.70+
      */
     public static void setGlobalMaxWindowSize(int val) {
         int old = maxWindowSize;
-        maxWindowSize = Math.max(128, Math.min(ABSOLUTE_MAX_WINDOW, val));
+        maxWindowSize = Math.max(MIN_GLOBAL_MAX_WINDOW, Math.min(ABSOLUTE_MAX_WINDOW, val));
         // Independent witness for the tuner's apply. It logs the value it asked for;
         // this logs the value that actually landed, so a write the tuner believes
         // succeeded shows up as a tuner line with no line here.

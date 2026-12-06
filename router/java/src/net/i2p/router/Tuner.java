@@ -4381,17 +4381,50 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /**
      * The window-ceiling floor the streaming module ships, in messages, and the
-     * value the Tuner treats as this parameter's factory default. Machine-scaled:
-     * streaming raised this from 1024 to 2048 on non-slow boxes to use high-BDP
-     * paths, and a Tuner default below it cut that back on every install before
-     * auto-tuning had measured anything.
+     * value the Tuner treats as this parameter's factory default. Machine-scaled,
+     * and it is also the recovery floor's anchor - computeStreamingMaxWindowTarget()
+     * will not shrink a ceiling below half this number - so the pair of values is
+     * how much unacknowledged data a stream may hold on the worst path this router
+     * measures. A measured live router ran 89 KB/s at a 1.5s streaming RTT, a
+     * bandwidth-delay product of 8 messages, and its streams still reached a
+     * 629-message window, so this ceiling, not the loss signals, is what kept the
+     * pipe open: 10 MB sat in tunnel queues that drain in tens of seconds, and the
+     * sends that overflowed came back as best-effort failures to be retransmitted.
+     * i2pd caps a stream at 512 messages.
      *
      * @return the global window ceiling in messages, matching
      *         {@code Connection.MAX_WINDOW_SIZE_DEFAULT}
      * @since 0.9.72+
      */
     static int streamingMaxWindowSizeDefault() {
-        return SystemVersion.isSlow() ? 1024 : 2048;
+        return SystemVersion.isSlow() ? 512 : 1024;
+    }
+
+    /**
+     * Lowest initial congestion window the Tuner will set, in messages.
+     * <p>Declared here and used as the parameter's floor so a test can hold it
+     * against the value streaming ships and the band its setter accepts: a floor
+     * above the shipped default means the hill-climber can never travel down to
+     * the measured path, and a floor outside the setter's band means every shrink
+     * it proposes is rewritten on the way in.
+     *
+     * @return the floor in messages, 16 - the measured bandwidth-delay product of
+     *         a live router's path (89 KB/s at a 1.5s RTT) with headroom
+     * @since 0.9.72+
+     */
+    static int initialWindowSizeMin() {
+        return 16;
+    }
+
+    /**
+     * Lowest window ceiling the Tuner will set, in messages.
+     *
+     * @return the floor in messages, 64 - eight times the measured bandwidth-delay
+     *         product, and the only value at which a shrink is reachable at all
+     * @since 0.9.72+
+     */
+    static int maxWindowSizeMin() {
+        return 64;
     }
 
     /**
@@ -5917,7 +5950,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("INITIAL_WINDOW_SIZE", "Initial congestion window",
                   SUB_STREAMING,
 
-                  128, 1024, 64, "stream.con.initialRTT.in", _context, null, 128);
+                  // Floor 16 packets, not 128: a measured live router put its path
+                  // at 89 KB/s with a 1.5s streaming RTT - a bandwidth-delay product
+                  // of 8 packets - so a 128-packet opening burst queued 16 times the
+                  // pipe into the tunnel gate on every connection, and with a hundred
+                  // proxy connections up at once the overflow came back as
+                  // best-effort failures to retransmit. Slow start doubles the window
+                  // each RTT, so a clean path still reaches 128 in three round trips.
+                  // i2pd opens at 10, the upstream Java stack at 64.
+                  initialWindowSizeMin(), 1024, 64, "stream.con.initialRTT.in", _context,
+                  null, initialWindowSizeMin());
         }
 
         protected void applyValue(int value) {
@@ -5926,7 +5968,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int getRuntimeValue() {
             int v = StreamingReflector.invokeGetInt("getInitialWindowSize");
-            return v >= 0 ? v : 128;
+            return v >= 0 ? v : initialWindowSizeMin();
         }
 
         protected double getObservedStat(RouterContext ctx) {
@@ -7213,7 +7255,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     // RTT, matching streaming's ABSOLUTE_MAX_WINDOW) is
                     // reached from the default in four four-step cycles
                     // (~20s), before health dampening.
-                    512, 8192, 512, "stream.rtt", _context, null,
+                    //
+                    // Floor 64 messages, not 512: 512 messages is 8 MB of
+                    // unacknowledged data, and the floor is what the hill-climber
+                    // hits, not what it avoids. A measured live router ran 89 KB/s
+                    // at a 1.5s RTT - a bandwidth-delay product of 8 messages - and
+                    // streams still reached a 629-message window, so 10 MB sat in
+                    // tunnel queues that drain in tens of seconds while the sends
+                    // that overflowed came back as best-effort failures.
+                    maxWindowSizeMin(), 8192, 512, "stream.rtt", _context, null,
                     streamingMaxWindowSizeDefault());
         }
 

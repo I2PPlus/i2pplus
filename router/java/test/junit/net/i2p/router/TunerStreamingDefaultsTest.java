@@ -106,6 +106,89 @@ public class TunerStreamingDefaultsTest {
     }
 
     /**
+     * The initial-window floor is both the value streaming ships and a value its
+     * setter accepts.
+     * <p>A floor above the shipped default means the hill-climber can never travel
+     * down to the measured path: this parameter's floor was 128 messages while a
+     * measured live router's path was 89 KB/s at a 1.5s RTT, a bandwidth-delay
+     * product of 8 messages, so every stream opened by queueing sixteen times the
+     * pipe into the tunnel gate. A floor outside the setter's band is the mirror
+     * defect - the shrink is proposed, rewritten, and reported as not taking effect.
+     */
+    @Test
+    public void initialWindowFloorReachesTheMeasuredPath() {
+        Integer shipped = moduleInt("getInitialWindowSize");
+        Assume.assumeNotNull("streaming module not visible to this test run", shipped);
+        Tuner tuner = newTuner();
+        Tuner.ParamSnapshot snap = snapshot(tuner, "INITIAL_WINDOW_SIZE");
+        assertEquals("the Tuner's declared floor and the parameter's own floor differ",
+                     Tuner.initialWindowSizeMin(), snap.min);
+        assertEquals("the parameter's floor sat above what streaming ships: " + snap.min +
+                     " against " + shipped, shipped.intValue(), snap.min);
+        assertEquals("the Tuner heals the initial window to something other than the floor",
+                     snap.min, snap.defaultValue);
+        Integer back = applyAndRead(snap.name, "setInitialWindowSize",
+                                    "getInitialWindowSize", snap.min);
+        Assume.assumeNotNull("streaming setter not callable in this run", back);
+        assertEquals("the setter rewrote the parameter's own floor",
+                     snap.min, back.intValue());
+    }
+
+    /**
+     * The window-ceiling floor the Tuner may park on every stream survives
+     * streaming's own clamp.
+     * <p>The ceiling is a cap on unacknowledged data, so its floor is how much a
+     * stream may hold on the worst path: at 512 messages the floor alone was 8 MB,
+     * and the same router that measured a bandwidth-delay product of 8 messages ran
+     * streams at a 629-message window, with the overflow coming back as
+     * best-effort failures to be retransmitted.
+     */
+    @Test
+    public void windowCeilingFloorSurvivesTheSetter() {
+        Tuner tuner = newTuner();
+        Tuner.ParamSnapshot snap = snapshot(tuner, "i2p.streaming.maxWindowSize");
+        assertEquals("the Tuner's declared floor and the parameter's own floor differ",
+                     Tuner.maxWindowSizeMin(), snap.min);
+        assertTrue("the floor must stay below the default it heals to: " + snap.min +
+                   " against " + snap.defaultValue, snap.min < snap.defaultValue);
+        Integer back = applyAndRead(snap.name, "setGlobalMaxWindowSize",
+                                    "getGlobalMaxWindowSize", snap.min);
+        Assume.assumeNotNull("streaming setter not callable in this run", back);
+        assertEquals("streaming's clamp rewrote the Tuner's floor", snap.min, back.intValue());
+    }
+
+    /**
+     * Applies a value through a streaming static setter and reads it back through
+     * the matching getter, then restores what was there before.
+     *
+     * @param what what the parameter is called, for the skip message
+     * @param setter the streaming static setter's name
+     * @param getter the matching streaming static getter's name
+     * @param value the value to apply
+     * @return what the getter reports afterwards, or null if this environment
+     *         cannot reach the module
+     */
+    private static Integer applyAndRead(String what, String setter, String getter, int value) {
+        Class<?> c = Tuner.reflectorTargetClass(getter);
+        if (c == null)
+            return null;
+        try {
+            Method g = c.getDeclaredMethod(getter);
+            g.setAccessible(true);
+            int before = (Integer) g.invoke(null);
+            Method s = c.getDeclaredMethod(setter, int.class);
+            s.setAccessible(true);
+            s.invoke(null, value);
+            int after = (Integer) g.invoke(null);
+            s.invoke(null, before);
+            return after;
+        } catch (Throwable t) {
+            Assume.assumeNoException("cannot apply " + what + " through " + setter, t);
+            return null;
+        }
+    }
+
+    /**
      * The two growth-rate parameters deliberately declare the inversion of the
      * module's value, because the Tuner reads a higher number as more aggressive
      * while streaming reads a higher divisor as slower. This is not a stale

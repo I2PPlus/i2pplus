@@ -443,13 +443,20 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public static final String PROP_PASSIVE_FLUSH_DELAY = "i2p.streaming.passiveFlushDelay";
 
     /**
-     * RFC 6928 recommends 10; raised to 64 in 0.9.48 for I2P's high-latency
-     * environment and to 128 for the 0.9.71+ fast-ramp profile: each stream
-     * starts with up to 128 messages in flight, so the first RTT on a
-     * high-bandwidth path is not spent proving link capacity.
+     * Messages in flight when a stream starts.
+     * <p>16 is the measured bandwidth-delay product of a live router's paths plus
+     * headroom: 89 KB/s at a 1.5s streaming RTT is 8 packets of 16 KB, and the
+     * slow-start rule here doubles the window every RTT, so a clean path reaches
+     * 128 packets in three round trips anyway. The 128 this held was 16 times the
+     * pipe: every stream opened by queueing 2 MB into a tunnel gate that drains in
+     * tens of seconds, and with a hundred proxy connections up at once the sends
+     * that overflowed came back as best-effort failures and were retransmitted -
+     * 895 of every 1000 messages sent were duplicates. i2pd starts at 10, the
+     * upstream Java stack at 64.
+     *
      * @since 0.9.70+ mutable for adaptive tuning
      */
-    static volatile int initialWindowSize = 128;
+    static volatile int initialWindowSize = 16;
 
     /** Default maximum number of times a single message will be retransmitted. */
     static final int DEFAULT_MAX_SENDS = 30;
