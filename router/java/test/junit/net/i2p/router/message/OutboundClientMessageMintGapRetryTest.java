@@ -129,6 +129,23 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
+     * The budget has to outlast what it is waiting for. A destination whose pool
+     * lost every inbound tunnel needs one rebuild and republish before anything
+     * can be signed, measured at 60 s from the drop to the republished LeaseSet,
+     * and the ladder on a live router reached the old cap of 8 waits (16 s) with
+     * the send still alive - the count, not the send's lifetime, ended the wait.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void theBudgetOutlastsATunnelRebuild() {
+        long window = OutboundClientMessageOneShotJob.MINT_GAP_RETRIES *
+                      (long) OutboundClientMessageOneShotJob.MINT_GAP_RETRY_MS;
+        assertTrue("the mint-gap wait ended before a pool could rebuild and republish",
+                   window >= 60 * 1000L);
+    }
+
+    /**
      * A send with little life left is not extended past it: the budget is the
      * ceiling only while the message still has a future to be sent into, so a
      * short-lived send stops waiting at its own expiry instead.

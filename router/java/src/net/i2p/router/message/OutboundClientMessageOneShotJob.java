@@ -483,11 +483,16 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * its course - 157 of these retries in 51 min on a live router, and the
      * destination's LeaseSet typically stayed absent for 20-60 s after a client
      * resumed - so a longer wait buys the peer's next attempt a send that works.
-     * Closing a gap that long is {@link #MINT_GAP_NUDGE_MS}'s job, not this one's.
+     * <p>Eight was still too few: the ladder reached the cap, not the expiry, so
+     * the count ended the wait rather than the send's own lifetime. A destination
+     * whose pool lost every inbound tunnel needs one rebuild and republish first,
+     * 60 s measured from the drop to the republished LeaseSet, and 30 waits
+     * covers that. Closing a gap longer than that is {@link #MINT_GAP_NUDGE_MS}'s
+     * job, not this one's.
      *
      * @since 0.9.72+
      */
-    static final int MINT_GAP_RETRIES = 8;
+    static final int MINT_GAP_RETRIES = 30;
 
     /**
      * How often one send asks our own client to re-sign a missing LeaseSet, per
