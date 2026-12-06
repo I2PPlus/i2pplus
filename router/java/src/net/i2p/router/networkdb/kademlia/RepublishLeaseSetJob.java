@@ -86,10 +86,15 @@ public class RepublishLeaseSetJob extends JobImpl {
     private static final int MAX_SUPPLY_DEFERRALS = 4;
 
     /**
-     * The pool's own lease-eligibility floor, mirrored from
-     * {@code TunnelPool.LEASE_MIN_REMAINING_MS}. A tunnel with less than this
-     * remaining is refused for publication, so a LeaseSet minted from a healthy
-     * pool cannot present below it.
+     * The lease-eligibility floor, mirrored from
+     * {@code TunnelPool.LEASE_MIN_REMAINING_MS} less the 60s safety margin
+     * {@code TunnelPool.computeLeaseEndDate} subtracts. A tunnel with less than
+     * the pool's three minutes of remaining life is refused for publication, and
+     * one sitting exactly on that floor yields a lease two minutes long — so a
+     * LeaseSet minted on the normal path cannot present below this value.
+     * <p>An emergency mint, which widens the pool's floor to
+     * {@code TunnelPool.EMERGENCY_LEASE_MIN_REMAINING_MS}, can present below it,
+     * and does so deliberately.
      * <p>This is the correct yardstick for the anomaly check. An earlier
      * version compared against the ~600s design target, which is unreachable in
      * practice: a LeaseSet's expiry is the <em>minimum</em> across its leases, so
@@ -355,7 +360,8 @@ public class RepublishLeaseSetJob extends JobImpl {
         // failure), skip the request — re-signing the expired copy would just
         // produce another invalid LS — and retry after the 30s pool rebuild
         // window.
-        LeaseSet fresh = getFreshPoolLeaseSet();
+        LeaseSet fresh = getFreshPoolLeaseSet(name,
+                                              ls.getEarliestLeaseDate() - getContext().clock().now());
         if (fresh != null) {
             getContext().clientManager().requestLeaseSet(_dest, fresh);
         }
@@ -658,17 +664,66 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * The inbound pool's current tunnels as a re-mintable LeaseSet, or null
-     * if the client has no inbound pool or no usable leases.
+     * The inbound pool's current tunnels as a re-mintable LeaseSet, widening the
+     * pool's lease-eligibility floor when the stored copy is lapsing and the pool
+     * holds nothing at the normal floor.
+     * <p>The pool's floor is a propagation rule: a lease has to outlive the trip to
+     * the floodfills. A mint that is keeping a lapsing copy alive is not chasing
+     * propagation, and holding to the floor there publishes nothing while the
+     * destination goes unreachable. Measured on a live router: pools holding 4 or 5
+     * tunnels published "Have 1 of 3" because 2 tunnels were refused as
+     * "Expiring", and the hosted copy then lapsed — 679 lookups in 20 minutes
+     * answered "Locally hosted LeaseSet not in this NetDb", and the sends that
+     * depend on it died 24s later with nothing stored.
      *
+     * @param name the log suffix naming the destination, " for 'nickname'" or " for key"
+     * @param timeUntilExpiry ms until the stored copy expires, negative once it
+     *                        has expired
      * @return current-pool LeaseSet, or null
+     * @since 0.9.72+
      */
-    private LeaseSet getFreshPoolLeaseSet() {
+    private LeaseSet getFreshPoolLeaseSet(String name, long timeUntilExpiry) {
         TunnelPool pool = getContext().tunnelManager().getInboundPool(_dest);
-        if (pool != null) {
-            return pool.getInboundTunnelsAsLeaseSet();
+        if (pool == null) {return null;}
+        LeaseSet ls = pool.getInboundTunnelsAsLeaseSet();
+        long now = getContext().clock().now();
+        if (!useEmergencyLeaseFloor(timeUntilExpiry, EMERGENCY_REMINT_WINDOW,
+                                    countFreshLeases(ls, now))) {
+            return ls;
         }
-        return null;
+        LeaseSet thin = pool.getInboundTunnelsAsLeaseSet(TunnelPool.EMERGENCY_LEASE_MIN_REMAINING_MS);
+        if (thin == null || thin.getLeaseCount() <= 0) {return ls;}
+        if (_log.shouldInfo()) {
+            String stored = timeUntilExpiry >= 0
+                            ? "expires in " + DataHelper.formatDuration(timeUntilExpiry)
+                            : "expired " + DataHelper.formatDuration(-timeUntilExpiry) + " ago";
+            _log.info("Widening the mint floor" + name + " [" + shortHash() +
+                      "] -> The pool holds nothing at the normal floor" +
+                      "\n* Stored copy: " + stored + " * Leases: " + thin.getLeaseCount());
+        }
+        return thin;
+    }
+
+    /**
+     * Pure decision: whether a mint may advertise tunnels below the pool's normal
+     * lease-eligibility floor.
+     * <p>Two conditions, both required. The copy has to be inside the emergency
+     * window, because outside it the normal mint has time to wait for a tunnel that
+     * clears the floor and a short lease only shortens the published set. And the
+     * pool has to have nothing at that floor already — a copy with a viable lease
+     * is served by the normal path, and widening the floor would only swap a
+     * longer lease for a shorter one.
+     *
+     * @param timeUntilExpiry ms until the stored copy expires, negative once expired
+     * @param emergencyWindow the window inside which a thin copy beats a lapsed one
+     * @param viableAtNormalFloor leases the pool's normal-floor copy offers, 0 when
+     *                            it offers none
+     * @return true to re-read the pool's tunnels at the emergency floor
+     * @since 0.9.72+
+     */
+    static boolean useEmergencyLeaseFloor(long timeUntilExpiry, long emergencyWindow,
+                                          int viableAtNormalFloor) {
+        return viableAtNormalFloor == 0 && timeUntilExpiry <= emergencyWindow;
     }
 
     /**
@@ -891,7 +946,7 @@ public class RepublishLeaseSetJob extends JobImpl {
      * @param timeUntilExpiry milliseconds until the earliest lease of the stored set expires
      */
     private void refloatLeaseSet(LeaseSet storedLeaseSet, String name, long now, long timeUntilExpiry) {
-        LeaseSet fresh = getFreshPoolLeaseSet();
+        LeaseSet fresh = getFreshPoolLeaseSet(name, timeUntilExpiry);
         long freshTimeUntilExpiry = fresh != null ? fresh.getEarliestLeaseDate() - now : 0;
         TunnelPool pool = getContext().tunnelManager().getInboundPool(_dest);
         // The stored copy is a snapshot of the pool at mint time; every tunnel the
@@ -1081,7 +1136,7 @@ public class RepublishLeaseSetJob extends JobImpl {
                   _log.warn("LeaseSet" + name + " [" + shortHash() +
                             "] expiring in only " + (effectiveExpiry / 1000) +
                             "s, under the " + (LEASE_ELIGIBILITY_FLOOR_MS / 1000) +
-                            "s pool lease floor\n* No lease in the copy had enough life to publish");
+                            "s mint floor\n* No lease in the copy had enough life for a normal mint");
               }
           }
         scheduleRepublish(computeNextRepublish(effectiveExpiry));

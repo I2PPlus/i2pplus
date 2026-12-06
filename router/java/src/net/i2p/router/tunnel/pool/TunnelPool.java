@@ -807,6 +807,30 @@ public class TunnelPool {
     private static final long LEASE_MIN_REMAINING_MS = 3L * 60 * 1000;
 
     /**
+     * Lease-eligibility floor for an emergency mint, when the pool holds nothing
+     * that clears {@link #LEASE_MIN_REMAINING_MS} and the published copy is about
+     * to lapse.
+     * <p>The normal floor exists so a lease outlives floodfill propagation. A mint
+     * inside the emergency window is not chasing propagation — it is keeping a
+     * destination reachable at all, and for a destination this router hosts the
+     * copy is read straight out of the local store, so there is nothing to
+     * propagate. Measured on a live router, pools turned away tunnels they were
+     * holding for want of three minutes' life — 16 shortfall rows in 48 minutes
+     * named 20 tunnels rejected as "Expiring" while the pool counted 4 or 5
+     * tunnels — and the copy then lapsed, which for a hosted destination is a
+     * hard send failure: 679 lookups in 20 minutes answered "Locally hosted
+     * LeaseSet not in this NetDb" and two sends died 24s later with nothing
+     * stored.
+     * <p>Sixty seconds is not a chosen interval — it is the floor
+     * {@link #computeLeaseEndDate} already clamps every lease end to, so a mint at
+     * this floor cannot advertise a lease shorter than the mint would advertise at
+     * any other floor above it.
+     *
+     * @since 0.9.72+
+     */
+    public static final long EMERGENCY_LEASE_MIN_REMAINING_MS = 60L * 1000;
+
+    /**
      * How long after its last real byte a tunnel still counts as carrying data,
      * and therefore as a path no prune may cut.
      * <p>A streaming connection chooses its tunnel once, when the session is
@@ -4333,7 +4357,8 @@ public class TunnelPool {
     private LeaseSet rebuildLeaseSetForServerPool() {
         if (isServerPool()) {
             List<TunnelInfo> tunnelsCopy = new ArrayList<>(_tunnels);
-            return buildNewLeaseSetFromTunnels(tunnelsCopy, true, false, null);
+            return buildNewLeaseSetFromTunnels(tunnelsCopy, true, false, null,
+                                               LEASE_MIN_REMAINING_MS);
         }
         return null;
     }
@@ -4423,17 +4448,21 @@ public class TunnelPool {
      * @param rotatedOut if rotation removed a tunnel from the LeaseSet, filled
      *                   with that tunnel, otherwise empty; may be null when rotation is
      *                   not needed
+     * @param leaseFloorMs how much life a tunnel must have left to be advertised;
+     *                     {@link #LEASE_MIN_REMAINING_MS} on every normal path,
+     *                     lowered to {@link #EMERGENCY_LEASE_MIN_REMAINING_MS} by an
+     *                     emergency mint that would otherwise advertise nothing
      * @return LeaseSet or null if not enough tunnels
      */
     private LeaseSet buildNewLeaseSetFromTunnels(List<TunnelInfo> tunnels, boolean isServerPool,
-                                                 boolean rotateForPropagation, List<TunnelInfo> rotatedOut) {
+                                                 boolean rotateForPropagation, List<TunnelInfo> rotatedOut,
+                                                 long leaseFloorMs) {
         long now = _context.clock().now();
         int wanted = Math.min(_settings.getQuantity(), LeaseSet.MAX_LEASES);
 
-        // Exclude tunnels expiring within LEASE_MIN_REMAINING_MS — gives the
-        // LeaseSet time to propagate through the floodfill network before the
-        // lease expires.
-        long expireAfter = now + LEASE_MIN_REMAINING_MS;
+        // Exclude tunnels expiring within the floor — gives the LeaseSet time to
+        // propagate through the floodfill network before the lease expires.
+        long expireAfter = now + leaseFloorMs;
 
         boolean hasGood = hasGoodTunnel(tunnels, expireAfter);
         LeaseTunnels selection = collectLeaseTunnels(tunnels, expireAfter, hasGood, now);
@@ -6547,6 +6576,27 @@ public class TunnelPool {
     }
 
     /**
+     * Build and return the current LeaseSet from our tunnels, advertising
+     * tunnels that clear the given eligibility floor.
+     * <p>The single-argument form exists for the mint that runs when the published
+     * copy is about to lapse and the pool holds nothing clearing
+     * {@link #LEASE_MIN_REMAINING_MS}. The normal floor is a propagation rule, and
+     * a mint that is keeping a destination reachable rather than propagating it
+     * gains nothing from waiting for a tunnel that will clear it — it publishes
+     * nothing while the copy dies.
+     *
+     * @param leaseFloorMs how much life a tunnel must have left to be advertised;
+     *                     pass {@link #EMERGENCY_LEASE_MIN_REMAINING_MS} for an
+     *                     emergency mint
+     * @return current LeaseSet or null
+     * @since 0.9.72+
+     */
+    public LeaseSet getInboundTunnelsAsLeaseSet(long leaseFloorMs) {
+        _tunnelsLock.lock();
+        try {return locked_buildNewLeaseSet(leaseFloorMs);} finally {_tunnelsLock.unlock();}
+    }
+
+    /**
      * Called by TestJob when a server pool tunnel fails a test but is retained.
      * Schedules a deferred republish to batch any additional failures within
      * the 10s debounce window rather than publishing an emergency LeaseSet
@@ -6794,15 +6844,32 @@ public class TunnelPool {
      * @return null on failure
      */
     protected LeaseSet locked_buildNewLeaseSet() {
+        return locked_buildNewLeaseSet(LEASE_MIN_REMAINING_MS);
+    }
+
+    /**
+     * Build a LeaseSet from the pool's tunnels at a chosen eligibility floor.
+     * <p>The cache is only consulted by the normal-floor call. A cached copy was
+     * assembled under the normal floor, so it is exactly the copy an emergency
+     * caller is asking to replace — returning it would make the lower floor
+     * unreachable. An aliased pool overrides the no-arg form to copy its primary's
+     * LeaseSet and inherits this one, which assembles from tunnels the alias does
+     * not hold and answers null; the caller then keeps the primary's copy.
+     *
+     * @param leaseFloorMs how much life a tunnel must have left to be advertised
+     * @return the LeaseSet, or null when no tunnel clears the floor
+     */
+    protected LeaseSet locked_buildNewLeaseSet(long leaseFloorMs) {
         if (!_alive) {return null;}
 
         long now = _context.clock().now();
-        if (isCachedLeaseSetValid(_cachedLeaseSet, now)) {
+        if (leaseFloorMs == LEASE_MIN_REMAINING_MS && isCachedLeaseSetValid(_cachedLeaseSet, now)) {
             return _cachedLeaseSet;
         }
 
         List<TunnelInfo> rotatedOut = new ArrayList<>(1);
-        LeaseSet ls = buildNewLeaseSetFromTunnels(new ArrayList<>(_tunnels), isServerPool(), true, rotatedOut);
+        LeaseSet ls = buildNewLeaseSetFromTunnels(new ArrayList<>(_tunnels), isServerPool(),
+                                                  true, rotatedOut, leaseFloorMs);
         if (ls != null && !rotatedOut.isEmpty()) {
             // The rotated-out tunnel is no longer in the LeaseSet — remove it
             // from the pool so ensureSufficientTunnels() builds a replacement.
@@ -7314,7 +7381,9 @@ public class TunnelPool {
      * e.g. pruned excess) and the gateway hop's original full lifetime.  A
      * tunnel scheduled for early expiry stops routing when the shortened
      * expiration fires, so a lease outliving that would leave the destination
-     * unreachable until the LeaseSet is republished.
+     * unreachable until the LeaseSet is republished.  A hop whose expiration
+     * was never set does not bound the lease — its unset value is a sentinel,
+     * not a date in the past.
      *
      * @param cfg the tunnel to advertise
      * @return the lease for its inbound gateway, or null when the tunnel has no
@@ -7327,7 +7396,14 @@ public class TunnelPool {
         Lease lease = new Lease();
         long expiration = cfg.getExpiration();
         if (cfg instanceof TunnelCreatorConfig) {
-            expiration = Math.min(expiration, ((TunnelCreatorConfig) cfg).getConfig(0).getExpiration());
+            // A HopConfig starts its life with the expiration unset (-1), and
+            // taking that literally would min() every lease down to the 60s floor
+            // of computeLeaseEndDate - a 10m lease advertised as 60s. Only a hop
+            // that actually carries a date can shorten the tunnel's own.
+            long hopExpiration = ((TunnelCreatorConfig) cfg).getConfig(0).getExpiration();
+            if (hopExpiration > 0) {
+                expiration = Math.min(expiration, hopExpiration);
+            }
         }
         // End the lease before the tunnel dies, cap it, and floor it so a
         // nearly-dead tunnel still publishes something usable.  See
