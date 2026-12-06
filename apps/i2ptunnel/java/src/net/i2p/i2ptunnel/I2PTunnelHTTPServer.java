@@ -1246,14 +1246,18 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      */
     private static final long DEFAULT_HTTP_READ_TIMEOUT = -1;
     /**
-     * Read timeout while reading a GET request, relatively
-     * short; POST and CONNECT get a long failsafe timeout
-     * since the user may be uploading a massive file.
+     * Read budget for the request phase, applied to whichever socket is being
+     * read: to the local backend's socket while its response headers are read for
+     * a GET or HEAD, and to the client's socket while a POST or CONNECT body is
+     * uploaded. GET is short because a GET has nothing to wait for; POST and
+     * CONNECT get a long failsafe since the client may be uploading a massive
+     * file. A response body gets a different, progress-scaled window — see
+     * {@code computeStallWindowMs}.
      */
     private static final int SERVER_READ_TIMEOUT_GET = 60*1000;
-    /** Read timeout for medium uploads. */
+    /** Read budget for a medium upload on the client's socket. */
     private static final int SERVER_READ_TIMEOUT_MEDIUM = 3*60*1000;
-    /** Read timeout while reading a POST body. */
+    /** Read budget for a POST body, on the client's socket and the backend's. */
     private static final int SERVER_READ_TIMEOUT_POST = 5*60*1000;
 
     /** Timestamp when the tunnel started, used for error-level escalation timing. */
@@ -1777,15 +1781,20 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             // request that applies them: they are tunnel settings that only the
             // stall-window tuner moves, not per-request values, and writing them
             // once per request put 37,508 two-line records of two constants in
-            // the 25 minutes the log ring holds. The local port is client-driven
+            // the 25 minutes the log ring holds. They bound different sockets, and
+            // the keys say which: the first is the I2P-side client socket (-1 means
+            // no timeout, and header reads carry their own budget), the second is
+            // the local backend's socket, applied before its response is read. A
+            // row that named neither read as the backend's made a bounded backend
+            // look unbounded. The local port is client-driven
             // (socket.getLocalPort()), not read from any eepgsite config, so the
             // resolved target and the client are named here too - a failing
             // request is otherwise impossible to attribute to a backend.
             _log.debug("[HTTPServer] Incoming connection -> " + toString().replace("/", "") + ":" + socket.getLocalPort() +
                        " " + tunnelId + "\n* Client: " + HttpHeaderFormatter.shortB32(peerB32) +
                        " on port " + socket.getPort() +
-                       " * Read timeout: " + (readTimeout > 0 ? readTimeout + "ms" : "none") +
-                       " * Header read timeout: " + SERVER_READ_TIMEOUT_GET + "ms");
+                       " * Client read timeout: " + (readTimeout > 0 ? readTimeout + "ms" : "none") +
+                       " * Backend read timeout: " + SERVER_READ_TIMEOUT_GET + "ms");
         }
         // local is fast, so synchronously. Does not need that many threads.
         try {
