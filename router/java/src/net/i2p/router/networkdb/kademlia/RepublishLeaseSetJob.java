@@ -796,6 +796,32 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
+     * Why a re-mint was refused outside the emergency window, in words a reader
+     * of the log can act on.
+     * <p>The row used to end "requesting build", which promised something the call
+     * beside it does not do: {@code TunnelPool.requestFreshTunnelBuild()} returns
+     * without building whenever the pool already holds enough fresh tunnels, so
+     * the row named a build that never started — a live router logged "4/4 viable
+     * leases, requesting build" pass after pass while the pool skipped every
+     * request, and the line read as a build problem when the copy simply could not
+     * be improved.
+     *
+     * @param freshCount leases in the pool's copy with a viability window remaining
+     * @param required minimum viable leases a normal re-mint must carry
+     * @return the reason, capitalized, never null
+     * @since 0.9.72+
+     */
+    static String remintDeferralReason(int freshCount, int required) {
+        if (freshCount <= 0) {
+            return "No lease in the pool's copy has enough life to publish";
+        }
+        if (freshCount < required) {
+            return "The pool holds fewer viable leases than the copy needs";
+        }
+        return "The pool's copy does not extend the stored copy";
+    }
+
+    /**
      * Whether the deferral-bounded fallback may replace the LeaseSet already
      * published.
      * <p>The fallback exists so a pool below its target cannot let the published
@@ -1110,8 +1136,9 @@ public class RepublishLeaseSetJob extends JobImpl {
             } else {
                 if (_log.shouldInfo()) {
                     _log.info("Deferring re-mint" + name + " [" + shortHash() +
-                              "] — " + freshCount + "/" + target +
-                              " viable leases, requesting build");
+                              "] -> " + remintDeferralReason(freshCount, required) +
+                              "\n* Viable leases: " + freshCount + " of " + target +
+                              " * Asking the pool for replacements");
                 }
                 pool.requestFreshTunnelBuild();
             }
