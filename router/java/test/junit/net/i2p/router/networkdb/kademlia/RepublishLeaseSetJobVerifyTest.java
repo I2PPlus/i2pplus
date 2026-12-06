@@ -21,8 +21,14 @@ import org.junit.Test;
  * own test: 4 of the 6 verifications run in a measured 100-minute window reported
  * "not confirmed" for a copy that matched, and the destination republished on a
  * false alarm.
+ * <p>The second half is what happens once an answer exists: whether the
+ * destination publishes again. Every publication is checked now, not only one
+ * that has already failed twice, so the two paths' answers must not be merged -
+ * a check that could not run leaves a store ack alone and still ends a failed
+ * publish.
  *
  * @see RepublishLeaseSetJob#publishConfirmed(LeaseSet, LeaseSet)
+ * @see RepublishLeaseSetJob#republishAfterVerification(boolean, boolean, boolean)
  * @since 0.9.72+
  */
 public class RepublishLeaseSetJobVerifyTest {
@@ -117,5 +123,67 @@ public class RepublishLeaseSetJobVerifyTest {
         assertTrue(RepublishLeaseSetJob.expiryWords(ls, now).startsWith("expires in "));
         assertTrue(RepublishLeaseSetJob.expiryWords(ls, PUB + 700_000L).startsWith("expired "));
         assertTrue(RepublishLeaseSetJob.expiryWords(null, now).equals("missing"));
+    }
+
+    /**
+     * A store ack that the floodfill confirms needs no second publish. This is
+     * the answer every publication now gets, so it is the common case and must
+     * not re-flood.
+     */
+    @Test
+    public void aConfirmedStoreAckIsLeftAlone() {
+        assertFalse(RepublishLeaseSetJob.republishAfterVerification(true, true, true));
+    }
+
+    /**
+     * A store ack the floodfill contradicts: it answered, and the copy it holds
+     * is not ours. This is the case the check exists for - a destination whose
+     * publication was "confirmed" on schedule for the whole measurement window
+     * while 679 lookups in 20 minutes could not find the LeaseSet at all.
+     */
+    @Test
+    public void aStoreAckTheFloodfillContradictsIsRepublished() {
+        assertTrue(RepublishLeaseSetJob.republishAfterVerification(true, false, true));
+    }
+
+    /**
+     * A check that never ran disproves nothing. Republishing on it would re-flood
+     * the same LeaseSet every interval for as long as the lookup keeps failing,
+     * and the ack we already hold is better evidence than a lookup that timed
+     * out. Both answers are pinned: the check's failure is the reason, not its
+     * finding.
+     */
+    @Test
+    public void aCheckThatNeverRanLeavesAStoreAckAlone() {
+        assertFalse(RepublishLeaseSetJob.republishAfterVerification(false, true, true));
+        assertFalse(RepublishLeaseSetJob.republishAfterVerification(false, false, true));
+    }
+
+    /**
+     * The failure path is different: the publish already failed, so the check is
+     * only a diagnostic and that path republishes whatever it answered. All four
+     * combinations are pinned so the asymmetry cannot be flattened by accident.
+     */
+    @Test
+    public void aFailedPublishRepublishesWhateverTheCheckSays() {
+        assertTrue(RepublishLeaseSetJob.republishAfterVerification(true, true, false));
+        assertTrue(RepublishLeaseSetJob.republishAfterVerification(true, false, false));
+        assertTrue(RepublishLeaseSetJob.republishAfterVerification(false, true, false));
+        assertTrue(RepublishLeaseSetJob.republishAfterVerification(false, false, false));
+    }
+
+    /**
+     * The check waits out propagation and its own 10s lookup, and still lands
+     * inside the 5-minute republish interval, so a publication that did not take
+     * is caught in the interval that made it rather than one lifetime later.
+     */
+    @Test
+    public void theCheckWaitsInsideTheRepublishInterval() {
+        long lookupTimeoutMs = 10_000L;   // the timeout verifyAndRetry() asks for
+        long republishIntervalMs = 5L * 60 * 1000;  // i2p.netdb.republishInterval default
+        assertTrue("the lookup must be able to finish inside the wait",
+                   RepublishLeaseSetJob.PUBLISH_VERIFY_DELAY_MS > lookupTimeoutMs);
+        assertTrue("a miss must be caught before the next scheduled publish",
+                   RepublishLeaseSetJob.PUBLISH_VERIFY_DELAY_MS < republishIntervalMs);
     }
 }

@@ -22,6 +22,7 @@ import net.i2p.router.TunnelPoolSettings;
 
 import net.i2p.router.tunnel.pool.TunnelPool;
 import net.i2p.util.Log;
+import net.i2p.util.SimpleTimer2;
 
 /**
  * Periodically republishes a local LeaseSet to the network database.
@@ -32,7 +33,7 @@ import net.i2p.util.Log;
  * <li>Periodic republishing before lease expiration (default 5 min)</li>
  * <li>On-success global fail count reset</li>
  * <li>Retry with exponential backoff on failure</li>
- * <li>Floodfill verification after repeated failures</li>
+ * <li>Floodfill verification of every publication, and again after repeated failures</li>
  * <li>Cleanup when the client is no longer local</li>
  * </ul>
  * <p>
@@ -53,6 +54,18 @@ public class RepublishLeaseSetJob extends JobImpl {
     public static final int RETRY_DELAY_DEFAULT = (int) (10L * 1000);
     /** Maximum backoff delay for publish retries. */
     public static final int RETRY_MAX_DELAY_DEFAULT = (int) (120L * 1000);
+    /**
+     * How long after a store ack to ask the floodfill whether our copy is the one
+     * it holds.
+     * <p>A store ack is one floodfill accepting the bytes, not the copy a peer
+     * gets when it asks. The check waits long enough for propagation to finish
+     * and for its own 10s lookup to complete, and still lands well inside the
+     * 5-minute republish interval, so a publish that did not take is caught in
+     * the same interval that made it.
+     *
+     * @since 0.9.72+
+     */
+    static final long PUBLISH_VERIFY_DELAY_MS = 30L * 1000;
     /**
      * Window before lease expiry to trigger a re-mint instead of flooding the
      * dying copy.  Must stay below (lease cap - republish interval) — here
@@ -466,6 +479,28 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
+     * Pure decision: a publication check came back - does this destination
+     * publish again?
+     * <p>The two paths differ by what they already know. After a store ack, only
+     * a check that ran and found no copy of ours disproves it: a check that could
+     * not run - the lookup timed out, the floodfills did not answer - disproves
+     * nothing, and republishing on that would re-flood the same LeaseSet every
+     * interval for as long as the lookup keeps failing. On the failure path the
+     * publish already failed and the check is only a diagnostic, so that path
+     * republishes whatever the check answered.
+     *
+     * @param lookupRan true when the floodfill answered the verification lookup
+     * @param confirmed true when the copy it holds is at least as new as the one
+     *                  we published, see {@link #publishConfirmed}
+     * @param storeAcked true when a floodfill already acknowledged this publish
+     * @return true when the destination must publish again
+     * @since 0.9.72+
+     */
+    static boolean republishAfterVerification(boolean lookupRan, boolean confirmed, boolean storeAcked) {
+        return storeAcked ? lookupRan && !confirmed : true;
+    }
+
+    /**
      * How fresh a LeaseSet looks from {@code now}, for the verification row.
      *
      * @param ls the LeaseSet to describe, possibly null
@@ -594,7 +629,7 @@ public class RepublishLeaseSetJob extends JobImpl {
             return;
 
         getContext().statManager().addRateData("netDb.republishLeaseSetCount", 1);
-        _facade.sendStore(_dest, ls, new OnRepublishSuccess(),
+        _facade.sendStore(_dest, ls, new OnRepublishSuccess(ls),
                           new OnRepublishFailure(ls), getPublishTimeout(), null);
         _lastPublished = now;
 
@@ -1538,73 +1573,140 @@ public class RepublishLeaseSetJob extends JobImpl {
                     _lastVerifyLogTime.put(_ls.getHash(), now);
                 }
                 cleanupStaleEntries();
-                verifyAndRetry(ls);
+                verifyAndRetry(ls, false);
             } else {
                 requeueRepublish();
             }
         }
 
-        /**
-         * Verify and retry: ask the floodfill whether the lease set is published, and re-queue
-         * the republish if it is not confirmed.
-         *
-         * @param ls the lease set to confirm on the floodfill
-         */
-        private void verifyAndRetry(final LeaseSet ls) {
-            String tunnelName = getTunnelName(ls.getDestination());
-            String name = !tunnelName.isEmpty() ? " for '" + tunnelName + "'" : " for key";
-
-            Job onFound = new JobImpl(getContext()) {
-                public String getName() {return "Verify LeaseSet Published";}
-                public void runJob() {
-                    _lookupInProgress.set(false);
-                    clearRetryInProgress();
-                    LeaseSet local = _facade.lookupLeaseSetLocally(_ls.getHash());
-                    if (publishConfirmed(local, ls)) {
-                        if (_log.shouldInfo()) {
-                            _log.info("LeaseSet publication verified" + name + " [" +
-                                      shortHash() + "] -> The floodfill copy is as fresh as ours");
-                        }
-                    } else {
-                        if (_log.shouldInfo()) {
-                            long now = getContext().clock().now();
-                            _log.info("LeaseSet publication not verified" + name + " [" +
-                                      shortHash() + "] -> Republishing" +
-                                      "\n* Floodfill copy: " + expiryWords(local, now) +
-                                      " * Ours: " + expiryWords(ls, now));
-                        }
-                        requeueRepublish();
-                    }
-                }
-            };
-
-            Job onFailed = new JobImpl(getContext()) {
-                public String getName() {return "Verify LeaseSet Failed";}
-                public void runJob() {
-                    _lookupInProgress.set(false);
-                    clearRetryInProgress();
-                    if (_log.shouldInfo()) {
-                        _log.info("LeaseSet verification lookup failed" + name + " [" +
-                                  shortHash() + "] -> Republishing");
-                    }
-                    requeueRepublish();
-                }
-            };
-
-            // Verify remote publish; _dest selects tunnels (null would be dropped on client sub-DBs)
-            _facade.lookupLeaseSetRemotely(_ls.getHash(), onFound, onFailed, 10L * 1000, _dest);
-        }
     }
 
     /**
-     * Fired on a successful store, resetting the global fail counter
-     * and clearing the first-publish gate so later renewals proceed
-     * immediately.
+     * Ask the floodfill whether the publication landed, and republish if it did
+     * not. Shared by the two paths that care: the failure path, which is
+     * diagnosing a publish that already failed, and the check every publish gets
+     * after its store ack.
+     *
+     * @param ls the lease set to confirm on the floodfill
+     * @param routine true when this check follows a store ack and is only
+     *                confirming it, false when it follows a publish that failed
+     */
+    private void verifyAndRetry(final LeaseSet ls, final boolean routine) {
+        String tunnelName = getTunnelName(ls.getDestination());
+        String name = !tunnelName.isEmpty() ? " for '" + tunnelName + "'" : " for key";
+
+        Job onFound = new JobImpl(getContext()) {
+            public String getName() {return "Verify LeaseSet Published";}
+            public void runJob() {
+                _lookupInProgress.set(false);
+                // The failure path owns the retry slot and releases it here; a
+                // routine check never took it, so it must not clear another
+                // instance's in-flight retry.
+                if (!routine) {
+                    clearRetryInProgress();
+                }
+                LeaseSet local = _facade.lookupLeaseSetLocally(ls.getHash());
+                boolean confirmed = publishConfirmed(local, ls);
+                boolean again = republishAfterVerification(true, confirmed, routine);
+                if (confirmed) {
+                    // Every publish is checked now, so a confirmed copy is the
+                    // routine answer and DEBUG; on the failure path the answer is
+                    // the finding, so INFO as before.
+                    if (routine) {
+                        if (_log.shouldDebug()) {
+                            _log.debug("LeaseSet publication verified" + name + " [" + shortHash() +
+                                       "] -> The floodfill copy is as fresh as ours");
+                        }
+                    } else if (_log.shouldInfo()) {
+                        _log.info("LeaseSet publication verified" + name + " [" + shortHash() +
+                                  "] -> The floodfill copy is as fresh as ours");
+                    }
+                } else if (routine) {
+                    // The store ack did not take: the floodfill answered and does
+                    // not hold our copy. Counted as well as logged, so the
+                    // failure shows without turning the log level up.
+                    getContext().statManager().addRateData("netDb.leaseSetPublishUnconfirmed", 1);
+                    if (_log.shouldWarn()) {
+                        _log.warn(unverifiedLine(name, local, ls));
+                    }
+                } else if (_log.shouldInfo()) {
+                    _log.info(unverifiedLine(name, local, ls));
+                }
+                if (again) {
+                    if (routine) {
+                        // A routine check never took the retry slot, so it clears
+                        // it only to release it for its own republish.
+                        clearRetryInProgress();
+                    }
+                    requeueRepublish();
+                }
+            }
+        };
+
+        Job onFailed = new JobImpl(getContext()) {
+            public String getName() {return "Verify LeaseSet Failed";}
+            public void runJob() {
+                _lookupInProgress.set(false);
+                boolean again = republishAfterVerification(false, false, routine);
+                if (routine) {
+                    // A check that could not run does not disprove the store ack
+                    // we are holding, so the copy stands.
+                    if (_log.shouldDebug()) {
+                        _log.debug("LeaseSet publication check could not run" + name + " [" + shortHash() +
+                                   "] -> Keeping the published copy");
+                    }
+                } else {
+                    clearRetryInProgress();
+                    if (_log.shouldInfo()) {
+                        _log.info("LeaseSet verification lookup failed" + name + " [" + shortHash() +
+                                  "] -> Republishing");
+                    }
+                }
+                if (again) {
+                    requeueRepublish();
+                }
+            }
+        };
+
+        // Verify remote publish; _dest selects tunnels (null would be dropped on client sub-DBs)
+        _facade.lookupLeaseSetRemotely(ls.getHash(), onFound, onFailed, 10L * 1000, _dest);
+    }
+
+    /**
+     * The row for a publication the floodfill does not hold.
+     *
+     * @param name the log suffix naming the destination, " for 'nickname'" or
+     *             " for key"
+     * @param stored the copy the floodfill answered with, null when it has none
+     * @param published the copy we published
+     * @return the log row, with both copies on a continuation line
+     * @since 0.9.72+
+     */
+    private String unverifiedLine(String name, LeaseSet stored, LeaseSet published) {
+        long now = getContext().clock().now();
+        return "LeaseSet publication not verified" + name + " [" + shortHash() +
+               "] -> Republishing" +
+               "\n* Floodfill copy: " + expiryWords(stored, now) +
+               " * Ours: " + expiryWords(published, now);
+    }
+
+    /**
+     * Fired on a successful store: resets the global fail counter, clears the
+     * first-publish gate, releases the retry slot, and schedules the check that
+     * the floodfill really holds what it acknowledged.
      */
     private class OnRepublishSuccess extends JobImpl {
-        /** Handles a successful republish. */
-        public OnRepublishSuccess() {
+        /** The LeaseSet this store acknowledged, to check against the floodfill. */
+        private final LeaseSet _ls;
+
+        /**
+         * Handles a successful republish.
+         *
+         * @param ls the LeaseSet that was stored
+         */
+        public OnRepublishSuccess(LeaseSet ls) {
             super(RepublishLeaseSetJob.this.getContext());
+            _ls = ls;
         }
 
         public String getName() {return "LeaseSet Publish Succeeded";}
@@ -1615,10 +1717,54 @@ public class RepublishLeaseSetJob extends JobImpl {
             _publishedOnce.add(_dest);
             _globalFailCount.remove(_dest);
             _remintDefers.remove(_dest);
+            // A published copy is not a retry in flight any more. Without this the
+            // flag set by requeueRepublish() outlived the retry that followed it,
+            // and every later failure for this destination was skipped as
+            // "Retry already in progress" - only the periodic interval still ran.
+            clearRetryInProgress();
             if (recordPublishAttempt(_lastPublishLogTime, _dest, _lastPublishLogTime.get(_dest),
                                      getContext().clock().now()) && _log.shouldInfo()) {
                 _log.info("LeaseSet publication confirmed for [" + shortHash() + "]");
             }
+            // A store ack is one floodfill taking the bytes. Measured on a live
+            // router, a hosted destination that every peer asked for and nobody
+            // reached had been "confirmed" on schedule the whole time: 679
+            // lookups in 20 minutes answered that the locally hosted LeaseSet was
+            // not in this NetDb. Checking only after two store failures meant the
+            // network found out before we did, so every publish is checked.
+            new VerifyPublication(_ls, getContext().simpleTimer2());
+        }
+    }
+
+    /**
+     * Waits out floodfill propagation after a store ack, then asks the floodfill
+     * whether it still holds that copy. A timer event, so the wait costs no
+     * thread; the check itself only queues lookup jobs.
+     */
+    private class VerifyPublication extends SimpleTimer2.TimedEvent {
+        /** The LeaseSet whose publication is being confirmed. */
+        private final LeaseSet _ls;
+
+        /**
+         * Confirms one publication once propagation has had its time.
+         *
+         * @param ls the LeaseSet that was stored
+         * @param pool the timer to wait on
+         */
+        VerifyPublication(LeaseSet ls, SimpleTimer2 pool) {
+            super(pool, PUBLISH_VERIFY_DELAY_MS);
+            _ls = ls;
+        }
+
+        public void timeReached() {
+            if (!_lookupInProgress.compareAndSet(false, true)) {
+                if (_log.shouldDebug()) {
+                    _log.debug("Skipping the LeaseSet publication check for [" + shortHash() +
+                               "] -> A lookup is already running");
+                }
+                return;
+            }
+            verifyAndRetry(_ls, true);
         }
     }
 
