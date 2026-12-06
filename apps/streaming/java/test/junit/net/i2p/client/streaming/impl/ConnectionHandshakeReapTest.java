@@ -128,15 +128,40 @@ public class ConnectionHandshakeReapTest {
     }
 
     /**
-     * A window shorter than the spacing still earns exactly one answer, and the
-     * handshake ends after it - the cap is never zero, so a peer is never met with
-     * silence from the first SYN.
+     * A window shorter than the handshake patience is answered for the patience,
+     * not for the window. The window here is our estimate of the peer's connect
+     * timeout, taken from our own defaults and never sent to us by the peer, and
+     * an estimate that is too small answers a live peer into silence. It is never
+     * zero answers either, so a peer is never met with silence from the first SYN.
      */
     @Test
-    public void testAShortWindowStillAllowsOneAnswer() {
-        assertEquals(1, Connection.computeSynAckResendCap(1000, SPACING_MS));
+    public void testAShortWindowIsAnsweredForThePatience() {
+        int cap = Connection.computeSynAckResendCap(1000, SPACING_MS);
+        assertEquals("the patience, not the 1s window", 8, cap);
         assertFalse(Connection.handshakeAbandoned(0, 1000, SPACING_MS, NOW - 60 * 1000L, NOW));
-        assertTrue(Connection.handshakeAbandoned(1, 1000, SPACING_MS, NOW - 60 * 1000L, NOW));
+        assertFalse(Connection.handshakeAbandoned(cap - 1, 1000, SPACING_MS,
+                                                 NOW - 60 * 1000L, NOW));
+        assertTrue(Connection.handshakeAbandoned(cap, 1000, SPACING_MS, NOW - 60 * 1000L, NOW));
+    }
+
+    /**
+     * Both ends of a handshake are held to one horizon: as a client we keep
+     * probing a SYN for {@link Connection#SYN_HANDSHAKE_PATIENCE_MS}, and as a
+     * server we answer for at least that long, so neither side stops while the
+     * other is still willing. Measured on a live router on 2026-12-06, 327 hosted
+     * handshakes closed at {@code SYN-ACK sends: 8 * Age: 16s} against 28 outbound
+     * give-ups at {@code SYN sends: 10 * Age: 8s} - both ends of one failed
+     * handshake still willing, and the attempt died anyway.
+     */
+    @Test
+    public void testBothEndsCommitToTheSameHorizon() {
+        long patience = Connection.SYN_HANDSHAKE_PATIENCE_MS;
+        assertEquals(patience, Connection.SYN_PHASE_BUDGET_MIN_MS);
+        long spacing = Connection.SYN_ACK_RESEND_MIN_SPACING_MS;
+        assertTrue("the answers we send must cover the patience we ask for",
+                   Connection.computeSynAckResendCap(1, spacing) * spacing >= patience);
+        assertTrue("and so must the answers at a wider spacing",
+                   Connection.computeSynAckResendCap(1, patience) >= 1);
     }
 
     /**

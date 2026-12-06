@@ -56,15 +56,18 @@ public class ConnectionSynPhaseBudgetTest {
     // ---------- the floor outlasts a working handshake ----------
 
     /**
-     * The floor is 8 s, not the 4 s that produced 5,444 give-ups against 1,046
-     * opens. It stays well above the slowest healthy handshake measured on a warm
-     * router, 1,704 ms. It is a floor only: the budget is
+     * The floor is the 16s both ends of a handshake commit to
+     * ({@link Connection#SYN_HANDSHAKE_PATIENCE_MS}) - not the 8s that was half of
+     * what our own server keeps, and not the 4s that produced 5,444 give-ups
+     * against 1,046 opens. It stays well above the slowest healthy handshake
+     * measured on a warm router, 1,704 ms. It is a floor only: the budget is
      * {@code SYN_PHASE_BUDGET_MIN_PROBES} probes at the live interval, so on a
      * slow path the probes govern and the floor never binds.
      */
     @Test
-    public void testFloorIsTwoWideIntervals() {
-        assertEquals(8_000, Connection.SYN_PHASE_BUDGET_MIN_MS);
+    public void testFloorIsTheHandshakePatience() {
+        assertEquals(16_000, Connection.SYN_PHASE_BUDGET_MIN_MS);
+        assertEquals(Connection.SYN_HANDSHAKE_PATIENCE_MS, Connection.SYN_PHASE_BUDGET_MIN_MS);
         assertEquals(Connection.SYN_PHASE_BUDGET_MIN_MS,
                      Connection.computeSynPhaseBudgetMs(MEASURED_WINDOW_MS, NO_RTT, 1_000));
         assertTrue("the floor must outlast a healthy handshake",
@@ -77,8 +80,11 @@ public class ConnectionSynPhaseBudgetTest {
         long budget = Connection.computeSynPhaseBudgetMs(MEASURED_WINDOW_MS, NO_RTT,
                                                          MEASURED_INTERVAL_MS);
         assertEquals(Connection.SYN_PHASE_BUDGET_MIN_MS, budget);
-        assertEquals(8_000, budget);
-        assertTrue("must fire well before the measured 10,446ms stall", budget < 10_446);
+        assertEquals(16_000, budget);
+        // The 10,446ms stall this case is named for was a handshake that opened -
+        // ten seconds of retransmits and the reply landed. A budget under it cut
+        // a working handshake off; the patience covers it.
+        assertTrue("must outlast the handshake that opened at 10,446ms", budget > 10_446);
     }
 
     /** A wide interval earns its probes: 8 x 4,000 ms is above the floor. */
@@ -148,9 +154,10 @@ public class ConnectionSynPhaseBudgetTest {
         // the live shape: no RTT sample, initial RTO 6s, a 20s leg - the window
         // governs, so the handshake gets everything its caller offered it
         assertEquals(20_000, Connection.computeSynPhaseBudgetMs(20_000, NO_RTT, 6_000));
-        // the traced handshake: RTT 894ms, interval 1,341ms. The old budget was
-        // ten RTTs, 8,940ms, and the SYN-ACK needed about 9.4s to land.
-        assertEquals(10_728, Connection.computeSynPhaseBudgetMs(20_000, 894, 1_341));
+        // the traced handshake: RTT 894ms, interval 1,341ms. Its probes come to
+        // 10,728ms and the SYN-ACK needed about 9.4s to land, so the probe count
+        // alone was already tight; the patience floor carries it.
+        assertEquals(16_000, Connection.computeSynPhaseBudgetMs(20_000, 894, 1_341));
     }
 
     // ---------- evidence, not the seed ----------
@@ -187,7 +194,7 @@ public class ConnectionSynPhaseBudgetTest {
     /** A mid-range peer below the floor's reach still gets the floor. */
     @Test
     public void testMidRttTakesTheFloor() {
-        assertEquals(8_000, Connection.computeSynPhaseBudgetMs(MEASURED_WINDOW_MS, 458, 916));
+        assertEquals(16_000, Connection.computeSynPhaseBudgetMs(MEASURED_WINDOW_MS, 458, 916));
     }
 
     /** The budget never runs past the window it lives inside. */
@@ -294,7 +301,8 @@ public class ConnectionSynPhaseBudgetTest {
     @Test
     public void testConstants() {
         assertEquals(8, Connection.SYN_PHASE_BUDGET_MIN_PROBES);
-        assertEquals(8_000, Connection.SYN_PHASE_BUDGET_MIN_MS);
+        assertEquals(16_000, Connection.SYN_PHASE_BUDGET_MIN_MS);
+        assertEquals(Connection.SYN_HANDSHAKE_PATIENCE_MS, Connection.SYN_PHASE_BUDGET_MIN_MS);
         assertEquals(1_000, Connection.SYN_PHASE_BUDGET_RTT_PCT);
     }
 }

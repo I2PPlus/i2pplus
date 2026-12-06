@@ -1268,9 +1268,32 @@ class Connection {
     }
 
     /**
+     * How long one handshake attempt is worth keeping alive at both ends of it:
+     * as a client, how long we keep retransmitting a SYN before giving up on the
+     * attempt; as a server, how long we keep answering a peer's retransmitted
+     * SYN before closing the half-open connection.
+     * <p>16s, the horizon our own server was already keeping. Measured on a live
+     * router on 2026-12-06: 327 hosted handshakes closed with
+     * {@code SYN-ACK sends: 8 * Age: 16s} against 28 outbound ones that gave up
+     * at {@code SYN sends: 10 * Age: 8s}. The two ends of one failed handshake
+     * were both still willing - the peer was answering our ninth and tenth SYN
+     * after our client had torn the connection down - and neither side would
+     * yield, so the attempt died with an answer in flight.
+     * <p>One constant for both halves is the point. Two independently chosen ones
+     * drifted to a factor of two apart, and a handshake cannot complete while one
+     * end has stopped and the other has not.
+     *
+     * @since 0.9.72+
+     */
+    static final long SYN_HANDSHAKE_PATIENCE_MS = 16_000;
+
+    /**
      * Floor for the SYN-phase wall-clock budget (ms), used when the path's own
      * evidence would allow a shorter one.
-     * <p>8s, not 4s. Measured after deploying a 4s floor: the give-ups landed on
+     * <p>16s, the {@link #SYN_HANDSHAKE_PATIENCE_MS} both ends commit to, and
+     * still capped by the caller's connect window. It was 8s, half the horizon a
+     * server keeps, which is the mismatch above.
+     * <p>Before that it was 4s, measured after deploying: the give-ups landed on
      * connections that had sent one or two SYNs and simply had not been answered
      * yet (2,014 at two sends, 473 at one, every one with no ACK), against 1,046
      * successful opens. It is also well above the slowest healthy handshake
@@ -1283,7 +1306,7 @@ class Connection {
      *
      * @since 0.9.72+
      */
-    static final long SYN_PHASE_BUDGET_MIN_MS = 8000;
+    static final long SYN_PHASE_BUDGET_MIN_MS = SYN_HANDSHAKE_PATIENCE_MS;
 
     /**
      * SYN sends the wall-clock budget must cover, so the phase never ends before
@@ -1486,6 +1509,13 @@ class Connection {
      * inter-SYN interval in use.  Answering past this point is wasted work — by
      * then the client has given up on the handshake — so the cap hard-bounds
      * SYN-ACK minting without ever starving a live-but-slow peer.
+     * <p>The window is floored at {@link #SYN_HANDSHAKE_PATIENCE_MS}. The window
+     * here is our estimate of the peer's connect timeout, taken from our own
+     * defaults rather than a value the peer sends us, and an estimate that is too
+     * small answers a live peer into silence: measured on a live router on
+     * 2026-12-06, hosted handshakes were answered to 16s while outbound ones gave
+     * up at 8s, so both ends of one handshake were still willing and it died
+     * anyway.
      *
      * @param connectWindowMs the client's effective connect window
      * ({@link #getEffectiveConnectWindow}); &lt;=0 means no
@@ -1498,7 +1528,8 @@ class Connection {
      */
     static int computeSynAckResendCap(long connectWindowMs, long spacingMs) {
         if (connectWindowMs <= 0 || spacingMs <= 0) {return SYN_ACK_RESEND_MAX;}
-        long cap = (connectWindowMs + spacingMs - 1) / spacingMs;
+        long window = Math.max(connectWindowMs, SYN_HANDSHAKE_PATIENCE_MS);
+        long cap = (window + spacingMs - 1) / spacingMs;
         if (cap < 1) {cap = 1;}
         return (int) Math.min(cap, Integer.MAX_VALUE);
     }

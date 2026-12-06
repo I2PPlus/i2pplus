@@ -269,17 +269,18 @@ public class ConnectionSynRotationDecisionTest {
     }
 
     /**
-     * The case the two-period floor is for: a connect with no RTT evidence paces
+     * The case the two-period price is for: a connect with no RTT evidence paces
      * at the no-evidence interval cap, and the phase budget's floor is what binds.
-     * At three periods per rotation that budget bought exactly one tunnel — no
-     * rotation at all — and the connect died on the tunnel it started with.
+     * At three periods per rotation that budget bought exactly one tunnel - no
+     * rotation at all - and the connect died on the tunnel it started with.
      * Measured on a live router on 2026-12-06: 22 connects to one hosted
-     * destination, none established.
+     * destination, none established. At the handshake patience floor it pays for
+     * the ceiling instead.
      */
     @Test
     public void testNoEvidenceBudgetBuysARotation() {
-        assertEquals(2, allowance(Connection.SYN_PHASE_BUDGET_MIN_MS,
-                                  Connection.SYN_RTO_NO_EVIDENCE_MAX));
+        assertEquals(MAX_ROTATIONS, allowance(Connection.SYN_PHASE_BUDGET_MIN_MS,
+                                              Connection.SYN_RTO_NO_EVIDENCE_MAX));
     }
 
     /** One allowance unit is {@code AFFORD} retransmit periods of new tunnel, exactly. */
