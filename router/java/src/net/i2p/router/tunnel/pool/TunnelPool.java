@@ -2441,6 +2441,12 @@ public class TunnelPool {
      * pool stops holding a slot for a tunnel that cannot carry anything, and
      * {@link #addTunnel} stops counting it against the target so a replacement
      * builds.
+     * <p>The floor of the second path is itself voided when the published LeaseSet
+     * has no deliverable lease left — see
+     * {@link #leaseSetUndeliverable(int, int)}. Without that, a pool in a full
+     * transport outage keeps every dead tunnel until its own expiry, advertising a
+     * reply path that cannot deliver the whole time, and the dead-lease republish
+     * cannot help because it rebuilds the set from the same dead tunnels.
      *
      * @return the number of tunnels dropped
      * @since 0.9.71+
@@ -2449,17 +2455,25 @@ public class TunnelPool {
         long now = _context.clock().now();
         List<TunnelInfo> toDrop = null;
         long oldest = 0;
+        // Read once, outside the loop: the tally decides both the drop bar and
+        // the reason printed with it, and both halves have to agree.
+        LeaseSet published = _cachedLeaseSet;
+        int advertised = published != null ? published.getLeaseCount() : 0;
+        boolean undeliverable = false;
         _tunnelsLock.lock();
         try {
             int live = liveSessionTunnelCount(now);
             int wanted = Math.min(_settings.getQuantity(), LeaseSet.MAX_LEASES);
+            int deadAdvertised = advertised > 0 ? advertisedDeadLeases(published, now) : 0;
+            undeliverable = leaseSetUndeliverable(advertised, deadAdvertised);
             for (int i = 0; i < _tunnels.size(); i++) {
                 TunnelInfo t = _tunnels.get(i);
                 long missingSince = t.getLocalHopMissingSince();
                 if (missingSince <= 0) {continue;}
                 if (!shouldDropForLostSession(missingSince, now, LOST_SESSION_DROP_HYSTERESIS_MS)) {continue;}
                 if (!isPrunableNonGood(t, isServerPool()) &&
-                    !canDropLostSessionTunnel(live, wanted)) {continue;}
+                    !canDropLostSessionTunnel(live, wanted) &&
+                    !undeliverable) {continue;}
                 if (toDrop == null) {toDrop = new ArrayList<>(2);}
                 toDrop.add(t);
                 if (oldest == 0 || missingSince < oldest) {oldest = missingSince;}
@@ -2474,7 +2488,8 @@ public class TunnelPool {
         if (dropped > 0 && _log.shouldInfo()) {
             _log.info(toString() + " -> Dropping tunnels with no session to local hop" +
                       " * Tunnels: " + dropped + " * Gone for: " +
-                      DataHelper.formatDuration(now - oldest));
+                      DataHelper.formatDuration(now - oldest) +
+                      (undeliverable ? "\n* Live leases: 0 of " + advertised : ""));
         }
         _context.statManager().addRateData(STAT_LOST_SESSION_DROPPED, dropped);
         return dropped;
@@ -2512,7 +2527,9 @@ public class TunnelPool {
      * more, and removing it costs the network nothing it was still getting.
      * Below that floor the pool is in a transport outage rather than losing one
      * tunnel, rebuilding into it would only fail again, and the tunnels' own
-     * expiry clears them.
+     * expiry clears them — unless the published LeaseSet cannot deliver anything
+     * at all, which {@link #leaseSetUndeliverable(int, int)} detects and
+     * {@link #dropLostSessionTunnels()} treats as voiding this floor.
      *
      * @param liveTunnels tunnels that still have a session to their local hop
      * @param wantedLeases the LeaseSet target, the pool's configured quantity
@@ -2522,6 +2539,42 @@ public class TunnelPool {
      */
     static boolean canDropLostSessionTunnel(int liveTunnels, int wantedLeases) {
         return liveTunnels >= usableLeaseMinimum(wantedLeases);
+    }
+
+    /**
+     * Whether the live-session floor of {@link #canDropLostSessionTunnel(int, int)}
+     * protects nothing, because the LeaseSet this pool advertises cannot deliver
+     * anything either.
+     * <p>The floor assumes the published LeaseSet still holds a live lease: with
+     * too few live tunnels to carry a reachable set, dropping a lost-session
+     * tunnel would leave the destination advertising less than it already has, and
+     * rebuilding into a dead transport only fails again. That assumption fails in
+     * a full outage of the pool's transport, where every advertised lease rides a
+     * tunnel with no session. The destination is then already unreachable inbound
+     * whatever the pool keeps, and the tunnels left behind do nothing but tell the
+     * network to send into a dead tunnel — while the same destination's outbound
+     * direction keeps working, so nothing else in the router notices.
+     * <p>Measured on a live router: one client destination published a one-lease
+     * LeaseSet whose single lease had no session to its local hop. Four
+     * republishes in nine minutes changed nothing, because each rebuilt the set
+     * from the same dead tunnel, and for eight minutes every connection into that
+     * destination failed with the SYN reaching the peer and the reply never
+     * coming back — the destination's server tunnel accepted 34 of our
+     * connections and every SYN-ACK it sent went into that one dead lease, so
+     * our client established none of them, and the retry loop rotated the
+     * <em>outbound</em> tunnel 95 times against a failure in the reply leg.
+     * Dropping the dead tunnels frees the slots for builds that complete in a
+     * few hundred ms; holding them cost the tunnels' own expiry, up to ten
+     * minutes.
+     *
+     * @param advertisedLeases leases in the LeaseSet this pool last published
+     * @param deadAdvertisedLeases of those, the leases whose tunnels have no
+     *                             session to their local hop
+     * @return true when the pool advertises something and none of it can deliver
+     * @since 0.9.72+
+     */
+    static boolean leaseSetUndeliverable(int advertisedLeases, int deadAdvertisedLeases) {
+        return advertisedLeases > 0 && deadAdvertisedLeases >= advertisedLeases;
     }
 
     /**

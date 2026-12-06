@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -390,5 +391,109 @@ public class TunnelPoolDeadLeaseTest {
         sessionGoneSince(proven, now - 60 * 1000L);
         assertFalse(TunnelPool.isTrafficProvenUntestedLeaseCandidate(proven, now + EXPIRE_AFTER,
                                                                      now));
+    }
+
+    // ---- a LeaseSet that cannot deliver anything ----
+
+    /**
+     * Install the LeaseSet this pool last published, so the drop decision can be
+     * exercised without running a publish.
+     *
+     * @param pool the pool to stamp
+     * @param ls the LeaseSet to install as published
+     * @throws Exception if the pool's private published-set field is gone or
+     *                   reflection is not allowed to open it
+     */
+    private static void published(TunnelPool pool, LeaseSet ls) throws Exception {
+        Field field = TunnelPool.class.getDeclaredField("_cachedLeaseSet");
+        field.setAccessible(true);
+        field.set(pool, ls);
+    }
+
+    /**
+     * A published LeaseSet is undeliverable only when it advertises something and
+     * every advertised lease is dead. A pool that advertises nothing has no dead
+     * reply path to fix, and a set with one live lease in it is still reachable.
+     */
+    @Test
+    public void anUndeliverableLeaseSetIsRecognised() {
+        assertFalse("nothing advertised, nothing broken",
+                    TunnelPool.leaseSetUndeliverable(0, 0));
+        assertTrue("the only lease is dead", TunnelPool.leaseSetUndeliverable(1, 1));
+        assertTrue("every lease is dead", TunnelPool.leaseSetUndeliverable(4, 4));
+        assertFalse("one live lease still answers", TunnelPool.leaseSetUndeliverable(4, 3));
+        assertFalse("all leases live", TunnelPool.leaseSetUndeliverable(3, 0));
+    }
+
+    /**
+     * The measured failure: a client pool in a full transport outage holds every
+     * dead tunnel because the live-session floor is not met, and advertises a
+     * LeaseSet that cannot deliver for as long as the tunnels take to expire. The
+     * floor is void in exactly that case, so the slots free up for builds that
+     * complete in a few hundred ms.
+     *
+     * @throws Exception if the published LeaseSet cannot be installed
+     */
+    @Test
+    public void aFullOutageDropsTunnelsTheFloorWouldProtect() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig first = good(tunnel(pool, 1000, 1));
+        PooledTunnelCreatorConfig second = good(tunnel(pool, 1001, 2));
+        sessionGoneSince(first, now - 130 * 1000L);
+        sessionGoneSince(second, now - 130 * 1000L);
+        pool.addTunnel(first);
+        pool.addTunnel(second);
+        published(pool, leaseSetOf(Arrays.asList((TunnelInfo) first, (TunnelInfo) second)));
+        // Both tunnels are GOOD, so the ordinary prune protects them, and with 0
+        // live tunnels the floor protects them too - only the undeliverable
+        // LeaseSet makes them droppable.
+        assertEquals("a dead tunnel survived a LeaseSet that cannot deliver", 2,
+                     pool.dropLostSessionTunnels());
+        assertEquals(0, pool.size());
+    }
+
+    /**
+     * One live lease in the published set and the floor is back in force: the
+     * destination is reachable, so a lost-session tunnel is still worth holding
+     * below the floor rather than rebuilding into a dead transport.
+     *
+     * @throws Exception if the published LeaseSet cannot be installed
+     */
+    @Test
+    public void aPartialOutageKeepsTheFloor() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig live = good(tunnel(pool, 1000, 1));
+        PooledTunnelCreatorConfig dead = good(tunnel(pool, 1001, 2));
+        sessionGoneSince(dead, now - 130 * 1000L);
+        pool.addTunnel(live);
+        pool.addTunnel(dead);
+        published(pool, leaseSetOf(Arrays.asList((TunnelInfo) live, (TunnelInfo) dead)));
+        assertEquals("a tunnel was dropped while the LeaseSet could still deliver", 0,
+                     pool.dropLostSessionTunnels());
+        assertEquals(2, pool.size());
+    }
+
+    /**
+     * A pool that has published nothing yet has no dead reply path to repair, so
+     * the undeliverable path cannot lower the bar for it.
+     *
+     * @throws Exception if the published LeaseSet cannot be inspected
+     */
+    @Test
+    public void anUnpublishedPoolKeepsTheFloor() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig first = good(tunnel(pool, 1000, 1));
+        PooledTunnelCreatorConfig second = good(tunnel(pool, 1001, 2));
+        sessionGoneSince(first, now - 130 * 1000L);
+        sessionGoneSince(second, now - 130 * 1000L);
+        pool.addTunnel(first);
+        pool.addTunnel(second);
+        published(pool, null);
+        assertEquals("a tunnel was dropped with no LeaseSet published", 0,
+                     pool.dropLostSessionTunnels());
+        assertEquals(2, pool.size());
     }
 }
