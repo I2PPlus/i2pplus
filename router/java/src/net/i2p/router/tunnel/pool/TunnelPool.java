@@ -3913,9 +3913,17 @@ public class TunnelPool {
     }
 
     /**
-     * Earliest lease end time of the last published LeaseSet.
-     * Used to detect same-lease-stall: if the new LS has the same earliest end time,
-     * the oldest lease is rotated out so floodfill peers see wasNew=true.
+     * Earliest lease end time of the last LeaseSet this pool assembled — the
+     * shortest lease it advertised, not the longest.
+     * <p>This is the value a floodfill compares when it decides whether an
+     * incoming copy is newer:
+     * {@link net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade#isNewer}
+     * reads {@link LeaseSet#getEarliestLeaseDate()} for a legacy LeaseSet. So it is
+     * the only date a republish can change to make the copy propagate, and the only
+     * date worth comparing between two publications.
+     * <p>Used to detect a same-lease stall: if the new copy leads with the same
+     * earliest end time, the shortest-dated lease is rotated out so floodfill
+     * peers see a newer entry.
      */
     private long _lastPublishedEarliestLeaseEnd;
             /** Track if a deferred refresh is already scheduled. */
@@ -5107,11 +5115,17 @@ public class TunnelPool {
     }
 
     /**
-     * Rotate out the oldest lease when its end time matches the previous
-     * publication's earliest end time, so floodfill peers see wasNew=true
-     * and propagate the LeaseSet onward.  Without this, a stable tunnel set
-     * produces the same earliest end time every build and the floodfill
+     * Rotate out the shortest-dated lease when the assembled copy would lead with
+     * the same earliest lease end as the previous publication, so floodfill peers
+     * see a newer entry and propagate the LeaseSet onward.  Without this, a stable
+     * tunnel set produces the same earliest end time every build and the floodfill
      * never re-floods the LS — it slowly fades from the network.
+     * <p>The lease rotated out is the shortest-dated one because that date is what
+     * a floodfill compares:
+     * {@link net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade#isNewer}
+     * reads {@link LeaseSet#getEarliestLeaseDate()} for a legacy LeaseSet. Dropping
+     * a longer lease leaves that date untouched — the copy is refused as not newer
+     * and the pool has spent a healthy tunnel for nothing.
      *
      * @param leases the assembled lease set, modified in place when a lease is
      *               rotated out
@@ -5125,7 +5139,10 @@ public class TunnelPool {
     private void rotateOldestLeaseForPropagation(TreeSet<Lease> leases, List<TunnelInfo> tunnels,
                                                  List<TunnelInfo> rotatedOut, int wanted) {
         if (leases.size() < 2) {return;}
-        long earliest = leases.first().getEndTime();
+        // The set is ordered newest-first, so the lease that decides whether the
+        // copy is new — the shortest-dated one — sits at the end of it.
+        Lease oldest = leases.last();
+        long earliest = oldest.getEndTime();
         if (!shouldRotateLease(earliest)) {return;}
         // Rotation spends a lease that works, and the tunnel behind it is then
         // dropped from the pool, so a set already at the usable minimum ends the
@@ -5142,7 +5159,6 @@ public class TunnelPool {
             }
             return;
         }
-        Lease oldest = leases.first();
         TunnelInfo oldestTunnel = tunnelForLease(tunnels, oldest);
         long now = _context.clock().now();
         if (shouldWithholdRotation(oldestTunnel, now, LEASE_TRAFFIC_WINDOW_MS, _rotationWithholds)) {
@@ -5157,13 +5173,13 @@ public class TunnelPool {
             return;
         }
         _rotationWithholds = 0;
-        Lease rotated = leases.pollFirst();
+        Lease rotated = leases.pollLast();
         if (_log.shouldInfo()) {
             long delta = earliest - _context.clock().now();
-            _log.info(toString() + " -> Rotated out oldest lease ([" +
+            _log.info(toString() + " -> Rotated out the shortest-dated lease ([" +
                       rotated.getGateway().toShortBase64() + "]/" +
                       rotated.getTunnelId() + ") for floodfill propagation" +
-                      "\n* Earliest lease " + (delta >= 0 ? "ends in " : "ended ") +
+                      "\n* Lease ends " + (delta >= 0 ? "in " : "ended ") +
                       DataHelper.formatDuration(Math.abs(delta)) + (delta >= 0 ? "" : " ago"));
         }
         if (rotatedOut != null) {
@@ -5172,19 +5188,41 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the oldest lease should be rotated out: its end time matches
-     * the previous publication's earliest end time (a stable tunnel set
-     * produces the same earliest end time every build, which would otherwise
-     * never re-flood the LeaseSet).
+     * Whether the oldest lease should be rotated out: its end time is the same
+     * one the previous publication led with (a stable tunnel set produces the
+     * same earliest end time every build, which would otherwise never re-flood
+     * the LeaseSet).
+     * <p>Equality, not "at or before". Rotation exists only to make the wire copy
+     * differ from the last one published, and a set whose earliest lease is
+     * <em>shorter</em> than the previous one has already changed - the floodfill
+     * sees a new entry and re-floods it without help. Rotating there spends a
+     * working lease for no propagation gain, and it spends the shortest lease the
+     * set has, which is the one a re-mint widened the eligibility floor to
+     * include.
+     * <p>Package-visible and static so the rule can be pinned without a pool.
      *
-     * @param earliest end time of the oldest lease in the assembled set, in ms,
-     *                 0 or less when the lease has no usable end time
+     * @param earliest end time of the shortest-dated lease in the assembled set,
+     *                 in ms, 0 or less when no lease has a usable end time
+     * @param lastPublished earliest lease end of the previously assembled set, in
+     *                      ms, 0 or less when none was ever assembled
+     * @param hasGoodLeaseSet true once a LeaseSet with GOOD tunnels has been built
      * @return true if this is a repeat of the previous publication and the oldest
      *         lease should be swapped out
+     * @since 0.9.72+
+     */
+    static boolean shouldRotateLease(long earliest, long lastPublished, boolean hasGoodLeaseSet) {
+        return hasGoodLeaseSet && lastPublished > 0 &&
+               earliest > 0 && earliest == lastPublished;
+    }
+
+    /**
+     * Whether the oldest lease of this pool's assembled set should be rotated out.
+     *
+     * @param earliest end time of the oldest lease in the assembled set, in ms
+     * @return true to swap the oldest lease out
      */
     private boolean shouldRotateLease(long earliest) {
-        return _hasGoodLeaseSet && _lastPublishedEarliestLeaseEnd > 0 &&
-               earliest > 0 && earliest <= _lastPublishedEarliestLeaseEnd;
+        return shouldRotateLease(earliest, _lastPublishedEarliestLeaseEnd, _hasGoodLeaseSet);
     }
 
     /**
@@ -5459,7 +5497,10 @@ public class TunnelPool {
         if (_log.shouldDebug()) {_log.debug(toString() + " -> New LeaseSet built with " + count + " leases");}
         _cachedLeaseSet = ls;
         _lastLeaseSetBuildTime = now;
-        _lastPublishedEarliestLeaseEnd = leases.isEmpty() ? 0 : leases.first().getEndTime();
+        // The date the floodfills compare, read off the copy we just built. The
+        // set is ordered newest-first, so leases.first() is the longest-dated
+        // lease and records the wrong end of it.
+        _lastPublishedEarliestLeaseEnd = ls.getEarliestLeaseDate();
         return ls;
     }
 
