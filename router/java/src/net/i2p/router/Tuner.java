@@ -9290,16 +9290,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Ceiling the setter will actually accept.
-         * <p>{@code ConnectionOptions.setMaxRTO()} clamps what it is given down to
-         * {@code maxResendDelay}, and that ceiling is itself Tuner-driven — it sat
-         * at 1600ms on a measured live router. Offering the constructor's 60s left
-         * this parameter proposing values the setter rewrote every cycle, so the
-         * Tuner saw "did not take effect" and hill-climbed against a number the
-         * stack never held.
+         * Ceiling the backoff can actually reach.
+         * <p>The backoff ceiling is bounded by the resend-delay ceiling
+         * {@code ConnectionOptions.effectiveMaxRTO()} applies, and that ceiling is
+         * itself Tuner-driven — it sat at 2856ms on a measured live router.
+         * Offering the constructor's 60s left this parameter proposing values no
+         * connection could reach, so the Tuner saw "did not take effect" and
+         * hill-climbed against a number the stack never used.
          *
          * @param ctx router context, unused
-         * @return the highest value {@code setMaxRTO()} can hold
+         * @return the highest effective backoff ceiling available
          * @since 0.9.72+
          */
         @Override

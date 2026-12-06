@@ -231,16 +231,36 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public static int getMaxRTOStatic() { return maxRTO; }
     /**
      * Ceiling on the backed-off RTO in ms, clamped to [1000, 60000].
-     * Also capped at the max resend delay — the backoff ceiling must stay
-     * below the RTO ceiling {@link #computeRTO} applies, or the two clamps
-     * fight each other.
+     * <p>This stores the setting. The ceiling a connection actually backs off to is
+     * {@link #effectiveMaxRTO()}, which is bounded by the resend-delay ceiling
+     * {@link #computeRTO} applies. Bounding it here instead rewrote the value the
+     * Tuner had just chosen: with the resend-delay ceiling at 2856ms on a measured
+     * live router, every raise of this parameter landed back at 2856 the moment it
+     * was set, and lifting the resend-delay ceiling afterwards did not undo the
+     * rewrite — the pair ratcheted down together and could only come back up one
+     * knob at a time. Bounding at the point of use makes the order the Tuner
+     * applies its two parameters in irrelevant.
      * @param val the max RTO in ms
      * @since 0.9.70+
      */
     public static void setMaxRTO(int val) {
         maxRTO = Math.max(1000, Math.min(60000, val));
-        if (maxRTO > maxResendDelay)
-            maxRTO = maxResendDelay;
+    }
+
+    /**
+     * The RTO backoff ceiling a connection actually gets: this parameter, bounded
+     * by the resend-delay ceiling {@link #computeRTO} applies to an RTT-derived
+     * RTO, so a backoff cannot outgrow the timer it is a backoff of.
+     * <p>The two are one ladder, not two independent controls, and both are
+     * Tuner-driven: on the measured live router they read the same 2856ms against
+     * defaults of 8000 and 20000. Read this, not {@link #getMaxRTOStatic()}, for
+     * any decision about how long a resend actually waits.
+     *
+     * @return the effective backoff ceiling in ms
+     * @since 0.9.72+
+     */
+    static int effectiveMaxRTO() {
+        return Math.min(maxRTO, maxResendDelay);
     }
 
     /** RTO multiplier as percentage (e.g. 120 = 1.2x), clamped to [100, 500]. */
@@ -316,10 +336,10 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
-     * Instance-scoped view of the global RTO backoff ceiling.
+     * Instance-scoped view of the effective global RTO backoff ceiling.
      * @return the max RTO in ms
      */
-    private int getMaxRTO() { return maxRTO; }
+    private int getMaxRTO() { return effectiveMaxRTO(); }
     /**
      * Instance-scoped view of the global minimum resend delay.
      * @return the min resend delay in ms
@@ -1313,10 +1333,11 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         _lastRtoDoubleTime = now;
         int doubled = _retransmitTimeout * rtoMultiplier / 100;
         int mrto = getMaxRTO();
-        // Never let a backoff shrink the timer: getMaxRTO() (8s) is below the
-        // computeRTO() ceiling (getMaxResendDelay(), 20s), so a plain clamp here
-        // would take an already-large RTO (e.g. 13500) down to 12000 exactly
-        // when congestion recovery wants it growing. Monotonic non-shrink.
+        // Never let a backoff shrink the timer: the effective ceiling can sit
+        // below an RTO that computeRTO() already reached from a real RTT sample,
+        // so a plain clamp here would take an already-large RTO (e.g. 13500) down
+        // to 12000 exactly when congestion recovery wants it growing. Monotonic
+        // non-shrink.
         _retransmitTimeout = Math.max(_retransmitTimeout, Math.min(doubled, mrto));
         return _retransmitTimeout;
     }

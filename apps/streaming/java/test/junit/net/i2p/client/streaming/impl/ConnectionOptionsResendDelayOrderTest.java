@@ -86,13 +86,38 @@ public class ConnectionOptionsResendDelayOrderTest {
     }
 
     /**
-     * The RTO backoff ceiling never exceeds the ceiling computeRTO() applies.
+     * The backoff ceiling a connection actually gets never exceeds the ceiling
+     * computeRTO() applies, whichever order the Tuner sets the two knobs in.
      */
     @Test
-    public void testMaxRtoCappedByMaxResendDelay() {
+    public void testEffectiveBackoffCeilingIsTheLadder() {
         ConnectionOptions.setMaxResendDelay(2000);
         ConnectionOptions.setMaxRTO(60000);
-        assertEquals("maxRTO outgrew the RTO ceiling", 2000, ConnectionOptions.getMaxRTOStatic());
+        assertEquals("the backoff outgrew the timer it backs off", 2000,
+                     ConnectionOptions.effectiveMaxRTO());
+        ConnectionOptions.setMaxRTO(60000);
+        ConnectionOptions.setMaxResendDelay(2000);
+        assertEquals("the backoff outgrew the timer it backs off", 2000,
+                     ConnectionOptions.effectiveMaxRTO());
+    }
+
+    /**
+     * The setting survives being set while the other knob sits low. This parameter
+     * used to be rewritten to the resend-delay ceiling on the way in — every raise
+     * the Tuner proposed landed back at 2856ms on a measured live router — and
+     * lifting that ceiling afterwards did not undo the rewrite, so the pair
+     * ratcheted down together and could only come back up one knob at a time.
+     */
+    @Test
+    public void testBackoffCeilingSettingIsNotRewritten() {
+        ConnectionOptions.setMaxResendDelay(2856);
+        ConnectionOptions.setMaxRTO(8000);
+        assertEquals("the setter rewrote the value it was given", 8000,
+                     ConnectionOptions.getMaxRTOStatic());
+        // and lifting the other knob lifts the ceiling, with no re-set of this one
+        ConnectionOptions.setMaxResendDelay(20000);
+        assertEquals("the ceiling did not follow the ladder", 8000,
+                     ConnectionOptions.effectiveMaxRTO());
     }
 
     /**
