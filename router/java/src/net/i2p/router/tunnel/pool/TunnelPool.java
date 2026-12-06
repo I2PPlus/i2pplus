@@ -3201,6 +3201,25 @@ public class TunnelPool {
      * @since 0.9.69+
      */
     public int pruneExcessTunnels() {
+        return pruneExcessTunnels(null);
+    }
+
+    /**
+     * Prune this pool down, collecting why each tunnel was taken out.
+     *
+     * <p>Three separate rules share this pass — the pool is over its tunnel budget,
+     * a lease surge needs room for replacement builds, or a tunnel has failed its
+     * tests and is being expired early. Reporting every one of them as "excess"
+     * reads as the pool throwing away tunnels it needs, which is exactly how a
+     * starving pool's prune looked in the logs while it was in fact expiring a
+     * failed tunnel.
+     *
+     * @param reasons collects the counts by reason into {@code [0]} over budget,
+     *                {@code [1]} lease surge, {@code [2]} failed tests; may be null
+     * @return the tunnels marked for early expiry, 0 or more
+     * @since 0.9.72+
+     */
+    int pruneExcessTunnels(int[] reasons) {
         if (!_alive || _tunnels.isEmpty()) {
             return 0;
         }
@@ -3225,25 +3244,33 @@ public class TunnelPool {
             int target = _settings.getTotalQuantity();
             int currentSize = _tunnels.size();
             int pruneThreshold = computePruneThreshold(target, isServerPool());
+            int before = toRemove.size();
             pruneOverBudget(toRemove, isServerPool(), now, currentSize, pruneThreshold, pairTraffic);
+            int overBudget = toRemove.size() - before;
             // While a lease surge is in force the pool may be at, or under, its
             // active target yet still short of advertiseable tunnels. Prune the
             // soonest-expiring of those so the replacement builds have somewhere
             // to land and the pool does not sit full of leases it cannot publish.
             int leaseSurge = _leaseSurgeNeed;
+            before = toRemove.size();
             if (leaseSurge > 0) {
                 pruneForLeaseSurge(toRemove, leaseSurge, now, pairTraffic);
             }
+            int surged = toRemove.size() - before;
+            before = toRemove.size();
             markFailedTunnelsForEarlyExpiry(toRemove, target, now);
+            int failed = toRemove.size() - before;
+            if (reasons != null && reasons.length >= 3) {
+                reasons[0] = overBudget;
+                reasons[1] = surged;
+                reasons[2] = failed;
+            }
         } finally {_tunnelsLock.unlock();}
 
         // Notify manager to trigger tunnel rebuild for pruned tunnels.
         // ExpireJob will handle actual removal gracefully after the early expiry window.
         if (!toRemove.isEmpty()) {
             _manager.tunnelFailed();
-            if (_log.shouldInfo()) {
-                _log.info(toString() + " -> Scheduled early expiry for " + toRemove.size() + " excess tunnels");
-            }
         }
 
         return toRemove.size();

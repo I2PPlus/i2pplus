@@ -1750,9 +1750,10 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         for (TunnelPool pool : pools) {
             if (pool == null || !pool.isAlive()) continue;
             try {
-                int pruned = pool.pruneExcessTunnels();
+                int[] reasons = new int[3];
+                int pruned = pool.pruneExcessTunnels(reasons);
                 if (pruned > 0 && _log.shouldInfo()) {
-                    _log.info("Pruning excess tunnels -> Removed " + pruned + " from " + pool);
+                    _log.info(pruneRow(pool.toString(), pruned, reasons));
                 }
                 // Clear FAILING/FAILED flags on tunnels provably carrying
                 // real traffic — the traffic is end-to-end proof the tunnel
@@ -1760,9 +1761,32 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 pool.clearFailingOnTraffic();
             } catch (Exception e) {
                 if (_log.shouldWarn())
-                    _log.warn("Pruning excess tunnels failed for " + pool, e);
+                    _log.warn("Pruning tunnels failed for " + pool, e);
             }
         }
+    }
+
+    /**
+     * The row for one pool's prune pass.
+     * <p>Nothing in this row has been removed yet - {@link ExpireJob} takes the
+     * tunnels out once the early-expiry window closes - and they were not all over
+     * budget: the same pass expires a failed tunnel early and makes room for a lease
+     * surge's replacement builds. Calling all of them "excess" and saying "removed"
+     * read as a starving pool throwing away tunnels it needed, which is how a prune
+     * that had only expired one failed tunnel looked while its pool sat below half
+     * its target.
+     *
+     * @param pool the pool pruned, as it renders itself
+     * @param total tunnels marked for early expiry, 1 or more
+     * @param reasons the counts by reason, from
+     *                {@link TunnelPool#pruneExcessTunnels(int[])}
+     * @return the message, with the reason tally on its own continuation line
+     * @since 0.9.72+
+     */
+    static String pruneRow(String pool, int total, int[] reasons) {
+        return "Pruning tunnels -> Scheduled " + total + " for early expiry in " + pool +
+               "\n* Over budget: " + reasons[0] + " * Lease surge: " + reasons[1] +
+               " * Failed tests: " + reasons[2];
     }
 
     /**
