@@ -989,6 +989,41 @@ public class EepGet {
     }
 
     /**
+     * The shortest wait after an attempt the proxy gave up on reaching the
+     * destination for. Streaming's connect cooldown plus one handshake window is
+     * what the proxy spends before it answers 504, so a shorter wait walks
+     * straight back into the same refusal.
+     *
+     * @since 0.9.72+
+     */
+    static final long GATEWAY_TIMEOUT_COOLDOWN_MS = 30 * 1000L;
+
+    /**
+     * Pure decision: the wait before retrying an attempt the proxy refused.
+     * <p>A 504 says the proxy stopped trying to reach the destination, not that a
+     * live transfer stalled: the destination is sitting in streaming's connect
+     * cooldown, and a retry that starts inside that cooldown pays the refusal
+     * again. Measured on a live router fetching a 185 MB file: five attempts in a
+     * row returned 504 having written zero bytes each, then the next one moved
+     * 110 MB - the waits between the refusals were shorter than the cooldown they
+     * were retrying through.
+     * <p>An attempt that wrote bytes is a working path, so it keeps the ordinary
+     * backoff; so does any other failure, which the backoff already prices.
+     *
+     * @param delayMs the wait the ordinary backoff settled on
+     * @param responseCode the status this attempt got, -1 when it got no response
+     * @param bytesThisAttempt body bytes this attempt wrote
+     * @return the wait to use before the next attempt, never less than
+     *         {@code delayMs}
+     * @since 0.9.72+
+     */
+    static long gatewayTimeoutDelayMs(long delayMs, int responseCode, long bytesThisAttempt) {
+        return responseCode == 504 && bytesThisAttempt <= 0
+               ? Math.max(Math.max(0, delayMs), GATEWAY_TIMEOUT_COOLDOWN_MS)
+               : Math.max(0, delayMs);
+    }
+
+    /**
      * Pure decision: the retry budget counter after one attempt.
      * <p>An attempt that moved body bytes resets the count, because the fetch is
      * still resuming and the outage is not evidence that the transfer is dead; an
@@ -2002,6 +2037,12 @@ public class EepGet {
                     _log.debug("[Eepget] Stalled after " + _alreadyTransferred + " bytes on " + urlLabel(_url) +
                                " -> Retrying (attempt " + _currentAttempt + '/' + _numRetries + ')');
             }
+            // A 504 is the proxy giving up on the destination, not the transfer
+            // stalling, so waiting less than the cooldown the proxy is sitting in
+            // buys the same refusal again. Applied before the deadline check, so a
+            // wait that cannot fit is not taken at all.
+            delay = gatewayTimeoutDelayMs(delay, _responseCode,
+                                          _bytesTransferred - attemptStartBodyBytes);
             if (_fetchDeadlineMs > 0 && System.currentTimeMillis() + delay >= _fetchDeadlineMs)
                 break;
             try {
