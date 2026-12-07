@@ -131,10 +131,15 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * deadline is checked between attempts — never mid-connect, which has
      * its own failover deadline — so a wedged pool surfaces the
      * empty-response error to the caller instead of outliving its patience.
+     * <p>Sized to hold two attempt windows, derived from
+     * {@link I2PTunnelClientBase#MAX_CONNECT_ATTEMPT_MS} rather than picked: an
+     * attempt window is now two legs at streaming's connect-window floor, and a
+     * loop that fits one attempt plus a remainder cannot retry at all — it
+     * surfaces the error of a single handshake.
      *
      * @since 0.9.72+
      */
-    static final long EMPTY_RECONNECT_DEADLINE_MS = 60 * 1000;
+    static final long EMPTY_RECONNECT_DEADLINE_MS = 2 * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
     /**
      * How long a body resume waits for an emptied client tunnel pool to start
      * rebuilding, before the download is given up on (ms).

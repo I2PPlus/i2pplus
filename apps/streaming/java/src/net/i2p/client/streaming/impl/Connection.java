@@ -828,6 +828,12 @@ class Connection {
      * <em>shorter</em> than this window was the cause of the spurious "Connection failed"
      * for live-but-slow peers, where the retransmit timer discarded the connection
      * error-free before waitForConnect reached its own timeout.
+     * <p>The floor is applied <em>after</em> the cap, so a cap below it cannot take the
+     * window under the handshake patience. The cap is usually the router-wide 75s and
+     * never binds, but a failover leg sets a per-socket cap equal to its own time
+     * budget, and a 10s leg then produced a 10s window: the SYN phase died at 9s with
+     * the peer's server still answering for 16s. A window shorter than the patience is
+     * not a shorter handshake, it is a handshake that cannot complete.
      *
      * @param desiredTimeoutMs   the base window (connectDelay + connectTimeout) in ms;
      * &lt;=0 means no connect timeout is configured
@@ -842,15 +848,17 @@ class Connection {
         if (multiplier > 100) {
             // Scaling by >100% only grows the window; if the base is already past the
             // absolute cap the result is pinned there, which also sidesteps overflow.
-            if (desiredTimeoutMs > maxConnectTimeoutMs) {return maxConnectTimeoutMs;}
+            if (maxConnectTimeoutMs > 0 && desiredTimeoutMs > maxConnectTimeoutMs) {
+                return Math.max(maxConnectTimeoutMs, CONNECT_TIMEOUT_FLOOR_MS);
+            }
             totalTimeout = desiredTimeoutMs * multiplier / 100;
         } else {
             // Division-first form so the product can never overflow: for any
             // multiplier <= 100, (desired/100)*multiplier is bounded by desired itself.
             totalTimeout = (desiredTimeoutMs / 100) * multiplier + (desiredTimeoutMs % 100) * multiplier / 100;
         }
+        if (maxConnectTimeoutMs > 0 && totalTimeout > maxConnectTimeoutMs) {totalTimeout = maxConnectTimeoutMs;}
         if (totalTimeout < CONNECT_TIMEOUT_FLOOR_MS) {totalTimeout = CONNECT_TIMEOUT_FLOOR_MS;}
-        if (totalTimeout > maxConnectTimeoutMs) {totalTimeout = maxConnectTimeoutMs;}
         return totalTimeout;
     }
 
@@ -979,9 +987,17 @@ class Connection {
     /**
      * Minimum connect window (ms) after Tuner-multiplier scaling, so a fast network
      * never cuts a handshake below a full SYN retransmit cycle.
+     * <p>16s, the {@link #SYN_HANDSHAKE_PATIENCE_MS} both ends of a handshake commit
+     * to. The SYN-phase wall-clock budget is capped at the connect window, so a
+     * window below the patience floor makes that floor unreachable: measured on a
+     * live router, 22 of 43 outbound give-ups closed at
+     * {@code SYN sends: 11-13 * Age: 9s} while our own hosted side kept answering
+     * retransmitted SYNs for the full 16s in 448 cases. Both ends of those handshakes
+     * were still willing and the attempt died anyway.
+     *
      * @since 0.9.71+
      */
-    static final long CONNECT_TIMEOUT_FLOOR_MS = 10*1000;
+    static final long CONNECT_TIMEOUT_FLOOR_MS = 16*1000;
 
     /** Accurate error set when an outbound SYN is never acknowledged within its retransmit budget.
      *  @since 0.9.71+ */
@@ -1247,8 +1263,9 @@ class Connection {
      * <p>The total SYN budget is {@code sends * synIntervalMs} (fixed interval, no backoff).
      * With RTT evidence the interval can collapse toward {@link #SYN_RTO_MIN} (750ms), so a
      * fixed {@code configuredMax} budget can end well before {@link #waitForConnect(int)}'s
-     * window does — {@code 12 * 750ms = 9s} against a 10000ms floor — leaving waitForConnect
-     * to mislabel the handshake as "Connection failed".  This returns at least enough sends
+     * window does — {@code 12 * 750ms = 9s} against the {@link #CONNECT_TIMEOUT_FLOOR_MS}
+     * 16s floor — leaving waitForConnect to mislabel the handshake as "Connection failed".
+     * This returns at least enough sends
      * that {@code sends * synIntervalMs &gt;= connectWindowMs}, so the connect-timeout gate
      * (which reports an accurate error) fires first on genuinely-dead paths, while a
      * live-but-slow peer keeps receiving SYN retransmits for the full window.

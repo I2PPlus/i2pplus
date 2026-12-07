@@ -13,7 +13,8 @@ import org.junit.Test;
  * guards against: with RTT evidence the inter-SYN interval collapses toward
  * {@link Connection#SYN_RTO_MIN} (750ms), so a fixed {@code maxSynResends}
  * budget of 12 sends gives {@code 12 * 750ms = 9s} — <em>shorter</em> than the
- * 10000ms floor of the effective connect window. That let the retransmit timer
+ * {@link Connection#CONNECT_TIMEOUT_FLOOR_MS} floor of the effective connect
+ * window. That let the retransmit timer
  * tear an outbound connection down error-free while
  * {@link Connection#waitForConnect(int)} was still waiting, so a live-but-slow
  * peer (e.g. an up IRC server) surfaced as the generic {@code "Connection failed"}
@@ -54,6 +55,38 @@ public class ConnectionSynBudgetTest {
         // a huge base is capped, not wrapped
         assertEquals(75000, Connection.computeEffectiveConnectTimeout(100000, 200, 75000));
         assertEquals(75000, Connection.computeEffectiveConnectTimeout(50000, 175, 75000));
+    }
+
+    /**
+     * A cap below the floor cannot take the window under the handshake patience
+     * both ends commit to. A failover leg caps each connect at its own time
+     * budget, so a short leg produced a short window and the SYN phase died at
+     * 9s with the peer's server still answering: measured live on 2026-12-06,
+     * 22 of 43 outbound give-ups closed at
+     * {@code SYN sends: 11-13 * Age: 9s}.
+     */
+    @Test
+    public void testFloorOutranksATightCap() {
+        assertEquals(Connection.CONNECT_TIMEOUT_FLOOR_MS,
+                     Connection.computeEffectiveConnectTimeout(30000, 100, 10000));
+        // the multiplier above 100 exits early, and is floored the same way
+        assertEquals(Connection.CONNECT_TIMEOUT_FLOOR_MS,
+                     Connection.computeEffectiveConnectTimeout(30000, 200, 10000));
+        // a cap above the floor still binds
+        assertEquals(20000, Connection.computeEffectiveConnectTimeout(30000, 100, 20000));
+    }
+
+    /**
+     * The send budget is sized from the window the caller actually gets, so a
+     * floored window buys enough probes to fill it: 12 sends at a 900ms interval
+     * would end a 16s handshake at 10.8s.
+     */
+    @Test
+    public void testBudgetCoversAFlooredWindow() {
+        long window = Connection.computeEffectiveConnectTimeout(30000, 100, 10000);
+        assertEquals(Connection.CONNECT_TIMEOUT_FLOOR_MS, window);
+        int budget = Connection.computeSynResendBudget(12, 900, window);
+        assertTrue(budget * 900L >= window);
     }
 
     /** No configured timeout means no window at all. */
@@ -159,11 +192,11 @@ public class ConnectionSynBudgetTest {
     /**
      * The effective connect window that the scheduler, waitForConnect and the SYN
      * budget share must:
-     *  - grow (never shrink) the base on slow paths (multiplier &gt; 100), which is
-     *    exactly the case that used to let the scheduler tear the SYN down early;
-     *  - never fall below CONNECT_TIMEOUT_FLOOR_MS no matter how aggressive the
-     *    fast-path Tuner multiplier is;
-     *  - stay pinned at the absolute max for oversized bases.
+     * - grow (never shrink) the base on slow paths (multiplier &gt; 100), which is
+     *   exactly the case that used to let the scheduler tear the SYN down early;
+     * - never fall below CONNECT_TIMEOUT_FLOOR_MS no matter how aggressive the
+     *   fast-path Tuner multiplier is;
+     * - stay pinned at the absolute max for oversized bases.
      */
     @Test
     public void testEffectiveWindowContract() {

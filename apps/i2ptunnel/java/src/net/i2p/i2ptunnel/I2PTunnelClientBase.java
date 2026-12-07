@@ -92,13 +92,14 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static final long NO_DEADLINE = Long.MAX_VALUE;
     /**
      * Minimum remaining budget for starting one connect leg. Streaming
-     * floors connect timeouts at 10s ({@code CONNECT_TIMEOUT_FLOOR_MS}),
-     * so a leg with less than this left is guaranteed to be cut short —
-     * it can only burn the shared deadline on a doomed attempt. The walk
+     * floors its connect window at 16s ({@code CONNECT_TIMEOUT_FLOOR_MS}), so a
+     * leg with less than this left cannot be sized honestly: the walk's share
+     * is under the floor, and the leg either burns the shared deadline on an
+     * attempt streaming cuts short or overruns it by the difference. The walk
      * skips such a leg instead.
      * @since 0.9.71+
      */
-    static final long MIN_CONNECT_LEG_MS = 10 * 1000;
+    static final long MIN_CONNECT_LEG_MS = 16 * 1000;
     /**
      * One-shot deadline extension granted while the outbound tunnel pool is
      * still building ({@code poolState() == 0}) when the shared budget runs
@@ -1324,13 +1325,16 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * 2-3 of 8 tunnels: there a handshake does not fail in 4s, it fails at the
      * connect-window floor after 10-15s, and a 15s budget bought exactly one
      * attempt — the retry ceiling it sizes came out at zero, so the request
-     * died on a single handshake. 30s pays for two of the short attempts the
-     * evidence says actually work, and the hard attempt ceiling
-     * {@link #MAX_TIMEOUT_CONNECT_RETRIES} still bounds the total.
+     * died on a single handshake.
+     * <p>Sized from the attempt window rather than picked: one attempt holds
+     * {@link #MIN_FAILOVER_LEGS_PER_ATTEMPT} legs at {@link #MIN_CONNECT_LEG_MS},
+     * and the budget has to pay for two of them, or the retry ceiling this cap
+     * sizes comes out at one and the failover is a single walk in name. The hard
+     * ceiling {@link #MAX_TIMEOUT_CONNECT_RETRIES} still bounds the total.
      *
      * @since 0.9.72+
      */
-    static final long MAX_CONNECT_SPEND_MS = 30 * 1000;
+    static final long MAX_CONNECT_SPEND_MS = 2 * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
 
     /**
      * Failover legs one attempt window has to be able to hold. The attempt cap

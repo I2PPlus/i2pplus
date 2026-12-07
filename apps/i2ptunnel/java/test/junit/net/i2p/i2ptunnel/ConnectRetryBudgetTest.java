@@ -192,11 +192,13 @@ public class ConnectRetryBudgetTest {
     /** The 3-arg overload applies the production cap. */
     @Test
     public void testLegacyOverloadAppliesTheCap() {
-        // 4s attempts: the 30s spend cap leaves the hard ceiling in charge
+        // 4s attempts: the spend cap leaves the hard ceiling in charge
         assertEquals(4, I2PTunnelClientBase.maxTimeoutConnectRetries(DEADLINE_MS - 4_000, 4_000, false));
         // a cap that does bind still binds
         assertEquals(3, I2PTunnelClientBase.maxTimeoutConnectRetries(DEADLINE_MS - 4_000, 4_000, false, 15_000));
-        assertEquals(30_000, I2PTunnelClientBase.MAX_CONNECT_SPEND_MS);
+        // the cap is derived, and must pay for two attempt windows
+        assertEquals(2 * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS,
+                     I2PTunnelClientBase.MAX_CONNECT_SPEND_MS);
     }
 
     /**
@@ -348,8 +350,10 @@ public class ConnectRetryBudgetTest {
     public void testRefusalOutlivingTheBudgetStops() {
         long now = 1_000_000L;
         assertEquals(-1, I2PTunnelHTTPClient.connectRetrySleepMs(0, 160_000L, now + 100_000L, now));
-        // with the leg floor still reachable afterwards, the same wait is taken
-        assertEquals(85_000L, I2PTunnelHTTPClient.connectRetrySleepMs(
+        // a wait that still leaves a startable leg is taken
+        assertEquals(75_000L, I2PTunnelHTTPClient.connectRetrySleepMs(0, 75_000L, now + 95_000L, now));
+        // a wait that leaves less than the leg floor is a stop, not a sleep
+        assertEquals(-1, I2PTunnelHTTPClient.connectRetrySleepMs(
                 0, 85_000L, now + 95_000L, now));
     }
 

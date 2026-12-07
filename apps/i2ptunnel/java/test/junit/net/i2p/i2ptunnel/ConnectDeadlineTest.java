@@ -169,7 +169,7 @@ public class ConnectDeadlineTest {
     /**
      * A leg takes the remaining budget when that is shorter than it asked for,
      * keeps its own value when the budget is larger, and still runs when what is
-     * left is exactly the 10s floor streaming enforces.
+     * left is exactly the floor streaming enforces.
      */
     @Test
     public void testLegTimeoutClampedToRemainingBudget() {
@@ -177,8 +177,9 @@ public class ConnectDeadlineTest {
         assertEquals(40_000, I2PTunnelClientBase.legConnectTimeoutMs(60_000, 50_000, 10_000, 1));
         // budget larger than the request: the request is honored
         assertEquals(30_000, I2PTunnelClientBase.legConnectTimeoutMs(30_000, 130_000, 10_000, 1));
-        // exactly the 10s floor still runs
-        assertEquals(10_000, I2PTunnelClientBase.legConnectTimeoutMs(30_000, 20_000, 10_000, 1));
+        // exactly the floor still runs
+        long floor = I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
+        assertEquals(floor, I2PTunnelClientBase.legConnectTimeoutMs(30_000, 10_000 + floor, 10_000, 1));
     }
 
     /**
@@ -202,14 +203,15 @@ public class ConnectDeadlineTest {
         assertEquals(I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS,
                      I2PTunnelClientBase.legConnectTimeoutMs(60_000, window, now, 1));
         // a window wide enough for the configured legs divides by that count
-        long wide = now + 60_000;
-        assertEquals(15_000, I2PTunnelClientBase.legConnectTimeoutMs(60_000, wide, now, 4));
+        long wide = now + 4 * I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
+        assertEquals(I2PTunnelClientBase.MIN_CONNECT_LEG_MS,
+                     I2PTunnelClientBase.legConnectTimeoutMs(60_000, wide, now, 4));
         // a window that fits only one leg at the floor gives that leg the remainder
-        assertEquals(12_000, I2PTunnelClientBase.legConnectTimeoutMs(30_000, now + 12_000, now, 4));
+        assertEquals(20_000, I2PTunnelClientBase.legConnectTimeoutMs(30_000, now + 20_000, now, 4));
     }
 
     /**
-     * Below the 10s floor the leg is doomed - streaming would cut it short
+     * Below the floor the leg is doomed - streaming would cut it short
      * anyway - so the decision returns -1 and the walk skips the leg instead of
      * starting an attempt that cannot finish.
      */
@@ -218,6 +220,9 @@ public class ConnectDeadlineTest {
         assertEquals(-1, I2PTunnelClientBase.legConnectTimeoutMs(30_000, 19_999, 10_000, 4));
         assertEquals(-1, I2PTunnelClientBase.legConnectTimeoutMs(30_000, 10_000, 10_000, 4));
         assertEquals(-1, I2PTunnelClientBase.legConnectTimeoutMs(0, 10_000, 12_000, 4));
+        // one millisecond under the floor is still skipped
+        long floor = I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
+        assertEquals(-1, I2PTunnelClientBase.legConnectTimeoutMs(30_000, 10_000 + floor - 1, 10_000, 4));
     }
 
     // ---------- per-leg cap and per-attempt budget ----------
@@ -277,7 +282,7 @@ public class ConnectDeadlineTest {
 
     /**
      * The attempt budget has to leave more than one startable leg. Streaming
-     * floors a connect window at 10s and the walk skips a leg with less than
+     * floors a connect window at 16s and the walk skips a leg with less than
      * that left, so a window that fits exactly one leg is a failover in name
      * only: measured live on 2026-11-24 a 15s window walked 1 leg of the 4 a
      * pool was holding, and the log said so.
@@ -289,8 +294,9 @@ public class ConnectDeadlineTest {
                    I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT);
         assertTrue(I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS <=
                    I2PTunnelClientBase.MAX_CONNECT_SPEND_MS);
-        // 30s of spend, 15s per attempt: the sizing must pay for the second try
-        assertEquals(2, I2PTunnelClientBase.maxTimeoutConnectRetries(105_000, 15_000, false));
+        // two attempt windows of spend, 15s per attempt: the sizing must pay for
+        // the retries, and the hard ceiling is what bounds it
+        assertEquals(4, I2PTunnelClientBase.maxTimeoutConnectRetries(105_000, 15_000, false));
     }
 
     // ---------- pool-building grace ----------

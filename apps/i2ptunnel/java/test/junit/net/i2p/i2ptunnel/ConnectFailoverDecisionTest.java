@@ -302,8 +302,9 @@ public class ConnectFailoverDecisionTest {
     /**
      * The regression: legs that die on streaming's SYN phase must still leave a
      * second leg startable. Measured live on 2026-11-24 a leg gave up at 8.8s
-     * inside a 15s attempt window, 6.2s was left — under the 10s leg floor — and
-     * legs 2-4 were skipped for a pool that was holding four outbound tunnels.
+     * inside a 15s attempt window, 6.2s was left — under the leg floor at the
+     * time — and legs 2-4 were skipped for a pool that was holding four outbound
+     * tunnels.
      */
     @Test
     public void testWalkReachesASecondLegWhenLegsDieFast() {
@@ -311,8 +312,8 @@ public class ConnectFailoverDecisionTest {
         long request = start + I2PTunnelHTTPClient.REQUEST_CONNECT_DEADLINE_MS;
         long attempt = I2PTunnelClientBase.attemptDeadlineMs(request, start);
         assertEquals(2, walkLegs(start, attempt, 8_800L, 4));
-        // the window that caused it, kept as the contrast
-        assertEquals(1, walkLegs(start, start + 15_000L, 8_800L, 4));
+        // one leg plus a remainder under the floor, kept as the contrast
+        assertEquals(1, walkLegs(start, start + 20_000L, 8_800L, 4));
     }
 
     /** A walk never starts a leg streaming would cut short. */
@@ -321,8 +322,10 @@ public class ConnectFailoverDecisionTest {
         long start = 1_000_000L;
         assertEquals(-1, I2PTunnelClientBase.legConnectTimeoutMs(
                 I2PTunnelClientBase.DEFAULT_CONNECT_TIMEOUT, start + 9_999L, start, 4));
-        assertEquals(10_000L, I2PTunnelClientBase.legConnectTimeoutMs(
-                I2PTunnelClientBase.DEFAULT_CONNECT_TIMEOUT, start + 10_000L, start, 4));
+        assertEquals(I2PTunnelClientBase.MIN_CONNECT_LEG_MS,
+                     I2PTunnelClientBase.legConnectTimeoutMs(
+                             I2PTunnelClientBase.DEFAULT_CONNECT_TIMEOUT,
+                             start + I2PTunnelClientBase.MIN_CONNECT_LEG_MS, start, 4));
     }
 
     /**
