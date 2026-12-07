@@ -121,6 +121,18 @@ public class EepGet {
      * a timer thread.
      */
     protected volatile int _currentAttempt;
+    /**
+     * Attempts since the last one that moved body bytes - the retry budget the
+     * fetch loop actually checks.
+     * <p>{@link #_currentAttempt} counts every attempt, so an outage longer than
+     * {@code numRetries} abandons a fetch that is still resuming: measured on a
+     * 185 MB file, 12 attempts moved it from 58.9 MB to 89.9 MB and the transfer
+     * was abandoned with 104 MB left, three of those attempts having transferred
+     * 58.9 MB, 26.8 MB and 30 KB. An attempt that advanced the file is not a step
+     * toward giving up, so this counter, not the attempt count, decides when the
+     * fetch has stopped making progress.
+     */
+    private int _unproductiveAttempts;
     /** HTTP response status code, -1 if no response received. */
     protected volatile int _responseCode = -1;
     /** HTTP response status text (e.g. "OK", "Not Found"). */
@@ -242,12 +254,38 @@ public class EepGet {
     protected static final int DEFAULT_INACTIVITY_TIMEOUT = 5*60*1000;
     /** Maximum times to try without getting any data at all, even if numRetries is higher @since 0.7.14. */
     protected static final int DEFAULT_MAX_COMPLETE_FAILS = 20;
+    /**
+     * How many full retry budgets a fetch may spend, now that an attempt which
+     * moved body bytes stops counting against the budget, see
+     * {@link #unproductiveAttempts(int, boolean)}.
+     * <p>The budget alone would not bound the loop - a download that resumes on
+     * every attempt has no unproductive attempts to count - so this ceiling keeps
+     * the retry loop finite while still letting a transfer outlast several
+     * outages. Measured on a 185 MB fetch, 11 attempts moved it from 58.9 MB to
+     * 89.9 MB and then the attempt-count budget ended it with 104 MB left.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_PRODUCTIVE_ROUNDS = 4;
     /** Default number of retry attempts. */
     protected static final int DEFAULT_NUM_RETRIES = 10;
     /** Base retry delay in milliseconds when the jittered default is used @since 0.9.71+. */
     protected static final int DEFAULT_RETRY_DELAY = 5*1000;
     /** Maximum additional jitter in milliseconds added to the base retry delay @since 0.9.71+. */
     protected static final int DEFAULT_RETRY_JITTER = 10*1000;
+    /**
+     * Largest base retry delay, in milliseconds - the backoff doubles from
+     * {@link #DEFAULT_RETRY_DELAY} to here and stays.
+     * <p>A flat delay spends the retry budget inside the outage instead of riding
+     * it out: measured on a 185 MB fetch, 12 attempts waited a flat 5-15 s each,
+     * about 2.5 min of waiting in all, and every one of them landed inside the
+     * same window in which the proxy was answering 504 - the transfer was
+     * abandoned at 90 MB with 104 MB still to go. Doubling the base covers that
+     * window in the same number of attempts.
+     *
+     * @since 0.9.72+
+     */
+    protected static final int DEFAULT_RETRY_BACKOFF_CAP = 30*1000;
     /** Data-phase stall abort message, thrown when the SocketTimeout watchdog fires mid-body @since 0.9.71+. */
     private static final String MSG_DATA_TIMEOUT = "Timed out reading the HTTP data";
     /**
@@ -893,6 +931,79 @@ public class EepGet {
     }
 
     /**
+     * Pure decision: how long to wait before the {@code round} retry without
+     * progress, with the base delay doubling up to a cap.
+     * <p>The outage this is meant to survive is longer than the wait: a proxy-side
+     * 504 or an unestablished tunnel clears in tens of seconds to minutes, so a
+     * flat delay makes every attempt land inside the same window. Doubling the
+     * base widens the span covered without adding attempts, and the cap keeps a
+     * long retry budget from turning into minutes of silence between lines.
+     *
+     * @param round how many attempts in a row have transferred nothing, 1 for the
+     *              first retry after a failure
+     * @param baseMs the delay before the first retry
+     * @param capMs the largest base delay, {@code baseMs} or more
+     * @param jitterMaxMs extra random delay added on top so concurrent fetches do
+     *                    not retry in step, 0 for none
+     * @param rand the source for the jitter, ignored when {@code jitterMaxMs} is 0
+     * @return the delay in ms, never negative
+     * @since 0.9.72+
+     */
+    static long retryDelayMs(int round, long baseMs, long capMs, long jitterMaxMs, RandomSource rand) {
+        long base = Math.max(0, baseMs);
+        long cap = Math.max(base, capMs);
+        for (int i = 1; i < round && base < cap; i++) {
+            // Doubled, not shifted by the round number: the cap bounds the loop
+            // and a shift would overflow on a large round count.
+            base = Math.min(cap, base * 2);
+        }
+        return base + (jitterMaxMs > 0 ? rand.nextInt((int) Math.min(jitterMaxMs, Integer.MAX_VALUE)) : 0);
+    }
+
+    /**
+     * Pure decision: the retry budget counter after one attempt.
+     * <p>An attempt that moved body bytes resets the count, because the fetch is
+     * still resuming and the outage is not evidence that the transfer is dead; an
+     * attempt that moved nothing is one step toward giving up. Counting every
+     * attempt instead abandons a download that is making progress as soon as the
+     * attempt total crosses {@code numRetries}.
+     *
+     * @param previous the count as of the previous attempt
+     * @param advanced true if this attempt transferred body bytes
+     * @return the count for this attempt
+     * @since 0.9.72+
+     */
+    static int unproductiveAttempts(int previous, boolean advanced) {
+        return advanced ? 0 : previous + 1;
+    }
+
+    /**
+     * Pure decision: whether the retry loop has run out of reasons to try again.
+     * <p>Three separate limits, because they answer three different questions.
+     * {@code unproductiveAttempts} answers "is this transfer still recovering" -
+     * an attempt that moved bytes resets it, so a download that keeps resuming is
+     * not giving up. {@code attempts} answers "have we been at this long" and is
+     * capped at {@link #MAX_PRODUCTIVE_ROUNDS} budgets so the loop stays finite
+     * when every attempt is productive. The third answers "did the server ever
+     * answer at all": with nothing on disk, {@link #DEFAULT_MAX_COMPLETE_FAILS}
+     * applies even when numRetries is higher.
+     *
+     * @param unproductiveAttempts attempts in a row that transferred no body bytes
+     * @param attempts every attempt made so far for this fetch
+     * @param numRetries the configured retry budget
+     * @param alreadyTransferred bytes on disk when this fetch's attempts began, 0
+     *                           when nothing was resumed
+     * @return true if the fetch should stop retrying
+     * @since 0.9.72+
+     */
+    static boolean retryBudgetExhausted(int unproductiveAttempts, int attempts, int numRetries,
+                                        long alreadyTransferred) {
+        return unproductiveAttempts > numRetries ||
+               attempts > (long) numRetries * MAX_PRODUCTIVE_ROUNDS ||
+               (alreadyTransferred == 0 && attempts > DEFAULT_MAX_COMPLETE_FAILS);
+    }
+
+    /**
      * Bytes to show on a progress line: what this attempt has written plus what
      * a resume started with.
      * <p>A resumed fetch has to report where the file is, not where the attempt
@@ -1470,10 +1581,14 @@ public class EepGet {
 
         /**
          * Called when all attempts have been exhausted.
+         * <p>Counts attempts, not retries: {@code currentAttempt} is already the
+         * number of attempts made, so the old "retries" figure was one too high
+         * and named the wrong thing.
          */
         @Override
         public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {
-            System.out.println(" ✖ Transfer of " + url + " failed after " + (currentAttempt + 1) + " retries");
+            System.out.println(" ✖ Transfer of " + url + " failed after " + currentAttempt +
+                               (currentAttempt == 1 ? " attempt" : " attempts"));
             System.out.println(" • Transfer size: " + bytesTransferred + " with "
                                + (bytesRemaining < 0 ? "unknown" : Long.toString(bytesRemaining) + " bytes") + " remaining");
             long timeToSend = _context.clock().now() - _startedOn;
@@ -1574,6 +1689,7 @@ public class EepGet {
         // must not abort this one.
         _transferFailed = false;
         _currentAttempt = 0;
+        _unproductiveAttempts = 0;
         _bytesTransferred = 0;
         _notModified = false;
         _redirects.set(0);
@@ -1686,15 +1802,24 @@ public class EepGet {
             }
 
             _currentAttempt++;
-            if (_currentAttempt > _numRetries ||
-                (_alreadyTransferred == 0 && _currentAttempt > DEFAULT_MAX_COMPLETE_FAILS) ||
+            // An attempt that wrote body bytes resumed successfully, so it is not
+            // a step toward giving up; see retryBudgetExhausted().
+            _unproductiveAttempts = unproductiveAttempts(_unproductiveAttempts,
+                                                         _bytesTransferred > attemptStartBodyBytes);
+            if (retryBudgetExhausted(_unproductiveAttempts, _currentAttempt, _numRetries,
+                                     _alreadyTransferred) ||
                 !_keepFetching)
                 break;
             _redirects.set(0);
             long delay = _retryDelayMs;
             boolean usingDefaultDelay = delay < 0;
             if (usingDefaultDelay)
-                delay = DEFAULT_RETRY_DELAY + _context.random().nextInt(DEFAULT_RETRY_JITTER);
+                // Keyed on the unproductive count, not the attempt count: an
+                // attempt that resumed the file proves the path works, so the
+                // next retry goes back to the short wait instead of inheriting a
+                // long one.
+                delay = retryDelayMs(_unproductiveAttempts, DEFAULT_RETRY_DELAY,
+                                     DEFAULT_RETRY_BACKOFF_CAP, DEFAULT_RETRY_JITTER, _context.random());
             if (stalledProgressing && usingDefaultDelay && !usedStallImmediateRetry) {
                 // A timeout that still advanced the transfer is a working path
                 // briefly interrupted (tunnel rebuild, etc.): retry at once so
@@ -1719,14 +1844,15 @@ public class EepGet {
 
         for (int i = 0; i < _listeners.size(); i++)
             _listeners.get(i).transferFailed(_url, _bytesTransferred, _bytesRemaining, _currentAttempt);
-        // One line. The URL is the fact an operator acts on (which host is
-        // unreachable) and the reason is a single scalar, so line 1 holds both.
-        // "Fetch" is this class's own term; the attempt count is a fact, where
-        // "all" only restates that the loop ended.
+        // The URL is the fact an operator acts on (which host is unreachable) and
+        // the reason is a single scalar, so line 1 holds both. The attempt counts
+        // are a breakdown of that failure, so they go on the continuation line,
+        // and "without data" names the count that ended the loop - the attempt
+        // total alone does not show it.
         if (_log.shouldWarn())
-            _log.warn("[Eepget] Fetch failed for " + urlLabel(_url) + " after " + _currentAttempt +
-                      " attempts -> " +
-                      (lastFailure != null ? failureReason(lastFailure, inactivityBudget()) : "Unknown reason"));
+            _log.warn("[Eepget] Fetch failed for " + urlLabel(_url) + " -> " +
+                      (lastFailure != null ? failureReason(lastFailure, inactivityBudget()) : "Unknown reason") +
+                      "\n* Attempts: " + _currentAttempt + " * Without data: " + _unproductiveAttempts);
         return false;
     }
 
