@@ -186,6 +186,30 @@ public class TunnelPool {
     private static final long ZOMBIE_LOG_INTERVAL_MS = 60 * 1000L;
     /** Wall-clock guard for the zombie warning; see {@link #ZOMBIE_LOG_INTERVAL_MS}. */
     private long _nextZombieLog;
+
+    /**
+     * Which peers this pool has already had a lost session credited for, mapped to
+     * when that credit was written.
+     * <p>The health counts run on the ensure loop, so one zombie tunnel is walked
+     * many times while its session stays down - and twice per pass, once for the
+     * healthy count and once for the usable one. Crediting the transport and
+     * session-loss split on every walk measured how often the pool looked, not how
+     * many sessions were lost: 376,323 unusable-zombie credits and 33,073 our-side
+     * session losses in 50 minutes, against 3,287 build samples. Keyed by the local
+     * hop rather than the tunnel, because the stat counts session losses and
+     * several tunnels can be carried by the one session that just died.
+     *
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, Long> _zombieLossCredited = new ConcurrentHashMap<>();
+
+    /**
+     * How many peer credits the ledger holds before it is pruned. A pool has a
+     * handful of local hops, so this is a guard against a leak, not a working size.
+     *
+     * @since 0.9.72+
+     */
+    static final int LOSS_CREDIT_MAX = 512;
     /** Build attempts in the current stats window. */
     private final AtomicLong _windowAttempts = new AtomicLong();
     /** Build timeouts in the current stats window. */
@@ -781,6 +805,15 @@ public class TunnelPool {
      * @since 0.9.71+
      */
     static final long MAX_TUNNEL_LIFETIME_MS = 11L * 60 * 1000;
+    /**
+     * How long one peer's zombie-session credit suppresses the next credit for the
+     * same peer. Set to the tunnel lifetime: a session lost, re-established and lost
+     * again inside one tunnel lifetime is the same outage, and a loss older than that
+     * belongs to a tunnel that is gone. See the {@code _zombieLossCredited} ledger.
+     *
+     * @since 0.9.72+
+     */
+    static final long LOSS_CREDIT_COOLDOWN_MS = MAX_TUNNEL_LIFETIME_MS;
     /**
      * Tunnels must have at least this much remaining life to be published.
      * <p>The lease ends {@link #LEASE_SAFETY_MARGIN} before the tunnel expires
@@ -2182,13 +2215,19 @@ public class TunnelPool {
         // warning is throttled to one per interval, so a single sample is all that
         // can be shown; the per-exclusion rate stats carry the full picture.
         String sample = null;
+        long walkTime = _context.clock().now();
         for (TunnelInfo t : lost) {
-            String bucket = countZombieTransport(t);
-            if (sample == null) {sample = bucket;}
+            if (sample == null) {sample = localHopTransportBucket(t);}
+            // Once per loss episode, not once per health walk - see
+            // _zombieLossCredited. The warning below still reports each pass's
+            // exclusions, because that figure is a snapshot of the pool.
+            Hash hop = localHop(t);
+            if (!creditSessionLoss(hop, walkTime)) {continue;}
             // Attribution is a map lookup on the transport side, so it runs per
             // exclusion rather than being sampled: the split is only worth having
             // if it covers the exclusions rather than a fraction of them.
-            countSessionLossCause(localHop(t));
+            countZombieTransport(t);
+            countSessionLossCause(hop);
         }
         if (excluded == 0) {return;}
         long now = _context.clock().now();
@@ -2196,6 +2235,56 @@ public class TunnelPool {
         _nextZombieLog = now + ZOMBIE_LOG_INTERVAL_MS;
         _log.info(toString() + " -> Health drops " + excluded + " of " + (kept + excluded) +
                   " tunnels with no session to local hop * Transport: " + sample);
+    }
+
+    /**
+     * Whether a lost session to this peer should be attributed to a transport and a
+     * cause now, recording the credit when it should.
+     * <p>One credit per peer per {@link #LOSS_CREDIT_COOLDOWN_MS}. The health counts
+     * run on the ensure loop and each pass calls this twice, so crediting every walk
+     * turned a per-session figure into a per-observation one. A peer with no hash -
+     * a tunnel whose local hop was never assigned - is credited rather than skipped,
+     * because dropping it would lose the attribution entirely.
+     *
+     * @param hop the zombie's local hop; may be null
+     * @param now the current time in ms
+     * @return true once per peer per cooldown
+     * @since 0.9.72+
+     */
+    boolean creditSessionLoss(Hash hop, long now) {
+        if (hop == null) {return true;}
+        if (_zombieLossCredited.size() >= LOSS_CREDIT_MAX) {pruneZombieLosses(now);}
+        Long previous = _zombieLossCredited.put(hop, now);
+        return shouldCreditLoss(previous, now, LOSS_CREDIT_COOLDOWN_MS);
+    }
+
+    /**
+     * Pure decision: has this peer's last credit aged out?
+     *
+     * @param previousAt when this peer was last credited, null if never
+     * @param now the current time in ms
+     * @param cooldownMs how long one credit suppresses the next
+     * @return true if this loss has not been credited inside the cooldown
+     * @since 0.9.72+
+     */
+    static boolean shouldCreditLoss(Long previousAt, long now, long cooldownMs) {
+        return previousAt == null || now - previousAt.longValue() >= cooldownMs;
+    }
+
+    /**
+     * Drops credits older than the cooldown - a peer whose entry that old can never
+     * suppress anything again. If that still leaves the ledger full it is started
+     * over rather than grown.
+     *
+     * @param now the current time in ms
+     * @since 0.9.72+
+     */
+    private void pruneZombieLosses(long now) {
+        long horizon = now - LOSS_CREDIT_COOLDOWN_MS;
+        _zombieLossCredited.entrySet().removeIf(e -> e.getValue() < horizon);
+        if (_zombieLossCredited.size() >= LOSS_CREDIT_MAX) {
+            _zombieLossCredited.clear();
+        }
     }
 
     /**
