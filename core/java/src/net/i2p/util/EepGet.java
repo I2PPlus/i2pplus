@@ -974,14 +974,39 @@ public class EepGet {
      * Pure decision: the smoothed transfer rate, in bytes per second.
      * <p>An exponential average, so a single stalled read does not swing the
      * readout and the eta by an order of magnitude.
+     * <p>The first sample of an attempt <em>is</em> the average. Weighting it at
+     * {@link #SMOOTHING_FACTOR} against a zero seed printed a tenth of the real
+     * rate, and an eta ten times too long, for the ten lines it takes the average
+     * to converge - which is the opening of every fetch, and of every retry after
+     * one, because the listener is rebuilt per attempt.
      *
      * @param sampleBps the rate measured over the last progress line
-     * @param previousBps the smoothed rate as of the previous line
+     * @param previousBps the smoothed rate as of the previous line, 0 or less for
+     *                    "no previous line"
      * @return the new smoothed rate
      * @since 0.9.72+
      */
     static double smoothRate(double sampleBps, double previousBps) {
+        if (previousBps <= 0) {return Math.max(0d, sampleBps);}
         return (SMOOTHING_FACTOR * sampleBps) + ((1 - SMOOTHING_FACTOR) * previousBps);
+    }
+
+    /**
+     * Pure decision: the moment the first progress interval of an attempt starts.
+     * <p>The status listener is built before the socket connects, so anchoring the
+     * first interval at its construction charges the connect - and on a retry, the
+     * whole failover walk before it - to the first rate sample. One line's bytes
+     * divided by a 16s connect reads as 2.5 KB/s on a path moving 40 KB/s, and the
+     * eta printed beside it is that many times too long.
+     *
+     * @param constructedOn when the listener was built, in ms since epoch
+     * @param firstByteOn when the first byte of this attempt arrived, in ms since
+     *                    epoch
+     * @return the anchor for the first interval, never before the construction
+     * @since 0.9.72+
+     */
+    static long firstProgressIntervalStart(long constructedOn, long firstByteOn) {
+        return firstByteOn > constructedOn ? firstByteOn : constructedOn;
     }
 
     /**
@@ -1208,6 +1233,11 @@ public class EepGet {
                     _previousWritten = alreadyTransferred;
                     System.out.println(" • File found (" + alreadyTransferred + " bytes) - attempting to resume…\n");
                 }
+                // Start the first rate interval at the first byte, not at the
+                // listener's construction: the connect, and on a retry the whole
+                // failover walk before it, belongs to the attempt's cost, not to
+                // the transfer rate the line reports.
+                _lastComplete = firstProgressIntervalStart(_lastComplete, _context.clock().now());
                 _firstTime = false;
             }
             if (_written == 0 && alreadyTransferred == 0 && _previousWritten > 0) {

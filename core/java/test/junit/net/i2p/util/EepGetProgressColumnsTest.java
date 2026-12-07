@@ -272,6 +272,38 @@ public class EepGetProgressColumnsTest {
         assertEquals(-1, EepGet.estimateEtaMs(100, 0));
     }
 
+    /**
+     * The first sample of an attempt is the rate, not a tenth of it. The average
+     * is seeded at zero, so weighting the first sample at the smoothing factor
+     * printed 10% of the true rate, and an eta ten times too long, for the ten
+     * lines the average needs to converge - the opening of every fetch, and of
+     * every retry after one.
+     */
+    @Test
+    public void testTheFirstSampleSeedsTheAverage() {
+        assertEquals(2_757_632d, EepGet.smoothRate(2_757_632, 0), 0d);
+        assertEquals(2_757_632d, EepGet.smoothRate(2_757_632, -1), 0d);
+        assertEquals("no bytes, no rate", 0d, EepGet.smoothRate(0, 0), 0d);
+        // from the second sample on, the smoothing still holds
+        assertEquals(2_481_868.8d, EepGet.smoothRate(0, 2_757_632), 0.01);
+    }
+
+    /**
+     * The first interval starts at the first byte of the attempt, so a retry's
+     * connect - and the failover walk before it - is not charged to the rate; a
+     * clock that moves backwards cannot pull the anchor before the construction.
+     */
+    @Test
+    public void testFirstIntervalStartsAtTheFirstByte() {
+        long built = 1_700_000_000_000L;
+        assertEquals(built + 16_000, EepGet.firstProgressIntervalStart(built, built + 16_000));
+        assertEquals(built, EepGet.firstProgressIntervalStart(built, built));
+        assertEquals("a backwards clock cannot move the anchor earlier",
+                     built, EepGet.firstProgressIntervalStart(built, built - 5_000));
+        // measured from the re-anchored start, one line is the transfer rate
+        assertEquals(40_960d, EepGet.rateBytesPerSecond(40_960, 1_000), 0.01);
+    }
+
     // ---- charset decision ----
 
     /** A UTF-8 console gets the block glyphs; a legacy one gets ASCII. */
