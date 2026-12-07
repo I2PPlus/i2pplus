@@ -4947,8 +4947,18 @@ class Connection {
             // (19 logged rotations carried 117, 127, 80 and 79 similar suppressed, all
             // inbound), so the stat read "no events" while the rotation ran 115 times
             // a minute.
-            if (oldHighest < 0)
+            if (oldHighest < 0) {
                 noteSynRotationOpened();
+                // Proof of life for the handshake cooldown: this peer has ACKed
+                // the first packet we sent it, so its return path works and the
+                // record saying otherwise has done its job. Without this the
+                // strike count only ever grows, and each later stall walks a
+                // healthy peer up to the cooldown ceiling.
+                Destination peer = _remotePeer;
+                if (peer != null) {
+                    _connectionManager.forgetSynAckFailure(peer.getHash());
+                }
+            }
         }
 
         _ackedList.clear();

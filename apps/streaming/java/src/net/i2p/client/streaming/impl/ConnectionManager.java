@@ -1966,6 +1966,10 @@ class ConnectionManager {
         _defaultOptions = defaultOptions;
         _connectionFilter = connectionFilter;
         _log = _context.logManager().getLog(ConnectionManager.class);
+        // Ours, so a handshake from one of our own tunnels is recognised as
+        // loopback where only the receiving manager is looking - see _localDests.
+        _myDestHash = session.getMyDestination().calculateHash();
+        _localDests.add(_myDestHash);
         _connectionByInboundId = new ConcurrentHashMap<>(32);
         _connectionByOutboundId = new ConcurrentHashMap<>(32);
         _pendingPings = new ConcurrentHashMap<>(4);
@@ -3136,9 +3140,53 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     private final ConcurrentHashMap<Hash, long[]> _synAckFailures = new ConcurrentHashMap<>(4);
 
     /**
+     * The destination hashes of the local destinations this JVM runs a streaming
+     * manager for - our own client and server tunnel destinations.
+     * <p>Static because the question is asked by the manager serving one of our
+     * tunnels about a handshake started by another of them. A client tunnel that
+     * connects to a server tunnel on this router is a loopback handshake: the
+     * server side sees the SYN as inbound from the client side's destination, and
+     * has no way to know the sender is us. Measured live on 2026-12-07 while
+     * fetching 185MB through the local HTTP proxy from this router's own server
+     * tunnel: one unanswered SYN-ACK put our own proxy destination in the
+     * handshake cooldown, and the next 688 SYNs from it were refused by us, so
+     * every retry answered 504 for 23 minutes.
+     * <p>Registered when a manager is built, dropped when it shuts down. Two
+     * managers for one destination in one JVM is a configuration error, and the
+     * worst a shared entry can do is let one of them clear the other's record.
+     *
+     * @since 0.9.72+
+     */
+    private static final ConcurrentHashSet<Hash> _localDests = new ConcurrentHashSet<>(8);
+
+    /**
+     * This manager's own local destination hash, kept so {@link #shutdown()} can
+     * take it out of {@link #_localDests}.
+     *
+     * @since 0.9.72+
+     */
+    private final Hash _myDestHash;
+
+    /**
+     * Whether this destination is one of ours - a local tunnel destination this
+     * JVM runs a streaming manager for.
+     * <p>A handshake between two of our own tunnels has no third party to blame
+     * for a failed leg, and refusing it takes away a tunnel from a local client
+     * that is trying its best, so the handshake cooldown neither records against
+     * nor refuses these destinations.
+     *
+     * @param destHash the destination to test, null to get false
+     * @return true if a streaming manager here owns this destination
+     * @since 0.9.72+
+     */
+    static boolean isLocalDestination(Hash destHash) {
+        return destHash != null && _localDests.contains(destHash);
+    }
+
+    /**
      * Base handshake cooldown: how long a peer is refused after the first
      * unanswered SYN-ACK, doubling per consecutive failure up to
-     * {@link #getDestCooldownMaxMs()}.
+     * {@link #getSynAckCooldownMaxMs()}.
      * <p>Longer than the connect cooldown (5s) because the failure it prices is
      * the whole handshake window, measured at 16s, so a shorter wait would be
      * paid back in full by the next attempt.
@@ -3151,20 +3199,58 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
+     * Ceiling on the handshake cooldown, separate from the connect cooldown's
+     * {@link #getDestCooldownMaxMs()}.
+     * <p>The connect cooldown prices a destination <em>we</em> keep failing to
+     * reach, and ten minutes of that costs us nothing. This one prices a
+     * handshake we answered eight times, and the refusal is aimed at a peer that
+     * may be perfectly reachable in every other direction - a peer refused here
+     * cannot open a stream to us at all. Measured: the 10-minute ceiling let one
+     * twice-stalled destination sit out a third of an hour. Two minutes covers
+     * four handshake windows, which is enough to stop the resend cost, and a peer
+     * that keeps failing after that is caught by the SYN-burst gate, which is
+     * the one aimed at peers flooding us.
+     *
+     * @return ms, non-positive for no ceiling beyond the base
+     * @since 0.9.72+
+     */
+    private long getSynAckCooldownMaxMs() {
+        return _context.getProperty("i2p.streaming.synAckCooldownMaxMs", 2*60*1000);
+    }
+
+    /**
+     * Forget a peer's handshake record because it completed a handshake with us.
+     * <p>Proof of life, the same rule {@link #forgetsOnConnectSuccess(long[])}
+     * applies to the connect cooldown: a peer that ACKed our SYN-ACK has shown
+     * the return path works, so the record that said it did not has done its job.
+     * Without this, every later stall adds to a count that never resets and the
+     * cooldown walks a healthy peer up to the ceiling.
+     *
+     * @param peer the destination that completed the handshake, ignored when null
+     * @since 0.9.72+
+     */
+    void forgetSynAckFailure(Hash peer) {
+        if (peer != null) {
+            _synAckFailures.remove(peer);
+        }
+    }
+
+    /**
      * Note that a peer never acknowledged our SYN-ACK, so that if it fails again
-     * its next SYN is refused at the door rather than buying another full
+     * its next SYN is refused at the door rather than answered another full
      * handshake window.
      * <p>The first give-up is recorded but refuses nothing on its own - see
      * {@link #SYN_ACK_ARM_STRIKES}. Failures closer together than the cooldown
      * base are one event, not two - see {@link #recordFailure(long[], long, boolean, long)}
      * - so a browser opening six assets from one page cannot escalate a peer into
-     * minutes of refusal on a single stall.
+     * minutes of refusal on a single stall. A destination of our own is not
+     * recorded at all - see {@link #_localDests}.
      *
      * @param peer the destination whose handshake we gave up on, ignored when null
      * @since 0.9.72+
      */
     void recordSynAckGiveUp(Hash peer) {
-        if (peer == null)
+        if (peer == null || isLocalDestination(peer))
             return;
         long now = _context.clock().now();
         _synAckFailures.compute(peer,
@@ -3175,7 +3261,8 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
 
     /**
      * Whether a new SYN from this peer should be refused because its last
-     * handshake was never completed.
+     * handshake was never completed. A destination of our own is never refused -
+     * see {@link #_localDests}.
      *
      * @param peer the destination that sent the SYN, null to allow the SYN
      * @param now current time in ms
@@ -3183,13 +3270,13 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
      * @since 0.9.72+
      */
     boolean inSynAckCooldown(Hash peer, long now) {
-        if (peer == null)
+        if (peer == null || isLocalDestination(peer))
             return false;
         long[] record = _synAckFailures.get(peer);
         return synAckCooldownActive(record, now,
                                     destCooldownMs(record != null ? (int) record[1] : 0,
                                                    getSynAckCooldownMs(),
-                                                   getDestCooldownMaxMs()));
+                                                   getSynAckCooldownMaxMs()));
     }
 
     /**
@@ -3234,7 +3321,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
      * @since 0.9.72+
      */
     private void trimSynAckFailures(long now) {
-        long maxMs = getDestCooldownMaxMs();
+        long maxMs = getSynAckCooldownMaxMs();
         for (Iterator<Map.Entry<Hash, long[]>> it = _synAckFailures.entrySet().iterator();
              it.hasNext(); ) {
             if (failureRecordExpired(it.next().getValue()[0], now, maxMs))
@@ -3576,6 +3663,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
             sweeper.stop();
         disconnectAllHard();
         _destFailures.clear();
+        _localDests.remove(_myDestHash);
         int protocol = I2PSession.PROTO_STREAMING;
         _session.removeListener(protocol, _defaultOptions.getLocalPort());
         _tcbShare.stop();
