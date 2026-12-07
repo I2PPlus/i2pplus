@@ -934,8 +934,12 @@ public class EepGet {
     private static final char ASCII_HEAD = '>';
     /** Placeholder for a figure the fetch cannot know - a chunked body, no rate yet. */
     private static final String PROGRESS_UNKNOWN = "----";
-    /** Weight of the newest rate sample in the smoothed rate. */
-    private static final double SMOOTHING_FACTOR = 0.1; // Tune between 0.1 and 0.5
+    /**
+     * How much of the transfer the displayed rate is measured over. Long enough to
+     * average a streaming window's burst and the wait that follows it, short enough
+     * that a real change of speed shows up in a few seconds.
+     */
+    private static final long PROGRESS_RATE_WINDOW_MS = 15_000;
 
     /**
      * Whether the console can render the block glyphs the bar is drawn with.
@@ -971,24 +975,123 @@ public class EepGet {
     }
 
     /**
-     * Pure decision: the smoothed transfer rate, in bytes per second.
-     * <p>An exponential average, so a single stalled read does not swing the
-     * readout and the eta by an order of magnitude.
-     * <p>The first sample of an attempt <em>is</em> the average. Weighting it at
-     * {@link #SMOOTHING_FACTOR} against a zero seed printed a tenth of the real
-     * rate, and an eta ten times too long, for the ten lines it takes the average
-     * to converge - which is the opening of every fetch, and of every retry after
-     * one, because the listener is rebuilt per attempt.
+     * The rate shown on a progress line: the bytes delivered in a trailing window of
+     * time, sampled on the clock rather than once per line.
+     * <p>Averaging each line's rate is the wrong estimator for a transfer that
+     * arrives in bursts. The lines are a fixed number of bytes apart, so the true rate
+     * over any span is the chunk size divided by the <em>mean</em> interval, while an
+     * average of chunk-over-interval is dominated by the shortest interval in the
+     * span. Measured live on a fetch moving 111 KB/s, that readout showed 1.5 MB/s and
+     * an eta thirteen times too short, because streaming delivers a window's worth of
+     * data in a 30 ms burst and then waits; the same code on a run with one 21s gap
+     * showed 1 KB/s. Sampling the cumulative byte count against the clock and dividing
+     * the difference charges the burst and the wait to one average, which is what the
+     * eta beside it is then computed from.
      *
-     * @param sampleBps the rate measured over the last progress line
-     * @param previousBps the smoothed rate as of the previous line, 0 or less for
-     *                    "no previous line"
-     * @return the new smoothed rate
      * @since 0.9.72+
      */
-    static double smoothRate(double sampleBps, double previousBps) {
-        if (previousBps <= 0) {return Math.max(0d, sampleBps);}
-        return (SMOOTHING_FACTOR * sampleBps) + ((1 - SMOOTHING_FACTOR) * previousBps);
+    static final class RateWindow {
+
+        /** Samples kept. At one per {@link #SAMPLE_INTERVAL_MS} that is 32 s of span. */
+        private static final int MAX_SAMPLES = 128;
+
+        /**
+         * Minimum ms between two samples. Progress lines are a fixed number of bytes
+         * apart, so a fast path prints hundreds of them a second and a window of time
+         * would need thousands of samples to cover it; the byte deltas between samples
+         * carry the same information, so the window is sampled on the clock instead.
+         */
+        private static final long SAMPLE_INTERVAL_MS = 250;
+
+        /** When each sample was taken, in ms since epoch, oldest first. */
+        private final long[] _at = new long[MAX_SAMPLES];
+        /** Cumulative bytes delivered as of each sample. */
+        private final long[] _delivered = new long[MAX_SAMPLES];
+        /** Samples held, up to {@link #MAX_SAMPLES}. */
+        private int _count;
+        /** Where the next sample goes, wrapping at the ring's end. */
+        private int _next;
+
+        /**
+         * Records one progress line's worth of transfer.
+         *
+         * @param now when the line was drawn, in ms since epoch
+         * @param delivered cumulative bytes delivered, a resume's head start included
+         */
+        void add(long now, long delivered) {
+            if (_count > 0) {
+                int last = prev(_next);
+                if (delivered < _delivered[last]) {
+                    // The counter went backwards - the server refused the range and the
+                    // resume's bytes were discarded. Nothing measured before that is
+                    // comparable with what comes after.
+                    _count = 0;
+                    _next = 0;
+                } else if (now - _at[last] < SAMPLE_INTERVAL_MS) {
+                    return;
+                }
+            }
+            _at[_next] = now;
+            _delivered[_next] = delivered;
+            _next = wrap(_next + 1);
+            if (_count < MAX_SAMPLES) {
+                _count++;
+            }
+        }
+
+        /**
+         * The rate over the trailing window.
+         * <p>The window is a target, not a cap: it is shortened by the samples there
+         * are - at the start of a fetch it is the whole transfer so far, and after an
+         * interval longer than the window it is that one interval, so a 21s stall
+         * reports 2 KB/s instead of reporting nothing.
+         *
+         * @param windowMs how far back to look
+         * @return the rate in bytes per second, or -1 when there is nothing to measure
+         */
+        double bytesPerSecond(long windowMs) {
+            if (_count < 2) {
+                return -1d;
+            }
+            int newest = prev(_next);
+            int oldest = wrap(_next - _count);
+            long newestAt = _at[newest];
+            // the oldest sample still inside the window
+            int ref = oldest;
+            while (ref != newest && newestAt - _at[ref] > windowMs) {
+                ref = wrap(ref + 1);
+            }
+            if (ref == newest) {
+                // every interval is longer than the window - use the last one
+                ref = prev(newest);
+            }
+            long span = newestAt - _at[ref];
+            if (span <= 0) {
+                return -1d;
+            }
+            return (_delivered[newest] - _delivered[ref]) * 1000d / span;
+        }
+
+        /**
+         * Index one before the given one, wrapping at the ring's end.
+         *
+         * @param i the index to step back from
+         * @return the previous index
+         */
+        private static int prev(int i) {
+            return wrap(i - 1);
+        }
+
+        /**
+         * Folds an index into the ring, in either direction.
+         *
+         * @param i the index to fold
+         * @return the equivalent index inside the ring
+         */
+        private static int wrap(int i) {
+            int m = i % MAX_SAMPLES;
+            return m < 0 ? m + MAX_SAMPLES : m;
+        }
     }
 
     /**
@@ -1200,8 +1303,8 @@ public class EepGet {
          * Default constructor, 1024-byte marks and 40 marks per line.
          */
         public CLIStatusListener() {this(1024, 40);}
-        /** Smoothed transfer rate, in bytes per second, for display. */
-        private double _smoothedRate = 0.0;
+        /** The rate shown on the line, measured over a trailing window of time. */
+        private final RateWindow _rateWindow = new RateWindow();
         /**
          * Whether to draw the progress bar with block glyphs, decided once from
          * the console's charset rather than per line.
@@ -1278,10 +1381,15 @@ public class EepGet {
                 // figure restarts at 0 on a 350 MB file already a twelfth down.
                 long received = progressReceivedBytes(_written, _previousWritten);
                 long total = bytesRemaining > 0 ? alreadyTransferred + currentWrite + bytesRemaining : -1;
-                double lineBytes = (double) _markSize * (double) _lineSize;
-                _smoothedRate = smoothRate(rateBytesPerSecond(lineBytes, timeToSend), _smoothedRate);
-                String line = formatProgressColumns(received, total, _smoothedRate,
-                                                    estimateEtaMs(bytesRemaining, _smoothedRate),
+                _rateWindow.add(now, received);
+                double rate = _rateWindow.bytesPerSecond(PROGRESS_RATE_WINDOW_MS);
+                if (rate < 0) {
+                    // Nothing to measure a window across yet - the first line of the
+                    // attempt, where one line's bytes over one interval is all there is.
+                    rate = rateBytesPerSecond((double) _markSize * (double) _lineSize, timeToSend);
+                }
+                String line = formatProgressColumns(received, total, rate,
+                                                    estimateEtaMs(bytesRemaining, rate),
                                                     _unicodeBar);
                 if (SystemVersion.isWindows())
                     System.out.println(" " + line);

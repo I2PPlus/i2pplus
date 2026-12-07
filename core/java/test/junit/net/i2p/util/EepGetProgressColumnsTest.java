@@ -253,39 +253,14 @@ public class EepGetProgressColumnsTest {
                                                   EepGet.rateBytesPerSecond(40_960, 15_000))));
     }
 
-    // ---- rate smoothing and eta estimate ----
+    // ---- rate and eta estimate ----
 
-    /** One stalled read cannot swing the rate to zero. */
-    @Test
-    public void testRateIsSmoothedNotReplaced() {
-        double smoothed = EepGet.smoothRate(2_757_632, 2_757_632);
-        double stalled = EepGet.smoothRate(0, smoothed);
-        assertTrue("a stalled sample must not zero the rate", stalled > smoothed * 0.8);
-        assertEquals(2_757_632, (long) smoothed, 1);
-    }
-
-    /** The eta is the remaining bytes over the smoothed rate. */
+    /** The eta is the remaining bytes over the measured rate. */
     @Test
     public void testEtaFromRemainingAndRate() {
         assertEquals(132, EepGet.estimateEtaMs(FILE, 2_757_632) / 1_000);
         assertEquals(-1, EepGet.estimateEtaMs(-1, 2_757_632));
         assertEquals(-1, EepGet.estimateEtaMs(100, 0));
-    }
-
-    /**
-     * The first sample of an attempt is the rate, not a tenth of it. The average
-     * is seeded at zero, so weighting the first sample at the smoothing factor
-     * printed 10% of the true rate, and an eta ten times too long, for the ten
-     * lines the average needs to converge - the opening of every fetch, and of
-     * every retry after one.
-     */
-    @Test
-    public void testTheFirstSampleSeedsTheAverage() {
-        assertEquals(2_757_632d, EepGet.smoothRate(2_757_632, 0), 0d);
-        assertEquals(2_757_632d, EepGet.smoothRate(2_757_632, -1), 0d);
-        assertEquals("no bytes, no rate", 0d, EepGet.smoothRate(0, 0), 0d);
-        // from the second sample on, the smoothing still holds
-        assertEquals(2_481_868.8d, EepGet.smoothRate(0, 2_757_632), 0.01);
     }
 
     /**
