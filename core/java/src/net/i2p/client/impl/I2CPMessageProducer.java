@@ -170,9 +170,13 @@ class I2CPMessageProducer {
             // fixme, bytes could still be over 255 (unlikely)
             if (key.length() > 255 || val.length() > 255) {
                 if (_log.shouldWarn())
-                    _log.warn("Not passing on property [" + key
-                            + "] in the session config, key or value is too long (max: 255)"
-                            + "\n* Value: " + val);
+                    // The whole value runs off the line - one snark poolMembers
+                    // list was 346 characters - so the row carries its length and
+                    // the start of it, enough to tell which property is meant.
+                    _log.warn("Not passing on session config property [" + key +
+                              "] -> Over 255 characters" +
+                              "\n* Characters: " + val.length() +
+                              " * Value: " + val.substring(0, Math.min(64, val.length())));
                 continue;
             }
             props.setProperty(key, val);
