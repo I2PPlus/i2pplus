@@ -1107,8 +1107,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     @Override
     public void notifyAttemptFailed(UpdateTask task, String reason, Throwable t) {
         if (_log.shouldWarn()) {
-            _log.warn("Update or check failed -> Trying the next source" +
-                      "\n* Task: " + task.getType() + " * ID: " + task.getID() + " * Reason: " + reason, t);
+            _log.warn("Update or check failed -> Trying the next source (" + task.getType() + ")");
         }
     }
 
@@ -1121,8 +1120,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public void notifyTaskFailed(UpdateTask task, String reason, Throwable t) {
         int level = task.getType() == TYPE_DUMMY ? Log.WARN : Log.ERROR;
         if (_log.shouldLog(level)) {
-            _log.log(level, "Update or check failed -> The task is finished" +
-                            "\n* Task: " + task.getType() + " * ID: " + task.getID() + " * Reason: " + reason, t);
+            _log.log(level, "Update or check failed -> The task is finished (" + task.getType() + ")");
         }
         List<RegisteredUpdater> toTry = _downloaders.get(task);
         if (toTry != null) {
@@ -1131,8 +1129,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
             if (va != null) {
                 UpdateTask next = retry(ui, va.sourceMap, toTry, DEFAULT_MAX_TIME);  // fixme old maxtime lost
                 if (next != null && _log.shouldWarn()) {
-                    _log.warn("Retrying the update -> Queued another task" +
-                              "\n* Task: " + next.getType() + " * ID: " + next.getID());
+                    _log.warn("Retrying the update -> Queued another task (" + next.getType() + ")");
                 }
             }
         }
