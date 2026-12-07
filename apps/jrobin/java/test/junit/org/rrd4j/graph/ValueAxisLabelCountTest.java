@@ -20,17 +20,22 @@ import org.rrd4j.core.RrdDef;
 import org.rrd4j.core.Sample;
 
 /**
- * A short graph must not come back with a single number on its value axis.
+ * How many values the value axis prints, and how that count follows the height of the plot.
  *
- * <p>The label factor is chosen so labels cannot overlap, and on a graph a few tens of
- * pixels tall that pushes it to the largest factor the axis definition offers. Labels sit on
- * multiples of the grid step counted from zero, and the console raises the axis floor whenever
- * a series lives in a band away from zero, so the low multiples fall outside the window: at
- * 296x34 the axis used to print exactly one label, {@code 500K}, and a reader could not tell
- * the scale of the graph at all.
+ * <p>The grid step is chosen for the value range, so the spacing between printed values used to
+ * depend on the range and not at all on the height available: the console's graphs page draws
+ * every graph 296x60, a plot about 53px tall, and its fast-peer-count axis printed
+ * {@code 200 400 600 800} in rows 14px apart - text laid on text. The grid lines are left where
+ * they are, so graphs of different heights still read the same way across, and only the printed
+ * values scale with the plot: at least two text heights between adjacent rows, and the top value
+ * alone on a plot too short to hold three rows.
  *
- * <p>The console only turns the MRTG axis on at 400x200 and above, so every size here is on
- * the automatic-selection side of that line.
+ * <p>A single label is the deliberate answer at that height, which supersedes the earlier rule
+ * that a short graph must carry two: two numbers with no room between them carry no more scale
+ * than one, and the grid lines carry it either way.
+ *
+ * <p>The console only turns the MRTG axis on at 400x200 and above, so every size here is on the
+ * automatic-selection side of that line except where a test says otherwise.
  *
  * @since 0.9.72+
  */
@@ -43,6 +48,9 @@ public class ValueAxisLabelCountTest {
 
     /** The factors an axis definition offers, ascending - the shape {@code YLabel} uses. */
     private static final int[] FACTS = {1, 2, 5, 10};
+
+    /** The console's axis font size for a graph narrower than 800px. */
+    private static final int AXIS_FONT_PX = 10;
 
     /**
      * The case from the console: a 100K-600K bandwidth window 34 pixels tall, the spacing
@@ -111,44 +119,171 @@ public class ValueAxisLabelCountTest {
     }
 
     /**
-     * The regression, end to end: at the sizes the console draws a 296-wide mini-graph, the
-     * value axis must carry more than one label. Before the fix, 34 and 40 pixels tall each
-     * carried a single {@code 500K}.
+     * A label row costs its own text height plus a gap of the same height, the same spacing
+     * rule the axis already uses to choose its label factor.
+     */
+    @Test
+    public void aLabelRowCostsTwoTextHeights() {
+        assertEquals(24, Axis.labelSpacingPx(12));
+        assertEquals(21, Axis.labelSpacingPx(10.4));
+        assertEquals("an unmeasurable font leaves the spacing rule alone",
+                     0, Axis.labelSpacingPx(0));
+    }
+
+    /**
+     * Two numbers with nothing readable between them are not a scale, so a plot that cannot
+     * hold three rows prints its top value alone.
+     */
+    @Test
+    public void aPlotTooShortForThreeRowsPrintsOnlyTheTopValue() {
+        int spacing = Axis.labelSpacingPx(AXIS_FONT_PX);
+        assertTrue("the console's 296x60 graph has a plot about 53px tall",
+                   Axis.onlyTopValueLabel(53, spacing));
+        assertTrue("and 34px tall just as much", Axis.onlyTopValueLabel(34, spacing));
+        assertEquals("three rows fit at three rows' worth of height",
+                     false, Axis.onlyTopValueLabel(3 * spacing, spacing));
+        assertEquals("no spacing rule means no thinning",
+                     false, Axis.onlyTopValueLabel(53, 0));
+    }
+
+    /**
+     * The console's sizes: a 296x60 mini-graph printed {@code 200 400 600 800} in rows 14px
+     * apart. It now prints the top value, and the grid lines still divide the plot.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
      */
     @Test
-    public void aShortGraphCarriesMoreThanOneValueLabel() throws IOException {
-        for (int h : new int[] {34, 40, 50}) {
-            List<String> labels = valueLabels(296, h);
-            assertTrue("a 296x" + h + " graph must show a scale, not one number: " + labels,
-                       labels.size() >= 2);
+    public void aMiniGraphPrintsItsTopValueAlone() throws IOException {
+        for (int h : new int[] {34, 40, 50, 60}) {
+            Rendered graph = render(296, h);
+            assertEquals("a 296x" + h + " graph must not stack value labels: " + graph.labels,
+                         1, graph.labels.size());
+            assertTrue("the grid lines still carry the scale: " + graph.gridLines,
+                       graph.gridLines >= 4);
         }
     }
 
     /**
-     * The fix must not crowd a graph that was already readable: the same series at 120 pixels
-     * keeps one label per grid step.
+     * The count follows the height, and never falls as the plot grows: the same series prints
+     * one value at 60px, three at 80px, six at 120px and eleven at 350px.
+     *
+     * @throws IOException if the in-memory RRD cannot be rendered to SVG
+     */
+    @Test
+    public void moreHeightPrintsMoreValues() throws IOException {
+        int previous = 0;
+        for (int h : new int[] {34, 60, 80, 120, 200, 350, 700}) {
+            int count = render(296, h).labels.size();
+            assertTrue("a 296x" + h + " graph printed fewer values than a shorter one",
+                       count >= previous);
+            previous = count;
+        }
+        assertTrue("350px must print more than 120px",
+                   render(296, 350).labels.size() > render(296, 120).labels.size());
+    }
+
+    /**
+     * No graph, at any height the console draws, leaves two value labels closer together than
+     * two rows of text: that crowding is the defect, and it is what the thinning enforces.
+     *
+     * @throws IOException if the in-memory RRD cannot be rendered to SVG
+     */
+    @Test
+    public void printedValuesAreNeverCrowded() throws IOException {
+        for (int h : new int[] {80, 100, 120, 200, 350, 700}) {
+            Rendered graph = render(296, h);
+            int spacing = Axis.labelSpacingPx(AXIS_FONT_PX);
+            assertTrue("a 296x" + h + " graph has rows " + graph.minGap + "px apart, and "
+                       + graph.labels + " is crowded",
+                       graph.labels.size() < 2 || graph.minGap >= spacing);
+        }
+    }
+
+    /**
+     * The MRTG axis divides its plot at the quarters on every graph, so its grid lines stay
+     * where they are; only its printed values thin out, down to the top value alone.
+     *
+     * @throws IOException if the in-memory RRD cannot be rendered to SVG
+     */
+    @Test
+    public void theMrtgAxisKeepsItsQuartersAndPrintsOneValueWhenShort() throws IOException {
+        Rendered shortGraph = render(296, 60, true);
+        assertEquals("a short MRTG plot must not stack five quarter labels: " + shortGraph.labels,
+                     1, shortGraph.labels.size());
+        Rendered tallGraph = render(1497, 350, true);
+        assertEquals("a tall MRTG plot keeps all five quarters printed: " + tallGraph.labels,
+                     5, tallGraph.labels.size());
+        assertTrue("the short graph must keep its quarter grid lines: " + shortGraph.gridLines,
+                   shortGraph.gridLines >= 5);
+        assertEquals("and the same number as the tall graph - the grid does not scale, only the "
+                     + "printed values do",
+                     tallGraph.gridLines, shortGraph.gridLines);
+    }
+
+    /**
+     * A graph tall enough for its quarters is left exactly as MRTG draws them, so the thinning
+     * cannot change a console graph that was already readable.
      *
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
      */
     @Test
     public void aTallGraphKeepsItsLabels() throws IOException {
-        List<String> labels = valueLabels(296, 120);
+        List<String> labels = render(296, 120).labels;
         assertTrue("a tall graph must keep every label it had: " + labels, labels.size() >= 5);
     }
 
     /**
-     * Render a graph of the given size over a series in the 120K-510K band and return the
-     * text drawn to the left of the plot - the value axis labels.
+     * The labels, their rows and the grid lines of one rendered graph.
+     */
+    private static final class Rendered {
+
+        /** The value-axis label texts, top to bottom. */
+        final List<String> labels;
+
+        /** Horizontal grid lines drawn across the plot. */
+        final int gridLines;
+
+        /** Least vertical distance between two printed labels, 0 with fewer than two. */
+        final int minGap;
+
+        /**
+         * Holds what was read back out of a rendered document.
+         *
+         * @param labels the value-axis label texts, top to bottom
+         * @param gridLines the horizontal grid lines drawn across the plot
+         * @param minGap least vertical distance between two printed labels
+         */
+        Rendered(List<String> labels, int gridLines, int minGap) {
+            this.labels = labels;
+            this.gridLines = gridLines;
+            this.minGap = minGap;
+        }
+    }
+
+    /**
+     * Renders the console's rule for a count-like stat over a series in the 120K-510K band.
      *
      * @param w graph width in pixels
      * @param h graph height in pixels
-     * @return the value-axis labels, top to bottom
+     * @return what the value axis drew
      * @throws IOException if the in-memory RRD cannot be rendered to SVG
      */
-    private static List<String> valueLabels(int w, int h) throws IOException {
-        String path = "value-axis-label-count-" + w + "x" + h;
+    private static Rendered render(int w, int h) throws IOException {
+        // the console's rule: the MRTG axis only at 400x200 and above
+        return render(w, h, w >= 400 && h >= 200);
+    }
+
+    /**
+     * Renders a graph and reads its value axis back out of the document.
+     *
+     * @param w graph width in pixels
+     * @param h graph height in pixels
+     * @param mrtg true to draw the MRTG-style value axis
+     * @return what the value axis drew
+     * @throws IOException if the in-memory RRD cannot be rendered to SVG
+     */
+    private static Rendered render(int w, int h, boolean mrtg) throws IOException {
+        String path = "value-axis-label-count-" + w + "x" + h + (mrtg ? "-mrtg" : "");
         RrdDef def = new RrdDef(path);
         def.setStartTime(END - (long) ROWS * STEP);
         def.setStep(STEP);
@@ -174,29 +309,29 @@ public class ValueAxisLabelCountTest {
             gdef.setShowSignature(false);
             gdef.setAntiAliasing(false);
             gdef.setTextAntiAliasing(false);
-            // the console's rule: the MRTG axis only at 400x200 and above
-            gdef.setAltYMrtg(w >= 400 && h >= 200);
+            gdef.setAltYMrtg(mrtg);
             gdef.datasource(DS_NAME, path, DS_NAME, ConsolFun.AVERAGE,
                             RrdBackendFactory.getFactory("MEMORY"));
             gdef.line(DS_NAME, Color.RED, "v", 1);
             byte[] svg = new RrdGraph(gdef, new SVGImageWorker(0, 0, false, false, "dark"))
                     .getRrdGraphInfo().getBytes();
-            return valueLabels(new String(svg, StandardCharsets.UTF_8));
+            return read(new String(svg, StandardCharsets.UTF_8));
         } finally {
             db.close();
         }
     }
 
     /**
-     * Pick out the value-axis labels from a rendered document. They are the texts made of
-     * digits and a magnitude suffix; the time axis labels carry a colon and the legend and
-     * title carry words.
+     * Pick out what the value axis drew. Its labels are the texts made of digits and a
+     * magnitude suffix; the time axis labels carry a colon and the legend and title carry
+     * words. Grid lines are the horizontal lines drawn with the theme's grid opacity.
      *
      * @param svg the rendered SVG text to scan
-     * @return the value-axis label texts, in document order
+     * @return the labels, their rows and the grid lines
      */
-    private static List<String> valueLabels(String svg) {
-        List<String> out = new ArrayList<>();
+    private static Rendered read(String svg) {
+        List<String> labels = new ArrayList<>();
+        List<Integer> rows = new ArrayList<>();
         int at = 0;
         while ((at = svg.indexOf("<text", at)) >= 0) {
             int gt = svg.indexOf('>', at);
@@ -205,11 +340,58 @@ public class ValueAxisLabelCountTest {
                 break;
             }
             String body = svg.substring(gt + 1, end).replaceAll("<[^>]*>", "").trim();
-            if (body.matches("\\d+(\\.\\d+)?[KMG]?")) {
-                out.add(body);
+            if (body.matches("\\d+(\\.\\d+)?\\s?[KMGkmg]?")) {
+                labels.add(body);
+                rows.add(rowOf(svg.substring(at, gt)));
             }
             at = end;
         }
-        return out;
+        int gridLines = 0;
+        for (String line : svg.split("<line ")) {
+            if (line.contains("stroke-opacity") && line.contains("y1=")) {
+                String y1 = attribute(line, "y1");
+                if (y1 != null && y1.equals(attribute(line, "y2"))) {
+                    gridLines++;
+                }
+            }
+        }
+        int minGap = 0;
+        for (int i = 1; i < rows.size(); i++) {
+            int gap = Math.abs(rows.get(i) - rows.get(i - 1));
+            if (minGap == 0 || gap < minGap) {
+                minGap = gap;
+            }
+        }
+        return new Rendered(labels, gridLines, minGap);
+    }
+
+    /**
+     * The y attribute of an opening tag.
+     *
+     * @param tag the tag text, without the leading &lt;
+     * @return the row, or 0 when the tag carries none
+     */
+    private static int rowOf(String tag) {
+        String y = attribute(tag, "y");
+        return y == null ? 0 : Integer.parseInt(y);
+    }
+
+    /**
+     * Reads one quoted attribute out of a tag.
+     *
+     * @param tag the tag text to search
+     * @param name the attribute name
+     * @return its value, or null when the attribute is absent
+     */
+    private static String attribute(String tag, String name) {
+        int gt = tag.indexOf('>');
+        String head = gt < 0 ? tag : tag.substring(0, gt);
+        int at = head.indexOf(name + "=\"");
+        if (at < 0) {
+            return null;
+        }
+        int start = at + name.length() + 2;
+        int end = head.indexOf('"', start);
+        return end < 0 ? null : head.substring(start, end);
     }
 }

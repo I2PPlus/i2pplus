@@ -81,21 +81,32 @@ class ValueAxisMrtg extends Axis {
         if (gdef.unit != null) {
             labfmt += gdef.unit;
         }
+        // Grid lines stay at the quarters on every graph, so two graphs of different
+        // heights still read the same way across. Only the printed values scale: MRTG
+        // prints one at every quarter whatever the height, so a short graph stacks five
+        // of them over a few tens of pixels - the console's 400x100 image has a plot
+        // area barely 45px tall and still printed 0 200 400 600 800.
+        int spacing = labelSpacingPx(worker.getFontHeight(font));
+        boolean topOnly = onlyTopValueLabel(im.ysize, spacing);
         for (int i = 0; i <= 4; i++) {
             int y = im.yorigin - im.ysize * i / 4;
             if (y >= im.yorigin - im.ysize && y <= im.yorigin) {
-                String graph_label =
-                        Util.sprintf(
-                                gdef.locale,
-                                labfmt,
-                                im.scaledstep / im.magfact * (i - im.quadrant));
-                int length = (int) (worker.getStringWidth(graph_label, font));
-                worker.drawString(
-                        graph_label,
-                        xLeft - length - PADDING_VLABEL,
-                        y + labelOffset,
-                        font,
-                        fontColor);
+                // The top value is always printed; the ones below it only when the
+                // plot is tall enough to hold them apart.
+                if (i == 4 || !topOnly) {
+                    String graph_label =
+                            Util.sprintf(
+                                    gdef.locale,
+                                    labfmt,
+                                    im.scaledstep / im.magfact * (i - im.quadrant));
+                    int length = (int) (worker.getStringWidth(graph_label, font));
+                    worker.drawString(
+                            graph_label,
+                            xLeft - length - PADDING_VLABEL,
+                            y + labelOffset,
+                            font,
+                            fontColor);
+                }
                 if (gdef.drawTicks()) {
                     worker.drawLine(xLeft - 2, y, xLeft + 2, y, mGridColor, gdef.tickStroke);
                     worker.drawLine(xRight - 2, y, xRight + 2, y, mGridColor, gdef.tickStroke);

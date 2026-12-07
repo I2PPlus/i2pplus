@@ -207,10 +207,22 @@ class ValueAxis extends Axis {
      */
     private void drawLabels(int sgrid, int egrid, double gridstep, int x0, double scaledstep,
             boolean fractional, int labfact, Font font, Paint fontColor, int labelOffset) {
-        for (int i = sgrid; i <= egrid; i++) {
+        // The grid step is chosen for the value range, so the spacing between printed
+        // values depends on the range, not on how tall the plot is: a short plot ends up
+        // with rows of text almost touching. The console's graphs page draws each graph
+        // 296x60, a plot about 53px tall, and printed 200 400 600 800 in rows 14px apart.
+        // Grid lines are left exactly as they are, so graphs of different heights still
+        // read the same way across, and only the printed values thin out with height.
+        int spacing = labelSpacingPx(worker.getFontHeight(font));
+        boolean topOnly = onlyTopValueLabel(im.ysize, spacing);
+        boolean printed = false;
+        int lastY = 0;
+        // Walked from the highest value down, so the walk visits the plot from its top
+        // edge to its bottom edge and the topmost label is always the one kept.
+        for (int i = egrid; i >= sgrid; i--) {
             int y = mapper.ytr(gridstep * i);
             if (y >= im.yorigin - im.ysize && y <= im.yorigin) {
-                if (i % labfact == 0) {
+                if (i % labfact == 0 && (!printed || (!topOnly && y - lastY >= spacing))) {
                     String graph_label;
                     if (i == 0 || im.symbol == ' ') {
                         if (fractional) {
@@ -238,6 +250,8 @@ class ValueAxis extends Axis {
                             y + labelOffset,
                             font,
                             fontColor);
+                    printed = true;
+                    lastY = y;
                 }
             }
         }
