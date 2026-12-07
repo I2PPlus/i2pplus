@@ -26,7 +26,6 @@
 --section:linear-gradient(180deg,var(--bg2),var(--bg3));
 --title_shadow:var(--highlight),inset 0 0 0 0 var(--bg),0 1px 1px var(--bg4);
 --label_shadow_active:1px 1px 1px #0003 inset,2px 2px 2px rgba(255,255,255,.1) inset;
---snarkGraph:url("/viewstat.jsp?stat=[I2PSnark] InBps&showEvents=false&period=60000&periodCount=1440&end=0&width=2000&height=160&hideLegend=true&hideTitle=true&hideGrid=true");
 --tooltip:var(--bg4);
 }
 
@@ -227,7 +226,7 @@ td.status{padding-left:5px}
 .peerinfo{background:var(--bodybg)}
 .snarkFileName{padding:4px 0;text-align:left;font-weight:700}
 .snarkFileName a{font-weight:700}
-.snarkFileSize{padding:4px 2px;width:1%;white-space:nowrap;font-weight:400}
+.fileSize{padding:4px 2px;width:1%;white-space:nowrap;font-weight:400}
 .fileStatus{padding:4px 8px;width:1%;text-align:center;font-size:9pt;font-style:italic}
 .ETA{font-style:italic}
 .routerdown{padding:10px;color:#363759;font-size:120%;border-bottom:var(--border);box-shadow:var(--highlight);background:linear-gradient(90deg,rgba(160,48,48,.1),rgba(255,255,255,.5),rgba(160,48,48,.1))}

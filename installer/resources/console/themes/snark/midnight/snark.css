@@ -16,7 +16,6 @@
 --nav:linear-gradient(180deg,#112,#080818 50%,#000);
 --notify:linear-gradient(180deg,#113,#001);
 --row_filtered:var(--row);
---snarkGraph:url("/viewstat.jsp?stat=[I2PSnark] InBps&showEvents=false&period=60000&periodCount=1440&end=0&width=2000&height=160&hideLegend=true&hideTitle=true&hideGrid=true");
 --tab_active:linear-gradient(90deg,rgba(0,0,32,.1),rgba(64,0,64,.2),rgba(0,0,32,.1)),linear-gradient(180deg,#080008,#0a000a);
 --tab_hover:linear-gradient(90deg,rgba(0,0,16,.05),rgba(96,0,96,.15),rgba(0,0,16,.05)),linear-gradient(180deg,#1d1a2d 50%,#000 50%);
 --tab:linear-gradient(90deg,rgba(0,0,16,.7),rgba(0,0,0,.1),rgba(0,0,16,.7)),var(--nav);
@@ -373,7 +372,7 @@ tr.priority:last-child{border-bottom:0}
 #setPriority input:disabled[type=submit]{display:none}
 .fileStatus{padding:0 10px;width:1%;font-size:8pt;text-align:center;white-space:nowrap}
 .snarkFileName{font-size:9pt;padding:4px 0;text-align:left}
-.snarkFileSize{font-weight:400;padding:4px 10px 4px 5px;color:#7670c2;width:1%;white-space:nowrap}
+.fileSize{font-weight:400;padding:4px 10px 4px 5px;color:#7670c2;width:1%;white-space:nowrap}
 .priorityIndicator,#dirInfo .barOuter{display:inline-block}
 .priorityIndicator{display:none}
 .fileIcon{padding:0;width:16px;text-align:center}

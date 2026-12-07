@@ -30,7 +30,6 @@
 --row:linear-gradient(180deg,#f6f1ee,#eee4dd);
 --row_odd:linear-gradient(90deg,#72665f 2px,#0000 2px),var(--row);
 --row_even:linear-gradient(90deg,#998e88 2px,#0000 2px),var(--row);
---snarkGraph:url("/viewstat.jsp?stat=[I2PSnark] InBps&showEvents=false&period=60000&periodCount=1440&end=0&width=2000&height=160&hideLegend=true&hideTitle=true&hideGrid=true");
 --tab:linear-gradient(to top,#ffeadf,#cfb6a8);
 --tab_section:linear-gradient(180deg,#fff2e6,#dfd7d1);
 --tab_section:var(--th);
@@ -207,7 +206,7 @@ th.peerCount img{margin-left:6px}
 .commentDetails,.details,.trackerLink{padding-left:0;padding-right:0;width:1%;text-align:center;font-weight:700}
 .odd,.createFilterString:nth-child(even),.knownTracker:nth-child(even),#torrentEdit tr:nth-last-child(even){background:#efe6e0}
 .snarkFileName{padding:4px 0;text-align:left;font-size:8pt;font-weight:700}
-.snarkFileSize{padding:4px 2px;width:1%;white-space:nowrap;font-weight:700;color:#727}
+.fileSize{padding:4px 2px;width:1%;white-space:nowrap;font-weight:700;color:#727}
 .tooltipped{display:inline-block;position:relative;z-index:99;content:""}
 .tooltipped:hover{filter:drop-shadow(0 0 1px #0003)}
 .tooltipped:hover::before,.tooltipped:active::before,.tooltipped:hover::after,.tooltipped:active::after{position:absolute;display:inline-block}

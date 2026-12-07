@@ -12,7 +12,6 @@
 --notify:#000 var(--tr);
 --row_filtered:var(--tr);
 --row_highlight:var(--highlight),inset 0 0 2px 1px #040,inset 0 0 0 3px #000800;
---snarkGraph:url("/viewstat.jsp?stat=[I2PSnark] InBps&showEvents=false&period=60000&periodCount=1440&end=0&width=2000&height=160&hideLegend=true&hideTitle=true&hideGrid=true");
 --tabIcon:linear-gradient(180deg,#000 50%,#040 50%);
 --tooltip:#001800;
 --tr:linear-gradient(180deg,rgba(0,24,0,.5),rgba(0,8,0,.5));
@@ -576,7 +575,7 @@ td.subHeaderPriority{padding:0 1px;font-size:7.5pt;font-weight:700;background-im
 .ParentDir a{font-weight:700;white-space:nowrap}
 .ParentDir img{padding-left:3px}
 .priorityIndicator{margin-right:5px;display:none}
-.snarkFileSize{padding-right:10px;white-space:nowrap}
+.fileSize{padding-right:10px;white-space:nowrap}
 .mLink,#torrentInfo .infohash{margin:0 2px 0 3px;padding:4px 5px 4px 3px;vertical-align:middle;border-radius:1px;box-shadow:var(--outline);background:var(--badge)}
 #torrentInfo .tLink{margin-right:-2px}
 .mLink:hover,.mLink:focus,#torrentInfo .tLink:hover,#torrentInfo .tLink:focus{box-shadow:var(--outline),inset 0 0 0 1px rgba(255,96,0,.5)}
