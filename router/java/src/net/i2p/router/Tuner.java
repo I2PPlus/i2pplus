@@ -2053,6 +2053,50 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * How many times the average successful build the budget floor sits above it.
+     * <p>An average leaves half of the builds it describes on the wrong side of it,
+     * and a build answered after the deadline is a tunnel thrown away: measured
+     * here, {@code Handled reply in 11804ms} on an inbound client tunnel whose build
+     * had already been written off at 5s. Twice the average covers the ordinary
+     * spread of a build that does get answered without holding a slot for as long
+     * as the slowest ones.
+     *
+     * @since 0.9.72+
+     */
+    static final double BUILD_BUDGET_FLOOR_MULTIPLIER = 2.0;
+
+    /**
+     * The lowest build reply budget the current measurements support.
+     * <p>{@link #mayLowerBuildBudget(int, int, double)} only stops the walk from
+     * going under the <em>average</em> successful build, and an average is not a
+     * bound: measured over 30 minutes the budget sat at its 5000 ms floor while
+     * successful client builds averaged 4560 ms - so the floor was the p50 of the
+     * thing it was meant to cover, and 187 outbound and 105 inbound builds expired
+     * at it in that window while replies were still arriving at 10-12s.
+     * <p>A RateStat carries no percentile, so the floor is built from the two
+     * averages that do exist: twice the successful-build duration, never more than
+     * the duration of the builds that were slow and still succeeded, because that
+     * second number is the network's own answer to "how long is too long to wait".
+     *
+     * @param successMs the average duration of builds that succeeded, NaN for none
+     * @param slowSuccessMs the average duration of builds that were slow and still
+     *                      succeeded, NaN for none
+     * @param hardFloorMs the smallest budget the parameter may hold at all
+     * @param ceilingMs the largest budget the parameter may hold at all
+     * @return the floor, inside {@code hardFloorMs} and {@code ceilingMs}
+     * @since 0.9.72+
+     */
+    static int buildBudgetFloorMs(double successMs, double slowSuccessMs,
+                                  int hardFloorMs, int ceilingMs) {
+        if (Double.isNaN(successMs) || successMs <= 0) {return hardFloorMs;}
+        double floor = successMs * BUILD_BUDGET_FLOOR_MULTIPLIER;
+        if (!Double.isNaN(slowSuccessMs) && slowSuccessMs > 0) {
+            floor = Math.min(floor, slowSuccessMs);
+        }
+        return (int) Math.max(hardFloorMs, Math.min(ceilingMs, floor));
+    }
+
+    /**
      * Is the tunnel build success rate good enough for a param to act on it?
      * <p>No data counts as healthy rather than failing: a param that stopped
      * growing whenever the stats were empty would sit wherever startup left it,
@@ -11939,9 +11983,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * buildSuccessRate (overall health), testSuccessTime (actual tunnel latency),
      * dropLoadBacklog (queue pressure).
      * <p>The value is held in a band around {@code tunnel.buildClientSuccess}, the
-     * measured duration of builds that did succeed: it is raised while under that
-     * measurement and may only be lowered while at least one step clear of it,
-     * see {@link #mayLowerBuildBudget(int, int, double)}. The band is not
+     * measured duration of builds that did succeed: it is raised while under the
+     * floor that measurement supports and may only be lowered while at least one
+     * step clear of it, see {@link #mayLowerBuildBudget(int, int, double)} and
+     * {@link #buildBudgetFloorMs(double, double, int, int)}. The band is not
      * decoration - {@code BuildExecutor} caps its latency-derived deadline at
      * this value plus {@code BuildExecutor.LATENCY_HEADROOM_MS}, so a budget
      * walked under the measured build time lowers the ceiling for every build
@@ -12021,6 +12066,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (Double.isNaN(buildTime)) {
                 buildTime = getAdditionalStat(_context, "tunnel.buildExploratorySuccess");
             }
+            double slowBuildTime = getAdditionalStat(_context, "tunnel.buildClientSlow");
+            // The floor the measurements support, in place of the parameter's own
+            // minimum, so the walk below cannot park the budget at the p50 of a
+            // successful build - see buildBudgetFloorMs().
+            int floor = buildBudgetFloorMs(buildTime, slowBuildTime, _min, _max);
             // It used to read tunnel.buildRequestTime, which is not a build duration
             // at all: that stat records how long BuildExecutor took to dispatch the
             // request - message create, map insert, send - a lifetime average of
@@ -12032,15 +12082,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 !Double.isNaN(buildTime) && buildTime < current * 0.5;
             if (budgetFarAboveMeasured && observed > 10 &&
                 mayLowerBuildBudget(current, _step, buildTime))
-                return Math.max(_min, current - _step);
+                return Math.max(floor, current - _step);
 
-            // The budget is below what a build that did succeed took, so the
+            // The budget is below what the measurements say a build takes, so the
             // ceiling BuildExecutor derives from it sits under a duration the
-            // network has already beaten. Raise it back above the measurement.
+            // network has already beaten. Raise it back into the band.
             // The decrease paths below are gated on the same comparison, so the
-            // two together hold the value in the band from the measured build
-            // time up to twice that.
-            if (!Double.isNaN(buildTime) && buildTime > 0 && current < buildTime)
+            // two together hold the value between the measured floor and the
+            // ceiling.
+            if (!Double.isNaN(buildTime) && buildTime > 0 && current < floor)
                 return Math.min(_max, current + _step);
 
             // Build storm: DON'T decrease timeout when builds are timing out.
@@ -12052,7 +12102,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (buildStorm) {
                 if (observed < 10 && buildsHealthy(buildSuccess) &&
                     mayLowerBuildBudget(current, _step * 2, buildTime))
-                    return Math.max(_min, current - _step * 2);
+                    return Math.max(floor, current - _step * 2);
                 if (observed < 10)
                     return current;
             }
@@ -12074,12 +12124,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (!Double.isNaN(concurrentBuilds) && concurrentBuilds < 5 &&
                 observed < 5 && !buildsBackedUp &&
                 mayLowerBuildBudget(current, _step * 2, buildTime))
-                return Math.max(_min, current - _step * 2);
+                return Math.max(floor, current - _step * 2);
 
             // Low timeout rate + high success + no backlog = decrease (room to go faster)
             if (observed < 10 && buildsStrong(buildSuccess) &&
                 !buildsBackedUp && mayLowerBuildBudget(current, _step, buildTime))
-                return Math.max(_min, current - _step);
+                return Math.max(floor, current - _step);
 
             return current;
         }

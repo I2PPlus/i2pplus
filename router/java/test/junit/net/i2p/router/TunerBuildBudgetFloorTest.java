@@ -1,5 +1,6 @@
 package net.i2p.router;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -11,7 +12,11 @@ import org.junit.Test;
  *
  * <p>Measured on a live router over 98 minutes: the tuned budget sat at its 5000 ms
  * floor while successful client builds averaged 5571 ms and the slow ones that still
- * succeeded averaged 15442 ms. The budget is not only a deadline - {@code
+ * succeeded averaged 15442 ms. A later 30-minute window showed the same pin at
+ * 5000 ms against a 4560 ms average - the floor had become the p50 of the builds it
+ * was meant to cover, and 187 outbound and 105 inbound builds expired at it while
+ * replies were still arriving at 10-12s ({@code Handled reply in 11804ms}). The
+ * budget is not only a deadline - {@code
  * BuildExecutor} caps its latency-derived adaptive deadline at this value plus
  * LATENCY_HEADROOM_MS - so a budget under the measured build time lowers the ceiling
  * for every build that follows it.
@@ -99,5 +104,72 @@ public class TunerBuildBudgetFloorTest {
         }
         assertTrue("walked to " + current + ", below the measured build time", current >= MEASURED);
         assertTrue("and it stopped within one step of it: " + current, current < MEASURED + STEP);
+    }
+
+    /**
+     * The measured router: successful client builds averaged 4560 ms while the
+     * budget sat pinned at its 5000 ms hard floor, so the floor was the p50 of the
+     * builds it was meant to cover and 187 outbound and 105 inbound builds expired
+     * at it in the same 30 minutes. The floor the measurements support is above
+     * that hard floor.
+     */
+    @Test
+    public void testTheMeasuredRouterWouldNotSitAtTheHardFloor() {
+        int floor = Tuner.buildBudgetFloorMs(4560, 12_300, 5000, 30_000);
+        assertTrue("floor " + floor + " sits at the p50 it replaced", floor > 5000);
+        assertTrue("and above the average successful build", floor > 4560);
+    }
+
+    /** An average is not a bound: the floor clears it by the multiplier. */
+    @Test
+    public void testTheFloorClearsTheAverageByTheMultiplier() {
+        int floor = Tuner.buildBudgetFloorMs(4000, Double.NaN, 5000, 30_000);
+        assertEquals((int) (4000 * Tuner.BUILD_BUDGET_FLOOR_MULTIPLIER), floor);
+    }
+
+    /**
+     * Builds that were slow and still succeeded are the network's own answer to how
+     * long waiting is worth, so they cap what the multiplier asks for.
+     */
+    @Test
+    public void testSlowSuccessfulBuildsCapTheFloor() {
+        assertEquals("capped at the slow-build average", 12_300,
+                     Tuner.buildBudgetFloorMs(9000, 12_300, 5000, 30_000));
+        assertTrue("and never above it",
+                   Tuner.buildBudgetFloorMs(20_000, 12_300, 5000, 30_000) <= 12_300);
+    }
+
+    /** No measurements leave the parameter's own floor alone. */
+    @Test
+    public void testNoDataUsesTheHardFloor() {
+        assertEquals(5000, Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, 5000, 30_000));
+        assertEquals(5000, Tuner.buildBudgetFloorMs(0, 0, 5000, 30_000));
+        assertEquals(5000, Tuner.buildBudgetFloorMs(-1, -1, 5000, 30_000));
+    }
+
+    /** The floor is always inside the parameter's bounds, whatever the stats say. */
+    @Test
+    public void testTheFloorStaysInsideTheBounds() {
+        assertEquals("a long-build network cannot ask for more than the ceiling", 30_000,
+                     Tuner.buildBudgetFloorMs(20_000, 40_000, 5000, 30_000));
+        assertEquals("a fast network cannot ask for less than the hard floor", 5000,
+                     Tuner.buildBudgetFloorMs(1000, 1200, 5000, 30_000));
+    }
+
+    /**
+     * The floor and the decrease gate cannot both hold at the hard floor, so the
+     * value cannot park there while the measurements say builds take longer.
+     */
+    @Test
+    public void testTheFloorAndTheRaiseCannotBothBeStuck() {
+        int floor = Tuner.buildBudgetFloorMs(MEASURED, Double.NaN, 5000, 30_000);
+        for (int current = 5000; current <= 30_000; current += 100) {
+            boolean raise = current < floor;
+            boolean lower = Tuner.mayLowerBuildBudget(current, STEP, MEASURED);
+            if (raise && lower) {
+                assertTrue("budget " + current + " both raises and lowers, and the floor is " + floor,
+                           current >= MEASURED);
+            }
+        }
     }
 }
