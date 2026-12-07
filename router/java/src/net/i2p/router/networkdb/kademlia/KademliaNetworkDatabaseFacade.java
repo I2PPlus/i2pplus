@@ -419,6 +419,15 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     private static final long[] RATES = {RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
     /**
+     * Name of the counter for LeaseSets dropped when their leases expired or a
+     * lookup failed. The LeaseSet half of {@code netDb.dropAfterLookupFailed},
+     * which counts the same event for RouterInfos.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_LEASESET_DROPPED = "netDb.leaseSetDropped";
+
+    /**
      * Initializes the Kademlia-based network database facade.
      *
      * @param context the router context
@@ -480,6 +489,14 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         context.statManager().createRateStat(RepublishLeaseSetJob.STAT_PUBLISH_VERIFIED,
             "Routine checks after a store ack that found the floodfill holding our copy",
             "NetworkDatabase", RATES); // RepublishLeaseSetJob
+        // The LeaseSet half of the drop counter above, and the reason fail() does
+        // not log each one: a floodfill dropped 6,144 LeaseSets in 56 minutes on a
+        // live router on 2026-12-07 - about 110 a minute, almost all of them
+        // ordinary lease expiry from ExpireLeasesJob - while the RouterInfo half of
+        // the same drop ran 139,062 times in seven hours at DEBUG.
+        context.statManager().createRateStat(STAT_LEASESET_DROPPED,
+            "LeaseSets dropped when their leases expired or a lookup failed",
+            "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.fail()
         context.statManager().createRateStat("netDb.storeNoTunnel", "Store attempts that found no tunnel to send on", "NetworkDatabase", RATES); // StoreJob
         context.statManager().createRateStat("netDb.storeFailedPeers", "Peers each NetDb must be sent to before failing completely", "NetworkDatabase", RATES);
         context.statManager().createRateStat("netDb.storeLeaseSetSent", "Sent LeaseSet store messages", "NetworkDatabase", RATES);
@@ -3995,8 +4012,17 @@ return false;
          * This is called on a lease if it has expired *or* its tunnels are failing and we want
           * to see if there are any updates.
          */
-        if (_log.shouldInfo()) {
-            _log.info("Dropping LeaseSet [" + dbEntry.toShortBase32() + "] -> Lookup / tunnel failure");
+        // Counted, not logged one by one. A loaded floodfill dropped 6,144
+        // LeaseSets in 56 minutes on 2026-12-07, about 110 a minute, and almost
+        // all of them are ordinary expiry from ExpireLeasesJob - whose own batch
+        // row says how many it dropped. The cause printed here used to be "Lookup
+        // / tunnel failure", which is only one of the two paths that reach this
+        // method. The RouterInfo half of the same drop is DEBUG plus a counter
+        // ({@code netDb.dropAfterLookupFailed}) for exactly this reason.
+        _context.statManager().addRateData(STAT_LEASESET_DROPPED, 1);
+        if (_log.shouldDebug()) {
+            _log.debug("Dropping LeaseSet [" + dbEntry.toShortBase32() +
+                       "] -> Its leases expired or a lookup failed");
         }
 
         int oldCount = knownLeaseSetsCount.updateAndGet(v -> Math.max(0, v - 1));
