@@ -21,6 +21,7 @@ import net.i2p.i2ptunnel.irc.DCCHelper;
 import net.i2p.i2ptunnel.irc.I2PTunnelDCCServer;
 import net.i2p.i2ptunnel.irc.IrcInboundFilter;
 import net.i2p.i2ptunnel.irc.IrcOutboundFilter;
+import net.i2p.i2ptunnel.irc.IrcSession;
 import net.i2p.util.EventDispatcher;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.PortMapper;
@@ -225,11 +226,22 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
                 }
             }
             i2ps.setReadTimeout(readTimeout);
+            // One record shared by both filters: whichever ends the session
+            // writes the one row naming the reason, and that row names the peer
+            // so a reader can find the streaming rows for the same connection.
+            Destination ircPeer = addr != null ? addr.getAddress() : null;
+            String peerTag = ircPeer != null ? ircPeer.calculateHash().toShortBase32() : null;
+            IrcSession session = new IrcSession(_log, peerTag);
+            if (_log.shouldInfo()) {
+                _log.info("[IRC Client] Session open" +
+                          (peerTag != null ? " with [" + peerTag + ']' : ""));
+            }
             StringBuffer expectedPong = new StringBuffer();
             DCCHelper dcc = _dccEnabled ? new DCC(s.getLocalAddress().getAddress()) : null;
-            Thread in = new I2PAppThread(new IrcInboundFilter(s,i2ps, expectedPong, _log, dcc), "IRCCln" + ThreadNames.seq(_clientId), true);
+            Thread in = new I2PAppThread(new IrcInboundFilter(s, i2ps, expectedPong, _log, dcc, session),
+                                         "IRCCln" + ThreadNames.seq(_clientId), true);
             in.start();
-            Runnable out = new IrcOutboundFilter(s,i2ps, expectedPong, _log, dcc);
+            Runnable out = new IrcOutboundFilter(s, i2ps, expectedPong, _log, dcc, session);
             // we are called from an unlimited thread pool, so run inline
             out.run();
         } catch (IOException | I2PException ex) {
@@ -259,41 +271,42 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
 
     /**
      * How long an IRC connection may stay quiet - no forward progress, no packet
-     * from the peer - before it is dropped, in ms (320s).
-     * <p>An IRC session is long-lived and mostly idle, and a multi-hop path to a
-     * server can go silent for minutes without being dead: a congested hop, the
-     * server's own load, or one of our tunnels rebuilt under the session. The
-     * router-wide streaming bounds are sized for transfers that would otherwise
-     * hang - a 90s wall-clock bound on an unacked packet of an established stream,
-     * and a 300s remote-silence window - and the silence bound is what closes
-     * connections here: 21 remote-silence disconnects in 24 minutes of DEBUG,
-     * every one of them a few seconds past the 300s window. One figure for all of
-     * the IRC bounds also keeps the application-level read from ending a session
-     * the transport was still willing to carry, while staying short enough that a
-     * peer that is really gone is dropped in one pass. Raising only the two
-     * time bounds did not stop the disconnects: the per-packet resend budget is
-     * what closed the stream, at "Established retransmit budget exhausted,
-     * closing * Sends: 122 * Cap: 120" after 128s of resends - well inside this
-     * window. That budget is the third bound raised below.
+     * from the peer - before it is dropped, in ms (600s).
+     * <p>The IRC keepalive cycle sets the floor, not a guess about the network:
+     * an I2P IRC server times an idle client out at 300s and the client's own
+     * PING cycle is set past that at 320s, so a session both ends are content
+     * with carries no line in either direction for up to about 320s. Any
+     * transport bound under that cycle closes sessions that were working, and
+     * the router-wide streaming bounds are: 21 remote-silence disconnects in 24
+     * minutes, every one of them a few seconds past the router's 300s window -
+     * the transport gave up on the path at the moment the server's keepalive
+     * would have proved it alive.
+     * <p>Two full keepalive cycles is the margin, because a PONG crossing a slow
+     * multi-hop path is precisely the case this window exists for, and latency
+     * on a path to an IRC server is often poor. A peer that is really gone is
+     * still dropped inside 10 minutes, well inside the tunnel's own 15-minute
+     * idle close, so the teardown names a reason instead of going silent. One
+     * figure for all three IRC bounds also keeps the application-level read from
+     * ending a session the transport was still willing to carry.
      *
      * @since 0.9.72+
      */
-    static final long IRC_LATENCY_TOLERANCE_MS = 320 * 1000L;
+    static final long IRC_LATENCY_TOLERANCE_MS = 600 * 1000L;
 
     /**
      * How many times one packet of an established IRC stream may be resent before
-     * streaming drops the stream (1280 sends).
+     * streaming drops the stream (2,400 sends).
      * <p>This is not a liveness bound, and measured over 15.5 hours it never saved
      * a session either: 49 IRC sessions were closed by "Established retransmit
      * budget exhausted, closing * Sends: 122 * Cap: 120", and after the ceiling
-     * moved to 320 the same sessions were closed by the socket read timeout at the
+     * was raised the same sessions were closed by the socket read timeout at the
      * same rate. The cap only binds a stream that has already acknowledged data,
      * so what it ends is a working session with one hole in it.
      * <p>A head-of-line packet is resent about once a second once the RTO has
      * backed off, so one send per second of tolerance lands the cap in the same
-     * 320s as the read timeout, and whichever fires first is what names the
-     * teardown. Four times that keeps the counter clear of every liveness bound, so
-     * what ends a session is the peer going silent, not a send count.
+     * 600s as the read timeout, and whichever fires first is what names the
+     * teardown. Four times that keeps the counter clear of every liveness bound,
+     * so what ends a session is the peer going silent, not a send count.
      *
      * @since 0.9.72+
      */

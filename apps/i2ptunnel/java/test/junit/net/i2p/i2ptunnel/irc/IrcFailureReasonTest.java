@@ -56,4 +56,60 @@ public class IrcFailureReasonTest {
         assertEquals(1, reason.split("\n").length);
         assertEquals(reason, reason.trim());
     }
+
+    /**
+     * Streaming wraps what it knows: the socket's input stream throws "Input
+     * stream error" with the real reason attached as the cause. Dropping the
+     * cause made every IRC teardown read as the same four words.
+     */
+    @Test
+    public void causeIsCarried() {
+        IOException wrapper = new IOException("Input stream error");
+        wrapper.initCause(new IOException("Inactivity timeout"));
+        assertEquals("IOException: Input stream error * Cause: IOException: Inactivity timeout",
+                     IRCFilter.failureReason(wrapper));
+    }
+
+    /** A cause with no message still names its class. */
+    @Test
+    public void causeWithoutMessageStillNamed() {
+        IOException wrapper = new IOException("Input stream error");
+        wrapper.initCause(new java.net.SocketException());
+        assertEquals("IOException: Input stream error * Cause: SocketException",
+                     IRCFilter.failureReason(wrapper));
+    }
+
+    /** A cause's own newlines are flattened - the reason is one segment on one line. */
+    @Test
+    public void causeStaysOnOneLine() {
+        IOException wrapper = new IOException("Input stream error");
+        wrapper.initCause(new IOException("first line\nsecond line"));
+        String reason = IRCFilter.failureReason(wrapper);
+        assertEquals(1, reason.split("\n").length);
+        assertEquals("IOException: Input stream error * Cause: IOException: first line second line",
+                     reason);
+    }
+
+    /**
+     * A streaming-wrapped local close is still the echo of the other filter's
+     * teardown, so the cause is checked as well as the exception itself.
+     */
+    @Test
+    public void localCloseRecognizedThroughTheWrapper() {
+        IOException wrapper = new IOException("Input stream error");
+        wrapper.initCause(new IOException("Socket closed"));
+        assertTrue(IRCFilter.isLocalClose(wrapper));
+        assertTrue("and unwrapped", IRCFilter.isLocalClose(new IOException("Socket closed")));
+    }
+
+    /** Anything else is a real teardown and must be reported. */
+    @Test
+    public void otherFailuresAreNotLocalCloses() {
+        assertFalse(IRCFilter.isLocalClose(new IOException("Input stream error")));
+        IOException wrapper = new IOException("Input stream error");
+        wrapper.initCause(new IOException("Hard disconnect"));
+        assertFalse(IRCFilter.isLocalClose(wrapper));
+        assertFalse("and a null cause is not a crash",
+                    IRCFilter.isLocalClose(new java.net.SocketTimeoutException("Read timed out")));
+    }
 }

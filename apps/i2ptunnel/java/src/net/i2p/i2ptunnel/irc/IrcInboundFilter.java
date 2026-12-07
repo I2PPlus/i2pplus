@@ -6,7 +6,6 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.Socket;
 import net.i2p.client.streaming.I2PSocket;
-import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
@@ -28,6 +27,8 @@ public class IrcInboundFilter implements Runnable {
     private final Log _log;
     /** Rewrites DCC lines for I2P addresses. */
     private final DCCHelper _dccHelper;
+    /** Shared teardown bookkeeping for the session this filter shares with the other one. */
+    private final IrcSession _session;
     /** MOTD lines counted since the last summary row, reset at numeric 376. */
     private int _motdLines;
 
@@ -54,11 +55,29 @@ public class IrcInboundFilter implements Runnable {
      * @since 0.8.9
      */
     public IrcInboundFilter(Socket lcl, I2PSocket rem, StringBuffer pong, Log log, DCCHelper helper) {
+        this(lcl, rem, pong, log, helper, new IrcSession(log, null));
+    }
+
+    /**
+     * Create an inbound filter sharing one session record with the outbound
+     * filter, so the session is reported once however it ends.
+     *
+     * @param lcl the local socket allowed messages are written to
+     * @param rem the remote I2P socket lines are read from
+     * @param pong buffer for expected PONG responses, to identify our own IRC session
+     * @param log the logger for filtered-line and error reporting
+     * @param helper may be null
+     * @param session the record shared with the outbound filter, never null
+     * @since 0.9.72+
+     */
+    public IrcInboundFilter(Socket lcl, I2PSocket rem, StringBuffer pong, Log log, DCCHelper helper,
+                            IrcSession session) {
         local = lcl;
         remote = rem;
         expectedPong = pong;
         _log = log;
         _dccHelper = helper;
+        _session = session;
     }
 
     /**
@@ -89,9 +108,16 @@ public class IrcInboundFilter implements Runnable {
             {
                 try {
                     String inmsg = in.readLine();
-                    if(inmsg == null)
+                    if(inmsg == null) {
+                        // EOF from the IRC server: the peer closed the stream.
+                        // This is the teardown an IRC client reports as "Remote
+                        // host closed socket", and it used to leave no row at all.
+                        _session.end("IRC server closed the stream",
+                                     System.currentTimeMillis() - lastLineAt);
                         break;
+                    }
                     lastLineAt = System.currentTimeMillis();
+                    _session.lineIn();
                     if(inmsg.endsWith("\r"))
                         inmsg=inmsg.substring(0,inmsg.length()-1);
                     String outmsg = IRCFilter.inboundFilter(inmsg, expectedPong, _dccHelper);
@@ -117,19 +143,24 @@ public class IrcInboundFilter implements Runnable {
                                            "[IRC Client] Inbound message blocked -> " + inmsg);
                     }
                 } catch (IOException e1) {
-                    // One row, at WARN, no stack trace: a teardown is not a defect, and
-                    // the exception's class is the diagnosis - SocketTimeoutException is
-                    // our own read timeout, SocketException is the client hanging up. The
-                    // old WARN branch printed neither, leaving the teardown cause-free.
-                    String row = "[IRC Client] " +
-                                 (toClient ? "Client write" : "Server read") +
-                                 " failed -> " + IRCFilter.failureReason(e1) +
-                                 " * Idle: " +
-                                 DataHelper.formatDuration(System.currentTimeMillis() - lastLineAt);
-                    if (_log.shouldDebug())
-                        _log.debug(row, e1);
-                    else
-                        _log.warn(row);
+                    // One row per session, not one per filter: whichever filter
+                    // notices the break first closes the socket, and the other one
+                    // then fails with "Socket closed" as an echo of it. The
+                    // exception's class and cause are the diagnosis -
+                    // SocketTimeoutException is our own read timeout, a cause of
+                    // "Connection reset" is the peer, "Inactivity timeout" is
+                    // streaming giving up on the path.
+                    if (IRCFilter.isLocalClose(e1)) {
+                        if (_log.shouldDebug())
+                            _log.debug("[IRC Client] " + (toClient ? "Client write" : "Server read") +
+                                       " failed -> The other filter ended the session", e1);
+                    } else {
+                        if (_log.shouldDebug())
+                            _log.debug("[IRC Client] " + (toClient ? "Client write" : "Server read") +
+                                       " failed", e1);
+                        _session.end(IRCFilter.failureReason(e1),
+                                     System.currentTimeMillis() - lastLineAt);
+                    }
                     break;
                 }
             }

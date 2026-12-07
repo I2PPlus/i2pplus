@@ -10,6 +10,7 @@ import net.i2p.i2ptunnel.I2PTunnel;
 import net.i2p.i2ptunnel.Logging;
 import net.i2p.i2ptunnel.irc.IrcInboundFilter;
 import net.i2p.i2ptunnel.irc.IrcOutboundFilter;
+import net.i2p.i2ptunnel.irc.IrcSession;
 import net.i2p.socks.SOCKSException;
 import net.i2p.util.EventDispatcher;
 import net.i2p.util.I2PAppThread;
@@ -69,10 +70,14 @@ public class I2PSOCKSIRCTunnel extends I2PSOCKSTunnel {
             destSock = serv.getDestinationI2PSocket(this);
             StringBuffer expectedPong = new StringBuffer();
             int id = __clientId.incrementAndGet();
-            Thread in = new I2PAppThread(new IrcInboundFilter(clientSock, destSock, expectedPong, _log),
+            // One record for both filters: a SOCKS IRC session ends once, and the
+            // filter that sees the break is the one that reports it.
+            IrcSession session = new IrcSession(_log, null);
+            Thread in = new I2PAppThread(new IrcInboundFilter(clientSock, destSock, expectedPong,
+                                                              _log, null, session),
                                          "SocksIRCI" + ThreadNames.seq(id), true);
             in.start();
-            Runnable out = new IrcOutboundFilter(clientSock, destSock, expectedPong, _log);
+            Runnable out = new IrcOutboundFilter(clientSock, destSock, expectedPong, _log, null, session);
             out.run();
         } catch (SOCKSException e) {
             if (_log.shouldWarn())

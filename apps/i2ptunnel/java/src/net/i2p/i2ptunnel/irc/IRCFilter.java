@@ -26,15 +26,61 @@ abstract class IRCFilter {
      * name is the diagnosis: SocketTimeoutException is our read timeout,
      * SocketException is the peer hanging up, and Socket closed is a session the
      * other filter already ended.
+     * <p>The cause is carried too, because streaming wraps what it knows: the
+     * socket's input stream throws {@code IOException("Input stream error")} with
+     * the real reason - a reset, an inactivity timeout, a hard disconnect -
+     * attached as its cause. Printing the wrapper alone left every IRC teardown
+     * reading as the same four words.
      *
      * @param e the failure to name, non-null
-     * @return the class name, with the message after a colon when there is one
+     * @return the class name, with the message after a colon when there is one,
+     *         then the same for the cause after a {@code * Cause: } segment
      * @since 0.9.72+
      */
     static String failureReason(IOException e) {
-        String cls = e.getClass().getSimpleName();
-        String msg = e.getMessage();
-        return msg == null || msg.isEmpty() ? cls : cls + ": " + msg;
+        String rv = failureName(e);
+        Throwable cause = e.getCause();
+        if (cause != null)
+            rv += " * Cause: " + failureName(cause);
+        return rv;
+    }
+
+    /**
+     * One throwable as a class name and message, on one line: a cause's message
+     * may itself carry newlines, and the result goes after an arrow.
+     *
+     * @param t the throwable to name, non-null
+     * @return the class name, with the message after a colon when there is one
+     */
+    private static String failureName(Throwable t) {
+        String cls = t.getClass().getSimpleName();
+        String msg = t.getMessage();
+        if (msg == null || msg.isEmpty())
+            return cls;
+        return cls + ": " + msg.replace('\n', ' ').replace('\r', ' ');
+    }
+
+    /**
+     * Whether a stream failure is only the echo of a teardown the other filter
+     * already reported: the first filter to notice a break closes the socket, and
+     * the other one then fails with "Socket closed" and nothing else.
+     *
+     * @param e the failure to classify, non-null
+     * @return true when the failure says the socket was closed locally
+     * @since 0.9.72+
+     */
+    static boolean isLocalClose(IOException e) {
+        return isClosedMessage(e) || (e.getCause() != null && isClosedMessage(e.getCause()));
+    }
+
+    /**
+     * Whether one throwable carries streaming's local-close message.
+     *
+     * @param t the throwable to test, non-null
+     * @return true when its message is exactly "Socket closed"
+     */
+    private static boolean isClosedMessage(Throwable t) {
+        return "Socket closed".equals(t.getMessage());
     }
 
     /** Characters of protocol line an echo carries before cutting it. */

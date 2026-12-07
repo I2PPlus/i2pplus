@@ -16,6 +16,23 @@ import static org.junit.Assert.*;
 public class I2PTunnelIRCClientLatencyTest {
 
     /**
+     * The idle-client timeout an I2P IRC server applies, as the network
+     * configures it.
+     */
+    private static final long SERVER_PING_TIMEOUT_MS = 300 * 1000L;
+
+    /**
+     * The PING cycle an IRC client runs, deliberately set past the server's
+     * timeout.
+     */
+    private static final long CLIENT_PING_CYCLE_MS = 320 * 1000L;
+
+    /**
+     * The tunnel's own idle close, the i2ptunnel.config closeIdleTime in use.
+     */
+    private static final long TUNNEL_IDLE_CLOSE_MS = 15 * 60 * 1000L;
+
+    /**
      * One instance per test method, as JUnit builds a fresh test object for
      * each one; the class carries no per-test state, only the option keys the
      * profile is checked against.
@@ -25,13 +42,30 @@ public class I2PTunnelIRCClientLatencyTest {
     public I2PTunnelIRCClientLatencyTest() {}
 
     /**
-     * The tolerance is the 320s figure chosen to outlast a multi-minute
-     * latency spike on a path to an IRC server without hanging on a peer
-     * that is really gone.
+     * The tolerance is two full IRC keepalive cycles: the quiet gap a healthy
+     * session carries is the client's 320s PING cycle, and the window has to
+     * clear it by a cycle, not by seconds.
      */
     @Test
-    public void testLatencyTolerance_Is320Seconds() {
-        assertEquals(320 * 1000L, I2PTunnelIRCClient.IRC_LATENCY_TOLERANCE_MS);
+    public void testLatencyTolerance_IsTwoKeepaliveCycles() {
+        assertEquals(600 * 1000L, I2PTunnelIRCClient.IRC_LATENCY_TOLERANCE_MS);
+    }
+
+    /**
+     * The bound has to sit above the IRC keepalive cycle with real margin - a
+     * PONG crossing a slow path is the case it exists for - and below the
+     * tunnel's own idle close, so the teardown names a reason instead of the
+     * tunnel going quiet on its own.
+     */
+    @Test
+    public void testLatencyTolerance_ClearsTheKeepaliveCycle() {
+        long tol = I2PTunnelIRCClient.IRC_LATENCY_TOLERANCE_MS;
+        assertTrue("a full cycle past the server's 300s timeout, got " + tol,
+                   tol >= 2 * SERVER_PING_TIMEOUT_MS);
+        assertTrue("more than 1.5x the client's 320s cycle, got " + tol,
+                   tol * 2 > 3 * CLIENT_PING_CYCLE_MS);
+        assertTrue("inside the tunnel's idle close, got " + tol,
+                   tol < TUNNEL_IDLE_CLOSE_MS);
     }
 
     /**
@@ -59,15 +93,15 @@ public class I2PTunnelIRCClientLatencyTest {
     }
 
     /**
-     * The resend ceiling is four times the 320s tolerance counted in sends, so
+     * The resend ceiling is four times the 600s tolerance counted in sends, so
      * it stays clear of every liveness bound instead of racing them. At the
      * measured one resend a second, one send per second of tolerance lands the
-     * cap in the same 320s as the socket read timeout - and 49 sessions were
+     * cap in the same 600s as the socket read timeout - and 49 sessions were
      * closed by that counter before it moved.
      */
     @Test
     public void testEstablishedResends_ClearOfTheLivenessBounds() {
-        assertEquals(1280, I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS);
+        assertEquals(2400, I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS);
         assertEquals(4 * I2PTunnelIRCClient.IRC_LATENCY_TOLERANCE_MS / 1000L,
                      I2PTunnelIRCClient.IRC_ESTABLISHED_MAX_RESENDS);
         // the counter has to outlast the read timeout, or the counter is what
@@ -86,9 +120,9 @@ public class I2PTunnelIRCClientLatencyTest {
         String giveup = I2PTunnelIRCClient.PROP_STALL_GIVEUP_MS;
         String silence = I2PTunnelIRCClient.PROP_INACTIVITY_TIMEOUT;
         String resends = I2PTunnelIRCClient.PROP_ESTABLISHED_MAX_RESENDS;
-        assertEquals("320000", opts.getProperty(giveup));
-        assertEquals("320000", opts.getProperty(silence));
-        assertEquals("1280", opts.getProperty(resends));
+        assertEquals("600000", opts.getProperty(giveup));
+        assertEquals("600000", opts.getProperty(silence));
+        assertEquals("2400", opts.getProperty(resends));
     }
 
     /**
@@ -103,7 +137,7 @@ public class I2PTunnelIRCClientLatencyTest {
         opts.setProperty(giveup, "60000");
         I2PTunnelIRCClient.setLatencyTolerantOptions(opts);
         assertEquals("60000", opts.getProperty(giveup));
-        assertEquals("320000", opts.getProperty(silence));
+        assertEquals("600000", opts.getProperty(silence));
     }
 
     /**
@@ -115,10 +149,10 @@ public class I2PTunnelIRCClientLatencyTest {
         Properties opts = new Properties();
         String giveup = I2PTunnelIRCClient.PROP_STALL_GIVEUP_MS;
         String silence = I2PTunnelIRCClient.PROP_INACTIVITY_TIMEOUT;
-        opts.setProperty(silence, "600000");
+        opts.setProperty(silence, "240000");
         I2PTunnelIRCClient.setLatencyTolerantOptions(opts);
-        assertEquals("600000", opts.getProperty(silence));
-        assertEquals("320000", opts.getProperty(giveup));
+        assertEquals("240000", opts.getProperty(silence));
+        assertEquals("600000", opts.getProperty(giveup));
     }
 
     /**
@@ -134,7 +168,7 @@ public class I2PTunnelIRCClientLatencyTest {
         opts.setProperty(resends, "60");
         I2PTunnelIRCClient.setLatencyTolerantOptions(opts);
         assertEquals("60", opts.getProperty(resends));
-        assertEquals("320000", opts.getProperty(giveup));
+        assertEquals("600000", opts.getProperty(giveup));
     }
 
     /**
@@ -170,13 +204,13 @@ public class I2PTunnelIRCClientLatencyTest {
 
     /**
      * With no read timeout configured - no options at all, or none carrying the
-     * key - the socket read is bounded by the IRC tolerance, not the 10 minutes
-     * this used to wait out.
+     * key - the socket read is bounded by the IRC tolerance, so it outlasts the
+     * server's keepalive cycle instead of ending an idle session first.
      */
     @Test
     public void testReadTimeout_DefaultsToTheTolerance() {
-        assertEquals(320 * 1000L, I2PTunnelIRCClient.readTimeoutMs(null));
-        assertEquals(320 * 1000L,
+        assertEquals(600 * 1000L, I2PTunnelIRCClient.readTimeoutMs(null));
+        assertEquals(600 * 1000L,
                      I2PTunnelIRCClient.readTimeoutMs(new Properties()));
     }
 
@@ -200,9 +234,9 @@ public class I2PTunnelIRCClientLatencyTest {
     public void testReadTimeout_NonPositiveFallsBack() {
         Properties opts = new Properties();
         opts.setProperty(I2PSocketOptions.PROP_READ_TIMEOUT, "0");
-        assertEquals(320 * 1000L, I2PTunnelIRCClient.readTimeoutMs(opts));
+        assertEquals(600 * 1000L, I2PTunnelIRCClient.readTimeoutMs(opts));
         opts.setProperty(I2PSocketOptions.PROP_READ_TIMEOUT, "-1");
-        assertEquals(320 * 1000L, I2PTunnelIRCClient.readTimeoutMs(opts));
+        assertEquals(600 * 1000L, I2PTunnelIRCClient.readTimeoutMs(opts));
     }
 
     /**
@@ -212,9 +246,9 @@ public class I2PTunnelIRCClientLatencyTest {
     public void testReadTimeout_UnparseableFallsBack() {
         Properties opts = new Properties();
         opts.setProperty(I2PSocketOptions.PROP_READ_TIMEOUT, "5 minutes");
-        assertEquals(320 * 1000L, I2PTunnelIRCClient.readTimeoutMs(opts));
+        assertEquals(600 * 1000L, I2PTunnelIRCClient.readTimeoutMs(opts));
         opts.setProperty(I2PSocketOptions.PROP_READ_TIMEOUT, "");
-        assertEquals(320 * 1000L, I2PTunnelIRCClient.readTimeoutMs(opts));
+        assertEquals(600 * 1000L, I2PTunnelIRCClient.readTimeoutMs(opts));
     }
 
     /**
