@@ -42,6 +42,23 @@ public class I2Ping extends I2PTunnelClientBase {
     /** True once the ping run is over. */
     private volatile boolean finished;
 
+    /**
+     * What the process will exit with: 0 when a pong arrived, 1 when none did,
+     * 2 when the destination could not be resolved at all. Set by the run once
+     * the handlers have finished; see {@link #run()}.
+     *
+     * @since 0.9.72+
+     */
+    private volatile int _exitStatus;
+
+    /**
+     * Set when the process is interrupted, so the ping loop stops at once and the
+     * shutdown hook knows it is the one that ended the run.
+     *
+     * @since 0.9.72+
+     */
+    private volatile boolean _interrupted;
+
     /** True if the destination came from the local list. */
     private boolean fromList = false;
 
@@ -51,6 +68,8 @@ public class I2Ping extends I2PTunnelClientBase {
         final boolean success;
         /** Time the reply took, in ms. */
         final long duration;
+        /** Why the attempt could not be made at all, null if it was made. */
+        final String error;
 
         /**
          * Records one ping result.
@@ -59,8 +78,20 @@ public class I2Ping extends I2PTunnelClientBase {
          * @param duration the time the reply took, in ms
          */
         PingResult(boolean success, long duration) {
+            this(success, duration, null);
+        }
+
+        /**
+         * Records one ping result, including why the attempt never ran.
+         *
+         * @param success true if a reply arrived
+         * @param duration the time the reply took, in ms
+         * @param error the reason the attempt could not be made, null if it was
+         */
+        PingResult(boolean success, long duration, String error) {
             this.success = success;
             this.duration = duration;
+            this.error = error;
         }
     }
 
@@ -91,6 +122,7 @@ public class I2Ping extends I2PTunnelClientBase {
             verifySocketManager();
             l.log(" • Tunnels established for I2Ping client");
             notifyEvent("openBaseClientResult", "ok");
+            addInterruptHook();
         } catch (Exception e) {
             l.log(" ✖ Failed to establish tunnels: " + e.getMessage());
             notifyEvent("openBaseClientResult", "error");
@@ -114,6 +146,14 @@ public class I2Ping extends I2PTunnelClientBase {
         }
         finished = true;
         close(false);
+        // A one-shot CLI ping is the only reason this JVM was started, so report
+        // the outcome through the process status the way ping(8) does. Measured on
+        // a live router: three pings of a hosted destination, no pong at all, and
+        // the process exited 0. Only when this client is the sole task, so a ping
+        // run alongside other tunnels in one JVM cannot tear those down.
+        if (_exitStatus != 0 && getTunnel().taskCount() <= 1) {
+            System.exit(_exitStatus);
+        }
     }
 
     /**
@@ -226,15 +266,115 @@ public class I2Ping extends I2PTunnelClientBase {
                 for (Thread t : pingHandlers) {
                     t.join();
                 }
+                int pongs = 0;
+                int unresolved = 0;
+                for (PingHandler ph : pingHandlers) {
+                    pongs += ph.pongs();
+                    if (ph.unresolved()) {unresolved++;}
+                }
+                _exitStatus = exitStatus(pongs, unresolved, pingHandlers.size());
             }
             return;
         }
 
         String host = argv[g.getOptind()];
-        Thread t = new PingHandler(host, count, localPort, remotePort, timeout, countPing, reportTimes);
-        t.setPriority(Thread.NORM_PRIORITY);
-        t.start();
-        t.join();
+        PingHandler ph = new PingHandler(host, count, localPort, remotePort, timeout, countPing, reportTimes);
+        ph.setPriority(Thread.NORM_PRIORITY);
+        ph.start();
+        ph.join();
+        _exitStatus = exitStatus(ph.pongs(), ph.unresolved() ? 1 : 0, 1);
+    }
+
+    /**
+     * The process status a finished set of ping sessions deserves.
+     * <p>A ping that got no pong is a failure even though the tool ran, and the
+     * shell wrappers cannot tell that from the output alone because the result
+     * lines are filtered. ping(8) uses 1 for "no reply" and 2 for "nothing
+     * resolved", and the two are worth keeping apart: one says the network did
+     * not answer, the other says the address is not in the network database.
+     *
+     * @param pongs how many pongs the sessions received in total
+     * @param unresolved how many destinations could not be resolved
+     * @param sessions how many sessions ran
+     * @return 0 if any pong arrived, 2 if every destination was unresolvable,
+     *         1 otherwise
+     * @since 0.9.72+
+     */
+    static int exitStatus(int pongs, int unresolved, int sessions) {
+        if (pongs > 0) {return 0;}
+        if (sessions > 0 && unresolved == sessions) {return 2;}
+        return 1;
+    }
+
+    /**
+     * Whether the string is an address used as-is rather than looked up.
+     * <p>A base32 or base64 address is decoded in this client and never sent to
+     * the router's naming service or netdb, so nothing here can say whether the
+     * router could route a packet to it. A name goes through that lookup, so a
+     * name that resolved is a destination the router can reach, and only the
+     * second may be reported as a missing LeaseSet.
+     *
+     * @param name the address or name as given on the command line
+     * @return true if it is a base32 or base64 address rather than a name
+     * @since 0.9.72+
+     */
+    static boolean isLiteralAddress(String name) {
+        if (name == null) {return false;}
+        name = name.trim();
+        return name.length() == 516 || name.toLowerCase(Locale.US).endsWith(".b32.i2p");
+    }
+
+    /**
+     * Ends the run and hands the router its tunnels back when the process is
+     * interrupted.
+     * <p>Ctrl+C has to close the client, not just stop printing: the destination
+     * and the client pools this run built belong to its I2CP session, and with no
+     * close the router keeps them until the socket is noticed dead - measured as a
+     * ping client left holding pools after the terminal was interrupted. The hook
+     * says nothing once the run has finished normally, so a clean exit is silent.
+     *
+     * @since 0.9.72+
+     */
+    private void addInterruptHook() {
+        try {
+            Runtime.getRuntime().addShutdownHook(new Thread("I2Ping-Shut") {
+                @Override
+                public void run() {
+                    if (finished) {return;}
+                    _interrupted = true;
+                    l.log(" • Interrupted - closing the ping client");
+                    close(true);
+                }
+            });
+        } catch (IllegalStateException e) {
+            // The JVM is already shutting down - there is nothing left to register
+        }
+    }
+
+    /**
+     * Why one ping attempt failed, in words a reader can act on.
+     * <p>{@code ConnectionManager.ping()} answers with a bare boolean, so the
+     * reason has to be assembled from what the client can see around the attempt:
+     * whether its session to the router is open, whether this router holds a
+     * LeaseSet for the destination, and whether the wait ran out or came back
+     * early. Measured on a live router, three failed attempts printed
+     * "{@code ------}" three times and said nothing else.
+     *
+     * @param sessionReady true if the client's session to the router was open
+     * @param leaseSetKnown true if this router's netdb holds a LeaseSet for the
+     *                      destination, false when it demonstrably does not
+     * @param elapsedMs how long the attempt waited, in ms
+     * @param timeoutMs the limit the attempt was given, in ms
+     * @return the prose reason, never empty
+     * @since 0.9.72+
+     */
+    static String failureReason(boolean sessionReady, boolean leaseSetKnown, long elapsedMs,
+                                long timeoutMs) {
+        if (!sessionReady) {return "no session to the router";}
+        if (!leaseSetKnown) {return "this router holds no LeaseSet for the destination";}
+        if (elapsedMs >= timeoutMs) {return "no pong within " + DataHelper.formatDuration(timeoutMs);}
+        return "no pong - the wait ended " + DataHelper.formatDuration(elapsedMs) +
+               " after sending, inside the " + DataHelper.formatDuration(timeoutMs) + " limit";
     }
 
     /**
@@ -245,16 +385,23 @@ public class I2Ping extends I2PTunnelClientBase {
     public static String usage() {
         return
             "Usage:\n" +
-            "  ping [opts] <b32|b64|host>   pings a single host\n" +
-            "  ping [opts] -h               pings all hosts in hosts.txt in current directory\n" +
-            "  ping [opts] -l <file>        pings a list of hosts in specified file\n\n" +
+            "  ping [opts] <b32|b64|host>   pings a single destination\n" +
+            "  ping [opts] -h               pings all hosts in hosts.txt in the current directory\n" +
+            "  ping [opts] -l <file>        pings the hosts listed in the given file\n\n" +
             "Options:\n" +
-            "  -c           require 5 consecutive pongs to report success\n" +
-            "  -n <value>   number of pings (default 10)\n" +
-            "  -t <value>   timeout in milliseconds (default 90000, " +
-            "values below 100 are taken as seconds)\n" +
-            "  -f <value>   from (source) port\n" +
-            "  -p <value>   to (destination) port";
+            "  -c            require 5 consecutive pongs to report success\n" +
+            "  -n <count>    pings to send, default 10\n" +
+            "  -t <ms>       time to wait for one pong, default 90000 ms;\n" +
+            "                a value below 100 is read as seconds\n" +
+            "  -f <port>     source port, default 0 (any)\n" +
+            "  -p <port>     destination port, default 0\n\n" +
+            "Each run creates a fresh destination and builds fresh client tunnels for\n" +
+            "it, so the destination being pinged sees that destination and not this\n" +
+            "router. Destinations pinged in the same run share that one destination.\n" +
+            "A ping is a streaming echo packet, not a TCP connection: no pong means\n" +
+            "the destination did not answer, which is not the same as a closed port.\n\n" +
+            "Exit status: 0 if any pong arrived, 1 if none did, 2 if no destination\n" +
+            "could be resolved.";
     }
 
     /**
@@ -286,7 +433,8 @@ public class I2Ping extends I2PTunnelClientBase {
      * @param fromPort the local port to open the socket on
      * @param toPort the destination port to connect to
      * @param timeout how long to wait for the connection, in ms
-     * @return the ping result with success state and round-trip time
+     * @return the ping result with success state and round-trip time, and the
+     *         reason if the attempt could not be made at all
      */
     private PingResult ping(Destination dest, int fromPort, int toPort, long timeout) {
         long pingStart = System.currentTimeMillis();
@@ -295,8 +443,10 @@ public class I2Ping extends I2PTunnelClientBase {
             long duration = System.currentTimeMillis() - pingStart;
             return new PingResult(success, duration);
         } catch (IllegalArgumentException e) {
+            // A rejected argument means the packet never left, which the caller
+            // must be able to tell from a pong that simply did not arrive.
             _log.error("Invalid ping parameters", e);
-            return new PingResult(false, System.currentTimeMillis() - pingStart);
+            return new PingResult(false, System.currentTimeMillis() - pingStart, e.getMessage());
         }
     }
 
@@ -325,6 +475,15 @@ public class I2Ping extends I2PTunnelClientBase {
         /** The remote I2CP port to send to. */
         private final int remotePort;
 
+        /** Pongs this session received, read by the caller for the exit status. */
+        private volatile int _pongs;
+
+        /** True when the destination could not be resolved at all. */
+        private volatile boolean _unresolved;
+
+        /** Why the last attempt failed, null while none has. */
+        private volatile String _lastFailure;
+
         /**
          * Runs one ping session.
          *
@@ -349,6 +508,58 @@ public class I2Ping extends I2PTunnelClientBase {
         }
 
         /**
+         * Pongs this session received, read by the caller for the exit status.
+         *
+         * @return how many of the pings were answered
+         * @since 0.9.72+
+         */
+        int pongs() {
+            return _pongs;
+        }
+
+        /**
+         * Whether the destination resolved at all.
+         *
+         * @return true if the name or address never resolved to a destination
+         * @since 0.9.72+
+         */
+        boolean unresolved() {
+            return _unresolved;
+        }
+
+        /**
+         * Whether this client still has an open session to the router.
+         *
+         * @return true if a session exists and is open
+         * @since 0.9.72+
+         */
+        private boolean sessionReady() {
+            if (sockMgr == null || sockMgr.isDestroyed()) {return false;}
+            try {
+                I2PSession session = sockMgr.getSession();
+                return session != null && !session.isClosed();
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+
+        /**
+         * Why one attempt did not get a pong, in words.
+         * <p>An attempt rejected before it sent carries its own reason; otherwise
+         * the reason is assembled from what this client can see around the wait.
+         *
+         * @param result the attempt to explain
+         * @param leaseSetKnown true if this router is known to hold a LeaseSet for
+         *                      the destination
+         * @return the prose reason, never empty
+         * @since 0.9.72+
+         */
+        private String whyFailed(PingResult result, boolean leaseSetKnown) {
+            if (result.error != null) {return result.error;}
+            return failureReason(sessionReady(), leaseSetKnown, result.duration, timeout);
+        }
+
+        /**
          * Ping the destination once per requested count and report the result.
          */
         @Override
@@ -358,26 +569,40 @@ public class I2Ping extends I2PTunnelClientBase {
             try {
                 dest = lookup(destination);
             } catch (I2PException e) {
+                _unresolved = true;
                 l.log(" ✖ Destination lookup failed for '" + destination + "': " + e.getMessage());
                 return;
             }
             if (dest == null) {
-                l.log(" • Ignoring unresolvable destination: " + destination);
+                _unresolved = true;
+                l.log(" ✖ No destination found for '" + destination +
+                      "' - it is not in this router's network database");
                 return;
             }
             l.log(" ✔ Destination resolved: " + dest.toBase32());
+            // A name that resolved did so through the router's own lookup, so the
+            // router holds a LeaseSet for it. A base32 or base64 address written
+            // on the command line is used as-is and never looked up, so this
+            // client cannot know - and blaming the netdb without evidence is
+            // worse than saying nothing about it.
+            boolean leaseSetKnown = !isLiteralAddress(destination);
 
-            // Wait up to 30 seconds for tunnels
-            long tunnelReadyTimeout = System.currentTimeMillis() + 30000;
+            // Wait up to 30 seconds for tunnels. The reason a session never
+            // arrives is carried by the exception the old code dropped, so keep
+            // the last one and put it in the line that reports the failure.
+            long tunnelWaitStart = System.currentTimeMillis();
+            long tunnelReadyTimeout = tunnelWaitStart + 30000;
+            String sessionError = null;
             while (System.currentTimeMillis() < tunnelReadyTimeout) {
                 if (sockMgr != null && !sockMgr.isDestroyed()) {
                     try {
                         I2PSession session = sockMgr.getSession();
                         if (session != null && !session.isClosed()) {
+                            sessionError = null;
                             break;
                         }
                     } catch (Exception e) {
-                        // ignore
+                        sessionError = e.getMessage();
                     }
                 }
                 try {
@@ -390,53 +615,62 @@ public class I2Ping extends I2PTunnelClientBase {
             }
 
             if (sockMgr == null || sockMgr.isDestroyed()) {
-                l.log(" ✖ Socket manager unavailable, aborting ping");
+                l.log(" ✖ Aborting the ping -> The socket manager is gone");
                 return;
             }
             try {
                 I2PSession session = sockMgr.getSession();
                 if (session == null || session.isClosed()) {
-                    l.log(" ✖ Session not ready, aborting ping");
+                    l.log(" ✖ Aborting the ping -> No session after " +
+                          DataHelper.formatDuration(System.currentTimeMillis() - tunnelWaitStart) +
+                          (sessionError != null ? " * Error: " + sessionError : ""));
                     return;
                 }
             } catch (Exception e) {
-                l.log(" ✖ Session check failed: " + e.getMessage());
+                l.log(" ✖ Aborting the ping -> The session could not be read * Error: " +
+                      e.getMessage());
                 return;
             }
 
             boolean allSuccess = true;
             List<PingResult> results = new ArrayList<>();
 
-            for (int i = 0; i < cnt; i++) {
-                l.log(" • Attempting ping " + (i + 1) + "/" + cnt + "...");
+            for (int i = 0; i < cnt && !_interrupted; i++) {
+                l.log(" • Attempting ping " + (i + 1) + " of " + cnt + " (limit " +
+                      DataHelper.formatDuration(timeout) + ")");
                 PingResult result;
                 result = ping(dest, localPort, remotePort, timeout);
 
                 results.add(result);
+                if (result.success) {_pongs++;}
 
                 if (countPing) {
                     if (!result.success) {
                         allSuccess = false;
+                        _lastFailure = whyFailed(result, leaseSetKnown);
                     }
                 } else {
                     if (reportTimes && !fromList) {
                         if (result.success) {
                             l.log(" ✔ " + (i + 1) + ": \t " + result.duration + "ms");
                         } else {
-                            l.log(" ✖ " + (i + 1) + ": \t ------");
+                            _lastFailure = whyFailed(result, leaseSetKnown);
+                            l.log(" ✖ " + (i + 1) + ": \t " + _lastFailure);
                         }
                     }
                 }
             }
 
-            StringBuilder result = new StringBuilder();
+            StringBuilder summary = new StringBuilder();
             if (countPing) {
                 if (allSuccess) {
-                    result.append(" ✔ + (").append(cnt).append(" consecutive successes) ");
+                    summary.append(" ✔ ").append(destination).append(": ")
+                           .append(cnt).append(" consecutive pongs");
                 } else {
-                    result.append(" ✖ (not all pings succeeded) ");
+                    summary.append(" ✖ ").append(destination).append(": ")
+                           .append(_pongs).append(" of ").append(cnt).append(" pongs received");
+                    if (_lastFailure != null) {summary.append(" -> ").append(_lastFailure);}
                 }
-                result.append("‣ ").append(destination);
             } else {
                 int successful = 0;
                 long totalDuration = 0;
@@ -446,13 +680,19 @@ public class I2Ping extends I2PTunnelClientBase {
                         totalDuration += pr.duration;
                     }
                 }
-                result.append(" • Results for ").append(destination).append(": ");
-                result.append(successful).append(" / ").append(cnt).append(" pongs received");
-                if (successful > 0) {
-                    result.append(", average response ").append(totalDuration / successful).append("ms");
+                int attempts = results.size();
+                summary.append(successful == attempts && !_interrupted ? " ✔ " : successful > 0 ? " • " : " ✖ ")
+                       .append("Results for ").append(destination).append(": ")
+                       .append(successful).append(" of ").append(attempts).append(" pongs received");
+                if (_interrupted) {
+                    summary.append(" -> interrupted after ").append(attempts).append(" attempts");
+                } else if (successful > 0) {
+                    summary.append(" * Average response ").append(totalDuration / successful).append("ms");
+                } else if (_lastFailure != null) {
+                    summary.append(" -> ").append(_lastFailure);
                 }
             }
-            l.log(result.toString());
+            l.log(summary.toString());
         }
 
         /**

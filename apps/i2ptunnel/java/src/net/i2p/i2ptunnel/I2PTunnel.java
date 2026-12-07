@@ -398,6 +398,22 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
+     * How many tunnel tasks this instance is still running, after dropping the
+     * ones that have already closed.
+     * <p>A one-shot command run from the command line needs to know whether it is
+     * the only thing in this JVM before it ends the process with its own exit
+     * status - a ping that exits non-zero must not tear down tunnels the same
+     * invocation also started.
+     *
+     * @return the number of tasks still open
+     * @since 0.9.72+
+     */
+    int taskCount() {
+        purgetasks();
+        return tasks.size();
+    }
+
+    /**
      * Snapshot of the primary sessions in use by this tunnel's tasks.
      * Subsessions are not tracked here; a task's own getSocketManager()
      * remains the way to reach them.
