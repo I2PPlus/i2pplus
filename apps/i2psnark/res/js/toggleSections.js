@@ -14,6 +14,7 @@
 import {sectionScrollTarget} from "./sectionScroll.js";
 import {sectionRestoreTarget} from "./sectionRestore.js";
 import {preferFreshOffset} from "./sectionOffset.js";
+import {createSectionViewport} from "./sectionViewport.js";
 
 (function toggleSnarkSections() {
 
@@ -71,96 +72,11 @@ import {preferFreshOffset} from "./sectionOffset.js";
   const RESIZE_WAIT_MS = 60;
 
   /**
-   * The window that scrolls this page: this one standalone, the console page when
-   * this one is embedded. An embedded page is sized to its own content, so its own
-   * document is never taller than its own window and scrolling it is a no-op.
-   *
-   * @returns {Window} the window to scroll
+   * The viewport of the window that actually scrolls this page, and the moves that keep an
+   * expanded section inside it. Shared with the configuration page's tracker and filter panels
+   * so that every collapsible section of these pages is placed by one implementation.
    */
-  function scroller() {
-    return isIframed ? parent.window : window;
-  }
-
-  /**
-   * The iframe element hosting this page, when it is hosted.
-   *
-   * @returns {?Element} the frame element, or null when this page is standalone or
-   *                     the host page is not reachable
-   */
-  function frameElement() {
-    if (!isIframed) {return null;}
-    try {
-      return window.frameElement ?? parent.document.getElementById("i2psnarkframe");
-    } catch (e) {
-      // A host page on another origin gives no geometry; scroll what we can.
-      return null;
-    }
-  }
-
-  /**
-   * An element's distance from the top of the document its own window scrolls.
-   *
-   * @param {Element} element - the element to measure
-   * @param {Window} win - the window whose document contains the element
-   * @returns {number} the offset in px
-   */
-  function docTop(element, win) {
-    return element.getBoundingClientRect().top + win.scrollY;
-  }
-
-  /**
-   * The section's toggle, in the document coordinates of the window that scrolls it -
-   * this page's document when standalone, the host page's document when embedded, where
-   * the section's own offset has to be added to the frame's.
-   *
-   * @param {Element} anchor - the toggle label inside this page
-   * @returns {number} the offset in px, in the scrolling window's document
-   */
-  function anchorTop(anchor) {
-    let top = docTop(anchor, window);
-    const frame = frameElement();
-    if (frame !== null) {top += docTop(frame, parent.window);}
-    return top;
-  }
-
-  /**
-   * The height of the scrolling window's viewport, page zoom included.
-   *
-   * @returns {number} the height in px
-   */
-  function viewportHeight() {
-    const win = scroller();
-    return win.visualViewport ? win.visualViewport.height : win.innerHeight;
-  }
-
-  /**
-   * How far the scrolling window can be taken at the moment.
-   *
-   * @returns {number} the largest scroll offset in px
-   */
-  function maxScroll() {
-    const win = scroller();
-    const doc = win.document.documentElement;
-    return Math.max(0, doc.scrollHeight - win.innerHeight);
-  }
-
-  /**
-   * Scrolls to the target, waiting out the host page's iframe resize when the target
-   * is past what the page can currently reach. Scrolling to a clamped offset and then
-   * leaving it there is what makes an expansion below the fold look like a failure to
-   * scroll at all.
-   *
-   * @param {number} target - the scroll offset to reach, in px
-   * @param {number} attempts - how many waits remain
-   * @returns {void}
-   */
-  function scrollToTarget(target, attempts) {
-    if (target > maxScroll() && attempts > 0) {
-      setTimeout(() => {scrollToTarget(target, attempts - 1);}, RESIZE_WAIT_MS);
-      return;
-    }
-    scroller().scrollTo({top: target, behavior: "smooth"});
-  }
+  const viewport = createSectionViewport(isIframed);
 
   /**
    * Records the scroll offsets of this window and, when embedded, the host page as
@@ -220,18 +136,6 @@ import {preferFreshOffset} from "./sectionOffset.js";
   }
 
   /**
-   * Runs the callback once the expansion has been laid out. The collapse is plain
-   * display:none in the themes, so the layout is settled on the next frame; the wait
-   * is what lets that frame paint before the section is measured.
-   *
-   * @param {Function} callback - the function to invoke
-   * @returns {void}
-   */
-  function runAfterLayout(callback) {
-    requestAnimationFrame(() => {requestAnimationFrame(callback);});
-  }
-
-  /**
    * Finds the toggle checkbox a pointer-down was made on, whether the pointer hit the
    * hidden input itself or the label that stands in for it.
    *
@@ -283,14 +187,16 @@ import {preferFreshOffset} from "./sectionOffset.js";
     const key = box.id || box.name;
     if (box.checked) {
       saveScroll(key);
-      runAfterLayout(() => {
+      viewport.afterLayout(() => {
         const anchor = section.querySelector(".toggleview") || box;
-        const target = sectionScrollTarget(anchorTop(anchor), section.getBoundingClientRect().height,
-                                           viewportHeight(), scroller().scrollY, TOP_MARGIN);
-        if (target !== null) {scrollToTarget(target, RESIZE_WAIT_ATTEMPTS);}
+        const target = sectionScrollTarget(viewport.anchorTop(anchor),
+                                           section.getBoundingClientRect().height,
+                                           viewport.viewportHeight(), viewport.scroller().scrollY,
+                                           TOP_MARGIN);
+        if (target !== null) {viewport.scrollToTarget(target, RESIZE_WAIT_ATTEMPTS, RESIZE_WAIT_MS);}
       });
     } else {
-      runAfterLayout(() => {restoreScroll(key);});
+      viewport.afterLayout(() => {restoreScroll(key);});
     }
   }
 

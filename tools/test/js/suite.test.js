@@ -10,6 +10,7 @@
 
 import "./pure/uiLogic.test.js";
 import "./pure/toggleSections.test.js";
+import "./dom/toggleConfigs.test.js";
 import "./pure/sectionRestore.test.js";
 import "./pure/sectionOffset.test.js";
 import "./pure/routerControlState.test.js";

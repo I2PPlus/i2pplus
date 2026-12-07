@@ -28,6 +28,9 @@ const repoRoot = join(here, "..", "..", "..", "..");
 const JS_DIR = join(repoRoot, "apps", "i2psnark", "res", "js");
 const EMITTER_SOURCES = [
   join(repoRoot, "apps", "i2psnark", "java", "src", "org", "klomp", "snark", "web", "I2PSnarkServlet.java"),
+  // the /configure page emits its own script tag, and its panels' toggles are modules too
+  join(repoRoot, "apps", "i2psnark", "java", "src", "org", "klomp", "snark", "web",
+       "I2PSnarkConfigure.java"),
   join(repoRoot, "apps", "i2psnark", "standalone-index.html")
 ];
 

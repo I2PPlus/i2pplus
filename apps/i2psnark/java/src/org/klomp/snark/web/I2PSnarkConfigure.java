@@ -840,7 +840,8 @@ class I2PSnarkConfigure {
             "</td></tr>" + spacer +
             "</table>\n</div>\n</div></form>\n" +
             noscript +
-            "<script src=\"" + srv.resourcePath() + "js/toggleConfigs.js?" + CoreVersion.VERSION + "\"></script>\n";
+            "<script src=\"" + srv.resourcePath() + "js/toggleConfigs.js?" + CoreVersion.VERSION +
+            "\" type=module></script>\n";
 
         buf.append(buttons);
         out.append(buf);
