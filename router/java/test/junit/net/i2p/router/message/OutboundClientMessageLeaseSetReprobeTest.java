@@ -137,7 +137,7 @@ public class OutboundClientMessageLeaseSetReprobeTest {
         String body = new String(java.nio.file.Files.readAllBytes(src.toPath()), "UTF-8");
         String call = "if (leaseSetReprobeWanted(recentlyValid, isLocalDest)) {";
         int gate = body.indexOf(call);
-        int claim = body.indexOf("Re-probing with negative cache cleared");
+        int claim = body.indexOf("Re-probing with the negative cache cleared");
         int branchEnd = body.indexOf("\n            }", gate);
         assertTrue("the re-probe branch must consult the rule", gate >= 0);
         assertTrue("the re-probe line must sit inside the guarded branch",

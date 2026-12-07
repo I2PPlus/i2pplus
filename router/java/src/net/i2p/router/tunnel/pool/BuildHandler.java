@@ -1139,8 +1139,11 @@ public class BuildHandler implements Runnable {
                     TunnelPeerSelector._peerCooldowns.put(peer, _context.clock().now());
                     _context.messageHistory().tunnelParticipantRejected(peer, "peer rejected after " + rtt + " with " + howBad + ": " + cfg.toString());
                     if (_log.shouldInfo()) {
+                        // The reason is the finding, so it leads; the message ID
+                        // is a 10-digit correlation handle and it pushed the
+                        // reason past the end of the line.
                         _log.info("Received reply from [" + peer.toShortBase64() + "] -> Request rejected" +
-                                  " * MsgID: " + msg.getUniqueId() + " * Reason: " + reason);
+                                  " * Reason: " + reason + "\n* MsgID: " + msg.getUniqueId());
                     }
                 }
             }

@@ -66,7 +66,7 @@ public class OutboundClientMessageLogCadenceTest {
      */
     private static final String[] CONDITIONS = {"leaseset-current", "leaseset-local",
                                                 "leaseset-local-mint-gap", "leaseset-hold",
-                                                "leaseset-sent-recently", "leaseset-store-rejected",
+                                                "leaseset-sent-recently", "leaseset-lookup-failed",
                                                 "leaseset-unacked-resend", "leaseset-cache-add",
                                                 "lease-cache-hit", "lease-cache-add",
                                                 "lease-cache-expired", "window",

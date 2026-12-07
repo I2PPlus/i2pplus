@@ -826,9 +826,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             // path takes this shortcut.
             if (!isLocalDest && !recentlyValid && kndf.peekNegativeCached(toHash)) {
                 getContext().statManager().addRateData("client.leaseSetSkipNegCache", 1);
-                if (_log.shouldInfo()) {
-                    _log.info("Skipping send to " + _toString + " -> LeaseSet negatively cached");
-                }
+                // No row here - the failed-lookup job reports this refusal below,
+                // worded from the fast-fail code, and the pair wrote 5,616 rows
+                // in 92 minutes, 10% of everything the router logged.
                 // Fail job sees _leaseSetLookupBegin == 0 and will not record
                 // leaseSetFailedRemoteTime; permanent negatives still map to
                 // UNSUPPORTED_ENCRYPTION inside the fail job.
@@ -845,9 +845,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             // them for one destination in 133 minutes.
             if (!isLocalDest && storeRejectedOnAnyNetDb(kndf, getContext().netDb(), toHash)) {
                 getContext().statManager().addRateData("client.leaseSetSkipStoreReject", 1);
-                _log.infoThrottled(debugKey(_toString, "leaseset-store-rejected"),
-                                   "Skipping send to " + _toString +
-                                   " -> LeaseSet rejected by store validation");
+                // No row here either - the failed-lookup job below names this
+                // gate from the same fast-fail code, once per destination.
                 _leaseSetFastFail = KademliaNetworkDatabaseFacade.LOOKUP_FAILED_STORE_REJECTED;
                 LookupLeaseSetFailedJob failed = new LookupLeaseSetFailedJob(getContext());
                 getContext().jobQueue().addJob(failed);
@@ -1700,14 +1699,21 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 cause = MessageStatusMessage.STATUS_SEND_FAILURE_UNSUPPORTED_ENCRYPTION;
             } else {
                 if (_log.shouldInfo()) {
+                    // One row per destination per minute: a destination held in
+                    // the negative cache writes this once per message aimed at
+                    // it, and 2,808 rows in 92 minutes came from a handful of
+                    // them. The gate is named from the fast-fail code, so the
+                    // reason cannot drift from the branch that refused the send.
                     if (_leaseSetLookupBegin > 0) {
-                        _log.info("LeaseSet lookup failed for " + _toString +
-                                  " -> " + fastFailText() +
-                                  " * Elapsed: " + DataHelper.formatDuration(lookupTime));
+                        _log.infoThrottled(debugKey(_toString, "leaseset-lookup-failed"),
+                                           "LeaseSet lookup failed for " + _toString +
+                                           " -> " + fastFailText() +
+                                           " * Elapsed: " + DataHelper.formatDuration(lookupTime));
                     } else {
                         // No search ran at all, so a duration would be nonsense.
-                        _log.info("LeaseSet lookup skipped for " + _toString +
-                                  " -> " + fastFailText());
+                        _log.infoThrottled(debugKey(_toString, "leaseset-lookup-failed"),
+                                           "LeaseSet lookup skipped for " + _toString +
+                                           " -> " + fastFailText());
                     }
                 }
                 cause = MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET;

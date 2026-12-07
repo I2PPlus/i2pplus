@@ -700,12 +700,17 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 _banLogger.logBan(h, ipPort, "Too many introducers", 4 * 60 * 60 * 1000L, ri);
             }
             if (ban && _log.shouldWarn() && !isBanned) {
-                _log.warn("Banning for 4h and disconnecting from Router [" +
-                          h.toShortBase64() + "] -> More than " +
-                          UDPAddress.MAX_INTRODUCERS + " introducers");
+                // One row per minute, not per newly banned peer: 357 peers hit
+                // this limit in 92 minutes, and every one of them is already in
+                // the ban log file with hash, IP:port and the 4h duration.
+                _log.warnThrottled("introducer-ban",
+                                   "Banning for 4h and disconnecting from Router [" +
+                                   h.toShortBase64() + "] -> More than " +
+                                   UDPAddress.MAX_INTRODUCERS + " introducers");
             } else if (!ban && _log.shouldInfo()) {
-                _log.info("Disconnecting from Router [" + h.toShortBase64() +
-                          "] -> More than " + UDPAddress.MAX_INTRODUCERS + " introducers");
+                _log.infoThrottled("introducer-drop",
+                                   "Disconnecting from Router [" + h.toShortBase64() +
+                                   "] -> More than " + UDPAddress.MAX_INTRODUCERS + " introducers");
             }
             _context.commSystem().forceDisconnect(h, "Too many introducers");
             throw new RIException("Too many introducers: " + h, REASON_BANNED);

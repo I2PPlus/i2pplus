@@ -8656,11 +8656,15 @@ public class TunnelPool {
             }
             if (_log.shouldInfo()) {
                 String boost = _consecutiveEmergencies > 0 ? " * Boosted by " + _consecutiveEmergencies : "";
-                _log.info(toString() + " -> Proactively building " + needed +
-                          " replacements" + boost +
-                          "\n* Safe: " + stats.safeActive + " (" + countHealthySafe(stats) + " healthy)" +
-                          " * Expiring: " + stats.nearExpiry + " * Failing: " + stats.failingCount +
-                          " * Deficit: " + deficit + " * In progress: " + currentInProgress);
+                // One row per pool per minute: every build pass that finds a
+                // deficit wrote one, 361 rows in 92 minutes, while the pool
+                // tally on the second line barely moved between passes.
+                _log.infoThrottled("pool-proactive-" + toString(),
+                                   toString() + " -> Proactively building " + needed +
+                                   " replacements" + boost +
+                                   "\n* Safe: " + stats.safeActive + " (" + countHealthySafe(stats) + " healthy)" +
+                                   " * Expiring: " + stats.nearExpiry + " * Failing: " + stats.failingCount +
+                                   " * Deficit: " + deficit + " * In progress: " + currentInProgress);
             }
             _lastDeficitBuildTime = now;
             // Collapsed pools (zero safe, tunnels expiring) are effectively

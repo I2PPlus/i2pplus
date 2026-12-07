@@ -476,9 +476,13 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     public void gotTermination(int reason, long count) {
         boolean atLimits = reason == REASON_LIMITS;
         if (_log.shouldWarn())
+            // The peer and the reason on the first line, the state and the
+            // backoff on the next - all four values on one line ran to 139
+            // characters and the reader lost the reason in the middle of it.
             _log.warn("[SSU] Received TERMINATION block -> " + SSU2Util.terminationCodeToString(reason)
-                      + " * " + toShortString()
-                      + (count > 0 ? " * Destroyed sessions: " + count : "")
+                      + " * Router [" + _remotePeer.getHash().toShortBase64() + "]"
+                      + (count > 0 ? "\n* Destroyed sessions: " + count : "")
+                      + "\n* State: " + stateWords(_currentState)
                       + (atLimits ? " * Retry in: " +
                          DataHelper.formatDuration(EstablishmentManager.LIMITS_BACKOFF_MS) : ""));
         // this sets the state to FAILED

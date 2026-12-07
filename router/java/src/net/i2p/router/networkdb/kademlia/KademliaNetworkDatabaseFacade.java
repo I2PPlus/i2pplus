@@ -2305,7 +2305,10 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 }
             }
             if (_log.shouldInfo() && count > 0) {
-                _log.info("Batch processed " + count + " LeaseSet republishes");
+                // Queued, not done - the jobs run behind a staggered start. One
+                // row a minute: this pass runs every 10s and wrote 561 rows in
+                // 92 minutes, and netDb.republishLeaseSetCount carries the total.
+                _log.infoThrottled("republish-batch", "Queued " + count + " LeaseSet republishes");
             }
         }
     }
@@ -3180,9 +3183,13 @@ return false;
             if (!_context.banlist().isBanlisted(h)) {
                 boolean isFF = isFloodfillCaps(caps);
                 String ipPort = TransportImpl.getRouterIPPort(routerInfo);
-                if (_log.shouldInfo()) {
-                    _log.info("Banning Router [" + routerId + "] -> X tier and G Cap (probable botnet participant)");
-                }
+                // One line per ban put 284 rows in a 28-minute window. The full
+                // record - hash, IP:port, caps, country - is in the ban log
+                // file already, so the console gets one ban a minute and the
+                // file keeps all of them.
+                _log.warnThrottled("xg-ban", "Banning " + (isFF ? "Floodfill" : "Router") +
+                                             " [" + routerId + "] -> XG, probably a botnet" +
+                                             " participant (unlimited bandwidth, no tunnels)");
                 _banLogger.logBan(h, ipPort, "XG " + (isFF ? "Floodfill" : "Router") + " (probable botnet participant)", 60*60*1000L, routerInfo);
                 _context.banlist().banlistRouter(h, "XG " + (isFF ? "Floodfill" : "Router"), null, null, _context.clock().now() + 60*60*1000);
             }
@@ -3210,8 +3217,8 @@ return false;
                 String reason = version != null ? "LU Router (" + version + ")" : "LU Router";
                 // One line per ban put 3,467 warnings in a 24-minute window. The
                 // full record - hash, IP:port, caps, version, country - is in the
-                // ban log file already, so the console gets the first ban and then
-                // one line a minute carrying how many were collapsed.
+                // ban log file already, so the console gets one ban a minute and
+                // the file keeps all of them.
                 _log.warnThrottled("lu-ban", "Banning Router [" + routerId +
                                              "] -> Low bandwidth tier and unreachable" +
                                              (version != null ? " * Version: " + version : ""));
@@ -4759,10 +4766,13 @@ return false;
         }
         // One line for the pass, with the totals the per-entry DEBUG lines
         // add up to: a tracked destination is refreshed every cycle, so one
-        // row each is tens of rows an hour saying nothing new.
+        // row each is tens of rows an hour saying nothing new. The pass itself
+        // runs every 12s, which wrote 443 rows in 92 minutes - the throttle
+        // keeps one a minute.
         if (_log.shouldInfo() && (removed > 0 || processed > 0)) {
-            _log.info("Client LeaseSet refresh -> Refreshed " + processed +
-                      " * Removed " + removed + " * Tracked " + _clientLeaseSetAccessTime.size());
+            _log.infoThrottled("lease-set-refresh",
+                               "Client LeaseSet refresh -> Refreshed " + processed +
+                               " * Removed " + removed + " * Tracked " + _clientLeaseSetAccessTime.size());
         }
     }
 
