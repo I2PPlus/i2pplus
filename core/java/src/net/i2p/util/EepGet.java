@@ -167,6 +167,22 @@ public class EepGet {
     protected String _cacheControl;
     /** Accept-Ranges header value from the response. */
     protected String _acceptRanges;
+    /**
+     * Bytes to ask for per request when fetching in chunks, 0 to ask for the
+     * whole remainder. Set from -R on the command line.
+     *
+     * @since 0.9.72+
+     */
+    protected long _chunkBytes;
+
+    /**
+     * The whole length of the file being fetched, as the last response stated it -
+     * from Content-Range on a 206 or Content-Length on a 200. Negative until a
+     * response gives one, which is also the case for a chunked body with no total.
+     *
+     * @since 0.9.72+
+     */
+    protected long _totalBytesKnown = -1;
     /** Vary header value from the response. */
     protected String _vary;
     /** Expires header value from the response. */
@@ -591,11 +607,12 @@ public class EepGet {
         List<String> extra = null;
         String username = null;
         String password = null;
+        long chunkSize = 0;
         boolean error = false;
         //
         // note: if you add options, please update installer/resources/man/eepget.1
         //
-        Getopt g = new Getopt("eepget", args, "p:cn:t:e:o:m:l:h:u:x:");
+        Getopt g = new Getopt("eepget", args, "p:cn:t:e:o:m:l:h:u:x:R:");
         try {
             int c;
             while ((c = g.getopt()) != -1) {
@@ -668,6 +685,14 @@ public class EepGet {
                         password = g.getOptarg();
                         break;
 
+                    case 'R':
+                        chunkSize = parseChunkSize(g.getOptarg());
+                        if (chunkSize <= 0) {
+                            System.err.println("Invalid chunk size: " + g.getOptarg());
+                            error = true;
+                        }
+                        break;
+
                     case '?':
                     case ':':
                     default:
@@ -703,6 +728,7 @@ public class EepGet {
         } else {
             get = new EepGet(I2PAppContext.getGlobalContext(), true, proxyHost, proxyPort, numRetries, saveAs, url, true, etag);
         }
+        get._chunkBytes = chunkSize;
         if (extra != null) {
             for (int i = 0; i < extra.size(); i += 2) {
                 get.addHeader(extra.get(i), extra.get(i + 1));
@@ -838,7 +864,9 @@ public class EepGet {
             "  -t <value>           inactivity timeout in seconds (default "
                                + (DEFAULT_INACTIVITY_TIMEOUT / 1000) + ")\n" +
             "  -u <value>           proxy username\n" +
-            "  -x <value>           proxy password\n";
+            "  -x <value>           proxy password\n" +
+            "  -R <bytes>           fetch in chunks of this size, e.g. 16m, so a\n" +
+            "                         stalled attempt costs one chunk, not the file\n";
     }
 
     /**
@@ -1051,6 +1079,97 @@ public class EepGet {
     static String transferFailureRow(long onDisk, long bytesRemaining) {
         return bytesRemaining >= 0 ? " • On disk: " + onDisk + " bytes * Missing: " + bytesRemaining + " bytes"
                                    : " • On disk: " + onDisk + " bytes";
+    }
+
+    /**
+     * The Range header value for one fetch: from the bytes already on disk, and
+     * at most one chunk long when chunking is on.
+     * <p>A large transfer over I2P fails in the middle, not at the start - the
+     * measured case lost a 185 MB file at 30 MB in, then again at 130 MB. Asking
+     * for one chunk at a time bounds what one stalled attempt costs, and every
+     * chunk is on disk before the next is asked for, so the transfer cannot lose
+     * ground it has already paid for.
+     *
+     * @param offset bytes already on disk, 0 for a fresh fetch
+     * @param chunkBytes bytes per request, or 0 to ask for everything left
+     * @return the header value, e.g. {@code bytes=93424950-110202165} or
+     *         {@code bytes=93424950-}
+     * @since 0.9.72+
+     */
+    static String rangeHeaderValue(long offset, long chunkBytes) {
+        StringBuilder buf = new StringBuilder(32);
+        buf.append("bytes=").append(offset);
+        if (chunkBytes > 0) {
+            buf.append('-').append(chunkEnd(offset, chunkBytes));
+        } else {
+            buf.append('-');
+        }
+        return buf.toString();
+    }
+
+    /**
+     * The last byte of a chunk, capped at {@link Long#MAX_VALUE} so a chunk size
+     * near the ceiling cannot wrap the end below the start.
+     *
+     * @param offset bytes already on disk
+     * @param chunkBytes bytes in this chunk, &gt; 0
+     * @return the inclusive end offset of the range
+     * @since 0.9.72+
+     */
+    static long chunkEnd(long offset, long chunkBytes) {
+        if (chunkBytes <= 0) {return -1;}
+        return offset > Long.MAX_VALUE - chunkBytes ? Long.MAX_VALUE : offset + chunkBytes - 1;
+    }
+
+    /**
+     * Whether a finished body is only one chunk of the file, so the fetch should
+     * ask for the next one instead of declaring the transfer done.
+     * <p>A chunk boundary is not a failed attempt: it must not consume the retry
+     * budget or arm the backoff, or a 185 MB file fetched in 16 MB pieces would
+     * give up on its tenth piece for want of retries.
+     *
+     * @param chunkBytes the chunk size in effect, 0 when chunking is off
+     * @param failed whether this attempt ended in failure
+     * @param totalBytes the file's whole length as the server stated it, negative
+     *                   when no response gave one - then no further chunk is asked for
+     * @param onDisk bytes on disk when this body ended
+     * @param wroteBytes whether this attempt wrote any bytes at all, false when a
+     *                   chunk asked for data and got none, which is a stall, not a boundary
+     * @return true to fetch another chunk immediately, with no retry counted
+     * @since 0.9.72+
+     */
+    static boolean chunkContinues(long chunkBytes, boolean failed, long totalBytes, long onDisk,
+                                  boolean wroteBytes) {
+        return chunkBytes > 0 && !failed && wroteBytes && totalBytes >= 0 && onDisk < totalBytes;
+    }
+
+    /**
+     * Parse a chunk size from the command line: a byte count, optionally suffixed
+     * with k or m (1024 / 1024*1024).
+     *
+     * @param text the option argument, e.g. {@code 16m} or {@code 4194304}
+     * @return the size in bytes, or -1 if the text is not a usable size
+     * @since 0.9.72+
+     */
+    static long parseChunkSize(String text) {
+        if (text == null) {return -1;}
+        String s = text.trim().toLowerCase(Locale.US);
+        if (s.isEmpty()) {return -1;}
+        long mult = 1;
+        char last = s.charAt(s.length() - 1);
+        if (last == 'k') {
+            mult = 1024L;
+            s = s.substring(0, s.length() - 1);
+        } else if (last == 'm') {
+            mult = 1024L * 1024L;
+            s = s.substring(0, s.length() - 1);
+        }
+        try {
+            long val = Long.parseLong(s.trim());
+            return val > 0 ? val * mult : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     /** Marker glyph that leads the progress line, and its ASCII stand-in. */
@@ -1728,6 +1847,7 @@ public class EepGet {
         _unproductiveAttempts = 0;
         _bytesTransferred = 0;
         _notModified = false;
+        _totalBytesKnown = -1;
         _redirects.set(0);
         final int fetchGeneration = ++_fetchGeneration;
         final long fetchStartMs = System.currentTimeMillis();
@@ -1777,10 +1897,24 @@ public class EepGet {
             try {
                 for (int i = 0; i < _listeners.size(); i++)
                     _listeners.get(i).attempting(_url);
+                long chunkStartBytes = _alreadyTransferred;
                 sendRequest(timeout);
                 if (timeout != null)
                     timeout.resetTimer();
                 doFetch(timeout);
+                if (chunkContinues(_chunkBytes, _transferFailed, _totalBytesKnown,
+                                   _alreadyTransferred, _alreadyTransferred > chunkStartBytes)) {
+                    // One piece landed; ask for the next from the new file offset.
+                    // A chunk boundary is not a failed attempt, so it costs no
+                    // retry and no backoff wait.
+                    if (_log.shouldDebug()) {
+                        _log.debug("[Eepget] Chunk complete on " + urlLabel(_url) +
+                                   " -> Asking for the next" +
+                                   "\n* On disk: " + _alreadyTransferred +
+                                   " bytes * Total: " + _totalBytesKnown + " bytes");
+                    }
+                    continue;
+                }
                 if (!_transferFailed)
                     return true;
                 break;
@@ -2145,6 +2279,17 @@ public class EepGet {
 
         if (_log.shouldDebug())
             _log.debug("[Eepget] Headers read completely -> Request: " + redactedUrl(_url));
+
+        // Chunking needs the file's whole length to know when to stop asking for
+        // pieces; the 206's own Content-Length only covers the piece.
+        if (_chunkBytes > 0) {
+            ContentRange cr = parseContentRange(_contentRange);
+            if (cr != null && cr.total >= 0) {
+                _totalBytesKnown = cr.total;
+            } else if (_responseCode == 200 && _bytesRemaining >= 0) {
+                _totalBytesKnown = _alreadyTransferred + _bytesRemaining;
+            }
+        }
 
         boolean strictSize = (_bytesRemaining >= 0);
 
@@ -3380,10 +3525,11 @@ public class EepGet {
         // Don't resume after a transparently-gunzipped response: the stored bytes are
         // decompressed, so appending at a compressed byte offset would corrupt the file.
         // (A .gz/.tgz download is stored raw, so resume stays valid there.)
-        if (_alreadyTransferred > 0 && !_isGzippedResponse) {
-            buf.append("Range: bytes=");
-            buf.append(_alreadyTransferred);
-            buf.append("-\r\n");
+        if ((_alreadyTransferred > 0 || _chunkBytes > 0) && !_isGzippedResponse) {
+            // Chunking asks for a piece even at offset 0, so a stalled attempt
+            // costs one piece rather than the whole remainder.
+            buf.append("Range: ").append(rangeHeaderValue(_alreadyTransferred, _chunkBytes))
+               .append("\r\n");
         }
         if (!_allowCaching) {
             buf.append("Cache-Control: no-cache\r\n" +
