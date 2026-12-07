@@ -345,6 +345,37 @@ public class BuildExecutor implements Runnable {
     /** Timed-out builds counted in the window. */
     private final AtomicInteger _buildTimeoutCount = new AtomicInteger();
     /**
+     * Credits of "open session, no answer" per peer at the hop the request was
+     * dispatched to, since the last tally row. The classification is the dominant
+     * build failure on a live router - 8,367 of 10,492 client expiries in seven
+     * hours on 2026-12-07 - and it is deliberately not punished on a single event
+     * ({@link #shouldChargeGhostMark}), so nothing in the tree could say whether
+     * those failures sit on many peers or on a few. This map is the measurement
+     * that has to exist before any penalty is justified, and it is cleared with
+     * each row, so it cannot grow.
+     *
+     * @see #silentHopTallyLine
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, AtomicInteger> _silentHopPeers = new ConcurrentHashMap<>();
+    /** Total credits in {@link #_silentHopPeers} since the last tally row. */
+    private final AtomicInteger _silentHopCredits = new AtomicInteger();
+    /**
+     * Credits to collect before one tally row. At the measured rate of about 20 a
+     * minute this is one row every ten minutes - enough to name the peers without
+     * one INFO line per expiry, which is the 110-a-minute mistake the LeaseSet
+     * drop row just made.
+     *
+     * @since 0.9.72+
+     */
+    static final int SILENT_HOP_TALLY = 200;
+    /**
+     * Peers named in one tally row.
+     *
+     * @since 0.9.72+
+     */
+    static final int SILENT_HOP_TOP_PEERS = 5;
+    /**
      * Sliding window of recent first-hop outcomes, the same shape as
      * {@link #_buildResults} but with its own membership, since the first-hop
      * timeout counts a different set of results than the build timeout does.
@@ -2773,12 +2804,102 @@ public class BuildExecutor implements Runnable {
      */
     private void noteExpiredHopAttribution(TunnelCreatorConfig cfg) {
         int length = cfg.getLength();
+        Hash contacted = BuildRequestor.getBuildRequestPeer(cfg);
         for (int hop = 0; hop < length; hop++) {
             String classification = classifyHopAt(cfg, hop);
             if (!BuildHopAttribution.isPeerFailure(hop, classification)) {continue;}
             _context.statManager().addRateData(
                 BuildHopAttribution.statName(hop, classification), 1);
+            if (countsTowardSilentHopTally(contacted != null && contacted.equals(cfg.getPeer(hop)),
+                                           classification)) {
+                creditSilentHopPeer(contacted);
+            }
         }
+    }
+
+    /**
+     * Pure decision: does this expired hop credit the peer it was dispatched to in
+     * the silence tally?
+     * <p>Only the contacted hop is credited: no other hop may have seen the request,
+     * and only the classification {@link #HOP_ESTABLISHED_SILENT established, silent}
+     * is the ambiguous, dominant class the tally exists to characterise - the other
+     * classifications already carry their own consequence.
+     *
+     * @param contactedHop true when this hop is the one the request was sent to
+     * @param classification the hop's classification from {@link #classifyExpiredHop}
+     * @return true to credit the peer
+     * @since 0.9.72+
+     */
+    static boolean countsTowardSilentHopTally(boolean contactedHop, String classification) {
+        return contactedHop && BuildHopAttribution.isEstablishedSilent(classification);
+    }
+
+    /**
+     * Credit one "open session, no answer" expiry to the peer it was sent to, and
+     * write the tally row once enough credits have accumulated.
+     *
+     * @param peer the contacted hop, non-null and not us
+     * @since 0.9.72+
+     */
+    private void creditSilentHopPeer(Hash peer) {
+        _silentHopPeers.computeIfAbsent(peer, k -> new AtomicInteger()).incrementAndGet();
+        if (_silentHopCredits.incrementAndGet() < SILENT_HOP_TALLY) {return;}
+        Map<Hash, Integer> snapshot = new HashMap<Hash, Integer>(_silentHopPeers.size());
+        for (Map.Entry<Hash, AtomicInteger> e : _silentHopPeers.entrySet()) {
+            snapshot.put(e.getKey(), Integer.valueOf(e.getValue().get()));
+        }
+        // Cleared before the row is written: the credits are a window, and a row
+        // that takes the log lock must not hold the window open behind it.
+        _silentHopPeers.clear();
+        _silentHopCredits.set(0);
+        if (_log.shouldInfo()) {
+            _log.info(silentHopTallyLine(snapshot));
+        }
+    }
+
+    /**
+     * Pure decision: the tally row for one window of "open session, no answer"
+     * expiries - the total, how many peers it spread across, and the peers that
+     * absorbed the most of it.
+     * <p>Named rather than merely counted because the total alone cannot answer the
+     * only question that matters: a failure spread over a thousand peers is the
+     * fabric, and a failure concentrated on five is a selection problem we can act
+     * on. Ordered by credits, ties broken by hash so the row is deterministic.
+     *
+     * @param credits peer to credits, non-null, may be empty
+     * @return the row, with the named peers on continuation lines when needed
+     * @since 0.9.72+
+     */
+    static String silentHopTallyLine(Map<Hash, Integer> credits) {
+        int total = 0;
+        for (Integer c : credits.values()) {total += c.intValue();}
+        List<Map.Entry<Hash, Integer>> entries =
+            new ArrayList<Map.Entry<Hash, Integer>>(credits.entrySet());
+        entries.sort(new Comparator<Map.Entry<Hash, Integer>>() {
+            public int compare(Map.Entry<Hash, Integer> a, Map.Entry<Hash, Integer> b) {
+                int d = Integer.compare(b.getValue().intValue(), a.getValue().intValue());
+                return d != 0 ? d : a.getKey().toBase64().compareTo(b.getKey().toBase64());
+            }
+        });
+        StringBuilder buf = new StringBuilder(160);
+        buf.append("Builds expired with an open session and no answer -> ")
+           .append(total).append(" credits across ").append(entries.size()).append(" peers");
+        // Length of the line being built, not of the whole entry, so the peers pack
+        // onto one continuation line rather than spending a line each.
+        int lineLen = buf.length();
+        int named = Math.min(SILENT_HOP_TOP_PEERS, entries.size());
+        for (int i = 0; i < named; i++) {
+            String seg = "[" + entries.get(i).getKey().toBase64().substring(0, 6) + "]: " +
+                         entries.get(i).getValue().intValue();
+            if (lineLen + 3 + seg.length() <= 100) {
+                buf.append(" * ").append(seg);
+                lineLen += 3 + seg.length();
+            } else {
+                buf.append("\n* ").append(seg);
+                lineLen = 3 + seg.length();
+            }
+        }
+        return buf.toString();
     }
 
     /**
