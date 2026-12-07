@@ -586,14 +586,17 @@
 <tr class=config><th>i2p.streaming.tempBanMinutes={n} <span class=plus>I2P+</span></th></tr>
 <tr><td><%=intl._t("Duration in minutes for a temporary autoban imposed on remote destinations that exceed the stream request thresholds below. Banned destinations are refused all new inbound connections for the ban period. The sweeper re-reads this value every 60 seconds, so it may be changed at runtime via the <a href=/configadvanced>Advanced Configuration page</a>. Set to 0 to disable the autoban entirely. [Default is 5 (5 minutes)]")%></td></tr>
 
+<tr class=config><th>i2p.streaming.tempBanEscalateMaxMinutes={n} <span class=plus>I2P+</span></th></tr>
+<tr><td><%=intl._t("Ceiling in minutes that a repeat autoban grows to. A destination banned again within six hours is held out for twice the previous ban, doubling from tempBanMinutes up to this value, so a destination that floods us for hours stops being banned and re-admitted every few minutes. Connection-count limits do not escalate, only the SYN flood and refusal gates. The sweeper re-reads this value every 60 seconds. Set it at or below tempBanMinutes to turn escalation off. [Default is 30 (30 minutes)]")%></td></tr>
+
 <tr class=config><th>i2p.streaming.tempBanRefusals={n} <span class=plus>I2P+</span></th></tr>
 <tr><td><%=intl._t("Maximum number of inbound SYN refusals from a single remote destination within a rolling window before the autoban is triggered. The refusal counter decays by half every 60 seconds (rather than resetting), so isolated bursts fade while sustained floods accumulate. [Default is 100]")%></td></tr>
 
 <tr class=config><th>i2p.streaming.tempBanSynBurst={n} <span class=plus>I2P+</span></th></tr>
-<tr><td><%=intl._t("Maximum number of inbound SYNs permitted from a single remote destination within the <code>tempBanSynRate</code> window before a burst strike is recorded. A first strike only logs a warning; a second strike within 60 seconds triggers the autoban. This two-strike gate lets a legitimate page-load burst through while still catching sustained connection floods that would otherwise overwhelm the refusal counter. [Default is 40]")%></td></tr>
+<tr><td><%=intl._t("Maximum number of inbound SYNs permitted from a single remote destination within the <code>tempBanSynRate</code> window before a burst strike is recorded. One strike only logs a warning; <code>tempBanStrikes</code> strikes from different burst windows within 60 seconds trigger the autoban. This multi-strike gate lets a legitimate page-load burst through while still catching sustained connection floods that would otherwise overwhelm the refusal counter. [Default is 40]")%></td></tr>
 
 <tr class=config><th>i2p.streaming.tempBanSynRate={n} <span class=plus>I2P+</span></th></tr>
-<tr><td><%=intl._t("Time window in milliseconds for the SYN burst check. If more than <code>tempBanSynBurst</code> SYNs are received from a single destination within this window, a burst strike is recorded; a second strike within 60 seconds triggers an autoban. [Default is 1000 (1 second)]")%></td></tr>
+<tr><td><%=intl._t("Time window in milliseconds for the SYN burst check. If more than <code>tempBanSynBurst</code> SYNs are received from a single destination within this window, a burst strike is recorded; <code>tempBanStrikes</code> strikes from different burst windows within 60 seconds trigger an autoban. [Default is 1000 (1 second)]")%></td></tr>
 
 <tr class=section><th>NetDb</th></tr>
 

@@ -853,6 +853,17 @@ class ConnectionManager {
     private final ConcurrentHashMap<Hash, String> _tempBanReason = new ConcurrentHashMap<>();
 
     /**
+     * Temp bans this destination has already been given inside
+     * {@link #BAN_ESCALATION_WINDOW_MS}, with when the last of them was issued.
+     * The pair is {@code {count, lastBanAt}}; it outlives the ban itself, so a
+     * peer whose 5-minute hold expired and then flooded again is escalated
+     * rather than reset. Pruned by {@link BanExpiry} once the window has passed.
+     *
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, long[]> _banHistory = new ConcurrentHashMap<>();
+
+    /**
      * Rolling refusals per destination, incremented each time the
      * MAXIMUM streams gate refuses a SYN from that dest. Empties when a
      * dest is banned or when BanExpiry clears the window.
@@ -965,6 +976,8 @@ class ConnectionManager {
      * @since 0.9.71+
      */
     private volatile long _tempBanMs = DEFAULT_TEMP_BAN_MINUTES * 60L * 1000L;
+    /** Ceiling a repeat ban doubles up to, see {@link #PROP_TEMP_BAN_ESCALATE_MAX_MINUTES}. */
+    private volatile long _tempBanMaxMs = DEFAULT_TEMP_BAN_ESCALATE_MAX_MINUTES * 60L * 1000L;
     /** Refusals that trigger a temp ban. */
     private volatile long _tempBanRefusals = DEFAULT_TEMP_BAN_REFUSALS;
 
@@ -995,6 +1008,39 @@ class ConnectionManager {
     public static final String PROP_TEMP_BAN_MINUTES = "i2p.streaming.tempBanMinutes";
     /** The default temp ban lasts 5 minutes. */
     private static final long DEFAULT_TEMP_BAN_MINUTES = 5;
+
+    /**
+     * Autoban property: the ceiling a repeat temp ban grows to inside
+     * {@link #BAN_ESCALATION_WINDOW_MS}, doubling from {@link #PROP_TEMP_BAN_MINUTES}
+     * with each further trip. Default 30 minutes; a value at or below the base
+     * turns escalation off.
+     * <p>A flat 5-minute ban does not hold out a peer that floods us for hours.
+     * Measured live on 2026-12-07 over 18 hours: two destinations took 145 of
+     * the 334 autobans this router issued - 73 and 72 bans each, one every
+     * 15 minutes - so each was banned only about a third of the time while
+     * sending 3,800 and 3,330 refused SYNs an hour. Escalation is what makes the
+     * hold outlast the flood instead of pacing it. Only the SYN-flood and
+     * refusal gates escalate; the connection-count limits, which a busy
+     * legitimate client reaches on volume alone, do not.
+     * <p>Tunable via {@code i2p.streaming.tempBanEscalateMaxMinutes}.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_TEMP_BAN_ESCALATE_MAX_MINUTES = "i2p.streaming.tempBanEscalateMaxMinutes";
+    /** Repeat bans double up to half an hour. */
+    private static final int DEFAULT_TEMP_BAN_ESCALATE_MAX_MINUTES = 30;
+
+    /**
+     * How far back a previous temp ban still counts as a repeat for the same
+     * destination.
+     * <p>Six hours: the two repeat flooders measured on 2026-12-07 banned every
+     * 15 minutes for most of a day, so a window of hours is what lets the hold
+     * climb through a long flood, while a one-off burst a day ago stays a
+     * one-off.
+     *
+     * @since 0.9.72+
+     */
+    static final long BAN_ESCALATION_WINDOW_MS = 6 * 60 * 60 * 1000L;
 
     /**
      * Autoban property: whether autoban enforcement is enabled.
@@ -1074,17 +1120,30 @@ class ConnectionManager {
      * Ban a dest for the configured duration. Idempotent; an existing longer ban
      * is left in place so repeated abuse can't shrink it. No-op when autoban is
      * disabled ({@link #PROP_AUTOBAN} 0) or the duration is 0.
+     *
      * @param h dest hash to ban
      * @param why human-readable trigger, e.g. "exceeded max 50 conns/minute"
      * @param now current clock time
+     * @param escalate whether this trigger escalates. True for the SYN-flood and
+     *                 refusal gates, whose thresholds only behaviour that looks
+     *                 abusive reaches, so a repeat inside
+     *                 {@link #BAN_ESCALATION_WINDOW_MS} is a pattern. False for
+     *                 the connection-count limits, which a busy legitimate client
+     *                 reaches on volume alone - escalating those would lock a
+     *                 proxy out for half an hour for being busy.
      * @return true if the dest is banned after this call (newly banned,
      *         extended, or already banned); false if bans are disabled
      * @since 0.9.71+
      */
-    boolean banPeer(Hash h, String why, long now) {
+    boolean banPeer(Hash h, String why, long now, boolean escalate) {
         long ms = _tempBanMs;
         if (ms <= 0 || !_autobanEnabled)
             return false;
+        int repeats = escalate ? banRepeatCount(_banHistory.get(h), now, BAN_ESCALATION_WINDOW_MS) : 0;
+        if (repeats > 0) {
+            ms = banDurationMs(ms, _tempBanMaxMs, repeats);
+            _banHistory.put(h, new long[] {repeats, now});
+        }
         Long until = Long.valueOf(now + ms);
         Long prev = _tempBanUntil.putIfAbsent(h, until);
         if (prev != null && banIsLonger(prev, until)) {
@@ -1096,7 +1155,8 @@ class ConnectionManager {
         _refusalCounter.clear(h);
         if (_log.shouldInfo())
             _log.info("Autobanning [" + h.toShortBase32() + "] for " + DataHelper.formatDuration(ms)
-                      + "\n* Reason: " + why);
+                      + "\n* Reason: " + why
+                      + (repeats > 1 ? "\n* Repeat bans: " + repeats : ""));
         return true;
     }
 
@@ -1404,6 +1464,65 @@ class ConnectionManager {
      */
     static boolean banIsLonger(Long existing, Long candidate) {
         return existing != null && candidate != null && candidate.longValue() > existing.longValue();
+    }
+
+    /**
+     * Repeat bans one destination is tracked for. Doubling from 5 minutes reaches
+     * the 30-minute ceiling on the fourth trip, so counting further changes
+     * nothing and only risks the counter running away.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_BAN_REPEATS = 8;
+
+    /**
+     * Pure decision: which temp ban this destination is on, counting the one
+     * being placed now.
+     * <p>A ban a day ago is a one-off, not a pattern, so the count restarts once
+     * {@code windowMs} has passed since the last one. Measured live on
+     * 2026-12-07: the two flooding destinations were banned 73 and 72 times in
+     * 18 hours - one every 15 minutes - and each time the hold started again at
+     * five minutes, so the ban paced the flood instead of ending it.
+     *
+     * @param history the destination's {@code {count, lastBanAt}} pair, or null
+     *                if it has never been banned
+     * @param nowMs current time in ms
+     * @param windowMs how far back an earlier ban still counts as a repeat
+     * @return the ordinal of this ban, at least 1 and at most
+     *         {@link #MAX_BAN_REPEATS}
+     * @since 0.9.72+
+     */
+    static int banRepeatCount(long[] history, long nowMs, long windowMs) {
+        if (history == null || nowMs - history[1] >= windowMs) {return 1;}
+        return (int) Math.min(MAX_BAN_REPEATS, Math.max(1, history[0]) + 1);
+    }
+
+    /**
+     * Pure decision: how long to hold a destination out, given which ban of the
+     * window it is.
+     * <p>Doubling, capped: the first hold stays the short one that lets a
+     * legitimate client's own retry succeed on the next attempt, while a peer
+     * that floods again the moment its hold expires is held out longer each
+     * time, up to the configured ceiling. A ceiling at or below the base turns
+     * escalation off, and a base of 0 means no ban at all.
+     *
+     * @param baseMs the first-offense hold in ms, 0 or less for no ban
+     * @param ceilingMs the longest hold escalation may reach
+     * @param repeats which ban this is, from {@link #banRepeatCount(long[], long, long)},
+     *                or 0 from a trigger that does not escalate - a connection-count
+     *                limit, where volume alone reaches the threshold and a busy
+     *                proxy must not be held out longer for being busy
+     * @return the hold in ms, never below {@code baseMs} unless {@code baseMs}
+     *         is not positive
+     * @since 0.9.72+
+     */
+    static long banDurationMs(long baseMs, long ceilingMs, int repeats) {
+        if (baseMs <= 0) {return 0;}
+        long ms = baseMs;
+        for (int i = 1; i < Math.max(1, repeats) && ms < ceilingMs; i++) {
+            ms = Math.min(ceilingMs, ms * 2);
+        }
+        return ms;
     }
 
     /**
@@ -1744,8 +1863,8 @@ class ConnectionManager {
         final boolean autoban = _autobanEnabled;
         long windowStart = checkSynBurst(h, now, autoban);
         if (windowStart >= 0 && noteSynBurstStrike(h, windowStart, now))
-            return banPeer(h, "exceeded max " + _synBurst + " SYNs/" + _synRateMs + "ms on inbound retransmit",
-                           now);
+            return banPeer(h, "exceeded max " + _synBurst + " SYNs/" + _synRateMs +
+                               "ms on inbound retransmit", now, true);
         return false;
     }
 
@@ -2408,7 +2527,8 @@ class ConnectionManager {
             if (!isTempBanned(fromHash, now)) {
                 long windowStart = checkSynBurst(fromHash, now, autoban);
                 if (windowStart >= 0 && noteSynBurstStrike(fromHash, windowStart, now) &&
-                    banPeer(fromHash, "exceeded max " + _synBurst + " SYNs/" + _synRateMs + "ms", now)) {
+                    banPeer(fromHash, "exceeded max " + _synBurst + " SYNs/" + _synRateMs + "ms",
+                            now, true)) {
                     // strike count reached: dump the SYN like the temp-banned drop below
                     return null;
                 }
@@ -2449,7 +2569,8 @@ class ConnectionManager {
                 // per-dest budget; promote it to an autoban so its SYNs are dropped
                 // before they can keep starving legitimate announces.
                 if (refusalThresholdMet(_refusalCounter.increment(fromHash), _tempBanRefusals))
-                    banPeer(fromHash, "exceeded max " + _tempBanRefusals + " refusals/min", _context.clock().now());
+                    banPeer(fromHash, "exceeded max " + _tempBanRefusals + " refusals/min",
+                            _context.clock().now(), true);
                 reject = true;
                 retryAfter = 120;
             } else {
@@ -3482,7 +3603,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (_dayThrottler != null && _dayThrottler.shouldThrottle(h)) {
             _context.statManager().addRateData("stream.con.throttledDay", 1);
             banPeer(h, "exceeded max " + _defaultOptions.getMaxConnsPerDay() + " conns/day",
-                    _context.clock().now());
+                    _context.clock().now(), false);
             if (_defaultOptions.getMaxConnsPerDay() <= 0)
                 return new Reason("Total daily limit of " + _defaultOptions.getMaxTotalConnsPerDay() +
                         " connections reached", 86400);
@@ -3497,7 +3618,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (_hourThrottler != null && _hourThrottler.shouldThrottle(h)) {
             _context.statManager().addRateData("stream.con.throttledHour", 1);
             banPeer(h, "exceeded max " + _defaultOptions.getMaxConnsPerHour() + " conns/hour",
-                    _context.clock().now());
+                    _context.clock().now(), false);
             if (_defaultOptions.getMaxConnsPerHour() <= 0)
                 return new Reason("total hourly limit of " + _defaultOptions.getMaxTotalConnsPerHour() +
                         " reached", 3600);
@@ -3512,7 +3633,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (_minuteThrottler != null && _minuteThrottler.shouldThrottle(h)) {
             _context.statManager().addRateData("stream.con.throttledMinute", 1);
             banPeer(h, "exceeded max " + _defaultOptions.getMaxConnsPerMinute() + " conns/min",
-                    _context.clock().now());
+                    _context.clock().now(), false);
             if (_defaultOptions.getMaxConnsPerMinute() <= 0)
                 return new Reason("Total limit of " + _defaultOptions.getMaxTotalConnsPerMinute() +
                         " connections per minute reached", 60);
@@ -3532,7 +3653,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
             // response and a log line - 11,745 of them from two destinations in
             // 133 minutes. Ban it as the per-minute throttler above does, so the
             // next SYN takes the silent temp-ban branch.
-            banPeer(h, "blocked by Tunnel Filter", _context.clock().now());
+            banPeer(h, "blocked by Tunnel Filter", _context.clock().now(), true);
             return tunnelFilterRefusal();
         }
 
@@ -4386,6 +4507,8 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
             // re-reads the property store on every validated SYN.
             _tempBanMs = _context.getProperty(PROP_TEMP_BAN_MINUTES, (int) DEFAULT_TEMP_BAN_MINUTES)
                         * 60L * 1000L;
+            _tempBanMaxMs = _context.getProperty(PROP_TEMP_BAN_ESCALATE_MAX_MINUTES,
+                                                 DEFAULT_TEMP_BAN_ESCALATE_MAX_MINUTES) * 60L * 1000L;
             _tempBanRefusals = _context.getProperty(PROP_TEMP_BAN_REFUSALS, DEFAULT_TEMP_BAN_REFUSALS);
             _synRateMs = _context.getProperty(PROP_TEMP_BAN_RATE_MS, DEFAULT_TEMP_BAN_RATE_MS);
             _synBurst = _context.getProperty(PROP_TEMP_BAN_SYN_BURST, DEFAULT_TEMP_BAN_SYN_BURST);
@@ -4411,6 +4534,15 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                 }
                 if (_log.shouldDebug() && !_tempBanUntil.isEmpty())
                     _log.debug("Temp bans: " + _tempBanUntil.size());
+            }
+            // Escalation state outlives the ban it describes - that is the whole
+            // point of it - so it ages out on its own window instead of with the
+            // hold. Once BAN_ESCALATION_WINDOW_MS has passed since a
+            // destination's last ban, its next one is a first offence again.
+            for (Map.Entry<Hash, long[]> e : _banHistory.entrySet()) {
+                long[] cur = e.getValue();
+                if (now - cur[1] >= BAN_ESCALATION_WINDOW_MS)
+                    _banHistory.remove(e.getKey(), cur);
             }
             // Drop burst-window state for dests whose window aged out, so a dest that
             // surged (but stayed under threshold) can't keep a stale entry indefinitely.

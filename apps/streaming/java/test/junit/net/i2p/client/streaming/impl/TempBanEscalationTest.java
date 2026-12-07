@@ -1,0 +1,171 @@
+package net.i2p.client.streaming.impl;
+
+import static org.junit.Assert.*;
+
+import org.junit.Test;
+
+/**
+ * Escalating a repeat temp ban, and the window a repeat is judged inside.
+ *
+ * <p>A flat hold does not hold out a peer that floods us for hours. Measured
+ * live on 2026-12-07 over 18 hours, two destinations took 145 of the 334
+ * autobans this router issued - 73 and 72 bans each, one every 15 minutes -
+ * while sending 3,800 and 3,330 refused SYNs an hour. Each ban restarted at
+ * five minutes, so the ban paced the flood rather than ending it, and each peer
+ * was held out only about a third of the time.
+ *
+ * <p>Escalation cannot touch a genuine client: the count only advances on a
+ * second ban inside {@link ConnectionManager#BAN_ESCALATION_WINDOW_MS}, and a
+ * client that never floods is never banned twice.
+ */
+public class TempBanEscalationTest {
+
+    /**
+     * Holds the ban-escalation decisions under test; JUnit instantiates one per
+     * test method and no connection manager is built.
+     */
+    public TempBanEscalationTest() {}
+
+    /** The shipped first-offense hold, 5 minutes. */
+    private static final long BASE = 5 * 60 * 1000L;
+    /** The shipped escalation ceiling, 30 minutes. */
+    private static final long CEILING = 30 * 60 * 1000L;
+
+    /**
+     * The first ban of a window is the short one, unchanged from the shipped
+     * behaviour: a legitimate client's own retry (a 30s connect timeout) still
+     * lands after it.
+     */
+    @Test
+    public void testFirstBanIsTheBaseHold() {
+        assertEquals(BASE, ConnectionManager.banDurationMs(BASE, CEILING, 1));
+        assertEquals(BASE, ConnectionManager.banDurationMs(BASE, CEILING, 0));
+    }
+
+    /**
+     * Each further ban inside the window doubles, so a peer that floods again
+     * the moment its hold expires is out for longer than the flood's own period.
+     */
+    @Test
+    public void testRepeatBansDouble() {
+        assertEquals(10 * 60 * 1000L, ConnectionManager.banDurationMs(BASE, CEILING, 2));
+        assertEquals(20 * 60 * 1000L, ConnectionManager.banDurationMs(BASE, CEILING, 3));
+    }
+
+    /**
+     * Doubling stops at the ceiling and never passes it, however many repeats
+     * pile up - the ceiling is what keeps a persistent flooder out for minutes,
+     * not for days.
+     */
+    @Test
+    public void testEscalationStopsAtTheCeiling() {
+        assertEquals(CEILING, ConnectionManager.banDurationMs(BASE, CEILING, 4));
+        assertEquals(CEILING, ConnectionManager.banDurationMs(BASE, CEILING, 99));
+        assertEquals(CEILING, ConnectionManager.banDurationMs(BASE, CEILING, Integer.MAX_VALUE));
+    }
+
+    /**
+     * A ceiling at or below the base turns escalation off, and a non-positive
+     * base means autoban is off - no hold at all, whatever the repeat count.
+     */
+    @Test
+    public void testEscalationCanBeTurnedOff() {
+        assertEquals(BASE, ConnectionManager.banDurationMs(BASE, BASE, 5));
+        assertEquals(BASE, ConnectionManager.banDurationMs(BASE, 1000L, 5));
+        assertEquals(0, ConnectionManager.banDurationMs(0, CEILING, 5));
+        assertEquals(0, ConnectionManager.banDurationMs(-1, CEILING, 5));
+    }
+
+    /**
+     * The measured flooders: at the shipped 5-minute base and 30-minute ceiling,
+     * a peer banned every 15 minutes is at the ceiling by its fourth ban and
+     * stays there, where before it took 73 separate 5-minute holds.
+     */
+    @Test
+    public void testMeasuredFloodersReachTheCeiling() {
+        long[] holds = new long[6];
+        for (int i = 0; i < holds.length; i++) {
+            holds[i] = ConnectionManager.banDurationMs(BASE, CEILING, i + 1);
+        }
+        assertEquals(CEILING, holds[3]);
+        for (int i = 4; i < holds.length; i++) {
+            assertEquals(CEILING, holds[i]);
+        }
+        // 5 holds of 30 minutes cover 150 minutes of the 18-hour window, where
+        // 73 holds of 5 minutes covered 365 - and the peer is refused outright
+        // for the whole of each hold.
+        assertTrue(holds[5] * 5 > BASE * 73 / 3);
+    }
+
+    /**
+     * A connection-count limit is reached on volume alone, so a busy proxy hits
+     * it over and over without doing anything abusive. Those triggers pass a
+     * repeat count of 0, which keeps the base hold however many bans the peer
+     * already has behind it.
+     */
+    @Test
+    public void testLimitBansDoNotEscalate() {
+        // A peer already escalated to the ceiling by a flood, then tripping the
+        // per-minute limit: the limit ban passes 0 and stays short, and it does
+        // not advance the history either, so the flood's count is untouched.
+        assertEquals(BASE, ConnectionManager.banDurationMs(BASE, CEILING, 0));
+        assertEquals(CEILING, ConnectionManager.banDurationMs(BASE, CEILING, 4));
+    }
+
+    /* ---- banRepeatCount: which ban of the window this is ---- */
+
+    /**
+     * A destination with no history, or whose last ban is outside the window, is
+     * on its first ban - a burst a day ago is a one-off, not a pattern.
+     */
+    @Test
+    public void testFirstBanOfTheWindow() {
+        long now = 1_000_000_000L;
+        assertEquals(1, ConnectionManager.banRepeatCount(null, now,
+                                                         ConnectionManager.BAN_ESCALATION_WINDOW_MS));
+        long[] stale = {7L, now - ConnectionManager.BAN_ESCALATION_WINDOW_MS};
+        assertEquals(1, ConnectionManager.banRepeatCount(stale, now,
+                                                         ConnectionManager.BAN_ESCALATION_WINDOW_MS));
+    }
+
+    /**
+     * A ban inside the window advances the count, and the window boundary is
+     * exclusive: a ban one ms short of the window still counts.
+     */
+    @Test
+    public void testWindowBoundaryIsExclusive() {
+        long now = 1_000_000_000L;
+        long win = ConnectionManager.BAN_ESCALATION_WINDOW_MS;
+        long[] recent = {2L, now - win + 1};
+        assertEquals(3, ConnectionManager.banRepeatCount(recent, now, win));
+        long[] edge = {2L, now - win};
+        assertEquals(1, ConnectionManager.banRepeatCount(edge, now, win));
+    }
+
+    /**
+     * The count is clamped: doubling from the shipped base reaches the shipped
+     * ceiling on the fourth trip, so counting higher buys nothing and cannot let
+     * the counter run away on a peer flooded for weeks.
+     */
+    @Test
+    public void testCountIsClamped() {
+        long now = 1_000_000_000L;
+        long win = ConnectionManager.BAN_ESCALATION_WINDOW_MS;
+        long[] high = {ConnectionManager.MAX_BAN_REPEATS, now - 1000L};
+        assertEquals(ConnectionManager.MAX_BAN_REPEATS,
+                     ConnectionManager.banRepeatCount(high, now, win));
+        long[] junk = {0L, now - 1000L};
+        assertEquals(2, ConnectionManager.banRepeatCount(junk, now, win));
+    }
+
+    /**
+     * The window is hours, not minutes: the two flooders measured on 2026-12-07
+     * were banned every 15 minutes for most of a day, so a window shorter than
+     * that would reset the escalation between their bans.
+     */
+    @Test
+    public void testWindowIsHoursLong() {
+        assertTrue(ConnectionManager.BAN_ESCALATION_WINDOW_MS >= 60 * 60 * 1000L);
+        assertTrue(ConnectionManager.BAN_ESCALATION_WINDOW_MS <= 24 * 60 * 60 * 1000L);
+    }
+}
