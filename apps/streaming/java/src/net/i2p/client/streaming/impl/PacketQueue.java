@@ -479,13 +479,13 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
              // router may return a second status for a message we already resolved — so
              // INFO rather than WARN to avoid flooding the log with late duplicates.
              _log.infoThrottled("statusNoConnection",
-                 "Received status (" + status + ") * MsgID: " + msgId + " on an unknown connection");
+                 "Received status (" + status + ") -> For a connection we no longer track" +
+                 "\n* MsgID: " + msgId);
              return;
          }
 
          _log.infoThrottled("statusReceived",
-                            "Received message status (" + status + ") * MsgID: " + msgId +
-                            " on " + con.shortLabel());
+                            "Received message status (" + status + ")" + statusTail(msgId, con));
 
           switch (status) {
              case MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE:
@@ -498,7 +498,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                                     "Received Best Effort Failure status (" + status + ")" +
                                     (connectPhase ? " -> Retransmit scheduled"
                                                   : " -> Left to the retransmit timer") +
-                                    " * MsgID: " + msgId + " on " + con.shortLabel());
+                                    statusTail(msgId, con));
                  _messageStatusMap.remove(id);
                  if (softFailureResendsNow(status, connectPhase)) {
                      retransmitAfterSoftFailure(con, status);
@@ -508,7 +508,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                  // Guaranteed delivery failed — message definitely not sent, trigger retransmit
                  _log.warnThrottled("statusGuaranteedFail",
                                     "Received Guaranteed Failure status (" + status + ")" +
-                                    " * MsgID: " + msgId + " on " + con.shortLabel());
+                                    statusTail(msgId, con));
                  _messageStatusMap.remove(id);
                  retransmitAfterSoftFailure(con, status);
                  break;
@@ -519,7 +519,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             // overflow in router-side I2CP queue, sent as of 0.9.29, trigger immediate retransmit
             case MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL:
                 _log.warnThrottled("statusSoftFail",
-                    "Received Soft Failure status (" + status + ") * MsgID: " + msgId + " on " + con.shortLabel());
+                    "Received Soft Failure status (" + status + ")" + statusTail(msgId, con));
                 _messageStatusMap.remove(id);
                 retransmitAfterSoftFailure(con, status);
                 break;
@@ -537,7 +537,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                 // and one destination produced 3,141 identical rows in 75 minutes.
                 _log.infoThrottled("statusNoLeaseSet-" + con.shortLabel(),
                                    "Received No LeaseSet status (" + status + ") -> Retransmit scheduled" +
-                                   " * MsgID: " + msgId + " on " + con.shortLabel());
+                                   statusTail(msgId, con));
                 _messageStatusMap.remove(id);
                 // Retransmit, but keep the outbound tunnel: the missing lease is
                 // the failure, and another tunnel reaches the same missing lease.
@@ -568,14 +568,14 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                     // a retxed SYN succeeded before the first SYN failed
                     _log.warnThrottled("statusHardFailConnected",
                                        "Received Hard Failure but Already Connected status (" +
-                                       status + ") * MsgID: " + msgId + " on " + con.shortLabel());
+                                       status + ")" + statusTail(msgId, con));
                 } else if (!con.getIsConnected() || con.getHighestAckedThrough() < 0) {
                     _log.warnThrottled("statusHardFailClosed",
                                        "Received Hard Failure but Already Closed status (" +
-                                       status + ") * MsgID: " + msgId + " on " + con.shortLabel());
+                                       status + ")" + statusTail(msgId, con));
                 } else {
                     _log.warnThrottled("statusHardFail",
-                        "Received Hard Failure status (" + status + ") * MsgID: " + msgId + " on " + con.shortLabel());
+                        "Received Hard Failure status (" + status + ")" + statusTail(msgId, con));
                     _messageStatusMap.remove(id);
                     IOException ioe = new I2PSocketException(status);
                     con.getOutputStream().streamErrorOccurred(ioe);
@@ -599,21 +599,36 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             case MessageStatusMessage.STATUS_SEND_GUARANTEED_SUCCESS:
             case MessageStatusMessage.STATUS_SEND_SUCCESS_LOCAL:
                 _log.infoThrottled("statusSuccess",
-                    "Received Success status (" + status + ") * MsgID: " + msgId + " on " + con.shortLabel());
+                    "Received Success status (" + status + ")" + statusTail(msgId, con));
                 _messageStatusMap.remove(id);
                 break;
 
             case MessageStatusMessage.STATUS_SEND_ACCEPTED:
                 _log.infoThrottled("statusAccepted",
-                    "Received Accept status (" + status + ") * MsgID: " + msgId + " on " + con.shortLabel());
+                    "Received Accept status (" + status + ")" + statusTail(msgId, con));
                 break;
 
             default:
                 _log.warnThrottled("statusUnknown",
-                    "Received UNKNOWN status (" + status + ") * MsgID: " + msgId + " on " + con.shortLabel());
+                    "Received UNKNOWN status (" + status + ")" + statusTail(msgId, con));
                 _messageStatusMap.remove(id);
                 break;
         }
+    }
+
+    /**
+     * The tail every status row carries: the message ID and the connection the
+     * status arrived for, on one continuation line. Joined to the sentence with
+     * {@code " on "} they read as a broken segment - "on From: [x] * To: [y]" -
+     * and pushed the outcome past the end of the line.
+     *
+     * @param msgId the message the router reported on
+     * @param con the connection the status belongs to, never null
+     * @return a continuation line starting with the {@code \n* } marker, never null
+     * @since 0.9.72+
+     */
+    static String statusTail(long msgId, Connection con) {
+        return "\n* MsgID: " + msgId + " * " + con.shortLabel();
     }
 
     /**
