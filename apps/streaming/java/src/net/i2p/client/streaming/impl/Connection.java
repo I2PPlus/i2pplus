@@ -6628,7 +6628,7 @@ class Connection {
                     if (_log.shouldInfo()) {
                         long now = _context.clock().now();
                         _log.info(shortLabel() + " -> Closing inactive connection " +
-                                  " * Timeout: " + DataHelper.formatDuration(_options.getInactivityTimeout()) +
+                                  "\n* Timeout: " + DataHelper.formatDuration(_options.getInactivityTimeout()) +
                                   " * Last sent: " + DataHelper.formatDuration(now - _lastSendTime) +
                                   " * Last received: " + DataHelper.formatDuration(now - _lastReceivedOn));
                     }
@@ -8031,7 +8031,7 @@ synchronized boolean checkRetransmitStall() {
                         // fast resend per NACK, so the burst is collapsed to one row
                         // per connection per minute with the count beside it.
                         _log.infoThrottled("fast-resend-" + shortLabel(),
-                                           shortLabel() + " -> Fast resend queued * Next in: " +
+                                           shortLabel() + " -> Fast resend queued\n* Next in: " +
                                            DataHelper.formatDuration(timeout) +
                                            " * Active resends: " + _activeResends.get() +
                                            _packet.formatAsString(false));
