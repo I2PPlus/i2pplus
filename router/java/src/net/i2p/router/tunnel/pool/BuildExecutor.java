@@ -1032,6 +1032,18 @@ public class BuildExecutor implements Runnable {
      */
     static void registerStats(StatManager stats) {
         stats.createRequiredRateStat("tunnel.buildFailFirstHop", "OB tunnel build failures (can't contact 1st hop)", "Tunnels", RATES);
+        // P-9's open question: is an unanswered build a hop that ignored us, or a
+        // request that never left our queue because a transport handshake to that
+        // hop was running? preConnectTo() starts that handshake, and the 60s
+        // outbound-message expiry can outlast a 10-28s build deadline, so the
+        // build would be abandoned while its request sat behind the handshake.
+        // Counted at dispatch, direct sends only - a request routed through an
+        // exploratory tunnel never waits on a handshake and is not counted. Read
+        // beside tunnel.buildRequestTime (4,700 builds an hour, 63% answered), it
+        // is the share of builds handed to the transport with no session running.
+        stats.createRequiredRateStat("tunnel.buildDispatchNoSession",
+                                     "Build requests sent direct with no session to the contacted hop",
+                                     "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildClientExpire", "No response to a client tunnel build request", "Tunnels [Participating]", RATES);
         stats.createRequiredRateStat("tunnel.buildClientReject", "Response time for a client tunnel build rejection (ms)", "Tunnels [Participating]", RATES);
         stats.createRequiredRateStat("tunnel.buildClientSuccess", "Response time for a successful client tunnel build (ms)", "Tunnels [Participating]", RATES);

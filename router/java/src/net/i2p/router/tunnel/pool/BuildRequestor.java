@@ -641,10 +641,17 @@ public abstract class BuildRequestor {
         }
 
         cfg.setLastRequestMsgId(msg.getUniqueId());
+        if (!connected) {
+            ctx.statManager().addRateData("tunnel.buildDispatchNoSession", 1);
+        }
         if (log.shouldInfo()) {
+            // The session state is the fact P-9 needs and the row is the only
+            // place it is still true: by the time the build expires, the
+            // handshake has either finished or been dropped.
             log.info("Sending build request direct to [" + nextHop.toShortBase64() + "] -> Reply via " +
                      (pairedTunnel != null ? pairedTunnel.getLength() + " hops" : "none") +
-                     " * MsgID: " + msg.getUniqueId());
+                     " * MsgID: " + msg.getUniqueId() +
+                     " * Session: " + (connected ? "established" : "none"));
         }
 
         OutNetMessage outMsg = new OutNetMessage(ctx, msg, ctx.clock().now() + effectiveTimeout, PRIORITY, peer);
