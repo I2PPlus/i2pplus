@@ -56,6 +56,14 @@ public class HostPing {
     private boolean _debug = false;
 
     /**
+     * The client session every ping of one run shares, built on first use and
+     * released when the run ends. Null between runs.
+     *
+     * @since 0.9.72+
+     */
+    private I2PSocketManager _manager;
+
+    /**
      * Default constructor, uses global context.
      */
     public HostPing() {
@@ -70,11 +78,17 @@ public class HostPing {
      */
     public int pingDestination(String destination) {
         System.out.println(" • Opening tunnel...");
-
-        if (_consecutiveMode) {
-            return pingConsecutive(destination);
-        } else {
-            return pingMultiple(destination);
+        try {
+            if (_consecutiveMode) {
+                return pingConsecutive(destination);
+            } else {
+                return pingMultiple(destination);
+            }
+        } finally {
+            // The session is the destination and the two client tunnels this run
+            // built; leaving them behind makes the router hold them until the
+            // socket is noticed dead.
+            closeManager();
         }
     }
 
@@ -89,16 +103,14 @@ public class HostPing {
         int successCount = 0;
 
         for (int i = 1; i <= _count; i++) {
-            System.out.printf("%d:  ", i);
-
             long responseTime = pingSingle(destination);
 
             if (responseTime > 0) {
                 responseTimes.add(responseTime);
                 successCount++;
-                System.out.printf("%-6dms%n", responseTime);
+                System.out.println(" ✔ " + i + ": \t " + responseTime + "ms");
             } else {
-                System.out.println("------");
+                System.out.println(" ✖ " + i + ": \t no pong within " + _timeout + "ms");
             }
 
             // Small delay between pings if not the last one
@@ -130,16 +142,14 @@ public class HostPing {
 
         while (consecutiveSuccesses < requiredConsecutive && attempts < _count) {
             attempts++;
-            System.out.printf("%d:  ", attempts);
-
             long responseTime = pingSingle(destination);
 
             if (responseTime > 0) {
                 consecutiveSuccesses++;
-                System.out.printf("%-6dms%n", responseTime);
+                System.out.println(" ✔ " + attempts + ": \t " + responseTime + "ms");
             } else {
                 consecutiveSuccesses = 0;
-                System.out.println("------");
+                System.out.println(" ✖ " + attempts + ": \t no pong within " + _timeout + "ms");
             }
 
             if (consecutiveSuccesses < requiredConsecutive && attempts < _count) {
@@ -168,43 +178,23 @@ public class HostPing {
      * @return the response time in ms, or -1 if the lookup, connect or pong failed
      */
     private long pingSingle(String hostname) {
-        I2PSocketManager socketManager = null;
         try {
             // Get destination
             Destination destination = _namingService.lookup(hostname);
             if (destination == null) {
                 if (_debug) {
-                    System.out.println("DEBUG: Could not resolve destination: " + hostname);
+                    System.out.println(" ✖ No destination found for '" + hostname +
+                                       "' - it is not in this router's network database");
                 }
                 return -1;
             }
 
-            // Create socket manager for this ping
-            long tunnelBuildStart = System.currentTimeMillis();
-            Properties options = new Properties();
-            options.setProperty("i2cp.host", "127.0.0.1");
-            options.setProperty("inbound.nickname", "Ping [" + hostname.replace(".i2p", "") + "]");
-            options.setProperty("outbound.nickname", "Ping [" + hostname.replace(".i2p", "") + "]");
-            options.setProperty("inbound.quantity", "1");
-            options.setProperty("outbound.quantity", "1");
-            options.setProperty("inbound.backupQuantity", "0");
-            options.setProperty("outbound.backupQuantity", "0");
-            options.setProperty("i2cp.leaseSetType", "3");
-            options.setProperty("i2cp.leaseSetEncType", _leaseSetType);
-            options.setProperty("i2cp.dontPublishLeaseSet", "true");
-
-            socketManager = I2PSocketManagerFactory.createManager(options);
-
+            I2PSocketManager socketManager = getManager(hostname);
             if (socketManager == null) {
                 if (_debug) {
-                    System.out.println("DEBUG: Failed to create SocketManager");
+                    System.out.println(" ✖ Aborting the ping -> The client tunnels are unavailable");
                 }
                 return -1;
-            }
-
-            long tunnelBuildTime = System.currentTimeMillis() - tunnelBuildStart;
-            if (_debug) {
-                System.out.println("DEBUG: SocketManager ready in " + tunnelBuildTime + "ms");
             }
 
             // Use I2PSocketManager ping method like I2Ping does
@@ -220,20 +210,62 @@ public class HostPing {
 
         } catch (Exception e) {
             if (_debug) {
-                System.out.println("DEBUG: Ping error: " + e.getMessage());
+                System.out.println(" ✖ Ping attempt failed -> " + e.getMessage());
             }
             return -1;
-        } finally {
-            // Clean up the socket manager
-            if (socketManager != null) {
-                try {
-                    socketManager.destroySocketManager();
-                } catch (Exception e) {
-                    if (_debug) {
-                        System.out.println("DEBUG: Error destroying SocketManager: " + e.getMessage());
-                    }
-                }
+        }
+    }
+
+    /**
+     * The client session every ping of this run shares, built once on demand.
+     * <p>Each attempt used to create its own and destroy it again, and a session
+     * is a destination plus an inbound and an outbound tunnel: a 10-ping run
+     * therefore asked the router for 20 tunnel builds and released 20, and a
+     * host list multiplied that by its length. Reusing one session is what the
+     * pings of a single run are - repeated sends from one place - and it keeps
+     * the destination being pinged from seeing a new one per attempt.
+     *
+     * @param hostname the destination being pinged, used for the pool nickname
+     * @return the shared manager, or null if the session could not be created
+     * @since 0.9.72+
+     */
+    private I2PSocketManager getManager(String hostname) {
+        if (_manager != null && !_manager.isDestroyed()) {return _manager;}
+        long tunnelBuildStart = System.currentTimeMillis();
+        Properties options = new Properties();
+        options.setProperty("i2cp.host", "127.0.0.1");
+        options.setProperty("inbound.nickname", "Ping [" + hostname.replace(".i2p", "") + "]");
+        options.setProperty("outbound.nickname", "Ping [" + hostname.replace(".i2p", "") + "]");
+        options.setProperty("inbound.quantity", "1");
+        options.setProperty("outbound.quantity", "1");
+        options.setProperty("inbound.backupQuantity", "0");
+        options.setProperty("outbound.backupQuantity", "0");
+        options.setProperty("i2cp.leaseSetType", "3");
+        options.setProperty("i2cp.leaseSetEncType", _leaseSetType);
+        options.setProperty("i2cp.dontPublishLeaseSet", "true");
+
+        _manager = I2PSocketManagerFactory.createManager(options);
+        if (_manager == null) {return null;}
+        if (_debug) {
+            System.out.println(" • Client tunnels ready in " +
+                               (System.currentTimeMillis() - tunnelBuildStart) + "ms");
+        }
+        return _manager;
+    }
+
+    /**
+     * Releases the session and the tunnels this run built.
+     */
+    private void closeManager() {
+        if (_manager == null) {return;}
+        try {
+            _manager.destroySocketManager();
+        } catch (Exception e) {
+            if (_debug) {
+                System.out.println(" ✖ Releasing the ping client failed -> " + e.getMessage());
             }
+        } finally {
+            _manager = null;
         }
     }
 
@@ -258,10 +290,13 @@ public class HostPing {
             }
 
             long avg = total / responseTimes.size();
-            System.out.printf("Results for %s: %d / %d pongs received, average response %dms%n",
-                destination, successCount, totalCount, avg);
+            System.out.println((successCount == totalCount ? " ✔ " : " • ") + "Results for " +
+                               destination + ": " + successCount + " of " + totalCount +
+                               " pongs received * Average response " + avg + "ms" +
+                               " * Fastest " + min + "ms * Slowest " + max + "ms");
         } else {
-            System.out.printf("Results for %s: 0 / %d pongs received%n", destination, totalCount);
+            System.out.println(" ✖ Results for " + destination + ": 0 of " + totalCount +
+                               " pongs received -> no pong within " + _timeout + "ms");
         }
     }
 
@@ -496,6 +531,14 @@ public class HostPing {
         System.out.println("  -h              Ping all hosts in ./hosts.txt");
         System.out.println("  -l <file>       Ping all hosts in specified file");
         System.out.println("  --help          Show this help message");
+        System.out.println();
+        System.out.println("Each run builds one fresh destination with one inbound and one");
+        System.out.println("outbound client tunnel, shared by every ping of the run, so the");
+        System.out.println("destination being pinged sees that destination and not this router.");
+        System.out.println("A ping is a streaming echo packet, not a TCP connection: no pong");
+        System.out.println("means the destination did not answer, not that a port is closed.");
+        System.out.println();
+        System.out.println("Exit status: 0 if any pong arrived, 1 if none did.");
         System.out.println();
         System.out.println("Destination formats:");
         System.out.println("  B64 destination (full Base64 string)");
