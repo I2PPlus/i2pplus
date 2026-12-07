@@ -1090,8 +1090,8 @@ public class RepublishLeaseSetJob extends JobImpl {
         if (_log.shouldInfo()) {
             _log.info("Comparing the stored and pool LeaseSets" + name + " [" + shortHash() +
                        "] -> Stored expiry " + DataHelper.formatDuration(timeUntilExpiry) +
-                       " * Fresh expiry " + DataHelper.formatDuration(freshTimeUntilExpiry)
-                       + "\n* Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
+                       "\n* Fresh expiry " + DataHelper.formatDuration(freshTimeUntilExpiry) +
+                       " * Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
                        " * Stale stored leases: " + staleLeases);
         }
         int freshCount = countFreshLeases(fresh, now);

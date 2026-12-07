@@ -565,6 +565,8 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         // for the same messages, and a searcher that cannot reach the first
         // floodfill still finds another.
         Set<Hash> shared = sharedSkipSet(toIgnore);
+        // The floodfills this fan-out aims at, so it reports them in one row
+        List<Hash> targets = new ArrayList<>(jobs);
         int idx = 0;
         for (Hash peer : floodfillParticipants) {
             if (idx >= jobs) {break;}
@@ -583,21 +585,83 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
                         key, ds, onSuccess, onFailure, sendTimeout, shared));
                 }
             }.schedule(delay);
-            if (_log.shouldInfo()) {
-                String name;
-                if (ds instanceof LeaseSet) {
-                    String tunnelName = getTunnelName(((LeaseSet) ds).getDestination());
-                    name = tunnelName != null ? "LeaseSet for '" + tunnelName + "'" : "key for [" + key.toShortBase32() + "]";
-                } else {
-                    name = "key for [" + key.toShortBase32() + "]";
-                }
-                // Nothing failed and nothing was flooded to get here — this runs
-                // as each store job is queued, on every publish.
-                _log.info("Storing " + name + " -> Floodfill: [" + peer.toShortBase64() + "]" +
-                          " * Stores: " + jobs);
-            }
+            targets.add(peer);
             idx++;
         }
+        if (_log.shouldInfo() && !targets.isEmpty()) {
+            String name;
+            if (ds instanceof LeaseSet) {
+                String tunnelName = getTunnelName(((LeaseSet) ds).getDestination());
+                name = tunnelName != null ? "LeaseSet for '" + tunnelName + "'"
+                                          : "LeaseSet for [" + key.toShortBase32() + "]";
+            } else {
+                name = "RouterInfo for [" + key.toShortBase64() + "]";
+            }
+            // Nothing failed and nothing was flooded to get here - this runs once
+            // per publish, and names every floodfill the publish stores to.
+            _log.info(storeFanOutLine(name, storeRouteLabel(ds, key), targets));
+        }
+    }
+
+    /**
+     * How the store for this entry leaves us, in words.
+     * <p>Derived from {@link StoreJob#leaseSetStoreRoute}, the same decision the
+     * store job makes, so the row cannot claim a path the code did not take. A
+     * LeaseSet for a destination we host leaves through that destination's own
+     * outbound client tunnels, garlic-wrapped as that client; our own RouterInfo
+     * has no tunnel of its own and goes direct or out an exploratory tunnel,
+     * decided per send, so for it this returns null.
+     *
+     * @param ds the entry being stored, null to get null
+     * @param key the entry's key, used to tell our own RouterInfo from a lease set
+     * @return the path in words, or null when the entry has no tunnel of its own
+     * @since 0.9.72+
+     */
+    private String storeRouteLabel(DatabaseEntry ds, Hash key) {
+        if (ds == null || !ds.isLeaseSet()) {return null;}
+        StoreJob.StoreRoute route = StoreJob.leaseSetStoreRoute(isClientDb(),
+                                                                _context.keyRing().get(key) != null,
+                                                                ds.getType());
+        switch (route) {
+            case CLIENT: return "via its own outbound tunnels";
+            case EXPLORATORY: return "via exploratory tunnels";
+            default: return "garlic-wrapped, via exploratory tunnels";
+        }
+    }
+
+    /**
+     * The one row a store fan-out writes: what is stored, how it leaves, and
+     * every floodfill it aims at.
+     * <p>One row per fan-out, not one per floodfill: a publish to ten floodfills
+     * wrote ten rows that repeated the entry's name nine times and differed only
+     * in the peer hash - 20,890 of these rows in 54 minutes on a live router.
+     * The hashes are five to a line, which keeps ten of them inside the line
+     * limit without splitting a hash.
+     *
+     * @param name what is stored, e.g. {@code LeaseSet for 'wall.i2p'}
+     * @param route how it leaves us, or null when the entry has no tunnel of its
+     *              own, in which case the row reports the job count instead
+     * @param targets the floodfills stored to, in the order the jobs were queued,
+     *                never null and never empty
+     * @return the entry, each hash bracketed so the console links it
+     * @since 0.9.72+
+     */
+    static String storeFanOutLine(String name, String route, List<Hash> targets) {
+        StringBuilder buf = new StringBuilder(96);
+        buf.append("Storing ").append(name).append(" -> ");
+        if (route != null) {
+            buf.append(route);
+        } else {
+            buf.append("Queued ").append(targets.size()).append(" store jobs");
+        }
+        int i = 0;
+        for (Hash h : targets) {
+            if (i == 0) {buf.append("\n* Floodfills: ");}
+            else {buf.append(i % 5 == 0 ? "\n* " : " ");}
+            buf.append('[').append(h.toShortBase64()).append(']');
+            i++;
+        }
+        return buf.toString();
     }
 
     /**
