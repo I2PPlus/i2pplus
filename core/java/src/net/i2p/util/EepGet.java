@@ -1020,6 +1020,39 @@ public class EepGet {
         return resumedBefore > 0 ? written + resumedBefore : written;
     }
 
+    /**
+     * The row for one failed attempt: what that attempt wrote, and how much of
+     * the file is durable on disk.
+     * <p>The cumulative byte counter is the wrong figure to print per attempt - a
+     * run of attempts that each died before the body started repeats the same
+     * number and reads as a slow transfer, when in fact nothing moved. The file
+     * length is the fact worth showing, because it is what the next attempt
+     * resumes from.
+     *
+     * @param writtenThisAttempt bytes this attempt wrote, 0 if it never got a body
+     * @param onDisk bytes on disk when the attempt began, a resumed head included
+     * @return the row, with no trailing newline
+     * @since 0.9.72+
+     */
+    static String attemptFailureRow(long writtenThisAttempt, long onDisk) {
+        return " • This attempt: " + writtenThisAttempt + " bytes * On disk: " + onDisk + " bytes";
+    }
+
+    /**
+     * The row for a transfer that gave up: the file's durable size and, when the
+     * server stated a total, what is still missing from it.
+     *
+     * @param onDisk bytes on disk, so a partial file is reported as the progress it is
+     * @param bytesRemaining bytes still missing, or a negative figure when the
+     *                       transfer never got a response with a length
+     * @return the row, with no trailing newline
+     * @since 0.9.72+
+     */
+    static String transferFailureRow(long onDisk, long bytesRemaining) {
+        return bytesRemaining >= 0 ? " • On disk: " + onDisk + " bytes * Missing: " + bytesRemaining + " bytes"
+                                   : " • On disk: " + onDisk + " bytes";
+    }
+
     /** Marker glyph that leads the progress line, and its ASCII stand-in. */
     private static final String PROGRESS_MARKER = "◼ ";
     private static final String ASCII_MARKER = "* ";
@@ -1572,8 +1605,9 @@ public class EepGet {
         @Override
         public void attemptFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt, int numRetries, Exception cause) {
             System.out.println(" ✖ Attempt " + (currentAttempt + 1) + " to retrieve " + url + " failed");
-            System.out.println(" • Transferred " + bytesTransferred
-                               + " bytes (" + (bytesRemaining < 0 ? "unknown" : Long.toString(bytesRemaining) + " bytes") + " remaining)");
+            // Both fields are still the attempt's own: the running total is folded
+            // into _previousWritten below.
+            System.out.println(attemptFailureRow(_written, _previousWritten + _written));
             System.out.println(" • " + cause.getMessage());
             _previousWritten += _written;
             _written = 0;
@@ -1589,8 +1623,10 @@ public class EepGet {
         public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {
             System.out.println(" ✖ Transfer of " + url + " failed after " + currentAttempt +
                                (currentAttempt == 1 ? " attempt" : " attempts"));
-            System.out.println(" • Transfer size: " + bytesTransferred + " with "
-                               + (bytesRemaining < 0 ? "unknown" : Long.toString(bytesRemaining) + " bytes") + " remaining");
+            // The file's length, not this run's byte count: a run that resumed a
+            // partial file and then gave up has left the whole file behind, and
+            // re-running picks it up from there.
+            System.out.println(transferFailureRow(_previousWritten + _written, bytesRemaining));
             long timeToSend = _context.clock().now() - _startedOn;
             StringBuilder buf = new StringBuilder(128); // NOPMD - AvoidUnnecessaryStringBuilderCreation
             buf.append(" • Transfer time: ").append(DataHelper.formatDuration(timeToSend));
