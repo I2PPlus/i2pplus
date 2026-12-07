@@ -470,8 +470,15 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             "How often a republish cycle re-minted a LeaseSet instead of re-flooding it",
             "NetworkDatabase", RATES); // RepublishLeaseSetJob
         context.statManager().createRateStat("netDb.republishLeaseSetFail", "How often we fail to republish a LeaseSet", "NetworkDatabase", RATES); // RepublishLeaseSetJob
-        context.statManager().createRateStat("netDb.leaseSetPublishUnconfirmed",
+        context.statManager().createRateStat(RepublishLeaseSetJob.STAT_PUBLISH_UNCONFIRMED,
             "Publications a floodfill did not hold when we checked after its store ack",
+            "NetworkDatabase", RATES); // RepublishLeaseSetJob
+        // The pair of the counter above. A zero unconfirmed count cannot tell a
+        // publication that was checked and found from one that was never checked,
+        // and the check now runs on every publish - this is the half that says the
+        // check ran and the floodfill held our copy.
+        context.statManager().createRateStat(RepublishLeaseSetJob.STAT_PUBLISH_VERIFIED,
+            "Routine checks after a store ack that found the floodfill holding our copy",
             "NetworkDatabase", RATES); // RepublishLeaseSetJob
         context.statManager().createRateStat("netDb.storeNoTunnel", "Store attempts that found no tunnel to send on", "NetworkDatabase", RATES); // StoreJob
         context.statManager().createRateStat("netDb.storeFailedPeers", "Peers each NetDb must be sent to before failing completely", "NetworkDatabase", RATES);

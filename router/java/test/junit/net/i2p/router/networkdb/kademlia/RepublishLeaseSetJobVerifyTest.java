@@ -186,4 +186,35 @@ public class RepublishLeaseSetJobVerifyTest {
         assertTrue("a miss must be caught before the next scheduled publish",
                    RepublishLeaseSetJob.PUBLISH_VERIFY_DELAY_MS < republishIntervalMs);
     }
+
+    /**
+     * The confirmation row is the only sign, at the default log level, that a
+     * publication was checked at all, so it is due the first time and then once
+     * per window - never twice inside one.
+     */
+    @Test
+    public void theConfirmationRowIsDueOncePerWindow() {
+        long throttle = RepublishLeaseSetJob.VERIFIED_LOG_THROTTLE;
+        long now = 1_700_000_000_000L;
+        assertTrue(RepublishLeaseSetJob.publicationVerifiedLogDue(null, now, throttle));
+        assertFalse(RepublishLeaseSetJob.publicationVerifiedLogDue(now, now + 1, throttle));
+        long justShort = now + throttle - 1;
+        assertFalse(RepublishLeaseSetJob.publicationVerifiedLogDue(now, justShort, throttle));
+        long boundary = now + throttle;
+        assertTrue(RepublishLeaseSetJob.publicationVerifiedLogDue(now, boundary, throttle));
+    }
+
+    /**
+     * The window is sized to the publish interval, not to the check: a scheduled
+     * publish still gets its row, while a destination that re-mints and re-floods
+     * every couple of minutes does not print one line per publish.
+     */
+    @Test
+    public void theConfirmationWindowIsThePublishInterval() {
+        long republishIntervalMs = 5L * 60 * 1000;  // i2p.netdb.republishInterval default
+        assertTrue("a scheduled publish must not be throttled away",
+                   RepublishLeaseSetJob.VERIFIED_LOG_THROTTLE >= republishIntervalMs);
+        assertTrue("a check must not stay invisible past two publish cycles",
+                   RepublishLeaseSetJob.VERIFIED_LOG_THROTTLE <= 2 * republishIntervalMs);
+    }
 }

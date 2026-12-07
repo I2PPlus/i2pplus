@@ -210,6 +210,39 @@ public class RepublishLeaseSetJob extends JobImpl {
     private static final long PUBLISH_LOG_THROTTLE = 10L * 1000;
     /** Last log timestamp per destination to throttle verification log messages. */
     private static final ConcurrentHashMap<Hash, Long> _lastVerifyLogTime = new ConcurrentHashMap<>();
+    /**
+     * Last routine-confirmation row per destination, to throttle it. Written
+     * regardless of log level, like {@link #_lastPublishLogTime}, so the throttle
+     * does not depend on the level the router happens to run at.
+     *
+     * @since 0.9.72+
+     */
+    private static final ConcurrentHashMap<Hash, Long> _lastVerifiedLogTime = new ConcurrentHashMap<>();
+    /**
+     * Minimum interval between routine-confirmation rows for one destination.
+     * Longer than {@link #PUBLISH_LOG_THROTTLE}: every publish is checked now, so
+     * the confirmation is the routine answer, and the row is there to prove the
+     * check ran, not to repeat it.
+     *
+     * @since 0.9.72+
+     */
+    static final long VERIFIED_LOG_THROTTLE = 5L * 60 * 1000;
+    /**
+     * Count of routine publication checks that found the floodfill not holding
+     * our copy.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PUBLISH_UNCONFIRMED = "netDb.leaseSetPublishUnconfirmed";
+    /**
+     * Count of routine publication checks that found the floodfill holding our
+     * copy. The pair of {@link #STAT_PUBLISH_UNCONFIRMED}: a zero unconfirmed
+     * count alone cannot tell a checked-and-clean publication from one that was
+     * never checked.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PUBLISH_VERIFIED = "netDb.leaseSetPublishVerified";
     /** Last log timestamp per destination to throttle no-requeue log messages. */
     private static final ConcurrentHashMap<Hash, Long> _lastNotRequeueLogTime = new ConcurrentHashMap<>();
     /** Last log timestamp per destination to throttle missing-LeaseSet log messages. */
@@ -1413,6 +1446,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         _lastCleanupTime = now;
         cleanupMap(_lastPublishLogTime, now);
         cleanupMap(_lastVerifyLogTime, now);
+        cleanupMap(_lastVerifiedLogTime, now);
         cleanupMap(_lastNotRequeueLogTime, now);
         cleanupMap(_lastMissingLogTime, now);
         cleanupGlobalFailCount(now);
@@ -1448,6 +1482,29 @@ public class RepublishLeaseSetJob extends JobImpl {
                                         Long previous, long now) {
         times.put(dest, now);
         return previous == null || now - previous > PUBLISH_LOG_THROTTLE;
+    }
+
+    /**
+     * Pure decision: is this lease set's routine publication confirmation due a
+     * row of its own?
+     * <p>Every publication is checked after its store ack, and the answer is the
+     * confirmation, so the row is the only sign the check ran at all: at DEBUG it
+     * is invisible at the default level, and the unconfirmed counter staying at
+     * zero cannot tell "checked and clean" from "never checked". Measured on a
+     * live router on 2026-12-06: 20 routine checks confirmed in a 100s window with
+     * the level turned up, and nothing at INFO across the rest of the run.
+     * <p>Throttled per destination rather than per check, because a churning
+     * destination republishes every couple of minutes and one row each time is
+     * the noise this bound exists to avoid.
+     *
+     * @param lastLoggedMs when the row last ran for this destination, null if never
+     * @param nowMs the current clock reading
+     * @param throttleMs the minimum interval, {@link #VERIFIED_LOG_THROTTLE}
+     * @return true to write the row
+     * @since 0.9.72+
+     */
+    static boolean publicationVerifiedLogDue(Long lastLoggedMs, long nowMs, long throttleMs) {
+        return lastLoggedMs == null || nowMs - lastLoggedMs >= throttleMs;
     }
 
     /**
@@ -1610,22 +1667,28 @@ public class RepublishLeaseSetJob extends JobImpl {
                 boolean again = republishAfterVerification(true, confirmed, routine);
                 if (confirmed) {
                     // Every publish is checked now, so a confirmed copy is the
-                    // routine answer and DEBUG; on the failure path the answer is
-                    // the finding, so INFO as before.
+                    // routine answer: counted on every check, and one throttled
+                    // INFO row per destination says the check ran without
+                    // repeating it on every publish. On the failure path the
+                    // answer is the finding, so INFO as before.
                     if (routine) {
-                        if (_log.shouldDebug()) {
-                            _log.debug("LeaseSet publication verified" + name + " [" + shortHash() +
-                                       "] -> The floodfill copy is as fresh as ours");
+                        getContext().statManager().addRateData(STAT_PUBLISH_VERIFIED, 1);
+                        long now = getContext().clock().now();
+                        Long lastVerified = _lastVerifiedLogTime.get(ls.getHash());
+                        if (publicationVerifiedLogDue(lastVerified, now, VERIFIED_LOG_THROTTLE)) {
+                            _lastVerifiedLogTime.put(ls.getHash(), now);
+                            if (_log.shouldInfo()) {
+                                _log.info(verifiedLine(name));
+                            }
                         }
                     } else if (_log.shouldInfo()) {
-                        _log.info("LeaseSet publication verified" + name + " [" + shortHash() +
-                                  "] -> The floodfill copy is as fresh as ours");
+                        _log.info(verifiedLine(name));
                     }
                 } else if (routine) {
                     // The store ack did not take: the floodfill answered and does
                     // not hold our copy. Counted as well as logged, so the
                     // failure shows without turning the log level up.
-                    getContext().statManager().addRateData("netDb.leaseSetPublishUnconfirmed", 1);
+                    getContext().statManager().addRateData(STAT_PUBLISH_UNCONFIRMED, 1);
                     if (_log.shouldWarn()) {
                         _log.warn(unverifiedLine(name, local, ls));
                     }
@@ -1670,6 +1733,19 @@ public class RepublishLeaseSetJob extends JobImpl {
 
         // Verify remote publish; _dest selects tunnels (null would be dropped on client sub-DBs)
         _facade.lookupLeaseSetRemotely(ls.getHash(), onFound, onFailed, 10L * 1000, _dest);
+    }
+
+    /**
+     * The row for a publication the floodfill does hold.
+     *
+     * @param name the log suffix naming the destination, " for 'nickname'" or
+     *             " for key"
+     * @return the log row, one line
+     * @since 0.9.72+
+     */
+    private String verifiedLine(String name) {
+        return "LeaseSet publication verified" + name + " [" + shortHash() +
+               "] -> The floodfill copy is as fresh as ours";
     }
 
     /**
