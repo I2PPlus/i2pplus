@@ -91,4 +91,41 @@ public class ConnectionOptionsRttRtoCeilingTest {
     public void testAGenerousCeilingIsLeftAlone() {
         assertEquals(20000, ConnectionOptions.rtoCeilingFor(20000, 3286));
     }
+
+    /**
+     * The headroom a paced sender needs is its round trip plus the time to put a
+     * whole window on the fabric, not the round trip alone. Measured on a live
+     * router on 2026-12-06: a 591ms path emitting a 40-message window at 36 KB/s
+     * needs 2.1s, and the ceiling parked at its 1000ms floor retransmitted about
+     * half the stream - 2,886 paced resends, 2,819 of them on a packet sent once.
+     */
+    @Test
+    public void testEmissionTimeRaisesTheHeadroom() {
+        assertEquals(886, ConnectionOptions.rtoHeadroomMs(591, 0));
+        assertEquals(2146, ConnectionOptions.rtoHeadroomMs(591, 1555));
+        // a window that emits inside half a round trip changes nothing
+        assertEquals(886, ConnectionOptions.rtoHeadroomMs(591, 100));
+    }
+
+    /**
+     * No RTT measurement is no evidence at all, however long the window takes to
+     * emit: the emission time is measured against a path this connection has not
+     * yet timed.
+     */
+    @Test
+    public void testNoRttMeansNoHeadroom() {
+        assertEquals(-1, ConnectionOptions.rtoHeadroomMs(0, 5000));
+        assertEquals(-1, ConnectionOptions.rtoHeadroomMs(-1, 0));
+    }
+
+    /**
+     * The emission term feeds the same one-way raise as the round trip does, so a
+     * fast path with a wide window still cannot be pushed under its own ceiling.
+     */
+    @Test
+    public void testEmissionRaisedCeilingNeverLowersAConfiguredCeiling() {
+        long headroom = ConnectionOptions.rtoHeadroomMs(591, 1555);
+        assertEquals(8000, ConnectionOptions.rtoCeilingFor(8000, (int) headroom));
+        assertEquals(2146, ConnectionOptions.rtoCeilingFor(1000, (int) headroom));
+    }
 }

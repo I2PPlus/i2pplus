@@ -47,6 +47,15 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     /** Rtt deviation. */
     private volatile int _rttDeviation;
     /**
+     * Time for this connection to put one full congestion window on the fabric at
+     * its current pacing rate, in ms; 0 when there is no pacing evidence.
+     * Published by {@code Connection.updatePacingRate()} whenever the window or
+     * the RTT moves, and read by {@link #pathRttCeilingMs()} - see
+     * {@link #rtoHeadroomMs(int, long)} for why a paced sender's ceiling is not
+     * its round trip.
+     */
+    private volatile long _pacingEmissionMs;
+    /**
      * Retransmit timeout. Seeded from the path estimate through
      * {@link #initialRtoMs(int)}, not from the standalone initial-RTO constant -
      * see that method for why the two disagree.
@@ -1240,6 +1249,20 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     private void setRTTDev(int rttDev) {_rttDeviation = rttDev;}
 
     /**
+     * Publish how long this connection takes to emit one congestion window at its
+     * current pacing rate, so its retransmit ceiling can outlast that. Called
+     * wherever the pacing rate is refreshed - the window and RTT changes in
+     * {@code Connection.updatePacingRate()}.
+     *
+     * @param emissionMs the window emission time in ms; &lt;= 0 means no pacing
+     *                   evidence and leaves the ceiling at the plain round trip
+     * @since 0.9.72+
+     */
+    void setPacingEmissionMs(long emissionMs) {
+        _pacingEmissionMs = emissionMs > 0 ? emissionMs : 0;
+    }
+
+    /**
      * Load cached RTT/deviation/window from TCB and transition directly to STEADY state.
      *
      * @param rtt cached RTT value in ms
@@ -1322,17 +1345,50 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
 
     /**
      * The round trip this connection's own evidence says it has, with headroom:
-     * one and a half smoothed RTTs, the same factor the first-sample RTO uses.
+     * one and a half smoothed RTTs, the same factor the first-sample RTO uses, or
+     * the round trip plus the time it takes this connection to put one full
+     * window on the fabric, whichever is longer.
      * <p>Headroom, not the full RFC 6298 figure: the ceiling is being raised
      * because the path's round trip exceeds it, and a deviation term is not a
      * round trip. A wild deviation must not lift a router-wide ceiling on its own.
+     * <p>The emission term is what a paced sender needs and an RTT does not
+     * cover: the timer waits for the ACK of the *first* packet of a window, and
+     * that packet was sent a whole window's transmission time before the timer
+     * was armed. Measured on a live router on 2026-12-06, an 8 MB transfer ran a
+     * 30-45 message window at a 39ms median pace - 1.2-1.8s to emit - on a path
+     * whose RTT was 591ms, with the router-wide ceiling parked at its 1000ms
+     * floor. The head of the window timed out before its tail had been sent:
+     * 2,886 paced resends on one stream, 2,819 of them on a packet that had been
+     * sent once, a retransmit ratio of 178.8% on a path that was not losing.
      *
      * @return the RTT with headroom in ms, or -1 when the connection has measured
      *         no RTT yet
      */
     private int pathRttCeilingMs() {
-        int rtt = _smoothedRtt;
-        return rtt > 0 ? rtt + rtt / 2 : -1;
+        long headroom = rtoHeadroomMs(_smoothedRtt, _pacingEmissionMs);
+        if (headroom <= 0) {return -1;}
+        return (int) Math.min(headroom, MAX_RTO_CEILING_MS);
+    }
+
+    /**
+     * Pure decision behind {@link #pathRttCeilingMs()}: what one path's own
+     * evidence says its retransmit ceiling should be, before the router-wide
+     * ceiling and the absolute bound are applied.
+     *
+     * @param rttMs the smoothed RTT in ms; &lt;= 0 means no measurement and
+     *              returns -1 for "no evidence"
+     * @param emissionMs the time to emit one window at the current pacing rate,
+     *                   from {@code Connection.pacingEmissionMs(int, int, long)};
+     *                   &lt;= 0 means no pacing evidence, leaving the plain
+     *                   round trip with headroom
+     * @return the headroom in ms, or -1 for "no evidence"
+     * @since 0.9.72+
+     */
+    static long rtoHeadroomMs(int rttMs, long emissionMs) {
+        if (rttMs <= 0) {return -1;}
+        long headroom = (long) rttMs + rttMs / 2;
+        if (emissionMs > 0) {headroom = Math.max(headroom, (long) rttMs + emissionMs);}
+        return headroom;
     }
 
     /**

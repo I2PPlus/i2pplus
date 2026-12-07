@@ -2235,15 +2235,48 @@ class Connection {
     }
 
     /**
+     * Pure decision: how long this connection needs to put one full congestion
+     * window on the fabric at a given pacing rate, in ms.
+     * <p>That is the interval a retransmit timer must outlast, and a measured RTT
+     * does not cover it: the timer is armed for the ACK of the first packet of the
+     * window, and the rest of the window goes out behind it. A ceiling under this
+     * figure retransmits a stream that is not losing - see
+     * {@link ConnectionOptions#rtoHeadroomMs(int, long)}.
+     *
+     * @param windowMsgs the congestion window in messages
+     * @param mssBytes the message size the pacing rate is sized by, in bytes -
+     *                 the same value {@link #calculatePacingRate()} passes to
+     *                 {@link #effectivePacingRate(int, int, int, long)}
+     * @param pacingRateBps the pacing rate in bytes per second; the
+     *                      {@link Long#MAX_VALUE} "no pacing" sentinel and any
+     *                      non-positive rate mean no pacing evidence
+     * @return the emission time in ms, 0 when there is nothing to measure
+     * @since 0.9.72+
+     */
+    static long pacingEmissionMs(int windowMsgs, int mssBytes, long pacingRateBps) {
+        if (windowMsgs <= 0 || mssBytes <= 0 || pacingRateBps <= 0 ||
+            pacingRateBps == Long.MAX_VALUE) {
+            return 0;
+        }
+        return (long) windowMsgs * mssBytes * 1000 / pacingRateBps;
+    }
+
+    /**
      * Refresh the cached pacing rate when the congestion window or RTT changes.
      * {@link #calculatePacingDelay(int)} reads this cache rather than recomputing
      * the rate per packet, so it must be called whenever an input to
      * {@link #calculatePacingRate} changes.
+     * <p>The window emission time is published to the options here as well: it is
+     * the same three inputs, and it is what bounds the retransmit ceiling above
+     * the round trip.
      */
     private void updatePacingRate() {
+        long rate;
         synchronized (_pacingLock) {
-            _pacingRate = calculatePacingRate();
+            rate = _pacingRate = calculatePacingRate();
         }
+        _options.setPacingEmissionMs(pacingEmissionMs(_options.getWindowSize(),
+                                                     _options.getMaxMessageSize(), rate));
     }
 
     /**
