@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>NetDB lookup reply tests</title>
+</head>
+<body>
+<p>
+    What the router says about a lookup reply it encrypted on the way back
+    through the reply tunnel: the line both reply paths build, checked as a
+    static helper rather than through a running router. The peer is rendered as
+    a hash the log viewer can resolve, the session tag by its fingerprint
+    instead of its whole Base 64, and the reply key never at all. Run by
+    <code>ant test</code> in <code>router/java</code>.
+</p>
+
+<p>
+    The netdb's own subsystem tests live in the <code>kademlia</code> and
+    <code>reseed</code> sub-packages.
+</p>
+</body>
+</html>
