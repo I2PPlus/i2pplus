@@ -174,18 +174,24 @@ public class EepGetProgressColumnsTest {
         assertEquals(9, EepGet.formatProgressSize(-1).length());
     }
 
-    /** The unit slot, not the digits, carries the KB to MB switch. */
+    /**
+     * The unit is written tight against the number, with no space between them,
+     * and the whole figure is right-aligned in the field - the unit's right edge
+     * is what holds across the KB to MB switch, not a space column.
+     */
     @Test
-    public void testSizeUnitSwitchKeepsTheUnitInItsOwnColumns() {
+    public void testSizeUnitSitsAgainstTheNumberInTheFieldStaysFixed() {
         String kb = EepGet.formatProgressSize(999 * 1024);
         String mb = EepGet.formatProgressSize(1024 * 1024);
         assertEquals(kb.length(), mb.length());
         assertEquals(9, kb.length());
-        // the number occupies the first 6 columns and the unit the last 2, always
-        assertEquals(' ', kb.charAt(6));
-        assertEquals(' ', mb.charAt(6));
-        assertTrue(kb.endsWith("KB"));
-        assertTrue(mb.endsWith("MB"));
+        assertTrue(kb, kb.endsWith("KB"));
+        assertTrue(mb, mb.endsWith("MB"));
+        // right-aligned: the padding is all in front, none between number and unit
+        assertEquals(kb, "  " + kb.trim());
+        assertEquals(mb, "    " + mb.trim());
+        assertTrue(kb, Character.isDigit(kb.charAt(kb.length() - 3)));
+        assertTrue(mb, Character.isDigit(mb.charAt(mb.length() - 3)));
     }
 
     /** The rate field is 11 columns across the KB/s to MB/s ladder. */
@@ -234,12 +240,12 @@ public class EepGetProgressColumnsTest {
         double fast = EepGet.rateBytesPerSecond(40_960, 15);
         assertEquals(2_730_666.67d, fast, 0.01);
         assertTrue("the readout must say MB/s: " + EepGet.formatProgressRate(fast),
-                   EepGet.formatProgressRate(fast).contains("2.6 MB/s"));
+                   EepGet.formatProgressRate(fast).contains("2.6MB/s"));
         // 40,960 bytes in 15 s really is 2.7 KB/s
         double slow = EepGet.rateBytesPerSecond(40_960, 15_000);
         assertEquals(2_730.67d, slow, 0.01);
         assertTrue("the readout must say KB/s: " + EepGet.formatProgressRate(slow),
-                   EepGet.formatProgressRate(slow).contains("2.7 KB/s"));
+                   EepGet.formatProgressRate(slow).contains("2.7KB/s"));
         assertEquals(0d, EepGet.rateBytesPerSecond(40_960, 0), 0d);
     }
 

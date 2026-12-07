@@ -1,7 +1,10 @@
 package net.i2p.util;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+
+import java.util.regex.Pattern;
 
 import org.junit.Test;
 
@@ -14,10 +17,13 @@ import org.junit.Test;
  */
 public class EepGetFailureRowTest {
 
+    /** A byte figure with its unit written tight against the number. */
+    private static final Pattern SIZED_FIGURE = Pattern.compile("\\d+(\\.\\d+)?(B|KB|MB|GB|TB)");
+
     /** A resumed file plus the bytes this attempt added, both named. */
     @Test
     public void testAnAttemptRowNamesTheAttemptAndTheFile() {
-        assertEquals(" • This attempt: 18114 bytes * On disk: 89943355 bytes",
+        assertEquals(" • This attempt: 17.7KB * On disk: 85.8MB",
                      EepGet.attemptFailureRow(18114, 89943355));
     }
 
@@ -29,25 +35,30 @@ public class EepGetFailureRowTest {
     @Test
     public void testAnAttemptThatWroteNothingSaysSo() {
         String row = EepGet.attemptFailureRow(0, 89925241);
-        assertTrue(row, row.contains("This attempt: 0 bytes"));
-        assertTrue(row, row.contains("On disk: 89925241 bytes"));
+        assertTrue(row, row.contains("This attempt: 0B"));
+        assertTrue(row, row.contains("On disk: 85.8MB"));
     }
 
-    /** Every byte figure carries its unit, and no row ends in whitespace. */
+    /**
+     * Every byte figure carries its unit, in the scaled form rather than a raw
+     * count, and no row ends in whitespace.
+     */
     @Test
     public void testTheRowsCarryUnitsAndNoTrailingSpace() {
         for (String row : new String[] {EepGet.attemptFailureRow(1, 2),
                                         EepGet.transferFailureRow(2, 3),
                                         EepGet.transferFailureRow(2, -1)}) {
-            assertTrue(row, row.endsWith("bytes"));
-            assertTrue(row, row.contains(" bytes"));
+            assertFalse(row, row.endsWith(" "));
+            assertTrue("no unit on a figure: " + row, SIZED_FIGURE.matcher(row).find());
         }
+        assertTrue(EepGet.attemptFailureRow(1, 2),
+                   EepGet.attemptFailureRow(1, 2).contains("1B"));
     }
 
     /** A known total is reported as what is still missing from the file. */
     @Test
     public void testATransferRowReportsWhatIsMissing() {
-        assertEquals(" • On disk: 89925241 bytes * Missing: 104110471 bytes",
+        assertEquals(" • On disk: 85.8MB * Missing: 99.3MB",
                      EepGet.transferFailureRow(89925241, 104110471));
     }
 
@@ -57,15 +68,15 @@ public class EepGetFailureRowTest {
      */
     @Test
     public void testAnUnknownTotalIsLeftOffNotGuessed() {
-        assertEquals(" • On disk: 0 bytes", EepGet.transferFailureRow(0, -1));
+        assertEquals(" • On disk: 0B", EepGet.transferFailureRow(0, -1));
     }
 
-    /** A file that never started is still reported, as zero bytes. */
+    /** A file that never started is still reported, as zero. */
     @Test
     public void testAnEmptyFileIsReportedAsEmpty() {
-        assertEquals(" • This attempt: 0 bytes * On disk: 0 bytes",
+        assertEquals(" • This attempt: 0B * On disk: 0B",
                      EepGet.attemptFailureRow(0, 0));
-        assertEquals(" • On disk: 0 bytes * Missing: 100 bytes",
+        assertEquals(" • On disk: 0B * Missing: 100B",
                      EepGet.transferFailureRow(0, 100));
     }
 }

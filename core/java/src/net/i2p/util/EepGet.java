@@ -1098,7 +1098,8 @@ public class EepGet {
      * @since 0.9.72+
      */
     static String attemptFailureRow(long writtenThisAttempt, long onDisk) {
-        return " • This attempt: " + writtenThisAttempt + " bytes * On disk: " + onDisk + " bytes";
+        return " • This attempt: " + formatSize(writtenThisAttempt) +
+               " * On disk: " + formatSize(onDisk);
     }
 
     /**
@@ -1112,8 +1113,9 @@ public class EepGet {
      * @since 0.9.72+
      */
     static String transferFailureRow(long onDisk, long bytesRemaining) {
-        return bytesRemaining >= 0 ? " • On disk: " + onDisk + " bytes * Missing: " + bytesRemaining + " bytes"
-                                   : " • On disk: " + onDisk + " bytes";
+        return bytesRemaining >= 0 ? " • On disk: " + formatSize(onDisk) +
+                                     " * Missing: " + formatSize(bytesRemaining)
+                                   : " • On disk: " + formatSize(onDisk);
     }
 
     /**
@@ -1511,31 +1513,83 @@ public class EepGet {
     }
 
     /**
-     * A byte figure in a fixed 9-column field: the number in 6 columns and the
-     * unit in its own 2 columns, so KB to MB moves the unit and not the line.
+     * Unit suffixes for {@link #formatSize(long)}, one per 1,024-byte step.
+     */
+    private static final String[] SIZE_UNITS = {"B", "KB", "MB", "GB", "TB", "PB", "EB"};
+
+    /**
+     * Decimal places per unit for {@link #formatSize(long)}: none for a bare
+     * byte count, one for KB and MB, two for GB, three for TB and above. Each
+     * step up trades a unit for a digit, so the figure keeps roughly the same
+     * precision however large it gets.
+     */
+    private static final int[] SIZE_PLACES = {0, 1, 1, 2, 3, 3, 3};
+
+    /**
+     * A byte count in the largest unit that shows at least one of it, with the
+     * unit written tight against the number and no space between them: 512B,
+     * 50KB, 47.9MB, 1.23GB, 1.234TB.
+     * <p>Not {@link DataHelper#formatSize2(long)}: that writes the binary units
+     * without the B, and its precision ladder drops the decimals at the KB step,
+     * so a 30 KB attempt and a 47.9 MB one land on one line as 30 and 47.9 with
+     * only one of them carrying a unit anyone can compare.
+     *
+     * @param bytes the count; negative means unknown
+     * @return the figure with its unit, never null
+     * @since 0.9.72+
+     */
+    static String formatSize(long bytes) {
+        if (bytes < 0) {
+            return PROGRESS_UNKNOWN;
+        }
+        if (bytes < 1024) {
+            return bytes + SIZE_UNITS[0];
+        }
+        double val = bytes / 1024d;
+        int scale = 1;
+        while (scale < SIZE_UNITS.length - 1 && val >= 1024d) {
+            val /= 1024d;
+            scale++;
+        }
+        String num = formatSizeNumber(val, SIZE_PLACES[scale]);
+        // Rounding at the unit's own precision can reach 1,024 of that unit:
+        // 1,048,575 bytes is 1,023.999 KB, and 1024.0KB is not a figure anyone
+        // reads, so it is carried up one step instead.
+        if (scale < SIZE_UNITS.length - 1 && Double.parseDouble(num) >= 1024d) {
+            scale++;
+            num = formatSizeNumber(val / 1024d, SIZE_PLACES[scale]);
+        }
+        return num + SIZE_UNITS[scale];
+    }
+
+    /**
+     * The number part of {@link #formatSize(long)} at one unit's precision, in a
+     * locale-independent form so the console and the tests see the same text.
+     *
+     * @param val the value already scaled to its unit
+     * @param places decimal places for that unit
+     * @return the number, never null
+     */
+    private static String formatSizeNumber(double val, int places) {
+        return String.format(Locale.ROOT, "%." + places + 'f', Double.valueOf(val));
+    }
+
+    /**
+     * A byte figure right-aligned in a fixed 9-column field, the unit tight
+     * against the number, so the unit's right edge and the line width both hold
+     * across the KB to MB to GB ladder.
      *
      * @param bytes the figure, negative for unknown
      * @return the field, never null
      * @since 0.9.72+
      */
     static String formatProgressSize(long bytes) {
-        if (bytes < 0) {
-            return String.format("%6s %2s", PROGRESS_UNKNOWN, "--");
-        }
-        double kb = bytes / 1024d;
-        if (kb < 1024) {
-            return String.format("%6.1f %2s", Double.valueOf(kb), "KB");
-        }
-        double mb = kb / 1024d;
-        if (mb < 1024) {
-            return String.format("%6.1f %2s", Double.valueOf(mb), "MB");
-        }
-        return String.format("%6.1f %2s", Double.valueOf(mb / 1024d), "GB");
+        return String.format(Locale.ROOT, "%9s", formatSize(bytes));
     }
 
     /**
-     * A transfer rate in a fixed 11-column field: the number in 6 columns and
-     * the unit in its own 5, so the unit change cannot shift the eta.
+     * A transfer rate right-aligned in a fixed 11-column field, the unit tight
+     * against the number, so a KB/s to MB/s switch cannot shift the eta.
      *
      * @param bps bytes per second, negative for unknown
      * @return the field, never null
@@ -1543,13 +1597,9 @@ public class EepGet {
      */
     static String formatProgressRate(double bps) {
         if (bps < 0) {
-            return String.format("%6s %4s", PROGRESS_UNKNOWN, "--/s");
+            return String.format(Locale.ROOT, "%11s", PROGRESS_UNKNOWN + "/s");
         }
-        double kb = bps / 1024d;
-        if (kb < 1024) {
-            return String.format("%6.1f %4s", Double.valueOf(kb), "KB/s");
-        }
-        return String.format("%6.1f %4s", Double.valueOf(kb / 1024d), "MB/s");
+        return String.format(Locale.ROOT, "%11s", formatSize((long) bps) + "/s");
     }
 
     /**
@@ -1632,7 +1682,7 @@ public class EepGet {
             if (_firstTime) {
                 if (alreadyTransferred > 0) {
                     _previousWritten = alreadyTransferred;
-                    System.out.println(" • File found (" + alreadyTransferred + " bytes) - attempting to resume…\n");
+                    System.out.println(" • File found (" + formatSize(alreadyTransferred) + ") - attempting to resume…\n");
                 }
                 // Start the first rate interval at the first byte, not at the
                 // listener's construction: the connect, and on a retry the whole
@@ -1643,7 +1693,7 @@ public class EepGet {
             }
             if (_written == 0 && alreadyTransferred == 0 && _previousWritten > 0) {
                 // boo
-                System.out.println(" • Server does not support resume - discarding " + _previousWritten + " bytes\n");
+                System.out.println(" • Server does not support resume - discarding " + formatSize(_previousWritten) + '\n');
                 _discarded += _previousWritten;
                 _previousWritten = 0;
             }
@@ -1712,22 +1762,21 @@ public class EepGet {
                 System.out.println(" • Source not modified since last download");
             } else {
                 if (bytesRemaining > 0) {
+                    String done = " complete (" + formatSize(transferred) + " transferred, " +
+                                  formatSize(bytesRemaining - bytesTransferred) + " remaining" +
+                                  (_discarded > 0 ? (" and " + formatSize(_discarded) + " discarded") : ")");
                     if (SystemVersion.isWindows()) {
-                        System.out.println(" ✔ Transfer of " + url + " complete (" + transferred + " bytes transferred, " +
-                                          (bytesRemaining - bytesTransferred) + " bytes remaining" +
-                                          (_discarded > 0 ? (" and " + _discarded + " bytes discarded") : ")"));
+                        System.out.println(" ✔ Transfer of " + url + done);
                     } else {
-                        System.out.println("\033[1A\033[1A\033[K\r ✔ Transfer of " + url + " complete (" + transferred + " bytes transferred, " +
-                                          (bytesRemaining - bytesTransferred) + " bytes remaining" +
-                                          (_discarded > 0 ? (" and " + _discarded + " bytes discarded") : ")"));
+                        System.out.println("\033[1A\033[1A\033[K\r ✔ Transfer of " + url + done);
                     }
                 } else {
+                    String done = " complete (" + formatSize(transferred) + " transferred" +
+                                  (_discarded > 0 ? (", " + formatSize(_discarded) + " discarded") : ")");
                     if (SystemVersion.isWindows()) {
-                        System.out.println(" ✔ Transfer of " + url + " complete (" + transferred + " bytes transferred" +
-                                          (_discarded > 0 ? (", " + _discarded + " bytes discarded") : ")"));
+                        System.out.println(" ✔ Transfer of " + url + done);
                     } else {
-                        System.out.println("\033[1A\033[1A\033[K\r ✔ Transfer of " + url + " complete (" + transferred + " bytes transferred" +
-                                          (_discarded > 0 ? (", " + _discarded + " bytes discarded") : ")"));
+                        System.out.println("\033[1A\033[1A\033[K\r ✔ Transfer of " + url + done);
                     }
                 }
                 long timeToSend = _context.clock().now() - _startedOn;
@@ -1744,7 +1793,7 @@ public class EepGet {
                     long sz = (new File(outputFile)).length();
                     if (sz <= 0)
                         sz = alreadyTransferred;
-                    System.out.println(" ✔ Saved to: " + outputFile + " (" + sz + " bytes)");
+                    System.out.println(" ✔ Saved to: " + outputFile + " (" + formatSize(sz) + ')');
                 }
             }
             if (_lastModified != null)
@@ -1945,8 +1994,8 @@ public class EepGet {
                     if (_log.shouldDebug()) {
                         _log.debug("[Eepget] Chunk complete on " + urlLabel(_url) +
                                    " -> Asking for the next" +
-                                   "\n* On disk: " + _alreadyTransferred +
-                                   " bytes * Total: " + _totalBytesKnown + " bytes");
+                                   "\n* On disk: " + formatSize(_alreadyTransferred) +
+                                   " * Total: " + formatSize(_totalBytesKnown));
                     }
                     continue;
                 }
@@ -2034,7 +2083,7 @@ public class EepGet {
                 usedStallImmediateRetry = true;
                 delay = 0;
                 if (_log.shouldDebug())
-                    _log.debug("[Eepget] Stalled after " + _alreadyTransferred + " bytes on " + urlLabel(_url) +
+                    _log.debug("[Eepget] Stalled after " + formatSize(_alreadyTransferred) + " on " + urlLabel(_url) +
                                " -> Retrying (attempt " + _currentAttempt + '/' + _numRetries + ')');
             }
             // A 504 is the proxy giving up on the destination, not the transfer
@@ -2496,7 +2545,8 @@ public class EepGet {
                         _outputFile,
                         _notModified);
         } else {
-            throw new IOException("Disconnected on attempt " + (_currentAttempt + 1) + " after " + _bytesTransferred + " bytes transferred");
+            throw new IOException("Disconnected on attempt " + (_currentAttempt + 1) + " after " +
+                                  formatSize(_bytesTransferred) + " transferred");
         }
     }
 
@@ -4421,8 +4471,8 @@ public class EepGet {
             } catch (IOException ioe) {
                 _decompressException = ioe;
                 if (_log.shouldWarn())
-                    _log.warn("[Eepget] Decompressing the response failed -> " + in.getTotalRead() +
-                              " compressed bytes, " + in.getTotalExpanded() + " bytes expanded" +
+                    _log.warn("[Eepget] Decompressing the response failed -> " + formatSize(in.getTotalRead()) +
+                              " compressed * " + formatSize(in.getTotalExpanded()) + " expanded" +
                               "\n* Request: " + redactedUrl(_url), ioe);
             } catch (OutOfMemoryError oom) {
                 _decompressException = new IOException("OOM in HTTP Decompressor");
