@@ -5094,13 +5094,13 @@ class Connection {
                 }
             }
         }
-          // Outside the lock: the bandwidth estimator (which has its own lock)
-          // and the TLP timer. The timer thread takes _outboundPacketsLock in the
-          // opposite order, so these must not run inside the critical section.
-          if (!_ackedList.isEmpty()) {
-              _bwEstimator.addSample(_ackedList.size());
-              noteProgress(_ackedList.size(), _options.getMaxMessageSize());
-          }
+        // Outside the lock: the bandwidth estimator (which has its own lock)
+        // and the TLP timer. The timer thread takes _outboundPacketsLock in the
+        // opposite order, so these must not run inside the critical section.
+        if (!_ackedList.isEmpty()) {
+            _bwEstimator.addSample(_ackedList.size());
+            noteProgress(_ackedList.size(), _options.getMaxMessageSize());
+        }
         if (doReArmTLP) {
             _tlpEvent.scheduleProbe(getPTO());
         }
@@ -6637,10 +6637,10 @@ class Connection {
                     // by hand, which printed "0s" for any sub-second setting.
                     if (_log.shouldInfo()) {
                         long now = _context.clock().now();
-                        _log.info(shortLabel() + " -> Closing inactive connection " +
+                        _log.info(shortLabel() + " -> Closing inactive connection" +
                                   "\n* Timeout: " + DataHelper.formatDuration(_options.getInactivityTimeout()) +
                                   " * Last sent: " + DataHelper.formatDuration(now - _lastSendTime) +
-                                  " * Last received: " + DataHelper.formatDuration(now - _lastReceivedOn));
+                                  "\n* Last received: " + DataHelper.formatDuration(now - _lastReceivedOn));
                     }
 
                     IOException ioe = new IOException("Inactivity timeout");

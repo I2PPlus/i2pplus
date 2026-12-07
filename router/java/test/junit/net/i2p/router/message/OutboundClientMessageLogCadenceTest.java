@@ -70,6 +70,7 @@ public class OutboundClientMessageLogCadenceTest {
                                                 "leaseset-unacked-resend", "leaseset-cache-add",
                                                 "lease-cache-hit", "lease-cache-add",
                                                 "lease-cache-expired", "window",
+                                                "leaseset-reprobe",
                                                 "reply-acked", "no-reply",
                                                 "switch-back", "switch-stalled",
                                                 "switch-backlogged", "unbuildable-105"};

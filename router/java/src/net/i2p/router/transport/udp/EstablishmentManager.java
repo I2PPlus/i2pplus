@@ -2148,7 +2148,7 @@ public class EstablishmentManager {
             Hash hash = hostId.getPeerHash();
             if (hash != null && _context.banlist().isBanlisted(hash)) {
                 if (_log.shouldInfo()) {
-                    _log.info("Ignoring " + context + " from banlisted peer [" + hash.toShortBase64() +"]");
+                    _log.info("Ignoring " + context + " from banlisted peer [" + hash.toShortBase64() + "]");
                 }
                 return true;
             }
@@ -3436,9 +3436,11 @@ public class EstablishmentManager {
                     if (remote != null) {
                         Hash remoteHash = remote.calculateHash();
                         if (isBanlisted(_context.banlist(), remoteHash)) {
-                            if (_log.shouldWarn()) {
-                                _log.warn("Dropping Inbound connection from banlisted peer: " + remoteHash);
-                            }
+                            _log.warnThrottled("inbound-banlisted-" + remoteHash.toShortBase64(),
+                                               "Dropping inbound connection -> Banlisted peer [" +
+                                               remoteHash.toShortBase64() + ']' +
+                                               " * Peer: " + Addresses.toString(inboundState.getSentIP()) +
+                                               ':' + inboundState.getSentPort());
                             // So next time we will not accept the con, rather than doing the whole handshake
                             _context.blocklist().add(inboundState.getSentIP());
                             inboundState.fail();

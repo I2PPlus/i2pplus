@@ -866,11 +866,15 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             }
             if (leaseSetReprobeWanted(recentlyValid, isLocalDest)) {
                 // Sweep any transient negative-cache abort so this probe actually
-                // searches the network instead of failing in ~2ms, then log loudly.
+                // searches the network instead of failing in ~2ms. Debug, throttled
+                // per destination: 163 rows in 28 minutes, one a minute for each
+                // destination whose LeaseSet just aged out, and the search's outcome
+                // is already counted by client.leaseSetFoundRemoteTime and
+                // client.leaseSetFailedRemoteTime.
                 kndf.clearNegativeCache(toHash);
-                if (_log.shouldInfo()) {
-                    _log.info("LeaseSet for " + _toString + " missing but recently valid -> Re-probing with negative cache cleared");
-                }
+                _log.debugThrottled(debugKey(_toString, "leaseset-reprobe"),
+                                    "LeaseSet " + _toString + " missing but recently valid" +
+                                    " -> Re-probing with the negative cache cleared");
             } else if (recentlyValid) {
                 // A destination we host is resolved out of our own store: publish()
                 // mirrors the LeaseSet into the main NetDb, and a network search
@@ -1069,8 +1073,13 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                               "Sending ours to " + _toString);
                 }
             } else {
-                _log.infoThrottled(debugKey(_toString, "leaseset-unacked-resend"),
-                                   "Reply LeaseSet unacknowledged -> Sending again to " + _toString);
+                // Debug, throttled per destination: 520 rows in 28 minutes, one
+                // a minute for each of ~20 destinations whose reply LeaseSet is
+                // never acknowledged. The count stays visible in the stat; the
+                // resend itself is not a finding, it is the retry working.
+                getContext().statManager().addRateData("client.replyLeaseSetResend", 1);
+                _log.debugThrottled(debugKey(_toString, "leaseset-unacked-resend"),
+                                    "Reply LeaseSet unacknowledged -> Sending again to " + _toString);
             }
         }
         _cache.replyLeaseSetSentOn.put(_hashPair, Long.valueOf(getContext().clock().now()));
@@ -2948,17 +2957,19 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 }
             }
             if (old == Result.NONE) {
-                // Throttled per destination: 2,763 of these in one 10-minute
-                // window, nearly all of them the same handful of destinations
-                // timing out on every send. The stat and the status message to
-                // the client carry the rest.
+                // Debug, throttled per destination: 2,763 of these in one
+                // 10-minute window, nearly all of them the same handful of
+                // destinations timing out on every send. Nothing is lost by
+                // demoting it - the client is handed STATUS_SEND_BEST_EFFORT_-
+                // FAILURE and the send-fail row in dieFatal() says the same
+                // thing at debug.
                 Payload p = _clientMessage.getPayload();
-                _log.infoThrottled(debugKey(_toString, "no-reply"),
-                                   "No " + replyWaitSubject(_encryptionKey.getType() == EncType.ECIES_X25519,
-                                                            _tags != null) +
-                                   " from " + _toString +
-                                   " -> Reporting best-effort failure" +
-                                   " * Sent: " + (p != null ? p.getSize() : 0) + " bytes");
+                _log.debugThrottled(debugKey(_toString, "no-reply"),
+                                    "No " + replyWaitSubject(_encryptionKey.getType() == EncType.ECIES_X25519,
+                                                             _tags != null) +
+                                    " from " + _toString +
+                                    " -> Reporting best-effort failure" +
+                                    " * Sent: " + (p != null ? p.getSize() : 0) + " bytes");
                 dieFatal(MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE);
             }
         }

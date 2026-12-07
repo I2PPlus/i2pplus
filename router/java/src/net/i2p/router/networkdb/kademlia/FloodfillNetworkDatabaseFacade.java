@@ -1315,11 +1315,15 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         if (info.getNetworkId() == _networkID && (knownRouters < MIN_REMAINING_ROUTERS || (uptime < DONT_FAIL_PERIOD && knownRouters < 2000) ||
             _context.commSystem().countActivePeers() <= MIN_ACTIVE_PEERS) || _context.commSystem().getStatus() == Status.DISCONNECTED) {
             if (_log.shouldInfo()) {
-                if (uptime < DONT_FAIL_PERIOD && knownRouters < 2000) {
-                    _log.info("Lookup of [" + peer.toShortBase64() + "] failed -> Not dropping (startup grace period)");
-                } else {
-                    _log.info("Lookup of [" + peer.toShortBase64() + "] failed -> Not dropping (Our Router has issues)");
-                }
+                // Throttled per peer and reason: 162 rows in 28 minutes, the same
+                // handful of floodfills failing a lookup every search while the
+                // grace period holds us off dropping them. The reason does not
+                // change, so one row a minute per reason per peer says it all.
+                boolean grace = uptime < DONT_FAIL_PERIOD && knownRouters < 2000;
+                _log.infoThrottled("floodfill-nodrop-" + peer.toShortBase64() +
+                                   '-' + (grace ? "grace" : "router-issues"),
+                                   "Lookup of [" + peer.toShortBase64() + "] failed -> Not dropping the peer" +
+                                   (grace ? " (startup grace period)" : " (our router has issues)"));
             }
             return;
         }
