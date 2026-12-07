@@ -13,7 +13,7 @@ import org.junit.Test;
 
 /**
  * A published LeaseSet is not advertised by the shortest lease the pool happens to
- * stuff into it.
+ * stuff into it, and trimming it is not allowed to cost routes.
  *
  * <p>Measured on a live router: a server pool holding 11 tunnels with 11m, 11m, 9m,
  * 8m, 5m, 4m, 3m, 2m and under of life published 7 leases, so the set's earliest
@@ -23,8 +23,18 @@ import org.junit.Test;
  * rows said "Stored expiry 3m * Fresh expiry 3m" - the pool was healthy and the
  * advertised lifetime was a rounding error.
  *
- * <p>Pins {@link TunnelPool#shouldWithholdLease(long, long, long, int, int)} and
- * {@link TunnelPool#withholdShortLivedLeases(TreeSet, long, long, int)}.
+ * <p>Trimming to half the target then cost reachability, measured over the next 30
+ * minutes: {@code update.skank publishing 2 of 4 leases} thirteen times while that
+ * pool held 4/4 inbound tunnels, and the same window logged
+ * {@code Connect to [nro2cwb7] failed -> Connection timed out: SYN not
+ * acknowledged} with {@code SYN sends: 11}. A peer picks one lease at random, so
+ * publishing half the set halves the routes to a healthy destination. The trim may
+ * now only drop what the pool holds beyond its target, which is what the second
+ * group of pins below holds in place.
+ *
+ * <p>Pins {@link TunnelPool#shouldWithholdLease(long, long, long, int, int)},
+ * {@link TunnelPool#withholdShortLivedLeases(TreeSet, long, long, int)} and
+ * {@link TunnelPool#advertisedLeaseMinimum(int)}.
  *
  * @since 0.9.72+
  */
@@ -66,7 +76,7 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * The set never goes below the usable minimum, however short the leases are.
+     * The set never goes below the floor it is given, however short the leases are.
      * A thin set still answers a lookup; an empty one answers nothing.
      */
     @Test
@@ -80,18 +90,56 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
-     * The measured shape: 11 tunnels, 7 leases assembled, and the trim leaves the 4
-     * long-dated ones - the set then advertises 7m instead of 142s.
+     * The trim's floor is the pool's lease target, not half of it: a pool at its
+     * target has no spare leases, and dropping one from a set that is already at
+     * the target removes a route the network could have used.
      */
     @Test
-    public void testTheMeasuredPoolKeepsItsLongLeases() {
+    public void testTheTrimFloorIsTheLeaseTarget() {
+        assertEquals("a 4-lease pool may not be published as 2", 4,
+                     TunnelPool.advertisedLeaseMinimum(4));
+        assertEquals(8, TunnelPool.advertisedLeaseMinimum(8));
+        assertEquals(1, TunnelPool.advertisedLeaseMinimum(1));
+        assertEquals(0, TunnelPool.advertisedLeaseMinimum(0));
+        assertTrue("and it is never below the usable-set floor it replaced",
+                   TunnelPool.advertisedLeaseMinimum(8) >= TunnelPool.usableLeaseMinimum(8));
+    }
+
+    /**
+     * The measured failure: a pool of 4 inbound tunnels, target 4, every lease
+     * short. It publishes all 4 and advertises the short lifetime, rather than
+     * publishing 2 of 4 and answering half the connects.
+     */
+    @Test
+    public void testAPoolAtItsTargetKeepsEveryLease() {
+        TreeSet<Lease> leases = new TreeSet<>(new TunnelPool.LeaseComparator());
+        long[] life = {11 * MIN, 8 * MIN, 4 * MIN, 2 * MIN};
+        for (int i = 0; i < life.length; i++) {
+            leases.add(lease(i + 1, NOW + life[i]));
+        }
+        int withheld = TunnelPool.withholdShortLivedLeases(leases, NOW, FLOOR,
+                                                           TunnelPool.advertisedLeaseMinimum(4));
+        assertEquals("nothing is withheld from a set at its target", 0, withheld);
+        assertEquals(4, leases.size());
+        assertEquals("the set advertises its worst tunnel, 2m",
+                     NOW + 2 * MIN, leases.last().getEndTime());
+    }
+
+    /**
+     * The measured shape: 11 tunnels and a target of 4, so the pool holds leases
+     * beyond what it publishes and the short ones are the extras - the set then
+     * advertises the floor instead of 142s, and still carries the full target.
+     */
+    @Test
+    public void testTheMeasuredPoolTrimsOnlyItsExtras() {
         long[] life = {11 * MIN, 11 * MIN, 9 * MIN, 8 * MIN, 5 * MIN, 4 * MIN + 19 * 1000L,
                        3 * MIN + 22 * 1000L, 105 * 1000L, 92 * 1000L, 26 * 1000L, 26 * 1000L};
         TreeSet<Lease> all = new TreeSet<>(new TunnelPool.LeaseComparator());
         for (int i = 0; i < life.length; i++) {
             all.add(lease(i + 1, NOW + life[i]));
         }
-        // The mint fills its target of 7 from the freshest tunnels first.
+        // A mint fills its target from the freshest tunnels first; here the pool
+        // assembled 7 for a target of 4, so 3 are spare.
         TreeSet<Lease> assembled = new TreeSet<>(new TunnelPool.LeaseComparator());
         int i = 0;
         for (Lease l : all) {
@@ -99,24 +147,24 @@ public class TunnelPoolLeaseTrimTest {
             assembled.add(l);
         }
         assertEquals(7, assembled.size());
-        assertEquals("the set advertised 142s before the trim", NOW + 3 * MIN + 22 * 1000L,
+        assertEquals("the set advertised 3m22s before the trim", NOW + 3 * MIN + 22 * 1000L,
                      assembled.last().getEndTime());
         int withheld = TunnelPool.withholdShortLivedLeases(assembled, NOW, FLOOR,
-                                                           TunnelPool.usableLeaseMinimum(7));
+                                                            TunnelPool.advertisedLeaseMinimum(4));
         assertEquals("withheld", 3, withheld);
-        assertEquals(4, assembled.size());
+        assertEquals("still carries the full target", 4, assembled.size());
         assertTrue("the set now advertises at least the floor",
                    assembled.last().getEndTime() >= NOW + FLOOR);
     }
 
-    /** A set already at the minimum is left alone even when every lease is short. */
+    /** A set already below the target is left alone even when every lease is short. */
     @Test
     public void testAThinSetIsLeftAlone() {
         TreeSet<Lease> leases = new TreeSet<>(new TunnelPool.LeaseComparator());
         leases.add(lease(1, NOW + 30 * 1000L));
         leases.add(lease(2, NOW + 40 * 1000L));
         assertEquals(0, TunnelPool.withholdShortLivedLeases(leases, NOW, FLOOR,
-                                                            TunnelPool.usableLeaseMinimum(3)));
+                                                            TunnelPool.advertisedLeaseMinimum(3)));
         assertEquals(2, leases.size());
     }
 
@@ -139,11 +187,12 @@ public class TunnelPoolLeaseTrimTest {
             leases.add(lease(i, NOW + i * MIN));
         }
         long before = leases.last().getEndTime();
-        TunnelPool.withholdShortLivedLeases(leases, NOW, FLOOR, TunnelPool.usableLeaseMinimum(9));
+        TunnelPool.withholdShortLivedLeases(leases, NOW, FLOOR,
+                                            TunnelPool.advertisedLeaseMinimum(5));
         assertTrue("advertised " + (before - NOW) / MIN + "m before, " +
                    (leases.last().getEndTime() - NOW) / MIN + "m after",
                    leases.last().getEndTime() > before);
-        assertEquals("stops at the minimum of a 9-lease target", 5, leases.size());
+        assertEquals("stops at the target of a 5-lease pool", 5, leases.size());
     }
 
     /**

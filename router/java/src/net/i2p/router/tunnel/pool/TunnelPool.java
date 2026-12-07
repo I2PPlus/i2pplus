@@ -880,8 +880,9 @@ public class TunnelPool {
      * with headroom, so a set minted at this floor is re-flooded on the normal
      * cycle instead of re-minted, and it is half the advertised maximum, so the
      * set still carries several leases when the pool is healthy. The trim never
-     * takes the set below {@link #usableLeaseMinimum(int)} — a thin set that
-     * advertises long leases beats no set at all.
+     * takes the set below its lease target - see
+     * {@link #advertisedLeaseMinimum(int)}, which records why a thin set that
+     * advertises long leases turned out to be worse than a full set that does not.
      *
      * @since 0.9.72+
      */
@@ -4679,7 +4680,7 @@ public class TunnelPool {
         // mint is exempt: it exists to keep a lapsing destination reachable at
         // all, and a short lease beats nothing. See LEASE_ADVERTISED_MIN_MS.
         if (leaseFloorMs >= LEASE_MIN_REMAINING_MS && !leases.isEmpty()) {
-            int minimum = usableLeaseMinimum(wanted);
+            int minimum = advertisedLeaseMinimum(wanted);
             long shortest = leases.last().getEndTime();
             int withheld = withholdShortLivedLeases(leases, now, LEASE_ADVERTISED_MIN_MS, minimum);
             if (withheld > 0) {
@@ -4694,6 +4695,21 @@ public class TunnelPool {
                                        " * Floor: " + DataHelper.formatDuration(LEASE_ADVERTISED_MIN_MS) +
                                        " * Minimum leases: " + minimum);
                 }
+            } else if (shortest < now + LEASE_ADVERTISED_MIN_MS) {
+                // Nothing could be withheld - the pool is at its target and every
+                // lease is short. Say so: the pool, not the trim, is what is
+                // advertising the short lifetime, and a reader comparing these
+                // rows against the publication job's needs that stated.
+                if (_log.shouldInfo()) {
+                    _log.infoThrottled("pool-lease-short-" + toString(),
+                                       toString() + " -> Cannot supply " + wanted +
+                                       " leases with " +
+                                       DataHelper.formatDuration(LEASE_ADVERTISED_MIN_MS) +
+                                       " left -> Publishing the shortest" +
+                                       "\n* Shortest lease: " +
+                                       DataHelper.formatDuration(Math.max(shortest - now, 0)) +
+                                       " * Leases: " + leases.size());
+                }
             }
         }
 
@@ -4705,8 +4721,10 @@ public class TunnelPool {
      * advertised lifetime of the set is not set by the pool's worst tunnel.
      * <p>The set is ordered longest-dated first, so the tail is the shortest
      * lease and each drop raises the set's advertised lifetime. Dropping stops at
-     * {@link #usableLeaseMinimum(int)} however short the remaining leases are —
-     * a thin set still answers a lookup, an empty one answers nothing.
+     * the pool's lease target however short the remaining leases are - see
+     * {@link #advertisedLeaseMinimum(int)} - because the leases a peer picks
+     * between are the routes it has, and a thin set still answers a lookup while
+     * an empty one answers nothing.
      *
      * @param leases the leases assembled for the set, trimmed in place
      * @param now the mint's time in ms
@@ -5585,6 +5603,32 @@ public class TunnelPool {
      */
     static int usableLeaseMinimum(int wanted) {
         return (wanted + 1) / 2;
+    }
+
+    /**
+     * How many leases the advertised-lifetime trim must leave in the published set.
+     * <p>Not {@link #usableLeaseMinimum(int)}. That floor answers "is this set still
+     * worth looking up"; this one answers "how much redundancy may the trim cost",
+     * and the two came apart in the field. Measured over 30 minutes on a live
+     * router, the trim published 2 of 4 leases for the pool whose connects were
+     * failing - {@code update.skank publishing 2 of 4}, thirteen times - while that
+     * pool held 4/4 inbound tunnels, and the same run logged
+     * {@code Connect to [nro2cwb7] failed -> Connection timed out: SYN not
+     * acknowledged} with {@code SYN sends: 11}. A peer picks one lease at random,
+     * so halving the published set halves the routes to a destination that is
+     * perfectly healthy.
+     * <p>So the trim may only drop the leases a pool holds <em>beyond</em> its
+     * target. A pool that cannot fill its target with leases clearing the floor
+     * publishes all of them and advertises the short lifetime: redundancy beats
+     * advertised lifetime, because a lease that ends soon is re-looked-up while a
+     * route that was never published is simply not there.
+     *
+     * @param wanted the lease count the pool was configured to reach
+     * @return the count the trim may not go below, the target itself
+     * @since 0.9.72+
+     */
+    static int advertisedLeaseMinimum(int wanted) {
+        return wanted;
     }
 
     /**
