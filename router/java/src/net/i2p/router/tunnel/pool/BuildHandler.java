@@ -1051,18 +1051,24 @@ public class BuildHandler implements Runnable {
         long requestedOn = cfg.getCreationTime();
         long rtt = System.currentTimeMillis() - requestedOn;
         if (rtt < 0) {rtt = 0;}
-        if (_log.shouldInfo()) {
-            // One line: the reply's timing and the tunnel it belongs to are one
-            // finding, and the config's own dump is short enough to sit beside
-            // them. Only the rare late-config case, which adds a second clause,
-            // pushes the tunnel onto the continuation line.
-            if (delay > 0) {
+        // One row per build reply is routine bookkeeping - 371 in one 10-minute
+        // window - and the build's own outcome is reported elsewhere, so only the
+        // late-config case, where the reply arrived before the build was recorded,
+        // stays on INFO. The routine row is collapsed under one key: it names no
+        // destination, so a per-destination key would not help.
+        if (delay > 0) {
+            if (_log.shouldInfo()) {
+                // One line: the reply's timing and the tunnel it belongs to are one
+                // finding, and the config's own dump is short enough to sit beside
+                // them. Only the rare late-config case, which adds a second clause,
+                // pushes the tunnel onto the continuation line.
                 _log.info("Handled reply in " + rtt + "ms * MsgID: " + msg.getUniqueId() +
                           " -> Waited " + delay + "ms for config\n* " + cfg);
-            } else {
-                _log.info("Handled reply in " + rtt + "ms * MsgID: " + msg.getUniqueId() +
-                          " * " + cfg);
             }
+        } else {
+            _log.debugThrottled("build-reply-handled",
+                                "Handled reply -> MsgID: " + msg.getUniqueId() +
+                                " * Time: " + rtt + "ms * " + cfg);
         }
         List<Integer> order = cfg.getReplyOrder();
         BuildReplyHandler.Result statuses[] = _buildReplyHandler.decrypt(msg, cfg, order);

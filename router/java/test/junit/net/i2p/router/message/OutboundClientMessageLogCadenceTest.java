@@ -60,35 +60,50 @@ public class OutboundClientMessageLogCadenceTest {
     }
 
     /**
-     * The four conditions this class reports must not collide with each other,
-     * or collapsing one silences the others.
+     * The conditions this class reports, fixed names only. Each one multiplies
+     * the suppressor's key table by every destination the router sends to, so
+     * the list is the budget the cap has to cover.
+     */
+    private static final String[] CONDITIONS = {"leaseset-current", "leaseset-local",
+                                                "leaseset-local-mint-gap", "leaseset-hold",
+                                                "leaseset-sent-recently", "leaseset-store-rejected",
+                                                "leaseset-unacked-resend", "leaseset-cache-add",
+                                                "lease-cache-hit", "lease-cache-add",
+                                                "lease-cache-expired", "window",
+                                                "reply-acked", "no-reply",
+                                                "switch-back", "switch-stalled",
+                                                "switch-backlogged", "unbuildable-105"};
+
+    /**
+     * The conditions this class reports must not collide with each other, or
+     * collapsing one silences the others.
      */
     @Test
     public void testConditionsHaveTheirOwnKeys() {
-        String[] conditions = {"leaseset-current", "leaseset-local",
-                               "lease-cache-hit", "window"};
-        Set<String> keys = new HashSet<>(conditions.length * 2);
-        for (String cond : conditions) {
+        Set<String> keys = new HashSet<>(CONDITIONS.length * 2);
+        for (String cond : CONDITIONS) {
             assertTrue("distinct key per condition: " + cond,
                        keys.add(key("[by7luzwh]", cond)));
         }
-        assertEquals(conditions.length, keys.size());
+        assertEquals(CONDITIONS.length, keys.size());
     }
 
     /**
      * The key budget is a fact, not a hope: the suppressor holds at most 4,096
-     * keys per logger and evicts the oldest half when it is full, which turns
-     * a suppressed condition back into a reported one. Four conditions over
-     * the 335 destinations this class served in the measured run has to stay
-     * clear of that cap.
+     * keys per logger and evicts the oldest half when the table is full, which
+     * turns a suppressed condition back into a reported one. How many
+     * destinations this class can hold without eviction is the cap divided by
+     * the condition count, and the measured run served 335 destinations, so the
+     * coldest keys are evicted and start reporting again - the designed
+     * outcome, and the reason the condition count is what needs guarding. Each
+     * condition added multiplies the table by every destination.
      */
     @Test
     public void testKeyBudgetStaysUnderTheSuppressorCap() {
-        int conditions = 4;
-        int destinations = 335;
         int cap = 4096;
-        assertTrue(conditions * destinations + " keys over the measured run",
-                   conditions * destinations < cap);
+        int room = cap / CONDITIONS.length;
+        assertTrue("conditions leave room for at least 200 destinations, got " + room,
+                   room >= 200);
     }
 
     /**

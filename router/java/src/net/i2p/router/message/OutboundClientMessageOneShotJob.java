@@ -937,7 +937,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * The suppressor key for one of this job's recurring per-message debug lines:
+     * The suppressor key for one of this job's recurring per-message lines:
      * one key per destination per condition, so a destination that sends a thousand
      * messages reports the condition once a burst instead of once a message, and a
      * second destination is never hidden behind the first one's counter.
@@ -1007,6 +1007,30 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
+     * The line for moving one destination's sends off the outbound tunnel they
+     * were riding, naming the reason that moved them.
+     * <p>Throttled per destination and reason by the caller: 787 rows in one
+     * 10-minute window on a router whose one client pool kept stalling, all of
+     * them the same pair of names. The tunnel is labelled by role and nickname
+     * rather than by its own {@code toString()}, which wrapped a nickname and a
+     * hash in a second pair of brackets the console linkifier reads as one
+     * destination.
+     *
+     * @param stalled true when a stalled stream moved the sends, false when a
+     *                backlog did
+     * @param dest the peer the messages are going to, as this job renders it, in
+     *             brackets
+     * @param tunnel the tunnel being left, never null
+     * @return the message, with no nested brackets and no hash of our own
+     *         destination
+     * @since 0.9.72+
+     */
+    static String switchAwayMessage(boolean stalled, String dest, TunnelInfo tunnel) {
+        return "Switching away from " + (stalled ? "stalled" : "backlogged") +
+               " tunnel -> " + dest + " * Left: " + tunnelLabel(tunnel);
+    }
+
+    /**
      * Reply lease set, checking the cache first.
      *
      * @param force to force including a reply lease set
@@ -1045,9 +1069,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                               "Sending ours to " + _toString);
                 }
             } else {
-                if (_log.shouldInfo()) {
-                    _log.info("Reply LeaseSet unacknowledged -> Sending again to " + _toString);
-                }
+                _log.infoThrottled(debugKey(_toString, "leaseset-unacked-resend"),
+                                   "Reply LeaseSet unacknowledged -> Sending again to " + _toString);
             }
         }
         _cache.replyLeaseSetSentOn.put(_hashPair, Long.valueOf(getContext().clock().now()));
@@ -1487,7 +1510,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             }
             // remove only if still equal to _lease (concurrent)
             _cache.leaseCache.remove(_hashPair, _lease);
-            if (_log.shouldInfo()) {_log.info("Lease for " + _toString + " expired from cache");}
+            // Routine cache bookkeeping - 139 rows in one 10-minute window, and
+            // the send it belongs to is reported by the rows that follow it.
+            _log.debugThrottled(debugKey(_toString, "lease-cache-expired"),
+                                "Lease for " + _toString + " expired from cache");
         }
 
         // A lease whose tunnel has ended cannot carry the message: the peer's
@@ -1553,7 +1579,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             if (_log.shouldWarn()) {_log.warn("All leases are UNREACHABLE for " + _toString);}
         }
         _cache.leaseCache.put(_hashPair, _lease);
-        if (_log.shouldInfo()) {_log.info("Added to cache - Lease for " + _toString);}
+        // Routine cache bookkeeping - 812 rows in one 10-minute window, one per
+        // send that had to pick a lease. The send's outcome is its own row.
+        _log.debugThrottled(debugKey(_toString, "lease-cache-add"),
+                            "Lease for " + _toString + " added to cache");
         _wantACK = true;
         return 0;
     }
@@ -2063,10 +2092,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                         getContext().clock().now() - startTime.longValue() < MIN_TUNNEL_USAGE) {
                         return tunnel;
                     }
-                    if (_log.shouldInfo()) {
-                        _log.info("Switching from " + (stalled ? "stalled" : "backlogged") +
-                                  " tunnel -> " + _toString + " * Tunnel: " + tunnel);
-                    }
+                    _log.infoThrottled(debugKey(_toString,
+                                                stalled ? "switch-stalled" : "switch-backlogged"),
+                                       switchAwayMessage(stalled, _toString, tunnel));
                     if (stalled) {
                         _cache.stalledTunnelCache.put(_hashPair, tunnel);
                     } else {
@@ -2767,17 +2795,19 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 // one is no longer needed - the ACKed cache takes over.
                 _cache.replyLeaseSetSentOn.remove(_hashPair);
                 LeaseSet oldls = _cache.leaseSetCache.putIfAbsent(_hashPair, _deliveredLS);
+                // Both branches end the same way - the delivered copy is the one
+                // we hold - so the tally is written once, at DEBUG: 123 rows in
+                // one 10-minute window of routine cache bookkeeping.
+                boolean cached = oldls == null;
                 if (oldls != null) {
                     if (_deliveredLS.getDate() > oldls.getDate()) {
                         _cache.leaseSetCache.put(_hashPair, _deliveredLS);
-                         if (_log.shouldInfo()) {
-                             _log.info("Added to cache - got reply LeaseSet from " + _toString);
-                         }
+                        cached = true;
                     }
-                } else {
-                    if (_log.shouldInfo()) {
-                         _log.info("Added to cache - got reply LeaseSet from " + _toString);
-                    }
+                }
+                if (cached) {
+                    _log.debugThrottled(debugKey(_toString, "leaseset-cache-add"),
+                                        "Reply LeaseSet from " + _toString + " added to cache");
                 }
             }
             // do we leak tags here?
@@ -2807,10 +2837,15 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                               _clientMessageId.getMessageId() + " * Send time: " +
                               DataHelper.formatDuration(sendTime));
                 }
-            } else if (_log.shouldInfo()) {
-                _log.info("Reply received -> ACKed by DbStoreMsg * Message ID: " +
-                          _clientMessageId.getMessageId() + " * Send time: " +
-                          DataHelper.formatDuration(sendTime));
+            } else {
+                // The ordinary success of every guaranteed send - 792 rows in one
+                // 10-minute window. The round trip is already a stat
+                // (client.sendAckTime) and the delivery a history entry, so this
+                // row only matters while tracing one message.
+                _log.debugThrottled(debugKey(_toString, "reply-acked"),
+                                    "Reply received -> ACKed by DbStoreMsg * Message ID: " +
+                                    _clientMessageId.getMessageId() + " * Send time: " +
+                                    DataHelper.formatDuration(sendTime));
             }
 
             getContext().messageHistory().sendPayloadMessage(_clientMessageId.getMessageId(), true, sendTime);
@@ -2913,14 +2948,17 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 }
             }
             if (old == Result.NONE) {
-                if (_log.shouldInfo()) {
-                    Payload p = _clientMessage.getPayload();
-                    _log.info("No " + replyWaitSubject(_encryptionKey.getType() == EncType.ECIES_X25519,
-                                                       _tags != null) +
-                              " from " + _toString +
-                              " -> Reporting a best-effort failure" +
-                              " * Sent: " + (p != null ? p.getSize() : 0) + " bytes");
-                }
+                // Throttled per destination: 2,763 of these in one 10-minute
+                // window, nearly all of them the same handful of destinations
+                // timing out on every send. The stat and the status message to
+                // the client carry the rest.
+                Payload p = _clientMessage.getPayload();
+                _log.infoThrottled(debugKey(_toString, "no-reply"),
+                                   "No " + replyWaitSubject(_encryptionKey.getType() == EncType.ECIES_X25519,
+                                                            _tags != null) +
+                                   " from " + _toString +
+                                   " -> Reporting best-effort failure" +
+                                   " * Sent: " + (p != null ? p.getSize() : 0) + " bytes");
                 dieFatal(MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE);
             }
         }

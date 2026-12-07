@@ -2,6 +2,7 @@ package net.i2p.router.message;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -14,9 +15,12 @@ import net.i2p.router.TunnelInfo;
 
 /**
  * Unit tests for how {@link OutboundClientMessageOneShotJob} names the tunnel it
- * takes back after setting it aside for a backlogged peer -
- * {@link OutboundClientMessageOneShotJob#tunnelLabel(TunnelInfo)} and
- * {@link OutboundClientMessageOneShotJob#switchBackMessage(TunnelInfo, String)}.
+ * takes back after setting it aside for a backlogged peer, and the tunnel it
+ * moves a destination's sends off -
+ * {@link OutboundClientMessageOneShotJob#tunnelLabel(TunnelInfo)},
+ * {@link OutboundClientMessageOneShotJob#switchBackMessage(TunnelInfo, String)}
+ * and
+ * {@link OutboundClientMessageOneShotJob#switchAwayMessage(boolean, String, TunnelInfo)}.
  * <p>The line used to interpolate the tunnel's own {@code toString()}, which for a
  * reply going back out the tunnel the message arrived on names <em>our own</em>
  * destination: one router printed {@code Switching back to [Tunnel Outbound
@@ -118,6 +122,44 @@ public class OutboundClientSwitchBackLogTest {
     @Test
     public void theLineStaysShortEnoughToOneRow() {
         String msg = OutboundClientMessageOneShotJob.switchBackMessage(tunnel(OURS, null), TO);
+        assertTrue("emitted line is " + msg.length() + " chars: " + msg, msg.length() <= 100);
+    }
+
+    /**
+     * The line for moving a destination's sends off the tunnel they were riding
+     * names the reason that moved them, the peer, and the tunnel being left.
+     * 787 of these in one 10-minute window named the same pair of names over and
+     * over, so the row is throttled per destination and per reason; the wording
+     * still has to stand on its own when it does appear.
+     */
+    @Test
+    public void awayLineNamesTheReasonThePeerAndTheTunnelLeft() {
+        String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"));
+        assertTrue(msg, msg.startsWith("Switching away from stalled tunnel -> " + TO));
+        assertTrue(msg, msg.endsWith(" * Left: Outbound client tunnel ZzzOT"));
+    }
+
+    /** A backlog moves the sends for a different reason, and the line says which. */
+    @Test
+    public void awayLineDistinguishesBacklogFromStall() {
+        String stalled = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"));
+        String backlogged = OutboundClientMessageOneShotJob.switchAwayMessage(false, TO, tunnel(OURS, "ZzzOT"));
+        assertTrue(backlogged, backlogged.startsWith("Switching away from backlogged tunnel -> "));
+        assertNotEquals("the two reasons are two conditions", stalled, backlogged);
+    }
+
+    /**
+     * The same anonymity and bracket probes as the switch-back line: the tunnel's
+     * own {@code toString()} put a nickname and a hash in a second bracket pair,
+     * and for these tunnels that hash is our own destination.
+     */
+    @Test
+    public void awayLineCarriesOneBracketPairAndNoOwnDestination() {
+        String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"));
+        assertEquals(msg, 1, countChar(msg, '['));
+        assertEquals(msg, 1, countChar(msg, ']'));
+        assertFalse("own destination in a shared log: " + msg, msg.contains(OURS.toShortBase32()));
+        assertFalse("nickname links as a hash: " + msg, msg.contains("[ZzzOT]"));
         assertTrue("emitted line is " + msg.length() + " chars: " + msg, msg.length() <= 100);
     }
 
