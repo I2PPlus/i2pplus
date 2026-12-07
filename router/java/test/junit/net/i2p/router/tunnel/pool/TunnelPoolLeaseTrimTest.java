@@ -196,6 +196,43 @@ public class TunnelPoolLeaseTrimTest {
     }
 
     /**
+     * A set whose shortest lease still has the rebuild window left heals itself:
+     * the pool starts the replacement build inside that window and the publication
+     * cycle re-mints inside it. Measured over 5 minutes, 19 of 23 short-lease rows
+     * named exactly this state - a shortest lease of 3-5m.
+     */
+    @Test
+    public void testAShortestLeaseWithTheWindowLeftIsNotReported() {
+        long window = TunnelPool.PRE_BUILD_WINDOW_MS;
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window, NOW));
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 5 * MIN, NOW));
+        assertTrue("the window is shorter than the advertised floor it replaced", window < FLOOR);
+        assertFalse("and a lease between the two is the ordinary mid-life state",
+                    TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window + MIN, NOW));
+    }
+
+    /**
+     * The measured failure: published sets advertising 134-171s, a lifetime
+     * shorter than the pool's own rebuild window, so the route lapses before a
+     * replacement exists.
+     */
+    @Test
+    public void testAShortestLeaseInsideTheWindowIsReported() {
+        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 171_000L, NOW));
+        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 134_000L, NOW));
+        assertTrue("and one that has already ended",
+                   TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW - MIN, NOW));
+    }
+
+    /** One ms inside the boundary is already a finding; the boundary itself is not. */
+    @Test
+    public void testTheWindowBoundaryIsExclusive() {
+        long window = TunnelPool.PRE_BUILD_WINDOW_MS;
+        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window - 1, NOW));
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window, NOW));
+    }
+
+    /**
      * A distinct lease for the set, keyed by its tunnel id so the comparator's
      * tie-break can tell the leases apart.
      *
