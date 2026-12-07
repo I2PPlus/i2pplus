@@ -2767,6 +2767,7 @@
       <copy quiet="true" verbose="false" file="${build.root}build/i2p.exe" todir="${pkg.temp.dir}/" failonerror="false"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/eepget.bat" todir="${pkg.temp.dir}/"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/eephead.bat" todir="${pkg.temp.dir}/"/>
+      <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/i2ping.bat" todir="${pkg.temp.dir}/"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/i2prouter.bat" todir="${pkg.temp.dir}/"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/service.ps1" todir="${pkg.temp.dir}/"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/portable.ps1" todir="${pkg.temp.dir}/"/>
@@ -3836,6 +3837,11 @@
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/unix/eepget" todir="${pkg.temp.dir}/"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/unix/eephead" todir="${pkg.temp.dir}/"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/unix/graceful_update" todir="${pkg.temp.dir}/"/>
+      <!-- Windows carries the same tools as .bat, and an update has to refresh
+           them too: the installer is the only other place they are written. -->
+      <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/eepget.bat" todir="${pkg.temp.dir}/"/>
+      <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/eephead.bat" todir="${pkg.temp.dir}/"/>
+      <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/i2ping.bat" todir="${pkg.temp.dir}/"/>
     </parallel>
   </target>
 
@@ -3924,6 +3930,9 @@
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/unix/hostping" todir="${pkg.temp.dir}/"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/unix/eepget" todir="${pkg.temp.dir}/"/>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/unix/eephead" todir="${pkg.temp.dir}/"/>
+      <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/eepget.bat" todir="${pkg.temp.dir}/"/>
+      <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/eephead.bat" todir="${pkg.temp.dir}/"/>
+      <copy quiet="true" verbose="false" file="installer/resources/platform-specific/windows/i2ping.bat" todir="${pkg.temp.dir}/"/>
     </parallel>
     <!-- Drop any translation classes that survived inside the jars/wars (e.g. stale
          from earlier bundled builds) - dev updaters carry no translations.

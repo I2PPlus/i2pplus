@@ -48,6 +48,22 @@ public class LauncherPaths {
     static final String[] LAUNCHERS = {"eepget", "eephead", "i2ping", "hostping"};
 
     /**
+     * The Windows launchers an update ships with the installer's placeholder still
+     * in them. {@code i2prouter.bat} is not listed: the installer substitutes its
+     * path when it installs it, and an update does not re-stage it.
+     * <p>An update payload copies these three straight into the install directory,
+     * and it is izpack that expands {@code %INSTALL_PATH%}, so the literal
+     * placeholder is what lands on disk and the launcher runs against no install.
+     */
+    static final String[] WIN_LAUNCHERS = {"eepget.bat", "eephead.bat", "i2ping.bat"};
+
+    /**
+     * The placeholder a shipped {@code .bat} launcher assigns to nothing - the same
+     * defect as {@link #EMPTY_ASSIGNMENT}, in the other platform's form.
+     */
+    private static final String WIN_PLACEHOLDER = "%INSTALL_PATH%";
+
+    /**
      * The placeholder line as shipped - the variable assigned to nothing. A
      * launcher whose variable holds anything else needs no change.
      */
@@ -85,19 +101,43 @@ public class LauncherPaths {
             return done;
         }
         String path = base.getAbsolutePath();
-        if (!isQuotable(path)) {
-            if (_log.shouldWarn()) {
-                _log.warn("Install path cannot be written into the launchers -> It holds a character " +
-                          "the shell would expand * Path: " + path);
-            }
-            return done;
+        if (!isQuotable(path) && _log.shouldWarn()) {
+            _log.warn("Install path cannot be written into the shell launchers -> " +
+                      "It holds a character the shell would expand" +
+                      "\n* Path: " + path);
         }
-        for (String name : LAUNCHERS) {
+        if (isQuotable(path)) {
+            fill(base, LAUNCHERS, done, path, false);
+        }
+        // A Windows path is full of backslashes, which isQuotable() rejects for the
+        // shell's sake; a .bat assignment takes them as they come.
+        fill(base, WIN_LAUNCHERS, done, path, true);
+        if (!done.isEmpty() && _log.shouldInfo()) {
+            _log.info("Command-line launchers pointed at this install -> Rewrote " + done.size() +
+                      " of " + (LAUNCHERS.length + WIN_LAUNCHERS.length) +
+                      "\n* Scripts: " + String.join(", ", done) + " * Path: " + path);
+        }
+        return done;
+    }
+
+    /**
+     * Rewrites the launchers of one platform that still carry their placeholder.
+     *
+     * @param base the install directory
+     * @param names the launcher file names to try
+     * @param done filled with the names this call rewrote
+     * @param path the install directory as text
+     * @param windows true to look for the {@code .bat} placeholder, false for the
+     *                shell one
+     */
+    private void fill(File base, String[] names, List<String> done, String path, boolean windows) {
+        for (String name : names) {
             File launcher = new File(base, name);
             if (!launcher.isFile()) {continue;}
             try {
                 byte[] raw = Files.readAllBytes(launcher.toPath());
-                String updated = rewrite(new String(raw, StandardCharsets.UTF_8), path);
+                String text = new String(raw, StandardCharsets.UTF_8);
+                String updated = windows ? rewriteWindows(text, path) : rewrite(text, path);
                 if (updated == null) {continue;}
                 write(launcher, updated.getBytes(StandardCharsets.UTF_8));
                 done.add(name);
@@ -107,12 +147,38 @@ public class LauncherPaths {
                 }
             }
         }
-        if (!done.isEmpty() && _log.shouldInfo()) {
-            _log.info("Command-line launchers pointed at this install -> Rewrote " + done.size() +
-                      " of " + LAUNCHERS.length +
-                      "\n* Scripts: " + String.join(", ", done) + " * Path: " + path);
+    }
+
+    /**
+     * Pure: fill the install path into one {@code .bat} launcher, replacing only
+     * the assignment that still holds the installer's placeholder.
+     *
+     * @param text the launcher's contents, CRLF or LF
+     * @param installPath the absolute directory to write
+     * @return the new text, or null when the launcher needs no change
+     * @since 0.9.72+
+     */
+    static String rewriteWindows(String text, String installPath) {
+        if (installPath == null || installPath.isEmpty()) {return null;}
+        String[] lines = text.split("\n", -1);
+        boolean changed = false;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            int at = line.indexOf(WIN_PLACEHOLDER);
+            if (at < 0) {continue;}
+            // Only the assignment, and only where the placeholder is its whole
+            // value: an echo of the variable further down the script, or a line
+            // already pointing somewhere, is not the placeholder.
+            String head = line.substring(0, at).trim();
+            if (!head.equals("set _I2PHOME=")) {continue;}
+            String tail = line.substring(at + WIN_PLACEHOLDER.length()).trim();
+            if (!tail.isEmpty()) {continue;}
+            lines[i] = "set _I2PHOME=" + installPath +
+                       (line.endsWith("\r") ? "\r" : "");
+            changed = true;
+            break;
         }
-        return done;
+        return changed ? String.join("\n", lines) : null;
     }
 
     /**

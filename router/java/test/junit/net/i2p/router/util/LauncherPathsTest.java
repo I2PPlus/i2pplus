@@ -157,4 +157,51 @@ public class LauncherPathsTest {
         assertEquals(before, Files.getPosixFilePermissions(launcher.toPath()));
         assertFalse("no scratch file left behind", new File(launcher.getParentFile(), "eepget.tmp").exists());
     }
+
+    /**
+     * A {@code .bat} launcher re-staged by an update carries izpack's placeholder,
+     * because it is izpack that expands it and an update payload copies the file
+     * straight into the install directory.
+     */
+    @Test
+    public void testTheWindowsPlaceholderIsFilled() {
+        String out = LauncherPaths.rewriteWindows("set _I2PHOME=%INSTALL_PATH%\r\nrest\r\n",
+                                                  "C:\\I2P");
+        assertEquals("set _I2PHOME=C:\\I2P\r\nrest\r\n", out);
+    }
+
+    /** A launcher that already points somewhere is not rewritten again. */
+    @Test
+    public void testAFilledWindowsLauncherIsLeftAlone() {
+        assertNull(LauncherPaths.rewriteWindows("set _I2PHOME=C:\\I2P\r\n", "C:\\Other"));
+    }
+
+    /**
+     * Only the assignment is the placeholder. A script that echoes the variable, or
+     * mentions it after other text on the line, is not a launcher pointing
+     * nowhere, and rewriting it would corrupt the script.
+     */
+    @Test
+    public void testAWindowsMentionOfThePlaceholderIsNotTheAssignment() {
+        assertNull(LauncherPaths.rewriteWindows("    echo %INSTALL_PATH%\r\n", "C:\\I2P"));
+        assertNull(LauncherPaths.rewriteWindows("set _I2PHOME=x %INSTALL_PATH%\r\n", "C:\\I2P"));
+        assertNull(LauncherPaths.rewriteWindows("REM %INSTALL_PATH%\r\n", "C:\\I2P"));
+    }
+
+    /** A launcher with no placeholder at all needs no change. */
+    @Test
+    public void testAWindowsLauncherWithoutAPlaceholderIsUntouched() {
+        assertNull(LauncherPaths.rewriteWindows("@echo off\r\nset _I2PHOME=Q:\\i2p\r\n", "C:\\I2P"));
+        assertNull(LauncherPaths.rewriteWindows("", "C:\\I2P"));
+        assertNull(LauncherPaths.rewriteWindows("set _I2PHOME=%INSTALL_PATH%", null));
+    }
+
+    /** The three Windows launchers an update re-stages are the ones filled in. */
+    @Test
+    public void testTheWindowsLauncherList() {
+        assertEquals(3, LauncherPaths.WIN_LAUNCHERS.length);
+        for (String name : LauncherPaths.WIN_LAUNCHERS) {
+            assertTrue(name + " is a .bat", name.endsWith(".bat"));
+        }
+    }
 }
