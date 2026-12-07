@@ -55,6 +55,7 @@ import net.i2p.router.transport.UPnPScannerCallback;
 import net.i2p.router.transport.ntcp.NTCPTransport;
 import net.i2p.router.transport.udp.UDPTransport;
 import net.i2p.router.util.EventLog;
+import net.i2p.router.util.LauncherPaths;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateAverages;
 import net.i2p.stat.RateStat;
@@ -787,6 +788,14 @@ public class Router implements RouterClock.ClockShiftListener {
         _bandwidthHistory.schedule(BandwidthHistory.SAMPLE_INTERVAL);
         _context.jobQueue().addJob(new UpdateRoutingKeyModifierJob(_context));
         _context.blocklist().startup();
+
+        // An update re-stages eepget, eephead, i2ping and hostping with the
+        // install path left empty, so an operator's edit to them is undone by
+        // every update. Fill the path back in from the directory this router runs
+        // from; a variable that already holds a value is left alone.
+        if (_context.getProperty(LauncherPaths.PROP_ENABLED, true)) {
+            new LauncherPaths(_context).fillIn();
+        }
 
         synchronized(_configFileLock) {
             // persistent key for peer ordering since 0.9.17
