@@ -68,6 +68,7 @@ public class OutboundClientMessageLogCadenceTest {
                                                 "leaseset-local-mint-gap", "leaseset-hold",
                                                 "leaseset-sent-recently", "leaseset-lookup-failed",
                                                 "leaseset-unacked-resend", "leaseset-cache-add",
+                                                "leaseset-newer",
                                                 "lease-cache-hit", "lease-cache-add",
                                                 "lease-cache-expired", "window",
                                                 "leaseset-reprobe",

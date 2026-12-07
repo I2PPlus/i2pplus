@@ -1068,8 +1068,12 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             }
             if (ls != null) {
                 if (_log.shouldInfo()) {
-                    _log.info("Reply LeaseSet newer than the copy acknowledged -> " +
-                              "Sending ours to " + _toString);
+                    // Throttled per destination: a reply whose LeaseSet the peer
+                    // never acknowledges re-mints a newer copy on every message,
+                    // 888 rows in 92 minutes for a handful of destinations.
+                    _log.infoThrottled(debugKey(_toString, "leaseset-newer"),
+                                       "Reply LeaseSet newer than the copy acknowledged -> " +
+                                       "Sending ours to " + _toString);
                 }
             } else {
                 // Debug, throttled per destination: 520 rows in 28 minutes, one
