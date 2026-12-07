@@ -126,7 +126,7 @@ elif [ $list_file ] && [ -f $list_file ]; then
     echo " • Found list file $list_file, initiating ping..."
     debug "$(cat $list_file | wc -l) hosts to ping"
     echo " • Trying to open tunnel(s)"
-    cmd='java -jar '"$I2P"'/lib/i2ptunnel.jar -die -e "ownDest yes" -e "ping '"${args}"'"'
+    cmd='java --enable-native-access=ALL-UNNAMED -jar '"$I2P"'/lib/i2ptunnel.jar -die -e "ownDest yes" -e "ping '"${args}"'"'
     eval ${cmd}
     exit $?
 elif [ "$address" ]; then # Do we really have an address?
@@ -149,23 +149,64 @@ elif [ "$address" ]; then # Do we really have an address?
     echo " ➤ Initiating ping of $address"
 
     # Try to resolve B64 address
-    lookup=$(java -jar -Xms16m -Xmx16m $I2P/lib/i2ptunnel.jar -nocli -w -e "lookup ${address}" -d)
-    if [ "$lookup" != "Unknown host: $address" ]; then
+    lookup=$(java --enable-native-access=ALL-UNNAMED -jar -Xms16m -Xmx16m "$I2P/lib/i2ptunnel.jar" -nocli -w -e "lookup ${address}" -d)
+    if [ "$lookup" = "Unknown host: $address" ]; then
+        echo " ✖ $address is not in the network database, pinging anyway"
+    elif [ -z "$lookup" ]; then
+        echo " ✖ Address lookup returned nothing - the router gave no answer for it"
+    else
         echo " ✔ Found valid B64 address"
     fi
+    debug "lookup output: $lookup"
 
     # Start single ping command
     echo " • Opening tunnel..."
     cmd='java --enable-native-access=ALL-UNNAMED -jar '"$I2P"'/lib/i2ptunnel.jar -die -e "ownDest yes" -e "ping '"${args}"' '"${address}"'"'
-    eval ${cmd} | while read line; do # Parse output
-        filter="$(echo $line | grep ""$address"")" # Filter 1
-        filter="$(echo $line | grep -iEo '[0-9]{1,99}\:|result')" # Filter 2
-        if [ "$filter" ]; then # If fitler found echo the output
-            echo " $line"
-        else
-            debug "Filter: $filter -- Output: $line"
-        fi
+    # Stream the rows as they arrive, and keep the exit status. Piping straight
+    # into while read loses the status, and collecting to a file before printing
+    # anything holds every row back until the JVM exits - measured as ten minutes
+    # of silence after this line on a default 90 s ping. The status is written to
+    # a side file from inside the pipeline's left side, which POSIX sh can do and
+    # a shell PIPESTATUS cannot be relied on for here (this script is /bin/sh).
+    ping_out=$(mktemp 2>/dev/null) || ping_out="${TMPDIR:-/tmp}/i2ping.$(date +%s).$$"
+    rc_file="${ping_out}.rc"
+    warned=""
+    { eval ${cmd} 2>&1; echo $? > "$rc_file"; } | tee "$ping_out" |
+    while IFS= read -r line; do
+        case "$line" in
+            *"WARNING:"*|*"unnamed module"*)
+                # One line for the JVM's native-access complaint, not two
+                if [ -z "$warned" ]; then
+                    warned=1
+                    echo " • JVM warning: native access denied, run with --enable-native-access=ALL-UNNAMED"
+                fi
+                debug "Filtered JVM warning: $line"
+                ;;
+            *)
+                echo " $line"
+                ;;
+        esac
     done
+    ping_rc=$(cat "$rc_file" 2>/dev/null)
+    [ -z "$ping_rc" ] && ping_rc=0
+    shown=$(grep -c 'Results for' "$ping_out" 2>/dev/null)
+    lines=$(wc -l < "$ping_out")
+    rm -f "$ping_out" "$rc_file"
+
+    if [ "$ping_rc" -eq 1 ]; then
+        echo " ✖ No pong from $address"
+        exit 1
+    elif [ "$ping_rc" -eq 2 ]; then
+        echo " ✖ $address did not resolve in this router's network database"
+        exit 2
+    elif [ "$ping_rc" -ne 0 ]; then
+        echo " ✖ Ping command failed (exit $ping_rc) - the tunnels did not build, or the router refused the command"
+        exit "$ping_rc"
+    fi
+    if [ "$shown" -eq 0 ]; then
+        echo " ✖ No reply from $address - the ping produced no result row in $lines lines of output"
+        exit 1
+    fi
 else
     echo " ✖ Missing address field"
     send_help 1
