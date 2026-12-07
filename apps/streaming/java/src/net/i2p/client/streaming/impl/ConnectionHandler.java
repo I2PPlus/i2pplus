@@ -1191,18 +1191,28 @@ class ConnectionHandler {
         // close, and each retry pays the full handshake window: measured at 62
         // give-ups from one peer in 30 minutes, 8 sends and 16s each, with
         // nothing learned between them. Refusing at the door moves the pace to
-        // the peer's retry cadence instead of our resend budget.
+        // the peer's retry cadence instead of our resend budget. One give-up does
+        // not arm this - a temporary hole on our side is not the peer's fault -
+        // so what gets refused here is a peer that has failed twice, or is
+        // scanning us.
         Destination synPeer = packet.getOptionalFrom();
         Hash synDestHash = synPeer != null ? synPeer.calculateHash() : null;
         if (_manager.inSynAckCooldown(synDestHash, _context.clock().now())) {
             _context.statManager().addRateData("stream.synAckCooldownRefused", 1);
-            if (_log.shouldInfo()) {
-                _log.info("Refusing a new handshake -> This peer's last SYN-ACK was never"
-                          + " acknowledged"
-                          + (synDestHash != null
-                             ? " * Peer: [" + synDestHash.toBase32().substring(0, 8) + ']' : ""));
-            }
-            sendReset(packet);
+            // One row per peer per throttle window, not one per SYN: a peer whose
+            // return path is down retries several times a second, and one row per
+            // retry was 14,248 rows in 10 minutes - 57% of everything the router
+            // logged. The throttle writes the first refusal, then one row per
+            // minute carrying how many it stands for; the stat carries the total.
+            String peerTag = synDestHash != null ? synDestHash.toShortBase32() : null;
+            _log.infoThrottled("streaming-synack-cooldown-" + (peerTag != null ? peerTag : "unknown"),
+                               "Refusing handshake" +
+                               (peerTag != null ? " from [" + peerTag + ']' : "") +
+                               " -> Last SYN-ACK never acknowledged");
+            // Dropped, not reset: the RESET would go out the same return path that
+            // just failed to carry a SYN-ACK, and 78,105 refusals in one 40-minute
+            // window is 78,105 packets spent telling a peer nothing. It retries on
+            // its own cadence either way.
             packet.releasePayload();
             return;
         }

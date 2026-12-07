@@ -15,6 +15,13 @@ import org.junit.Test;
  * the pace to the peer's retry cadence instead of our resend budget - so the
  * window has to be at least as long as the handshake it replaces, and it has to
  * expire on its own.
+ * <p>A single give-up does not arm it. 31 give-ups in a later 54-minute window
+ * were spread over 30 different peers, one each, every one of them a peer this
+ * router could reach and had just been sent data - a temporary hole on our side,
+ * which refusing would turn into an outage we caused. Only a peer that fails
+ * twice at the spacing {@link ConnectionManager#recordFailure} requires to call
+ * them separate events is refused, and that is the peer that is stuck on a dead
+ * return path or scanning us.
  */
 public class ConnectionSynAckCooldownTest {
 
@@ -39,23 +46,66 @@ public class ConnectionSynAckCooldownTest {
     @Test
     public void aDisabledCooldownAllowsEveryHandshake() {
         long[] record = ConnectionManager.recordFailure(null, NOW, false, BASE_MS);
-        assertFalse(ConnectionManager.synAckCooldownActive(record, NOW, 0));
+        record = ConnectionManager.recordFailure(record, NOW + BASE_MS, false, BASE_MS);
+        assertFalse(ConnectionManager.synAckCooldownActive(record, NOW + BASE_MS, 0));
         assertFalse("and the same for a negative window",
-                    ConnectionManager.synAckCooldownActive(record, NOW, -1));
+                    ConnectionManager.synAckCooldownActive(record, NOW + BASE_MS, -1));
     }
 
     /**
-     * The first give-up refuses the next handshake for the base window, and the
+     * One give-up is a path problem, not a peer problem, so it refuses nothing:
+     * the peer gets a full handshake window again on its next SYN.
+     */
+    @Test
+    public void aSingleGiveUpRefusesNothing() {
+        long[] record = ConnectionManager.recordFailure(null, NOW, false, BASE_MS);
+        assertEquals(1, record[1]);
+        assertFalse("not immediately",
+                    ConnectionManager.synAckCooldownActive(record, NOW, BASE_MS));
+        assertFalse("and not at the end of the window either",
+                    ConnectionManager.synAckCooldownActive(record, NOW + BASE_MS - 1, BASE_MS));
+    }
+
+    /**
+     * The second spaced give-up arms the cooldown for the base window, and the
      * refusal expires by itself at the end of it.
      */
     @Test
-    public void theFirstGiveUpRefusesForOneBaseWindow() {
-        long[] record = ConnectionManager.recordFailure(null, NOW, false, BASE_MS);
-        assertTrue(ConnectionManager.synAckCooldownActive(record, NOW, BASE_MS));
+    public void theSecondGiveUpRefusesForOneBaseWindow() {
+        long[] first = ConnectionManager.recordFailure(null, NOW, false, BASE_MS);
+        long[] second = ConnectionManager.recordFailure(first, NOW + BASE_MS, false, BASE_MS);
+        assertEquals(2, second[1]);
+        long now = NOW + BASE_MS;
+        assertTrue(ConnectionManager.synAckCooldownActive(second, now, BASE_MS));
         assertTrue("still refused one ms before the window ends",
-                   ConnectionManager.synAckCooldownActive(record, NOW + BASE_MS - 1, BASE_MS));
+                   ConnectionManager.synAckCooldownActive(second, now + BASE_MS - 1, BASE_MS));
         assertFalse("and allowed once it has run",
-                    ConnectionManager.synAckCooldownActive(record, NOW + BASE_MS, BASE_MS));
+                    ConnectionManager.synAckCooldownActive(second, now + BASE_MS, BASE_MS));
+    }
+
+    /**
+     * Two give-ups inside one spacing window are one event, and one event must not
+     * refuse anybody: a browser whose six asset streams all died in the same stall
+     * is a demonstrably alive peer.
+     */
+    @Test
+    public void aBurstOfGiveUpsNeverArmsTheCooldown() {
+        long[] record = ConnectionManager.recordFailure(null, NOW, false, BASE_MS);
+        for (int i = 1; i < 6; i++) {
+            record = ConnectionManager.recordFailure(record, NOW + i * 1000L, false, BASE_MS);
+        }
+        assertEquals(1, record[1]);
+        assertFalse(ConnectionManager.synAckCooldownActive(record, NOW + 5000L, BASE_MS));
+    }
+
+    /**
+     * The arm threshold is two, not one and not three: one punishes a temporary
+     * hole on our own side, and three makes a peer buy three full handshake
+     * windows before the refusal starts.
+     */
+    @Test
+    public void theArmThresholdIsTwoGiveUps() {
+        assertEquals(2, ConnectionManager.SYN_ACK_ARM_STRIKES);
     }
 
     /**

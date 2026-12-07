@@ -2078,6 +2078,11 @@ class ConnectionManager {
           // door because this peer never acknowledged our last SYN-ACK. Without it
           // the refusals are invisible and the cooldown looks like a dropped peer.
           _context.statManager().createRequiredRateStat("stream.synAckCooldownRefused", "Handshakes refused because this peer never acknowledged our last SYN-ACK", "Stream", RATES);
+          // A SYN that named no sender cannot be keyed, gated or answered - it is
+          // dropped before any SYN-ACK is sent - and until now the only trace was
+          // a DEBUG line, so "is anyone still sending us the old handshake form?"
+          // had no number to answer it.
+          _context.statManager().createRateStat("stream.con.synNoFromDropped", "Inbound SYNs dropped for naming no sender", "Stream", RATES);
           // The answer to a stall, not another way to see it: an established stream
           // with no forward ACK progress for RETRANSMIT_STALL_MS puts its next send -
           // resends go through PacketQueue.enqueue() too - on a different outbound
@@ -2301,6 +2306,7 @@ class ConnectionManager {
             // Debug: a SYN with no FROM is junk a peer can send per packet, and
             // the drop is counted. The payload size is the only packet fact
             // worth the line, so it rides in line 1, not as a bullet.
+            _context.statManager().addRateData("stream.con.synNoFromDropped", 1);
             _log.debugThrottled("streaming-syn-accept-no-from",
                                 "Received a SYN packet (" + synPacket.getPayloadSize() +
                                 " bytes) without FROM -> Dropped it");
@@ -3145,12 +3151,14 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
-     * Note that a peer never acknowledged our SYN-ACK, so its next SYN is refused
-     * for a cooldown rather than buying another full handshake window.
-     * <p>Failures closer together than the cooldown base are one event, not two -
-     * see {@link #recordFailure(long[], long, boolean, long)} - so a browser
-     * opening six assets from one page cannot escalate a peer into minutes of
-     * refusal on a single stall.
+     * Note that a peer never acknowledged our SYN-ACK, so that if it fails again
+     * its next SYN is refused at the door rather than buying another full
+     * handshake window.
+     * <p>The first give-up is recorded but refuses nothing on its own - see
+     * {@link #SYN_ACK_ARM_STRIKES}. Failures closer together than the cooldown
+     * base are one event, not two - see {@link #recordFailure(long[], long, boolean, long)}
+     * - so a browser opening six assets from one page cannot escalate a peer into
+     * minutes of refusal on a single stall.
      *
      * @param peer the destination whose handshake we gave up on, ignored when null
      * @since 0.9.72+
@@ -3185,11 +3193,28 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
+     * Give-ups a peer must accumulate before the handshake cooldown starts
+     * refusing its SYNs.
+     * <p>One unanswered SYN-ACK is a path problem, not a peer problem, and
+     * refusing for it makes an outage we caused: 31 give-ups in a 54-minute
+     * window were spread over 30 different peers, one each, and every one of
+     * those peers had a LeaseSet we could reach and had just been sent data. A
+     * peer that fails twice at the spacing {@link #recordFailure} requires to
+     * count them as separate events is stuck on a dead return path or is
+     * scanning us, and those are the peers the cooldown was priced for - one such
+     * peer offered 52,323 handshakes to this router in that same window.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_ACK_ARM_STRIKES = 2;
+
+    /**
      * Pure decision: does this peer's record still hold it out of the handshake
      * business?
      * <p>Pure so the boundary can be pinned without a running connection manager:
      * the cooldown must cover the whole window the failure cost (16s measured) and
-     * must expire on its own, or one bad path locks a peer out forever.
+     * must expire on its own, or one bad path locks a peer out forever. A single
+     * give-up does not arm it at all - see {@link #SYN_ACK_ARM_STRIKES}.
      *
      * @param record the peer's failure record, or null if it has never failed
      * @param now current time in ms
@@ -3198,7 +3223,8 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
      * @since 0.9.72+
      */
     static boolean synAckCooldownActive(long[] record, long now, long cooldownMs) {
-        return record != null && cooldownMs > 0 && now - record[0] < cooldownMs;
+        return record != null && record[1] >= SYN_ACK_ARM_STRIKES &&
+               cooldownMs > 0 && now - record[0] < cooldownMs;
     }
 
     /**
