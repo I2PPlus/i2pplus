@@ -2074,6 +2074,10 @@ class ConnectionManager {
           // prefers another outbound tunnel for the next attempt instead of
           // handing it the path that just timed out.
           _context.statManager().createRequiredRateStat("stream.con.synEgressMarked", "Connects that reported their outbound path to the router as unusable", "Stream", RATES);
+          // The other half of the same measurement: how many SYNs we refuse at the
+          // door because this peer never acknowledged our last SYN-ACK. Without it
+          // the refusals are invisible and the cooldown looks like a dropped peer.
+          _context.statManager().createRequiredRateStat("stream.synAckCooldownRefused", "Handshakes refused because this peer never acknowledged our last SYN-ACK", "Stream", RATES);
           // The answer to a stall, not another way to see it: an established stream
           // with no forward ACK progress for RETRANSMIT_STALL_MS puts its next send -
           // resends go through PacketQueue.enqueue() too - on a different outbound
@@ -3109,6 +3113,107 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                               (k, prior) -> recordFailure(prior, _context.clock().now(), true,
                                                           getDestCooldownMs()));
         trimDestFailures();
+    }
+
+    /**
+     * Handshakes we answered and the peer never completed, per peer, in the same
+     * shape as {@link #_destFailures}: {time of the last one, consecutive strikes,
+     * 1 if a stream died after it established else 0}.
+     * <p>Separate from {@link #_destFailures} on purpose: that map delays connects
+     * <em>we</em> initiate, and a peer that cannot carry our SYN-ACK back says
+     * nothing about whether we can reach it. Measured on a live router: 1,036
+     * SYN-ACK give-ups in 30 minutes, 62 of them from a single peer, every one of
+     * them paying 8 sends over 16s with nothing learned between the attempts.
+     *
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, long[]> _synAckFailures = new ConcurrentHashMap<>(4);
+
+    /**
+     * Base handshake cooldown: how long a peer is refused after the first
+     * unanswered SYN-ACK, doubling per consecutive failure up to
+     * {@link #getDestCooldownMaxMs()}.
+     * <p>Longer than the connect cooldown (5s) because the failure it prices is
+     * the whole handshake window, measured at 16s, so a shorter wait would be
+     * paid back in full by the next attempt.
+     *
+     * @return ms, non-positive to stop refusing
+     * @since 0.9.72+
+     */
+    private long getSynAckCooldownMs() {
+        return _context.getProperty("i2p.streaming.synAckCooldownMs", 30*1000);
+    }
+
+    /**
+     * Note that a peer never acknowledged our SYN-ACK, so its next SYN is refused
+     * for a cooldown rather than buying another full handshake window.
+     * <p>Failures closer together than the cooldown base are one event, not two -
+     * see {@link #recordFailure(long[], long, boolean, long)} - so a browser
+     * opening six assets from one page cannot escalate a peer into minutes of
+     * refusal on a single stall.
+     *
+     * @param peer the destination whose handshake we gave up on, ignored when null
+     * @since 0.9.72+
+     */
+    void recordSynAckGiveUp(Hash peer) {
+        if (peer == null)
+            return;
+        long now = _context.clock().now();
+        _synAckFailures.compute(peer,
+                                (k, prior) -> recordFailure(prior, now, false,
+                                                            getSynAckCooldownMs()));
+        trimSynAckFailures(now);
+    }
+
+    /**
+     * Whether a new SYN from this peer should be refused because its last
+     * handshake was never completed.
+     *
+     * @param peer the destination that sent the SYN, null to allow the SYN
+     * @param now current time in ms
+     * @return true to refuse this peer's handshake for now
+     * @since 0.9.72+
+     */
+    boolean inSynAckCooldown(Hash peer, long now) {
+        if (peer == null)
+            return false;
+        long[] record = _synAckFailures.get(peer);
+        return synAckCooldownActive(record, now,
+                                    destCooldownMs(record != null ? (int) record[1] : 0,
+                                                   getSynAckCooldownMs(),
+                                                   getDestCooldownMaxMs()));
+    }
+
+    /**
+     * Pure decision: does this peer's record still hold it out of the handshake
+     * business?
+     * <p>Pure so the boundary can be pinned without a running connection manager:
+     * the cooldown must cover the whole window the failure cost (16s measured) and
+     * must expire on its own, or one bad path locks a peer out forever.
+     *
+     * @param record the peer's failure record, or null if it has never failed
+     * @param now current time in ms
+     * @param cooldownMs the window this record arms, 0 or less to allow the SYN
+     * @return true while the cooldown still runs
+     * @since 0.9.72+
+     */
+    static boolean synAckCooldownActive(long[] record, long now, long cooldownMs) {
+        return record != null && cooldownMs > 0 && now - record[0] < cooldownMs;
+    }
+
+    /**
+     * Drop handshake records older than any cooldown they could still arm.
+     *
+     * @param now current time in ms
+     * @since 0.9.72+
+     */
+    private void trimSynAckFailures(long now) {
+        long maxMs = getDestCooldownMaxMs();
+        for (Iterator<Map.Entry<Hash, long[]>> it = _synAckFailures.entrySet().iterator();
+             it.hasNext(); ) {
+            if (failureRecordExpired(it.next().getValue()[0], now, maxMs))
+                it.remove();
+        }
     }
 
     /**

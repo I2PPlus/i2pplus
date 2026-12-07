@@ -7414,6 +7414,16 @@ class Connection {
                     // failed, so without this the next attempt is handed the same
                     // outbound tunnel and pays the whole window again.
                     markEgressUnusable();
+                    // On a connection the peer opened, the window we just spent
+                    // buying nothing will be spent again as soon as it retries,
+                    // and it does retry: 62 give-ups against one peer in 30
+                    // minutes. Tell the manager, so the next SYN from that peer
+                    // is refused at the door instead of answered 8 more times.
+                    if (_isInbound) {
+                        Destination peer = _remotePeer;
+                        _connectionManager.recordSynAckGiveUp(peer != null
+                                                              ? peer.calculateHash() : null);
+                    }
                     disconnect(false);
                     return;
                 } else {

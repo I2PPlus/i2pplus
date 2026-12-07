@@ -17,6 +17,7 @@ import net.i2p.client.streaming.RouterRestartException;
 import net.i2p.data.ByteArray;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
+import net.i2p.data.Hash;
 import net.i2p.util.ByteCache;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
@@ -1182,6 +1183,25 @@ class ConnectionHandler {
         // bites once a backlog exists, and every handshake pays for its SYN-ACK
         // and that SYN-ACK's resends on the way in.
         if (!inboundSynRateAllows()) {
+            sendReset(packet);
+            packet.releasePayload();
+            return;
+        }
+        // A peer that never acknowledged our last SYN-ACK retries as soon as we
+        // close, and each retry pays the full handshake window: measured at 62
+        // give-ups from one peer in 30 minutes, 8 sends and 16s each, with
+        // nothing learned between them. Refusing at the door moves the pace to
+        // the peer's retry cadence instead of our resend budget.
+        Destination synPeer = packet.getOptionalFrom();
+        Hash synDestHash = synPeer != null ? synPeer.calculateHash() : null;
+        if (_manager.inSynAckCooldown(synDestHash, _context.clock().now())) {
+            _context.statManager().addRateData("stream.synAckCooldownRefused", 1);
+            if (_log.shouldInfo()) {
+                _log.info("Refusing a new handshake -> This peer's last SYN-ACK was never"
+                          + " acknowledged"
+                          + (synDestHash != null
+                             ? " * Peer: [" + synDestHash.toBase32().substring(0, 8) + ']' : ""));
+            }
             sendReset(packet);
             packet.releasePayload();
             return;
