@@ -864,6 +864,30 @@ public class TunnelPool {
     public static final long EMERGENCY_LEASE_MIN_REMAINING_MS = 60L * 1000;
 
     /**
+     * How much life a lease must still have to be worth putting in a published
+     * LeaseSet, measured from the mint.
+     * <p>{@link #LEASE_MIN_REMAINING_MS} gates the <em>tunnel</em>'s remaining
+     * life; this gates the <em>lease</em> that comes out of it, which is one
+     * {@link #LEASE_SAFETY_MARGIN} shorter. A pool filling its lease target from a
+     * churning tunnel set otherwise advertises the shortest lease it happens to
+     * hold, and the publication cycle is driven off that date: measured on a live
+     * router, a server pool holding 11 tunnels with 11m, 11m, 9m, 8m, 5m, 4m, 3m,
+     * 2m and under of life published 7 leases, so the set's earliest lease ended
+     * 142s out. The republish job read that as "expiring", re-minted every three
+     * minutes, and each re-mint re-signed another copy advertising 2-3m while
+     * {@code leaseMaxDuration} allows 10m.
+     * <p>Six minutes sits outside the publication job's four-minute expiry window
+     * with headroom, so a set minted at this floor is re-flooded on the normal
+     * cycle instead of re-minted, and it is half the advertised maximum, so the
+     * set still carries several leases when the pool is healthy. The trim never
+     * takes the set below {@link #usableLeaseMinimum(int)} — a thin set that
+     * advertises long leases beats no set at all.
+     *
+     * @since 0.9.72+
+     */
+    static final long LEASE_ADVERTISED_MIN_MS = 6L * 60 * 1000;
+
+    /**
      * How long after its last real byte a tunnel still counts as carrying data,
      * and therefore as a path no prune may cut.
      * <p>A streaming connection chooses its tunnel once, when the session is
@@ -4648,7 +4672,75 @@ public class TunnelPool {
             }
         }
 
+        // A mint at the normal floor publishes leases, not tunnels, and the set's
+        // advertised lifetime is the shortest lease inside it — the date the
+        // publication cycle is driven off. Filling the target from a churning
+        // tunnel set therefore advertises the pool's worst tunnel. An emergency
+        // mint is exempt: it exists to keep a lapsing destination reachable at
+        // all, and a short lease beats nothing. See LEASE_ADVERTISED_MIN_MS.
+        if (leaseFloorMs >= LEASE_MIN_REMAINING_MS && !leases.isEmpty()) {
+            int minimum = usableLeaseMinimum(wanted);
+            long shortest = leases.last().getEndTime();
+            int withheld = withholdShortLivedLeases(leases, now, LEASE_ADVERTISED_MIN_MS, minimum);
+            if (withheld > 0) {
+                selection.rejected.merge(LeaseRejection.SHORT_LIFE, withheld, Integer::sum);
+                if (_log.shouldInfo()) {
+                    _log.infoThrottled("pool-lease-trim-" + toString(),
+                                       toString() + " -> Withholding short-lived leases,"
+                                       + " publishing " + leases.size() + " of " + wanted +
+                                       " leases" +
+                                       "\n* Shortest lease withheld: " +
+                                       DataHelper.formatDuration(Math.max(shortest - now, 0)) +
+                                       " * Floor: " + DataHelper.formatDuration(LEASE_ADVERTISED_MIN_MS) +
+                                       " * Minimum leases: " + minimum);
+                }
+            }
+        }
+
         return finalizeLeaseSet(leases, wanted, now, selection.rejected, tunnels.size());
+    }
+
+    /**
+     * Drop the shortest-dated leases from a set about to be published, so the
+     * advertised lifetime of the set is not set by the pool's worst tunnel.
+     * <p>The set is ordered longest-dated first, so the tail is the shortest
+     * lease and each drop raises the set's advertised lifetime. Dropping stops at
+     * {@link #usableLeaseMinimum(int)} however short the remaining leases are —
+     * a thin set still answers a lookup, an empty one answers nothing.
+     *
+     * @param leases the leases assembled for the set, trimmed in place
+     * @param now the mint's time in ms
+     * @param advertisedMinMs the least life a published lease may have
+     * @param minimumLeases how many leases must survive the trim
+     * @return how many leases were withheld
+     * @since 0.9.72+
+     */
+    static int withholdShortLivedLeases(TreeSet<Lease> leases, long now, long advertisedMinMs,
+                                        int minimumLeases) {
+        int withheld = 0;
+        while (!leases.isEmpty() &&
+               shouldWithholdLease(leases.last().getEndTime(), now, advertisedMinMs,
+                                   leases.size(), minimumLeases)) {
+            leases.pollLast();
+            withheld++;
+        }
+        return withheld;
+    }
+
+    /**
+     * Pure decision: is this lease short enough to withhold from the published set?
+     *
+     * @param leaseEndMs when the lease stops routing
+     * @param now the mint's time in ms
+     * @param advertisedMinMs the least life a published lease may have
+     * @param leaseCount how many leases the set would publish without this trim
+     * @param minimumLeases how many leases must survive the trim
+     * @return true if the lease ends inside the floor and the set can spare it
+     * @since 0.9.72+
+     */
+    static boolean shouldWithholdLease(long leaseEndMs, long now, long advertisedMinMs,
+                                       int leaseCount, int minimumLeases) {
+        return leaseCount > minimumLeases && leaseEndMs < now + advertisedMinMs;
     }
 
     /**
@@ -4717,6 +4809,11 @@ public class TunnelPool {
         NO_SESSION("No session"),
         /** Expires inside the propagation deadline, so its lease would lapse first. */
         NEAR_EXPIRY("Expiring"),
+        /**
+         * Built, but its lease would end inside {@link #LEASE_ADVERTISED_MIN_MS},
+         * so publishing it would shorten the whole set's advertised lifetime.
+         */
+        SHORT_LIFE("Short life"),
         /** Has no inbound gateway or receive tunnel id to advertise. */
         NO_GATEWAY("No gateway"),
         /** Zero-hop, and the pool is not configured to expose the router directly. */
