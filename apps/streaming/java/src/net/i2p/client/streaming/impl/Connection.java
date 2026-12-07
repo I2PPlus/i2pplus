@@ -3595,7 +3595,7 @@ class Connection {
      * @param lastReceivedOn when the remote last sent us anything, in ms since epoch,
      *                       or {@code <= 0} if it never has
      * @param inactivityWindow the remote-silence window, from
-     *                         {@link #effectiveInactivityTimeout(int, int)}
+     *                         {@link #effectiveSilenceWindowMs(int, int, long)}
      * @return true to close the connection on the stall; false to hold it open and
      *         keep retransmitting
      * @since 0.9.72+
@@ -3674,6 +3674,80 @@ class Connection {
      */
     static int effectiveInactivityTimeout(int configured, int fallbackMs) {
         return configured > 0 ? configured : fallbackMs;
+    }
+
+    /**
+     * Ceiling for the per-path raise of the remote-silence window: the ceiling the
+     * Tuner itself puts on <code>i2p.streaming.inactivityTimeout</code>, so a
+     * path's own evidence can never out-patience the operator's bound on the
+     * parameter.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_SILENCE_WINDOW_MS = 600_000;
+
+    /**
+     * Pure decision: the shortest remote-silence window that does not end a stream
+     * while the recovery it is holding for is still in flight.
+     * <p>The hold's terminal bound is the remote going silent for one inactivity
+     * window, and the recovery it waits for is bounded by
+     * {@link #HOL_DEADLINE_MS}. Those two numbers were the same: the Tuner parks
+     * the parameter at its 120s floor and the deadline is 120s, so the clock that
+     * ends the hold lands at the same instant as the clock that says the recovery
+     * failed - with nothing left for the round trip and the retransmitted window
+     * the recovery itself needs. Measured on a live router on 2026-12-06: RTT
+     * 591ms and 1.55s to emit one window, so the recovery envelope ran about 2.2s
+     * past the deadline the hold was sized on.
+     * <p>One-way: this is a floor, never a ceiling, and it is bounded by
+     * {@link #MAX_SILENCE_WINDOW_MS} so a pathological sample cannot hold a stream
+     * open indefinitely.
+     *
+     * @param holDeadlineMs the head-of-line bound, {@link #HOL_DEADLINE_MS};
+     *                      &lt;= 0 disables the bound and yields no floor
+     * @param rttMs the connection's smoothed RTT in ms; &lt;= 0 counts as no
+     *              round-trip evidence and adds nothing
+     * @param emissionMs the time to emit one congestion window, from
+     *                   {@code Connection.pacingEmissionMs(int, int, long)};
+     *                   &lt;= 0 adds nothing
+     * @return the floor in ms, 0 when there is nothing to size one from
+     * @since 0.9.72+
+     */
+    static long silenceRecoveryFloorMs(long holDeadlineMs, int rttMs, long emissionMs) {
+        if (holDeadlineMs <= 0) {return 0;}
+        long floor = holDeadlineMs + Math.max(0, rttMs) + Math.max(0, emissionMs);
+        return Math.min(floor, MAX_SILENCE_WINDOW_MS);
+    }
+
+    /**
+     * Pure decision: the remote-silence window in force, the configured one raised
+     * when it lands inside the recovery it is meant to wait for.
+     * <p>The configured window is never lowered: an operator or Tuner value above
+     * the floor is the answer, and a {@code <= 0} configured value falls back to
+     * {@link #effectiveInactivityTimeout(int, int)} as before.
+     *
+     * @param configured the connection's configured inactivity timeout in ms
+     * @param fallbackMs the floor for a non-positive configured value
+     * @param floorMs the recovery floor, from
+     *                {@link #silenceRecoveryFloorMs(long, int, long)}; &lt;= 0
+     *                leaves the configured window alone
+     * @return the window in force, in ms
+     * @since 0.9.72+
+     */
+    static int effectiveSilenceWindowMs(int configured, int fallbackMs, long floorMs) {
+        return (int) Math.max(effectiveInactivityTimeout(configured, fallbackMs),
+                              Math.min(floorMs, MAX_SILENCE_WINDOW_MS));
+    }
+
+    /**
+     * The remote-silence window in force for this connection, sized by this path's
+     * own round trip and window emission time.
+     *
+     * @return the window in ms, always positive
+     */
+    private int silenceWindowMs() {
+        return effectiveSilenceWindowMs(_options.getInactivityTimeout(), REMOTE_SILENT_FALLBACK_MS,
+                                        silenceRecoveryFloorMs(HOL_DEADLINE_MS, _options.getRTT(),
+                                                               _options.getPacingEmissionMs()));
     }
 
     /**
@@ -3840,7 +3914,7 @@ class Connection {
      * @param lastReceivedOn when the remote last sent us anything, in ms since
      *                       epoch, or {@code <= 0} if it never has
      * @param inactivityWindow the remote-silence window, from
-     *                         {@link #effectiveInactivityTimeout(int, int)}
+     *                         {@link #effectiveSilenceWindowMs(int, int, long)}
      * @return true to close the stream on the exhausted budget; false to hold it
      *         open and keep retransmitting
      * @since 0.9.72+
@@ -6450,9 +6524,7 @@ class Connection {
             // sending: if we haven't RECEIVED anything for the full timeout, the
             // remote is gone regardless of our outbound activity.
             if (getUnackedPacketsSent() > 0 &&
-                !remoteSilentTooLong(_lastReceivedOn,
-                                     effectiveInactivityTimeout(_options.getInactivityTimeout(),
-                                                                REMOTE_SILENT_FALLBACK_MS),
+                !remoteSilentTooLong(_lastReceivedOn, silenceWindowMs(),
                                      _context.clock().now())) {
                 if (_log.shouldDebug()) {
                     _log.debug("Inactivity timeout on " + getRemotePeerString() +
@@ -6503,8 +6575,7 @@ class Connection {
                     if (inactivityHoldsForUnreadData(unread)) {
                         _log.infoThrottled("connInactivityHeld",
                                            inactivityHoldLine(shortLabel(), unread,
-                                                              effectiveInactivityTimeout(_options.getInactivityTimeout(),
-                                                                                         REMOTE_SILENT_FALLBACK_MS)));
+                                                              silenceWindowMs()));
                         resetActivityTimer();
                         return;
                     }
@@ -7223,8 +7294,7 @@ class Connection {
                                                               _options.getMaxResends());
                     if (heldPastDeadline ||
                         establishedCapClosesConnection(capNow, _lastReceivedOn,
-                                                       effectiveInactivityTimeout(_options.getInactivityTimeout(),
-                                                                                  REMOTE_SILENT_FALLBACK_MS))) {
+                                                       silenceWindowMs())) {
                         _log.warnThrottled("streaming-established-cap",
                                            establishedCloseLine(shortLabel(), nResends, cap, heldMs));
                         packet.cancelled();
@@ -7481,8 +7551,7 @@ synchronized boolean checkRetransmitStall() {
             long now = _context.clock().now();
             long createdOn = first.getValue().getCreatedOn();
             long anchor = stuckLifetimeAnchor(createdOn, _pathReanchoredOn);
-            long inactivityWindow = effectiveInactivityTimeout(_options.getInactivityTimeout(),
-                                                               REMOTE_SILENT_FALLBACK_MS);
+            long inactivityWindow = silenceWindowMs();
             long stallBudget = _options.getStallGiveupMs();
             if (stuckLifetimeExceeded(stallBudget, now, anchor)) {
                 if (sendStallIsFatal(stallBudget, now, anchor, _lastReceivedOn,

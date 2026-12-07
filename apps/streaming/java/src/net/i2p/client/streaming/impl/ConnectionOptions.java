@@ -1263,6 +1263,15 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     }
 
     /**
+     * How long this connection takes to put one congestion window on the fabric at
+     * its current pacing rate.
+     *
+     * @return the emission time in ms, 0 when there is no pacing evidence
+     * @since 0.9.72+
+     */
+    long getPacingEmissionMs() {return _pacingEmissionMs;}
+
+    /**
      * Load cached RTT/deviation/window from TCB and transition directly to STEADY state.
      *
      * @param rtt cached RTT value in ms
