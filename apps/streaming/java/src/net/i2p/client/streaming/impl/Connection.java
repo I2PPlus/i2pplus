@@ -18,6 +18,7 @@ import net.i2p.client.streaming.I2PSocketException;
 import net.i2p.client.streaming.I2PSocketOptions;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
+import net.i2p.data.Hash;
 import net.i2p.util.StallRegistry;
 import net.i2p.data.SigningPublicKey;
 import net.i2p.util.BandwidthEstimator;
@@ -3250,6 +3251,47 @@ class Connection {
             }
         }
     }
+    /**
+     * Tell the router that the outbound path this connect died on is not usable
+     * for this destination, so its next send prefers another tunnel.
+     * <p>The only other writer of this signal is the retransmit-stall watchdog,
+     * and it cannot fire in the SYN phase: it wants {@link #STALL_GRACE_MS} of no
+     * forward progress on a connection that has something acknowledged, while a
+     * connect gives up on an unacknowledged SYN at 16-22s. Measured on a live
+     * router: four resume attempts to one destination, each ending at
+     * {@code SYN not acknowledged * Elapsed: 22s}, with no
+     * {@code Switching from stalled tunnel} row anywhere in the window - the
+     * router handed every attempt the same egress because nothing had told it the
+     * first one had failed.
+     * <p>Destination-level, as the registry is: streaming can name its peer but
+     * not the tunnel its own message rode, and the router blames the tunnel it has
+     * cached for this pair.
+     *
+     * @since 0.9.72+
+     */
+    void markEgressUnusable() {
+        Destination peer = _remotePeer;
+        Hash hash = peer != null ? peer.calculateHash() : null;
+        markEgressUnusable(hash, _context.clock().now());
+        if (hash != null) {
+            _context.statManager().addRateData("stream.con.synEgressMarked", 1);
+        }
+    }
+
+    /**
+     * Writes the mark the router reads. Split out, and taking the hash directly,
+     * so the writer-to-consumer contract is testable without a live connection.
+     *
+     * @param remote the destination whose path failed, ignored when null - a
+     *               connect torn down before its peer was known marks nothing
+     * @param now current time in ms
+     * @since 0.9.72+
+     */
+    static void markEgressUnusable(Hash remote, long now) {
+        if (remote == null) {return;}
+        StallRegistry.markStalled(remote, now);
+    }
+
     /**
      * How many packets a retransmission timeout resends: at most half the
      * packets in flight (RFC 5681 section 4.3), never more than the retransmit
@@ -7368,6 +7410,10 @@ class Connection {
                                                               packet.getCreatedOn())));
                     packet.cancelled();
                     if (_connectionError == null) {setConnectionError(ERR_SYN_NOT_ACKNOWLEDGED);}
+                    // Nothing else in the SYN phase tells the router this path
+                    // failed, so without this the next attempt is handed the same
+                    // outbound tunnel and pays the whole window again.
+                    markEgressUnusable();
                     disconnect(false);
                     return;
                 } else {

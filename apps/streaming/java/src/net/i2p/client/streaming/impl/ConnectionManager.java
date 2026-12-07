@@ -2069,6 +2069,11 @@ class ConnectionManager {
           // connection's own established baseline (see Connection.stallVerdict).
           _context.statManager().createRequiredRateStat("stream.con.stallDetected", "Streams that stopped delivering bytes entirely", "Stream", RATES);
           _context.statManager().createRequiredRateStat("stream.con.throttleDetected", "Streams delivering far below their own established rate", "Stream", RATES);
+          // The SYN-phase writer of the same rotation signal: a connect that gives
+          // up on an unacknowledged SYN marks its destination, so the router
+          // prefers another outbound tunnel for the next attempt instead of
+          // handing it the path that just timed out.
+          _context.statManager().createRequiredRateStat("stream.con.synEgressMarked", "Connects that reported their outbound path to the router as unusable", "Stream", RATES);
           // The answer to a stall, not another way to see it: an established stream
           // with no forward ACK progress for RETRANSMIT_STALL_MS puts its next send -
           // resends go through PacketQueue.enqueue() too - on a different outbound

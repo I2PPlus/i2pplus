@@ -1,0 +1,124 @@
+package net.i2p.client.streaming.impl;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import net.i2p.data.Hash;
+import net.i2p.util.StallRegistry;
+import org.junit.Before;
+import org.junit.Test;
+
+/**
+ * The mark a connect leaves behind when its SYN is never acknowledged, and the
+ * cooldown the router honours on it.
+ * <p>The router rotates a destination's outbound tunnel only while a mark is in
+ * effect, and the only other writer of that mark is the retransmit-stall
+ * watchdog, which needs {@link Connection#STALL_GRACE_MS} of no forward progress
+ * on a connection that has something acknowledged. A connect dies on an
+ * unacknowledged SYN well inside that grace period, so without the SYN-phase
+ * writer every retry is handed the path that just failed.
+ */
+public class ConnectionEgressMarkTest {
+
+    /**
+     * How long the router keeps a mark in effect
+     * ({@code OutboundClientMessageOneShotJob.STALL_ROTATION_COOLDOWN_MS}). The
+     * writer has to outlast the router's own patience, so the value is restated
+     * here and pinned against it.
+     */
+    private static final long ROTATION_COOLDOWN_MS = 3 * 60 * 1000L;
+
+    /** The measured connect window: {@code Elapsed: 22s} to SYN give-up. */
+    private static final long MEASURED_SYN_WINDOW_MS = 22 * 1000L;
+
+    private static final Hash DEST = hashOf(1);
+
+    /**
+     * A distinct destination hash, built the way the other tests in this tree do
+     * it - {@code Hash} has no random factory.
+     *
+     * @param seed written into the first byte so two calls differ
+     * @return a hash of {@code Hash.HASH_LENGTH} bytes
+     */
+    private static Hash hashOf(int seed) {
+        byte[] b = new byte[Hash.HASH_LENGTH];
+        b[0] = (byte) seed;
+        return new Hash(b);
+    }
+
+    @Before
+    public void clearRegistry() {
+        StallRegistry.clear();
+    }
+
+    /** A SYN give-up leaves a mark the router will act on. */
+    @Test
+    public void testAGiveUpMarksTheDestination() {
+        long now = 1_764_000_000_000L;
+        Connection.markEgressUnusable(DEST, now);
+        assertTrue(StallRegistry.recentlyStalled(DEST, now, ROTATION_COOLDOWN_MS));
+        assertEquals(0, StallRegistry.stallAge(DEST, now, ROTATION_COOLDOWN_MS));
+    }
+
+    /**
+     * The mark has to survive the router's whole cooldown: a mark that expired
+     * before the next attempt would leave that attempt on the failed path, which
+     * is the defect this writer exists to remove.
+     */
+    @Test
+    public void testTheMarkOutlastsTheRotationCooldown() {
+        long now = 1_764_000_000_000L;
+        Connection.markEgressUnusable(DEST, now);
+        assertTrue("still in effect one ms before the cooldown ends",
+                   StallRegistry.recentlyStalled(DEST, now + ROTATION_COOLDOWN_MS - 1,
+                                                 ROTATION_COOLDOWN_MS));
+        assertFalse("and no longer in effect past it",
+                    StallRegistry.recentlyStalled(DEST, now + ROTATION_COOLDOWN_MS,
+                                                  ROTATION_COOLDOWN_MS));
+    }
+
+    /**
+     * A connect torn down before its peer was known marks nothing - a null hash
+     * would otherwise add a meaningless entry to a bounded registry.
+     */
+    @Test
+    public void testAnUnknownPeerMarksNothing() {
+        long now = 1_764_000_000_000L;
+        Connection.markEgressUnusable(null, now);
+        assertEquals(0, StallRegistry.size());
+        assertFalse(StallRegistry.recentlyStalled(null, now, ROTATION_COOLDOWN_MS));
+    }
+
+    /** The newest failure wins, so a retry that stalls again refreshes the mark. */
+    @Test
+    public void testTheNewestMarkWins() {
+        long now = 1_764_000_000_000L;
+        Connection.markEgressUnusable(DEST, now);
+        Connection.markEgressUnusable(DEST, now + 60_000L);
+        assertEquals("the age runs from the later failure", 30_000L,
+                     StallRegistry.stallAge(DEST, now + 90_000L, ROTATION_COOLDOWN_MS));
+        assertTrue("and the cooldown runs from the later failure",
+                   StallRegistry.recentlyStalled(DEST, now + ROTATION_COOLDOWN_MS + 30_000L,
+                                                 ROTATION_COOLDOWN_MS));
+    }
+
+    /**
+     * Why the SYN phase needs its own writer at all: the watchdog's grace period
+     * is longer than the whole connect window, so a connect can never reach the
+     * point where the watchdog would have marked it.
+     */
+    @Test
+    public void testTheStallWatchdogCannotFireDuringAConnect() {
+        assertTrue("grace " + Connection.STALL_GRACE_MS + "ms exceeds the measured window",
+                   Connection.STALL_GRACE_MS > MEASURED_SYN_WINDOW_MS);
+    }
+
+    /** Marks are per destination, so one bad path does not set others aside. */
+    @Test
+    public void testAnotherDestinationIsNotMarked() {
+        long now = 1_764_000_000_000L;
+        Connection.markEgressUnusable(DEST, now);
+        assertFalse(StallRegistry.recentlyStalled(hashOf(2), now, ROTATION_COOLDOWN_MS));
+    }
+}
