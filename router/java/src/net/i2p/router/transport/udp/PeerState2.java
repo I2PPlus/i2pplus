@@ -1408,7 +1408,9 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                                     setLastReceiveTime(now);
                                 } catch (IOException ioe) {
                                     if (_log.shouldWarn()) {
-                                        _log.warn("[SSU] Failed to send NewToken after successful migration to " + from + ' ' + toShortString() + " -> " + ioe.getMessage());
+                                        _log.warn("[SSU] Failed to send NewToken after successful migration to "
+                                                  + from + " -> " + ioe.getMessage()
+                                                  + "\n* " + toShortString());
                                     }
                                 }
                             } else {

@@ -242,7 +242,11 @@ class OutboundMessageDistributor {
                 stat = 1;
             } else {
                 if (_log.shouldWarn())
-                    _log.warn(distributeLookupLine(false, _target.toShortBase64(), tunnelId));
+                    // Throttled per endpoint: a reply to a peer we have already
+                    // dropped writes one of these for every message still in
+                    // flight - 248 rows in 92 minutes for a handful of peers.
+                    _log.warnThrottled("distribute-lookup-" + _target.toShortBase64(),
+                                       distributeLookupLine(false, _target.toShortBase64(), tunnelId));
                 stat = 0;
             }
             _context.statManager().addRateData("tunnel.distributeLookupSuccess", stat);

@@ -2410,9 +2410,9 @@ public class UDPTransport extends TransportImpl {
 
         if (_log.shouldWarn() && !_mismatchLogged && _peersByIdent.size() != _peersByRemoteHost.size()) {
             _mismatchLogged = true;
-            _log.warn("Peer map size mismatch after adding " + peer.toShortString() +
-                      " -> By ident: " + _peersByIdent.size()
-                      + " * By remote host: " + _peersByRemoteHost.size());
+            _log.warn("Peer map size mismatch after adding a peer -> By ident: " + _peersByIdent.size()
+                      + " * By remote host: " + _peersByRemoteHost.size()
+                      + "\n* " + peer.toShortString());
         }
 
         markReachable(peer.getRemotePeer(), peer.isInbound());

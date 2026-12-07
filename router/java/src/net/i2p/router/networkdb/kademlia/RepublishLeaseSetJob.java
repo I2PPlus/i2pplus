@@ -1087,12 +1087,17 @@ public class RepublishLeaseSetJob extends JobImpl {
         // pool has since replaced leaves a lease pointing at a gateway with
         // nothing behind it.
         int staleLeases = pool != null ? pool.countLeasesWithoutTunnel(storedLeaseSet) : 0;
-        if (_log.shouldInfo()) {
-            _log.info("Comparing the stored and pool LeaseSets" + name + " [" + shortHash() +
-                       "] -> Stored expiry " + DataHelper.formatDuration(timeUntilExpiry) +
-                       "\n* Fresh expiry " + DataHelper.formatDuration(freshTimeUntilExpiry) +
-                       " * Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
-                       " * Stale stored leases: " + staleLeases);
+        // Debug, once a minute per destination: this runs at the top of every
+        // republish pass - 952 rows in 92 minutes - and the pass reports what it
+        // decided on its own rows below: waiting on fresh tunnels, holding off
+        // an ineffective re-mint, or minting a new copy.
+        if (_log.shouldDebug()) {
+            _log.debugThrottled("leaseset-compare-" + shortHash(),
+                                "Comparing the stored and pool LeaseSets" + name + " [" + shortHash() +
+                                "] -> Stored expiry " + DataHelper.formatDuration(timeUntilExpiry) +
+                                "\n* Fresh expiry " + DataHelper.formatDuration(freshTimeUntilExpiry) +
+                                " * Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
+                                " * Stale stored leases: " + staleLeases);
         }
         int freshCount = countFreshLeases(fresh, now);
         int target = getTargetLeaseCount();
