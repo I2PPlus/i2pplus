@@ -280,21 +280,71 @@ public class ConnectFailoverDecisionTest {
      */
     @Test
     public void testWalkLineSeparatesRefusalsFromLegsThatRan() {
-        String allRefused = I2PTunnelClientBase.walkFailureLine(0, 4, 0, 4, REFUSED);
+        String allRefused = I2PTunnelClientBase.walkFailureLine(
+                0, 4, 0, 4, REFUSED, "Destination in connect cooldown");
         assertEquals("Connect refused before any SYN was sent -> "
                      + "Destination in connect cooldown * Refused: 4", allRefused);
-        String oneRan = I2PTunnelClientBase.walkFailureLine(1, 0, 1, 4, SYN_TIMEOUT);
-        assertEquals("Connect failed after 1/4 tunnel legs -> "
-                     + SYN_TIMEOUT + " * Timed out: 1", oneRan);
-        // a long reason puts the tallies on their own line rather than overrunning it
-        String mixed = I2PTunnelClientBase.walkFailureLine(4, 3, 4, 7, SYN_TIMEOUT);
-        assertEquals("Connect failed after 4/7 tunnel legs -> "
-                     + SYN_TIMEOUT + "\n* Timed out: 4 * Refused: 3", mixed);
+        String oneRan = I2PTunnelClientBase.walkFailureLine(1, 0, 1, 4, SYN_TIMEOUT,
+                                                            "Outbound pool down");
+        assertEquals("Connect failed after 1/4 tunnel legs -> " + SYN_TIMEOUT +
+                     "\n* Stopped: Outbound pool down * Timed out: 1", oneRan);
+        // a long reason puts the segments on their own line rather than overrunning it
+        String mixed = I2PTunnelClientBase.walkFailureLine(4, 3, 4, 7, SYN_TIMEOUT,
+                                                           "All configured legs tried");
+        assertEquals("Connect failed after 4/7 tunnel legs -> " + SYN_TIMEOUT +
+                     "\n* Stopped: All configured legs tried" +
+                     " * Timed out: 4 * Refused: 3", mixed);
         for (String entry : new String[] {allRefused, oneRan, mixed}) {
             for (String emitted : entry.split("\n")) {
                 assertTrue("over 100: " + emitted, emitted.length() <= 100);
             }
         }
+    }
+
+    /**
+     * The stop reason is the finding the leg tallies never carried: 143 walks
+     * stopped at leg 1 of 4 on a live router on 2026-12-06 with nothing in the
+     * log saying whether the pool was down, the window ran out, or the walk had
+     * simply run out of legs. Ordered by what the router can act on.
+     */
+    @Test
+    public void testWalkStopReasonNamesWhyTheWalkStopped() {
+        assertEquals("Outbound pool down",
+                     I2PTunnelClientBase.walkStopReason(true, false, false, false, 1, 4));
+        // a dead pool outranks every other bound - no later leg could change it
+        assertEquals("Outbound pool down",
+                     I2PTunnelClientBase.walkStopReason(true, true, true, true, 1, 4));
+        assertEquals("Destination in connect cooldown",
+                     I2PTunnelClientBase.walkStopReason(false, true, false, false, 1, 4));
+        assertEquals("Connect deadline expired",
+                     I2PTunnelClientBase.walkStopReason(false, false, true, false, 1, 4));
+        assertEquals("No time left for another leg",
+                     I2PTunnelClientBase.walkStopReason(false, false, false, true, 1, 4));
+        // no bound fired: the walk ran the legs it was configured for
+        assertEquals("All configured legs tried",
+                     I2PTunnelClientBase.walkStopReason(false, false, false, false, 4, 4));
+        assertEquals("Walk ended early",
+                     I2PTunnelClientBase.walkStopReason(false, false, false, false, 2, 4));
+    }
+
+    /**
+     * A walk whose legs all ran out of window reports that, not a bare count:
+     * "1/4 tunnel legs" alone reads as three legs tried and lost.
+     */
+    @Test
+    public void testWalkLineCarriesTheStopReasonBesideTheTallies() {
+        String oneLine = I2PTunnelClientBase.walkFailureLine(
+                1, 0, 0, 4, "Connection refused", "Outbound pool down");
+        assertEquals("Connect failed after 1/4 tunnel legs -> Connection refused" +
+                     " * Stopped: Outbound pool down", oneLine);
+        // no reason given: the segment is left off rather than invented
+        assertEquals("Connect failed after 1/4 tunnel legs -> Connection refused",
+                     I2PTunnelClientBase.walkFailureLine(
+                             1, 0, 0, 4, "Connection refused", null));
+        // the all-refused form already names the cooldown in its subject
+        assertFalse(I2PTunnelClientBase.walkFailureLine(0, 2, 0, 4, REFUSED,
+                                                        "Destination in connect cooldown")
+                    .contains("Stopped:"));
     }
 
     // ---------- attempt window vs. leg floor ----------

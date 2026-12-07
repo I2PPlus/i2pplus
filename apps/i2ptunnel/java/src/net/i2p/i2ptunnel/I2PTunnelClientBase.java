@@ -933,22 +933,33 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         // Same discipline for the cooldown exemption: the walk owns the flag, the
         // caller's value is handed back.
         final boolean callerSkipCooldown = opt.getSkipConnectCooldown();
+        // Why the walk ended where it did. The leg tallies say how far it got;
+        // only this says whether the remaining legs were skipped or never existed.
+        String stopReason = null;
         try {
             for (int i = 0; i < tunnelCount; i++) {
                 long now = System.currentTimeMillis();
                 if (isDeadlineExpired(deadlineMs, now)) {
-                    if (lastEx != null) {break;}
+                    if (lastEx != null) {
+                        stopReason = walkStopReason(false, false, true, false,
+                                                    legsFailed + legsRefused, tunnelCount);
+                        break;
+                    }
                     throw new NoRouteToHostException("Connect deadline expired before first attempt");
                 }
                 // Fit this leg into the time left: substitute a real timeout when
                 // none was requested, shrink to the share of the remaining budget
                 // this leg is owed, and skip the leg entirely when the budget is
-                // below streaming's 10s connect floor (attempting it would only
+                // below streaming's connect floor (attempting it would only
                 // burn the deadline).
                 long legTimeoutMs = legConnectTimeoutMs(opt.getConnectTimeout(), deadlineMs, now,
                                                         tunnelCount - i);
                 if (legTimeoutMs < 0 && deadlineMs != NO_DEADLINE) {
-                    if (lastEx != null) {break;}
+                    if (lastEx != null) {
+                        stopReason = walkStopReason(false, false, false, true,
+                                                    legsFailed + legsRefused, tunnelCount);
+                        break;
+                    }
                     throw new NoRouteToHostException("Connect deadline expired before first attempt");
                 }
                 if (legTimeoutMs > 0 && legTimeoutMs != opt.getConnectTimeout()) {
@@ -1004,8 +1015,17 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                         _log.debug("Connect failed (tunnel " + i + "/" + tunnelCount + "): " +
                                    e.getMessage() + (more ? ", retrying" : ", giving up"));
                     }
-                    if (!more) {break;}
+                    if (!more) {
+                        stopReason = walkStopReason(poolDown, coolingDown, false, false,
+                                                    i + 1, tunnelCount);
+                        break;
+                    }
                 }
+            }
+            if (stopReason == null && (legsFailed > 0 || legsRefused > 0)) {
+                // the for-loop ran out of legs without a break
+                stopReason = walkStopReason(false, false, false, false,
+                                            legsFailed + legsRefused, tunnelCount);
             }
         } finally {
             opt.setConnectTimeout(callerTimeoutMs);
@@ -1015,11 +1035,45 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         if (legsFailed > 0 || legsRefused > 0) {
             if (_log.shouldInfo()) {
                 _log.info(walkFailureLine(legsFailed, legsRefused, timeoutFailures, tunnelCount,
-                                          lastEx != null ? lastEx.getMessage() : null));
+                                          lastEx != null ? lastEx.getMessage() : null, stopReason));
             }
         }
         throw (lastEx != null) ? lastEx :
             new NoRouteToHostException("Failed to connect after " + tunnelCount + " attempts");
+    }
+
+    /**
+     * Why a tunnel-failover walk stopped where it did, in words.
+     * <p>The count of legs that failed was reported; the reason the walk stopped
+     * trying was not. Measured on a live router on 2026-12-06, 143 walks stopped
+     * at leg 1 of 4 and 13 at leg 2, and nothing in the log said whether the
+     * outbound pool was down, the attempt window had run out, a leg's share of
+     * the window fell under streaming's connect floor, or the walk simply ran out
+     * of configured legs. Those four outcomes need different fixes, and one of
+     * them (a pool that is down) makes the other three irrelevant.
+     * <p>Ordered by what the router can act on: a dead pool ends the walk for a
+     * reason no later leg could change, a cooldown refusal ends it because every
+     * remaining leg is refused in the same millisecond
+     * ({@link #shouldContinueFailover(int, int, int, boolean, boolean, boolean)}),
+     * and the two window bounds end it before a leg is attempted at all.
+     *
+     * @param poolDown true if {@link #poolState} reported the pool provably dead
+     * @param coolingDown true if the last leg was streaming's cooldown refusal
+     * @param deadlineExpired true if the attempt window expired before a leg ran
+     * @param legBudgetTooSmall true if the window left for the next leg fell under
+     *                          streaming's connect floor ({@link #legConnectTimeoutMs})
+     * @param legsTried legs attempted so far, failed or refused
+     * @param tunnelCount legs configured for the walk
+     * @return the reason, capitalized as a log segment value, never null
+     * @since 0.9.72+
+     */
+    static String walkStopReason(boolean poolDown, boolean coolingDown, boolean deadlineExpired,
+                                 boolean legBudgetTooSmall, int legsTried, int tunnelCount) {
+        if (poolDown) {return "Outbound pool down";}
+        if (coolingDown) {return "Destination in connect cooldown";}
+        if (deadlineExpired) {return "Connect deadline expired";}
+        if (legBudgetTooSmall) {return "No time left for another leg";}
+        return legsTried >= tunnelCount ? "All configured legs tried" : "Walk ended early";
     }
 
     /**
@@ -1029,7 +1083,11 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * as four outbound tunnels tried and the reason read as four timeouts. Legs
      * that never reached the fabric are reported apart from legs that did, and a
      * walk that never sent a SYN says so instead of counting legs.
-     * <p>The tallies move to a {@code \n* } continuation line when the reason is
+     * <p>The stop reason ({@link #walkStopReason}) rides beside the tallies,
+     * because "1/4 tunnel legs" without it does not say whether three legs were
+     * skipped or there were no more to try. It is left off the all-refused form,
+     * whose subject already names the cooldown.
+     * <p>Segments move to a {@code \n* } continuation line when the reason is
      * long enough to push the emitted line past the house limit.
      *
      * @param legsFailed legs that ran and failed, having used an outbound tunnel
@@ -1037,11 +1095,13 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @param timeoutFailures legs that failed as a connect timeout
      * @param tunnelCount legs configured for the walk
      * @param reason the last leg's failure message, may be null
+     * @param stopReason why the walk stopped, from {@link #walkStopReason};
+     *                   null or empty leaves the segment off
      * @return the line to log, never null
      * @since 0.9.72+
      */
     static String walkFailureLine(int legsFailed, int legsRefused, int timeoutFailures,
-                                  int tunnelCount, String reason) {
+                                  int tunnelCount, String reason, String stopReason) {
         StringBuilder sb = new StringBuilder(128);
         if (legsFailed == 0 && legsRefused > 0) {
             // streaming has already logged the destination, the window and the
@@ -1053,14 +1113,26 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
               .append(" tunnel legs -> ")
               .append(reason != null ? reason : "no route to host");
         }
-        String timedOut = timeoutFailures > 0 ? " * Timed out: " + timeoutFailures : "";
-        String refused = legsRefused > 0 ? " * Refused: " + legsRefused : "";
-        String tallies = timedOut + refused;
-        if (tallies.isEmpty()) {return sb.toString();}
-        if (sb.length() + tallies.length() > 100) {
-            sb.append('\n').append(tallies.trim());
-        } else {
-            sb.append(tallies);
+        // The stop reason leads the segments: it is the finding, the tallies only
+        // break the legs down.
+        List<String> segments = new ArrayList<String>(3);
+        if (legsFailed > 0 && stopReason != null && !stopReason.isEmpty()) {
+            segments.add("Stopped: " + stopReason);
+        }
+        if (timeoutFailures > 0) {segments.add("Timed out: " + timeoutFailures);}
+        if (legsRefused > 0) {segments.add("Refused: " + legsRefused);}
+        // Length of the line being built, not of the whole entry, so a wrapped
+        // entry packs its segments onto the continuation line instead of spending
+        // one line each.
+        int lineLen = sb.length();
+        for (String seg : segments) {
+            if (lineLen + 3 + seg.length() <= 100) {
+                sb.append(" * ").append(seg);
+                lineLen += 3 + seg.length();
+            } else {
+                sb.append("\n* ").append(seg);
+                lineLen = 3 + seg.length();
+            }
         }
         return sb.toString();
     }
