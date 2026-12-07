@@ -2028,6 +2028,31 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * May the build reply budget step down without dropping below the time a
+     * build that did succeed demonstrably took?
+     * <p>The budget is not only a deadline: {@code BuildExecutor} caps its
+     * latency-derived adaptive deadline at this value plus
+     * {@code BuildExecutor.LATENCY_HEADROOM_MS}, so a budget walked below the
+     * measured duration of a successful build lowers the ceiling for every build
+     * that follows. Measured here over 98 minutes: the budget sat at its 5000 ms
+     * floor while successful client builds averaged 5571 ms and the slow ones
+     * that still succeeded averaged 15442 ms.
+     * <p>No data allows the step: an idle router has nothing to be conservative
+     * about, and a param that refused to move on empty stats would sit wherever
+     * startup left it.
+     *
+     * @param currentMs the budget as it stands
+     * @param stepMs the amount the param wants to take off it
+     * @param measuredMs the average duration of builds that did succeed, NaN for
+     *                   no data
+     * @return true if the step keeps the budget at or above the measured time
+     * @since 0.9.72+
+     */
+    static boolean mayLowerBuildBudget(int currentMs, int stepMs, double measuredMs) {
+        return Double.isNaN(measuredMs) || measuredMs <= 0 || currentMs - stepMs >= measuredMs;
+    }
+
+    /**
      * Is the tunnel build success rate good enough for a param to act on it?
      * <p>No data counts as healthy rather than failing: a param that stopped
      * growing whenever the stats were empty would sit wherever startup left it,
@@ -11913,6 +11938,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>Secondary signals: concurrentBuilds (storm detection),
      * buildSuccessRate (overall health), testSuccessTime (actual tunnel latency),
      * dropLoadBacklog (queue pressure).
+     * <p>The value is held in a band around {@code tunnel.buildClientSuccess}, the
+     * measured duration of builds that did succeed: it is raised while under that
+     * measurement and may only be lowered while at least one step clear of it,
+     * see {@link #mayLowerBuildBudget(int, int, double)}. The band is not
+     * decoration - {@code BuildExecutor} caps its latency-derived deadline at
+     * this value plus {@code BuildExecutor.LATENCY_HEADROOM_MS}, so a budget
+     * walked under the measured build time lowers the ceiling for every build
+     * that follows.
      */
     private class BuildRequestTimeoutParam extends BaseParam {
 
@@ -11997,9 +12030,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // and the floor alone was keeping the value at 10s.
             boolean budgetFarAboveMeasured =
                 !Double.isNaN(buildTime) && buildTime < current * 0.5;
-            if (budgetFarAboveMeasured && observed > 10)
+            if (budgetFarAboveMeasured && observed > 10 &&
+                mayLowerBuildBudget(current, _step, buildTime))
                 return Math.max(_min, current - _step);
 
+            // The budget is below what a build that did succeed took, so the
+            // ceiling BuildExecutor derives from it sits under a duration the
+            // network has already beaten. Raise it back above the measurement.
+            // The decrease paths below are gated on the same comparison, so the
+            // two together hold the value in the band from the measured build
+            // time up to twice that.
+            if (!Double.isNaN(buildTime) && buildTime > 0 && current < buildTime)
+                return Math.min(_max, current + _step);
 
             // Build storm: DON'T decrease timeout when builds are timing out.
             // If builds expire, the timeout is too short — the storm may be *caused* by
@@ -12008,7 +12050,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // When builds are expiring during a storm, fall through to the normal
             // increase logic below so the timeout grows until expirations stop.
             if (buildStorm) {
-                if (observed < 10 && buildsHealthy(buildSuccess))
+                if (observed < 10 && buildsHealthy(buildSuccess) &&
+                    mayLowerBuildBudget(current, _step * 2, buildTime))
                     return Math.max(_min, current - _step * 2);
                 if (observed < 10)
                     return current;
@@ -12029,12 +12072,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
             // Storm cleared (concurrentBuilds < 5) + low timeout rate + no backlog = decrease aggressively
             if (!Double.isNaN(concurrentBuilds) && concurrentBuilds < 5 &&
-                observed < 5 && !buildsBackedUp)
+                observed < 5 && !buildsBackedUp &&
+                mayLowerBuildBudget(current, _step * 2, buildTime))
                 return Math.max(_min, current - _step * 2);
 
             // Low timeout rate + high success + no backlog = decrease (room to go faster)
             if (observed < 10 && buildsStrong(buildSuccess) &&
-                !buildsBackedUp)
+                !buildsBackedUp && mayLowerBuildBudget(current, _step, buildTime))
                 return Math.max(_min, current - _step);
 
             return current;
