@@ -531,13 +531,13 @@ public class BuildHandler implements Runnable {
             if (from == null && state.from != null) {from = state.from.calculateHash();}
             long started = state.getLookupStartTime();
             long elapsed = started > 0 ? System.currentTimeMillis() - started : -1;
-            String how = elapsed >= 0 ? elapsed + "ms"
-                                      : "the full " +
+            String how = elapsed >= 0 ? DataHelper.formatDuration(elapsed)
+                                      : "the whole " +
                                         DataHelper.formatDuration(getNextHopLookupTimeout(_context)) +
                                         " budget";
             _log.info(outcome + " -> Rejecting the build" +
                       " * Waited: " + how +
-                      " * From: [" + (from != null ? from.toShortBase64() : "none") + "]" +
+                      "\n* From: [" + (from != null ? from.toShortBase64() : "none") + "]" +
                       req);
         }
         _context.messageHistory().tunnelRejected(state.fromHash,
@@ -1339,10 +1339,12 @@ public class BuildHandler implements Runnable {
                                     getPercentLookupLimit(_context), _context.router().getUptime());
             if (attachLookupKey(_lookupKeys, nextPeer, limit)) {
                 AtomicBoolean decremented = new AtomicBoolean(false);
-                if (_log.shouldInfo()) {
-                    _log.info("Looking up next hop [" + nextPeer.toShortBase64() +
-                              "] -> Distinct lookups: " + _lookupKeys.size() + " / " + limit + req);
-                }
+                // Routine: 639 rows in 28 minutes, one per next hop that was not
+                // in the NetDb. tunnel.buildLookupSuccess carries the outcome of
+                // every one, so the row is detail, not a finding.
+                _log.debugThrottled("build-nexthop-lookup-" + nextPeer.toShortBase64(),
+                                    "Looking up next hop [" + nextPeer.toShortBase64() +
+                                    "] -> Distinct lookups: " + _lookupKeys.size() + " / " + limit + req);
                 _context.netDb().lookupRouterInfo(nextPeer, new HandleReq(_context, state, req, nextPeer, decremented),
                                                   new TimeoutReq(_context, state, req, nextPeer, decremented,
                                                                  MAX_NEXT_HOP_LOOKUP_RETRIES), getNextHopLookupTimeout(_context));
@@ -1485,13 +1487,15 @@ public class BuildHandler implements Runnable {
                 if (_log.shouldInfo()) {
                     _log.info("Deferred lookup succeeded for [" +
                               _nextPeer.toShortBase64() +
-                              "] -> Took: " + lookupTime + "ms");
+                              "] -> Took: " + DataHelper.formatDuration(lookupTime));
                 }
             } else if (ri == null) {
-                if (_log.shouldInfo()) {
-                    _log.info("Deferred lookup found no RouterInfo for [" +
-                              _nextPeer.toShortBase64() + "] -> Request left pending");
-                }
+                // Routine: 263 rows in 28 minutes. The request stays pending and
+                // the next build pass retries it, and tunnel.buildLookupSuccess
+                // already counts every miss.
+                _log.debugThrottled("build-deferred-lookup-miss-" + _nextPeer.toShortBase64(),
+                                    "Deferred lookup found no RouterInfo for [" +
+                                    _nextPeer.toShortBase64() + "] -> Request left pending");
                 if (_log.shouldDebug()) {
                     _log.debug("Request " + _state.msg.getUniqueId() +
                                " left pending after the deferred lookup" + _req);

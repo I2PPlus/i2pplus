@@ -1660,11 +1660,8 @@ class GraphRenderer {
             graph = new RrdGraph(def, new SVGImageWorker(0, 0,
                     _context.getBooleanPropertyDefaultTrue("routerconsole.graphGlow"),
                     cfg.smooth, cfg.theme));
-        } catch (NullPointerException npe) {
-            _log.error("Error rendering graph (not disabling — transient)", npe);
-            throw new IOException("Error rendering graph", npe);
-        } catch (Error e) {
-            _log.error("Error rendering graph (not disabling — transient)", e);
+        } catch (NullPointerException | Error e) {
+            _log.error("Error rendering graph -> Not disabling it, transient error", e);
             throw new IOException("Error rendering graph", e);
         }
         RrdGraphInfo info = graph.getRrdGraphInfo();

@@ -2920,7 +2920,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
             Log log = ctx.logManager().getLog(TunnelPeerSelector.class);
             if (log.shouldInfo())
                 log.info("Skipping pre-connect to [" + peer.toShortBase64() + "]" +
-                         " — no valid SSU or NTCP address");
+                         " -> No valid SSU or NTCP address");
             return PreConnectOutcome.NO_USABLE_ADDRESS;
         }
         long lifetime = ctx.clock().now() + 30*1000L;

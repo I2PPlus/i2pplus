@@ -212,7 +212,7 @@ class ExpireJob extends JobImpl {
         try {
             runPhase(log, now);
         } catch (Exception e) {
-            log.error("ExpireJob crashed — rescheduling anyway to keep lifecycle alive", e);
+            log.error("ExpireJob crashed -> Rescheduling anyway to keep the lifecycle alive", e);
         }
 
         int remaining = _expirations.size();

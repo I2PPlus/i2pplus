@@ -6695,7 +6695,7 @@ public class ProfileOrganizer {
                 if (inFast || inHighCap) {
                     if (_log.shouldInfo()) {
                         _log.info("Demoting peer [" + peer.toShortBase64() +
-                                  "] from fast/high-cap tiers — stale RouterInfo, no proof of life");
+                                  "] from fast/high-cap tiers -> Stale RouterInfo, no proof of life");
                     }
                     if (inFast) removeFastPeer(peer);
                     if (inHighCap) _highCapacityPeers.remove(peer);

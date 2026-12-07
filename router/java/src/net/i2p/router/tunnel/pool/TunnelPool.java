@@ -4636,7 +4636,7 @@ public class TunnelPool {
         int contributed = goodTunnels.size() + (selection.zeroHop != null ? 1 : 0);
         if (leases.size() < contributed && _log.shouldWarn()) {
             _log.warn(toString() + "\n* BUG: LeaseSet kept " + leases.size() + " of "
-                     + contributed + " tunnels — a lease was dropped during assembly");
+                     + contributed + " tunnels -> A lease was dropped during assembly");
         }
         if (!leases.isEmpty()) {
             _hasGoodLeaseSet = true;
@@ -4647,7 +4647,7 @@ public class TunnelPool {
             // fall back to degraded tunnels — wait for a test cycle to complete.
             if (!_hasGoodLeaseSet) {
                 if (_log.shouldInfo()) {
-                    _log.info(toString() + " -> Deferring LeaseSet publication — no GOOD tunnels yet");
+                    _log.info(toString() + " -> Deferring LeaseSet publication * Reason: No GOOD tunnels yet");
                 }
                 return null;
             }
@@ -5955,10 +5955,10 @@ public class TunnelPool {
                     // number that turns the exemption back on the hop.
                     _log.info(toString() + " -> Soft send failure charged to the destination, "
                               + "not the tunnel"
-                              + " * Status: " + MessageStatusMessage.getStatusString(status).toLowerCase() +
+                              + "\n* Status: " + MessageStatusMessage.getStatusString(status).toLowerCase() +
                               " (" + status + ')'
-                              + "\n* Destination: [" + dest.toShortBase32() + ']'
-                              + " * Timeouts / excused failures: " + _softAttribution.failuresFrom(dest, now)
+                              + " * Destination: [" + dest.toShortBase32() + ']'
+                              + "\n* Timeouts / excused failures: " + _softAttribution.failuresFrom(dest, now)
                               + describeHops(cfg, us) + " / " + _softAttribution.exemptFailuresThrough(hop, now));
                 }
             } else {

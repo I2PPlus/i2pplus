@@ -695,8 +695,8 @@ public class RepublishLeaseSetJob extends JobImpl {
             if (elapsed < FIRST_PUBLISH_TIMEOUT && leaseCount < targetLeases) {
                 if (_log.shouldInfo()) {
                     _log.info("Deferring LeaseSet publish for [" + shortHash() +
-                              "] — " + leaseCount + "/" + targetLeases + " tunnels " +
-                              "(elapsed " + DataHelper.formatDuration(elapsed) + ")");
+                              "] -> " + leaseCount + " of " + targetLeases + " tunnels up" +
+                              " * Elapsed: " + DataHelper.formatDuration(elapsed));
                 }
                 scheduleRepublish(MIN_RESCHEDULE);
                 return true;

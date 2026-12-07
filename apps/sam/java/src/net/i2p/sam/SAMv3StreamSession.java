@@ -455,7 +455,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                 }
                 if (i2ps != null) break;
                 if (_log.shouldDebug())
-                    _log.debug("Accept poll timeout for " + nick + " —> Re-polling");
+                    _log.debug("Accept poll timeout for " + nick + " -> Re-polling");
             }
             if (verbose)
                 handler.notifyStreamIncomingConnection(i2ps.getPeerDestination(), i2ps.getPort(), i2ps.getLocalPort());

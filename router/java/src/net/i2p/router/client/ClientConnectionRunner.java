@@ -1148,8 +1148,9 @@ class ClientConnectionRunner {
                         long now = _context.clock().now();
                         if (earliestExpiry > now && earliestExpiry < now + 3L * 60 * 1000) {
                             if (_log.shouldInfo())
-                                _log.info("Current LeaseSet expiring in " + ((earliestExpiry - now) / 1000) +
-                                          "s — forcing renew of [" + h.toShortBase32() + "]");
+                                _log.info("Current LeaseSet expires in " +
+                                          DataHelper.formatDuration(earliestExpiry - now) +
+                                          " -> Forcing a renew of [" + h.toShortBase32() + "]");
                             break; // fall through to I2CP request
                         }
                         if (onCreateJob != null)

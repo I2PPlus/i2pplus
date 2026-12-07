@@ -5061,7 +5061,7 @@ class Connection {
                         if (_log.shouldDebug()) {
                             _log.debugThrottled(periodicDebugKey(shortLabel(), "resend-acked"),
                                                 shortLabel() + " -> Resent packet acknowledged" +
-                                                " * Sequence: " + p.getSequenceNum() +
+                                                "\n* Sequence: " + p.getSequenceNum() +
                                                 " * Active resends: " + _activeResends.get() +
                                                 p.formatAsString(false));
                         }
@@ -7973,7 +7973,7 @@ synchronized boolean checkRetransmitStall() {
                     if (_log.shouldInfo()) {
                         // formatAsString() emits its own "\n* " bullet, so the window
                         // change goes on the first line to keep this at two.
-                        _log.info(shortLabel() + " -> Network congestion, resending the packet, window " +
+                        _log.info(shortLabel() + " -> Network congestion, resending packet\n* Window " +
                                   newWindowSize + " to " + _options.getWindowSize() + " packets"
                                   + _packet.formatAsString(false));
                     }

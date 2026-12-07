@@ -2284,7 +2284,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 if (count >= MAX_BATCH_SIZE) {
                     if (_log.shouldWarn()) {
                         _log.warn("Batch republish queue exceeded " + MAX_BATCH_SIZE +
-                                  " entries — dropping excess LeaseSet [" + hash.toShortBase32() + "]");
+                                  " entries -> Dropping excess LeaseSet [" + hash.toShortBase32() + "]");
                     }
                     continue;
                 }
