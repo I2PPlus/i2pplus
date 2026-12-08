@@ -345,6 +345,26 @@ public class TunnelPool {
      */
     static final double BUILD_STRESS_RATIO = 0.75;
     /**
+     * Messages one soft send failure has to be spread over before the count
+     * stops being evidence against the tunnel that carried it.
+     * <p>A status-3 timeout is a destination event — the far end never ACKed —
+     * and the count bar alone cannot tell a sick tunnel from a busy one. On a
+     * live router on 2026-12-08, 16,719 status-3 reports were charged to tunnels
+     * in 56 minutes and 1,160 outbound tunnels were condemned as "failing after
+     * N soft failures", while the same router's build success was 0.125 — every
+     * condemnation cost a replacement that did not land. The busiest tunnel in
+     * that window absorbed 170 charged timeouts, and a tunnel in a working
+     * client pool pumps thousands of messages an hour.
+     * <p>Twenty to one, so a tunnel is condemned only while more than 5% of what
+     * it carried timed out. Lower and a pool whose clients talk to many dead
+     * destinations (a torrent announcing to its tracker peers, an IRC client
+     * DCC-ing to strangers) spends its tunnels; higher and a tunnel really
+     * dropping a third of its sends stays in service.
+     *
+     * @since 0.9.72+
+     */
+    static final int SOFT_FAILURE_MESSAGE_TOLERANCE = 20;
+    /**
      * Pre-emergency threshold: fraction of target below which builds start immediately.
      * <p>Half, not a quarter: at 0.25 a 4-tunnel pool only burst at zero healthy, so
      * the burst's exemption from the global build budget engaged only after the pool
@@ -6180,7 +6200,11 @@ public class TunnelPool {
         // RateStat lookups.
         double buildSuccess = _context.profileOrganizer().getTunnelBuildSuccess();
         boolean buildStressed = isBuildStressed(buildSuccess);
-        boolean overBar = exceedsRemovalThreshold(failures, soft, buildStressed);
+        boolean overBar = soft
+                ? softFailuresCondemn(failures, cfg.getProcessedMessagesCount(),
+                                      cfg.getLastRealTraffic(), now,
+                                      effectiveSoftRemovalBar(buildStressed))
+                : exceedsRemovalThreshold(failures, false, buildStressed);
         if (overBar) {
             // Read the state before failWithCount() changes it. A tunnel that is
             // already condemned has been marked, taken out of selection,
@@ -6193,7 +6217,9 @@ public class TunnelPool {
                     _lastCondemnWarnTime = now;
                     _log.warn(toString() + " -> Marked " + tunnelDirection() + "tunnel failing after " +
                               failures +
-                              (soft ? " soft failures"
+                              (soft ? " soft failures" +
+                                      softCondemnDetail(failures, cfg.getProcessedMessagesCount(),
+                                                        cfg.getLastRealTraffic(), now)
                                     : " cumulative failures (data-phase + test)"));
                 }
                 failWithCount(cfg, failures);
@@ -6395,6 +6421,79 @@ public class TunnelPool {
      */
     static int effectiveSoftRemovalBar(boolean buildStressed) {
         return buildStressed ? SOFT_REMOVAL_THRESHOLD_STRESSED : SOFT_REMOVAL_THRESHOLD;
+    }
+
+    /**
+     * Pure decision: does a soft-failure streak condemn the tunnel, given how
+     * much traffic that same tunnel carried?
+     * <p>The count bar is a share with the denominator left out. A status-3
+     * timeout says the destination never ACKed, so a pool whose clients send to
+     * many destinations that do not answer puts the same count on every tunnel
+     * it owns, and the bar condemns all of them — measured on a live router on
+     * 2026-12-08 as 1,160 condemnations in 56 minutes against a build success of
+     * 0.125. Dividing the count by the messages pumped through the tunnel since
+     * it was built is what separates a tunnel dropping its sends from a tunnel
+     * carrying a lot of traffic to dead peers.
+     * <p>The denominator is a lifetime count, so a tunnel that has gone quiet
+     * keeps the traffic it earned while it was working; past
+     * {@link SoftFailureAttribution#WINDOW_MS} without real traffic the count
+     * stands on its own again. A tunnel that never carried traffic at all is
+     * condemned on the count, which is the case the bar was written for.
+     * <p>Only the condemnation is gated. The degraded count that starts a
+     * replacement building ({@link #SOFT_DEGRADED_FOR_ENSURE}) still reads the raw
+     * streak, so a busy tunnel that is failing is replaced without being pulled
+     * out of service.
+     *
+     * @param softFailures the tunnel's soft-failure streak, already incremented
+     * @param messages messages pumped through this tunnel since it was built,
+     *                 from {@link TunnelInfo#getProcessedMessagesCount()}
+     * @param lastRealTraffic when this tunnel last carried real traffic, in ms
+     *                        since the epoch, or 0 if it never has
+     * @param now current time in ms since the epoch
+     * @param bar the count bar in force, from
+     *            {@link #effectiveSoftRemovalBar(boolean)}
+     * @return true to mark the tunnel failing
+     * @since 0.9.72+
+     */
+    static boolean softFailuresCondemn(int softFailures, int messages, long lastRealTraffic,
+                                       long now, int bar) {
+        if (softFailures <= bar) {return false;}
+        // Quiet for the whole soft-failure window: the lifetime denominator is
+        // stale, and a tunnel nobody sent through has no traffic to weigh.
+        if (lastRealTraffic <= 0 || now - lastRealTraffic >= SoftFailureAttribution.WINDOW_MS)
+            {return true;}
+        return (long) softFailures * SOFT_FAILURE_MESSAGE_TOLERANCE > messages;
+    }
+
+    /**
+     * The traffic the rate gate weighed, as a continuation bullet for the row
+     * that condemns a tunnel on soft failures.
+     * <p>The row otherwise reports a count and nothing else, and a count cannot
+     * be read: 15 timeouts on a tunnel that carried 20 sends and 15 timeouts on
+     * one that carried 3,000 are different findings, and the second is not a
+     * finding about the tunnel at all. Printing the denominator the gate used is
+     * also how the tolerance in {@link #SOFT_FAILURE_MESSAGE_TOLERANCE} gets
+     * checked against live traffic after a deploy.
+     *
+     * @param softFailures the streak that crossed the bar
+     * @param messages messages pumped through the tunnel since it was built
+     * @param lastRealTraffic when it last carried real traffic, in ms since the
+     *                        epoch, or 0 if it never has
+     * @param now current time in ms since the epoch
+     * @return a continuation bullet naming the traffic, the failing share and
+     *         how long ago the tunnel last carried anything
+     * @since 0.9.72+
+     */
+    static String softCondemnDetail(int softFailures, int messages, long lastRealTraffic,
+                                    long now) {
+        // A tenth of a percent, so a busy tunnel's 0.5% does not read as 0%, and
+        // written without a decimal point only when there is nothing after it.
+        long tenthPct = Math.min(1000, Math.round(1000d * softFailures / Math.max(1, messages)));
+        String share = tenthPct % 10 == 0 ? Long.toString(tenthPct / 10)
+                                          : tenthPct / 10 + "." + tenthPct % 10;
+        return "\n* Carried: " + messages + " messages * Share failed: " + share + '%' +
+               " * Last traffic: " +
+               (lastRealTraffic > 0 ? DataHelper.formatDuration(now - lastRealTraffic) : "never");
     }
 
     /**
