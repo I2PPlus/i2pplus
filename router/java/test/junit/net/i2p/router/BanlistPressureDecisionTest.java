@@ -198,8 +198,8 @@ public class BanlistPressureDecisionTest {
      * On a desktop router the ceiling is above the count at which the duration
      * relief starts, so the relief gets to shorten a flood before bans start
      * being dropped outright. A slow router holds fewer bans than that — it
-     * bounds the list by dropping the newest of them instead of shortening
-     * them, which is what upstream does with its smaller map.
+     * bounds the list by dropping the bans expiring soonest instead of
+     * shortening them, which is what upstream does with its smaller map.
      */
     @Test
     public void ceilingMatchesTheRouterItRunsOn() {
@@ -219,23 +219,52 @@ public class BanlistPressureDecisionTest {
         assertEquals(Banlist.MAX_BAN_ENTRIES - Banlist.MAX_BAN_ENTRIES / 4, target);
     }
 
-    /** The trim drops the newest bans first and never a permanent one. */
+    /**
+     * The trim drops the bans with the least time left on them first, and never
+     * a permanent one. Age is the wrong key: the policy ban here was recorded
+     * before the abuse ban, and the abuse ban is the one about to expire, so
+     * dropping by age - in either direction - throws away the ban still doing
+     * work and keeps the one the next cleanup pass would have expired anyway.
+     */
     @Test
-    public void trimDropsTheNewestCheapBansFirst() {
+    public void trimDropsTheBansExpiringSoonestFirst() {
         Map<Hash, Banlist.Entry> entries = new LinkedHashMap<Hash, Banlist.Entry>();
-        long cheap = Banlist.BANLIST_DURATION_NO_NETWORK;
-        long permanent = Banlist.BANLIST_DURATION_FOREVER;
-        Banlist.Entry oldCheap = entry(NOW + cheap, NOW - 10 * 60 * 1000L);
-        Banlist.Entry newCheap = entry(NOW + cheap, NOW - 60 * 1000L);
-        Banlist.Entry oldPermanent = entry(NOW + permanent, NOW - 24 * 60 * 60 * 1000L);
-        entries.put(hash((byte) 1), oldCheap);
-        entries.put(hash((byte) 2), newCheap);
-        entries.put(hash((byte) 3), oldPermanent);
+        Banlist.Entry abuse = entry(NOW + 5 * 60 * 1000L, NOW - 20 * 60 * 1000L);
+        Banlist.Entry policy = entry(NOW + Banlist.BANLIST_DURATION_LU, NOW - 10 * 60 * 1000L);
+        Banlist.Entry almostDone = entry(NOW + 60 * 60 * 1000L, NOW - 23 * 60 * 60 * 1000L);
+        Banlist.Entry permanent = entry(NOW + Banlist.BANLIST_DURATION_FOREVER,
+                                        NOW - 24 * 60 * 60 * 1000L);
+        entries.put(hash((byte) 1), policy);
+        entries.put(hash((byte) 2), abuse);
+        entries.put(hash((byte) 3), permanent);
+        entries.put(hash((byte) 4), almostDone);
 
         List<Map.Entry<Hash, Banlist.Entry>> droppable = Banlist.droppableBans(entries, NOW);
-        assertEquals("the permanent ban is not a candidate", 2, droppable.size());
-        assertSame(newCheap, droppable.get(0).getValue());
-        assertSame(oldCheap, droppable.get(1).getValue());
+        assertEquals("the permanent ban is not a candidate", 3, droppable.size());
+        assertSame("the ban expiring in minutes goes first", abuse, droppable.get(0).getValue());
+        assertSame("then the one with an hour left", almostDone, droppable.get(1).getValue());
+        assertSame("and the 8h policy ban last - it has the most work still to do",
+                   policy, droppable.get(2).getValue());
+    }
+
+    /**
+     * Bans that expire at the same instant keep the order they were handed to
+     * the trim in: the sort is stable, so it does not invent an ordering the
+     * data does not have, and a trim that stops partway drops a predictable set.
+     */
+    @Test
+    public void trimKeepsTheOrderOfBansThatExpireTogether() {
+        Map<Hash, Banlist.Entry> entries = new LinkedHashMap<Hash, Banlist.Entry>();
+        long cheap = Banlist.BANLIST_DURATION_NO_NETWORK;
+        Banlist.Entry first = entry(NOW + cheap, NOW - 10 * 60 * 1000L);
+        Banlist.Entry second = entry(NOW + cheap, NOW - 60 * 1000L);
+        entries.put(hash((byte) 5), first);
+        entries.put(hash((byte) 6), second);
+
+        List<Map.Entry<Hash, Banlist.Entry>> droppable = Banlist.droppableBans(entries, NOW);
+        assertEquals(2, droppable.size());
+        assertSame(first, droppable.get(0).getValue());
+        assertSame(second, droppable.get(1).getValue());
     }
 
     /** A list with nothing droppable is trimmed by nothing. */

@@ -320,7 +320,7 @@ public class Banlist {
     /**
      * Banlist ceiling for a slow router, the size upstream gives it. It is
      * below {@link #BAN_COUNT_HIGH}, so a low-memory router bounds the list by
-     * dropping its newest bans rather than by shortening them.
+     * dropping the bans expiring soonest rather than by shortening them.
      */
     static final int MAX_BAN_ENTRIES_SLOW = 2048;
     /** Banlist ceiling for a desktop router, the size upstream gives it. */
@@ -736,8 +736,9 @@ public class Banlist {
             reduceDurations(now);
 
             // Shortening bans is no bound on the size of the list: a flood of
-            // cheap RouterInfos leaves it as full as it filled. Give the newest
-            // of them back, so the room is there for the bans that matter.
+            // cheap RouterInfos leaves it as full as it filled. Give back the
+            // bans with the least time left, so the room is there for the ones
+            // still doing work.
             pruneExcess(now);
 
             // Offense counts older than the window can no longer reach the
@@ -1272,11 +1273,11 @@ public class Banlist {
 
     /**
      * Trim the banlist back to {@link #pruneTarget(int)} when it is over the
-     * ceiling, dropping the newest bans first. The newest are the flood: the
-     * hashes behind it are ones we will never see again, while the bans that
-     * matter were recorded earlier and are the last to go. Permanent bans are
-     * not candidates at all, and the ceiling is enforced where bans are
-     * recorded as well, so the list cannot grow past it between passes.
+     * ceiling, dropping the bans with the least time left first - the cheapest
+     * ones to lose, and the ones the next cleanup pass would have expired
+     * anyway. Permanent bans are not candidates at all, and the ceiling is
+     * enforced where bans are recorded as well, so the list cannot grow past it
+     * between passes.
      *
      * @param now the current time in ms
      * @since 0.9.72+
@@ -1293,19 +1294,23 @@ public class Banlist {
             }
         }
         if (dropped > 0 && _log.shouldWarn()) {
-            _log.warn("Banlist over its limit -> Dropped the newest bans * Dropped: " + dropped +
-                      " * Limit: " + _maxBanEntries + " bans");
+            _log.warn("Banlist over its limit -> Dropped the bans expiring soonest" +
+                      " * Dropped: " + dropped + " * Limit: " + _maxBanEntries + " bans");
         }
     }
 
     /**
-     * The bans a trim may drop, the most recently recorded first, so the flood
-     * that filled the list is what goes and the bans that have been standing
-     * longest are what stays. A permanent ban is never a candidate.
+     * The bans a trim may drop, the ones with the least time left first. Losing a
+     * ban that expires in a minute costs almost nothing; losing one with hours to
+     * run throws away work it is still doing. Sorting by age instead - oldest or
+     * newest first - is only equivalent when every ban carries the same duration,
+     * and they do not: an 8h policy ban and a 15-minute abuse ban minted in the
+     * same window are the same age and worth different amounts. A permanent ban
+     * is never a candidate.
      *
      * @param entries the bans being trimmed
      * @param now the current time in ms, the reference for each entry's duration
-     * @return the droppable entries, newest first; empty if none may go
+     * @return the droppable entries, soonest to expire first; empty if none may go
      * @since 0.9.72+
      */
     static List<Map.Entry<Hash, Entry>> droppableBans(Map<Hash, Entry> entries, long now) {
@@ -1318,7 +1323,7 @@ public class Banlist {
                 }
             }
         } catch (IllegalStateException ise) {return Collections.emptyList();} // next time...
-        droppable.sort((a, b) -> Long.compare(b.getValue().addedOn, a.getValue().addedOn));
+        droppable.sort((a, b) -> Long.compare(a.getValue().expireOn, b.getValue().expireOn));
         return droppable;
     }
 
