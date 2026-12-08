@@ -220,7 +220,12 @@ public class TransportManager implements TransportEventListener {
      * @since 0.9.72+
      */
     static void registerStats(StatManager stats) {
-        stats.createRateStat("transport.banlistOnUnreachable", "Add peer to banlist (unreachable on any transport)", "Transport", RATES);
+        // Renamed from "banlistOnUnreachable": the path stopped banlisting when it
+        // started ghosting, and the old name kept promising a ban the peer never
+        // got. A rate stat's name is what the console shows, so a name that
+        // describes an action the code no longer takes reads as a ban that never
+        // happened.
+        stats.createRateStat("transport.ghostOnUnreachable", "Peer marked unreachable after every transport failed", "Transport", RATES);
         // Spelling fixed from "Usupported" to "Unsupported". Two call sites below emit the
         // correctly spelled name, so both were being dropped by StatManager for a name
         // that had never been registered, and this counter sat at zero through every
@@ -1298,7 +1303,7 @@ public class TransportManager implements TransportEventListener {
                     _context.banlist().banlistRouter(peer, "" + _x("No support for our signature type"), null, null,
                                                      _context.clock().now() + SIGTYPE_BANLIST_DURATION);
                 } else {
-                    _context.statManager().addRateData("transport.banlistOnUnreachable", msg.getLifetime(), msg.getLifetime());
+                    _context.statManager().addRateData("transport.ghostOnUnreachable", msg.getLifetime(), msg.getLifetime());
                     // Unreachable is not misbehaviour. It means we could not reach them,
                     // which may be their end, a NAT, or our own connectivity -- none of
                     // which is grounds for a banlist entry the peer cannot appeal and that
