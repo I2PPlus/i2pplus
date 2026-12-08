@@ -1278,7 +1278,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                                        "\n* Peer encryption: " +
                                        (_leaseSet != null ? encryptionTypes(_leaseSet) : "none") +
                                        " * Our encryption: " + encryptionTypes(localSupportedTypes()) +
-                                       " * Our destination: " + localTag());
+                                       "\n* Our destination: " + localTag());
                 }
                 dieFatal(rc);
             }
