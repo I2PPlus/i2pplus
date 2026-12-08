@@ -707,17 +707,11 @@ public class BuildHandler implements Runnable {
         Hash from = state.fromHash;
         if (_log.shouldInfo()) {
             if (from == null && state.from != null) {from = state.from.calculateHash();}
-            long started = state.getLookupStartTime();
-            long elapsed = started > 0 ? now - started : -1;
-            String how = elapsed >= 0 ? DataHelper.formatDuration(elapsed)
-                                      : "the whole " +
-                                        DataHelper.formatDuration(getNextHopLookupTimeout(_context)) +
-                                        " budget";
             // The hop is the subject of the row and was never named: the only
             // destination printed is the requester's, so the 2,180 rejects of a
             // 162-minute window could not be grouped by the peer they were about.
             _log.info(outcome + " -> Rejecting the build" +
-                      " * Waited: " + how +
+                      lookupWaitSegment(state.getLookupStartTime(), now) +
                       "\n* From: [" + (from != null ? from.toShortBase64() : "none") +
                       "] * Next hop: [" + nextPeer.toShortBase64() + "]" +
                       req);
@@ -725,6 +719,26 @@ public class BuildHandler implements Runnable {
         _context.messageHistory().tunnelRejected(state.fromHash,
                                                  new TunnelId(req.readReceiveTunnelId()),
                                                  nextPeer, "lookup fail");
+    }
+
+    /**
+     * The wait to report on a rejected-join log line, or nothing when there is
+     * no wait to report.
+     * <p>The failed-lookup hold rejects a request without arming a search, so
+     * the lookup start time is unset on that path. Printing the lookup grant as
+     * the wait there claimed 8s of searching that never ran, and it made the
+     * held rejects of a 162-minute window indistinguishable from the ones that
+     * really spent a grant.
+     *
+     * @param lookupStartedMs wall-clock time the lookup was armed, 0 if never
+     * @param nowMs current wall-clock time
+     * @return the log segment, opening with its own separator, or an empty
+     *         string when no lookup was started
+     * @since 0.9.72+
+     */
+    static String lookupWaitSegment(long lookupStartedMs, long nowMs) {
+        if (lookupStartedMs <= 0 || nowMs < lookupStartedMs) {return "";}
+        return " * Waited: " + DataHelper.formatDuration(nowMs - lookupStartedMs);
     }
 
     /**
