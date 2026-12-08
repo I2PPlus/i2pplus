@@ -982,6 +982,13 @@ class ConnectionManager {
     private volatile long _tempBanRefusals = DEFAULT_TEMP_BAN_REFUSALS;
 
     /**
+     * Handshakes refused to one destination inside
+     * {@link #SYN_ACK_REFUSAL_WINDOW_MS} before it is banned outright, see
+     * {@link #PROP_SYN_ACK_REFUSAL_BAN}.
+     */
+    private volatile int _synAckRefusalBan = DEFAULT_SYN_ACK_REFUSAL_BAN;
+
+    /**
      * Cached autoban switch ({@link #PROP_AUTOBAN}), refreshed by the BanExpiry
      * sweeper like the other hot-path config. When false, banPeer() is a no-op,
      * the SYN burst gates do not count or strike, and no SYN is dropped for a
@@ -1063,6 +1070,35 @@ class ConnectionManager {
     private static final long DEFAULT_TEMP_BAN_REFUSALS = 100;
 
     /**
+     * Autoban property: handshakes refused to one destination, because its last
+     * SYN-ACK went unanswered, at which the peer is held out outright instead of
+     * refused per SYN. {@code 0} turns the gate off.
+     * <p>The cooldown gate refuses a peer's SYNs at the door while its cooldown
+     * runs, and a peer that keeps retrying never leaves that state: over 568
+     * minutes one destination was refused 216 times and another 53, and both kept
+     * arriving at roughly one SYN per second. Refusing is a per-packet decision
+     * with no memory; a ban is what ends it.
+     * Tunable via {@code i2p.streaming.synAckRefusalBan}.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_SYN_ACK_REFUSAL_BAN = "i2p.streaming.synAckRefusalBan";
+    /**
+     * Refusals inside {@link #SYN_ACK_REFUSAL_WINDOW_MS} that trigger the ban.
+     * <p>Two hundred, read off the measured refusal pace. A peer whose return path
+     * to us is down retries at roughly one SYN a second, and the cooldown re-arms
+     * each time one of its accepted handshakes gives up, so it is refused almost
+     * continuously: the refusals stat peaked at 96 in one minute across all peers
+     * ({@code stream.synAckCooldownRefused}) and one destination filled 216 of the
+     * logged refusals of a 568-minute window. Two hundred refusals is about three
+     * minutes of that pace - long enough that a client whose path blipped once is
+     * never held out, short enough that the loop ends in minutes rather than hours.
+     * A peer held out this way could not have established with us in any case: the
+     * condition that armed the cooldown is that it cannot carry our SYN-ACK back.
+     */
+    static final int DEFAULT_SYN_ACK_REFUSAL_BAN = 200;
+
+    /**
      * Autoban property: a dest sending more than tempBanSynBurst SYNs within a
      * tempBanSynRate-ms rolling window is auto-banned. This is the sub-second
      * rate gate: a legit client (e.g. a BitTorrent announce on a timer) never bursts
@@ -1136,7 +1172,29 @@ class ConnectionManager {
      * @since 0.9.71+
      */
     boolean banPeer(Hash h, String why, long now, boolean escalate) {
-        long ms = _tempBanMs;
+        return banPeer(h, why, now, _tempBanMs, escalate);
+    }
+
+    /**
+     * As {@link #banPeer(Hash, String, long, boolean)}, with the first-offense hold
+     * named by the trigger rather than taken from the configured temp-ban minutes.
+     * <p>A gate that only fires on behaviour already judged abusive wants a hold of
+     * its own size: the SYN-ACK refusal gate holds an hour, where the shared
+     * five-minute hold is over before a peer retrying at a SYN a second changes
+     * anything. Escalation still applies above it, so a ceiling below the base
+     * simply leaves the base alone.
+     *
+     * @param h dest hash to ban
+     * @param why human-readable reason the trigger fired, logged with the ban
+     * @param now current clock time
+     * @param baseMs the first-offense hold in ms, 0 or less for no ban
+     * @param escalate whether a repeat inside {@link #BAN_ESCALATION_WINDOW_MS}
+     *                 grows the hold
+     * @return true if the dest is banned after this call
+     * @since 0.9.72+
+     */
+    boolean banPeer(Hash h, String why, long now, long baseMs, boolean escalate) {
+        long ms = baseMs;
         if (ms <= 0 || !_autobanEnabled)
             return false;
         int repeats = 0;
@@ -2267,6 +2325,10 @@ class ConnectionManager {
           // door because this peer never acknowledged our last SYN-ACK. Without it
           // the refusals are invisible and the cooldown looks like a dropped peer.
           _context.statManager().createRequiredRateStat("stream.synAckCooldownRefused", "Handshakes refused because this peer never acknowledged our last SYN-ACK", "Stream", RATES);
+          // How often that refusal loop was ended outright, one event per peer held
+          // out. Read beside the refusals above, it is the share of a peer's
+          // refusals that crossed the limit and became a ban.
+          _context.statManager().createRequiredRateStat("stream.synAckAbuseBanned", "Peers banned for repeated handshakes refused at the door", "Stream", RATES);
           // A SYN that named no sender cannot be keyed, gated or answered - it is
           // dropped before any SYN-ACK is sent - and until now the only trace was
           // a DEBUG line, so "is anyone still sending us the old handshake form?"
@@ -3327,6 +3389,17 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     private final ConcurrentHashMap<Hash, long[]> _synAckFailures = new ConcurrentHashMap<>(4);
 
     /**
+     * Handshake refusals per destination, {@code {count, window start}}, counted
+     * while the SYN-ACK cooldown is refusing that peer's SYNs. The cooldown is a
+     * per-packet decision with no memory across packets, so a peer that retries at
+     * a SYN a second is refused forever and never held out; this tally is what ends
+     * it. Pruned with the failure records by {@link #trimSynAckFailures}.
+     *
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, long[]> _synAckRefusals = new ConcurrentHashMap<>(4);
+
+    /**
      * The destination hashes of the local destinations this JVM runs a streaming
      * manager for - our own client and server tunnel destinations.
      * <p>Static because the question is asked by the manager serving one of our
@@ -3467,6 +3540,37 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
+     * Count one handshake refused to a peer whose last SYN-ACK went unanswered, and
+     * hold the peer out outright once it is past the limit.
+     * <p>The cooldown gate is not a punishment and never ends by itself: it refuses
+     * each SYN as it arrives, and the peer's own retry cadence sets the pace. Over
+     * 568 minutes one destination was refused 216 times and another 53, both at
+     * roughly one SYN a second, and neither ever stopped being refused. A peer that
+     * crosses the limit has been abusive for the whole window on that evidence, and
+     * a ban is what ends the loop - it also drops the SYN earlier, so the refusals
+     * stop being logged one at a time.
+     *
+     * @param peer the destination whose SYN was refused, null counts nothing
+     * @param now current time in ms
+     * @return the refusal count for the current window, 0 when nothing was counted
+     * @since 0.9.72+
+     */
+    int noteSynAckRefusal(Hash peer, long now) {
+        if (peer == null) {return 0;}
+        long[] tally = _synAckRefusals.compute(peer,
+                (k, cur) -> nextSynAckRefusal(cur, now, SYN_ACK_REFUSAL_WINDOW_MS));
+        int refusals = (int) tally[0];
+        if (!synAckAbuseCrosses(refusals, _synAckRefusalBan)) {return refusals;}
+        _synAckRefusals.remove(peer);
+        if (banPeer(peer, "handshake refused " + refusals + " times in " +
+                          DataHelper.formatDuration(SYN_ACK_REFUSAL_WINDOW_MS),
+                          now, SYN_ACK_ABUSE_BAN_MS, true)) {
+            _context.statManager().addRateData("stream.synAckAbuseBanned", 1);
+        }
+        return refusals;
+    }
+
+    /**
      * Give-ups a peer must accumulate before the handshake cooldown starts
      * refusing its SYNs.
      * <p>One unanswered SYN-ACK is a path problem, not a peer problem, and
@@ -3481,6 +3585,26 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
      * @since 0.9.72+
      */
     static final int SYN_ACK_ARM_STRIKES = 2;
+
+    /**
+     * How long the refusals that arm the outright handshake ban are counted over.
+     * An hour, not the cooldown window: the cooldown is what makes refusing the
+     * peer's SYNs cheap, and a peer still inside it an hour later has shown the
+     * same behaviour for an hour.
+     *
+     * @since 0.9.72+
+     */
+    static final long SYN_ACK_REFUSAL_WINDOW_MS = 60 * 60 * 1000L;
+
+    /**
+     * How long a peer past {@link #PROP_SYN_ACK_REFUSAL_BAN} is held out.
+     * An hour: such a peer retries at about one SYN a second, so a five-minute
+     * hold ends long before anything about its behaviour changes, and the ban
+     * exists to end the loop rather than to pace it.
+     *
+     * @since 0.9.72+
+     */
+    static final long SYN_ACK_ABUSE_BAN_MS = 60 * 60 * 1000L;
 
     /**
      * Pure decision: does this peer's record still hold it out of the handshake
@@ -3502,6 +3626,38 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
+     * Pure decision: the refusal tally for a destination after one more handshake
+     * is refused to it.
+     * <p>The window restarts on the first refusal after it lapses, so a peer that
+     * floods for an hour and then stops does not still carry yesterday's
+     * count when it comes back.
+     *
+     * @param record the peer's {@code {count, window start}} tally, or null when it
+     *               has not been refused in the current window
+     * @param nowMs current time in ms
+     * @param windowMs how long refusals are counted together
+     * @return the tally to store, never null
+     * @since 0.9.72+
+     */
+    static long[] nextSynAckRefusal(long[] record, long nowMs, long windowMs) {
+        if (record == null || nowMs - record[1] >= windowMs) {return new long[] {1L, nowMs};}
+        return new long[] {record[0] + 1, record[1]};
+    }
+
+    /**
+     * Pure decision: has this peer been refused often enough to be held out
+     * outright rather than refused packet by packet?
+     *
+     * @param refusals refusals counted against it in the current window
+     * @param limit the configured trigger, 0 or less to turn the gate off
+     * @return true when the peer should be banned
+     * @since 0.9.72+
+     */
+    static boolean synAckAbuseCrosses(int refusals, int limit) {
+        return limit > 0 && refusals >= limit;
+    }
+
+    /**
      * Drop handshake records older than any cooldown they could still arm.
      *
      * @param now current time in ms
@@ -3512,6 +3668,13 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         for (Iterator<Map.Entry<Hash, long[]>> it = _synAckFailures.entrySet().iterator();
              it.hasNext(); ) {
             if (failureRecordExpired(it.next().getValue()[0], now, maxMs))
+                it.remove();
+        }
+        // A refusal tally whose window has passed can arm nothing, so the map is
+        // kept to the peers still inside a window.
+        for (Iterator<Map.Entry<Hash, long[]>> it = _synAckRefusals.entrySet().iterator();
+             it.hasNext(); ) {
+            if (now - it.next().getValue()[1] >= SYN_ACK_REFUSAL_WINDOW_MS)
                 it.remove();
         }
     }
@@ -4576,6 +4739,8 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
             _tempBanMaxMs = _context.getProperty(PROP_TEMP_BAN_ESCALATE_MAX_MINUTES,
                                                  DEFAULT_TEMP_BAN_ESCALATE_MAX_MINUTES) * 60L * 1000L;
             _tempBanRefusals = _context.getProperty(PROP_TEMP_BAN_REFUSALS, DEFAULT_TEMP_BAN_REFUSALS);
+            _synAckRefusalBan = _context.getProperty(PROP_SYN_ACK_REFUSAL_BAN,
+                                                     DEFAULT_SYN_ACK_REFUSAL_BAN);
             _synRateMs = _context.getProperty(PROP_TEMP_BAN_RATE_MS, DEFAULT_TEMP_BAN_RATE_MS);
             _synBurst = _context.getProperty(PROP_TEMP_BAN_SYN_BURST, DEFAULT_TEMP_BAN_SYN_BURST);
             _tempBanStrikes = _context.getProperty(PROP_TEMP_BAN_STRIKES, DEFAULT_TEMP_BAN_STRIKES);

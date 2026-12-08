@@ -598,6 +598,9 @@
 <tr class=config><th>i2p.streaming.tempBanSynRate={n} <span class=plus>I2P+</span></th></tr>
 <tr><td><%=intl._t("Time window in milliseconds for the SYN burst check. If more than <code>tempBanSynBurst</code> SYNs are received from a single destination within this window, a burst strike is recorded; <code>tempBanStrikes</code> strikes from different burst windows within 60 seconds trigger an autoban. [Default is 1000 (1 second)]")%></td></tr>
 
+<tr class=config><th>i2p.streaming.synAckRefusalBan={n} <span class=plus>I2P+</span></th></tr>
+<tr><td><%=intl._t("Number of inbound handshakes refused to a single destination within one hour, because its previous SYN-ACK went unanswered, before the destination is held out outright for an hour. The refusal itself is a per-packet decision that the peer's own retries keep renewing, so without this a peer whose return path is down is refused forever. Set to 0 to disable this gate. [Default is 200]")%></td></tr>
+
 <tr class=section><th>NetDb</th></tr>
 
 <tr class=config><th>i2p.netdb.proactiveRepublishThreshold={n} <span class=plus>I2P+</span></th></tr>

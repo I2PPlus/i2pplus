@@ -1199,6 +1199,11 @@ class ConnectionHandler {
         Hash synDestHash = synPeer != null ? synPeer.calculateHash() : null;
         if (_manager.inSynAckCooldown(synDestHash, _context.clock().now())) {
             _context.statManager().addRateData("stream.synAckCooldownRefused", 1);
+            // The gate has no memory across packets, so a peer retrying at a SYN a
+            // second is refused forever. The tally is what ends it: past the limit
+            // the peer is held out outright and its SYNs are dropped before they
+            // reach this gate.
+            _manager.noteSynAckRefusal(synDestHash, _context.clock().now());
             // One row per peer per throttle window, not one per SYN: a peer whose
             // return path is down retries several times a second, and one row per
             // retry was 14,248 rows in 10 minutes - 57% of everything the router
