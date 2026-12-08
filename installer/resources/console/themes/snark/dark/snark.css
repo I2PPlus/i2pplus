@@ -1056,7 +1056,7 @@ body,#torrents td,.snarkAddInfo,th,td,code,textarea,input,input[type=submit],inp
 .peerCount b a{color:#fff}
 .peerCount b a[href*="?p="]:hover::after{top:calc(50% - 2px);border-color:#fff #0000 #0000 #0000}
 .peerCount b::before{width:0;height:0;position:absolute;top:calc(50% - 5px);left:-10px;border-width:5px;border-style:solid;border-color:#0000 #ac5390 #0000 #0000;content:""}
-.peerCount b .left,.peerCount b .right{margin:-1px 1px 1px;padding:0 3px;min-width:38px;display:inline-block;vertical-align:middle;line-height:1.35;text-align:center;color:#eee;border-radius:1px;box-shadow:0 0 0 1px #0008,0 0 0 1px inset #fff2,inset 2px 2px 3px #0008;background:linear-gradient(180deg,#0004,#fff1);transform:translateY(1px);}
+.peerCount b .left,.peerCount b .right{margin:-1px 1px 1px;padding:2px 3px 0;min-width:38px;display:inline-block;vertical-align:middle;line-height:1.35;text-align:center;color:#eee;border-radius:1px;box-shadow:0 0 0 1px #0008,0 0 0 1px inset #fff2,inset 2px 2px 3px #0008;background:linear-gradient(180deg,#0004,#fff1);transform:translateY(1px);}
 .peerCount b .left{margin-right:0}
 .peerCount b .right{margin-left:0}
 .peerCount b:hover a:hover::after,.peerCount b:hover a:focus::after{border-color:#0000 #0000 var(--hover) #0000}
