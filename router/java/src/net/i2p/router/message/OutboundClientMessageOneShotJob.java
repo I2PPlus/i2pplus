@@ -1274,11 +1274,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                     // per window, with the count on the line.
                     _log.warnThrottled(debugKey(_toString, "unbuildable-" + rc),
                                        "Cannot send to " + _toString + " -> " + sendFailureName(rc) +
+                                       " * Status: " + rc +
                                        "\n* Peer encryption: " +
                                        (_leaseSet != null ? encryptionTypes(_leaseSet) : "none") +
                                        " * Our encryption: " + encryptionTypes(localSupportedTypes()) +
-                                       " * Our destination: " + localTag() +
-                                       " * Status: " + rc);
+                                       " * Our destination: " + localTag());
                 }
                 dieFatal(rc);
             }

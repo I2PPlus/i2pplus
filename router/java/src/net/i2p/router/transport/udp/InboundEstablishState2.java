@@ -931,8 +931,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     public void gotTermination(int reason, long count) {
         if (_log.shouldInfo()) {
             _log.info("[SSU] Received TERMINATION block -> " + SSU2Util.terminationCodeToString(reason)
-                      + " * " + toShortString()
-                      + (count > 0 ? " * Destroyed sessions: " + count : ""));
+                      + (count > 0 ? " * Destroyed sessions: " + count : "")
+                      + "\n* " + toShortString());
         }
         // this sets the state to FAILED
         fail();
@@ -1141,7 +1141,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             // not fatal
             if (_log.shouldWarn()) {
                 _log.warn("[SSU] Received a request -> Ignoring it" +
-                          "\n* Packet: " + headerTypeLabel(type) + " * " + toShortString());
+                          "\n* Packet: " + headerTypeLabel(type)
+                          + "\n* " + toShortString());
             }
             return;
         }
@@ -1604,14 +1605,19 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * Compact one-line establish-state identifier for log output: alice
-     * address and current state. No lifetime or IDs, no newlines.
+     * Compact one-line establish-state identifier for log output: the peer's
+     * address under its own key, then the current state. No lifetime or IDs, no
+     * newlines.
+     * <p>Every segment carries a key, so the block can be appended to a row that
+     * already has values beside it without an unlabelled address reading as
+     * part of the sentence before it.
      *
-     * @return the alice address and state, on one line
+     * @return {@code "Peer: host:port * State: words"}, on one line
      * @since 0.9.71+
      */
     String toShortString() {
-        return Addresses.toString(_aliceIP, _alicePort) + " * State: " + stateWords(_currentState);
+        return "Peer: " + Addresses.toString(_aliceIP, _alicePort) +
+               " * State: " + stateWords(_currentState);
     }
 
     /**

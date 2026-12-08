@@ -138,20 +138,24 @@ final class MuxedPQEngine {
             return rv;
         }
         if (debug || warn) {
-            String msg = "PQ new session decryption failed";
+            String head = "PQ new session decryption failed";
+            String detail;
             int minSize = getMinNSSize(pqKey.getType());
             if (data.length < minSize) {
-                msg += " -> Data too small (" + data.length + " < " + minSize + " bytes)";
+                // The size check runs before any tag is tried, so this branch did
+                // not fail "after all tag attempts" - it never reached one.
+                detail = " -> Data too small, before any tag attempt"
+                         + "\n* Received: " + data.length + " bytes * Minimum: " + minSize + " bytes";
             } else {
-                msg += " -> Cryptographic failure";
+                detail = " -> No tag matched, after every attempt";
             }
             if (warn) {
                 // Throttled - this fires on every junk NewSession message.
                 // The key must not vary per occurrence (no data.length in it)
                 // or the suppressor cannot collapse it.
-                _log.warnThrottled("pq-ns-fail", msg + " after all tag attempts");
+                _log.warnThrottled("pq-ns-fail", head + detail);
             } else {
-                _log.debug(msg);
+                _log.debug(head + detail);
             }
         }
 

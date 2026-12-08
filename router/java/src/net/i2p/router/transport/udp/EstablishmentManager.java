@@ -499,7 +499,7 @@ public class EstablishmentManager {
     private void logPolicyReject(InboundEstablishState2 state, RuntimeException e) {
         if (!_log.shouldDebug()) {return;}
         _log.debug("[SSU] SessionConfirmed declined -> RouterInfo rejected by local policy"
-                   + "\n* Peer: " + state.toShortString()
+                   + "\n* " + state.toShortString()
                    + " * Reason: " + corruptConfirmReason(e));
     }
 
