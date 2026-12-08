@@ -424,7 +424,9 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 long ahead = _packetNumber.get() - _ackedMessages.getHighestSet();
                 if (ahead > BITFIELD_SIZE) {
                     if (_log.shouldWarn())
-                        _log.warn("[SSU] Fail after " + ahead + " unACKed packets " + toShortString());
+                        _log.warn("[SSU] Too many unacknowledged packets -> Dropping the peer"
+                                  + "\n* Unacknowledged packets: " + ahead
+                                  + "\n* " + toShortString());
                     _transport.sendDestroy(this, REASON_FRAME_TIMEOUT);
                     _transport.dropPeer(this, true, "Too many unACKed packets");
                 }
@@ -454,7 +456,10 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         boolean rv = checkRetransmitSessionConfirmed2(now, force);
         if (!rv) {
             // pulled out from synch block below to avoid deadlock
-            if (_log.shouldWarn()) {_log.warn("[SSU] Retransmission failure -> No SessionConfirmed ACK received " + toShortString());}
+            if (_log.shouldWarn()) {
+                _log.warn("[SSU] Retransmission failure -> No SessionConfirmed ACK received"
+                          + "\n* " + toShortString());
+            }
             UDPPacket pkt = null;
             try {
                 pkt = _transport.getBuilder2().buildSessionDestroyPacket(SSU2Util.REASON_FRAME_TIMEOUT, this);
@@ -899,7 +904,10 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 // time or retransmission budget exceeded
                 _migrationState = MigrationState.MIGRATION_STATE_NONE;
                 pathVerified();
-                if (shouldLog) {_log.debug("[SSU] Connection migration expired " + toShortString());}
+                if (shouldLog) {
+                    _log.debug("[SSU] Connection migration expired -> Keeping the current address"
+                               + "\n* " + toShortString());
+                }
                 break;
             case RETRANSMIT:
                 if (shouldLogDebug()) {
@@ -1107,7 +1115,9 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         long old = getTheyRelayToUsAs();
         if (old != 0) {
             if (_log.shouldWarn()) {
-                _log.warn("[SSU] Received NEW tag [" + tag + "] but had previous tag [" + old + "] " + toShortString());
+                _log.warn("[SSU] Peer re-sent its relay tag -> Keeping the one already recorded"
+                          + "\n* New tag: " + tag + " * Previous tag: " + old
+                          + "\n* " + toShortString());
             }
             return;
         }
@@ -1468,9 +1478,9 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                     } else {
                         if (_log.shouldWarn()) {
                             _log.warn("[SSU] Path response from an unexpected address -> Keeping the peer address"
-                                    + "\n* Peer: " + toShortString()
-                                    + " * Expected: [" + _pendingRemoteHostId + "]"
-                                    + " * Received from: [" + from + "]");
+                                      + "\n* Peer: " + toShortString()
+                                      + "\n* Expected: " + _pendingRemoteHostId
+                                      + " * Received from: " + from);
                         }
                         // Track port hopping attempts, charged to the address the path response
                         // arrived on - the hosts the peer published in its own RouterInfo prove
@@ -1570,18 +1580,22 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             // remote junk, triggerable per packet. The debug branch called
             // _log.warn(), so enabling debug attached a stack trace to it.
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Invalid message (MsgID " + state.getMessageId() + ") from " + toShortString() +
-                           " -> " + DataHelper.messageOf(ime), ime);
+                _log.debug("[SSU] Received an unparseable I2NP message -> Dropping it"
+                           + "\n* MsgID: " + state.getMessageId()
+                           + "\n* " + toShortString(), ime);
             }
         } catch (RuntimeException e) {
             // e.g. AIOOBE - ours, not the peer's, so the frames are the point.
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Error handling a message (MsgID " + state.getMessageId() + ") from " +
-                           toShortString() + " -> " + DataHelper.messageOf(e), e);
+                _log.debug("[SSU] Handling a received message failed"
+                           + "\n* MsgID: " + state.getMessageId()
+                           + "\n* " + toShortString(), e);
             } else if (_log.shouldWarn()) {
                 _log.warnThrottled("ssu-message-handler",
-                                   "[SSU] Error handling a message (MsgID " + state.getMessageId() + ") from " +
-                                   toShortString() + " -> " + DataHelper.messageOf(e));
+                                   "[SSU] Handling a received message failed"
+                                   + "\n* MsgID: " + state.getMessageId()
+                                   + "\n* " + toShortString()
+                                   + "\n* Error: " + DataHelper.messageOf(e));
             }
         } finally {state.releaseResources();}
     }
