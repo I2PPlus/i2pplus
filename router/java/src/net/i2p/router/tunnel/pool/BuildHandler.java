@@ -151,6 +151,12 @@ public class BuildHandler implements Runnable {
     /** {@code i2p.tunnel.build.maxPendingLookups} property; see {@link #getMaxPendingLookups}. */
     private static final String PROP_MAX_PENDING_LOOKUPS = "i2p.tunnel.build.maxPendingLookups";
     /**
+     * {@code i2p.tunnel.build.nextHopLookupBudgetPercent} property - the share of
+     * the originator's build reply budget a next-hop lookup may spend.
+     * See {@link #nextHopLookupBudgetMs(long, int)}.
+     */
+    private static final String PROP_LOOKUP_BUDGET_SHARE = "i2p.tunnel.build.nextHopLookupBudgetPercent";
+    /**
      * How long a failed next-hop lookup keeps that hop from being searched for
      * again, in ms.
      * <p>A next hop we could not resolve a moment ago is still almost always
@@ -180,6 +186,65 @@ public class BuildHandler implements Runnable {
      * @since 0.9.72+
      */
     static final int LOOKUP_FAIL_MAX = 1024;
+
+    /**
+     * The share of the originator's build reply budget a next-hop lookup may
+     * spend, in percent.
+     * <p>A failed lookup is bounded today by the whole reply budget
+     * ({@link BuildRequestor#getRequestTimeout}), so a hop that never resolves
+     * burns every second the build had left before the join is rejected - and
+     * the hop that receives the reject has nothing left to retry with. Measured
+     * live on 2026-12-07 over 27 minutes: 279 rejections read "Next-hop lookup
+     * spent the build's whole budget" at 5-12s each, while
+     * {@code tunnel.buildLookupSuccess} resolved 3 of 38 lookups (7.9%) and the
+     * lookups that do resolve answer in about 145ms
+     * ({@code tunnel.nextHopLookupSuccessTime}). Half the budget leaves the
+     * caller a window to pick another hop inside its own deadline.
+     * <p>Clamped to {@value #MIN_LOOKUP_BUDGET_SHARE_PERCENT}-100 - below the
+     * floor no search can complete at all, and the search is what makes that
+     * 7.9% worth waiting for.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEFAULT_LOOKUP_BUDGET_SHARE_PERCENT = 50;
+
+    /**
+     * Lower clamp for the lookup budget share. A window shorter than this cannot
+     * resolve a next hop even when its RouterInfo is already in the NetDb, so
+     * the search stops being worth arming.
+     *
+     * @since 0.9.72+
+     */
+    static final int MIN_LOOKUP_BUDGET_SHARE_PERCENT = 10;
+
+    /**
+     * Upper clamp for the lookup budget share. A lookup may never hold the whole
+     * reply budget: that is the state being fixed, and it leaves the caller no
+     * window in which to retry through another hop.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_LOOKUP_BUDGET_SHARE_PERCENT = 100;
+
+    /**
+     * How much of the originator's build reply budget a next-hop lookup may use.
+     * <p>This is the one bound the join path, the retry gate and the pending
+     * queue all share, so a lookup cannot be allowed more time in one place than
+     * another place has already promised to give up at.
+     *
+     * @param requestTimeoutMs the originator's build reply timeout, in ms;
+     *                         non-positive when it is not configured
+     * @param sharePercent the share to apply, clamped to
+     *                     {@value #MIN_LOOKUP_BUDGET_SHARE_PERCENT}-100
+     * @return the lookup budget in ms, 0 when no reply budget is configured
+     * @since 0.9.72+
+     */
+    static long nextHopLookupBudgetMs(long requestTimeoutMs, int sharePercent) {
+        if (requestTimeoutMs <= 0) {return 0;}
+        int share = Math.min(MAX_LOOKUP_BUDGET_SHARE_PERCENT,
+                             Math.max(MIN_LOOKUP_BUDGET_SHARE_PERCENT, sharePercent));
+        return requestTimeoutMs * share / 100;
+    }
 
     /**
      * Pure decision: when did a lookup of this next hop last fail, if a failure
@@ -256,6 +321,8 @@ public class BuildHandler implements Runnable {
     private static volatile int _cachedPercentLookupLimit;
     /** Cached cap on pending next-hop lookups. */
     private static volatile int _cachedMaxPendingLookups;
+    /** Cached share of the reply budget a next-hop lookup may spend, in percent. */
+    private static volatile int _cachedLookupBudgetShare = DEFAULT_LOOKUP_BUDGET_SHARE_PERCENT;
     /** Cached future clock skew a request may show, in ms. */
     private static volatile long _cachedMaxRequestFuture;
     /** Cached oldest accepted build request age, in ms. */
@@ -358,6 +425,8 @@ public class BuildHandler implements Runnable {
         _cachedMaxLookupLimit = ctx.getProperty("i2p.tunnel.build.maxLookupLimit", MAX_LOOKUP_LIMIT);
         _cachedPercentLookupLimit = ctx.getProperty("i2p.tunnel.build.percentLookupLimit", SystemVersion.isSlow() ? 15 : 40);
         _cachedMaxPendingLookups = ctx.getProperty(PROP_MAX_PENDING_LOOKUPS, 256);
+        _cachedLookupBudgetShare = ctx.getProperty(PROP_LOOKUP_BUDGET_SHARE,
+                                                   DEFAULT_LOOKUP_BUDGET_SHARE_PERCENT);
         _cachedMaxRequestFuture = ctx.getProperty("i2p.tunnel.build.maxRequestFuture", 5*60*1000L);
         _cachedMaxRequestAge = ctx.getProperty("i2p.tunnel.build.maxRequestAge", 65*60*1000L);
         _cachedMaxRequestAgeEcies = ctx.getProperty("i2p.tunnel.build.maxRequestAgeEcies", 8*60*1000L);
@@ -393,6 +462,22 @@ public class BuildHandler implements Runnable {
     private static int getMaxPendingLookups(RouterContext ctx) {
         refreshBuildConfig(ctx);
         return _cachedMaxPendingLookups;
+    }
+
+    /**
+     * The share of the originator's build reply budget a next-hop lookup may
+     * spend, in percent. Clamped where it is applied, in
+     * {@link #nextHopLookupBudgetMs(long, int)}, so a config value
+     * outside the usable range cannot arm a search that has no chance of
+     * answering, or spend a budget the caller still needs.
+     *
+     * @param ctx the router being configured
+     * @return the lookup budget share in percent
+     * @since 0.9.72+
+     */
+    private static int getLookupBudgetShare(RouterContext ctx) {
+        refreshBuildConfig(ctx);
+        return _cachedLookupBudgetShare;
     }
 
     /**
@@ -534,28 +619,35 @@ public class BuildHandler implements Runnable {
      * build, and 172 of them more than 10s after. Each one held a build-handler
      * queue entry and one of the 64 next-hop lookup slots for a tunnel nobody was
      * waiting for any more.
-     * <p>The chain is therefore bounded by the budget the originator itself
-     * publishes ({@link BuildRequestor#getRequestTimeout}), the same bound
-     * {@link #shouldRetryLookup(int, long, long, int, int)} and
-     * {@link #pendingLookupMaxAge(long, long)} already apply to the retry and to the
-     * pending queue. Nothing here changes how long a lookup that succeeds is allowed
-     * to take - successful next-hop lookups complete in about 30ms
+     * <p>The chain is therefore bounded by a share of the budget the originator
+     * itself publishes ({@link BuildRequestor#getRequestTimeout}) - the same
+     * bound {@link #shouldRetryLookup(int, long, long, int, int, int)} and
+     * {@link #pendingLookupMaxAge(long, long, int)} already apply to the retry and
+     * to the pending queue. Nothing here changes how long a lookup that succeeds
+     * is allowed to take - successful next-hop lookups complete in about 30ms
      * ({@code tunnel.nextHopLookupSuccessTime}) - only how long a failed one may
      * hold a request that is already dead.
+     * <p>It is a share, not the whole, because the reject is not the end of the
+     * build: the hop that receives it reselects and tries again. Spending the
+     * entire reply timeout on one hop's lookup means the retry starts already
+     * expired. See {@link #DEFAULT_LOOKUP_BUDGET_SHARE_PERCENT}.
      *
      * @param startedMs wall-clock time the lookup chain began, in ms since the epoch
      * @param lookupTimeoutMs per-attempt lookup grant, in ms
      * @param attempts total lookup attempts allowed (initial plus retries)
      * @param requestTimeoutMs the originator's build reply timeout, in ms;
      *                         non-positive when it is not configured
+     * @param sharePercent the share of that reply timeout the lookup may take,
+     *                     clamped in {@link #nextHopLookupBudgetMs(long, int)}
      * @param marginMs grace so a callback already in flight wins the race
      * @return the wall-clock time to reject the join at, in ms since the epoch
      * @since 0.9.72+
      */
     static long nextHopLookupDeadline(long startedMs, int lookupTimeoutMs, int attempts,
-                                      int requestTimeoutMs, long marginMs) {
+                                      int requestTimeoutMs, int sharePercent, long marginMs) {
         long chain = (long) Math.max(1, attempts) * Math.max(0, lookupTimeoutMs);
-        long budget = requestTimeoutMs > 0 ? Math.min(chain, requestTimeoutMs) : chain;
+        long share = nextHopLookupBudgetMs(requestTimeoutMs, sharePercent);
+        long budget = share > 0 ? Math.min(chain, share) : chain;
         return startedMs + budget + marginMs;
     }
 
@@ -565,8 +657,8 @@ public class BuildHandler implements Runnable {
      * the whole attempt chain; that is a leak guard, not a bound on the request, and
      * with the reply timeout at 5s the chain-length deadline is twice the budget the
      * request has left. This one rejects the join and releases the slot as soon as
-     * the originator's budget is spent, which frees the slot for the queued lookups
-     * that still have a build behind them.
+     * the lookup's share of the originator's budget is spent, which frees the slot
+     * for the queued lookups that still have a build behind them.
      *
      * @param state the build request state being waited on
      * @param req the record of the request being joined
@@ -588,7 +680,7 @@ public class BuildHandler implements Runnable {
                 }
                 if (state.claimHandled()) {
                     rejectUnresolvedJoin(state, req, nextPeer,
-                                         "Next-hop lookup spent the build's whole budget");
+                                         "Next-hop lookup spent its budget share");
                 }
             }
         };
@@ -637,45 +729,53 @@ public class BuildHandler implements Runnable {
 
     /**
      * Whether a timed-out next-hop lookup deserves one more attempt.
-     * Retry only when a full extra lookup still fits inside the originator's
-     * build-request budget. Past that, the originator has given up and
-     * completing the join is wasted work (same reasoning as
-     * {@link #pendingLookupMaxAge}).
+     * Retry only when a full extra lookup still fits inside the share of the
+     * originator's build-request budget this hop is allowed to spend. Past that,
+     * the originator has given up and completing the join is wasted work
+     * (same reasoning as {@link #pendingLookupMaxAge(long, long, int)}).
      *
      * @param retriesLeft remaining retries for this request
      * @param lookupStartedMs wall-clock time the first lookup started, 0 if unknown
      * @param nowMs current wall-clock time
      * @param lookupTimeoutMs per-lookup timeout (ms)
      * @param requestTimeoutMs originator's build request timeout (ms)
+     * @param sharePercent the share of that timeout a lookup may take
      * @return true when another full attempt fits in the remaining budget
      * @since 0.9.71+
      */
     static boolean shouldRetryLookup(int retriesLeft, long lookupStartedMs, long nowMs,
-                                     int lookupTimeoutMs, int requestTimeoutMs) {
+                                     int lookupTimeoutMs, int requestTimeoutMs, int sharePercent) {
+        long budget = nextHopLookupBudgetMs(requestTimeoutMs, sharePercent);
         if (retriesLeft <= 0 || lookupStartedMs <= 0 ||
-            lookupTimeoutMs <= 0 || requestTimeoutMs <= 0) {
+            lookupTimeoutMs <= 0 || budget <= 0) {
             return false;
         }
         long elapsed = nowMs - lookupStartedMs;
         if (elapsed < 0) {
             return false;
         }
-        return elapsed + (long) lookupTimeoutMs < requestTimeoutMs;
+        return elapsed + (long) lookupTimeoutMs < budget;
     }
 
     /**
      * How long a queued next-hop lookup may wait before it is discarded as
-     * stale. Capped by the originator's build request timeout less the lookup
-     * timeout: past that budget the originator has given up, so completing
-     * the join is wasted work, while discarding earlier abandons builds that
-     * could still have succeeded within the originator's budget.
+     * stale. Capped by the share of the originator's build request timeout a
+     * lookup may spend, less the lookup timeout: past that budget the originator
+     * has given up, so completing the join is wasted work, while discarding
+     * earlier abandons builds that could still have succeeded within the
+     * originator's budget.
      *
      * @param requestTimeoutMs the originator's build request timeout in ms
      * @param nextHopLookupTimeoutMs the per-lookup timeout in ms
+     * @param sharePercent the share of that timeout a lookup may take
      * @return the pending entry max age in ms, always positive
      */
-    static long pendingLookupMaxAge(long requestTimeoutMs, long nextHopLookupTimeoutMs) {
-        long rv = requestTimeoutMs - nextHopLookupTimeoutMs;
+    static long pendingLookupMaxAge(long requestTimeoutMs, long nextHopLookupTimeoutMs,
+                                    int sharePercent) {
+        if (requestTimeoutMs <= 0 || nextHopLookupTimeoutMs <= 0) {
+            return Math.max(2 * nextHopLookupTimeoutMs, 1);
+        }
+        long rv = nextHopLookupBudgetMs(requestTimeoutMs, sharePercent) - nextHopLookupTimeoutMs;
         return rv > 0 ? rv : Math.max(2 * nextHopLookupTimeoutMs, 1);
     }
     /**
@@ -1464,6 +1564,7 @@ public class BuildHandler implements Runnable {
                                                                    getNextHopLookupTimeout(_context),
                                                                    MAX_NEXT_HOP_LOOKUP_RETRIES + 1,
                                                                    BuildRequestor.getRequestTimeout(_context),
+                                                                   getLookupBudgetShare(_context),
                                                                    LOOKUP_DEADLINE_MARGIN_MS));
             } else {
                 int maxPending = getMaxPendingLookups(_context);
@@ -1695,7 +1796,8 @@ public class BuildHandler implements Runnable {
             } else if (shouldRetryLookup(_retriesLeft, _state.getLookupStartTime(),
                                          System.currentTimeMillis(),
                                          getNextHopLookupTimeout(_context),
-                                         BuildRequestor.getRequestTimeout(_context))) {
+                                         BuildRequestor.getRequestTimeout(_context),
+                                         getLookupBudgetShare(_context))) {
                 getContext().statManager().addRateData("tunnel.buildLookupRetry", 1);
                 if (_log.shouldInfo()) {
                     _log.info("Retrying lookup for next hop [" + _nextPeer.toShortBase64() +
@@ -1762,7 +1864,9 @@ public class BuildHandler implements Runnable {
         int numTunnels = _context.tunnelManager().getParticipatingCount();
         int limit = lookupLimit(numTunnels, getMinLookupLimit(_context), getMaxLookupLimit(_context),
                                 getPercentLookupLimit(_context), _context.router().getUptime());
-        long maxAge = pendingLookupMaxAge(BuildRequestor.getRequestTimeout(_context), getNextHopLookupTimeout(_context));
+        long maxAge = pendingLookupMaxAge(BuildRequestor.getRequestTimeout(_context),
+                                          getNextHopLookupTimeout(_context),
+                                          getLookupBudgetShare(_context));
 
         PendingLookup pending;
         while ((pending = _pendingLookups.pollFirst()) != null) {
