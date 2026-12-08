@@ -519,4 +519,102 @@ public class TunnelPoolDeadLeaseTest {
                      pool.dropLostSessionTunnels());
         assertEquals(2, pool.size());
     }
+
+    /* ---- countUndeliverableLeases: the count the republish gate reads ---- */
+
+    /**
+     * A published lease whose tunnel the pool still holds, with the local
+     * session gone past the grace, is undeliverable even though the tunnel is
+     * there. The pool's own staleness test matched tunnels only, so the republish
+     * job called the correction a no-op and held it off while the network kept
+     * routing into a gateway that could not answer.
+     *
+     * @throws Exception if the published LeaseSet cannot be installed
+     */
+    @Test
+    public void aHeldTunnelWithNoSessionIsUndeliverable() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig live = good(tunnel(pool, 1000, 1));
+        PooledTunnelCreatorConfig dead = good(tunnel(pool, 1001, 2));
+        sessionGoneSince(dead, now - 130 * 1000L);
+        pool.addTunnel(live);
+        pool.addTunnel(dead);
+        LeaseSet published = leaseSetOf(Arrays.asList((TunnelInfo) live, (TunnelInfo) dead));
+        assertEquals("the session-dead lease is counted", 1,
+                     pool.countUndeliverableLeases(published, now));
+    }
+
+    /**
+     * A published lease whose tunnel has left the pool is counted by the same
+     * call, so the caller does not have to ask the two questions separately.
+     *
+     * @throws Exception if the published LeaseSet cannot be installed
+     */
+    @Test
+    public void aGoneTunnelIsUndeliverable() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig live = good(tunnel(pool, 1000, 1));
+        PooledTunnelCreatorConfig gone = good(tunnel(pool, 1001, 2));
+        pool.addTunnel(live);
+        LeaseSet published = leaseSetOf(Arrays.asList((TunnelInfo) live, (TunnelInfo) gone));
+        assertEquals("the lease with no tunnel behind it is counted", 1,
+                     pool.countUndeliverableLeases(published, now));
+    }
+
+    /**
+     * The two failure modes add: a set naming one gone tunnel and one
+     * session-dead tunnel reports both, so a republish asked for by either path
+     * is never held off as a no-op.
+     *
+     * @throws Exception if the published LeaseSet cannot be installed
+     */
+    @Test
+    public void bothFailureModesAreCountedTogether() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig live = good(tunnel(pool, 1000, 1));
+        PooledTunnelCreatorConfig dead = good(tunnel(pool, 1001, 2));
+        PooledTunnelCreatorConfig gone = good(tunnel(pool, 1002, 3));
+        sessionGoneSince(dead, now - 130 * 1000L);
+        pool.addTunnel(live);
+        pool.addTunnel(dead);
+        LeaseSet published = leaseSetOf(Arrays.asList((TunnelInfo) live, (TunnelInfo) dead,
+                                                      (TunnelInfo) gone));
+        assertEquals(2, pool.countUndeliverableLeases(published, now));
+    }
+
+    /**
+     * A session that has only just been seen gone is a reconnect, not a lost
+     * hop, and inside that grace the lease still delivers - the same 15s the
+     * pool's health counts use, so the mint and the count agree.
+     *
+     * @throws Exception if the published LeaseSet cannot be installed
+     */
+    @Test
+    public void aSessionInsideTheGraceIsDeliverable() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig reconnecting = good(tunnel(pool, 1000, 1));
+        sessionGoneSince(reconnecting, now - 5 * 1000L);
+        pool.addTunnel(reconnecting);
+        LeaseSet published = leaseSetOf(Arrays.asList((TunnelInfo) reconnecting));
+        assertEquals("a reconnecting session is not a dead lease", 0,
+                     pool.countUndeliverableLeases(published, now));
+    }
+
+    /**
+     * Nothing published, or a published set with no leases, has nothing to
+     * repair.
+     *
+     * @throws Exception if the published LeaseSet cannot be installed
+     */
+    @Test
+    public void nothingPublishedIsNothingUndeliverable() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        assertEquals(0, pool.countUndeliverableLeases(null, now));
+        assertEquals(0, pool.countUndeliverableLeases(new LeaseSet(), now));
+    }
 }

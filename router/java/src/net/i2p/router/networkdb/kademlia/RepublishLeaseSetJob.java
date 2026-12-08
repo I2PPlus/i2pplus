@@ -859,13 +859,14 @@ public class RepublishLeaseSetJob extends JobImpl {
      * proceeds only when the pool copy extends the stored copy and
      * carries at least {@code required} viable leases, so the re-signed
      * LeaseSet is not unnecessarily thin.</li>
-     * <li><b>Stale stored copy</b>: the stored copy advertises a lease for a
-     * tunnel the pool no longer holds.  That copy is wrong, not thin, and the
-     * extension test cannot see it — a dead lease with a long date still
-     * out-dates a live one with a short date, so the normal gate refuses the
-     * swap and the dead copy stays published.  Measured on a live router, 5 of
-     * 46 published leases named no live tunnel, and one destination 2 of 2: it
-     * resolved, connected, and never answered.</li>
+     * <li><b>Wrong stored copy</b>: the stored copy advertises a lease that
+     * cannot deliver — for a tunnel the pool no longer holds, or one it still
+     * holds with no transport session to its local hop.  That copy is wrong, not
+     * thin, and the extension test cannot see it — an undeliverable lease with a
+     * long date still out-dates a live one with a short date, so the normal gate
+     * refuses the swap and the dead copy stays published.  Measured on a live
+     * router, 5 of 46 published leases named no live tunnel, and one destination
+     * 2 of 2: it resolved, connected, and never answered.</li>
      * </ul>
      * A pool copy with no viable leases (all near-dead) never re-mints —
      * re-signing it would not push expiry forward, so it pads nothing but
@@ -889,7 +890,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Whether to re-mint, including the stale-stored-copy gate.
+     * Whether to re-mint, including the wrong-stored-copy gate.
      *
      * @param freshCount number of pool leases with a viability window remaining
      * @param required minimum viable leases for a normal (non-emergency) re-mint
@@ -897,21 +898,23 @@ public class RepublishLeaseSetJob extends JobImpl {
      *                      lease dates, per {@link #extendsAdvertisedLifetime(long[], long[], long)}
      * @param timeUntilExpiry ms until the stored copy expires
      * @param emergencyRemintWindow the emergency threshold in ms
-     * @param staleStoredCopy true when the stored copy advertises a lease for a
-     *                        tunnel the pool no longer holds
+     * @param undeliverableStoredCopy true when the stored copy advertises a lease
+     *                                that cannot deliver an inbound connect, whether
+     *                                its tunnel is gone from the pool or held with no
+     *                                session to its local hop
      * @return true if the re-mint should be requested now
      * @since 0.9.72+
      */
     static boolean shouldRemint(int freshCount, int required, boolean extendsExpiry,
                                 long timeUntilExpiry, long emergencyRemintWindow,
-                                boolean staleStoredCopy) {
+                                boolean undeliverableStoredCopy) {
         if (freshCount <= 0) { return false; }
         if (timeUntilExpiry <= emergencyRemintWindow) { return true; }
-        // A stored copy naming a tunnel the pool no longer holds is wrong, not
-        // thin. The extension test compares dates, and a dead lease with a long
-        // date out-dates a live one with a short date, so the normal gate would
-        // keep publishing the dead copy.
-        if (staleStoredCopy) { return true; }
+        // A stored copy naming a tunnel the pool no longer holds, or one whose
+        // local session has died, is wrong rather than thin. The extension test
+        // compares dates, and an undeliverable lease with a long date out-dates a
+        // live one with a short date, so the normal gate would keep publishing it.
+        if (undeliverableStoredCopy) { return true; }
         return extendsExpiry && freshCount >= required;
     }
 
@@ -1163,6 +1166,36 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
+     * Whether re-minting this cycle would change nothing the network sees, which
+     * is what bounds the hold-off backoff. A cycle is a no-op when the pool's
+     * copy names the same tunnels, does not extend the advertised lifetime, and
+     * the stored copy is not wrong.
+     * <p>The last clause is the one that used to be read too narrowly: the
+     * stored copy was only called wrong when it named a tunnel the pool had
+     * dropped. A lease whose tunnel is still held but has no transport session
+     * to its local hop is equally wrong — the pool's health walk already excludes
+     * it and its drop path retires it on a shorter bar than a spare tunnel, so
+     * the pool is asking for the copy to be corrected while the dates say it is
+     * fine. Measured over 15 minutes on a live router, that pair of rows landed
+     * next to each other for the same destination: the pool republishing because
+     * a lease had no session, and the job holding the re-mint off as ineffective
+     * with the expiry 148s away.
+     *
+     * @param unchanged true when the pool's copy names the same tunnels as the
+     *                  stored copy, per {@link #sameLeaseTunnels}
+     * @param extendsExpiry true when the pool's copy extends the advertised
+     *                      lifetime, per {@link #extendsAdvertisedLifetime}
+     * @param undeliverableStoredLeases leases of the stored copy that cannot
+     *                                  deliver an inbound connect right now
+     * @return true when the re-mint is a no-op and should be held off
+     * @since 0.9.72+
+     */
+    static boolean remintIsIneffective(boolean unchanged, boolean extendsExpiry,
+                                       int undeliverableStoredLeases) {
+        return unchanged && !extendsExpiry && undeliverableStoredLeases == 0;
+    }
+
+    /**
      * Re-publish the lease set before it expires from the network DB.
      *
      * @param storedLeaseSet the LeaseSet currently published, for no-op detection
@@ -1181,8 +1214,9 @@ public class RepublishLeaseSetJob extends JobImpl {
         TunnelPool pool = getContext().tunnelManager().getInboundPool(_dest);
         // The stored copy is a snapshot of the pool at mint time; every tunnel the
         // pool has since replaced leaves a lease pointing at a gateway with
-        // nothing behind it.
-        int staleLeases = pool != null ? pool.countLeasesWithoutTunnel(storedLeaseSet) : 0;
+        // nothing behind it, and every tunnel whose local session has died leaves
+        // a lease that cannot answer an inbound connect at all.
+        int undeliverableLeases = pool != null ? pool.countUndeliverableLeases(storedLeaseSet, now) : 0;
         // Debug, once a minute per destination: this runs at the top of every
         // republish pass - 952 rows in 92 minutes - and the pass reports what it
         // decided on its own rows below: waiting on fresh tunnels, holding off
@@ -1195,7 +1229,7 @@ public class RepublishLeaseSetJob extends JobImpl {
                                 " * Fresh last lease: " +
                                 DataHelper.formatDuration(Math.max(freshLastLease, 0)) +
                                 " * Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
-                                " * Stale stored leases: " + staleLeases);
+                                " * Undeliverable stored leases: " + undeliverableLeases);
         }
         int freshCount = countFreshLeases(fresh, now);
         int target = getTargetLeaseCount();
@@ -1216,11 +1250,12 @@ public class RepublishLeaseSetJob extends JobImpl {
                                                          REMINT_EXTENSION_MARGIN_MS);
         boolean emergency = timeUntilExpiry <= EMERGENCY_REMINT_WINDOW;
         boolean unchanged = sameLeaseTunnels(storedLeaseSet, fresh);
-        // A stored copy advertising a tunnel we no longer hold is never a no-op,
-        // even when the pool copy reuses the same tunnel ids: sameLeaseTunnels()
-        // compares ids only, and a reused id behind a different gateway is a
-        // different path.
-        boolean ineffective = unchanged && !extendsExpiry && staleLeases == 0;
+        // A stored copy advertising a tunnel we no longer hold, or one whose local
+        // session has died, is never a no-op - the first because
+        // sameLeaseTunnels() compares ids only and a reused id behind a different
+        // gateway is a different path, the second because the pool is holding a
+        // slot for a tunnel that cannot answer an inbound connect.
+        boolean ineffective = remintIsIneffective(unchanged, extendsExpiry, undeliverableLeases);
         // Supply pre-flight: inside the pre-flight window, do not sign a copy
         // built from near-floor leases if the pool is not stocked with fresh
         // ones and we still have time to wait.  Skipped inside the emergency
@@ -1283,7 +1318,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         }
         if (fresh != null && shouldRemint(freshCount, required, extendsExpiry,
                                           timeUntilExpiry, EMERGENCY_REMINT_WINDOW,
-                                          staleLeases > 0)) {
+                                          undeliverableLeases > 0)) {
             // A re-mint that cannot improve anything is not an emergency worth
             // repeating at WARN; it is the steady state of a pool waiting on
             // builds, and saying so 170 times a burst buries the real alarms.
@@ -1297,8 +1332,8 @@ public class RepublishLeaseSetJob extends JobImpl {
                           "\n* First lease: " + DataHelper.formatDuration(freshTimeUntilExpiry) +
                           " * Last lease: " + DataHelper.formatDuration(Math.max(freshLastLease, 0)) +
                           " * Viable leases: " + freshCount + " of " + target +
-                          (staleLeases > 0 ? "\n* Replacing " + staleLeases +
-                           " leases with no tunnel" : ""));
+                          (undeliverableLeases > 0 ? "\n* Replacing " + undeliverableLeases +
+                           " dead leases" : ""));
             }
             getContext().clientManager().requestLeaseSet(_dest, fresh);
             _remintDefers.remove(_dest);

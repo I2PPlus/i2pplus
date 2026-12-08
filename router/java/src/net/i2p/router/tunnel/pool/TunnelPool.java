@@ -5696,6 +5696,32 @@ public class TunnelPool {
     }
 
     /**
+     * How many leases of an already-published LeaseSet cannot deliver an inbound
+     * connect right now, whether the tunnel they name is gone from this pool or
+     * still held with no transport session to its local hop.
+     * <p>The two cases need separate tests and are counted together because the
+     * caller's decision is one question: is the published copy wrong? A lease
+     * whose tunnel is still in the pool is not a lease the pool is serving — the
+     * health walk already excludes it and the drop path retires it after
+     * {@link #ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS}, so for the length of
+     * that window the network routes to a gateway that cannot answer. Measured
+     * over 15 minutes on a live router, a pool asked for a republish because a
+     * published lease had no session and the republish held the copy off as a
+     * no-op, because the only staleness test it ran looked for tunnels the pool
+     * no longer held.
+     *
+     * @param published the LeaseSet currently stored for this destination, may be
+     *                  null when nothing is published yet
+     * @param now current time in ms, for the session-loss grace
+     * @return advertised leases that cannot deliver, 0 if none or unknown
+     * @since 0.9.72+
+     */
+    public int countUndeliverableLeases(LeaseSet published, long now) {
+        if (published == null) {return 0;}
+        return countLeasesWithoutTunnel(published) + advertisedDeadLeases(published, now);
+    }
+
+    /**
      * Whether the pool holds a tunnel matching one published lease.
      * <p>The identity is the (gateway, receive tunnel id) pair — the same key
      * {@link #markRotatedOut} uses to find the tunnel behind a rotated lease.

@@ -13,13 +13,17 @@ import net.i2p.data.TunnelId;
 
 /**
  * Pins the re-mint decision in {@link RepublishLeaseSetJob#shouldRemint} - the
- * emergency backstop, the normal viability gate, and the stale-stored-copy
+ * emergency backstop, the normal viability gate, and the wrong-stored-copy
  * gate.  The backstop re-mints any viable lease once the stored copy is inside
  * the emergency window; the normal gate requires the pool copy to extend the
- * expiry and carry the required count; the stale gate re-mints when the stored
- * copy advertises a lease for a tunnel the pool no longer holds.  These are the
- * boundaries that keep a deficit-ridden pool from letting a public LeaseSet
- * lapse while preventing re-mint treadmills on near-dead leases.
+ * expiry and carry the required count; the wrong-copy gate re-mints when the
+ * stored copy advertises a lease that cannot deliver, because its tunnel left
+ * the pool or its local session died.  These are the boundaries that keep a
+ * deficit-ridden pool from letting a public LeaseSet lapse while preventing
+ * re-mint treadmills on near-dead leases.
+ * <p>{@link RepublishLeaseSetJob#remintIsIneffective} is the other half of the
+ * same fact: it decides when to hold a re-mint off, and it must not hold off
+ * what the gate above was asked to force through.
  */
 public class RemintDecisionTest {
     /** Emergency window used by the tests, matching {@code EMERGENCY_REMINT_WINDOW}. */
@@ -446,5 +450,60 @@ public class RemintDecisionTest {
         long expiryWindow = 4L * 60 * 1000L;
         assertTrue("pre-flight engages inside the renew window", supply < expiryWindow);
         assertTrue("pre-flight must leave room before emergency", supply > emergency);
+    }
+
+    /* ---- remintIsIneffective: what bounds the hold-off backoff ---- */
+
+    /**
+     * Same tunnels, no extension, nothing wrong with the stored copy: the
+     * re-mint would republish what is already published, so it is held off.
+     */
+    @Test
+    public void anIdenticalCopyIsHeldOff() {
+        assertTrue("an unchanged, non-extending, deliverable copy is a no-op",
+                   RepublishLeaseSetJob.remintIsIneffective(true, false, 0));
+    }
+
+    /**
+     * A copy that extends the advertised lifetime is never a no-op, whatever
+     * else matches - moving the expiry is the whole point of a re-mint.
+     */
+    @Test
+    public void anExtendingCopyIsNotHeldOff() {
+        assertFalse(RepublishLeaseSetJob.remintIsIneffective(true, true, 0));
+    }
+
+    /**
+     * A stored copy naming a tunnel the pool no longer holds is wrong, not
+     * identical, and must be corrected even when the dates say otherwise.
+     */
+    @Test
+    public void aCopyNamingAGoneTunnelIsNotHeldOff() {
+        assertFalse("a gone tunnel is not a no-op",
+                    RepublishLeaseSetJob.remintIsIneffective(true, false, 1));
+    }
+
+    /**
+     * The case the count used to miss: the tunnel is still in the pool, but its
+     * local session is gone, so the lease cannot answer an inbound connect. The
+     * pool asked for the republish and the job held it off as a no-op, because
+     * sameness was tested against tunnel ids alone.
+     */
+    @Test
+    public void aCopyNamingASessionDeadTunnelIsNotHeldOff() {
+        assertFalse("a session-dead tunnel is not a no-op",
+                    RepublishLeaseSetJob.remintIsIneffective(true, false, 2));
+    }
+
+    /**
+     * The hold-off and the re-mint gate read the same fact: an undeliverable
+     * stored lease forces the re-mint through the normal gate, which is what
+     * makes the two decisions agree instead of one deferring what the other
+     * asked for.
+     */
+    @Test
+    public void theUndeliverableCopyForcesTheRemintItUnsetHoldsOffFor() {
+        assertFalse(RepublishLeaseSetJob.remintIsIneffective(true, false, 1));
+        assertTrue(RepublishLeaseSetJob.shouldRemint(1, 2, false, 5L * 60 * 1000L, WINDOW, true));
     }
 }
