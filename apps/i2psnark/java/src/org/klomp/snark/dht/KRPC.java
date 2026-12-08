@@ -304,13 +304,20 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     /**
      * Datagrams the receive worker may have waiting in front of it. This is the throttle the
      * receive path always lacked: past it a datagram is dropped rather than queued, and the
-     * session's listener thread is never allowed to wait. Sixty-four is a few tens of KB and a
-     * few tens of milliseconds of parsing - about what the torrent's session can afford to have
-     * sitting behind it before the sender is better told to stop.
+     * session's listener thread is never allowed to wait.
+     * <p>Two hundred and fifty-six, not sixty-four. On a live router on 2026-12-08 the
+     * drop counter reached 2,503 datagrams, which is a receive thread that cannot keep up
+     * rather than a momentary burst — and the worker is single-threaded, parsing bencode
+     * and sending each reply synchronously, so one slow I2CP send parks the whole queue.
+     * A queue sized for a few tens of milliseconds of parsing therefore drops replies to
+     * our own queries, and the query is re-issued and the node counted deaf.
+     * <p>The cost is bounded per torrent's DHT instance: 256 datagrams at the ~1.3 KB the
+     * signed-port path carries is a few hundred KB, and the queue is empty unless a peer is
+     * already sending faster than we parse.
      *
      * @since 0.9.72+
      */
-    static final int RX_QUEUE = 64;
+    static final int RX_QUEUE = 256;
 
     /**
      * How long since sent we wait for a reply before treating the query as unanswered.
@@ -1729,8 +1736,9 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
             if (dropped == 1 || now - _lastRxDropWarn > 60 * 1000L) {
                 _lastRxDropWarn = now;
                 if (_log.shouldWarn())
-                    _log.warn("KRPC datagrams dropped -> The receive queue is full * Dropped: "
-                              + dropped + " datagrams");
+                    _log.warn("KRPC datagrams dropped -> The receive queue is full"
+                              + " * Dropped: " + dropped +
+                              " * Queue: " + RX_QUEUE + " datagrams");
             }
         }
     }
