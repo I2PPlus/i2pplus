@@ -1761,9 +1761,19 @@ public class TunnelController implements Logging {
         return rv;
     }
 
+    /**
+     * The controller's type, its configured display name and its current state,
+     * on one line.
+     * <p>The tunnel object is deliberately left out. An {@code I2PTunnel} has no
+     * {@code toString()} of its own, so the old form put a JVM identity hash in
+     * every row that named a controller, and an identity that changes on every
+     * boot identifies nothing to a reader skimming the log.
+     *
+     * @return the type, name and state, never null
+     */
     @Override
     public String toString() {
-        return "[Tunnel Controller: " + getType() + "] " + getName() + " for " + _tunnel + ' ' + _state;
+        return "[Tunnel Controller: " + getType() + "] " + getName() + ' ' + _state;
     }
 
     /**

@@ -1917,7 +1917,9 @@ public class TunnelControllerGroup implements ClientApp {
             owners.add(controller);
         }
         if (_log.shouldInfo())
-            _log.info("Acquiring session " + session + "\n* For: " + controller);
+            _log.info("Controller claimed a client session"
+                      + "\n* Session: " + session
+                      + "\n* Controller: " + controller);
 
     }
 
@@ -1936,17 +1938,24 @@ public class TunnelControllerGroup implements ClientApp {
                 owners.remove(controller);
                 if (owners.isEmpty()) {
                     if (_log.shouldInfo())
-                        _log.info("After releasing session " + session + " by " + controller + ", no more owners remain");
+                        _log.info("Controller released a client session -> Last owner gone, destroying it"
+                                  + "\n* Session: " + session
+                                  + "\n* Controller: " + controller);
                     shouldClose = true;
                     _sessions.remove(session);
                 } else {
                     if (_log.shouldInfo())
-                        _log.info("After releasing session " + session + " by " + controller + ", " + owners.size() + " owners remain");
+                        _log.info("Controller released a client session -> Other owners still hold it"
+                                  + "\n* Owners: " + owners.size()
+                                  + "\n* Session: " + session
+                                  + "\n* Controller: " + controller);
                     shouldClose = false;
                 }
             } else {
                 if (_log.shouldWarn())
-                    _log.warn("After releasing session " + session + " by " + controller + ", no owners were even known?!");
+                    _log.warn("Controller released a client session -> No owners were recorded, destroying it"
+                              + "\n* Session: " + session
+                              + "\n* Controller: " + controller);
                 shouldClose = true;
             }
         }
@@ -1954,7 +1963,8 @@ public class TunnelControllerGroup implements ClientApp {
             try {
                 session.destroySession();
                 if (_log.shouldInfo())
-                    _log.info("Session destroyed: " + session);
+                    _log.info("Client session destroyed"
+                              + "\n* Session: " + session);
             } catch (I2PSessionException ise) {
                 if (_log.shouldError())
                     _log.error("Error closing the client session", ise);
