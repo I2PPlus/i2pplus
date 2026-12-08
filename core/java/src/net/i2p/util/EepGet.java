@@ -866,7 +866,7 @@ public class EepGet {
             "  -u <value>           proxy username\n" +
             "  -x <value>           proxy password\n" +
             "  -R <bytes>           fetch in chunks of this size, e.g. 16m, so a\n" +
-            "                         stalled attempt costs one chunk, not the file\n";
+            "                       stalled attempt costs one chunk, not the file\n";
     }
 
     /**
