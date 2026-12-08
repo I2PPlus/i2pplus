@@ -1084,38 +1084,50 @@ public class EepGet {
     }
 
     /**
-     * The row for one failed attempt: what that attempt wrote, and how much of
-     * the file is durable on disk.
+     * The tail of the row for one failed attempt: why it failed, what that attempt
+     * wrote, and how much of the file is durable on disk.
      * <p>The cumulative byte counter is the wrong figure to print per attempt - a
      * run of attempts that each died before the body started repeats the same
      * number and reads as a slow transfer, when in fact nothing moved. The file
      * length is the fact worth showing, because it is what the next attempt
      * resumes from.
+     * <p>A segment is left off when it would repeat one already on the line: an
+     * attempt that wrote nothing has no "this attempt" figure to report, and a
+     * file that is only what this attempt wrote has no resumed head to account
+     * for. Measured over one run of six attempts, the three lines per attempt this
+     * used to print said the same size three times.
      *
      * @param writtenThisAttempt bytes this attempt wrote, 0 if it never got a body
      * @param onDisk bytes on disk when the attempt began, a resumed head included
-     * @return the row, with no trailing newline
+     * @param reason why the attempt failed, from {@link #failureReason}
+     * @return the tail, beginning with the reason in parentheses, with no trailing
+     *         newline and no leading space
      * @since 0.9.72+
      */
-    static String attemptFailureRow(long writtenThisAttempt, long onDisk) {
-        return " • This attempt: " + formatSize(writtenThisAttempt) +
-               " * On disk: " + formatSize(onDisk);
+    static String attemptFailureRow(long writtenThisAttempt, long onDisk, String reason) {
+        StringBuilder buf = new StringBuilder(96);
+        buf.append('(').append(reason).append(')');
+        if (writtenThisAttempt > 0)
+            buf.append(" * This attempt: ").append(formatSize(writtenThisAttempt));
+        if (onDisk > 0 && onDisk != writtenThisAttempt)
+            buf.append(" * On disk: ").append(formatSize(onDisk));
+        return buf.toString();
     }
 
     /**
-     * The row for a transfer that gave up: the file's durable size and, when the
-     * server stated a total, what is still missing from it.
+     * The tail of the row for a transfer that gave up: the file's durable size and,
+     * when the server stated a total, what is still missing from it.
      *
      * @param onDisk bytes on disk, so a partial file is reported as the progress it is
      * @param bytesRemaining bytes still missing, or a negative figure when the
      *                       transfer never got a response with a length
-     * @return the row, with no trailing newline
+     * @return the tail, with no trailing newline and no leading space
      * @since 0.9.72+
      */
     static String transferFailureRow(long onDisk, long bytesRemaining) {
-        return bytesRemaining >= 0 ? " • On disk: " + formatSize(onDisk) +
+        return bytesRemaining >= 0 ? "On disk: " + formatSize(onDisk) +
                                      " * Missing: " + formatSize(bytesRemaining)
-                                   : " • On disk: " + formatSize(onDisk);
+                                   : "On disk: " + formatSize(onDisk);
     }
 
     /**
@@ -1807,11 +1819,14 @@ public class EepGet {
          */
         @Override
         public void attemptFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt, int numRetries, Exception cause) {
-            System.out.println(" ✖ Attempt " + (currentAttempt + 1) + " to retrieve " + url + " failed");
-            // Both fields are still the attempt's own: the running total is folded
-            // into _previousWritten below.
-            System.out.println(attemptFailureRow(_written, _previousWritten + _written));
-            System.out.println(" • " + cause.getMessage());
+            // One line per attempt. Both byte fields are still the attempt's own:
+            // the running total is folded into _previousWritten below. The reason
+            // goes through the same mapping the log row uses, so the console and
+            // the log name one failure the same way.
+            System.out.println(" ✖ Attempt " + (currentAttempt + 1) + " to retrieve " + url +
+                               " failed " +
+                               attemptFailureRow(_written, _previousWritten + _written,
+                                                 failureReason(cause, inactivityBudget())));
             _previousWritten += _written;
             _written = 0;
         }
@@ -1824,12 +1839,12 @@ public class EepGet {
          */
         @Override
         public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {
-            System.out.println(" ✖ Transfer of " + url + " failed after " + currentAttempt +
-                               (currentAttempt == 1 ? " attempt" : " attempts"));
             // The file's length, not this run's byte count: a run that resumed a
             // partial file and then gave up has left the whole file behind, and
             // re-running picks it up from there.
-            System.out.println(transferFailureRow(_previousWritten + _written, bytesRemaining));
+            System.out.println(" ✖ Transfer of " + url + " failed after " + currentAttempt +
+                               (currentAttempt == 1 ? " attempt" : " attempts") + " * " +
+                               transferFailureRow(_previousWritten + _written, bytesRemaining));
             long timeToSend = _context.clock().now() - _startedOn;
             StringBuilder buf = new StringBuilder(128); // NOPMD - AvoidUnnecessaryStringBuilderCreation
             buf.append(" • Transfer time: ").append(DataHelper.formatDuration(timeToSend));
@@ -2545,8 +2560,10 @@ public class EepGet {
                         _outputFile,
                         _notModified);
         } else {
-            throw new IOException("Disconnected on attempt " + (_currentAttempt + 1) + " after " +
-                                  formatSize(_bytesTransferred) + " transferred");
+            // The reason alone: the attempt number and the bytes it moved are on
+            // the row the listeners print, and repeating them here put the same
+            // size on one transfer three times.
+            throw new IOException("Disconnected");
         }
     }
 

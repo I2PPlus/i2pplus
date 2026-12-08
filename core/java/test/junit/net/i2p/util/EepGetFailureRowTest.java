@@ -9,56 +9,78 @@ import java.util.regex.Pattern;
 import org.junit.Test;
 
 /**
- * The rows EepGet prints when an attempt fails and when the whole transfer gives
- * up. Both report the file on disk, because that is what the next run resumes
- * from - the cumulative byte counter of one {@code fetch()} call repeats the same
- * figure for every attempt that died before its body began, which reads as a slow
- * transfer when nothing moved at all.
+ * The tails EepGet appends to its failure rows - one line per failed attempt, one
+ * when the whole transfer gives up. Both report the file on disk, because that is
+ * what the next run resumes from: the cumulative byte counter of one {@code fetch()}
+ * call repeats the same figure for every attempt that died before its body began,
+ * which reads as a slow transfer when nothing moved at all.
+ *
+ * <p>A tail also drops a figure it would repeat. One measured run of six attempts
+ * printed the same 27.4 MB three times over - in the cause message, in the attempt
+ * figure and in the file figure - across three lines per attempt.
  */
 public class EepGetFailureRowTest {
 
     /** A byte figure with its unit written tight against the number. */
     private static final Pattern SIZED_FIGURE = Pattern.compile("\\d+(\\.\\d+)?(B|KB|MB|GB|TB)");
 
-    /** A resumed file plus the bytes this attempt added, both named. */
+    /** The reason leads the tail, in parentheses, so the row reads as one sentence. */
     @Test
-    public void testAnAttemptRowNamesTheAttemptAndTheFile() {
-        assertEquals(" • This attempt: 17.7KB * On disk: 85.8MB",
-                     EepGet.attemptFailureRow(18114, 89943355));
+    public void testTheReasonLeadsTheAttemptTail() {
+        assertEquals("(Disconnected)", EepGet.attemptFailureRow(0, 0, "Disconnected"));
+    }
+
+    /** A resumed head and the bytes this attempt added are both named, apart. */
+    @Test
+    public void testAnAttemptTailNamesTheAttemptAndTheFile() {
+        assertEquals("(Disconnected) * This attempt: 17.7KB * On disk: 85.8MB",
+                     EepGet.attemptFailureRow(18114, 89943355, "Disconnected"));
     }
 
     /**
      * The measured case: attempts 4 through 8 each printed "Transferred 18114
-     * bytes", the cumulative total, while each of them wrote nothing. The attempt
-     * figure is 0 and the file is where it was.
+     * bytes", the cumulative total, while each of them wrote nothing. An attempt
+     * that moved no bytes has no attempt figure to report, and the file position
+     * is what is left to say.
      */
     @Test
     public void testAnAttemptThatWroteNothingSaysSo() {
-        String row = EepGet.attemptFailureRow(0, 89925241);
-        assertTrue(row, row.contains("This attempt: 0B"));
-        assertTrue(row, row.contains("On disk: 85.8MB"));
+        String row = EepGet.attemptFailureRow(0, 89925241, "HTTP Proxy timeout");
+        assertEquals("(HTTP Proxy timeout) * On disk: 85.8MB", row);
+        assertFalse("an attempt that wrote nothing reports an attempt figure: " + row,
+                    row.contains("This attempt"));
+    }
+
+    /**
+     * A file that is only what this attempt wrote has no resumed head to account
+     * for, so the file figure repeats the attempt figure and is left off.
+     */
+    @Test
+    public void testAnAttemptThatWroteTheWholeFileSaysItOnce() {
+        String row = EepGet.attemptFailureRow(28_731_392L, 28_731_392L, "Disconnected");
+        assertEquals("(Disconnected) * This attempt: 27.4MB", row);
+        assertFalse("the same figure twice on one row: " + row, row.contains("On disk"));
     }
 
     /**
      * Every byte figure carries its unit, in the scaled form rather than a raw
-     * count, and no row ends in whitespace.
+     * count, and no tail ends in whitespace.
      */
     @Test
-    public void testTheRowsCarryUnitsAndNoTrailingSpace() {
-        for (String row : new String[] {EepGet.attemptFailureRow(1, 2),
+    public void testTheTailsCarryUnitsAndNoTrailingSpace() {
+        for (String row : new String[] {EepGet.attemptFailureRow(1, 2, "Disconnected"),
                                         EepGet.transferFailureRow(2, 3),
                                         EepGet.transferFailureRow(2, -1)}) {
             assertFalse(row, row.endsWith(" "));
             assertTrue("no unit on a figure: " + row, SIZED_FIGURE.matcher(row).find());
         }
-        assertTrue(EepGet.attemptFailureRow(1, 2),
-                   EepGet.attemptFailureRow(1, 2).contains("1B"));
+        assertTrue(EepGet.attemptFailureRow(1, 2, "Disconnected").contains("1B"));
     }
 
     /** A known total is reported as what is still missing from the file. */
     @Test
-    public void testATransferRowReportsWhatIsMissing() {
-        assertEquals(" • On disk: 85.8MB * Missing: 99.3MB",
+    public void testATransferTailReportsWhatIsMissing() {
+        assertEquals("On disk: 85.8MB * Missing: 99.3MB",
                      EepGet.transferFailureRow(89925241, 104110471));
     }
 
@@ -68,15 +90,13 @@ public class EepGetFailureRowTest {
      */
     @Test
     public void testAnUnknownTotalIsLeftOffNotGuessed() {
-        assertEquals(" • On disk: 0B", EepGet.transferFailureRow(0, -1));
+        assertEquals("On disk: 0B", EepGet.transferFailureRow(0, -1));
     }
 
     /** A file that never started is still reported, as zero. */
     @Test
     public void testAnEmptyFileIsReportedAsEmpty() {
-        assertEquals(" • This attempt: 0B * On disk: 0B",
-                     EepGet.attemptFailureRow(0, 0));
-        assertEquals(" • On disk: 0B * Missing: 100B",
-                     EepGet.transferFailureRow(0, 100));
+        assertEquals("(Disconnected)", EepGet.attemptFailureRow(0, 0, "Disconnected"));
+        assertEquals("On disk: 0B * Missing: 100B", EepGet.transferFailureRow(0, 100));
     }
 }

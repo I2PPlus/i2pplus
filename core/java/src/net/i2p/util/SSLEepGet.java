@@ -753,8 +753,9 @@ public class SSLEepGet extends EepGet {
                                 _outputFile,
                                 _notModified);
         } else {
-            throw new IOException("Disconnected on attempt " + (_currentAttempt + 1) + " after " + _bytesTransferred
-                    + " bytes transferred");
+            // The reason alone - the attempt number and the bytes moved are on the
+            // row the listeners print. See EepGet's matching throw.
+            throw new IOException("Disconnected");
         }
     }
 
