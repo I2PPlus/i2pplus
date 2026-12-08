@@ -102,8 +102,8 @@ export function splitSections(text) {
  * prose where its own width needs it.
  *
  * @param {string} section - one dated block
- * @returns {{date: ?string, entries: {head: string, items: string[]}[]}} the
- *          header, null when the block has none, and the entries in document
+ * @returns {{date: ?string, entries: Array<{head: string, items: string[]}>}}
+ *          the header, null when the block has none, and the entries in document
  *          order, each with its opening prose and its sub-list items
  */
 export function parseBlock(section) {
@@ -380,7 +380,7 @@ function unitElement(head, items, cont) {
  * @param {HTMLElement} p - the paragraph element to measure, already in the box
  * @param {string} text - the paragraph's text
  * @param {number} limit - the height it has to fit, in CSS pixels
- * @returns {[string, string]} the part that fits and the part that does not
+ * @returns {string[]} the words that fit, then the words left over, in that order
  */
 function fitHead(p, text, limit) {
   const words = text.split(" ");
