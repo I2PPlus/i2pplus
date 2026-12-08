@@ -65,9 +65,9 @@ public class NSRWarnRateLimitTest {
             assertNull(ECIESAEADEngine.nsrWarnSuffix("peerCount", MAC, i));
         }
         long due = ECIESAEADEngine.NSR_WARN_INTERVAL_MS;
-        assertEquals(" * Suppressed: 9", ECIESAEADEngine.nsrWarnSuffix("peerCount", MAC, due));
+        assertEquals(" (1/10 shown)", ECIESAEADEngine.nsrWarnSuffix("peerCount", MAC, due));
         assertNull(ECIESAEADEngine.nsrWarnSuffix("peerCount", MAC, due + 1));
-        assertEquals(" * Suppressed: 1", ECIESAEADEngine.nsrWarnSuffix("peerCount", MAC, due * 2));
+        assertEquals(" (1/2 shown)", ECIESAEADEngine.nsrWarnSuffix("peerCount", MAC, due * 2));
     }
 
     /**

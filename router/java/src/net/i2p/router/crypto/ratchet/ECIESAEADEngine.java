@@ -496,7 +496,7 @@ public final class ECIESAEADEngine {
      *                never null
      * @param reason the failure, as it appears after the arrow, never null
      * @param now current time in ms
-     * @return the text to append to the row - empty, or {@code " * Suppressed: N"}
+     * @return the text to append to the row - empty, or {@code " (1/N shown)"}
      *         for the N failures counted since the last row - or null when this
      *         failure is only counted and no row is written
      * @since 0.9.72+
@@ -517,7 +517,7 @@ public final class ECIESAEADEngine {
             long suppressed = rec[1];
             rec[0] = now;
             rec[1] = 0;
-            return suppressed > 0 ? " * Suppressed: " + suppressed : "";
+            return Log.suppressedTally(suppressed);
         }
     }
 

@@ -971,7 +971,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * a hash and links it into the netdb, and a nickname is not a hash.
      *
      * @param tunnel the tunnel being used, never null
-     * @return the role and nickname, e.g. "Outbound client tunnel ZzzOT", or the
+     * @return the role and nickname, e.g. "Outbound tunnel ZzzOT", or the
      *         role alone for an exploratory or unnicknamed tunnel
      * @since 0.9.72+
      */
@@ -981,7 +981,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         if (tunnel.getDestination() == null) {
             buf.append(" exploratory tunnel");
         } else {
-            buf.append(" client tunnel");
+            // Not "client tunnel": every tunnel this job routes through is a
+            // client tunnel unless the branch above says exploratory, and the
+            // row needs the 7 characters back to carry its tally on the same line.
+            buf.append(" tunnel");
             String nick = tunnel.getDestinationNickname();
             if (nick != null && !nick.isEmpty())
                 buf.append(' ').append(nick);

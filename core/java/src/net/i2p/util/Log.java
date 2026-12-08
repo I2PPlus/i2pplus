@@ -256,40 +256,42 @@ public class Log {
     }
 
     /**
-     * The longest last line a suppression count may be added to. House limit for
-     * an emitted log line.
-     */
-    private static final int SUPPRESS_LINE_MAX = 100;
-
-    /**
      * Add the count of collapsed repeats to the entry being written.
-     * <p>The count rides on the entry's own last line whenever there is room
-     * there: as a line of its own it spends a whole row of the log on two words,
-     * and a reader scanning the console reads the entry and its tally as one
-     * item. It moves to a continuation line only when the last line is already
-     * at the house limit and cannot take the segment.
-     * <p>The wording is the short form on purpose. Across one ring's worth of
-     * logs, 947 tallies spent a row of their own on this segment, and 296 of
-     * those were rows the longer {@code Similar suppressed: } could not fit and
-     * this one can - a 79-character row missed it by three characters.
+     * <p>The count rides on the entry's last line in shorthand, always: as
+     * {@code Suppressed: N} it did not fit on a 90-character row and was pushed
+     * onto a continuation line of its own, where it spent a whole row of the log
+     * on two words and read as a separate finding rather than a tally of the row
+     * above it. Measured over one ring's worth of logs, 947 tallies spent a row of
+     * their own this way.
+     * <p>{@code (1/7 shown)} says what happened in the fewest characters: this row
+     * is one of seven occurrences of the condition. The total is the useful half,
+     * so it is the number printed; a reader who wants the count of hidden repeats
+     * subtracts one.
      *
      * @param msg the entry as the caller wrote it, possibly with continuation lines
      * @param suppressed how many repeats this entry stands in for, 0 for the first
-     * @return the entry with the count added as a {@code Suppressed: } segment,
-     *         unchanged when nothing was collapsed
+     * @return the entry with the tally appended to its last line, unchanged when
+     *         nothing was collapsed
      * @since 0.9.72+
      */
     static String suppressedClause(String msg, long suppressed) {
-        if (suppressed <= 0) {
-            return msg;
-        }
-        String clause = "Suppressed: " + suppressed;
-        int nl = msg.lastIndexOf('\n');
-        String last = nl < 0 ? msg : msg.substring(nl + 1);
-        if (last.length() + clause.length() + 3 <= SUPPRESS_LINE_MAX) {
-            return msg + " * " + clause;
-        }
-        return msg + "\n* " + clause;
+        return msg + suppressedTally(suppressed);
+    }
+
+    /**
+     * The collapsed-repeats tally in shorthand, for a caller that rate-limits on
+     * its own instead of going through {@link #throttled}.
+     * <p>One form everywhere: the same tally written {@code * Suppressed: N} at
+     * one site and {@code (1/N shown)} at another reads as two different facts,
+     * and the long form is the one that got pushed onto a row of its own.
+     *
+     * @param suppressed how many repeats the row stands in for, 0 for none
+     * @return {@code " (1/N shown)"} where N is the repeats plus the row being
+     *         written, empty when nothing was collapsed
+     * @since 0.9.72+
+     */
+    public static String suppressedTally(long suppressed) {
+        return suppressed > 0 ? " (1/" + (suppressed + 1) + " shown)" : "";
     }
 
     /**

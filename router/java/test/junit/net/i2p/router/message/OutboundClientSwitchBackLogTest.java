@@ -51,8 +51,8 @@ public class OutboundClientSwitchBackLogTest {
      */
     @Test
     public void labelNamesTheRoleAndTheSession() {
-        assertEquals("Outbound client tunnel ZzzOT", tunnelLabel(false, OURS, "ZzzOT"));
-        assertEquals("Inbound client tunnel ZzzOT", tunnelLabel(true, OURS, "ZzzOT"));
+        assertEquals("Outbound tunnel ZzzOT", tunnelLabel(false, OURS, "ZzzOT"));
+        assertEquals("Inbound tunnel ZzzOT", tunnelLabel(true, OURS, "ZzzOT"));
     }
 
     /**
@@ -72,8 +72,8 @@ public class OutboundClientSwitchBackLogTest {
      */
     @Test
     public void aTunnelWithNoNicknameStillGetsALabel() {
-        assertEquals("Outbound client tunnel", tunnelLabel(false, OURS, null));
-        assertEquals("Outbound client tunnel", tunnelLabel(false, OURS, ""));
+        assertEquals("Outbound tunnel", tunnelLabel(false, OURS, null));
+        assertEquals("Outbound tunnel", tunnelLabel(false, OURS, ""));
     }
 
     /**
@@ -112,7 +112,7 @@ public class OutboundClientSwitchBackLogTest {
         String msg = OutboundClientMessageOneShotJob.switchBackMessage(tunnel(OURS, "ZzzOT"), TO);
         assertTrue(msg, msg.startsWith("Reusing a tunnel set aside as backlogged -> "));
         assertTrue(msg, msg.endsWith(" * To: " + TO));
-        assertTrue(msg, msg.contains("Outbound client tunnel ZzzOT"));
+        assertTrue(msg, msg.contains("Outbound tunnel ZzzOT"));
     }
 
     /**
@@ -136,7 +136,7 @@ public class OutboundClientSwitchBackLogTest {
     public void awayLineNamesTheReasonThePeerAndTheTunnelLeft() {
         String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"));
         assertTrue(msg, msg.startsWith("Switching away from stalled tunnel -> " + TO));
-        assertTrue(msg, msg.endsWith(" * Left: Outbound client tunnel ZzzOT"));
+        assertTrue(msg, msg.endsWith(" * Left: Outbound tunnel ZzzOT"));
     }
 
     /** A backlog moves the sends for a different reason, and the line says which. */

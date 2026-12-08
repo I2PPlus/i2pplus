@@ -124,7 +124,7 @@ public class HardDisconnectCauseTest {
     public void entryAndTallyFitOneLine() {
         String line = Connection.hardDisconnectLine("[abcdefgh]",
                                                     "Data received after local close", true) +
-                      " * Suppressed: 999";
+                      " (1/1000 shown)";
         assertTrue("over 100 chars (" + line.length() + "): " + line, line.length() <= 100);
     }
 }

@@ -5192,7 +5192,7 @@ class Connection {
             if (_log.shouldWarn() && shouldLogDuplicateClose(now)) {
                 long suppressed = _duplicateCloseSuppressed.getAndSet(0);
                 _log.warn("Duplicate CLOSE sent -> Total duplicates: " + duplicate
-                          + (suppressed > 0 ? " * Suppressed: " + suppressed : "")
+                          + Log.suppressedTally(suppressed)
                           + "\n* " + shortLabel());
             }
         }

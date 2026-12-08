@@ -29,6 +29,7 @@ import net.i2p.router.BanLogger;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.transport.TransportImpl;
 import net.i2p.util.Addresses;
+import net.i2p.util.Log;
 import net.i2p.util.VersionComparator;
 
 /**
@@ -1256,7 +1257,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                           + Addresses.toString(_aliceIP, _alicePort)
                           + " -> Rejected while " + stateWords(_currentState)
                           + "\n* Reason: " + EstablishmentManager.corruptConfirmReason(re)
-                          + (suppressed > 0 ? " * Suppressed: " + suppressed : ""));
+                          + Log.suppressedTally(suppressed));
             }
             // No bad-packet strike here. The exception is rethrown below and
             // EstablishmentManager.receiveSessionConfirmed() strikes for every
