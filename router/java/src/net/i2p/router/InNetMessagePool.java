@@ -259,12 +259,17 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * The drop as a subject phrase: the validator's reason folded into what is
-     * being dropped rather than repeated after an arrow. "Dropping duplicate
-     * DatabaseLookupMessage" says the same thing as "Dropping DatabaseLookupMessage
-     * -&gt; Duplicate message" in fewer words, and it leaves the one duration the
-     * reason carried to {@link #expiryClause}, so the entry stays on a single
-     * line instead of running to two or three.
+     * The drop as a phrase with its cause after the arrow: the validator's reason
+     * folded into what is being dropped rather than repeated verbatim. "Dropping
+     * a duplicate DatabaseLookupMessage -&gt; Already seen" says the same thing as
+     * "Dropping DatabaseLookupMessage -&gt; Duplicate message" in fewer words, and
+     * it leaves the one duration the reason carried to {@link #expiryClause}, so
+     * the entry stays on two rendered lines, three when the duplicate count rides
+     * it, instead of the three to five it ran to before.
+     * <p>
+     * Every phrase carries an arrow. A subject followed by {@code * key: value}
+     * segments and no arrow never says what happened to the message, and the pool
+     * always appends its XOR id and the expiry beside the phrase.
      * <p>
      * The reasons are the fixed set {@link MessageValidator} returns, capitalized
      * by the caller. An unrecognised reason keeps the arrow form - a new reason is
@@ -277,11 +282,11 @@ public class InNetMessagePool implements Service {
      */
     static String dropPhrase(String simpleName, String reason) {
         if (reason.startsWith("Duplicate"))
-            return "Dropping duplicate " + simpleName;
+            return "Dropping a duplicate " + simpleName + " -> Already seen";
         if (reason.startsWith("Expired"))
-            return "Dropping expired " + simpleName;
+            return "Dropping an expired " + simpleName + " -> Past its expiry";
         if (reason.startsWith("Expires too far"))
-            return "Dropping " + simpleName + " dated far ahead";
+            return "Dropping " + simpleName + " dated far ahead -> Beyond the clock skew";
         return "Dropping " + simpleName + " -> " + reason;
     }
 
@@ -313,7 +318,7 @@ public class InNetMessagePool implements Service {
         String name = messageBody.getClass().getSimpleName();
         String phrase = dropPhrase(name, reason);
         if (_log.shouldInfo() || _log.shouldWarn()) {
-            String line = phrase + " * XOR MsgID: " + msgID + expiryClause(exp, now);
+            String line = phrase + "\n* XOR MsgID: " + msgID + expiryClause(exp, now);
             if (reason.startsWith("Duplicate")) {
                 // A full filter calls a message a duplicate without having seen
                 // it, so the running count and the collision rate qualify the
@@ -322,8 +327,8 @@ public class InNetMessagePool implements Service {
                 // with this one - the pool's id is the XOR'd one.
                 MessageValidator validator = _context.messageValidator();
                 double fp = validator.getFalsePositiveRate();
-                line += " * Duplicates: " + validator.getDuplicateCount() +
-                        (fp > 0 ? "\n* False positive rate: " + fp : "");
+                line += "\n* Duplicates: " + validator.getDuplicateCount() +
+                        (fp > 0 ? " * False positive rate: " + fp : "");
             }
             if (_log.shouldInfo()) {
                 _log.info(line);

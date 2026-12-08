@@ -3200,8 +3200,8 @@ return false;
                 // file already, so the console gets one ban a minute and the
                 // file keeps all of them.
                 _log.warnThrottled("xg-ban", "Banning " + (isFF ? "Floodfill" : "Router") +
-                                             " [" + routerId + "] -> XG, probably a botnet" +
-                                             " participant (unlimited bandwidth, no tunnels)");
+                                             " [" + routerId + "] -> Unlimited bandwidth, no tunnels"
+                                             + "\n* Assessment: a probable botnet participant");
                 _banLogger.logBan(h, ipPort, "XG " + (isFF ? "Floodfill" : "Router") + " (probable botnet participant)", 60*60*1000L, routerInfo);
                 _context.banlist().banlistRouter(h, "XG " + (isFF ? "Floodfill" : "Router"), null, null, _context.clock().now() + 60*60*1000);
             }

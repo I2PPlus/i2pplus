@@ -34,7 +34,7 @@ public class InNetMessageDropPhraseTest {
      */
     @Test
     public void testDuplicateIsFoldedIntoTheSubject() {
-        assertEquals("Dropping duplicate " + NAME,
+        assertEquals("Dropping a duplicate " + NAME + " -> Already seen",
                      InNetMessagePool.dropPhrase(NAME, "Duplicate message"));
     }
 
@@ -46,7 +46,7 @@ public class InNetMessageDropPhraseTest {
     @Test
     public void testExpiredIsFoldedAndCarriesNoDuration() {
         String phrase = InNetMessagePool.dropPhrase(NAME, "Expired 5m ago");
-        assertEquals("Dropping expired " + NAME, phrase);
+        assertEquals("Dropping an expired " + NAME + " -> Past its expiry", phrase);
         assertFalse("the duration belongs to the expiry segment: " + phrase,
                     phrase.contains("5m"));
     }
@@ -60,7 +60,7 @@ public class InNetMessageDropPhraseTest {
     public void testFutureExpiryDoesNotPrintTheExpiryTwice() {
         String reason = "Expires too far in the future * Expires in: 5m";
         String phrase = InNetMessagePool.dropPhrase(NAME, reason);
-        assertEquals("Dropping " + NAME + " dated far ahead", phrase);
+        assertEquals("Dropping " + NAME + " dated far ahead -> Beyond the clock skew", phrase);
         String line = phrase + " * XOR MsgID: 1931116182" +
                       InNetMessagePool.expiryClause(System.currentTimeMillis() + 300_000L,
                                                     System.currentTimeMillis());
@@ -118,6 +118,22 @@ public class InNetMessageDropPhraseTest {
         assertTrue(line.contains("* XOR MsgID: 1931116182"));
         assertTrue(line.contains("* Expires in: 4m"));
         assertTrue("over the house limit: " + line.length(), line.length() <= 100);
+    }
+
+    /**
+     * The full duplicate row - phrase, XOR id, expiry and the running count -
+     * stays inside the guide's width on every rendered line, measured with the
+     * longest class name this path drops in practice.
+     */
+    @Test
+    public void testDuplicateRowFitsTheLogWidth() {
+        String line = InNetMessagePool.dropPhrase("DatabaseSearchReplyMessage", "Duplicate message")
+                      + "\n* XOR MsgID: 2053387030"
+                      + InNetMessagePool.expiryClause(1_760_000_240_000L, 1_760_000_000_000L)
+                      + "\n* Duplicates: 42 * False positive rate: 0.001";
+        for (String part : line.split("\n")) {
+            assertTrue("[" + part.length() + " " + part + "]", part.length() <= 100);
+        }
     }
 
     /**

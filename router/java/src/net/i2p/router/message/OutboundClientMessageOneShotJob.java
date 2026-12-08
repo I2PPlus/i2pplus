@@ -399,9 +399,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         getContext().statManager().addRateData("client.leaseSetHoldRetry", 1);
         if (_log.shouldInfo()) {
             _log.infoThrottled(debugKey(_toString, "leaseset-hold"),
-                               "Holding send to " + _toString + " -> " + why +
-                               " * Retry in: " + DataHelper.formatDuration(waitMs) +
-                               " * Waits: " + _lsHolds);
+                               _toString + " -> Holding the send"
+                               + "\n* Reason: " + why
+                               + " * Retry in: " + DataHelper.formatDuration(waitMs)
+                               + " * Waits: " + _lsHolds);
         }
         LeaseSetRetryHoldEvent hold = new LeaseSetRetryHoldEvent();
         hold.schedule(waitMs);
