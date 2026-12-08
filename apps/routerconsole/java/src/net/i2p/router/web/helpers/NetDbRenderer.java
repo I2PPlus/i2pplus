@@ -1204,7 +1204,7 @@ class NetDbRenderer {
            .append(_t("Expiry")).append("\">").append(bullet).append("<b>");
         if (!isExpired) {buf.append(_t("Expires{0}", ":</b> ")).append(DataHelper.formatDuration2(exp).replace(" in", ""));}
         else {String expiredAgo = ":</b> " + DataHelper.formatDuration2(0-exp); buf.append(_t("Expired{0} ago", expiredAgo));}
-        buf.append("</span>");
+        buf.append("</span></td><td>");
         if (debug) {
             buf.append(' ').append(bullet).append("<b class=distance title=\"").append(_t("Distance")).append("\">")
                .append(_t("Distance")).append(":</b> ").append(distance)
@@ -1241,7 +1241,7 @@ class NetDbRenderer {
         else if (stype.equals("RSA_SHA256_2048")) {sigtype = "RSA/2048";}
         else if (stype.equals("RSA_SHA384_3072")) {sigtype = "RSA/3072";}
         else if (stype.equals("RSA_SHA512_4096")) {sigtype = "RSA/4096";}
-        buf.append("</td><td><span class=ls_crypto><span class=\"nowrap stype\" title=\"")
+        buf.append("<span class=ls_crypto><span class=\"nowrap stype\" title=\"")
            .append(_t("Signature type"))
            .append(": ")
            .append(stype)
