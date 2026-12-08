@@ -272,7 +272,7 @@ class ConnectionPacketHandler {
             int reduced = Math.max(10, current / 2);
             if (reduced < current) {
                 _log.infoThrottled("streaming-flush-delay-reduce",
-                                   con.shortLabel() + " -> Interactive profile, cutting the flush delay"
+                                   con.shortLabel() + " -> Interactive profile, cutting flush delay"
                                    + "\n* Passive flush delay: " + current + "ms -> " + reduced + "ms");
                 os.setPassiveFlushDelay(reduced);
             }
@@ -281,8 +281,8 @@ class ConnectionPacketHandler {
         if (!con.getInputStream().ensureCanAccept(msgNum, packet.getPayloadSize())) {
             if (con.getInputStream().isLocallyClosed()) {
                 _log.warnThrottled("streaming-data-after-local-close",
-                                   con.shortLabel() + " -> Sending a reset"
-                                   + "\n* Reason: data arrived after we closed the stream");
+                                   con.shortLabel() + " -> Sending reset"
+                                   + " * Reason: data arrived after local close");
                 if (_log.shouldDebug())
                     _log.debug("Dropped a packet after local close -> " +
                                packet.streamTag() + packet.formatInline());
@@ -291,7 +291,7 @@ class ConnectionPacketHandler {
             } else {
                 _log.warnThrottled("streaming-inbound-buffer-exceeded",
                                    con.shortLabel() + " -> Inbound buffer exceeded"
-                                   + "\n* Action: dropping the packet, choking the peer");
+                                   + " * Action: dropping packet, choking peer");
                 con.setChoking(true);
             }
             packet.releasePayload();
