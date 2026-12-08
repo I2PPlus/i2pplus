@@ -139,6 +139,12 @@ public class I2PSnarkEscapingAndValidationTest {
     public void testRedirectQueryRejectsNumberTooLargeForInt() {
         // a giant digit string must not pass validation and explode later
         assertFalse(RedirectQuery.isSafeRedirectQuery("?p=2147483648"));
+        assertFalse(RedirectQuery.isSafeRedirectQuery("?p=99999999999999"));
+        // the same digits are free text where free text belongs, and a base64
+        // info hash is the other form p really is written in
+        assertTrue(RedirectQuery.isSafeRedirectQuery("?search=2147483648"));
+        assertTrue(RedirectQuery.isSafeRedirectQuery(
+                   "?p=oX+K3d0x9lqfLpQ8bZ1r5UvYcA2sT4gH6jK8mN0pQr8%3D"));
     }
 
     // ----- bencoded byte-array length handling -----

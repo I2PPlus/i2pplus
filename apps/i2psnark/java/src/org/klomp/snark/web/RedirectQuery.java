@@ -42,6 +42,16 @@ public final class RedirectQuery {
             Pattern.compile("[A-Za-z0-9%_.~+-]{1,256}");
 
     /**
+     * A value that is nothing but digits. Only {@code p} is checked against
+     * it: a digit run is the one form that can be neither a page number nor a
+     * base64 info hash, because a hash encodes 28 or 44 characters - far more
+     * than a signed int holds.
+     *
+     * @since 0.9.72+
+     */
+    private static final Pattern DIGITS_ONLY = Pattern.compile("[0-9]+");
+
+    /**
      * A status-filter id: a short lowercase word. The page emits only ids
      * from its own set; this is the looser check that keeps a crafted value
      * out of the redirect without duplicating that set here.
@@ -56,7 +66,8 @@ public final class RedirectQuery {
      * {@code filter} and {@code search} parameters, separated by '&amp;'.
      * <p>{@code sort}, {@code st} and {@code ps} must be integers. {@code p}
      * is an integer or a torrent info hash in base64 - the form it takes when
-     * the peer display is limited to one torrent. {@code filter} is a short
+     * the peer display is limited to one torrent - so a run of digits too
+     * large for an int is rejected as neither form. {@code filter} is a short
      * lowercase word, and {@code search} is free text in the encoded form the
      * page writes. Anything else - a scheme, a host, a different parameter,
      * or an embedded entity like "&amp;amp;" - is rejected.
@@ -94,7 +105,16 @@ public final class RedirectQuery {
         if (name.equals("filter")) {
             return FILTER_ID.matcher(value).matches();
         }
-        if (name.equals("p") || name.equals("search")) {
+        if (name.equals("p")) {
+            // The page writes 1, 2 or a base64 info hash here. A digit run
+            // that overflows an int is neither: the caller decodes it as a
+            // hash and finds no torrent, and one that parses it as a number
+            // gets an exception.
+            boolean digitsOnly = DIGITS_ONLY.matcher(value).matches();
+            return SAFE_TOKEN.matcher(value).matches() &&
+                   (!digitsOnly || isValidNumeric(value));
+        }
+        if (name.equals("search")) {
             return SAFE_TOKEN.matcher(value).matches();
         }
         return false;
