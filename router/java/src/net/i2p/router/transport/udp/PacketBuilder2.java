@@ -422,6 +422,32 @@ class PacketBuilder2 {
     }
 
     /**
+     * The priority to stamp an SSU2 data packet with, from the highest priority
+     * of the messages it carries.
+     * <p>There is deliberately no floor. The class was written with
+     * {@link OutNetMessage#PRIORITY_PARTICIPATING} (200) as the priority of
+     * traffic we relay for others, and the send queue drops and orders by that
+     * class - {@code CoDelPriorityBlockingQueue} keeps buckets at 100, 200, 300,
+     * 400 and 500, and NTCP's {@code PrioritySendPool} dequeues our own data
+     * ahead of transit. Seeding the packet at {@link OutNetMessage#PRIORITY_MEDIUM}
+     * (400) and only ever raising it made the 200 class unreachable here, so
+     * every transit packet went out at the same priority as our own router
+     * traffic and the class the constants were written for did not exist on
+     * SSU2.
+     * <p>A packet carrying no fragments carries nothing to rank: an ack-only
+     * packet keeps the medium priority {@link #buildACK(PeerState2)} gives one.
+     *
+     * @param highestFragmentPriority the highest priority among the fragments
+     *                                being sent, 0 if there are none
+     * @return the priority to stamp, never below
+     *         {@link OutNetMessage#PRIORITY_LOWEST}
+     * @since 0.9.72+
+     */
+    static int dataPacketPriority(int highestFragmentPriority) {
+        return highestFragmentPriority > 0 ? highestFragmentPriority : PRIORITY_MEDIUM;
+    }
+
+    /**
      * Build a packet from multiple fragments and optional other blocks.
      *
      * @param fragments one or more fragments of a message, in fragment order;
@@ -435,7 +461,12 @@ class PacketBuilder2 {
         // calculate data size
         int numFragments = fragments.size();
         int dataSize = 0;
-        int priority = PRIORITY_MEDIUM;
+        // No floor: the packet carries the highest priority of what is in it.
+        // Seeded at PRIORITY_MEDIUM, the PARTICIPATING class (200) was
+        // unreachable for an SSU2 data packet, so a packet carrying only transit
+        // fragments was stamped 400 and queued beside our own medium-priority
+        // router traffic - see dataPacketPriority().
+        int priority = 0;
         for (int i = 0; i < numFragments; i++) {
             Fragment frag = fragments.get(i);
             OutboundMessageState state = frag.state;
@@ -562,7 +593,7 @@ class PacketBuilder2 {
                 _log.info(oversize);
             }
         }
-        packet.setPriority(priority);
+        packet.setPriority(dataPacketPriority(priority));
         if (fragments.isEmpty()) {
             SSU2Bitfield acked = peer.getAckedMessages();
             if (acked != null) {     // null for PeerStateDestroyed

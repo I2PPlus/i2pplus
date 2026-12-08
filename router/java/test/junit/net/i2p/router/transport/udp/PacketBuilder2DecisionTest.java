@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.List;
 
 import net.i2p.data.DataHelper;
+import net.i2p.router.OutNetMessage;
 import net.i2p.router.transport.udp.SSU2Payload.Block;
 import org.junit.Test;
 
@@ -183,5 +184,69 @@ public class PacketBuilder2DecisionTest {
         assertEquals(0, recycled[SSU2Util.LONG_HEADER_FLAGS_OFFSET] & 0xff);
         assertEquals(src, DataHelper.fromLong8(recycled, SSU2Util.SRC_CONN_ID_OFFSET));
         assertEquals(token, DataHelper.fromLong8(recycled, SSU2Util.TOKEN_OFFSET));
+    }
+
+    /**
+     * Transit traffic keeps its own class. Stamping it at MEDIUM put it in the
+     * same send-queue bucket as our own router traffic, which is what made the
+     * PARTICIPATING priority a dead letter on SSU2 while NTCP honoured it.
+     */
+    @Test
+    public void testTransitFragmentsKeepTheParticipatingClass() {
+        assertEquals(OutNetMessage.PRIORITY_PARTICIPATING,
+                     PacketBuilder2.dataPacketPriority(OutNetMessage.PRIORITY_PARTICIPATING));
+        // a whole packet of transit fragments, none of them ours
+        int pri = 0;
+        for (int i = 0; i < 4; i++) {
+            pri = Math.max(pri, OutNetMessage.PRIORITY_PARTICIPATING);
+        }
+        assertEquals(200, PacketBuilder2.dataPacketPriority(pri));
+    }
+
+    /**
+     * Our own traffic outranks what we relay, and a mixed packet carries the
+     * highest thing in it - the packet cannot be split once it is built.
+     */
+    @Test
+    public void testHighestFragmentWinsThePacket() {
+        int pri = Math.max(OutNetMessage.PRIORITY_PARTICIPATING,
+                           OutNetMessage.PRIORITY_MY_DATA);
+        assertEquals(OutNetMessage.PRIORITY_MY_DATA, PacketBuilder2.dataPacketPriority(pri));
+        // build replies and our own build requests sit above transit too
+        assertEquals(OutNetMessage.PRIORITY_BUILD_REPLY,
+                     PacketBuilder2.dataPacketPriority(OutNetMessage.PRIORITY_BUILD_REPLY));
+        assertEquals(OutNetMessage.PRIORITY_MY_BUILD_REQUEST,
+                     PacketBuilder2.dataPacketPriority(OutNetMessage.PRIORITY_MY_BUILD_REQUEST));
+    }
+
+    /**
+     * A packet carrying no fragments carries nothing to rank, and keeps the
+     * medium priority an ack packet is built with. A priority of 0 is not a
+     * message priority - the ladder starts at 100 - so it falls back as well
+     * rather than landing in the bottom bucket.
+     */
+    @Test
+    public void testNoFragmentsFallsBackToMedium() {
+        assertEquals(OutNetMessage.PRIORITY_MEDIUM, PacketBuilder2.dataPacketPriority(0));
+        assertEquals(OutNetMessage.PRIORITY_MEDIUM, PacketBuilder2.dataPacketPriority(-1));
+    }
+
+    /**
+     * The whole ladder is passed through untouched, so the send queue's buckets
+     * (100, 200, 300, 400, 500) and the never-dropped class (1000) all stay
+     * reachable - the point of removing the floor.
+     */
+    @Test
+    public void testEveryPriorityClassSurvives() {
+        int[] ladder = {OutNetMessage.PRIORITY_LOWEST, OutNetMessage.PRIORITY_PARTICIPATING,
+                        OutNetMessage.PRIORITY_BUILD_REPLY, OutNetMessage.PRIORITY_MEDIUM,
+                        OutNetMessage.PRIORITY_EXPLORATORY, OutNetMessage.PRIORITY_MY_BUILD_REQUEST,
+                        OutNetMessage.PRIORITY_HIGHEST};
+        for (int p : ladder) {
+            assertEquals(p, PacketBuilder2.dataPacketPriority(p));
+        }
+        // the floor removed: the two classes below MEDIUM are now reachable
+        assertTrue(OutNetMessage.PRIORITY_PARTICIPATING < OutNetMessage.PRIORITY_MEDIUM);
+        assertTrue(OutNetMessage.PRIORITY_LOWEST < OutNetMessage.PRIORITY_MEDIUM);
     }
 }
