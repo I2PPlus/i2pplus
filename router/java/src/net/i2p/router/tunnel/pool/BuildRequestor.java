@@ -618,8 +618,7 @@ public abstract class BuildRequestor {
                 cfg.setLastRequestMsgId(msg.getUniqueId());
                 if (log.shouldInfo()) {
                     log.info("Sending build request via an exploratory tunnel to [" +
-                             nextHop.toShortBase64() + "] -> Reply via " +
-                             (pairedTunnel != null ? pairedTunnel.getLength() + " hops" : "none") +
+                             nextHop.toShortBase64() + "] -> Reply via " + replyHops(pairedTunnel) +
                              "\n* Tunnel: " + cfg.toShortString() +
                              " * MsgID: " + msg.getUniqueId());
                 }
@@ -648,10 +647,10 @@ public abstract class BuildRequestor {
             // The session state is the fact P-9 needs and the row is the only
             // place it is still true: by the time the build expires, the
             // handshake has either finished or been dropped.
-            log.info("Sending build request direct to [" + nextHop.toShortBase64() + "] -> Reply via " +
-                     (pairedTunnel != null ? pairedTunnel.getLength() + " hops" : "none") +
+            log.info("Sending build request direct to [" + nextHop.toShortBase64() +
+                     "] -> Reply via " + replyHops(pairedTunnel) +
                      " * MsgID: " + msg.getUniqueId() +
-                     " * Session: " + (connected ? "established" : "none"));
+                     " * Session: " + (connected ? "connected" : "none"));
         }
 
         OutNetMessage outMsg = new OutNetMessage(ctx, msg, ctx.clock().now() + effectiveTimeout, PRIORITY, peer);
@@ -663,6 +662,24 @@ public abstract class BuildRequestor {
             log.error("Failed to send TunnelBuildMessage", e);
             exec.buildComplete(cfg, OTHER_FAILURE, "Send failed");
         }
+    }
+
+    /**
+     * The paired inbound tunnel's length as the reply-path segment of a build
+     * row, with the plural matching the number.
+     * <p>A build row is one of the most common rows in the log, and "Reply via
+     * 1 hops" is read as a defect in the router rather than in the sentence.
+     * Both the exploratory-tunnel and the direct-send rows use this so they
+     * cannot drift apart.
+     *
+     * @param pairedTunnel the inbound tunnel the reply returns over, null for none
+     * @return "1 hop", "N hops", or "none" when there is no paired tunnel
+     * @since 0.9.72+
+     */
+    static String replyHops(TunnelInfo pairedTunnel) {
+        if (pairedTunnel == null) {return "none";}
+        int len = pairedTunnel.getLength();
+        return len == 1 ? "1 hop" : len + " hops";
     }
 
     /**
