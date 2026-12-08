@@ -478,6 +478,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         context.statManager().createRateStat("netDb.republishLeaseSetRemint",
             "How often a republish cycle re-minted a LeaseSet instead of re-flooding it",
             "NetworkDatabase", RATES); // RepublishLeaseSetJob
+        // The denominator for the line above: how many cycles wanted a re-mint and
+        // were refused for want of an extension. Required, not optional, because
+        // the alternative signal is a log row and the ring holds half an hour.
+        context.statManager().createRequiredRateStat(RepublishLeaseSetJob.STAT_REMINT_DEFERRED,
+            "Re-mints the extension gate refused", "NetworkDatabase", RATES); // RepublishLeaseSetJob
         context.statManager().createRateStat("netDb.republishLeaseSetFail", "How often we fail to republish a LeaseSet", "NetworkDatabase", RATES); // RepublishLeaseSetJob
         context.statManager().createRateStat(RepublishLeaseSetJob.STAT_PUBLISH_UNCONFIRMED,
             "Publications a floodfill did not hold when we checked after its store ack",

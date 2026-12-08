@@ -1110,6 +1110,34 @@ public class TunnelPool {
      */
     static final String STAT_LEASESET_NO_SESSION = "tunnel.poolLeaseSetNoSession";
 
+    /**
+     * Stat name for a published LeaseSet; the value written is how long the set
+     * advertises itself for - the earliest lease end minus now.
+     * <p>Every rule about lease lifetime is a rule about this number, and until
+     * now the only record of it was a log row that rotates away in half an hour.
+     * Measured from those rows: 111 publishes in 44 minutes advertised 136s to 3m
+     * against a rebuild window of 3m to 4m, so the network was told to use routes
+     * that were already inside the pool's own replacement window.
+     */
+    static final String STAT_LEASESET_ADVERTISED_MS = "tunnel.poolLeaseAdvertisedMs";
+
+    /**
+     * Stat name for a published LeaseSet whose advertised lifetime is shorter
+     * than the window this pool needs to replace the tunnel behind its shortest
+     * lease; the value written is 1.
+     */
+    static final String STAT_LEASESET_LAPSE = "tunnel.poolLeaseLapse";
+
+    /**
+     * Stat name for a pool escaping a short-lived published LeaseSet; the value
+     * written is how long it spent advertising the short set before a publish
+     * carried a lease long enough to outlast the rebuild window.
+     * <p>This is the number the rebuild window has to be sized against. The
+     * window is a guess about how long a replacement takes; this is what a
+     * replacement actually took, including the passes that timed out.
+     */
+    static final String STAT_LEASESET_RECOVERY_MS = "tunnel.poolLeaseRecoveryMs";
+
     /** Transport bucket for a peer publishing no address we can read. */
     static final String BUCKET_UNKNOWN = "unknown";
 
@@ -1168,13 +1196,22 @@ public class TunnelPool {
                                      "Tunnels dropped, transport session gone over the hysteresis window",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_STARVATION_DECLINED,
-                                     "Pool rebuild declined, no usable peers (value: fast peer count)",
+                                     "Pool rebuild declined, fast peers (count)",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_LEASESET_ZOMBIE_LEASE,
                                      "Advertised leases with no session to their local hop",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_LEASESET_NO_SESSION,
                                      "Leases withheld from a LeaseSet, no session to the local hop",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(STAT_LEASESET_ADVERTISED_MS,
+                                     "Published LeaseSet advertised lifetime (ms)",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(STAT_LEASESET_LAPSE,
+                                     "LeaseSet lapses inside the rebuild window",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(STAT_LEASESET_RECOVERY_MS,
+                                     "Time advertising a short LeaseSet (ms)",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
     }
 
@@ -2464,6 +2501,25 @@ public class TunnelPool {
     static final long LOST_SESSION_DROP_HYSTERESIS_MS = 120_000L;
 
     /**
+     * How long a local transport session must stay missing before a tunnel the
+     * published LeaseSet names is dropped, shorter than the bar for a spare
+     * tunnel.
+     * <p>An advertised tunnel is a route the rest of the network is being told to
+     * use, and from the moment its local hop's session dies it cannot carry an
+     * inbound handshake. Holding it costs more than a spare: the pool counts it
+     * against its target, so no replacement is requested, while the dead lease
+     * stays published. Measured over 44 minutes on a live router, 21 passes found
+     * a published lease riding a dead session and re-published the set, and the
+     * same set of tunnels kept the pool at target for the full 120s.
+     * <p>45s is a third of the spare-tunnel bar and well above the 15s
+     * {@link #LOST_SESSION_GRACE_MS} the mint uses to call a lease dead, so the
+     * two windows agree on when a lost session is real.
+     *
+     * @since 0.9.72+
+     */
+    static final long ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS = 45_000L;
+
+    /**
      * Whether a tunnel whose local session is gone should be dropped from the pool.
      *
      * <p>Excluding a zombie from the health counts is not enough: it stays in the
@@ -2604,6 +2660,11 @@ public class TunnelPool {
      * transport outage keeps every dead tunnel until its own expiry, advertising a
      * reply path that cannot deliver the whole time, and the dead-lease republish
      * cannot help because it rebuilds the set from the same dead tunnels.
+     * <p>Two drop bars, not one: a tunnel the published LeaseSet names is held for
+     * {@link #ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS}, a spare tunnel for
+     * {@link #LOST_SESSION_DROP_HYSTERESIS_MS}. One bar meant a pool kept a slot
+     * open for a route the network was still being told to use, and counted it
+     * against the target so no replacement built.
      *
      * @return the number of tunnels dropped
      * @since 0.9.71+
@@ -2612,6 +2673,7 @@ public class TunnelPool {
         long now = _context.clock().now();
         List<TunnelInfo> toDrop = null;
         long oldest = 0;
+        int advertisedDropped = 0;
         // Read once, outside the loop: the tally decides both the drop bar and
         // the reason printed with it, and both halves have to agree.
         LeaseSet published = _cachedLeaseSet;
@@ -2627,12 +2689,19 @@ public class TunnelPool {
                 TunnelInfo t = _tunnels.get(i);
                 long missingSince = t.getLocalHopMissingSince();
                 if (missingSince <= 0) {continue;}
-                if (!shouldDropForLostSession(missingSince, now, LOST_SESSION_DROP_HYSTERESIS_MS)) {continue;}
+                // A tunnel the published LeaseSet names is a route the network is
+                // using, so it is replaced on the shorter bar - see
+                // ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS.
+                boolean isAdvertised = isAdvertisedLease(t, published);
+                long hysteresis = isAdvertised ? ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS
+                                               : LOST_SESSION_DROP_HYSTERESIS_MS;
+                if (!shouldDropForLostSession(missingSince, now, hysteresis)) {continue;}
                 if (!isPrunableNonGood(t, isServerPool()) &&
                     !canDropLostSessionTunnel(live, wanted) &&
                     !undeliverable) {continue;}
                 if (toDrop == null) {toDrop = new ArrayList<>(2);}
                 toDrop.add(t);
+                if (isAdvertised) {advertisedDropped++;}
                 if (oldest == 0 || missingSince < oldest) {oldest = missingSince;}
             }
         } finally {_tunnelsLock.unlock();}
@@ -2646,6 +2715,7 @@ public class TunnelPool {
             _log.info(toString() + " -> Dropping tunnels with no session to local hop" +
                       " * Tunnels: " + dropped + " * Gone for: " +
                       DataHelper.formatDuration(now - oldest) +
+                      (advertisedDropped > 0 ? "\n* Named by a published lease: " + advertisedDropped : "") +
                       (undeliverable ? "\n* Live leases: 0 of " + advertised : ""));
         }
         _context.statManager().addRateData(STAT_LOST_SESSION_DROPPED, dropped);
@@ -2747,6 +2817,84 @@ public class TunnelPool {
 
     /** Wall-clock guard for the dead-lease republish; see {@link #DEAD_LEASE_REPUBLISH_GAP_MS}. */
     private long _nextDeadLeaseRepublish;
+
+    /**
+     * When this pool last published a LeaseSet that lapses inside its own rebuild
+     * window, 0 when the published set outlasts that window.
+     * <p>The span between the two states is what {@link #STAT_LEASESET_RECOVERY_MS}
+     * records: how long the network was told to use routes the pool could not
+     * replace in time. Claimed with a compare-and-set so the first short publish
+     * owns the clock, and cleared by the first publish that outlives the window.
+     *
+     * @since 0.9.72+
+     */
+    private final AtomicLong _shortLeaseSince = new AtomicLong();
+
+    /**
+     * The lifetime a published LeaseSet advertises: the earliest of its lease end
+     * dates minus now.
+     * <p>A peer holds one lease out of the set and sends to it, so the set is only
+     * as reachable as its shortest lease - that date, not the set's average or its
+     * longest lease, is what the publication cycle is driven off.
+     *
+     * @param published the set about to be published, may be null
+     * @param now current time in ms
+     * @return ms of advertised life, -1 when the set carries no usable lease date
+     * @since 0.9.72+
+     */
+    static long advertisedLifetimeMs(LeaseSet published, long now) {
+        if (published == null || published.getLeaseCount() <= 0) {return -1;}
+        long earliest = published.getEarliestLeaseDate();
+        // An unset lease date is 0, and 0 - now is a large negative: not a
+        // lifetime, and recording it would read as a set that died long ago.
+        return earliest > 0 ? earliest - now : -1;
+    }
+
+    /**
+     * What a publish owes {@link #STAT_LEASESET_RECOVERY_MS}, or -1 when it owes
+     * nothing.
+     * <p>Pure and static so the boundary is testable without a pool: the recovery
+     * is only owed when the pool was short and this publish ends the state.
+     *
+     * @param shortSince when the pool became short, 0 when it was not
+     * @param lifetimeMs the advertised lifetime of this publish, -1 for none
+     * @param windowMs the rebuild window in effect, from
+     *                 {@link #computePreBuildWindowMs(double)}
+     * @param now current time in ms
+     * @return ms the pool spent advertising a short set, -1 for no sample
+     * @since 0.9.72+
+     */
+    static long leaseRecoveryMs(long shortSince, long lifetimeMs, long windowMs, long now) {
+        return shortSince > 0 && lifetimeMs >= 0 &&
+               !publishedSetLapsesInsideRebuildWindow(now + lifetimeMs, now, windowMs)
+               ? now - shortSince : -1L;
+    }
+
+    /**
+     * Record what a publish advertises and how long the pool stayed short.
+     * <p>Called on every publish, the one path every LeaseSet reaches, so the
+     * counters describe what the network was told rather than what a mint pass
+     * happened to assemble.
+     *
+     * @param ls the LeaseSet being published
+     * @param now current time in ms
+     */
+    private void recordAdvertisedLifetime(LeaseSet ls, long now) {
+        long lifetime = advertisedLifetimeMs(ls, now);
+        if (lifetime < 0) {return;}
+        long window = computePreBuildWindowMs(getBuildTimeoutRate());
+        _context.statManager().addRateData(STAT_LEASESET_ADVERTISED_MS, lifetime);
+        long recovery = leaseRecoveryMs(_shortLeaseSince.get(), lifetime, window, now);
+        if (recovery >= 0) {
+            _context.statManager().addRateData(STAT_LEASESET_RECOVERY_MS, recovery);
+        }
+        if (publishedSetLapsesInsideRebuildWindow(now + lifetime, now, window)) {
+            _context.statManager().addRateData(STAT_LEASESET_LAPSE, 1);
+            _shortLeaseSince.compareAndSet(0, now);
+        } else {
+            _shortLeaseSince.set(0);
+        }
+    }
 
     /**
      * Republish the LeaseSet when a lease it advertises rides a tunnel with no
@@ -6976,6 +7124,7 @@ public class TunnelPool {
      * @since 0.9.49
      */
     private void requestLeaseSet(LeaseSet ls) {
+        recordAdvertisedLifetime(ls, _context.clock().now());
         // Always register the LS locally so ClientManager can serve it to
         // sidebar queries and local consumers. Network publication is
         // handled by ClientManager.shouldPublishLeaseSet() which checks

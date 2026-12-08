@@ -495,7 +495,7 @@ public class RepublishLeaseSetJobTest {
         // cycle re-mints, outside the 2-minute emergency window so a copy that
         // cannot extend the expiry defers instead of re-minting
         LeaseSet ls = localLeaseSet(hash, NOW + 200L * 1000);
-        when(ls.getLeaseCount()).thenReturn(3);
+        withLeases(ls, 3, NOW + 200L * 1000);
         when(_facade.lookupLeaseSetLocally(hash)).thenReturn(ls);
 
         // pool is at target (3 of 3 viable leases, the mocked context's viability
@@ -533,7 +533,7 @@ public class RepublishLeaseSetJobTest {
         when(_cm.isLocal(hash)).thenReturn(true);
 
         LeaseSet ls = localLeaseSet(hash, NOW + 200L * 1000);
-        when(ls.getLeaseCount()).thenReturn(3);
+        withLeases(ls, 3, NOW + 200L * 1000);
         when(_facade.lookupLeaseSetLocally(hash)).thenReturn(ls);
 
         // same horizon, different tunnels: rotating the leases is what makes the
@@ -699,8 +699,27 @@ public class RepublishLeaseSetJobTest {
         when(ls.isCurrent(anyLong())).thenReturn(true);
         when(ls.getLatestLeaseDate()).thenReturn(latestLeaseDate);
         when(ls.getEarliestLeaseDate()).thenReturn(latestLeaseDate);
-        when(ls.getLeaseCount()).thenReturn(2);
+        withLeases(ls, 2, latestLeaseDate);
         return ls;
+    }
+
+    /**
+     * Stubs a mocked LeaseSet to carry count leases, all ending at endDate.
+     * <p>The re-mint gate compares the two copies lease by lease, so a mock that
+     * reports a count with nothing behind it reads as a copy whose routes died in
+     * 1970, and every fresh copy out-dates it.
+     *
+     * @param ls the mocked LeaseSet to fill
+     * @param count the lease count to report
+     * @param endDate the end date every lease reports
+     */
+    private static void withLeases(LeaseSet ls, int count, long endDate) {
+        when(ls.getLeaseCount()).thenReturn(count);
+        for (int i = 0; i < count; i++) {
+            Lease lease = mock(Lease.class);
+            when(lease.getEndTime()).thenReturn(endDate);
+            when(ls.getLease(i)).thenReturn(lease);
+        }
     }
 
     /**

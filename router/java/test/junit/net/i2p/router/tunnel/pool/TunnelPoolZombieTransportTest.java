@@ -181,6 +181,35 @@ public class TunnelPoolZombieTransportTest {
         assertTrue(TunnelPool.shouldDropForLostSession(missing, missing + 300_000L, 120_000L));
     }
 
+    // ---- the two drop bars ----
+
+    /**
+     * A tunnel the published LeaseSet names is dropped on a shorter bar than a
+     * spare one. The advertised tunnel is a route the network is being told to
+     * use, and the pool counts it against its target, so holding it does two
+     * things at once: a dead route stays published, and no replacement builds.
+     */
+    @Test
+    public void testAdvertisedTunnelsDropSoonerThanSpares() {
+        long missing = 1_000_000L;
+        long advertisedBar = TunnelPool.ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS;
+        long spareBar = TunnelPool.LOST_SESSION_DROP_HYSTERESIS_MS;
+        assertTrue("the advertised bar must be the shorter of the two", advertisedBar < spareBar);
+        assertTrue(TunnelPool.shouldDropForLostSession(missing, missing + advertisedBar, advertisedBar));
+        assertFalse(TunnelPool.shouldDropForLostSession(missing, missing + advertisedBar, spareBar));
+    }
+
+    /**
+     * The advertised bar stays above the window the mint uses to call a published
+     * lease dead, so the two windows agree on when a lost session is real. A bar
+     * below the grace would drop tunnels the mint still counts as live.
+     */
+    @Test
+    public void testAdvertisedBarStaysAboveTheMintGrace() {
+        assertTrue(TunnelPool.ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS >
+                   TunnelPool.LOST_SESSION_GRACE_MS);
+    }
+
     // ---- stampLostSession ----
 
     /**

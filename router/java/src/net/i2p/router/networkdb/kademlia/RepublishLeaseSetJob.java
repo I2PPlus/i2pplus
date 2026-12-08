@@ -1,5 +1,6 @@
 package net.i2p.router.networkdb.kademlia;
 
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.HashSet;
@@ -243,6 +244,15 @@ public class RepublishLeaseSetJob extends JobImpl {
      * @since 0.9.72+
      */
     static final String STAT_PUBLISH_VERIFIED = "netDb.leaseSetPublishVerified";
+    /**
+     * Count of re-mint cycles refused because the pool's copy could not improve
+     * the published one - too few viable leases, or no lease date moved. The
+     * denominator the extension rules need: without it, a change to the gate can
+     * be judged only from log rows, and the ring holds half an hour.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_REMINT_DEFERRED = "netDb.republishLeaseSetDeferred";
     /** Last log timestamp per destination to throttle no-requeue log messages. */
     private static final ConcurrentHashMap<Hash, Long> _lastNotRequeueLogTime = new ConcurrentHashMap<>();
     /** Last log timestamp per destination to throttle missing-LeaseSet log messages. */
@@ -864,7 +874,8 @@ public class RepublishLeaseSetJob extends JobImpl {
      *
      * @param freshCount number of pool leases with a viability window remaining
      * @param required minimum viable leases for a normal (non-emergency) re-mint
-     * @param extendsExpiry true if the pool copy's latest lease exceeds the stored copy's
+     * @param extendsExpiry true if the pool copy extends the published copy's
+     *                      lease dates, per {@link #extendsAdvertisedLifetime(long[], long[], long)}
      * @param timeUntilExpiry ms until the stored copy expires
      * @param emergencyRemintWindow the emergency threshold in ms
      * @return true if the re-mint should be requested now
@@ -882,7 +893,8 @@ public class RepublishLeaseSetJob extends JobImpl {
      *
      * @param freshCount number of pool leases with a viability window remaining
      * @param required minimum viable leases for a normal (non-emergency) re-mint
-     * @param extendsExpiry true if the pool copy's latest lease exceeds the stored copy's
+     * @param extendsExpiry true if the pool copy extends the published copy's
+     *                      lease dates, per {@link #extendsAdvertisedLifetime(long[], long[], long)}
      * @param timeUntilExpiry ms until the stored copy expires
      * @param emergencyRemintWindow the emergency threshold in ms
      * @param staleStoredCopy true when the stored copy advertises a lease for a
@@ -955,6 +967,85 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     static boolean fallbackCopyOutlivesStored(long freshTimeUntilExpiry, long storedTimeUntilExpiry) {
         return freshTimeUntilExpiry >= storedTimeUntilExpiry;
+    }
+
+    /**
+     * How much later the first differing lease date must be before a re-mint
+     * counts as extending the published copy.
+     * <p>A mint is a NetDB publish plus a flood to the closest floodfills, so a
+     * date moved by seconds buys nothing and is paid for in flood traffic. A
+     * minute is the resolution the decision is made at: the pool's rebuild window
+     * is 3 to 6 minutes, and a lease extended by less than a minute still lapses
+     * inside it.
+     *
+     * @since 0.9.72+
+     */
+    static final long REMINT_EXTENSION_MARGIN_MS = 60 * 1000L;
+
+    /**
+     * The lease end dates of a LeaseSet, sorted earliest first.
+     * <p>A missing lease reads as 0, the worst possible date, so a malformed copy
+     * can never be credited with an extension it does not have.
+     *
+     * @param ls the set to read, null for none
+     * @return the end dates in ms, empty for a null set or one with no leases
+     * @since 0.9.72+
+     */
+    static long[] leaseEndDates(LeaseSet ls) {
+        if (ls == null) {return new long[0];}
+        int count = ls.getLeaseCount();
+        long[] ends = new long[count];
+        for (int i = 0; i < count; i++) {
+            Lease lease = ls.getLease(i);
+            ends[i] = lease != null ? lease.getEndTime() : 0;
+        }
+        Arrays.sort(ends);
+        return ends;
+    }
+
+    /**
+     * Whether the pool's copy advertises a longer lifetime than the published copy.
+     * <p>Compares the two sets' lease end dates as sorted vectors, earliest first,
+     * instead of only the earliest date of each. The single-date test asks whether
+     * the first route to go is later than the first route in the published copy,
+     * and refuses everything else: a pool that has just built a long tunnel while
+     * still holding the tunnel behind the current shortest lease produces a copy
+     * whose first date is unchanged, so the mint is refused and the published copy
+     * keeps its other leases, all of which die next. Measured on a live router, 84
+     * re-mints in 44 minutes were refused that way while the pool held a freshly
+     * built tunnel that would have moved the second and later route-loss times from
+     * 3 minutes out to 10; each refusal ended in the emergency window, where the
+     * copy is signed under pressure instead.
+     * <p>Walking from the earliest date keeps the anti-clobber property the single
+     * test had: a copy that loses a route now in exchange for a longer one later is
+     * refused, because the first route loss is what a peer holding that lease feels.
+     * <p>For an unencrypted LeaseSet the floodfill also refuses a copy whose
+     * earliest date has not advanced ({@link KademliaNetworkDatabaseFacade#isNewer}),
+     * so an extension that leaves it unchanged is re-flooded only for a LeaseSet2,
+     * which is dated by publication time. {@link net.i2p.router.tunnel.pool.TunnelPool}
+     * rotates the oldest lease out of every minted set, which advances the earliest
+     * date whenever the pool can supply a replacement.
+     *
+     * @param freshEnds the pool copy's lease end dates, in ms
+     * @param storedEnds the published copy's lease end dates, in ms
+     * @param marginMs how much later the first differing date must be
+     * @return true if publishing the pool's copy extends the advertised lifetime
+     * @since 0.9.72+
+     */
+    static boolean extendsAdvertisedLifetime(long[] freshEnds, long[] storedEnds, long marginMs) {
+        if (freshEnds == null || freshEnds.length == 0) {return false;}
+        int stored = storedEnds != null ? storedEnds.length : 0;
+        int shared = Math.min(freshEnds.length, stored);
+        for (int i = 0; i < shared; i++) {
+            long delta = freshEnds[i] - storedEnds[i];
+            if (delta > marginMs) {return true;}
+            if (delta < -marginMs) {return false;}
+            // inside the margin: this route is unchanged, ask about the next one
+        }
+        // every shared route is unchanged, so the only difference is that the pool
+        // copy carries more leases than the published one - more routes is an
+        // extension even when every shared date is the same
+        return freshEnds.length > stored;
     }
 
     /**
@@ -1082,6 +1173,11 @@ public class RepublishLeaseSetJob extends JobImpl {
     private void refloatLeaseSet(LeaseSet storedLeaseSet, String name, long now, long timeUntilExpiry) {
         LeaseSet fresh = getFreshPoolLeaseSet(name, timeUntilExpiry);
         long freshTimeUntilExpiry = fresh != null ? fresh.getEarliestLeaseDate() - now : 0;
+        // When the whole fresh set lives, i.e. its longest lease. The set's first
+        // route loss is freshTimeUntilExpiry; this is the last one, and a mint that
+        // moves only this date is still an extension - see
+        // extendsAdvertisedLifetime().
+        long freshLastLease = fresh != null ? fresh.getLatestLeaseDate() - now : 0;
         TunnelPool pool = getContext().tunnelManager().getInboundPool(_dest);
         // The stored copy is a snapshot of the pool at mint time; every tunnel the
         // pool has since replaced leaves a lease pointing at a gateway with
@@ -1094,8 +1190,10 @@ public class RepublishLeaseSetJob extends JobImpl {
         if (_log.shouldDebug()) {
             _log.debugThrottled("leaseset-compare-" + shortHash(),
                                 "Comparing the stored and pool LeaseSets" + name + " [" + shortHash() +
-                                "] -> Stored expiry " + DataHelper.formatDuration(timeUntilExpiry) +
-                                "\n* Fresh expiry " + DataHelper.formatDuration(freshTimeUntilExpiry) +
+                                "] -> Stored first lease: " + DataHelper.formatDuration(timeUntilExpiry) +
+                                "\n* Fresh first lease: " + DataHelper.formatDuration(freshTimeUntilExpiry) +
+                                " * Fresh last lease: " +
+                                DataHelper.formatDuration(Math.max(freshLastLease, 0)) +
                                 " * Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
                                 " * Stale stored leases: " + staleLeases);
         }
@@ -1109,7 +1207,13 @@ public class RepublishLeaseSetJob extends JobImpl {
         // the successor propagates — except inside the emergency window,
         // where thin still beats lapsed.
         int required = Math.min(2, Math.max(1, target - 1));
-        boolean extendsExpiry = freshTimeUntilExpiry > timeUntilExpiry;
+        // The whole lease-date vector, not the earliest date of each copy: a pool
+        // that has built a long tunnel while still holding the shortest one extends
+        // the published lifetime without moving the first date, and the single-date
+        // test refused that 84 times in 44 minutes. See extendsAdvertisedLifetime().
+        boolean extendsExpiry = extendsAdvertisedLifetime(leaseEndDates(fresh),
+                                                         leaseEndDates(storedLeaseSet),
+                                                         REMINT_EXTENSION_MARGIN_MS);
         boolean emergency = timeUntilExpiry <= EMERGENCY_REMINT_WINDOW;
         boolean unchanged = sameLeaseTunnels(storedLeaseSet, fresh);
         // A stored copy advertising a tunnel we no longer hold is never a no-op,
@@ -1189,9 +1293,10 @@ public class RepublishLeaseSetJob extends JobImpl {
                           " to expiry, " + freshCount + "/" + target + " viable leases");
             } else if (_log.shouldInfo()) {
                 _log.info("Requesting re-mint of LeaseSet" + name + " [" + shortHash() +
-                          "]\n* Extends expiry from " + DataHelper.formatDuration(timeUntilExpiry) +
-                          " to " + DataHelper.formatDuration(freshTimeUntilExpiry) + ", " +
-                          freshCount + "/" + target + " viable leases" +
+                          "] -> Extends the published lifetime" +
+                          "\n* First lease: " + DataHelper.formatDuration(freshTimeUntilExpiry) +
+                          " * Last lease: " + DataHelper.formatDuration(Math.max(freshLastLease, 0)) +
+                          " * Viable leases: " + freshCount + " of " + target +
                           (staleLeases > 0 ? "\n* Replacing " + staleLeases +
                            " leases with no tunnel" : ""));
             }
@@ -1220,6 +1325,7 @@ public class RepublishLeaseSetJob extends JobImpl {
             // until the emergency window makes a thin re-mint the better option
             // anyway — a window the deferral always reaches, because each
             // deferred cycle is rescheduled from the stored copy's own expiry.
+            getContext().statManager().addRateData(STAT_REMINT_DEFERRED, 1);
             AtomicInteger defers = _remintDefers.computeIfAbsent(_dest, k -> new AtomicInteger(0));
             if (freshCount > 0 && defers.getAndIncrement() >= MAX_REMINT_DEFERS) {
                 if (fallbackCopyOutlivesStored(freshTimeUntilExpiry, timeUntilExpiry)) {
