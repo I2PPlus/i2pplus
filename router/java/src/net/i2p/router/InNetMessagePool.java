@@ -261,7 +261,7 @@ public class InNetMessagePool implements Service {
     /**
      * The drop as a phrase with its cause after the arrow: the validator's reason
      * folded into what is being dropped rather than repeated verbatim. "Dropping
-     * a duplicate DatabaseLookupMessage -&gt; Already seen" says the same thing as
+     * duplicate DatabaseLookupMessage -&gt; Already seen" says the same thing as
      * "Dropping DatabaseLookupMessage -&gt; Duplicate message" in fewer words, and
      * it leaves the one duration the reason carried to {@link #expiryClause}, so
      * the entry stays on two rendered lines, three when the duplicate count rides
@@ -282,11 +282,11 @@ public class InNetMessagePool implements Service {
      */
     static String dropPhrase(String simpleName, String reason) {
         if (reason.startsWith("Duplicate"))
-            return "Dropping a duplicate " + simpleName + " -> Already seen";
+            return "Dropping duplicate " + simpleName + " -> Already seen";
         if (reason.startsWith("Expired"))
-            return "Dropping an expired " + simpleName + " -> Past its expiry";
+            return "Dropping expired " + simpleName + " -> Past expiry";
         if (reason.startsWith("Expires too far"))
-            return "Dropping " + simpleName + " dated far ahead -> Beyond the clock skew";
+            return "Dropping " + simpleName + " dated far ahead -> Beyond clock skew";
         return "Dropping " + simpleName + " -> " + reason;
     }
 

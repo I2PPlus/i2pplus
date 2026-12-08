@@ -34,7 +34,7 @@ public class InNetMessageDropPhraseTest {
      */
     @Test
     public void testDuplicateIsFoldedIntoTheSubject() {
-        assertEquals("Dropping a duplicate " + NAME + " -> Already seen",
+        assertEquals("Dropping duplicate " + NAME + " -> Already seen",
                      InNetMessagePool.dropPhrase(NAME, "Duplicate message"));
     }
 
@@ -46,7 +46,7 @@ public class InNetMessageDropPhraseTest {
     @Test
     public void testExpiredIsFoldedAndCarriesNoDuration() {
         String phrase = InNetMessagePool.dropPhrase(NAME, "Expired 5m ago");
-        assertEquals("Dropping an expired " + NAME + " -> Past its expiry", phrase);
+        assertEquals("Dropping expired " + NAME + " -> Past expiry", phrase);
         assertFalse("the duration belongs to the expiry segment: " + phrase,
                     phrase.contains("5m"));
     }
@@ -60,7 +60,7 @@ public class InNetMessageDropPhraseTest {
     public void testFutureExpiryDoesNotPrintTheExpiryTwice() {
         String reason = "Expires too far in the future * Expires in: 5m";
         String phrase = InNetMessagePool.dropPhrase(NAME, reason);
-        assertEquals("Dropping " + NAME + " dated far ahead -> Beyond the clock skew", phrase);
+        assertEquals("Dropping " + NAME + " dated far ahead -> Beyond clock skew", phrase);
         String line = phrase + " * XOR MsgID: 1931116182" +
                       InNetMessagePool.expiryClause(System.currentTimeMillis() + 300_000L,
                                                     System.currentTimeMillis());

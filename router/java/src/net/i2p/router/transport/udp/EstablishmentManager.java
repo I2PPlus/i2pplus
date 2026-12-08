@@ -51,6 +51,7 @@ import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
 import net.i2p.router.networkdb.kademlia.RouterInfoPolicyException;
 import net.i2p.router.transport.TransportUtil;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateAverages;
 import net.i2p.stat.RateStat;
@@ -501,6 +502,22 @@ public class EstablishmentManager {
         _log.debug("[SSU] SessionConfirmed declined -> RouterInfo rejected by local policy"
                    + "\n* " + state.toShortString()
                    + " * Reason: " + corruptConfirmReason(e));
+    }
+
+    /**
+     * The peer an establish state is about, as a log row names it: a bracketed
+     * short hash, or {@code [none]} before the handshake has identified a peer.
+     * <p>The state objects themselves are not printed - their toString() is a
+     * multi-line block of stats, and a row that ends in one has its own values
+     * glued onto the block's last line.
+     *
+     * @param id the peer's host id, may be null
+     * @return the tag, never null
+     * @since 0.9.72+
+     */
+    private String peerTag(RemoteHostId id) {
+        return PeerLogFormatter.routerHashTag(id != null ? id.getPeerHash() : null,
+                                              _context.routerHash());
     }
 
     /**
@@ -2440,13 +2457,15 @@ public class EstablishmentManager {
 
               default:
                 if (_log.shouldWarn())
-                    _log.warn("[SSU] Unhandled state " + istate + " on " + state);
+                    _log.warn("[SSU] Unhandled introduction state -> Dropping the handshake"
+                              + " * State: " + istate + " * Peer: " + peerTag(state.getRemoteHostId()));
                 return;
         }
 
         if (pkt == null) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] Router " + state + " appears to have sent us an invalid IP address");
+                _log.warn("[SSU] Introduction failed -> Peer sent an invalid IP address"
+                          + " * Peer: " + peerTag(state.getRemoteHostId()));
             _inboundStates.remove(state.getRemoteHostId());
             state.fail();
             return;
@@ -2827,8 +2846,12 @@ public class EstablishmentManager {
                                       _context.blocklist().isBlocklisted(ip))) {
                 if (_log.shouldWarn()) {
                     // A ban follows, so the warning is the operator's signal.
-                    _log.warn("[SSU] Banning [" + charlie + "] for 1h -> Bad Introduction data in a RelayResponse for " +
-                              Addresses.toString(ip, port));
+                    // The peer is named by hash, not by its state object: that
+                    // toString() is a multi-line block, and "for 1h -> ..." was
+                    // glued onto its last line.
+                    _log.warn("[SSU] Banning [" + charlieHash.toShortBase64() +
+                              "] -> Bad Introduction data in RelayResponse"
+                              + " * Address: " + Addresses.toString(ip, port));
                 }
                 istate = INTRO_STATE_FAILED;
                 charlie2.setIntroState(bobHash, istate);
@@ -3132,7 +3155,10 @@ public class EstablishmentManager {
     private int validateHolePunchAddress(OutboundEstablishState state, RemoteHostId id, byte[] data) {
         int iplen = SSU2Util.getRelayDataAddrLen(data);
         if (!SSU2Util.isValidRelayDataAddrLen(iplen)) {
-            if (_log.shouldWarn()) {_log.warn("[SSU] BAD IP address length " + iplen + " from " + state);}
+            if (_log.shouldWarn()) {
+                _log.warn("[SSU] HolePunch rejected -> Bad relay address length"
+                          + " * Length: " + iplen + " bytes * Peer: " + peerTag(state.getRemoteHostId()));
+            }
             banAndFailState(state, "Bad Introduction data", BAN_DURATION_INVALID_ADDRESS_MS);
             return -1;
         }
@@ -3143,7 +3169,9 @@ public class EstablishmentManager {
             _transport.isTooClose(ip) || !DataHelper.eq(ip, id.getIP()) /* IP mismatch */ ||
             _context.blocklist().isBlocklisted(ip)) {
             if (_log.shouldWarn()) {
-                _log.warn("[SSU] BAD HolePunch from " + state + " for " + Addresses.toString(ip, port) + " via " + id);
+                _log.warn("[SSU] HolePunch rejected -> Bad introduction data"
+                          + " * Claimed: " + Addresses.toString(ip, port) +
+                          " * Peer: " + peerTag(id));
             }
             banAndFailState(state, "Bad Introduction data", BAN_DURATION_INVALID_ADDRESS_MS);
             return -1;

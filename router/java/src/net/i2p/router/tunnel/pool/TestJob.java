@@ -3893,9 +3893,10 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             // entry and counters, or a sweep re-offer can create a duplicate
             // TestJob and the instance cap permanently under-counts.
             if (_log.shouldWarn()) {
-                _log.warn("Deferring test due to job lag (" + maxLag + "ms) -> " + _cfg);
-            }
-            if (!scheduleRetest(_cfg.needsExpeditedTest())) {
+                _log.warn(testRow("Deferring test for " + _cfg.toShortString() +
+                                  " -> Job queue lagging",
+                                  "Lag: " + DataHelper.formatDuration(maxLag)));
+            }            if (!scheduleRetest(_cfg.needsExpeditedTest())) {
                 cleanupTunnelTracking();
                 decrementIfCounted();
             }
@@ -6014,9 +6015,14 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         } else {
             ctx.statManager().addRateData("tunnel.testDeferred", _cfg.getLength());
             if (_log.shouldInfo()) {
-                _log.info("No " + direction + " tunnel to test " + _cfg +
-                          " -> Deferring (" + deferrals + '/' + MAX_DEFERRED +
-                          ", pool may be recovering)");
+                // toShortString(), not toString(): at INFO the full form adds the
+                // whole hop list, and this row is written once per retest round
+                // for every pool short a partner. The deferral count is left to
+                // the two rows that act on it - the count does not merit a second
+                // line, and "(1/3, pool may be recovering)" reads as the
+                // collapsed-repeats tally the log writes as "(1/N shown)".
+                _log.info("Deferring test for " + _cfg.toShortString() +
+                          " -> No " + direction + " tunnel");
             }
         }
         if (!scheduleRetest(false)) {
@@ -6024,6 +6030,26 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             decrementIfCounted();
         }
     }
+
+    /**
+     * A test row with one trailing measurement: head and measurement share a line
+     * when the result fits the log width, and the measurement moves to a
+     * continuation line only when it does not. The tunnel named as the subject is
+     * what makes the difference - a pool named after a long torrent title runs
+     * the row past the limit, a normally named one does not.
+     *
+     * @param head the subject and the arrow's target, never null
+     * @param segment one {@code key: value} measurement, without its bullet, never null
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String testRow(String head, String segment) {
+        return head.length() + segment.length() + 3 <= TEST_ROW_MAX ? head + " * " + segment
+                                                                   : head + "\n* " + segment;
+    }
+
+    /** Width a test row may reach before its measurement moves to its own line. */
+    private static final int TEST_ROW_MAX = 100;
 
     /**
      * What one deferral round of {@link #deferForMissingPartner} does next.

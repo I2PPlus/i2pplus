@@ -3201,7 +3201,7 @@ return false;
                 // file keeps all of them.
                 _log.warnThrottled("xg-ban", "Banning " + (isFF ? "Floodfill" : "Router") +
                                              " [" + routerId + "] -> Unlimited bandwidth, no tunnels"
-                                             + "\n* Assessment: a probable botnet participant");
+                                             + "\n* Assessment: probable botnet participant");
                 _banLogger.logBan(h, ipPort, "XG " + (isFF ? "Floodfill" : "Router") + " (probable botnet participant)", 60*60*1000L, routerInfo);
                 _context.banlist().banlistRouter(h, "XG " + (isFF ? "Floodfill" : "Router"), null, null, _context.clock().now() + 60*60*1000);
             }

@@ -443,7 +443,7 @@ public abstract class BuildRequestor {
                 return paired;
             }
             if (log.shouldInfo()) {
-                log.info("Client SessionKeyManager unavailable for garlic reply -> Cannot build: " + cfg.toShortString());
+                log.info("Build failed" + cfg.toShortName() + " -> Client SessionKeyManager unavailable");
             }
             return null;
         }
@@ -456,7 +456,8 @@ public abstract class BuildRequestor {
             : mgr.selectInboundExploratoryTunnel(farEnd);
         if (expl != null) {
             if (log.shouldInfo()) {
-                log.info("Exploratory bootstrap reply tunnel for " + cfg.toShortString() + ": " + expl);
+                log.info("Reply via exploratory tunnel" + cfg.toShortName() +
+                         " -> Pool has no tunnel yet");
             }
             return expl;
         }
