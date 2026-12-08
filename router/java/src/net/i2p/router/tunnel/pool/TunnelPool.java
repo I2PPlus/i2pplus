@@ -3805,9 +3805,10 @@ public class TunnelPool {
      * Schedule early expiry for the least lease-material GOOD tunnels while a
      * lease surge is active.
      * <p>Counts tunnels with at least {@link #LEASE_MIN_REMAINING_MS} of life
-     * left -- the same bar {@code selectLeaseTunnels} applies -- and prunes the
-     * soonest-expiring offenders until that many advertiseable tunnels remain, or
-     * there is nothing left to give. A tunnel that is carrying client data, or
+     * left -- the same bar {@link #leaseRejection(TunnelInfo, boolean, long)}
+     * applies when the mint passes that floor as {@code expireAfter} -- and prunes
+     * the soonest-expiring offenders until that many advertiseable tunnels remain,
+     * or there is nothing left to give. A tunnel that is carrying client data, or
      * that the published LeaseSet still names, is never pruned unless it is
      * genuinely out of service: evicting one to gain a fresher replacement would
      * trade a live data path for LeaseSet lifetime, which is the worse failure.
@@ -3882,7 +3883,8 @@ public class TunnelPool {
 
     /**
      * How many tunnels could still be advertised right now, on the same bar
-     * {@code selectLeaseTunnels} applies, matching the wording of the sibling prune path.
+     * {@link #leaseRejection(TunnelInfo, boolean, long)} applies, matching the
+     * wording of the sibling prune path.
      *
      * @param tunnels the pool's tunnels
      * @param toRemove already-scheduled prunes, excluded
