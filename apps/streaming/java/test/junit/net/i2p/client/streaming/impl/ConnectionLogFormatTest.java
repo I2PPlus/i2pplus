@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * The entries a blocking connect writes as it goes. The old ones led with the
@@ -71,8 +72,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void rotationEntryStatesTheBudgetLeft() {
-        assertEquals("[abcdefgh] -> SYN not ACKed after 3 sends, " +
-                     "rotating outbound tunnel * Budget left: 6s",
+        assertEquals("[abcdefgh] -> Rotating the outbound tunnel"
+                     + "\n* Reason: SYN unanswered * Sends: 3 * Budget left: 6s",
                      Connection.synRotationLine("[abcdefgh]", false, 3, 6000L));
     }
 
@@ -83,8 +84,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void rotationEntryNamesTheSynAckOnAnInboundConnection() {
-        assertEquals("[abcdefgh] -> SYN-ACK not ACKed after 2 sends, " +
-                     "rotating outbound tunnel * Budget left: 60s",
+        assertEquals("[abcdefgh] -> Rotating the outbound tunnel"
+                     + "\n* Reason: SYN-ACK unanswered * Sends: 2 * Budget left: 60s",
                      Connection.synRotationLine("[abcdefgh]", true, 2, 60000L));
     }
 
@@ -127,9 +128,25 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void stallEntryStatesTheStallAndTheRotation() {
-        assertEquals("[abcdefgh] -> No forward ACK progress for 30s" +
-                     " across 16 retransmits, rotating outbound tunnel",
+        assertEquals("[abcdefgh] -> Rotating the outbound tunnel"
+                     + "\n* Reason: no forward ACK progress * Age: 30s * Retransmits: 16",
                      Connection.stallRotationLine("[abcdefgh]", 30000L, 16));
+    }
+
+    /**
+     * The rotation rows are throttled tallies, so the repeat count rides the row
+     * as well - with a real connection label and a "(1/1000 shown)" tail, every
+     * emitted line still has to stay inside the guide's width.
+     */
+    @Test
+    public void rotationEntriesStayInsideTheLogWidth() {
+        String label = "From: [abcdefgh] * To: [ijklmno]";
+        for (String line : Connection.synRotationLine(label, true, 12, 4000L).split("\n")) {
+            assertTrue("[" + line.length() + " " + line + "]", line.length() <= 100);
+        }
+        for (String line : Connection.stallRotationLine(label, 185000L, 999).split("\n")) {
+            assertTrue("[" + line.length() + " " + line + "]", line.length() <= 100);
+        }
     }
 
     /**
@@ -139,8 +156,8 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void stallEntryFormatsTheRunLengthInItsOwnUnits() {
-        assertEquals("[abcdefgh] -> No forward ACK progress for 3m" +
-                     " across 24 retransmits, rotating outbound tunnel",
+        assertEquals("[abcdefgh] -> Rotating the outbound tunnel"
+                     + "\n* Reason: no forward ACK progress * Age: 3m * Retransmits: 24",
                      Connection.stallRotationLine("[abcdefgh]", 185000L, 24));
     }
 

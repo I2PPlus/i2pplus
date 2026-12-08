@@ -6428,9 +6428,9 @@ class Connection {
      */
     static String synRotationLine(String label, boolean inbound, int sends, long roomMs) {
         String packet = inbound ? "SYN-ACK" : "SYN";
-        return label + " -> " + packet + " not ACKed after " + sends +
-               " sends, rotating outbound tunnel" +
-               " * Budget left: " + DataHelper.formatDuration(roomMs);
+        return label + " -> Rotating the outbound tunnel"
+               + "\n* Reason: " + packet + " unanswered * Sends: " + sends
+               + " * Budget left: " + DataHelper.formatDuration(roomMs);
     }
 
     /**
@@ -6446,8 +6446,9 @@ class Connection {
      * @since 0.9.72+
      */
     static String stallRotationLine(String label, long ageMs, int firings) {
-        return label + " -> No forward ACK progress for " + DataHelper.formatDuration(ageMs) +
-               " across " + firings + " retransmits, rotating outbound tunnel";
+        return label + " -> Rotating the outbound tunnel"
+               + "\n* Reason: no forward ACK progress * Age: " + DataHelper.formatDuration(ageMs)
+               + " * Retransmits: " + firings;
     }
 
     /**
