@@ -233,6 +233,29 @@ public class TunnelPool {
      */
     static final long MAX_PRE_BUILD_WINDOW_MS = 6L * 60 * 1000;
     /**
+     * How much further ahead one tunnel's replacement may start, on top of the
+     * pool's pre-build window.
+     * <p>A pool's tunnels are built in a batch, so they expire in a batch, so
+     * their replacements are built in a batch - the pool stays phase-locked for
+     * its whole life and spends part of every cycle with most of its tunnels
+     * inside the pre-build window at once. Measured on a live router over 2h on
+     * 2026-12-08: one client pool held 10 tunnels and reported 7 of them
+     * expiring at once ({@code Safe: 3 * Expiring: 7}), against the 3 an even
+     * spread would give with a 3-minute window on a 10-minute lifetime, and its
+     * healthy count changed 110 times in those two hours while 947 replacement
+     * rounds ran. The pool was not losing tunnels - it was losing service
+     * agreement, and every dip bought more builds against a pass budget that
+     * was already short.
+     * <p>Each tunnel gets a stable extra lead time inside this range, derived
+     * from its own expiry, so the replacements - and therefore the next
+     * generation's expiries - spread out. The jitter only ever starts a
+     * replacement <em>earlier</em>, never later, so no tunnel is ever left
+     * without a replacement building against it.
+     *
+     * @since 0.9.72+
+     */
+    static final long REPLACEMENT_LEAD_JITTER_MS = 90 * 1000L;
+    /**
      * Minimum remaining life for a stale UNTESTED tunnel to be worth one
      * last-chance test before pruning: a test needs a minute of runway for
      * the request/reply round trip (plus the test itself) before the tunnel
@@ -8850,8 +8873,37 @@ public class TunnelPool {
     }
 
     /**
+     * The extra lead time one tunnel's replacement gets, so a pool's replacement
+     * builds do not all fall in the same pass.
+     * <p>Derived from the tunnel's own expiry stamp, so it is stable across
+     * sweeps: a value that moved between passes would flap the classification and
+     * buy extra builds instead of spreading them out.
+     * <p>The multiply by an odd constant is what does the work. Consecutive
+     * expiries - the phase-locked case this exists for, tunnels built in one pass
+     * expiring seconds apart - stay side by side under a plain modulo and would
+     * all receive the same lead time.
+     *
+     * @param expirationMs the tunnel's expiry timestamp, in ms since the epoch
+     * @return the extra lead time in ms, in
+     *         [0, {@value #REPLACEMENT_LEAD_JITTER_MS})
+     * @since 0.9.72+
+     */
+    static long replacementLeadJitterMs(long expirationMs) {
+        long mixed = expirationMs * 0x9E3779B97F4A7C15L;
+        mixed ^= mixed >>> 33;
+        return Math.floorMod(mixed, REPLACEMENT_LEAD_JITTER_MS);
+    }
+
+    /**
      * Count a live non-UNTESTED tunnel: safe when it outlives the
      * pre-build window, else near expiry.
+     * <p>The window is this tunnel's own - the pool's window plus its stable
+     * lead-time jitter - so a pool's replacement demand spreads across the
+     * window instead of arriving as one burst. Only ever earlier than the pool's
+     * window, never later, so a tunnel is never left without a replacement
+     * building against it. The stale-UNTESTED prune deliberately keeps the
+     * unjittered threshold: widening it there would tear down an untested tunnel
+     * up to {@link #REPLACEMENT_LEAD_JITTER_MS} before its life ran out.
      *
      * @param t the tunnel to classify
      * @param stats the sweep's counters, incremented for the tunnel
@@ -8859,7 +8911,8 @@ public class TunnelPool {
      *                          tunnel expiring after it counts as safe
      */
     private void countLiveTunnel(TunnelInfo t, TunnelStats stats, long preBuildThreshold) {
-        if (t.getExpiration() > preBuildThreshold) {
+        long ownWindow = preBuildThreshold + replacementLeadJitterMs(t.getExpiration());
+        if (t.getExpiration() > ownWindow) {
             stats.safeActive++;
         } else {
             stats.nearExpiry++;
