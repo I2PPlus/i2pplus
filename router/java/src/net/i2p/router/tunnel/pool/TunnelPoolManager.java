@@ -3,6 +3,7 @@ package net.i2p.router.tunnel.pool;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -124,6 +125,28 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     private static final long REFRESH_DELAY_AFTER_REMOVAL = 15*1000L; // wait for new tunnels to build
     /** Largest client share ratio accepted. */
     private static final double MAX_SHARE_RATIO = 100000d;
+
+    /**
+     * How long the cached set of our own tunnels' hop peers stays usable. The set is
+     * consulted for every build request we drop, and rebuilt only when it ages out, so
+     * the walk over the pools costs one pass per interval rather than one per request.
+     * A peer that stops being a hop stays protected for at most this long, which costs
+     * nothing: the advice being withheld is advisory, it only shortens an idle timeout.
+     *
+     * @since 0.9.72+
+     */
+    static final long OUR_HOPS_CACHE_MS = 5 * 1000L;
+
+    /**
+     * The hop peers of our own tunnels, as of the last rebuild. Replaced wholesale
+     * rather than mutated, so a reader never sees a half-built set.
+     *
+     * @since 0.9.72+
+     */
+    private volatile Set<Hash> _ourHops = Collections.emptySet();
+
+    /** When {@link #_ourHops} was last built, in ms since the epoch. */
+    private volatile long _ourHopsBuilt;
 
     /**
      * Delay before removing pools after client disconnect.
@@ -1863,6 +1886,88 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         out.addAll(_clientOutboundPools.values());
         out.add(_inboundExploratory);
         out.add(_outboundExploratory);
+    }
+
+    /**
+     * Whether this peer is a hop in one of our own tunnels right now.
+     * <p>A build request we drop ends with advice to the transport that it may drop its
+     * session to the peer that asked, and the transport acts on that advice within ten
+     * seconds for a session that has carried two messages or fewer. When that peer also
+     * carries one of our tunnels, the session we have just agreed to lose is the one we
+     * need: measured on a live router over 92 min on 2026-12-08, 260 tunnels were
+     * excluded from their pool's health counts because this router had closed the
+     * session to the local hop, against 90 where the peer itself was gone, and the
+     * transport closed 2,729 idle sessions in that window. A low-traffic client tunnel -
+     * an IRC pool is the standing example - is the connection the transport closes
+     * first, and the pool has no way to re-establish a session once it is gone, only to
+     * wait the tunnel out and pay for a replacement build.
+     *
+     * @param peer the peer to test, null is never a hop
+     * @return true if one of our own tunnels uses this peer as one of its hops
+     * @since 0.9.72+
+     */
+    public boolean isOurTunnelHop(Hash peer) {
+        if (peer == null) {return false;}
+        long now = _context.clock().now();
+        if (shouldRebuildHops(_ourHopsBuilt, now, OUR_HOPS_CACHE_MS)) {
+            rebuildHopSet(now);
+        }
+        return _ourHops.contains(peer);
+    }
+
+    /**
+     * Pure decision: has the cached hop set aged out?
+     * <p>A step backwards in the clock rebuilds as well as a step forwards. Comparing
+     * only elapsed time would keep a stale set in place until the clock caught up, and
+     * the router adjusts its clock while it runs.
+     *
+     * @param builtAt when the set was last built, in ms since the epoch
+     * @param now the current time in ms
+     * @param ttlMs how long a built set stays usable, in ms
+     * @return true if the set must be rebuilt before it is read
+     * @since 0.9.72+
+     */
+    static boolean shouldRebuildHops(long builtAt, long now, long ttlMs) {
+        return now < builtAt || now - builtAt >= ttlMs;
+    }
+
+    /**
+     * Rebuild the hop set from every pool's tunnels as they are right now.
+     * <p>Two threads may rebuild at once and both results are valid, so no lock is
+     * taken on a path that runs while build requests are being dropped. The set is
+     * stored before the timestamp, so a reader that sees a fresh timestamp always sees
+     * a fresh set.
+     *
+     * @param now the current time in ms, recorded as this build's time
+     */
+    private void rebuildHopSet(long now) {
+        Set<Hash> hops = new HashSet<>(128);
+        List<TunnelPool> pools = new ArrayList<>(8);
+        listPools(pools);
+        for (TunnelPool pool : pools) {
+            addTunnelHops(hops, pool.listTunnels());
+        }
+        _ourHops = hops;
+        _ourHopsBuilt = now;
+    }
+
+    /**
+     * Add every hop of every tunnel to the set.
+     * <p>Every hop rather than only the one next to us: the transport closes a session
+     * to any peer, and a tunnel is unusable once the session to any of its hops is gone.
+     *
+     * @param out the set to add to, left untouched for an empty list
+     * @param tunnels the tunnels to walk, each one's hop count read from the tunnel
+     * @since 0.9.72+
+     */
+    static void addTunnelHops(Set<Hash> out, List<TunnelInfo> tunnels) {
+        for (TunnelInfo t : tunnels) {
+            int len = t.getLength();
+            for (int i = 0; i < len; i++) {
+                Hash h = t.getPeer(i);
+                if (h != null) {out.add(h);}
+            }
+        }
     }
 
     /**

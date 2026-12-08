@@ -880,6 +880,17 @@ public class BuildHandler implements Runnable {
     static final String STAT_CONGESTION_DROP_RECENT_VERSION = "tunnel.dropTunnelFromCongestionCapabilityRecentVersion";
 
     /**
+     * Stat name for a build request we dropped without offering the transport the
+     * chance to end its session to the requester, because that peer carries one of
+     * our own tunnels. Without this counter the withholding is invisible: the drops
+     * it sits inside are already counted, and the sessions it saves never show up -
+     * only the tunnels that would have died with them would have.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_MAY_DISCONNECT_HELD = "tunnel.buildMayDisconnectHeld";
+
+    /**
      * Formats a tunnel's allocated bandwidth for the join log line. The decimal
      * separator is ROOT's, not the JVM default locale's - a comma would break
      * the {@code key: value} form of the line the log is written in.
@@ -946,6 +957,9 @@ public class BuildHandler implements Runnable {
         // for, and the peer hash is in the WARN line beside it.
         stats.createRequiredRateStat(STAT_CONGESTION_DROP, "Dropped tunnel build (local congestion capability)", "Tunnels [Participating]", RATES);
         stats.createRequiredRateStat(STAT_CONGESTION_DROP_RECENT_VERSION, "Congestion drop, requester was 0.9.58+ (should honour the cap)", "Tunnels [Participating]", RATES);
+        stats.createRequiredRateStat(STAT_MAY_DISCONNECT_HELD,
+                                     "Dropped build kept its session - the peer carries one of our tunnels",
+                                     "Tunnels [Participating]", RATES);
         // Removed: tunnel.handleRemaining (the loop it described is gone). It was never emitted, so it read as an
         // absent stat rather than a zero one, and every graph, Tuner rule and health
         // check that referenced it silently no-oped. Nothing here ever measured.
@@ -1424,6 +1438,39 @@ public class BuildHandler implements Runnable {
     }
 
     /**
+     * Offer the transport the chance to end its session to this peer, unless the peer
+     * carries one of our own tunnels.
+     * <p>Every call site below is a build request we are dropping, so the build
+     * handshake no longer needs the session. It does not follow that the session is
+     * worth shedding: the same peer very often also carries one of our tunnels, and for
+     * a session that has carried two messages or fewer the transport acts on this advice
+     * inside ten seconds. The tunnel then has no session to a hop, and its pool can
+     * neither use it nor put the session back - it can only wait the tunnel out and pay
+     * for a replacement build. See {@link TunnelPoolManager#isOurTunnelHop}, which holds
+     * the peer set this withholds against.
+     *
+     * <p>The guard covers the hostile-request sites too, where the peer is banned in the
+     * same breath. The ban is what keeps that peer out; a banlist entry does not depend
+     * on the session ending, and a peer carrying one of our tunnels is not worth losing
+     * the tunnel for.
+     *
+     * @param from the peer that sent the request or reply we dropped, null ignored
+     * @since 0.9.72+
+     */
+    private void mayDisconnectUnlessOurHop(Hash from) {
+        if (from == null) {return;}
+        if (_manager.isOurTunnelHop(from)) {
+            _context.statManager().addRateData(STAT_MAY_DISCONNECT_HELD, 1);
+            if (_log.shouldDebug()) {
+                _log.debug("Dropped the build request but kept the session to [" + from.toShortBase64() +
+                           "] -> A hop in one of our tunnels");
+            }
+            return;
+        }
+        _context.commSystem().mayDisconnect(from);
+    }
+
+    /**
      * Decrypt the request, lookup the RI locally,
      * and call {@link #handleReq(RouterInfo, BuildMessageState, BuildRequestRecord, Hash)} if found or queue a lookup job.
      *
@@ -1441,7 +1488,7 @@ public class BuildHandler implements Runnable {
             if (_log.shouldWarn()) {
                 _log.warn("Dropping Tunnel Request -> Previous peer [" + from.toShortBase64() + "] is banned");
             }
-            _context.commSystem().mayDisconnect(from);
+            mayDisconnectUnlessOurHop(from);
             return -1;
         }
         // get our own RouterInfo
@@ -1476,7 +1523,7 @@ public class BuildHandler implements Runnable {
                            " -> Received " + timeSinceReceived + "ms ago");
             }
             _context.statManager().addRateData("tunnel.dropLoadDelay", timeSinceReceived);
-            if (from != null) {_context.commSystem().mayDisconnect(from);}
+            mayDisconnectUnlessOurHop(from);
             return -1;
         }
         // ok, this is not our own tunnel, so we need to do some heavy lifting
@@ -1493,7 +1540,7 @@ public class BuildHandler implements Runnable {
         if (req == null) {
             _context.statManager().addRateData("tunnel.dropDecryptFail", 1);
             if (from != null) {
-                _context.commSystem().mayDisconnect(from);
+                mayDisconnectUnlessOurHop(from);
                 // no records matched, or the decryption failed. bah
                 if (_log.shouldInfo()) {
                     _log.info("Request could not be decrypted -> Dropping the build" +
@@ -1506,7 +1553,7 @@ public class BuildHandler implements Runnable {
 
         Hash nextPeer = req.readNextIdentity();
         if (nextPeer == null) {
-            if (from != null) {_context.commSystem().mayDisconnect(from);}
+            mayDisconnectUnlessOurHop(from);
             return -1;
         }
         if (_context.banlist().isBanlisted(nextPeer)) {
@@ -1537,7 +1584,7 @@ public class BuildHandler implements Runnable {
                 }
             }
             countNextHopOutcome(NEXT_HOP_DROPPED, _log, _context.clock().now());
-            if (from != null) {_context.commSystem().mayDisconnect(from);}
+            mayDisconnectUnlessOurHop(from);
             return -1;
         }
 
@@ -2000,7 +2047,7 @@ public class BuildHandler implements Runnable {
         if (isInGW && isOutEnd) {
             _context.statManager().addRateData("tunnel.rejectHostile", 1);
             if (from != null) {
-                _context.commSystem().mayDisconnect(from);
+                mayDisconnectUnlessOurHop(from);
                 _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (Inbound Gateway & Outbound Endpoint)", bantime);
                 _context.banlist().banlistRouter(from, "Hostile Tunnel Request (Inbound Gateway & Outbound Endpoint)", null, null, System.currentTimeMillis() + bantime);
                 if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (Inbound Gateway & Outbound Endpoint)");}
@@ -2010,7 +2057,7 @@ public class BuildHandler implements Runnable {
         if (ourId <= 0 || ourId > TunnelId.MAX_ID_VALUE || nextId <= 0 || nextId > TunnelId.MAX_ID_VALUE) {
             _context.statManager().addRateData("tunnel.rejectHostile", 1);
             if (from != null) {
-                _context.commSystem().mayDisconnect(from);
+                mayDisconnectUnlessOurHop(from);
                 _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (BAD Tunnel ID)", bantime);
                 _context.banlist().banlistRouter(from, "Hostile Tunnel Request (BAD Tunnel ID)", null, null, System.currentTimeMillis() + bantime);
                 if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (BAD TunnelID)");}
@@ -2024,7 +2071,7 @@ public class BuildHandler implements Runnable {
             // No way to recognize if we are every other hop, but see below
             // old i2pd
             if (from != null) {
-                _context.commSystem().mayDisconnect(from);
+                mayDisconnectUnlessOurHop(from);
                 _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (double hop)", bantime);
                 _context.banlist().banlistRouter(from, "Hostile Tunnel Request (double hop)", null, null, System.currentTimeMillis() + bantime);
                 _log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (We are 2 hops in a row!)");
@@ -2038,7 +2085,7 @@ public class BuildHandler implements Runnable {
             if (from == null || _context.routerHash().equals(from)) {
                 _context.statManager().addRateData("tunnel.rejectHostile", 1);
                 if (from != null) {
-                    _context.commSystem().mayDisconnect(from);
+                    mayDisconnectUnlessOurHop(from);
                     _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (previous hop)", bantime);
                     _context.banlist().banlistRouter(from, "Hostile Tunnel Request (previous hop)", null, null, System.currentTimeMillis() + bantime);
                     if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (We are the previous hop!)");}
@@ -2053,7 +2100,7 @@ public class BuildHandler implements Runnable {
                 // i2pd does this
                 _context.statManager().addRateData("tunnel.rejectHostile", 1);
                 if (from != null) {
-                    _context.commSystem().mayDisconnect(from);
+                    mayDisconnectUnlessOurHop(from);
                     _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (duplicate hops)", bantime);
                     _context.banlist().banlistRouter(from, "Hostile Tunnel Request (duplicate hops)", null, null, System.currentTimeMillis() + bantime);
                     if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (duplicate hops in chain)");}
@@ -2085,7 +2132,7 @@ public class BuildHandler implements Runnable {
                 _log.warn("Dropping HOSTILE Tunnel Request -> Too old, a possible replay attack * Age: " + DataHelper.formatDuration(timeDiff) + req);
             }
             if (from != null) {
-                _context.commSystem().mayDisconnect(from);
+                mayDisconnectUnlessOurHop(from);
                 _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (possible replay attack)", bantime);
                 _context.banlist().banlistRouter(from, "Hostile Tunnel Request (possible replay attack)", null, null, System.currentTimeMillis() + bantime);
                 if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (too old, replay attack?)");}
@@ -2098,7 +2145,7 @@ public class BuildHandler implements Runnable {
                 _log.warn("Dropping HOSTILE Tunnel Request -> Too far in future " + DataHelper.formatDuration(0 - timeDiff) + req);
             }
             if (from != null) {
-                _context.commSystem().mayDisconnect(from);
+                mayDisconnectUnlessOurHop(from);
                 _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (too far in future)", bantime);
                 _context.banlist().banlistRouter(from, "Hostile Tunnel Request (too far in future)", null, null, System.currentTimeMillis() + bantime);
                 if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (too far in future)");}
@@ -2262,7 +2309,7 @@ public class BuildHandler implements Runnable {
             if (rejectStat != null)
                 _context.statManager().addRateData(rejectStat, 1);
             _context.messageHistory().tunnelRejected(from, new TunnelId(ourId), nextPeer, Integer.toString(response));
-            if (from != null) {_context.commSystem().mayDisconnect(from);}
+            mayDisconnectUnlessOurHop(from);
             // Connection congestion control:
             // If we rejected the request, are near our conn limits, and aren't connected to the next hop,
             // just drop it.
@@ -2275,7 +2322,7 @@ public class BuildHandler implements Runnable {
                 if (shouldLog) {_log.warn("Dropping Tunnel Request -> Congestion control enabled (close to our limit)" + req);}
                 return;
             }
-        } else if (isInGW && from != null) {_context.commSystem().mayDisconnect(from);} // we're the start of the tunnel, no use staying connected
+        } else if (isInGW && from != null) {mayDisconnectUnlessOurHop(from);} // we're the start of the tunnel, no use staying connected
         if (_log.shouldDebug()) {
             _log.debug("Responding to MsgID " + state.msg.getUniqueId() +
                        (recvDelay >= 1 ? " after " + recvDelay + "ms" : "") +
