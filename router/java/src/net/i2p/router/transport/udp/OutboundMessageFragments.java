@@ -627,6 +627,13 @@ class OutboundMessageFragments {
                         // Only the clamp matters when scheduling retransmits, so
                         // track it beside the raw estimate instead of only in it.
                         _context.statManager().addRateData("udp.avgEffectiveRTO", agg[3]);
+                        // The ceiling is global and the peer latencies are not, so a
+                        // ceiling tuned to the average parks below the slow peers and
+                        // turns their healthy sends into apparent losses. Record where
+                        // the slowest peer's own estimate sits and how many peers the
+                        // ceiling is holding under it.
+                        _context.statManager().addRateData("udp.worstRTOEstimate", agg[4]);
+                        _context.statManager().addRateData("udp.rtoClamped", agg[5]);
                     }
                 }
             }

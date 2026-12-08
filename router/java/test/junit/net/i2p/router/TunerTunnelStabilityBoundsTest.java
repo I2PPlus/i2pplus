@@ -125,6 +125,32 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
+     * The floor the Tuner holds a retransmit ceiling at is the higher of the
+     * router-average RTT with headroom and the slowest peer's own estimate, so
+     * the slow tail wins on a router whose average is fast, and the average still
+     * governs when no peer is slow.
+     */
+    @Test
+    public void rtoCeilingFloorTakesTheHigherOfAverageAndTail() {
+        assertEquals("a 117ms average must not park the ceiling under a 6s peer",
+                     6000, Tuner.rtoCeilingFloorMs(117, 6000));
+        assertEquals(1500, Tuner.rtoCeilingFloorMs(1000, 900));
+    }
+
+    /**
+     * A stat with no events reads as NaN and a peer set with no RTT samples
+     * reports 0. Neither is evidence that the ceiling may sit at zero, so an
+     * unusable input contributes nothing instead of pulling the floor down.
+     */
+    @Test
+    public void unusableRtoInputsContributeNothing() {
+        assertEquals(0, Tuner.rtoCeilingFloorMs(Double.NaN, Double.NaN));
+        assertEquals(0, Tuner.rtoCeilingFloorMs(Double.NaN, 0));
+        assertEquals(1500, Tuner.rtoCeilingFloorMs(1000, Double.NaN));
+        assertEquals(1500, Tuner.rtoCeilingFloorMs(1000, -5));
+    }
+
+    /**
      * A band whose floor is above its ceiling is reset to the code defaults by
      * {@code refreshRanges()}, which throws away whatever the Tuner had settled
      * on, so every band here has to be a band.

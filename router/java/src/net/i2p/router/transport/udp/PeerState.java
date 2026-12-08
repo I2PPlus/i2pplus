@@ -318,12 +318,17 @@ public class PeerState {
      * Called periodically from {@link OutboundMessageFragments}.
      *
      * @param peers collection of active peer states
-     * @return array: [avgSendWindow, avgRTO, avgConcurrentMsgs, avgEffectiveRTO],
-     *         or null if no peers. Index 1 is the raw per-peer estimate (the
-     *         historical series, unchanged for existing readers); index 3 is
-     *         the clamped [MIN_RTO, MAX_RTO] value each peer actually uses to
-     *         schedule retransmits, so the two can be compared.
-     * @since 0.9.70+; index 3 added 0.9.71+
+     * @return array: [avgSendWindow, avgRTO, avgConcurrentMsgs, avgEffectiveRTO,
+     *         worstRTOEstimate, clampedPeers], or null if no peers. Index 1 is
+     *         the raw per-peer estimate (the historical series, unchanged for
+     *         existing readers); index 3 is the clamped [MIN_RTO, MAX_RTO] value
+     *         each peer actually uses to schedule retransmits, so the two can be
+     *         compared. Index 4 is the highest RFC 2988 estimate anywhere in the
+     *         set, before the ceiling, and index 5 counts the peers that ceiling
+     *         is holding down - peers whose retransmit timer is shorter than
+     *         their own RTT, so a send to them looks lost before its ACK can
+     *         return. Both tell a tuner whether its ceiling bites.
+     * @since 0.9.70+; index 3 added 0.9.71+; indices 4 and 5 added 0.9.72+
      */
     public static long[] getAggregateStats(Collection<PeerState> peers) {
         if (peers == null || peers.isEmpty()) { return null; }
@@ -331,6 +336,8 @@ public class PeerState {
         long totalRTO = 0;
         long totalConcurrent = 0;
         long totalEffectiveRTO = 0;
+        long worstEstimate = 0;
+        int clamped = 0;
         int count = 0;
         for (PeerState ps : peers) {
             if (ps._dead) { continue; }
@@ -338,6 +345,9 @@ public class PeerState {
             totalRTO += ps._rto;
             totalEffectiveRTO += ps.getRTO();
             totalConcurrent += ps._concurrentMessagesAllowed;
+            int estimate = rtoEstimate(ps._rtt, ps._rttDeviation);
+            if (estimate > worstEstimate) { worstEstimate = estimate; }
+            if (estimate > MAX_RTO) { clamped++; }
             count++;
         }
         if (count == 0) { return null; }
@@ -345,8 +355,28 @@ public class PeerState {
             totalSendWindow / count,
             totalRTO / count,
             totalConcurrent / count,
-            totalEffectiveRTO / count
+            totalEffectiveRTO / count,
+            worstEstimate,
+            clamped
         };
+    }
+
+    /**
+     * The retransmit estimate one peer's own latency samples produce, before any
+     * global ceiling - the smoothed RTT plus four deviations, the RFC 2988 K = 4
+     * rule {@link #recalculateTimeouts} applies. Unlike {@code _rto}, which is
+     * stored already clamped, this is the number the ceiling is compared against,
+     * so it is the only way to see whether the ceiling sits below a peer's latency.
+     *
+     * @param rtt the smoothed RTT in ms, {@code <= 0} while the peer has no sample
+     * @param rttDeviation the RTT variance estimate in ms
+     * @return the un-clamped estimate in ms, or 0 when the peer has no RTT sample
+     * @since 0.9.72+
+     */
+    static int rtoEstimate(int rtt, int rttDeviation) {
+        if (rtt <= 0) { return 0; }
+        long est = (long) rtt + ((long) rttDeviation << 2);
+        return est > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) est;
     }
 
     /**

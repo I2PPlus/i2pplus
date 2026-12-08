@@ -271,6 +271,29 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return floor > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.round(floor);
     }
 
+    /**
+     * Floor for a retransmit ceiling - the slowest peer's own retransmit estimate
+     * and the router-average confirm RTT with headroom, whichever is higher. A
+     * ceiling is global and peer latencies are not, so a value tuned to the
+     * average parks under the slow tail: every send to those peers expires its
+     * retransmit timer before the ACK returns, collapsing the send window to one
+     * MTU over and over on a path that is not lossy at all. The average cannot
+     * see that tail; the worst per-peer estimate can.
+     *
+     * @param observedRtt the router-average confirm RTT in ms, NaN when no events
+     * @param worstEstimate the highest per-peer retransmit estimate in ms,
+     *                      {@code <= 0} or NaN when no peer has an RTT sample
+     * @return the floor in ms, or 0 when neither input is usable
+     * @since 0.9.72+
+     */
+    static int rtoCeilingFloorMs(double observedRtt, double worstEstimate) {
+        int fromAverage = rttFloorMs(observedRtt, 1.5);
+        if (Double.isNaN(worstEstimate) || worstEstimate <= 0) { return fromAverage; }
+        int fromTail = worstEstimate > Integer.MAX_VALUE ? Integer.MAX_VALUE
+                                                         : (int) Math.round(worstEstimate);
+        return Math.max(fromAverage, fromTail);
+    }
+
     /** Stat prefix for per-stage CPU usage (pct of one core, 100 = full core). */
     static final String STAGE_STAT_PREFIX = "tuner.stageCpu.";
 
@@ -13502,7 +13525,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Lower = fail peers faster, higher = tolerates longer outages.
      * Primary signal: {@code udp.sendConfirmTime} (RTT) and {@code udp.sendExpired} (timeout failures).
      * Cross-refs: {@code udp.avgSendWindow} (CWIN), {@code udp.congestionOccurred} (congestion events),
-     * {@code udp.congestedRTO} (RTO inflation during congestion).
+     * {@code udp.congestedRTO} (RTO inflation during congestion),
+     * {@code udp.worstRTOEstimate} and {@code udp.rtoClamped} (the slow-peer tail).
+     * <p>The ceiling is global and peer latencies are not, so the ladder may not
+     * drive it from the router-average confirm RTT alone: that average was 117ms
+     * on a live router while individual peers ran seconds, and a ceiling parked at
+     * the ladder's floor of 3s retransmits to those peers before their ACKs
+     * return. {@link #rttFloor} therefore also holds the value at the slowest
+     * peer's own estimate.
      *
      * @since 0.9.70+
      */
@@ -13533,15 +13563,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * One and a half peer-confirm RTTs — a peer whose confirmations take
-         * {@code n} ms cannot have its retransmit ceiling parked below {@code n}.
+         * One and a half peer-confirm RTTs, or the slowest peer's own retransmit
+         * estimate if that is higher — a peer whose confirmations take {@code n} ms
+         * cannot have its retransmit ceiling parked below {@code n}, and neither can
+         * a peer whose latency samples already produce an estimate of {@code n}.
          *
-         * @param ctx the router context to read the RTT stat from
-         * @return the floor in ms, 0 while {@code udp.sendConfirmTime} has no events
+         * @param ctx the router context to read the RTT stats from
+         * @return the floor in ms, 0 while neither stat has events
          */
         @Override
         protected int rttFloor(RouterContext ctx) {
-            return rttFloorMs(getAdditionalStat(ctx, _statName), 1.5);
+            return rtoCeilingFloorMs(getAdditionalStat(ctx, _statName),
+                                     getAdditionalStat(ctx, "udp.worstRTOEstimate"));
         }
 
         protected int computeTarget(double observed) {
