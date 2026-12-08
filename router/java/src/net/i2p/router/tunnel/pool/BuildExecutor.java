@@ -974,15 +974,21 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_SLOTS = "tunnel.buildPassSlots";
 
     /**
-     * Stat name for the pools that asked for a build in a pass and were left with
-     * no slot. Measured live on 2026-12-03 the dispatch loop queued 215 pools per
-     * pass against 3 slots, so the per-iteration cap and not the concurrency
-     * ceiling is the throughput limit - and that cap is only worth changing once
-     * its cost is a number rather than an estimate.
+     * Stat name for the build requests a dispatch pass queued and then left with
+     * no slot.
+     * <p>Requests, not pools: {@link #calculatePairedBuilds} adds a pool to the
+     * wanted list once per build it wants, so one pool short of six tunnels in both
+     * directions is twelve entries. Measured live over 74 min on 2026-12-08 the
+     * pass queued 272 entries per pass against 3 slots while holding 20 pools -
+     * read as pools, that number says 272 pools want a build and sends the reader
+     * after a pool-count bug that does not exist. The pool count is a separate
+     * number, printed beside it in the DEBUG row.
+     * <p>Named {@code buildPassStarvedPools} until this measurement; the name was
+     * the error, not the count.
      *
      * @since 0.9.72+
      */
-    static final String STAT_PASS_STARVED = "tunnel.buildPassStarvedPools";
+    static final String STAT_PASS_STARVED = "tunnel.buildPassStarvedBuilds";
 
     /**
      * Check if full statistics are enabled.
@@ -1134,7 +1140,7 @@ public class BuildExecutor implements Runnable {
         // throughput ceiling for the whole tunnel subsystem, and nothing recorded
         // the demand beside it: the row carrying both is DEBUG-only here.
         stats.createRequiredRateStat(STAT_PASS_SLOTS, "Build slots one dispatch pass could spend", "Tunnels", RATES);
-        stats.createRequiredRateStat(STAT_PASS_STARVED, "Pools that asked for a build and got no slot", "Tunnels", RATES);
+        stats.createRequiredRateStat(STAT_PASS_STARVED, "Build requests queued by a dispatch pass that got no slot", "Tunnels", RATES);
 
         // One counter per recognised bandwidth tier, for the join tally by tier.
         String bwTiers = RouterInfo.BW_CAPABILITY_CHARS; // For each bandwidth tier, create tunnel build agree/reject/expire stats
@@ -1151,25 +1157,42 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Record what one dispatch pass could spend and how many pools asked for it.
+     * Record what one dispatch pass could spend and how much asked for it.
      * <p>The cap is written after every reduction - the concurrency ceiling, the
      * per-iteration cap and the transport backpressure each take a cut - so the
      * sample is the number the pass actually had, not the configured ceiling.
      * Starvation is the difference, floored at zero because a pass with more slots
      * than demand spent nothing on rationing.
      * <p>Written per pass so the cap can be judged against the demand it rationed:
-     * 3 slots against 215 queued pools is a different decision from 3 against 4,
+     * 3 slots against 272 queued builds is a different decision from 3 against 4,
      * and the only row carrying both is DEBUG-only on this router.
      *
      * @param ctx the router context
      * @param slots build slots the pass was allowed to spend, 0 or more
-     * @param demand pools asking for a build when the pass began its allocation
+     * @param demand build requests queued when the pass began its allocation -
+     *               one entry per build wanted, not one per pool
      * @since 0.9.72+
      */
     static void notePassBudget(RouterContext ctx, int slots, int demand) {
         int spend = Math.max(0, slots);
         ctx.statManager().addRateData(STAT_PASS_SLOTS, spend);
         ctx.statManager().addRateData(STAT_PASS_STARVED, Math.max(0, demand - spend));
+    }
+
+    /**
+     * How many pools are behind a wanted-build list.
+     * <p>{@link #calculatePairedBuilds} adds a pool once per build it wants, so the
+     * list's size is a build count and the pool count has to be taken separately -
+     * which is what the DEBUG dispatch row prints beside it, so a reader can tell
+     * "20 pools each short of 13 tunnels" from "272 pools each short of one".
+     *
+     * @param wanted the pools wanting builds, one entry per build wanted, may be
+     *               empty, never null
+     * @return the number of distinct pools named, 0 for an empty list
+     * @since 0.9.72+
+     */
+    static int distinctPools(List<?> wanted) {
+        return (int) wanted.stream().distinct().count();
     }
 
     /**
@@ -3706,8 +3729,9 @@ public class BuildExecutor implements Runnable {
                     synchronized (_currentlyBuilding) {
                         if (!_repoll) {
                             if (_log.shouldDebug()) {
-                                _log.debug("No tunnel to build with (Allowed / Requested: " + allowed + " / " +
-                                           wanted.size() + ") -> Waiting for a moment");
+                                _log.debug("No tunnel to build with -> Waiting for a moment" +
+                                           " * Allowed: " + allowed +
+                                           " * Requested: " + wanted.size() + " builds");
                             }
                             try {
                                 int noTunnelWait = 250 + _context.random().nextInt(250);
@@ -3720,7 +3744,8 @@ public class BuildExecutor implements Runnable {
                 } else {
                     if (_log.shouldDebug()) {
                         _log.debug("DISPATCH branch -> Allowed: " + allowed + " * Wanted: " + wanted.size() +
-                                  " * Building map: " + _currentlyBuildingMap.size());
+                                   " build requests\n* Pools: " + distinctPools(wanted) +
+                                   " * Building map: " + _currentlyBuildingMap.size() + " entries");
                     }
                     notePassBudget(_context, allowed, wanted.size());
                     if (allowed > 0 && !wanted.isEmpty()) {

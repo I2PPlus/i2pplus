@@ -8,6 +8,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.Test;
 
 import net.i2p.router.RouterContext;
@@ -18,10 +22,13 @@ import net.i2p.stat.StatManager;
  * <p>
  * The per-iteration cap is the throughput ceiling for the whole tunnel
  * subsystem, and until now nothing recorded the demand beside it: the only row
- * carrying both numbers is DEBUG-only, and a cap of 3 against 215 queued pools
+ * carrying both numbers is DEBUG-only, and a cap of 3 against 272 queued builds
  * is a different decision from a cap of 3 against 4. These tests pin that the
- * pair is written, that it is registered (an unregistered name is dropped in
- * silence), and that the arithmetic cannot go negative.
+ * pair is written, that it is registered - an unregistered name is dropped in
+ * silence - and that the arithmetic cannot go negative.
+ * <p>The demand is counted in build requests, not pools - a pool short of six
+ * tunnels in each direction queues twelve entries - so the pool count is a
+ * separate number, pinned here too.
  *
  * @since 0.9.72+
  */
@@ -56,15 +63,15 @@ public class BuildExecutorPassBudgetTest {
     }
 
     /**
-     * The measured shape: 3 slots against a queue of 215 pools, so 212 pools
-     * asked for a build this pass and went without.
+     * The measured shape: 3 slots against 272 build requests queued by 20 pools,
+     * so 269 requests asked for a build this pass and went without.
      */
     @Test
     public void demandBeyondTheSlotsIsRecordedAsStarved() {
         StatManager stats = mock(StatManager.class);
-        BuildExecutor.notePassBudget(ctxWithStats(stats), 3, 215);
+        BuildExecutor.notePassBudget(ctxWithStats(stats), 3, 272);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_SLOTS, 3);
-        verify(stats).addRateData(BuildExecutor.STAT_PASS_STARVED, 212);
+        verify(stats).addRateData(BuildExecutor.STAT_PASS_STARVED, 269);
     }
 
     /** A pass with more slots than demand spent nothing on rationing. */
@@ -78,10 +85,10 @@ public class BuildExecutorPassBudgetTest {
 
     /**
      * Zero slots is the worst case for the pools, not a missing sample: every
-     * queued pool is starved, and the ceiling being at zero is itself the finding.
+     * queued build is starved, and the ceiling being at zero is itself the finding.
      */
     @Test
-    public void zeroSlotsStarvesEveryQueuedPool() {
+    public void zeroSlotsStarvesEveryQueuedBuild() {
         StatManager stats = mock(StatManager.class);
         BuildExecutor.notePassBudget(ctxWithStats(stats), 0, 5);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_SLOTS, 0);
@@ -104,10 +111,69 @@ public class BuildExecutorPassBudgetTest {
     /**
      * The stat names are the ones the tuning pages and the log rows quote, so a
      * rename has to be deliberate rather than a typo in one of the two places.
+     * <p>The starvation counter is named for builds, not pools: the wanted list
+     * carries one entry per build a pool wants, and reading its size as a pool
+     * count sent a reader after a pool-count bug that did not exist.
      */
     @Test
     public void statNamesAreTheDocumentedOnes() {
         assertEquals("tunnel.buildPassSlots", BuildExecutor.STAT_PASS_SLOTS);
-        assertEquals("tunnel.buildPassStarvedPools", BuildExecutor.STAT_PASS_STARVED);
+        assertEquals("tunnel.buildPassStarvedBuilds", BuildExecutor.STAT_PASS_STARVED);
+    }
+
+    /**
+     * A pool that wants six tunnels in each direction is twelve entries and one
+     * pool: the measured 272 entries came from 20 pools, and the two numbers have
+     * to be reported apart or a thin pool reads as a missing pool.
+     */
+    @Test
+    public void repeatedPoolEntriesCountOnce() {
+        List<String> wanted = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            wanted.add(i < 6 ? "pool-a" : "pool-b");
+        }
+        assertEquals("twelve requests from two pools", 2,
+                     BuildExecutor.distinctPools(wanted));
+    }
+
+    /** An empty wanted list is no pools, not an unknown count. */
+    @Test
+    public void noRequestsMeansNoPools() {
+        assertEquals(0, BuildExecutor.distinctPools(new ArrayList<>()));
+    }
+
+    /**
+     * Folding is by {@code hashCode()} and {@code equals()} together, and
+     * {@link TunnelPool} overrides neither, so pool entries fold only when they
+     * are the same object. Pinned both ways against stand-ins so the rule is
+     * written down: a pool that ever grew value equality would start folding two
+     * pools into one count, and one that grew a value hashCode without equals
+     * would stop folding the same pool's twelve requests at all.
+     */
+    @Test
+    public void distinctPoolsFoldsOnHashAndEqualsTogether() {
+        Object first = new Object() {
+            /** Compares equal to anything, to show folding follows equals. */
+            @Override public boolean equals(Object o) {return true;}
+            /** Matches anything, to show folding follows the hash as well. */
+            @Override public int hashCode() {return 0;}
+        };
+        Object same = new Object() {
+            /** Compares equal to anything, to show folding follows equals. */
+            @Override public boolean equals(Object o) {return true;}
+            /** Matches anything, to show folding follows the hash as well. */
+            @Override public int hashCode() {return 0;}
+        };
+        assertEquals("entries agreeing on hash and equals fold", 1,
+                     BuildExecutor.distinctPools(Arrays.asList(first, same)));
+
+        Object otherHash = new Object() {
+            /** Compares equal to anything, to show a differing hash still splits. */
+            @Override public boolean equals(Object o) {return true;}
+            /** Deliberately unlike the first, to show the hash is consulted first. */
+            @Override public int hashCode() {return 7;}
+        };
+        assertEquals("a differing hash keeps them apart", 2,
+                     BuildExecutor.distinctPools(Arrays.asList(first, otherHash)));
     }
 }
