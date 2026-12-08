@@ -4695,20 +4695,28 @@ public class TunnelPool {
                                        " * Floor: " + DataHelper.formatDuration(LEASE_ADVERTISED_MIN_MS) +
                                        " * Minimum leases: " + minimum);
                 }
-            } else if (publishedSetLapsesInsideRebuildWindow(shortest, now)) {
-                // Nothing could be withheld - the pool is at its target and every
-                // lease is short, and the shortest lapses before the pool starts
-                // replacing it. Say so: the pool, not the trim, is what is
-                // advertising the short lifetime.
-                if (_log.shouldInfo()) {
-                    _log.infoThrottled("pool-lease-short-" + toString(),
-                                       toString() + " -> Published leases lapse before the pool" +
-                                       " replaces them" +
-                                       "\n* Shortest lease: " +
-                                       DataHelper.formatDuration(Math.max(shortest - now, 0)) +
-                                       " * Rebuild window: " +
-                                       DataHelper.formatDuration(PRE_BUILD_WINDOW_MS) +
-                                       " * Leases: " + leases.size());
+            } else {
+                // The window this pool is working to, not the base constant: a
+                // pool whose builds are timing out starts replacements up to twice
+                // as far ahead, and a lease inside that window has had a
+                // replacement building against it for longer than the base window
+                // suggests. The row printed 3m either way.
+                long rebuildWindow = computePreBuildWindowMs(getBuildTimeoutRate());
+                if (publishedSetLapsesInsideRebuildWindow(shortest, now, rebuildWindow)) {
+                    // Nothing could be withheld - the pool is at its target and every
+                    // lease is short, and the shortest lapses before the pool starts
+                    // replacing it. Say so: the pool, not the trim, is what is
+                    // advertising the short lifetime.
+                    if (_log.shouldInfo()) {
+                        _log.infoThrottled("pool-lease-short-" + toString(),
+                                           toString() + " -> Published leases lapse before the pool" +
+                                           " replaces them" +
+                                           "\n* Shortest lease: " +
+                                           DataHelper.formatDuration(Math.max(shortest - now, 0)) +
+                                           " * Rebuild window: " +
+                                           DataHelper.formatDuration(rebuildWindow) +
+                                           " * Leases: " + leases.size());
+                    }
                 }
             }
         }
@@ -5644,11 +5652,16 @@ public class TunnelPool {
      *
      * @param shortestEndTime when the shortest lease in the set ends, in ms
      * @param now the mint's time in ms
+     * @param rebuildWindowMs how far ahead of expiry this pool starts replacing
+     *                        tunnels, the window in effect from
+     *                        {@link #computePreBuildWindowMs(double)}, not the
+     *                        base {@link #PRE_BUILD_WINDOW_MS}
      * @return true when the set lapses before the pool can rebuild it
      * @since 0.9.72+
      */
-    static boolean publishedSetLapsesInsideRebuildWindow(long shortestEndTime, long now) {
-        return shortestEndTime < now + PRE_BUILD_WINDOW_MS;
+    static boolean publishedSetLapsesInsideRebuildWindow(long shortestEndTime, long now,
+                                                         long rebuildWindowMs) {
+        return rebuildWindowMs > 0 && shortestEndTime < now + rebuildWindowMs;
     }
 
     /**

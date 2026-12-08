@@ -204,11 +204,12 @@ public class TunnelPoolLeaseTrimTest {
     @Test
     public void testAShortestLeaseWithTheWindowLeftIsNotReported() {
         long window = TunnelPool.PRE_BUILD_WINDOW_MS;
-        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window, NOW));
-        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 5 * MIN, NOW));
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window, NOW, window));
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 5 * MIN, NOW, window));
         assertTrue("the window is shorter than the advertised floor it replaced", window < FLOOR);
         assertFalse("and a lease between the two is the ordinary mid-life state",
-                    TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window + MIN, NOW));
+                    TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window + MIN,
+                                                                     NOW, window));
     }
 
     /**
@@ -218,18 +219,49 @@ public class TunnelPoolLeaseTrimTest {
      */
     @Test
     public void testAShortestLeaseInsideTheWindowIsReported() {
-        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 171_000L, NOW));
-        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 134_000L, NOW));
+        long window = TunnelPool.PRE_BUILD_WINDOW_MS;
+        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 171_000L, NOW, window));
+        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 134_000L, NOW, window));
         assertTrue("and one that has already ended",
-                   TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW - MIN, NOW));
+                   TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW - MIN, NOW, window));
     }
 
     /** One ms inside the boundary is already a finding; the boundary itself is not. */
     @Test
     public void testTheWindowBoundaryIsExclusive() {
         long window = TunnelPool.PRE_BUILD_WINDOW_MS;
-        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window - 1, NOW));
-        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window, NOW));
+        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window - 1,
+                                                                    NOW, window));
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + window, NOW, window));
+    }
+
+    /**
+     * The window is the one this pool is working to, not the base constant. A pool
+     * whose builds are timing out starts replacements further ahead -
+     * {@link TunnelPool#computePreBuildWindowMs(double)} scales it up to
+     * {@code MAX_PRE_BUILD_WINDOW_MS} - so a lease a struggling pool has been
+     * rebuilding against for three minutes is a finding, while the same lease on a
+     * pool at the base window is not.
+     */
+    @Test
+    public void testTheWindowInEffectDecidesNotTheBaseConstant() {
+        long base = TunnelPool.PRE_BUILD_WINDOW_MS;
+        long widened = TunnelPool.MAX_PRE_BUILD_WINDOW_MS;
+        assertTrue("the widened window is what a failing pool works to", widened > base);
+        // 4m of lease left: outside the 3m base window, inside a 6m one
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 4 * MIN, NOW, base));
+        assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + 4 * MIN, NOW, widened));
+        // and the row must name the window it measured against, so the same lease
+        // is not reported as a 3m problem by a pool working to 6m
+        assertEquals(6L * MIN, TunnelPool.computePreBuildWindowMs(1.0));
+        assertEquals(base, TunnelPool.computePreBuildWindowMs(Double.NaN));
+    }
+
+    /** No window to lapse inside - a pool that has not started rebuilding says nothing. */
+    @Test
+    public void testNoWindowReportsNothing() {
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW - MIN, NOW, 0));
+        assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW - MIN, NOW, -1));
     }
 
     /**
