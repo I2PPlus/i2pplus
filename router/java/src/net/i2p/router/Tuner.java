@@ -17163,15 +17163,48 @@ protected int computeTarget(double observed) {
     }
 
     /**
+     * Floor for {@link PoolFailureThresholdParam} - the shipped default, and the
+     * least tolerance a pool may be given before a run of failed builds parks it.
+     *
+     * @since 0.9.72+
+     */
+    static final int POOL_FAILURE_THRESHOLD_FLOOR = 5;
+
+    /**
+     * Ceiling for {@link PoolFailureThresholdParam}.
+     *
+     * @since 0.9.72+
+     */
+    static final int POOL_FAILURE_THRESHOLD_CEILING = 20;
+
+    /**
+     * Ceiling for {@link PoolBackoffMsParam} - one build round. Cooling a pool for
+     * longer than it takes to dispatch a build, reach the first hop and get a
+     * reply removes it from the race rather than protecting anything.
+     *
+     * @since 0.9.72+
+     */
+    static final int POOL_BACKOFF_CEILING_MS = 15_000;
+
+    /**
      * Tunes the consecutive failure threshold for pool backoff.
      * Higher = more tolerant (pools keep building through failures).
      * Lower = more sensitive (backoff kicks in sooner).
+     * <p>The floor is the shipped default, not below it. The ladder walks this
+     * down whenever builds look weak, and on a live router it reached the old
+     * floor of 3 while {@link PoolBackoffMsParam} sat at its ceiling of 30s -
+     * three consecutive timeouts parked a client pool for half a minute, which
+     * is what an eepget run showed as five attempts transferring nothing
+     * between each partial transfer. A pool that cannot build is the one that
+     * needs the tolerance, so lowering the threshold on weak builds punishes
+     * exactly the pools it is meant to protect.
      */
     private class PoolFailureThresholdParam extends BaseParam {
         /** Creates the parameter that sets the pool failure count threshold. */
         PoolFailureThresholdParam() {
             super("tunnel.pool.failureThreshold", "Pool failure threshold (count)",
-                  SUB_TUNNEL, 3, 20, 1, "tunnel.buildSuccessRate", _context);
+                  SUB_TUNNEL, POOL_FAILURE_THRESHOLD_FLOOR, POOL_FAILURE_THRESHOLD_CEILING, 1,
+                  "tunnel.buildSuccessRate", _context);
         }
         protected void applyValue(int value) { BuildExecutor.setPoolFailureThreshold(value); }
         protected int getRuntimeValue() { return BuildExecutor.getPoolFailureThreshold(); }
@@ -17197,12 +17230,19 @@ protected int computeTarget(double observed) {
     /**
      * Tunes the pool backoff duration.
      * Shorter = faster recovery after failures. Longer = more cooling during storms.
+     * <p>The ceiling is 15s, half the old one. A build round - dispatch, first
+     * hop, reply - is measured in seconds here, so a pool parked for 30s skips
+     * two rounds of builds it could have tried, and the ladder walked the value
+     * to that ceiling on a live router while a weak build rate kept re-arming
+     * it. Cooling longer than a build round does not cool anything: it removes
+     * the pool from the race.
      */
     private class PoolBackoffMsParam extends BaseParam {
         /** Creates the parameter that tunes the pool rebuild backoff in ms. */
         PoolBackoffMsParam() {
             super("tunnel.pool.backoffMs", "Pool rebuild backoff (ms)",
-                  SUB_TUNNEL, 1000, 30000, 2000, "tunnel.buildSuccessRate", _context);
+                  SUB_TUNNEL, 1000, POOL_BACKOFF_CEILING_MS, 2000,
+                  "tunnel.buildSuccessRate", _context);
         }
         protected void applyValue(int value) { BuildExecutor.setPoolBackoffMs(value); }
         protected int getRuntimeValue() { return (int) BuildExecutor.getPoolBackoffMs(); }
