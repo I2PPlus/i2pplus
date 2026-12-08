@@ -15,6 +15,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.TunnelInfo;
 import net.i2p.router.TunnelTestStatus;
 import net.i2p.router.networkdb.kademlia.MessageWrapper.OneTimeSession;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.util.Log;
 
 /**
@@ -1713,28 +1714,25 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
-     * Compact one-line tunnel identifier for log output: role, client or
-     * exploratory, nickname and short destination. No hop list, no newlines.
-     *
-     * @return the role, class, nickname and short destination, on one line
-     * @since 0.9.71+
-     */
-    /**
      * The tunnel's own name for log output - the nickname and short destination
      * in brackets, with no role or class prefix, for a sentence that already
      * says what kind of tunnel it is. {@link #toShortString()} is this with the
      * prefix added, so the two cannot drift apart.
+     * <p>The nickname is left unbracketed and the hash bracketed on its own.
+     * Brackets in a log line are reserved for hashes, and the console linkifier
+     * reads a bracketed token as a lease set, so a pair holding both a name and
+     * a hash links to nothing.
      *
-     * @return " [nick / hash]" or " [hash]", or "" for an exploratory tunnel,
+     * @return " nick [hash]" or " [hash]", or "" for an exploratory tunnel,
      *         which has no destination to name
      * @since 0.9.72+
      */
     public String toShortName() {
         if (_destination == null) {return "";}
         StringBuilder buf = new StringBuilder(32);
-        buf.append(" [");
-        if (_destinationNickname != null) {buf.append(_destinationNickname).append(" / ");}
-        buf.append(_destination.toShortBase32()).append(']');
+        String nick = PeerLogFormatter.nickname(_destinationNickname);
+        if (nick != null) {buf.append(' ').append(nick);}
+        buf.append(" [").append(_destination.toShortBase32()).append(']');
         return buf.toString();
     }
 

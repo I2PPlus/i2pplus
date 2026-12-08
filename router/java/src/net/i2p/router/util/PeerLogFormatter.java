@@ -131,6 +131,41 @@ public class PeerLogFormatter {
     }
 
     /**
+     * A destination nickname is whatever the client asked for, and a torrent
+     * client names its pool after the torrent: this router has seen 70-character
+     * names, and a name that long leaves no room for the sentence it is the
+     * subject of. Four hundred and eighty characters of prefix plus a short
+     * message still fits the guide's width.
+     */
+    public static final int NICKNAME_MAX = 48;
+
+    /**
+     * Shorten a client-supplied destination nickname so it cannot push a row
+     * past the logging guide's width.
+     * <p>The cut is silent: no ellipsis, because the guide bans one, and no
+     * marker at all reads better than a fake word ending. A name that has to be
+     * cut is a name the reader cannot use to grep the log anyway, so the rows
+     * that need an exact identity carry the destination hash beside it.
+     * Trailing separator punctuation is dropped with the cut, so a name broken
+     * after a dash does not end on one.
+     *
+     * @param nickname the nickname as the client sent it, null for none
+     * @return the nickname at most {@link #NICKNAME_MAX} characters, or null
+     * @since 0.9.72+
+     */
+    public static String nickname(String nickname) {
+        if (nickname == null || nickname.length() <= NICKNAME_MAX) {return nickname;}
+        String cut = nickname.substring(0, NICKNAME_MAX);
+        int end = cut.length();
+        while (end > 0 && (Character.isWhitespace(cut.charAt(end - 1)) ||
+                           cut.charAt(end - 1) == '-' || cut.charAt(end - 1) == ',' ||
+                           cut.charAt(end - 1) == '.' || cut.charAt(end - 1) == '_')) {
+            end--;
+        }
+        return cut.substring(0, end);
+    }
+
+    /**
      * The exclusion sub-list, the one label every selector spells the same way.
      *
      * @param peers the excluded peers, null for none

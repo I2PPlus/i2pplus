@@ -38,6 +38,7 @@ import net.i2p.router.peermanager.PeerTestJob;
 import net.i2p.router.peermanager.ProfileOrganizer;
 import net.i2p.router.tunnel.HopConfig;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateAverages;
 import net.i2p.stat.RateStat;
@@ -10943,6 +10944,9 @@ public class TunnelPool {
      * 8-character token as a lease set, so a nickname like {@code ZzzOTtra}
      * becomes a link to a destination that does not exist. The hash form is
      * bracketed because there the link is the right one.
+     * <p>A nickname longer than what {@link PeerLogFormatter#nickname} allows is
+     * cut, so a torrent client that names its pool after the torrent cannot
+     * leave the sentence it is the subject of off the end of the line.
      *
      * @param nickname the client's destination nickname, or null
      * @param dest the client's destination hash, or null before it is known
@@ -10953,8 +10957,9 @@ public class TunnelPool {
     static String poolPrefix(String nickname, Hash dest) {
         StringBuilder rv = new StringBuilder(32);
         rv.append("Client pool ");
-        if (nickname != null) {
-            rv.append(nickname);
+        String nick = PeerLogFormatter.nickname(nickname);
+        if (nick != null) {
+            rv.append(nick);
         } else if (dest != null) {
             rv.append('[').append(dest.toShortBase32()).append(']');
         } else {
