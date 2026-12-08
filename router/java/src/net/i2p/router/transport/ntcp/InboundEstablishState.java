@@ -835,7 +835,8 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 // thousands per hour. No shouldWarn() guard - the suppressor has
                 // to see every occurrence for its collapsed count to be right.
                 _log.warnThrottled("ntcp2-handshake-fail",
-                                   "[NTCP] Handshake failure -> " + reason + " * " + this);
+                                   "[NTCP] Handshake failure -> " + reason
+                                   + "\n* " + this);
             }
             _con.failInboundEstablishment(sender, sip_ba, _msg3p2FailReason);
             changeState(State.CORRUPT);

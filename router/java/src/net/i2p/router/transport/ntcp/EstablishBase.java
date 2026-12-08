@@ -152,6 +152,33 @@ abstract class EstablishBase implements EstablishState {
      */
     protected static final Set<State> STATES_DONE = EnumSet.of(State.VERIFIED, State.CORRUPT);
 
+    /**
+     * A handshake state in words, for a log row a reader has no source open for.
+     * <p>The enum names are a state machine's internal vocabulary - {@code
+     * IB_NTCP2_GOT_RI} says nothing at 3am - and they are the value every
+     * handshake row carries, so the words are printed and the name is not.
+     *
+     * @param state the handshake state, not null
+     * @return the prose form of the state, never null
+     * @since 0.9.72+
+     */
+    static String stateWords(State state) {
+        switch (state) {
+            case OB_INIT:              return "waiting for the responder's key";
+            case IB_INIT:              return "waiting for the initiator's key";
+            case IB_NTCP2_INIT:        return "waiting for the first message";
+            case IB_NTCP2_GOT_X:       return "first message partly received";
+            case IB_NTCP2_GOT_MSG1:    return "first message received";
+            case IB_NTCP2_GOT_PADDING: return "first message and padding received";
+            case IB_NTCP2_SENT_Y:      return "second message sent, waiting for the third";
+            case IB_NTCP2_GOT_RI:      return "third message received";
+            case IB_NTCP2_READ_RANDOM: return "first message failed to decrypt";
+            case VERIFIED:             return "verified";
+            case CORRUPT:              return "corrupt";
+            default:                   return state.name();
+        }
+    }
+
     /** Creates the instance used only for its constants, with no context. */
     private EstablishBase() {
         _context = null;
@@ -330,11 +357,11 @@ protected void changeState(State state) {
     public String getFailReason() {
         if (_failReason != null) { return _failReason; }
         if (_isCorrupt.get()) {
-            return "State: " + _state;
+            return "State: " + stateWords(_state);
         }
         // If we're closing but not corrupt, still return state info
         if (_state != State.VERIFIED) {
-            return "State: " + _state;
+            return "State: " + stateWords(_state);
         }
         return null;
     }
@@ -363,7 +390,7 @@ protected void changeState(State state) {
     public String toString() {
         // The connection's own form ends with a space when the remote peer is not
         // yet known, which used to render as "ip:port  (CORRUPT)".
-        return _con.toString().trim() + " (" + _state + ')';
+        return _con.toString().trim() + " (" + stateWords(_state) + ')';
     }
 
     /**

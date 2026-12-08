@@ -864,11 +864,33 @@ class OutboundNTCP2State implements EstablishState {
         releaseBufs(false);
     }
 
+    /**
+     * A handshake state in words, for a row a reader has no source open for.
+     * <p>The enum names are the handshake's internal vocabulary; every row this
+     * class writes carries the state, so the words are printed and the name is
+     * not.
+     *
+     * @param state the outbound handshake state, not null
+     * @return the prose form of the state, never null
+     * @since 0.9.72+
+     */
+    private static String stateWords(State state) {
+        switch (state) {
+            case OB_INIT:       return "nothing sent yet";
+            case OB_SENT_X:     return "first message sent";
+            case OB_GOT_HXY:    return "second message received, padding not yet";
+            case OB_GOT_PADDING: return "second message and padding received";
+            case VERIFIED:      return "third message sent";
+            case CORRUPT:       return "corrupt";
+            default:            return state.name();
+        }
+    }
+
     /** Failure reason if the handshake failed. */
     @Override
     public String getFailReason() {
         if (_failReason != null) { return _failReason; }
-        return "State: " + _state;
+        return "State: " + stateWords(_state);
     }
 
     /**
@@ -890,6 +912,7 @@ class OutboundNTCP2State implements EstablishState {
     public String toString() {
         // Trimmed for the same reason as EstablishBase.toString() - the connection's
         // own form ends with a space when the remote peer is not yet known.
-        return _con.toString().trim() + (_state != State.CORRUPT ? " (" + _state + ')' : "");
+        return _con.toString().trim() +
+               (_state != State.CORRUPT ? " (" + stateWords(_state) + ')' : "");
     }
 }

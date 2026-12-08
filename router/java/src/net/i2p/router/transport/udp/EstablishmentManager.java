@@ -1909,8 +1909,9 @@ public class EstablishmentManager {
         long sendConnID = DataHelper.fromLong8(data, off + SRC_CONN_ID_OFFSET);
         if (rcvConnID == 0 || sendConnID == 0 || rcvConnID == sendConnID) {return;}
         if (_log.shouldWarn()) {
-             String typeStr = UDPPacket.payloadTypeToString(type);
-            _log.warn("[SSU] Sending termination for " + typeStr + " to: " + to + " -> " + parseReason(terminationCode));
+            String typeStr = UDPPacket.payloadTypeToString(type);
+            _log.warn("[SSU] Sending termination -> " + parseReason(terminationCode)
+                      + "\n* Packet: " + typeStr + " * Peer: " + to);
         }
         UDPPacket packet = _builder2.buildRetryPacket(to, pkt.getSocketAddress(), sendConnID, rcvConnID, 2, terminationCode);
         _transport.send(packet);
@@ -1939,8 +1940,8 @@ public class EstablishmentManager {
                 } else {
                     if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
                         long suppressed = getCorruptConfirmSuppressed();
-                        _log.warn("[SSU] Corrupt SessionConfirmed received from " + state.toShortString()
-                                  + " -> Rejected"
+                        _log.warn("[SSU] Corrupt SessionConfirmed received -> Rejected"
+                                  + "\n* " + state.toShortString()
                                   + "\n* Reason: " + corruptConfirmReason(e)
                                   + Log.suppressedTally(suppressed));
                     }

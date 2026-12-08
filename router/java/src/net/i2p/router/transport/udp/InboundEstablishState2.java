@@ -1259,9 +1259,9 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 // The state we were in is the reason a confirmation is corrupt, so
                 // it goes after the arrow, and the root cause of the rejection on a
                 // bullet beside the count of lines this throttle already swallowed.
-                _log.warn("[SSU] Corrupt SessionConfirmed received from "
-                          + Addresses.toString(_aliceIP, _alicePort)
-                          + " -> Rejected while " + stateWords(_currentState)
+                _log.warn("[SSU] Corrupt SessionConfirmed received -> Rejected while "
+                          + stateWords(_currentState)
+                          + "\n* Peer: " + Addresses.toString(_aliceIP, _alicePort)
                           + "\n* Reason: " + EstablishmentManager.corruptConfirmReason(re)
                           + Log.suppressedTally(suppressed));
             }
