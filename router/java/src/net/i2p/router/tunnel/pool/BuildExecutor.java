@@ -1766,6 +1766,96 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * How many builds one pass must be able to start for pools that cannot wait
+     * for the next one.
+     * <p>The congestion ladder on its own is blind to what is waiting: measured
+     * over 74 min the pass ran every 2.05s with a cap of 3 against 272 queued
+     * builds, so a pool holding no usable tunnel waited nine passes - 18s - for
+     * its first replacement, and a pool whose leases lapse loses its service in
+     * minutes. {@link #refreshUrgentCeiling} lifts the concurrency ceiling for
+     * exactly those pools and this cap then threw the lift away.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_URGENT_PASS_BUILDS = 8;
+
+    /**
+     * How many passes a healthy network should drain its queued builds in.
+     * <p>Below the congestion threshold there is no reason to ration: the demand
+     * is the pools' own deficit, and draining it in four passes rather than
+     * ninety-one is what keeps a pool at its target instead of at 2 of 8.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEMAND_DRAIN_PASSES = 4;
+
+    /**
+     * Hard ceiling on one pass, however large the demand.
+     * <p>Bound by the concurrency ceiling in practice - {@link #allowed()} has
+     * already subtracted what is in flight, so this only stops a demand spike
+     * from turning one pass into a flood.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_PER_ITERATION_CAP = 16;
+
+    /**
+     * Size one pass's build budget from the congestion the network shows and the
+     * demand sitting in front of it.
+     * <p>The congestion ladder is kept as the floor of the decision: a pass runs
+     * at 1-4 builds when a third of recent builds go unanswered, because those
+     * unanswered builds hold their slots for the whole reply budget and a pass
+     * that starts more of them holds more slots. On top of it:
+     * <ul>
+     * <li>demand that belongs to a pool which cannot wait - collapsed, or holding
+     * leases about to lapse - is served in this pass, up to
+     * {@link #MAX_URGENT_PASS_BUILDS};</li>
+     * <li>when the timeout rate is below the restore threshold, the cap scales to
+     * drain the queue in {@link #DEMAND_DRAIN_PASSES} passes, up to
+     * {@link #MAX_PER_ITERATION_CAP}.</li>
+     * </ul>
+     *
+     * @param timeoutRate the current timeout rate (0.0-1.0)
+     * @param wanted build requests queued by this pass, one per build wanted
+     * @param urgentWanted how many of those belong to a collapsed pool or one
+     *                     holding leases about to expire
+     * @return the cap, at least 1 and at most {@link #MAX_PER_ITERATION_CAP}
+     * @since 0.9.72+
+     */
+    static int calculatePerIterationCap(double timeoutRate, int wanted, int urgentWanted) {
+        int cap = calculatePerIterationCap(timeoutRate);
+        if (urgentWanted > 0) {
+            cap = Math.max(cap, Math.min(urgentWanted, MAX_URGENT_PASS_BUILDS));
+        }
+        if (wanted > cap && timeoutRate < _concurrencyRestoreThreshold) {
+            cap = Math.max(cap, Math.min(wanted / DEMAND_DRAIN_PASSES, MAX_PER_ITERATION_CAP));
+        }
+        return Math.min(cap, MAX_PER_ITERATION_CAP);
+    }
+
+    /**
+     * How many of this pass's wanted builds belong to a pool that cannot wait for
+     * the next pass - one with no usable tunnel, or one holding leases inside the
+     * pre-build window.
+     * <p>Counted per wanted entry, because the wanted list carries one entry per
+     * build, and the cap is a build budget.
+     *
+     * @param wanted the pools wanting builds, one entry per build wanted, may be
+     *               empty, never null
+     * @return the number of wanted builds that are time-critical
+     * @since 0.9.72+
+     */
+    static int countUrgentWanted(List<TunnelPool> wanted) {
+        int urgent = 0;
+        for (TunnelPool pool : wanted) {
+            if (pool.getNearExpiryCount() > 0 || pool.getUsableTunnelCount() <= 0) {
+                urgent++;
+            }
+        }
+        return urgent;
+    }
+
+    /**
      * Calculate adaptive timeouts based on recorded build outcomes.
      * Starts from mainline's base values (13s/10s) and adjusts
      * marginally in either direction based on success rate.
@@ -3687,7 +3777,11 @@ public class BuildExecutor implements Runnable {
                 int allowed = allowed(); // also expires timed out requests
                 allowed = buildZeroHopTunnels(wanted, allowed); // zero-hop tunnels build inline
                 // Cap per-iteration builds to prevent flooding the network.
-                int perIterationCap = calculatePerIterationCap(_timeoutRate);
+                // Demand and urgency ride along: the ladder alone rationed 272
+                // queued builds down to 3 a pass and left a collapsed pool
+                // waiting nine passes for its first replacement.
+                int perIterationCap = calculatePerIterationCap(_timeoutRate, wanted.size(),
+                                                               countUrgentWanted(wanted));
                 if (allowed > perIterationCap) allowed = perIterationCap;
 
                 // Transport congestion backpressure: when the send pipeline is
