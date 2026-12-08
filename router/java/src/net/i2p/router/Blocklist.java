@@ -525,11 +525,14 @@ public class Blocklist {
                 _torBlocklist = torArr;
             }
             for (Hash peer : _peerBlocklist.keySet()) {
-                String reason;
                 String comment = _peerBlocklist.get(peer);
-                String peerhash = peer.toShortBase64();
-                if (comment != null) {reason = "" + _x("Hash") + ": " + peerhash;}
-                else {reason = "" + _x("Banned by Router Hash");}
+                // The cause names the rule that banned the peer, never the peer.
+                // A cause carrying the peer's own hash gives the ban tally one key
+                // per peer - 112 restored entries came out as 112 causes, three of
+                // them named and the rest collapsed into a count - which is a list
+                // of peers wearing a tally's clothes. The comment column already
+                // carries the detail this used to repeat.
+                String reason = _x("Banned by Router Hash");
                 banlistRouter(peer, reason, comment);
             }
             _peerBlocklist.clear();
