@@ -1131,6 +1131,34 @@ public class EepGet {
     }
 
     /**
+     * The terminal control sequence that rewrites the row the progress bar last
+     * occupied, so a line printed after the bar takes the bar's place instead of
+     * scrolling under it.
+     * <p>The bar is drawn once per mark by climbing to its row, clearing it and
+     * writing again, so the row above the cursor is the bar's for as long as the
+     * bar is the last thing printed. A failed attempt has to claim that row too:
+     * leaving it behind stacks a stale bar over every later line, and a fetch that
+     * retries six times spends seven rows on one transfer.
+     * <p>Empty when there is no bar row to claim - the first line of an attempt, or
+     * a Windows console, where every line gets a row of its own and the bar scrolls.
+     *
+     * @param barOnScreen whether the row above the cursor still holds the bar
+     * @param windows whether the console is a Windows console, which gets no escapes
+     * @param rows how many rows to climb, 1 for the bar's own row, or 2 when a blank
+     *             row was printed below the bar first
+     * @return the escape sequence, or "" to print on a fresh row
+     * @since 0.9.72+
+     */
+    static String overwriteBarSequence(boolean barOnScreen, boolean windows, int rows) {
+        if (!barOnScreen || windows || rows < 1)
+            return "";
+        StringBuilder buf = new StringBuilder(4 * rows + 4);
+        for (int i = 0; i < rows; i++)
+            buf.append("\033[1A");
+        return buf.append("\033[K\r").toString();
+    }
+
+    /**
      * The Range header value for one fetch: from the bytes already on disk, and
      * at most one chunk long when chunking is on.
      * <p>A large transfer over I2P fails in the middle, not at the start - the
@@ -1323,6 +1351,13 @@ public class EepGet {
         private int _count;
         /** Where the next sample goes, wrapping at the ring's end. */
         private int _next;
+
+        /**
+         * A window holding no samples yet. The first progress line adds the first,
+         * and until there are two there is nothing to measure a rate across.
+         */
+        RateWindow() {
+        }
 
         /**
          * Records one progress line's worth of transfer.
@@ -1677,6 +1712,12 @@ public class EepGet {
         /** True until the first line is read. */
         private boolean _firstTime;
         /**
+         * Whether the row above the cursor still holds the progress bar. The bar
+         * rewrites that row, so anything else printed has to claim it first or it
+         * lands underneath and leaves a stale bar on screen.
+         */
+        private boolean _barOnScreen;
+        /**
          * Default constructor, 1024-byte marks and 40 marks per line.
          */
         public CLIStatusListener() {this(1024, 40);}
@@ -1721,8 +1762,10 @@ public class EepGet {
                 _firstTime = false;
             }
             if (_written == 0 && alreadyTransferred == 0 && _previousWritten > 0) {
-                // boo
+                // The server ignored the Range header. This line goes under the bar,
+                // so the bar is no longer last and the next mark draws afresh.
                 System.out.println(" • Server does not support resume - discarding " + formatSize(_previousWritten) + '\n');
+                _barOnScreen = false;
                 _discarded += _previousWritten;
                 _previousWritten = 0;
             }
@@ -1768,10 +1811,9 @@ public class EepGet {
                 String line = formatProgressColumns(received, total, rate,
                                                     estimateEtaMs(bytesRemaining, rate),
                                                     _unicodeBar);
-                if (SystemVersion.isWindows())
-                    System.out.println(" " + line);
-                else
-                    System.out.println("\033[1A\033[K\r " + line);
+                System.out.println(overwriteBarSequence(_barOnScreen, SystemVersion.isWindows(), 1) +
+                                   " " + line);
+                _barOnScreen = true;
             }
             _lastComplete = now;
         }
@@ -1790,24 +1832,20 @@ public class EepGet {
             if (notModified) {
                 System.out.println(" • Source not modified since last download");
             } else {
+                String done;
                 if (bytesRemaining > 0) {
-                    String done = " complete (" + formatSize(transferred) + " transferred, " +
-                                  formatSize(bytesRemaining - bytesTransferred) + " remaining" +
-                                  (_discarded > 0 ? (" and " + formatSize(_discarded) + " discarded") : ")");
-                    if (SystemVersion.isWindows()) {
-                        System.out.println(" ✔ Transfer of " + url + done);
-                    } else {
-                        System.out.println("\033[1A\033[1A\033[K\r ✔ Transfer of " + url + done);
-                    }
+                    done = " complete (" + formatSize(transferred) + " transferred, " +
+                           formatSize(bytesRemaining - bytesTransferred) + " remaining" +
+                           (_discarded > 0 ? (" and " + formatSize(_discarded) + " discarded") : ")");
                 } else {
-                    String done = " complete (" + formatSize(transferred) + " transferred" +
-                                  (_discarded > 0 ? (", " + formatSize(_discarded) + " discarded") : ")");
-                    if (SystemVersion.isWindows()) {
-                        System.out.println(" ✔ Transfer of " + url + done);
-                    } else {
-                        System.out.println("\033[1A\033[1A\033[K\r ✔ Transfer of " + url + done);
-                    }
+                    done = " complete (" + formatSize(transferred) + " transferred" +
+                           (_discarded > 0 ? (", " + formatSize(_discarded) + " discarded") : ")");
                 }
+                // Two rows up: the blank line above took the row under the bar, so
+                // the bar's own row is the second one.
+                System.out.println(overwriteBarSequence(_barOnScreen, SystemVersion.isWindows(), 2) +
+                                   " ✔ Transfer of " + url + done);
+                _barOnScreen = false;
                 long timeToSend = _context.clock().now() - _startedOn;
                 StringBuilder buf = new StringBuilder(128);
                 buf.append(" • Transfer time: ").append(DataHelper.formatDuration(timeToSend));
@@ -1836,14 +1874,18 @@ public class EepGet {
          */
         @Override
         public void attemptFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt, int numRetries, Exception cause) {
-            // One line per attempt. Both byte fields are still the attempt's own:
+            // One line per attempt, printed over the bar's row: left alone, the bar
+            // keeps a dead attempt's numbers on screen and the next attempt's bar
+            // is drawn under it. Both byte fields are still the attempt's own:
             // the running total is folded into _previousWritten below. The reason
             // goes through the same mapping the log row uses, so the console and
             // the log name one failure the same way.
-            System.out.println(" ✖ Attempt " + (currentAttempt + 1) + " to retrieve " + url +
+            System.out.println(overwriteBarSequence(_barOnScreen, SystemVersion.isWindows(), 1) +
+                               " ✖ Attempt " + (currentAttempt + 1) + " to retrieve " + url +
                                " failed " +
                                attemptFailureRow(_written, _previousWritten + _written,
                                                  failureReason(cause, inactivityBudget())));
+            _barOnScreen = false;
             _previousWritten += _written;
             _written = 0;
         }
@@ -1858,10 +1900,13 @@ public class EepGet {
         public void transferFailed(String url, long bytesTransferred, long bytesRemaining, int currentAttempt) {
             // The file's length, not this run's byte count: a run that resumed a
             // partial file and then gave up has left the whole file behind, and
-            // re-running picks it up from there.
-            System.out.println(" ✖ Transfer of " + url + " failed after " + currentAttempt +
+            // re-running picks it up from there. Printed over the bar's row, which
+            // would otherwise keep the last attempt's numbers on screen.
+            System.out.println(overwriteBarSequence(_barOnScreen, SystemVersion.isWindows(), 1) +
+                               " ✖ Transfer of " + url + " failed after " + currentAttempt +
                                (currentAttempt == 1 ? " attempt" : " attempts") + " * " +
                                transferFailureRow(_previousWritten + _written, bytesRemaining));
+            _barOnScreen = false;
             long timeToSend = _context.clock().now() - _startedOn;
             StringBuilder buf = new StringBuilder(128); // NOPMD - AvoidUnnecessaryStringBuilderCreation
             buf.append(" • Transfer time: ").append(DataHelper.formatDuration(timeToSend));
