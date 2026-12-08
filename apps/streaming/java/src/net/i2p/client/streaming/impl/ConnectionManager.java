@@ -1210,15 +1210,13 @@ class ConnectionManager {
             ms = banDurationMs(ms, _tempBanMaxMs, repeats);
         }
         Long until = Long.valueOf(now + ms);
+        // One ban per destination until it expires. A hold already in force is
+        // never re-timed - not by a shorter trigger and not by a longer one - so
+        // the escalation recorded above takes effect at the next mint, after this
+        // ban has run its course.
         Long prev = _tempBanUntil.putIfAbsent(h, until);
         boolean isNew = prev == null;
-        boolean extended = prev != null && banIsLonger(prev, until);
-        if (extended) {
-            _tempBanUntil.replace(h, prev, until);
-            _tempBanReason.replace(h, why);
-        } else if (isNew) {
-            _tempBanReason.put(h, why);
-        }
+        if (isNew) {_tempBanReason.put(h, why);}
         _refusalCounter.clear(h);
         if (_log.shouldInfo()) {
             String who = "[" + h.toShortBase32() + "]";
@@ -1227,15 +1225,13 @@ class ConnectionManager {
             if (isNew) {
                 event = "Autobanning " + who;
                 outcome = "Held out for " + DataHelper.formatDuration(ms);
-            } else if (extended) {
-                event = "Extending the ban on " + who;
-                outcome = "Held out for " + DataHelper.formatDuration(ms);
             } else {
-                // The trigger fired and nothing changed - a ban already in force
-                // runs past this one. Say which hold is in effect rather than
-                // writing "Autobanning" over a ban that was never re-timed.
+                // The trigger fired and nothing changed: the ban already in force
+                // runs to its own expiry. Say what is in effect and how long it
+                // has left, rather than writing "Autobanning" over a hold that
+                // was never re-timed.
                 event = "Banning " + who;
-                outcome = "An existing ban runs longer * Remaining: " +
+                outcome = "A ban already in force is kept * Remaining: " +
                           DataHelper.formatDuration(prev - now);
             }
             _log.info(event + " -> " + outcome + "\n* Reason: " + why +
@@ -1535,19 +1531,6 @@ class ConnectionManager {
      */
     private String tempBanReason(Hash h) {
         return _tempBanReason.get(h);
-    }
-
-    /**
-     * Whether a new ban end time should replace an existing one: only when it
-     * is strictly longer. Prevents a late-arriving shorter ban from shrinking
-     * an active ban under repeated abuse.
-     * @param existing current bannedUntil (aged), null if none
-     * @param candidate proposed new bannedUntil
-     * @return true if candidate exceeds existing
-     * @since 0.9.71+
-     */
-    static boolean banIsLonger(Long existing, Long candidate) {
-        return existing != null && candidate != null && candidate.longValue() > existing.longValue();
     }
 
     /**

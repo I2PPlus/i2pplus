@@ -1906,17 +1906,24 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         String caps = ri.getCapabilities();
         String routerId = key.toShortBase64();
         boolean isFF = caps.indexOf(FloodfillNetworkDatabaseFacade.CAPABILITY_FLOODFILL) >= 0;
+        // A ban already standing on this peer is not re-minted and the peer is
+        // ignored: without this test the lookup path re-printed the same finding
+        // for the same peer on every encounter - one rule filled 148 collapsed
+        // rows in 15 minutes - and rewrote an entry that could not change.
+        boolean already = _context.banlist().isBanlisted(key);
 
-        if (_log.shouldWarn()) {
+        if (!already && _log.shouldWarn()) {
             _log.warn("Banning " + (caps.isEmpty() ? "" : caps + ' ') + (isFF ? "Floodfill" : "Router") +
                       " [" + routerId + "] for 1h -> " + finding);
         }
 
-        _context.banlist().banlistRouter(key, cause, null, null,
-                                         _context.clock().now() + 60 * 60 * 1000);
-        // Log to sessionbans.txt with IP address
-        String ipPort = TransportImpl.getRouterIPPort(ri);
-        _banLogger.logBan(key, ipPort, cause, 60 * 60 * 1000L, ri);
+        if (!already) {
+            _context.banlist().banlistRouter(key, cause, null, null,
+                                             _context.clock().now() + 60 * 60 * 1000);
+            // Log to sessionbans.txt with IP address
+            String ipPort = TransportImpl.getRouterIPPort(ri);
+            _banLogger.logBan(key, ipPort, cause, 60 * 60 * 1000L, ri);
+        }
 
         _ds.remove(key);
         _kb.remove(key);

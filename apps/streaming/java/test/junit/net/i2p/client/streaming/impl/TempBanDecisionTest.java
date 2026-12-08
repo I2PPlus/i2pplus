@@ -12,9 +12,12 @@ import org.junit.Test;
 
 /**
  * Tests for the pure decision logic behind the streaming autoban:
- * the refusal-threshold trigger, ban-extension, and ban-expiry rules.
+ * the refusal-threshold trigger, the SYN-burst gate, and ban-expiry rules.
  * These mirror the hot-path decisions in ConnectionManager so the
  * flood-loop behavior can be pinned without a running router.
+ * <p>A ban already in force is never re-timed, so there is no extension
+ * decision to test: the escalation lives in the repeat history, and
+ * {@link TempBanEscalationTest} pins that a repeat mints a longer ban.
  *
  * @since 0.9.71+
  */
@@ -76,30 +79,6 @@ public class TempBanDecisionTest {
                     ConnectionManager.banActive(now - 1, now));
         assertFalse("null ban is not active",
                     ConnectionManager.banActive(null, now));
-    }
-
-    /* banIsLonger (extension only, never shrink) */
-
-    @Test
-    public void testBanNotExtendedByShorter() {
-        Long existing = Long.valueOf(2000);
-        assertFalse("shorter candidate must not shrink the ban",
-                    ConnectionManager.banIsLonger(existing, Long.valueOf(1500)));
-        assertFalse("equal candidate must not change the ban",
-                    ConnectionManager.banIsLonger(existing, Long.valueOf(2000)));
-    }
-
-    @Test
-    public void testBanExtendedByLonger() {
-        assertTrue("longer candidate replaces the ban",
-                   ConnectionManager.banIsLonger(Long.valueOf(2000), Long.valueOf(3000)));
-    }
-
-    @Test
-    public void testBanIsLongerNullGuards() {
-        assertFalse(ConnectionManager.banIsLonger(null, Long.valueOf(3000)));
-        assertFalse(ConnectionManager.banIsLonger(Long.valueOf(2000), null));
-        assertFalse(ConnectionManager.banIsLonger(null, null));
     }
 
     /* synBurstTripped (sub-second SYN burst gate) */

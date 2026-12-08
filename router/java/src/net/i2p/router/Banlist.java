@@ -1795,13 +1795,20 @@ public class Banlist {
 
     /**
      * Ban a router with a specified expiration time.
+     * <p>One ban per peer until it expires: while a ban is still running this
+     * leaves the standing entry alone - expiry, cause and start time unchanged,
+     * no second netdb fail, no second tally, no second log row - and folds in
+     * only a transport the standing ban does not already cover. A permanent ban
+     * is therefore never shortened by a temporary one, and a repeat offender is
+     * escalated at its next mint, not in the middle of the ban it is serving.
      *
      * @param peer the router hash to ban
      * @param reason the human-readable cause of the ban, stored in the entry and shown in the console
      * @param reasonCode separate code so cause can contain {0} for translation (may be null)
      * @param transport the transport name to restrict the ban to; null bans on every transport
      * @param expireOn absolute time when the ban expires, not a duration
-     * @return true if it WAS previously on the list
+     * @return true if the peer was already banlisted - including when this call
+     *         changed nothing because that ban is still running
      * @throws IllegalArgumentException if expireOn is before the earliest valid time
      * @since 0.9.18
      */
@@ -1837,13 +1844,21 @@ public class Banlist {
         Entry old = _entries.get(peer);
         if (old != null) {
             wasAlready = true;
-            // take the oldest expiration and cause, combine transports
+            if (old.expireOn > now) {
+                // One ban per peer until it expires. A ban still running is not
+                // re-minted: its expiry, cause and start time stay as written, and
+                // the peer is ignored - no second netdb fail, no second tally, no
+                // second row. Only a ban scoped to a transport the standing ban
+                // does not cover is folded in, since that closes a path the first
+                // ban left open rather than lengthening the ban.
+                if (transport != null && old.transports != null) {old.transports.add(transport);}
+                return true;
+            }
+            // Past its expiry and still in the map - the Cleanup job has not taken
+            // it yet. Keep the older record's expiry and cause where they are
+            // longer, and combine transports.
             if (old.expireOn > e.expireOn) {
                 e.expireOn = old.expireOn;
-                // The standing ban is the older one, so its start time is the
-                // start of the ban this peer is currently serving. Carrying the
-                // new time over would make a peer look freshly banned on every
-                // re-ban, which is the opposite of what the age is for.
                 e.addedOn = old.addedOn;
                 e.cause = old.cause;
                 e.causeCode = old.causeCode;
