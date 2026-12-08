@@ -34,8 +34,8 @@ public class PersistentDataStoreRejectDecisionTest {
     /** The fabricated-version ban. */
     private static final long INVALID_VERSION_BAN = 24L*60*60*1000;
 
-    /** The low-tier-unreachable ban. */
-    private static final long LU_BAN = 60L*60*1000;
+    /** The low-tier-unreachable ban, mirroring {@code Banlist.BANLIST_DURATION_LU}. */
+    private static final long LU_BAN = 8L*60*60*1000;
 
     /**
      * One instance per test method, as JUnit builds a fresh test object for each one.
@@ -92,7 +92,7 @@ public class PersistentDataStoreRejectDecisionTest {
     }
 
     /**
-     * With the LU ban on, both low tiers are banned for an hour as well, and a
+     * With the LU ban on, both low tiers are banned for eight hours as well, and a
      * peer that publishes no reachability flag at all counts as unreachable.
      */
     @Test

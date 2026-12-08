@@ -210,12 +210,13 @@ class TransientDataStore implements DataStore {
                 if (_context.banlist().isLuBanEnabled() && !_context.banlist().isBanlisted(key)) {
                     if (_log.shouldWarn()) {
                         _log.warn("Banning " + (caps.isEmpty() ? "" : caps + ' ') + (isFF ? "Floodfill" : "Router") +
-                                  " [" + routerId + "] for 1h -> Low bandwidth tier and unreachable");
+                                  " [" + routerId + "] -> Low bandwidth tier and unreachable" +
+                                  " * Ban: " + DataHelper.formatDuration(Banlist.BANLIST_DURATION_LU));
                     }
                     _context.banlist().banlistRouter(key, "LU Router", null, null,
-                                                     _context.clock().now() + 60 * 60 * 1000);
+                                                     _context.clock().now() + Banlist.BANLIST_DURATION_LU);
                     String ipPort = TransportImpl.getRouterIPPort(ri);
-                    _banLogger.logBan(key, ipPort, "LU Router", 60 * 60 * 1000L, ri);
+                    _banLogger.logBan(key, ipPort, "LU Router", Banlist.BANLIST_DURATION_LU, ri);
                 }
                 rv = false;
             }

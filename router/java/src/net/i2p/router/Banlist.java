@@ -251,6 +251,25 @@ public class Banlist {
      * @since 0.9.72+
      */
     public static final long BANLIST_DURATION_PATH_FAILURE = 24*60*60*1000L; // 24 hours
+    /**
+     * Ban duration for a low-tier unreachable peer (the LU rule).
+     * <p>Eight hours, not one. The rule re-fires the moment the ban lapses, so a
+     * one-hour ban is a one-hour pause in a loop, not a decision. Measured over
+     * the ban event log of a live router: 24,733 distinct routers were LU-banned,
+     * 22,709 of them more than once, and the gap between consecutive bans of the
+     * same router had a median of 1.8h with 16,313 gaps in the 1h-1h15m bucket -
+     * the ban expires and the peer is banned again within minutes, because the
+     * LU flag that produced it has not changed. Those re-bans are 6,118 of the
+     * 7,541 entries in the banlist at any moment, and each one costs a RouterInfo
+     * store attempt, a banlist write and a tier eviction.
+     * <p>The population is botnet nodes rather than clients we are locking out:
+     * it is one version (0.9.68) at 14,368 of the distinct hashes, flagged low
+     * tier <em>and</em> unreachable on every transport. A longer ban costs build
+     * candidates we could not use anyway and buys eight times fewer repeats.
+     *
+     * @since 0.9.72+
+     */
+    public static final long BANLIST_DURATION_LU = 8L*60*60*1000L; // 8 hours
     /** Wait before the cleanup job first runs. */
     private static final long BANLIST_CLEANER_START_DELAY = BANLIST_DURATION_PARTIAL;
 

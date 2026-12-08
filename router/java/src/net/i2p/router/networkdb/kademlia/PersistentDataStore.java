@@ -96,7 +96,7 @@ public class PersistentDataStore extends TransientDataStore {
     /** How long a peer whose RouterInfo carries an impossible version is banned. */
     private static final long INVALID_VERSION_BAN_MS = 24L*60*60*1000;
     /** How long a low-tier unreachable peer is banned, while the LU ban is on. */
-    private static final long LU_BAN_MS = 60L*60*1000;
+    private static final long LU_BAN_MS = Banlist.BANLIST_DURATION_LU;
 
     /**
      * How long after a rejected RouterInfo the session is dropped. Long enough for
