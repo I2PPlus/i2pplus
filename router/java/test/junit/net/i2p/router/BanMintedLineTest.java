@@ -49,10 +49,10 @@ public class BanMintedLineTest {
      */
     @Test
     public void theDurationCarriesItsUnits() {
-        String s = Banlist.banMintedLine(PEER, null, 181L*24*60*60*1000L, REASON, false);
+        String s = Banlist.banMintedLine(PEER, null, 181L*24*60*60*1000L, REASON);
         assertTrue(s, s.contains("* Duration: 181d"));
         assertFalse(s, s.contains("minutes"));
-        s = Banlist.banMintedLine(PEER, null, 3_600_000L, REASON, false);
+        s = Banlist.banMintedLine(PEER, null, 3_600_000L, REASON);
         assertTrue(s, s.contains("* Duration: 60m"));
     }
 
@@ -64,7 +64,7 @@ public class BanMintedLineTest {
     @Test
     public void theCauseIsLabelled() {
         String s = Banlist.banMintedLine(PEER, transports("SSU2"), 600_000L,
-                                         "Blocklist: 172.218.32.81", false);
+                                         "Blocklist: 172.218.32.81");
         assertTrue(s, s.contains("* Reason: Blocklist: 172.218.32.81"));
         assertFalse(s, s.contains("SSU2Blocklist"));
     }
@@ -75,34 +75,41 @@ public class BanMintedLineTest {
      */
     @Test
     public void aTransportBanNamesItsTransports() {
-        String s = Banlist.banMintedLine(PEER, transports("SSU2"), 600_000L, REASON, false);
+        String s = Banlist.banMintedLine(PEER, transports("SSU2"), 600_000L, REASON);
         assertTrue(s, s.contains("Covers SSU2"));
-        s = Banlist.banMintedLine(PEER, transports("SSU2", "NTCP2"), 600_000L, REASON, false);
+        s = Banlist.banMintedLine(PEER, transports("SSU2", "NTCP2"), 600_000L, REASON);
         assertTrue(s, s.contains("Covers NTCP2, SSU2") || s.contains("Covers SSU2, NTCP2"));
     }
 
     /**
      * A ban with no transport list covers every transport, and so does one whose
-     * list came out empty.
+     * list came out empty - and saying so is not worth a segment. Every ban this
+     * row is written for covers every transport except the rare transport-named
+     * one, so the scope clause is dropped and the cause takes the arrow's slot.
      */
     @Test
-    public void aBanWithNoTransportListCoversEveryTransport() {
-        assertTrue(Banlist.banMintedLine(PEER, null, 600_000L, REASON, false)
-                   .contains("Covers every transport"));
-        assertTrue(Banlist.banMintedLine(PEER, Collections.<String>emptySet(), 600_000L, REASON, false)
-                   .contains("Covers every transport"));
+    public void anOrdinaryBanPutsTheCauseAfterTheArrow() {
+        String s = Banlist.banMintedLine(PEER, null, 3_600_000L, REASON);
+        assertEquals("Ban recorded for " + PEER + " -> " + REASON + " * Duration: 60m", s);
+        assertFalse(s, s.contains("every transport"));
+        // an empty transport list is the same case, not a third form
+        assertEquals(Banlist.banMintedLine(PEER, Collections.<String>emptySet(),
+                                           3_600_000L, REASON), s);
     }
 
     /**
-     * A re-ban of a peer already on the list says the record is about the ban
-     * already standing - the merge may have kept the older expiry and cause, and
-     * the old record reported the values this call had just thrown away.
+     * A re-ban of a peer already on the list gets the same record as a fresh one.
+     * Minting is idempotent - the standing ban's expiry and cause are what the
+     * peer is serving either way - so the only thing a re-ban row could add is a
+     * clause saying the ban was already there, and that is a line spent saying
+     * nothing.
      */
     @Test
-    public void aRebanSaysItJoinedTheStandingBan() {
-        String s = Banlist.banMintedLine(PEER, null, 3_600_000L, REASON, true);
-        assertTrue(s, s.contains("-> Joined the ban already standing, covering every transport"));
-        assertFalse(s, s.equals(Banlist.banMintedLine(PEER, null, 3_600_000L, REASON, false)));
+    public void aRebanGetsTheSameRecordAsAFreshBan() {
+        String s = Banlist.banMintedLine(PEER, null, 3_600_000L, REASON);
+        assertEquals("Ban recorded for " + PEER + " -> " + REASON + " * Duration: 60m", s);
+        assertFalse(s, s.contains("already standing"));
+        assertFalse(s, s.contains("covering"));
     }
 
     /**
@@ -111,25 +118,27 @@ public class BanMintedLineTest {
      */
     @Test
     public void onlyThePeerHashIsBracketed() {
-        String s = Banlist.banMintedLine(PEER, transports("SSU2"), 600_000L, REASON, false);
+        String s = Banlist.banMintedLine(PEER, transports("SSU2"), 600_000L, REASON);
         assertEquals(s, 1, s.chars().filter(c -> c == '[').count());
         assertEquals(s, 1, s.chars().filter(c -> c == ']').count());
     }
 
     /**
      * Every emitted line fits the log budget, one arrow per record, and no arrow
-     * dangles at the end of a line - with the widest values the fields carry.
+     * dangles at the end of a line - with the widest values the fields carry. The
+     * ordinary record is one line; only a record that has to name both a scope and
+     * a cause wraps, and it wraps at the segment boundary.
      */
     @Test
     public void everyEmittedLineFitsTheBudget() {
-        String fresh = Banlist.banMintedLine(PEER, transports("SSU2", "NTCP2"),
-                                             181L*24*60*60*1000L, REASON, false);
-        String again = Banlist.banMintedLine(PEER, transports("SSU2", "NTCP2"),
-                                             181L*24*60*60*1000L, REASON, true);
-        for (String record : new String[] {fresh, again}) {
+        String ordinary = Banlist.banMintedLine(PEER, null, 3_600_000L, REASON);
+        assertEquals("the ordinary record is one line", 1, ordinary.split("\n").length);
+        String transportBan = Banlist.banMintedLine(PEER, transports("SSU2", "NTCP2"),
+                                                    181L*24*60*60*1000L, REASON);
+        for (String record : new String[] {ordinary, transportBan}) {
             assertEquals(record, 1, record.split("->", -1).length - 1);
             String[] parts = record.split("\n");
-            assertEquals("two lines", 2, parts.length);
+            assertTrue(record, parts.length <= 2);
             for (String part : parts) {
                 assertTrue(part + " (" + part.length() + ')', part.length() <= 100);
                 assertFalse("dangling arrow: " + part, part.endsWith("->"));

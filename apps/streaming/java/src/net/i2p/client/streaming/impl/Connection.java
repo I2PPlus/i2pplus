@@ -6640,7 +6640,7 @@ class Connection {
                         _log.info(shortLabel() + " -> Closing inactive connection" +
                                   "\n* Timeout: " + DataHelper.formatDuration(_options.getInactivityTimeout()) +
                                   " * Last sent: " + DataHelper.formatDuration(now - _lastSendTime) +
-                                  "\n* Last received: " + DataHelper.formatDuration(now - _lastReceivedOn));
+                                  " * Last received: " + DataHelper.formatDuration(now - _lastReceivedOn));
                     }
 
                     IOException ioe = new IOException("Inactivity timeout");

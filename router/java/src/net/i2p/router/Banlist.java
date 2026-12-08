@@ -918,8 +918,8 @@ public class Banlist {
     }
 
     /**
-     * The record for putting a peer on the banlist: which transports the ban
-     * covers, how long it runs, and why.
+     * The record for putting a peer on the banlist: why the ban was minted, how
+     * long it runs, and which transports it stands on when that is not all of them.
      * <p>
      * The line written before this one read "Banning [x] for 60 minutes LU Router
      * (0.9.68)" - no arrow, the cause glued to the duration with no label, and
@@ -928,26 +928,50 @@ public class Banlist {
      * the ms difference twice, so a blocklist ban of 181 days read as
      * "260640 minutes", and it was written before the merge below, so a re-ban
      * that kept an older, longer expiry reported the expiry it had thrown away.
+     * <p>
+     * The scope clause went the same way as the unlabelled cause. A ban with no
+     * transport list covers every transport, and that is every ban this row is
+     * written for except the rare transport-specific one - so "Covers every
+     * transport" said nothing, cost twenty characters, and pushed the cause the
+     * reader came for onto a second line. The cause now sits after the arrow and
+     * the whole record fits one line.
+     * <p>
+     * A re-ban of a peer already on the list gets the same record. Minting is
+     * idempotent - the standing ban's expiry and cause are what the peer is
+     * serving either way - so the row would differ only by a clause saying the
+     * ban was already there, and that is a line spent saying nothing.
      *
      * @param peerTag the peer's log tag, from
      *                {@link net.i2p.router.util.PeerLogFormatter#routerHashTag}
      * @param transports the transports the ban stands on, null for every transport
      * @param durationMs how long the ban runs, in ms
      * @param reason the cause stored with the ban
-     * @param wasAlready true when this peer was already on the list and the merge
-     *                   kept the older ban's expiry or cause
-     * @return the line to log, on two lines, never null
+     * @return the line to log: one line for the ordinary ban, never null
      * @since 0.9.72+
      */
-    static String banMintedLine(String peerTag, Set<String> transports, long durationMs, String reason,
-                                boolean wasAlready) {
-        String scope = (transports == null || transports.isEmpty()) ? "every transport"
-                                                                   : String.join(", ", transports);
-        return "Ban recorded for " + peerTag + " -> " +
-               (wasAlready ? "Joined the ban already standing, covering " + scope
-                           : "Covers " + scope) +
-               "\n* Duration: " + DataHelper.formatDuration(durationMs) + " * Reason: " + reason;
+    static String banMintedLine(String peerTag, Set<String> transports, long durationMs, String reason) {
+        boolean everyTransport = transports == null || transports.isEmpty();
+        StringBuilder head = new StringBuilder(96);
+        head.append("Ban recorded for ").append(peerTag).append(" -> ");
+        if (everyTransport)
+            {head.append(reason);}
+        else
+            {head.append("Covers ").append(String.join(", ", transports));}
+        StringBuilder tail = new StringBuilder(64);
+        tail.append("Duration: ").append(DataHelper.formatDuration(durationMs));
+        // The cause is the arrow's target only when nothing else is competing for
+        // that slot; a transport-specific ban names its own scope first, and the
+        // cause rides beside the duration instead.
+        if (!everyTransport)
+            tail.append(" * Reason: ").append(reason);
+        // One line whenever the record fits the log budget; the duration and cause
+        // move to a continuation line only when a long cause will not fit.
+        return head.length() + tail.length() + 3 <= BAN_MINTED_LINE_MAX ? head.append(" * ").append(tail).toString()
+                                                                       : head.append("\n* ").append(tail).toString();
     }
+
+    /** How long the ban record's first line may run before the tail wraps onto its own. */
+    private static final int BAN_MINTED_LINE_MAX = 90;
 
     /**
      * A parenthetical that carries a version, a date or a count instead of a
@@ -1898,8 +1922,7 @@ public class Banlist {
         // replaced with the older, longer ones already standing.
         if (_log.shouldInfo()) {
             _log.info(banMintedLine(PeerLogFormatter.routerHashTag(peer, _context.routerHash()),
-                                    e.transports, e.expireOn - now,
-                                    banReason(e), wasAlready));
+                                    e.transports, e.expireOn - now, banReason(e)));
         }
 
         if (transport == null) {
