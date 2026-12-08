@@ -3966,45 +3966,107 @@ class Connection {
     }
 
     /**
+     * Pure decision: how long a held stream may wait on a remote that has stopped
+     * answering.
+     * <p>The hold exists to let the retransmit-stall rotation move the stream onto
+     * another outbound tunnel, and that rotation is offered at
+     * {@link #STALL_GRACE_MS}. Once it has been offered, the only further evidence
+     * the hold waits on is the remote's next packet - an ACK of the resent window,
+     * or data. A remote silent for the grace plus a recovery envelope of one round
+     * trip and one congestion window's emission time is not going to answer on
+     * this path, and the caller stays blocked on a byte that will not arrive.
+     * <p>Measured on a live router on 2026-12-08: a download's stream was held 121s
+     * while the peer had been silent 91s, and the client spent that window on five
+     * reconnect attempts that transferred nothing each.
+     * <p>Floored at twice the grace, so a rotation always gets a full window to
+     * prove itself, and capped at {@code ceilingMs} - the clock bound already ends
+     * the hold there, so this bound can only ever release a stream sooner.
+     *
+     * @param stallGraceMs the retransmit-stall grace before a rotation,
+     *                     {@link #STALL_GRACE_MS}
+     * @param rttMs the connection's smoothed RTT in ms; {@code <= 0} adds nothing
+     * @param emissionMs the time to emit one congestion window, from
+     *                   {@link ConnectionOptions#getPacingEmissionMs()};
+     *                   {@code <= 0} adds nothing
+     * @param ceilingMs the clock bound this one may only precede,
+     *                  {@link #HOL_DEADLINE_MS}; {@code <= 0} disables the bound
+     * @return the silence bound in ms, or {@code <= 0} when silence does not bound
+     *         the hold
+     * @since 0.9.72+
+     */
+    static long holdSilenceBoundMs(long stallGraceMs, int rttMs, long emissionMs, long ceilingMs) {
+        if (ceilingMs <= 0 || stallGraceMs <= 0) {return 0;}
+        long recovery = stallGraceMs + Math.max(0, rttMs) + Math.max(0, emissionMs);
+        return Math.min(ceilingMs, Math.max(2 * stallGraceMs, recovery));
+    }
+
+    /**
+     * Pure decision: has the remote been silent past the bound a held stream may
+     * give it?
+     * <p>A stream that has never heard from the peer has no silence to measure, and
+     * the clock and count bounds end that one.
+     *
+     * @param now current time in ms since epoch
+     * @param lastReceivedOn when the remote last sent us anything, in ms since
+     *                       epoch, or {@code <= 0} if it never has
+     * @param boundMs the bound, from
+     *                {@link #holdSilenceBoundMs(long, int, long, long)};
+     *                {@code <= 0} disables the check
+     * @return true to stop holding the stream
+     * @since 0.9.72+
+     */
+    static boolean remoteSilentPastHoldBound(long now, long lastReceivedOn, long boundMs) {
+        if (boundMs <= 0 || lastReceivedOn <= 0) {return false;}
+        return now - lastReceivedOn > boundMs;
+    }
+
+    /**
      * The row for an established stream held past its bounds because the remote is
      * still sending. The send count and the cap say how deep the hole is; how long
      * the packet has held the head of line says how close this stream is to the
-     * deadline that ends it, and how long the remote has been audible for says why
-     * it was not closed.
+     * deadline that ends it, how long the remote has been audible for says why it
+     * was not closed, and the silence bound says how much longer it will be held.
      *
      * @param label the connection's {@link #shortLabel()} prefix
      * @param sends times this packet has been sent
      * @param cap the send budget those sends have passed
      * @param peerSilentMs how long ago the remote last sent us a packet
      * @param heldMs how long this packet has been unacknowledged
+     * @param silenceBoundMs how long that silence may run before the hold ends,
+     *                       from {@link #holdSilenceBoundMs(long, int, long, long)}
      * @return the log row, with the values on a continuation line
      * @since 0.9.72+
      */
     static String establishedHoldLine(String label, int sends, int cap, long peerSilentMs,
-                                      long heldMs) {
+                                      long heldMs, long silenceBoundMs) {
         return label + " -> Established stream held past its bounds" +
                "\n* Sends: " + sends + " * Cap: " + cap +
                " * Held: " + DataHelper.formatDuration(heldMs) +
-               " * Peer last sent: " + DataHelper.formatDuration(peerSilentMs) + " ago";
+               " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
+               " * Silence bound: " + DataHelper.formatDuration(silenceBoundMs);
     }
 
     /**
      * The row for an established stream given up on. Both bounds and both
      * measurements are printed so the reader can see which one fired: sends past
      * the cap is the count bound, held past {@link #HOL_DEADLINE_MS} is the clock
-     * bound.
+     * bound, and remote silence past
+     * {@link #holdSilenceBoundMs(long, int, long, long)} is the silence bound.
      *
      * @param label the connection's {@link #shortLabel()} prefix
      * @param sends times this packet has been sent
      * @param cap the send budget, printed even when the clock ended the stream
      * @param heldMs how long the packet has held the head of line
+     * @param peerSilentMs how long ago the remote last sent us a packet
      * @return the log row, with the values on a continuation line
      * @since 0.9.72+
      */
-    static String establishedCloseLine(String label, int sends, int cap, long heldMs) {
+    static String establishedCloseLine(String label, int sends, int cap, long heldMs,
+                                       long peerSilentMs) {
         return label + " -> Established stream given up, closing" +
                "\n* Sends: " + sends + " * Cap: " + cap +
-               " * Held: " + DataHelper.formatDuration(heldMs);
+               " * Held: " + DataHelper.formatDuration(heldMs) +
+               " * Peer silent: " + DataHelper.formatDuration(peerSilentMs);
     }
 
     /**
@@ -7318,7 +7380,7 @@ class Connection {
                         _log.debug(shortLabel() + " -> Established, resends continue past the connect-phase budget");
                 }
                 // The established bounds: past the connect-phase cap, but not
-                // unbounded, and bounded twice. The count bound is four times the
+                // unbounded, and bounded three times. The count bound is four times the
                 // connect-phase budget - measured on a live router, one
                 // head-of-line packet was resent 181 times in the 90s before the
                 // wall clock closed the stream. A count is not a wait: at a
@@ -7328,6 +7390,10 @@ class Connection {
                 // as well - see establishedCapClosesConnection() below - while the
                 // clock bound ends it outright, because a stream whose head of line
                 // has been unacknowledged for the whole deadline is not recovering.
+                // The third bound is the remote's own silence past the recovery
+                // envelope the hold waits on: by then the stall rotation has been
+                // offered, so nothing is left to wait for but a packet that has not
+                // come, and the caller stays blocked on a byte that will not arrive.
                 // Same error as the connect-phase give-up so the application sees
                 // one failure shape, and the destination is cooled down because
                 // this is the death the connect-time cooldown never recorded.
@@ -7344,11 +7410,21 @@ class Connection {
                                                      _options.getMaxResends()))) {
                     int cap = effectiveEstablishedMaxResends(_options.getEstablishedMaxResends(),
                                                               _options.getMaxResends());
+                    // The rotation has been offered by now (the stall job fires at
+                    // STALL_GRACE_MS), so the only thing left to wait for is the
+                    // remote's next packet. Silence past the recovery envelope ends
+                    // the hold without waiting on the clock bound.
+                    final long silenceBoundMs =
+                        holdSilenceBoundMs(STALL_GRACE_MS, _options.getRTT(),
+                                           _options.getPacingEmissionMs(), HOL_DEADLINE_MS);
+                    final long peerSilentMs = Math.max(0, capNow - _lastReceivedOn);
                     if (heldPastDeadline ||
+                        remoteSilentPastHoldBound(capNow, _lastReceivedOn, silenceBoundMs) ||
                         establishedCapClosesConnection(capNow, _lastReceivedOn,
                                                        silenceWindowMs())) {
                         _log.warnThrottled("streaming-established-cap",
-                                           establishedCloseLine(shortLabel(), nResends, cap, heldMs));
+                                           establishedCloseLine(shortLabel(), nResends, cap, heldMs,
+                                                                peerSilentMs));
                         packet.cancelled();
                         if (_connectionError == null) {setConnectionError(ERR_RETRANSMIT_LIMIT);}
                         recordPathFailure();
@@ -7357,7 +7433,7 @@ class Connection {
                     }
                     _log.warnThrottled("streaming-established-hold",
                                        establishedHoldLine(shortLabel(), nResends, cap,
-                                                           capNow - _lastReceivedOn, heldMs));
+                                                           peerSilentMs, heldMs, silenceBoundMs));
                 }
                 if (packet.getNumSends() >= 3 &&
                            packet.isFlagSet(Packet.FLAG_CLOSE) &&

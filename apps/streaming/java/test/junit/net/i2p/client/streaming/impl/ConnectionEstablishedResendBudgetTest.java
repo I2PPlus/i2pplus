@@ -251,37 +251,85 @@ public class ConnectionEstablishedResendBudgetTest {
 
     /**
      * The hold row says what was passed, how deep the hole is, how long the
-     * packet has held the head of line, and how recently the remote was audible -
-     * and stays inside the log's width on every line it renders.
+     * packet has held the head of line, how long the remote has been silent and how
+     * much longer that silence may run - and stays inside the log's width on every
+     * line it renders.
      */
     @Test
     public void testHoldLineStatesTheHoldAndFitsTheLog() {
         String line = Connection.establishedHoldLine("From: [by7luzwh] * To: [hswsavpm]",
-                                                     121, 120, 4000, 95_000);
+                                                     121, 120, 4000, 95_000, 60_000);
         assertTrue("[" + line + "]", line.contains("held past its bounds"));
         assertTrue("[" + line + "]", line.contains("Sends: 121 * Cap: 120"));
         assertTrue("[" + line + "]", line.contains("Held: 95s"));
-        assertTrue("[" + line + "]", line.contains("Peer last sent: 4000ms ago"));
+        assertTrue("[" + line + "]", line.contains("Peer silent: 4000ms"));
+        assertTrue("[" + line + "]", line.contains("Silence bound: 60s"));
         for (String seg : line.split("\n")) {
             assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
         }
     }
 
     /**
-     * The close row prints both bounds and both measurements, so the reader can
+     * The close row prints all three bounds' measurements, so the reader can
      * tell which one ended the stream: sends past the cap is the count bound,
-     * held past the deadline is the clock bound.
+     * held past the deadline is the clock bound, and peer silence past the
+     * silence bound is the third.
      */
     @Test
     public void testCloseLineShowsWhichBoundFired() {
         String line = Connection.establishedCloseLine("From: [by7luzwh] * To: [hswsavpm]",
-                                                      513, 512, 121_000);
+                                                      513, 512, 121_000, 91_000);
         assertTrue("[" + line + "]", line.contains("given up, closing"));
         assertTrue("[" + line + "]", line.contains("Sends: 513 * Cap: 512"));
         assertTrue("[" + line + "]", line.contains("Held: 121s"));
+        assertTrue("[" + line + "]", line.contains("Peer silent: 91s"));
         for (String seg : line.split("\n")) {
             assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
         }
+    }
+
+    /**
+     * The silence bound is the stall grace plus one recovery envelope, floored at
+     * twice the grace so a rotation gets a full window to prove itself, and capped
+     * at the clock bound so it can only ever release a stream sooner.
+     */
+    @Test
+    public void testHoldSilenceBoundTracksTheRecoveryEnvelope() {
+        long grace = Connection.STALL_GRACE_MS;
+        long ceiling = Connection.HOL_DEADLINE_MS;
+        // no round-trip or emission evidence: the floor, twice the grace
+        assertEquals(2 * grace, Connection.holdSilenceBoundMs(grace, 0, 0, ceiling));
+        // a small envelope stays on the floor
+        assertEquals(2 * grace, Connection.holdSilenceBoundMs(grace, 600, 1500, ceiling));
+        // a large one is the envelope itself, while it stays under the ceiling
+        assertEquals(grace + 20_000 + 40_000,
+                     Connection.holdSilenceBoundMs(grace, 20_000, 40_000, ceiling));
+        // never past the clock bound
+        assertEquals(ceiling,
+                     Connection.holdSilenceBoundMs(grace, 200_000, 200_000, ceiling));
+        // a non-positive grace or ceiling disarms the bound
+        assertEquals(0, Connection.holdSilenceBoundMs(0, 600, 1500, ceiling));
+        assertEquals(0, Connection.holdSilenceBoundMs(grace, 600, 1500, 0));
+        // negative evidence adds nothing rather than shrinking the bound
+        assertEquals(2 * grace, Connection.holdSilenceBoundMs(grace, -1, -1, ceiling));
+    }
+
+    /**
+     * The live case: a peer silent 91s against a 60s bound ends the hold, and the
+     * same stream held open at 59s. A stream that has never heard from its peer has
+     * no silence to measure - the clock and count bounds end that one.
+     */
+    @Test
+    public void testSilencePastTheHoldBoundEndsTheHold() {
+        long bound = Connection.holdSilenceBoundMs(Connection.STALL_GRACE_MS, 600, 1500,
+                                                   Connection.HOL_DEADLINE_MS);
+        assertEquals(60_000, bound);
+        assertTrue(Connection.remoteSilentPastHoldBound(NOW, NOW - 91_000, bound));
+        assertFalse(Connection.remoteSilentPastHoldBound(NOW, NOW - 59_000, bound));
+        // never heard from the peer
+        assertFalse(Connection.remoteSilentPastHoldBound(NOW, 0, bound));
+        // disarmed
+        assertFalse(Connection.remoteSilentPastHoldBound(NOW, NOW - 91_000, 0));
     }
 
     /**
