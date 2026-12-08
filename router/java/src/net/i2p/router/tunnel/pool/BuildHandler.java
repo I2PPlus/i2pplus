@@ -1529,10 +1529,10 @@ public class BuildHandler implements Runnable {
                         .append(banDropWords(_context.banlist().getBanAge(nextPeer)))
                         .append(" * Next peer [").append(nextPeer.toShortBase64()).append(']');
                     if (cause != null) {line.append("\n* Cause: ").append(cause);}
-                    if (suppressed > 1) {
-                        line.append(cause != null ? " * Suppressed: " : "\n* Suppressed: ")
-                            .append(suppressed);
-                    }
+                    // One tally form everywhere: the shorthand rides the line it
+                    // counts. suppressed includes the rejection being reported,
+                    // so the hidden repeats are one fewer.
+                    line.append(Log.suppressedTally(suppressed - 1));
                     _log.info(line.toString());
                 }
             }
