@@ -261,16 +261,35 @@ public class ProfileOrganizerBanFilterTest {
     /**
      * A cause written for translation carries {@code {0}} and keeps its value in
      * the entry's code, so the diagnostic fills the placeholder rather than
-     * reporting the bare code - "1m" on its own says nothing about the ban.
+     * reporting the bare code - "1m" on its own says nothing about the ban. The
+     * cause is stored in the form the transports write it, with no console
+     * markup: no producer writes the arrow marker any more, and the banlist's
+     * own cause formatter leaves one that appears alone rather than stripping it.
      *
      * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
      */
     @Test
     public void banCauseFillsATranslationPlaceholder() throws Exception {
         Hash peer = register(0xB00C);
-        _ctx.banlist().banlistRouter("1m", peer, " <b>\u279c</b> Excessive clock skew ({0})");
+        _ctx.banlist().banlistRouter("1m", peer, "Excessive clock skew ({0})");
         _banned.add(peer);
         assertEquals("Excessive clock skew (1m)", _ctx.banlist().getBanCause(peer));
+    }
+
+    /**
+     * Markup a caller leaves in a stored cause comes back as written. The
+     * console's arrow marker between subject and reason was dropped from the
+     * formatter because no producer writes it, so a cause carrying it is a
+     * producer putting HTML into a value that also goes into a log line - and
+     * that is shown, not hidden.
+     *
+     * @throws Exception if reflection into the netdb's peer map fails while seeding a peer
+     */
+    @Test
+    public void banCauseKeepsMarkupAProducerLeftIn() throws Exception {
+        Hash peer = register(0xB00D);
+        ban(peer, "<b>\u279c</b> Excessive clock skew");
+        assertEquals("<b>\u279c</b> Excessive clock skew", _ctx.banlist().getBanCause(peer));
     }
 
     /**
