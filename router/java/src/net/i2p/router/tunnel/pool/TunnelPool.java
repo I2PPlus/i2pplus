@@ -2316,8 +2316,10 @@ public class TunnelPool {
         long now = _context.clock().now();
         if (!_log.shouldInfo() || now < _nextZombieLog) {return;}
         _nextZombieLog = now + ZOMBIE_LOG_INTERVAL_MS;
-        _log.info(toString() + " -> Health drops " + excluded + " of " + (kept + excluded) +
-                  " tunnels with no session to local hop * Transport: " + sample);
+        _log.info(toString() + " -> Health drops tunnels"
+                  + "\n* Reason: no session to the local hop"
+                  + " * Tunnels excluded: " + excluded + " of " + (kept + excluded)
+                  + " * Transport: " + sample);
     }
 
     /**
@@ -3310,8 +3312,8 @@ public class TunnelPool {
      *
      * @param prior the settings in force before the write, not null
      * @param now the settings being put in force, not null
-     * @return the changed fields as {@code " * key: old -> new"} segments, empty
-     *         when nothing a build reads changed
+     * @return the changed fields as {@code " * key: old -> new"} segments opening
+     *         on a {@code "\n* "} line, empty when nothing a build reads changed
      * @since 0.9.72+
      */
     static String settingsChanges(TunnelPoolSettings prior, TunnelPoolSettings now) {
@@ -3336,13 +3338,18 @@ public class TunnelPool {
                      (now.isInbound() ? "inbound" : "outbound"));
         }
         // One row when they fit; every build-deciding setting moving at once is
-        // genuinely several values, and that wraps rather than runs on.
+        // genuinely several values, and that wraps rather than runs on. The
+        // first segment opens its own line: the pool prefix is already the
+        // longest thing on the head line.
         StringBuilder buf = new StringBuilder(96);
         int col = 0;
         for (String seg : segs) {
-            if (buf.length() > 0 && col + seg.length() + 3 > SETTINGS_ROW_WRAP_COL) {
+            if (buf.length() == 0) {
                 buf.append("\n* ");
-                col = 0;
+                col = 2;
+            } else if (col + seg.length() + 3 > SETTINGS_ROW_WRAP_COL) {
+                buf.append("\n* ");
+                col = 2;
             } else {
                 buf.append(" * ");
                 col += 3;

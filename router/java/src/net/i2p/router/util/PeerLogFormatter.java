@@ -133,11 +133,12 @@ public class PeerLogFormatter {
     /**
      * A destination nickname is whatever the client asked for, and a torrent
      * client names its pool after the torrent: this router has seen 70-character
-     * names, and a name that long leaves no room for the sentence it is the
-     * subject of. Four hundred and eighty characters of prefix plus a short
-     * message still fits the guide's width.
+     * names. The nickname is the subject of every pool row, so the cap is set
+     * from the longest pool row, not from the name - with this cap the longest
+     * pool row this router emits, the session-loss row, still fits the guide's
+     * width.
      */
-    public static final int NICKNAME_MAX = 48;
+    public static final int NICKNAME_MAX = 32;
 
     /**
      * Shorten a client-supplied destination nickname so it cannot push a row

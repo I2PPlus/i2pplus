@@ -41,7 +41,7 @@ public class PeerLogFormatterNicknameTest {
     public void testLongNameIsCutToTheCap() {
         String cut = PeerLogFormatter.nickname(fill(200, 'b'));
         assertEquals(PeerLogFormatter.NICKNAME_MAX, cut.length());
-        assertTrue("[" + cut.length() + "]", cut.length() <= 48);
+        assertTrue("[" + cut.length() + "]", cut.length() <= 32);
     }
 
     /**

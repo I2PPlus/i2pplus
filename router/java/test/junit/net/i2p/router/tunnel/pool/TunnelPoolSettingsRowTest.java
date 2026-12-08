@@ -78,7 +78,7 @@ public class TunnelPoolSettingsRowTest {
     @Test
     public void testQuantityChangeIsReportedAsATransition() {
         String changes = TunnelPool.settingsChanges(outbound(2, 2, 1), outbound(3, 2, 1));
-        assertEquals(" * Tunnels: 2 -> 3", changes);
+        assertEquals("\n* Tunnels: 2 -> 3", changes);
     }
 
     /**
@@ -87,9 +87,9 @@ public class TunnelPoolSettingsRowTest {
      */
     @Test
     public void testLengthAndVarianceChangeOnOneSegment() {
-        assertEquals(" * Length: 2 +/- 1 -> 3 +/- 0",
+        assertEquals("\n* Length: 2 +/- 1 -> 3 +/- 0",
                      TunnelPool.settingsChanges(outbound(2, 2, 1), outbound(2, 3, 0)));
-        assertEquals(" * Length: 2 +/- 1 -> 2 +/- 0",
+        assertEquals("\n* Length: 2 +/- 1 -> 2 +/- 0",
                      TunnelPool.settingsChanges(outbound(2, 2, 1), outbound(2, 2, 0)));
     }
 
@@ -117,7 +117,7 @@ public class TunnelPoolSettingsRowTest {
         in.setQuantity(2);
         in.setLength(2);
         in.setLengthVariance(1);
-        assertEquals(" * Direction: outbound -> inbound",
+        assertEquals("\n* Direction: outbound -> inbound",
                      TunnelPool.settingsChanges(out, in));
     }
 
