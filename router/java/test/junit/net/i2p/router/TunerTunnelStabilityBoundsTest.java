@@ -5,6 +5,8 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import net.i2p.util.SystemVersion;
+
 import net.i2p.router.tunnel.pool.BuildExecutor;
 
 /**
@@ -92,6 +94,37 @@ public class TunerTunnelStabilityBoundsTest {
     }
 
     /**
+     * The build queue may never be narrowed below the point where a burst of
+     * replacement builds queues behind other pools. A build reply arrives in
+     * milliseconds on a healthy path, so the cap costs latency rather than
+     * protecting capacity, and the ladder walked it to the old floor of 16 on a
+     * router carrying 1,498 tunnels.
+     */
+    @Test
+    public void buildQueueFloorCoversABurstOfPools() {
+        assertTrue("the queue must be wide enough for a router's own pools",
+                   Tuner.MAX_CONCURRENT_BUILDS_FLOOR >= 64);
+        // and the ceiling leaves the ladder somewhere to climb from the floor
+        assertEquals(Tuner.MAX_CONCURRENT_BUILDS_FLOOR * 2, Tuner.MAX_CONCURRENT_BUILDS_CEILING);
+    }
+
+    /**
+     * A Tuner bound outside {@link BuildExecutor}'s own clamp is a bound on
+     * paper: the setter moves the value back inside its range while the Tuner
+     * keeps reporting the value it asked for.
+     */
+    @Test
+    public void buildQueueBoundsSurviveTheSetter() {
+        BuildExecutor.setMaxConcurrentBuilds(Tuner.MAX_CONCURRENT_BUILDS_FLOOR);
+        assertEquals(Tuner.MAX_CONCURRENT_BUILDS_FLOOR, BuildExecutor.getMaxConcurrentBuilds());
+        BuildExecutor.setMaxConcurrentBuilds(Tuner.MAX_CONCURRENT_BUILDS_CEILING);
+        assertEquals(Tuner.MAX_CONCURRENT_BUILDS_CEILING, BuildExecutor.getMaxConcurrentBuilds());
+
+        // leave the executor where the shipped default puts it
+        BuildExecutor.setMaxConcurrentBuilds(Math.max(SystemVersion.getCores() * 4, 32));
+    }
+
+    /**
      * A band whose floor is above its ceiling is reset to the code defaults by
      * {@code refreshRanges()}, which throws away whatever the Tuner had settled
      * on, so every band here has to be a band.
@@ -100,5 +133,6 @@ public class TunerTunnelStabilityBoundsTest {
     public void eachBandIsABand() {
         assertTrue(Tuner.POOL_FAILURE_THRESHOLD_FLOOR < Tuner.POOL_FAILURE_THRESHOLD_CEILING);
         assertTrue(Tuner.POOL_BACKOFF_CEILING_MS > 1000);
+        assertTrue(Tuner.MAX_CONCURRENT_BUILDS_FLOOR < Tuner.MAX_CONCURRENT_BUILDS_CEILING);
     }
 }

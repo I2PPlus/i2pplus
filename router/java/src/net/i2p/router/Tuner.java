@@ -12224,6 +12224,28 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * Floor for {@link MaxConcurrentBuildsParam}. A build reply arrives in
+     * milliseconds on a healthy path, so at these rates the cap is not
+     * protecting anything - it is the queue in front of every replacement
+     * build. On a live router carrying 1,498 tunnels the ladder had walked the
+     * value down to the old floor of 16, where a pool whose tunnels die in a
+     * burst waits behind every other pool for a slot.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_CONCURRENT_BUILDS_FLOOR = 64;
+
+    /**
+     * Ceiling for {@link MaxConcurrentBuildsParam} - twice the floor, so the
+     * ladder still has room to widen the queue on a router with more pools than
+     * the floor covers, while staying below the limit {@code BuildExecutor}
+     * would clamp to anyway.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_CONCURRENT_BUILDS_CEILING = 2 * MAX_CONCURRENT_BUILDS_FLOOR;
+
+    /**
      * Tunes maximum concurrent tunnel builds based on success rate and backlog.
      * <p>Primary signal: {@code tunnel.buildSuccessRate} (0.0-1.0).
      * Cross-refs: {@code tunnel.concurrentBuilds}, {@code tunnel.buildClientExpire},
@@ -12247,7 +12269,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("tunnel.build.maxConcurrent", "Tunnel max concurrent builds",
                   SUB_TUNNEL,
 
-                  16, Math.max(SystemVersion.getCores() * 2, 32), 4, "tunnel.buildSuccessRate", _context);
+                  MAX_CONCURRENT_BUILDS_FLOOR, MAX_CONCURRENT_BUILDS_CEILING, 4,
+                  "tunnel.buildSuccessRate", _context);
         }
 
         protected void applyValue(int value) {
