@@ -2241,25 +2241,47 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * successful client builds averaged 4560 ms - so the floor was the p50 of the
      * thing it was meant to cover, and 187 outbound and 105 inbound builds expired
      * at it in that window while replies were still arriving at 10-12s.
-     * <p>A RateStat carries no percentile, so the floor is built from the two
-     * averages that do exist: twice the successful-build duration, never more than
-     * the duration of the builds that were slow and still succeeded, because that
+     * <p>A RateStat carries no percentile, so the floor is built from the averages
+     * that do exist: twice the successful-build duration, never more than the
+     * duration of the builds that were slow and still succeeded, because that
      * second number is the network's own answer to "how long is too long to wait".
+     * <p>Neither average can see the builds the budget lost. A build answered after
+     * its own deadline is the network replying "I did have an answer, it was just
+     * later than you allowed", and it is the only measurement of the tail the
+     * deadline cut off: measured over 2h on a live router, {@code
+     * tunnel.buildClientLate} held 19 samples averaging 30,346 ms while the inbound
+     * deadline sat at 21-26s - pinned there because {@code BuildExecutor} caps its
+     * latency-derived deadline at this parameter plus {@link
+     * BuildExecutor#LATENCY_HEADROOM_MS}. A floor that ignored those samples kept
+     * the cap under the answers that arrived.
+     * <p>The late-answer term is a floor in its own right and the slow-build cap
+     * does not apply to it: a 15s slow-success average must not pull a 30s
+     * late-answer floor down to 15s, because the two measure different builds.
      *
      * @param successMs the average duration of builds that succeeded, NaN for none
      * @param slowSuccessMs the average duration of builds that were slow and still
      *                      succeeded, NaN for none
+     * @param lateAnswerMs the average duration of builds answered after their own
+     *                     deadline, NaN for none
      * @param hardFloorMs the smallest budget the parameter may hold at all
      * @param ceilingMs the largest budget the parameter may hold at all
      * @return the floor, inside {@code hardFloorMs} and {@code ceilingMs}
      * @since 0.9.72+
      */
-    static int buildBudgetFloorMs(double successMs, double slowSuccessMs,
+    static int buildBudgetFloorMs(double successMs, double slowSuccessMs, double lateAnswerMs,
                                   int hardFloorMs, int ceilingMs) {
-        if (Double.isNaN(successMs) || successMs <= 0) {return hardFloorMs;}
-        double floor = successMs * BUILD_BUDGET_FLOOR_MULTIPLIER;
-        if (!Double.isNaN(slowSuccessMs) && slowSuccessMs > 0) {
-            floor = Math.min(floor, slowSuccessMs);
+        double floor = hardFloorMs;
+        if (!Double.isNaN(successMs) && successMs > 0) {
+            floor = successMs * BUILD_BUDGET_FLOOR_MULTIPLIER;
+            if (!Double.isNaN(slowSuccessMs) && slowSuccessMs > 0) {
+                floor = Math.min(floor, slowSuccessMs);
+            }
+        }
+        // The deadline the base produces is the base plus the headroom, so a late
+        // answer of N ms asks for a base of at least N - headroom. Below the
+        // headroom the term asks for nothing: the headroom alone already covers it.
+        if (!Double.isNaN(lateAnswerMs) && lateAnswerMs > BuildExecutor.LATENCY_HEADROOM_MS) {
+            floor = Math.max(floor, lateAnswerMs - BuildExecutor.LATENCY_HEADROOM_MS);
         }
         return (int) Math.max(hardFloorMs, Math.min(ceilingMs, floor));
     }
@@ -12220,15 +12242,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>Secondary signals: concurrentBuilds (storm detection),
      * buildSuccessRate (overall health), testSuccessTime (actual tunnel latency),
      * dropLoadBacklog (queue pressure).
-     * <p>The value is held in a band around {@code tunnel.buildClientSuccess}, the
-     * measured duration of builds that did succeed: it is raised while under the
-     * floor that measurement supports and may only be lowered while at least one
-     * step clear of it, see {@link #mayLowerBuildBudget(int, int, double)} and
-     * {@link #buildBudgetFloorMs(double, double, int, int)}. The band is not
-     * decoration - {@code BuildExecutor} caps its latency-derived deadline at
-     * this value plus {@code BuildExecutor.LATENCY_HEADROOM_MS}, so a budget
-     * walked under the measured build time lowers the ceiling for every build
-     * that follows.
+     * <p>The value is held in a band by two measurements: {@code
+     * tunnel.buildClientSuccess}, the duration of builds that did succeed, and
+     * {@code tunnel.buildClientLate}, the duration of the builds that were answered
+     * <em>after</em> their deadline. It is raised while under the floor those
+     * measurements support and may only be lowered while above it, see {@link
+     * #mayLowerBuildBudget(int, int, double)} and
+     * {@link #buildBudgetFloorMs(double, double, double, int, int)}. The band is not
+     * decoration - {@code BuildExecutor}
+     * caps its latency-derived deadline at this value plus {@code
+     * BuildExecutor.LATENCY_HEADROOM_MS}, so a budget walked under the measured build
+     * time lowers the ceiling for every build that follows.
      */
     private class BuildRequestTimeoutParam extends BaseParam {
 
@@ -12293,8 +12317,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // points the wrong way here. Slot-time is dominated by builds that never arrive:
             // over 8h and 26586 builds, 13241 succeeded at 0.58s each (~7.7k slot-seconds)
             // while 11926 timed out at their full 30-45s budget (~441k). Over 98% of build
-            // capacity was held by requests that never succeeded, and none expired early, so
-            // no timeout was ever converted by waiting longer.
+            // capacity was held by requests that never succeeded.
+            //
+            // That is not the same as "waiting never converts a timeout". A later 2h
+            // window held 2,427 client expiries of which 230 (9.5%) were answered
+            // afterwards, at 23-64s, so a tenth of the builds given up on had an answer
+            // coming. The floor below turns that evidence into a budget; the decrease
+            // stays ahead of the timeout-rate ramps because the builds that never answer
+            // at all are still the majority, and holding their slots longer is a pure loss.
             //
             // Checked before the ramps deliberately: the observed>30 and observed>15 branches
             // below raise this value *because* builds are timing out, which is exactly the
@@ -12305,10 +12335,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 buildTime = getAdditionalStat(_context, "tunnel.buildExploratorySuccess");
             }
             double slowBuildTime = getAdditionalStat(_context, "tunnel.buildClientSlow");
+            // The tail this budget cut off, measured from the replies that arrived after
+            // their own deadline. Read over an hour, not a minute: this router records
+            // 19 late client answers in two hours, so a one-minute window is a coin flip
+            // and its average would be a single build's accident.
+            double lateAnswerMs = getAdditionalStatHourly(_context, "tunnel.buildClientLate");
             // The floor the measurements support, in place of the parameter's own
             // minimum, so the walk below cannot park the budget at the p50 of a
             // successful build - see buildBudgetFloorMs().
-            int floor = buildBudgetFloorMs(buildTime, slowBuildTime, _min, _max);
+            int floor = buildBudgetFloorMs(buildTime, slowBuildTime, lateAnswerMs, _min, _max);
             // It used to read tunnel.buildRequestTime, which is not a build duration
             // at all: that stat records how long BuildExecutor took to dispatch the
             // request - message create, map insert, send - a lifetime average of
@@ -12316,8 +12351,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // out at 500ms against a 10s budget, so "the budget is far above what
             // builds measure" held in every window, the walk ran down to its floor,
             // and the floor alone was keeping the value at 10s.
+            //
+            // The floor is part of the gate, not just of the step's lower bound:
+            // this branch outranks every ramp below it, so with the floor above the
+            // current value the two fought each other and the budget oscillated at
+            // twice the successful-build average no matter what the late tail said.
+            // Measured live on 2026-12-08: the base walked to 6,056ms, capping the
+            // inbound deadline at 21s, while late answers averaged 30,346ms.
             boolean budgetFarAboveMeasured =
-                !Double.isNaN(buildTime) && buildTime < current * 0.5;
+                !Double.isNaN(buildTime) && buildTime < current * 0.5 && current > floor;
             if (budgetFarAboveMeasured && observed > 10 &&
                 mayLowerBuildBudget(current, _step, buildTime))
                 return Math.max(floor, current - _step);

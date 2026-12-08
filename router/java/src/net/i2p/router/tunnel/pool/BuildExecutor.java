@@ -2185,14 +2185,17 @@ public class BuildExecutor implements Runnable {
      * it. A percentile far above the base says the peers being picked are slow, and
      * the answer to a slow peer is to stop picking it, not to wait for it: waiting
      * holds a build slot, and a slot held by a build that never lands is a slot not
-     * spent on a peer that would. Measured over 57 minutes here, 1,903 client builds
-     * timed out and only 76 of them (4%) were answered later at all, so the budget
-     * was not cutting off builds that would have succeeded - it was holding slots
-     * open for peers that were not going to answer.
+     * spent on a peer that would.
+     * <p>The bound also caps the deadline the network can reach, so the Tuner sizes
+     * its base against it - see {@code Tuner.buildBudgetFloorMs()} - and the claim
+     * that waiting buys nothing has to hold up against the replies that did arrive
+     * late. Measured over 2h here: 2,427 client builds expired unanswered and 230
+     * of them (9.5%) were answered afterwards at 23-64s, so a share of the builds
+     * the budget gave up were ones the network had already answered.
      *
      * @since 0.9.72+
      */
-    static final long LATENCY_HEADROOM_MS = 15 * 1000L;
+    public static final long LATENCY_HEADROOM_MS = 15 * 1000L;
 
     /**
      * Lower bound on the reply budget however fast the network answers.
