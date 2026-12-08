@@ -1465,7 +1465,7 @@ public class EepGet {
         buf.append("  ");
         buf.append(formatProgressSize(received));
         buf.append(" / ");
-        buf.append(formatProgressSize(total));
+        buf.append(formatProgressSizeTotal(total));
         buf.append("  ");
         buf.append(formatProgressRate(rateBps));
         buf.append("  ETA ");
@@ -1597,6 +1597,23 @@ public class EepGet {
      */
     static String formatProgressSize(long bytes) {
         return String.format(Locale.ROOT, "%9s", formatSize(bytes));
+    }
+
+    /**
+     * The total byte figure left-aligned in the same fixed 9-column field.
+     * <p>The transferred figure is right-aligned because it changes on every line
+     * and its unit edge must not slide. The total changes never during a transfer,
+     * and right-aligning it bought nothing and cost the slash its adjacency -
+     * {@code 27.4MB /   185.0MB} puts a gap where the separator should be, and the
+     * gap grows to three spaces at a KB figure. Left alignment keeps the field the
+     * same width, so the rate and eta columns cannot shift.
+     *
+     * @param bytes the figure, negative for unknown
+     * @return the field, never null
+     * @since 0.9.72+
+     */
+    static String formatProgressSizeTotal(long bytes) {
+        return String.format(Locale.ROOT, "%-9s", formatSize(bytes));
     }
 
     /**

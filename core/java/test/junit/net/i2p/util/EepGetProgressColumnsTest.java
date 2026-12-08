@@ -85,6 +85,33 @@ public class EepGetProgressColumnsTest {
         assertEquals(a.lastIndexOf('/'), b.lastIndexOf('/'));
     }
 
+    /**
+     * The total sits against the slash - one space, then its first digit. It is
+     * left-aligned in its field because it never changes during a transfer, and
+     * right-aligning it left a two or three space gap where the separator belongs.
+     * The measured line read {@code 27.4MB /   185.0MB}.
+     */
+    @Test
+    public void testTheTotalSitsAgainstTheSlash() {
+        String line = EepGet.formatProgressColumns(28_731_392L, 194_024_235L,
+                                                    31_744, 5_214_000, true);
+        assertTrue("no gap after the separator: " + line, line.contains("/ 185.0MB"));
+        assertFalse("gap after the separator: " + line, line.contains("/  1"));
+        assertEquals("the field width still holds: " + line,
+                     EepGet.PROGRESS_LINE_WIDTH, line.length());
+    }
+
+    /** A small total keeps the adjacency and the width, and so does no total at all. */
+    @Test
+    public void testASmallOrUnknownTotalKeepsTheAdjacency() {
+        String small = EepGet.formatProgressColumns(40_960, 51_200, 0, -1, true);
+        assertTrue("no gap after the separator: " + small, small.contains("/ 50.0KB"));
+        assertEquals(EepGet.PROGRESS_LINE_WIDTH, small.length());
+        String none = EepGet.formatProgressColumns(40_960, -1, 0, -1, true);
+        assertTrue("no gap after the separator: " + none, none.contains("/ ----"));
+        assertEquals(EepGet.PROGRESS_LINE_WIDTH, none.length());
+    }
+
     // ---- bar ----
 
     /** The bar is always the same number of cells, empty or full. */
