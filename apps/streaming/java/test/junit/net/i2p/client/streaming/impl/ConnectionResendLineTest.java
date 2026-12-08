@@ -94,7 +94,8 @@ public class ConnectionResendLineTest {
         String later = Connection.resendLine(LABEL, packet(9, 7));
         assertTrue(first, first.contains("CLOSE"));
         assertFalse(later, later.contains("CLOSE"));
-        assertEquals(1, later.split("\n").length);
+        // the head line plus the measurements
+        assertEquals(2, later.split("\n").length);
     }
 
     /**
@@ -137,6 +138,29 @@ public class ConnectionResendLineTest {
         line = Connection.pacedResendLine(LABEL, packet(1, 3), 20 * 1000L);
         assertTrue(line, line.contains("* Delay: 20s"));
         assertFalse(line, line.contains("20000ms"));
+    }
+
+    /**
+     * A resend row is a throttled tally, so the repeat count rides it as well.
+     * With a real connection label and that tail, the head and the measurement
+     * line both stay inside the guide's width - the packet dump is the packet's
+     * own report and is not this row's to size.
+     */
+    @Test
+    public void headAndMeasurementLinesFitTheLogWidth() {
+        String[] heads = {Connection.resendLine(LABEL, packet(9, 123456)),
+                          Connection.resendRefusedLine(LABEL, packet(9, 123456))};
+        for (String entry : heads) {
+            String[] parts = entry.split("\n");
+            for (int i = 0; i < 2 && i < parts.length; i++) {
+                assertTrue("[" + parts[i].length() + " " + parts[i] + "]",
+                           parts[i].length() <= 100);
+            }
+        }
+        String paced = Connection.pacedResendLine(LABEL, packet(9, 123456), 1500L);
+        for (String part : paced.split("\n")) {
+            assertTrue("[" + part.length() + " " + part + "]", part.length() <= 100);
+        }
     }
 
     /**

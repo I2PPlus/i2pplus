@@ -4172,8 +4172,8 @@ class Connection {
      */
     static String resendLine(String label, PacketLocal packet) {
         int priorSends = packet.getNumSends();
-        return label + " -> Queued packet for a resend * Prior sends: " + priorSends +
-               " * Sequence: " + packet.getSequenceNum() +
+        return label + " -> Queued packet for a resend"
+               + "\n* Prior sends: " + priorSends + " * Sequence: " + packet.getSequenceNum() +
                (shouldDumpResentPacket(priorSends) ? packet.formatAsString(false) : "");
     }
 
@@ -4188,8 +4188,9 @@ class Connection {
      * @since 0.9.72+
      */
     static String resendRefusedLine(String label, PacketLocal packet) {
-        return label + " -> Could not queue packet for a resend * Prior sends: " +
-               packet.getNumSends() + " * Sequence: " + packet.getSequenceNum() +
+        return label + " -> Could not queue packet for a resend"
+               + "\n* Prior sends: " + packet.getNumSends() +
+               " * Sequence: " + packet.getSequenceNum() +
                packet.formatAsString(false);
     }
 
@@ -4208,8 +4209,9 @@ class Connection {
      * @since 0.9.72+
      */
     static String pacedResendLine(String label, PacketLocal packet, long delayMs) {
-        return label + " -> Holding the packet for a paced resend * Delay: " +
-               DataHelper.formatDuration(delayMs) + " * Prior sends: " + packet.getNumSends() +
+        return label + " -> Holding the packet for a paced resend"
+               + "\n* Delay: " + DataHelper.formatDuration(delayMs) +
+               " * Prior sends: " + packet.getNumSends() +
                " * Sequence: " + packet.getSequenceNum();
     }
 

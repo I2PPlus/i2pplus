@@ -260,7 +260,7 @@ class ConnectionPacketHandler {
                 // requested choke
                 choke = true;
                 _log.infoThrottled("streaming-choke-received",
-                                   "Received a choke from " + con.shortLabel() + " -> Slowing the send rate");
+                                   con.shortLabel() + " -> Peer is choking us, slowing the send rate");
             }
             // Only call this if the flag is set
             con.setChoked(choke);
@@ -272,9 +272,8 @@ class ConnectionPacketHandler {
             int reduced = Math.max(10, current / 2);
             if (reduced < current) {
                 _log.infoThrottled("streaming-flush-delay-reduce",
-                                   "Reduced the passive flush delay from " + current +
-                                   "ms to " + reduced + "ms on " + con.shortLabel() +
-                                   " -> Interactive profile");
+                                   con.shortLabel() + " -> Interactive profile, cutting the flush delay"
+                                   + "\n* Passive flush delay: " + current + "ms -> " + reduced + "ms");
                 os.setPassiveFlushDelay(reduced);
             }
         }
@@ -282,8 +281,8 @@ class ConnectionPacketHandler {
         if (!con.getInputStream().ensureCanAccept(msgNum, packet.getPayloadSize())) {
             if (con.getInputStream().isLocallyClosed()) {
                 _log.warnThrottled("streaming-data-after-local-close",
-                                   "More data received after local close on " + con.shortLabel() +
-                                   " -> Sending reset");
+                                   con.shortLabel() + " -> Sending a reset"
+                                   + "\n* Reason: data arrived after we closed the stream");
                 if (_log.shouldDebug())
                     _log.debug("Dropped a packet after local close -> " +
                                packet.streamTag() + packet.formatInline());
@@ -291,8 +290,8 @@ class ConnectionPacketHandler {
                 con.disconnect(false);
             } else {
                 _log.warnThrottled("streaming-inbound-buffer-exceeded",
-                                   "Inbound buffer exceeded on " + con.shortLabel() +
-                                   " -> Peer choked, packet dropped");
+                                   con.shortLabel() + " -> Inbound buffer exceeded"
+                                   + "\n* Action: dropping the packet, choking the peer");
                 con.setChoking(true);
             }
             packet.releasePayload();
