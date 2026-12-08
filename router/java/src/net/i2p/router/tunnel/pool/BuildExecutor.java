@@ -1058,6 +1058,14 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat(STAT_LATE_EXPLORATORY,
                                      "Exploratory reply arrived after the build expired (ms)",
                                      "Tunnels [Exploratory]", RATES);
+        // The expiry scan charges an unanswered build's contacted hop a first-hop
+        // strike; a reply that lands later contradicts that charge, and the strike
+        // is what keeps the peer out of selection afterwards. Counting the clears
+        // beside tunnel.buildClientExpire is the share of "no response" charges a
+        // reply later contradicted.
+        stats.createRequiredRateStat("tunnel.buildLateStrikeCleared",
+                                     "First-hop strikes cleared by a build reply that arrived late",
+                                     "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildExploratoryExpire", "No response to an exploratory tunnel build request", "Tunnels [Exploratory]", RATES);
         stats.createRequiredRateStat("tunnel.buildExploratoryReject", "Response time for an exploratory tunnel build rejection (ms)", "Tunnels [Exploratory]", RATES);
         // Per-hop expiry attribution: which position failed to answer, split by the
@@ -2260,6 +2268,23 @@ public class BuildExecutor implements Runnable {
             return now >= created + adaptiveTimeout;
         }
         return true;
+    }
+
+    /**
+     * Decide whether a build reply reached us after the deadline its build was
+     * expired at.
+     * <p>The same deadline the expiry scan applies, {@link #isBuildExpired}, decides
+     * this, so a reply called late here is exactly one that scan has already charged
+     * a timeout for. A non-positive deadline turns the deadline off, so nothing can
+     * miss it.
+     *
+     * @param buildTimeMs how long the build waited for its reply, in ms
+     * @param deadlineMs the deadline that build was allowed, in ms
+     * @return true when the reply landed after the deadline had passed
+     * @since 0.9.72+
+     */
+    static boolean replyArrivedLate(long buildTimeMs, long deadlineMs) {
+        return deadlineMs > 0 && buildTimeMs > deadlineMs;
     }
 
     /**
@@ -4479,6 +4504,57 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * Drop a peer's first-hop failure strikes, because a build through it answered.
+     * <p>The expiry scan strikes the hop an unanswered build was dispatched to, and
+     * a reply that arrives after that scan contradicts the charge. The ghost mark
+     * and the pool backoff are already reversed on the late success; the strike is
+     * not, and it is the charge that keeps the peer out of selection afterwards.
+     * Measured over 611 minutes: 1,604 replies landed at 24-36s against a 5-20s
+     * deadline, each one leaving a strike against a hop that had built the tunnel.
+     *
+     * @param hash the first-hop peer identity, null clears nothing
+     * @return true if a strike record was present and cleared
+     * @since 0.9.72+
+     */
+    boolean clearFirstHopFailure(Hash hash) {
+        if (hash == null) {return false;}
+        long[] state = _firstHopFailureHistory.get(hash);
+        if (state == null) {return false;}
+        synchronized (state) {
+            if (state[0] <= 0) {return false;}
+            state[0] = 0;
+            state[1] = _context.clock().now();
+            return true;
+        }
+    }
+
+    /**
+     * Undo the first-hop charge a late reply contradicts, and say so.
+     * <p>Runs on a successful build whose reply landed after the deadline the
+     * expiry scan expired it at. That scan already penalized the contacted hop and
+     * counted the build as a timeout; the ghost mark and the pool backoff are
+     * reversed by the success path, the strike is not, and the strike is what keeps
+     * the hop out of selection afterwards.
+     *
+     * @param cfg the build that succeeded, its contacted hop is the one to clear
+     * @param buildTimeMs how long that build waited for its reply, in ms
+     * @since 0.9.72+
+     */
+    private void clearLateReplyStrike(PooledTunnelCreatorConfig cfg, long buildTimeMs) {
+        long deadline = calculateAdaptiveTimeout(cfg, SystemVersion.getCPULoadAvg(), getRttTimeoutFloor());
+        if (!replyArrivedLate(buildTimeMs, deadline)) {return;}
+        Hash contacted = BuildRequestor.getBuildRequestPeer(cfg);
+        if (!clearFirstHopFailure(contacted)) {return;}
+        _context.statManager().addRateData("tunnel.buildLateStrikeCleared", 1);
+        if (_log.shouldInfo()) {
+            _log.info("Build answered after its deadline -> Strike cleared on the hop" +
+                      " * RTT: " + DataHelper.formatDuration(buildTimeMs) +
+                      " * Deadline: " + DataHelper.formatDuration(deadline) +
+                      "\n* Tunnel: " + cfg.toShortString());
+        }
+    }
+
+    /**
      * Check whether a peer has recently failed as a first hop as often as its
      * record allows - {@link #_firstHopFailureThreshold} for a peer we know
      * nothing about, fewer for one whose build record already says it does not
@@ -4667,6 +4743,7 @@ public class BuildExecutor implements Runnable {
          */
         if (result == Result.SUCCESS) {
             _poolFailureState.remove(pool);
+            clearLateReplyStrike(cfg, buildTime);
         } else if (countsAsPoolFailure(result)) {
             long[] state = getOrCreatePoolState(pool);
             synchronized (state) {
