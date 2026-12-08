@@ -11,6 +11,8 @@ import java.util.Set;
 
 import org.junit.Test;
 
+import net.i2p.util.Log;
+
 /**
  * How the banlist reports a ban it has just recorded.
  *
@@ -142,6 +144,25 @@ public class BanMintedLineTest {
             for (String part : parts) {
                 assertTrue(part + " (" + part.length() + ')', part.length() <= 100);
                 assertFalse("dangling arrow: " + part, part.endsWith("->"));
+            }
+        }
+    }
+
+    /**
+     * The row is written through a throttled call, so the collapsed-repeats
+     * tally rides its end. The budget is measured with that tally on, at the
+     * largest count one window has carried - 15,320 bans in a single ring file.
+     */
+    @Test
+    public void theRecordFitsWithItsRepeatsTally() {
+        String tally = Log.suppressedTally(15_320);
+        String[] records = {Banlist.banMintedLine(PEER, null, 3_600_000L, REASON),
+                            Banlist.banMintedLine(PEER, transports("SSU2", "NTCP2"),
+                                                  181L*24*60*60*1000L, REASON)};
+        for (String record : records) {
+            String withTally = record + tally;
+            for (String part : withTally.split("\n")) {
+                assertTrue(part + " (" + part.length() + ')', part.length() <= 100);
             }
         }
     }

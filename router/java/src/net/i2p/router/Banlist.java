@@ -970,8 +970,13 @@ public class Banlist {
                                                                        : head.append("\n* ").append(tail).toString();
     }
 
-    /** How long the ban record's first line may run before the tail wraps onto its own. */
-    private static final int BAN_MINTED_LINE_MAX = 90;
+    /**
+     * How long the ban record's first line may run before the tail wraps onto its
+     * own. Room is left for the collapsed-repeats tally the throttled call appends
+     * to whatever it writes - at the measured flood rate that is
+     * {@code  (1/15321 shown)}, sixteen characters riding the end of the row.
+     */
+    private static final int BAN_MINTED_LINE_MAX = 84;
 
     /**
      * A parenthetical that carries a version, a date or a count instead of a
@@ -1920,9 +1925,20 @@ public class Banlist {
         // After the merge, so the record states the ban the peer is actually
         // serving - the expiry, transports and cause this call may have just
         // replaced with the older, longer ones already standing.
+        //
+        // Throttled per cause. One row per ban put 15,320 rows in a single ring
+        // file, with the flood causes alone running to 500 a minute, and the
+        // tally line above already reports every cause's count once a minute.
+        // What only this row carries is an example peer and that ban's length,
+        // so it stays: the first ban of a cause is written at once and later
+        // ones collapse to one a minute with the repeat count on them. A one-off
+        // cause - a peer we banned for a reason seen once - is never collapsed.
         if (_log.shouldInfo()) {
-            _log.info(banMintedLine(PeerLogFormatter.routerHashTag(peer, _context.routerHash()),
-                                    e.transports, e.expireOn - now, banReason(e)));
+            String cause = banReason(e);
+            String key = banCauseKey(cause);
+            _log.infoThrottled("ban-minted-" + (key != null ? key : "no cause"),
+                               banMintedLine(PeerLogFormatter.routerHashTag(peer, _context.routerHash()),
+                                             e.transports, e.expireOn - now, cause));
         }
 
         if (transport == null) {
