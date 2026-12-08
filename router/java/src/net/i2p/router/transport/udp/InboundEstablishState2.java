@@ -364,7 +364,13 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         AddressSelection sel = selectSessionAddress(_transport.getTargetAddresses(ri), isIPv6, _aliceIP);
         RouterAddress ra = sel.ra;
         String mismatchMessage = sel.mismatchMessage;
-        if (ra == null) {throw new DataFormatException("No SSU2 address, IPv6? " + isIPv6 + ": " + ri);}
+        if (ra == null) {
+            // The finding is which family has no address on this RouterInfo. The
+            // dump that used to follow spent the 80 characters the reason is
+            // allowed, and the peer is already named by hash on the same row.
+            throw new DataFormatException("No SSU2 address for the " +
+                                          (isIPv6 ? "IPv6" : "IPv4") + " family we connected over");
+        }
         byte[] nb = new byte[KEY_LEN];
         // compare to the _handshakeState
         _handshakeState.getRemotePublicKey().getPublicKey(nb, 0);

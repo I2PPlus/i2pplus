@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.zip.DataFormatException;
 
 import org.junit.Test;
 
@@ -66,6 +67,19 @@ public class CorruptConfirmReportingTest {
         String r = EstablishmentManager.corruptConfirmReason(
             new IllegalStateException("line one\nline two\r\nline three"));
         assertTrue(r.indexOf('\n') < 0 && r.indexOf('\r') < 0);
+    }
+
+    /**
+     * A rejection that names the address family it failed on arrives whole. The
+     * budget is 80 characters and the finding is shorter than that, so the
+     * operator reads the reason instead of a truncation of the RouterInfo dump
+     * that used to be concatenated onto it.
+     */
+    @Test
+    public void shortProseReasonArrivesWhole() {
+        String reason = "No SSU2 address for the IPv6 family we connected over";
+        assertEquals(reason,
+                     EstablishmentManager.corruptConfirmReason(new DataFormatException(reason)));
     }
 
     // ---- the rate limiter ----
