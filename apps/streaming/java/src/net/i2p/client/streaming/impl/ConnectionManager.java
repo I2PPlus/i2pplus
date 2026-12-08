@@ -1139,24 +1139,50 @@ class ConnectionManager {
         long ms = _tempBanMs;
         if (ms <= 0 || !_autobanEnabled)
             return false;
-        int repeats = escalate ? banRepeatCount(_banHistory.get(h), now, BAN_ESCALATION_WINDOW_MS) : 0;
-        if (repeats > 0) {
+        int repeats = 0;
+        if (escalate) {
+            // One atomic read-modify-write. The SYN-burst gate runs on an accept
+            // worker and the refusal gate on a packet handler, and both can reach
+            // this for the same destination in the same instant. A get-then-put
+            // pair lets each read the same ordinal and write the same next one, so
+            // the doubling loses a step - the two flooding peers were banned 73 and
+            // 72 times in 18 hours and escalated fewer times than that - and the row
+            // below reports a hold the map never recorded.
+            repeats = recordBan(_banHistory, h, now, BAN_ESCALATION_WINDOW_MS);
             ms = banDurationMs(ms, _tempBanMaxMs, repeats);
-            _banHistory.put(h, new long[] {repeats, now});
         }
         Long until = Long.valueOf(now + ms);
         Long prev = _tempBanUntil.putIfAbsent(h, until);
-        if (prev != null && banIsLonger(prev, until)) {
+        boolean isNew = prev == null;
+        boolean extended = prev != null && banIsLonger(prev, until);
+        if (extended) {
             _tempBanUntil.replace(h, prev, until);
             _tempBanReason.replace(h, why);
-        } else if (prev == null) {
+        } else if (isNew) {
             _tempBanReason.put(h, why);
         }
         _refusalCounter.clear(h);
-        if (_log.shouldInfo())
-            _log.info("Autobanning [" + h.toShortBase32() + "] for " + DataHelper.formatDuration(ms)
-                      + "\n* Reason: " + why
-                      + (repeats > 1 ? "\n* Repeat bans: " + repeats : ""));
+        if (_log.shouldInfo()) {
+            String who = "[" + h.toShortBase32() + "]";
+            String event;
+            String outcome;
+            if (isNew) {
+                event = "Autobanning " + who;
+                outcome = "Held out for " + DataHelper.formatDuration(ms);
+            } else if (extended) {
+                event = "Extending the ban on " + who;
+                outcome = "Held out for " + DataHelper.formatDuration(ms);
+            } else {
+                // The trigger fired and nothing changed - a ban already in force
+                // runs past this one. Say which hold is in effect rather than
+                // writing "Autobanning" over a ban that was never re-timed.
+                event = "Banning " + who;
+                outcome = "An existing ban runs longer * Remaining: " +
+                          DataHelper.formatDuration(prev - now);
+            }
+            _log.info(event + " -> " + outcome + "\n* Reason: " + why +
+                      (repeats > 1 ? " * Ban number: " + repeats : ""));
+        }
         return true;
     }
 
@@ -1495,6 +1521,46 @@ class ConnectionManager {
     static int banRepeatCount(long[] history, long nowMs, long windowMs) {
         if (history == null || nowMs - history[1] >= windowMs) {return 1;}
         return (int) Math.min(MAX_BAN_REPEATS, Math.max(1, history[0]) + 1);
+    }
+
+    /**
+     * Pure decision: the history entry for the ban being placed now - which ban
+     * of the window it is, and when it was placed.
+     * <p>One step, so the map update that stores it can be a single
+     * {@code compute()}. The SYN-burst gate runs on an accept worker and the
+     * refusal gate on a packet handler, and both can ban the same destination in
+     * the same instant; a read-then-write pair hands both the same ordinal, so
+     * the doubling loses a step.
+     *
+     * @param history the destination's {@code {count, lastBanAt}} pair, or null
+     *                if it has never been banned
+     * @param nowMs current time in ms
+     * @param windowMs how far back an earlier ban still counts as a repeat
+     * @return the {@code {ordinal, nowMs}} pair to store, never null
+     * @since 0.9.72+
+     */
+    static long[] nextBanHistory(long[] history, long nowMs, long windowMs) {
+        return new long[] {banRepeatCount(history, nowMs, windowMs), nowMs};
+    }
+
+    /**
+     * Record the ban being placed now and report which ban of the window it is.
+     * <p>The read and the write are one {@code compute()} on the map, which is
+     * the point: the SYN-burst gate runs on an accept worker and the refusal gate
+     * on a packet handler, and both can ban the same destination in the same
+     * instant. A get-then-put pair hands both the same ordinal, so the doubling
+     * loses a step and the log names a hold the map never stored.
+     *
+     * @param history the per-destination {@code {count, lastBanAt}} map, never null
+     * @param peer the destination being banned
+     * @param nowMs current time in ms
+     * @param windowMs how far back an earlier ban still counts as a repeat
+     * @return the ordinal of this ban, at least 1 and at most
+     *         {@link #MAX_BAN_REPEATS}
+     * @since 0.9.72+
+     */
+    static int recordBan(Map<Hash, long[]> history, Hash peer, long nowMs, long windowMs) {
+        return (int) history.compute(peer, (k, cur) -> nextBanHistory(cur, nowMs, windowMs))[0];
     }
 
     /**

@@ -2,6 +2,19 @@ package net.i2p.client.streaming.impl;
 
 import static org.junit.Assert.*;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+import net.i2p.data.Hash;
+
 import org.junit.Test;
 
 /**
@@ -167,5 +180,64 @@ public class TempBanEscalationTest {
     public void testWindowIsHoursLong() {
         assertTrue(ConnectionManager.BAN_ESCALATION_WINDOW_MS >= 60 * 60 * 1000L);
         assertTrue(ConnectionManager.BAN_ESCALATION_WINDOW_MS <= 24 * 60 * 60 * 1000L);
+    }
+
+    /* ---- nextBanHistory: the entry stored for the ban being placed ---- */
+
+    /**
+     * The entry stored for a ban carries the ordinal and the time it was placed,
+     * so the next ban in the window advances a count instead of re-reading a
+     * stale one, and a ban after the window has passed starts over.
+     */
+    @Test
+    public void testTheStoredEntryAdvancesTheOrdinal() {
+        long now = 1_000_000_000L;
+        long win = ConnectionManager.BAN_ESCALATION_WINDOW_MS;
+        long[] first = ConnectionManager.nextBanHistory(null, now, win);
+        assertEquals(1, first[0]);
+        assertEquals(now, first[1]);
+        long[] second = ConnectionManager.nextBanHistory(first, now + 60_000L, win);
+        assertEquals(2, second[0]);
+        long[] again = ConnectionManager.nextBanHistory(second, now + 120_000L, win);
+        assertEquals(3, again[0]);
+        // past the window measured from the last ban placed, not from the first
+        assertEquals(1, ConnectionManager.nextBanHistory(again, again[1] + win + 1, win)[0]);
+    }
+
+    /**
+     * Bans recorded through {@link ConnectionManager#recordBan} hand out each
+     * ordinal exactly once. The two gates that escalate - the SYN-burst check on
+     * an accept worker and the refusal gate on a packet handler - run on
+     * different threads and can ban the same destination in the same instant. A
+     * get-then-put pair hands both of them the same ordinal, so the doubling loses
+     * a step and the log names a hold the map never stored.
+     */
+    @Test
+    public void testConcurrentBansDoNotShareAnOrdinal() throws Exception {
+        int threads = ConnectionManager.MAX_BAN_REPEATS;
+        final Map<Hash, long[]> history = new ConcurrentHashMap<>();
+        final Hash peer = new Hash(new byte[32]);
+        final CyclicBarrier ready = new CyclicBarrier(threads);
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        try {
+            List<Future<Integer>> done = new ArrayList<>();
+            for (int i = 0; i < threads; i++) {
+                done.add(pool.submit(() -> {
+                    ready.await();
+                    return ConnectionManager.recordBan(history, peer, System.currentTimeMillis(),
+                                                       ConnectionManager.BAN_ESCALATION_WINDOW_MS);
+                }));
+            }
+            Set<Integer> ordinals = new HashSet<>();
+            for (Future<Integer> f : done) {
+                ordinals.add(f.get());
+            }
+            assertEquals("one ordinal per ban", threads, ordinals.size());
+            for (int o = 1; o <= threads; o++) {
+                assertTrue("ordinal " + o + " is missing", ordinals.contains(o));
+            }
+        } finally {
+            pool.shutdownNow();
+        }
     }
 }
