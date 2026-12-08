@@ -3252,14 +3252,111 @@ public class TunnelPool {
                 settings.setAliasOf(_settings.getAliasOf());
             }
         }
+        TunnelPoolSettings prior = _settings;
         _settings = settings;
         if (_settings != null) {
             if (_log.shouldInfo()) {
-                _log.info(toString() + " -> Settings updated" + settings);
+                if (prior == null) {
+                    _log.info(toString() + " -> Settings set" + settingsSummary(_settings));
+                } else {
+                    // A client re-sending its config is routine - snark does it on
+                    // every torrent it starts - and most of those writes change
+                    // nothing a build reads. Report the fields that moved, and keep
+                    // the whole-config dump off the log: it is a dozen lines of I2CP
+                    // options, including the destination's aliases, which for a
+                    // torrent is its file list.
+                    String changes = settingsChanges(prior, _settings);
+                    if (changes.isEmpty()) {
+                        if (_log.shouldDebug()) {
+                            _log.debug(toString() + " -> Settings re-sent" +
+                                       settingsSummary(_settings));
+                        }
+                    } else {
+                        _log.info(toString() + " -> Settings updated" + changes);
+                    }
+                }
             }
             _manager.tunnelFailed(); // in case we need more
         }
     }
+
+    /**
+     * The settings that decide what this pool builds, as one continuation bullet.
+     * <p>Four values, not the property dump: quantity, length and its variance,
+     * whether a zero-hop tunnel is allowed, and the priority the pool's messages
+     * carry. Everything else in {@link TunnelPoolSettings} is either an I2CP
+     * option the router does not act on, or identity the pool prefix already
+     * carries - including the aliases, which for a torrent client are its file
+     * names and put a dozen lines in a row that needs one.
+     *
+     * @param settings the settings to summarise, not null
+     * @return a {@code "\n* "} bullet, never empty
+     * @since 0.9.72+
+     */
+    static String settingsSummary(TunnelPoolSettings settings) {
+        return "\n* Tunnels: " + settings.getQuantity() +
+               " * Length: " + settings.getLength() + " +/- " + settings.getLengthVariance() +
+               " * Zero hop: " + (settings.isZeroHop() ? "allowed" : "never") +
+               " * Priority: " + settings.getPriority();
+    }
+
+    /**
+     * Pure decision: which of the build-deciding settings a write actually moved.
+     * <p>Each changed field is reported as {@code key: old -> new}, so the row
+     * says what the client asked for rather than what its whole config happens to
+     * contain. A write that moves nothing returns an empty string, and the caller
+     * keeps it off the INFO log.
+     *
+     * @param prior the settings in force before the write, not null
+     * @param now the settings being put in force, not null
+     * @return the changed fields as {@code " * key: old -> new"} segments, empty
+     *         when nothing a build reads changed
+     * @since 0.9.72+
+     */
+    static String settingsChanges(TunnelPoolSettings prior, TunnelPoolSettings now) {
+        List<String> segs = new ArrayList<String>(5);
+        if (prior.getQuantity() != now.getQuantity()) {
+            segs.add("Tunnels: " + prior.getQuantity() + " -> " + now.getQuantity());
+        }
+        if (prior.getLength() != now.getLength() ||
+            prior.getLengthVariance() != now.getLengthVariance()) {
+            segs.add("Length: " + prior.getLength() + " +/- " + prior.getLengthVariance() +
+                     " -> " + now.getLength() + " +/- " + now.getLengthVariance());
+        }
+        if (prior.isZeroHop() != now.isZeroHop()) {
+            segs.add("Zero hop: " + (prior.isZeroHop() ? "allowed" : "never") + " -> " +
+                     (now.isZeroHop() ? "allowed" : "never"));
+        }
+        if (prior.getPriority() != now.getPriority()) {
+            segs.add("Priority: " + prior.getPriority() + " -> " + now.getPriority());
+        }
+        if (prior.isInbound() != now.isInbound()) {
+            segs.add("Direction: " + (prior.isInbound() ? "inbound" : "outbound") + " -> " +
+                     (now.isInbound() ? "inbound" : "outbound"));
+        }
+        // One row when they fit; every build-deciding setting moving at once is
+        // genuinely several values, and that wraps rather than runs on.
+        StringBuilder buf = new StringBuilder(96);
+        int col = 0;
+        for (String seg : segs) {
+            if (buf.length() > 0 && col + seg.length() + 3 > SETTINGS_ROW_WRAP_COL) {
+                buf.append("\n* ");
+                col = 0;
+            } else {
+                buf.append(" * ");
+                col += 3;
+            }
+            buf.append(seg);
+            col += seg.length();
+        }
+        return buf.toString();
+    }
+
+    /**
+     * Column a settings row wraps at, so no emitted line passes the house limit
+     * when several settings moved together.
+     */
+    static final int SETTINGS_ROW_WRAP_COL = 90;
 
     /**
      * Paired pool (inbound &lt;-&gt; outbound for same destination).
