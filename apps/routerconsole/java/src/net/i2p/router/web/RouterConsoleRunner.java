@@ -392,7 +392,7 @@ public class RouterConsoleRunner implements RouterApp {
      * tools/scripts/update-tomcat.sh rewrites all four together;
      * JasperVersionTest fails if they ever disagree.
      */
-    public static final String TOMCAT_VERSION = "9.0.124";
+    public static final String TOMCAT_VERSION = "9.0.125";
 
     /**
      * The version string of the Jetty server library the console runs on.
