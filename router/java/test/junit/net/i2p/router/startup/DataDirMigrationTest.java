@@ -602,7 +602,7 @@ public class DataDirMigrationTest {
         System.setProperty("wrapper.pid", "1827648");
         try {
             // the ping file moved, the two stale copies removed
-            assertEquals(3, DataDirMigration.syncProcessFiles(ctx));
+            assertEquals(3, DataDirMigration.reconcile(ctx));
         } finally {
             System.clearProperty("wrapper.pid");
         }
@@ -635,7 +635,7 @@ public class DataDirMigrationTest {
         writeBytes(new File(ctx.getPIDDir(), "i2p.pid"), "1827648");
         System.setProperty("wrapper.pid", "1827648");
         try {
-            assertEquals(1, DataDirMigration.syncProcessFiles(ctx));
+            assertEquals(1, DataDirMigration.reconcile(ctx));
         } finally {
             System.clearProperty("wrapper.pid");
         }
@@ -661,13 +661,151 @@ public class DataDirMigrationTest {
         assertNull("a start without the wrapper has no pid to compare against",
                    DataDirMigration.readPid(new File(data, "no-such.pid")));
 
-        assertEquals(2, DataDirMigration.syncProcessFiles(ctx));
+        assertEquals(2, DataDirMigration.reconcile(ctx));
 
         for (String name : new String[] {"i2p.pid", "i2p.status"}) {
             assertTrue("the process file must be in the run directory: " + name,
                        new File(ctx.getPIDDir(), name).isFile());
             assertFalse("and must not stay loose: " + name, new File(data, name).exists());
         }
+    }
+
+    /**
+     * The service wrapper holds its own log open and rotates it, so a loose
+     * <code>wrapper.log</code> stays where a running wrapper is writing it. Moving it
+     * mid-run splits one log across two files: the half the wrapper still has open in
+     * the log directory, and a new file at the old path.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void aLiveWrapperLogIsNotMoved() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        write("i2p.pid", "1827648");
+        write("wrapper.log", "the running wrapper's log");
+        write("wrapper.log.1", "its rotation");
+        write("eventlog.txt", "the router's own event log");
+        System.setProperty("wrapper.pid", "1827648");
+        try {
+            assertTrue(DataDirMigration.migrate(ctx));
+        } finally {
+            System.clearProperty("wrapper.pid");
+        }
+        assertTrue("the log the wrapper holds open must stay put",
+                   new File(data, "wrapper.log").isFile());
+        assertTrue("and so must its rotations", new File(data, "wrapper.log.1").isFile());
+        assertTrue("the router's own log moves",
+                   new File(ctx.getLogDir(), "eventlog.txt").isFile());
+    }
+
+    /**
+     * An older launcher script is pointed at the run and logs directories. Everything
+     * else in it stays exactly as it is: the script carries the account the service runs
+     * as, the install and data directory paths and the JVM options, and none of those
+     * belong to the router.
+     */
+    @Test
+    public void anOlderLauncherScriptIsPointedAtTheNewDirectories() {
+        List<String> lines = new ArrayList<>(Arrays.asList("#!/bin/sh",
+                                                           "I2P=\"/opt/i2p\"",
+                                                           "RUN_AS_USER=webuser",
+                                                           "PIDDIR=\"$I2P_CONFIG_DIR\"",
+                                                           "LOGDIR=\"$I2P_CONFIG_DIR\"",
+                                                           "WRAPPER_CMD=\"$I2P/i2psvc\""));
+
+        assertEquals(2, DataDirMigration.patchLauncher(lines, "i2p"));
+
+        assertEquals(Arrays.asList("#!/bin/sh", "I2P=\"/opt/i2p\"", "RUN_AS_USER=webuser",
+                                   "PIDDIR=\"$I2P_CONFIG_DIR/run\"",
+                                   "LOGDIR=\"$I2P_CONFIG_DIR/logs\"",
+                                   "WRAPPER_CMD=\"$I2P/i2psvc\""), lines);
+    }
+
+    /**
+     * The service account is filled in only where the script still holds the shipped
+     * default. A user who set it by hand keeps their choice - they may run the router
+     * under another account on purpose - and an install running as root names no account,
+     * since that is what the commented line already means.
+     */
+    @Test
+    public void theServiceAccountIsFilledInOnlyWhenNothingIsSet() {
+        List<String> shipped = new ArrayList<>(Arrays.asList("#!/bin/sh", "#RUN_AS_USER="));
+        assertEquals(1, DataDirMigration.patchLauncher(shipped, "i2p"));
+        assertEquals(Arrays.asList("#!/bin/sh", "RUN_AS_USER=i2p"), shipped);
+
+        List<String> chosen = new ArrayList<>(Arrays.asList("#!/bin/sh", "RUN_AS_USER=webuser"));
+        assertEquals(0, DataDirMigration.patchLauncher(chosen, "i2p"));
+        assertEquals(Arrays.asList("#!/bin/sh", "RUN_AS_USER=webuser"), chosen);
+
+        List<String> asRoot = new ArrayList<>(Arrays.asList("#!/bin/sh", "#RUN_AS_USER="));
+        assertEquals(0, DataDirMigration.patchLauncher(asRoot, "root"));
+        assertEquals(Arrays.asList("#!/bin/sh", "#RUN_AS_USER="), asRoot);
+    }
+
+    /**
+     * A script that already names the subdirectories needs nothing, and neither does
+     * one whose directories someone chose: a path that is not the shipped default is a
+     * decision, not an old value waiting to be updated.
+     */
+    @Test
+    public void aChosenDirectoryIsLeftAlone() {
+        List<String> done = Arrays.asList("PIDDIR=\"$I2P_CONFIG_DIR/run\"",
+                                          "LOGDIR=\"$I2P_CONFIG_DIR/logs\"");
+        assertEquals(0, DataDirMigration.patchLauncher(done, "i2p"));
+
+        List<String> custom = Arrays.asList("PIDDIR=\"/srv/i2p/run\"",
+                                            "LOGDIR=\"$I2PTEMP\"",
+                                            "RUN_AS_USER=");
+        assertEquals(0, DataDirMigration.patchLauncher(custom, "i2p"));
+    }
+
+    /**
+     * The patched script keeps the mode it had. A launcher that loses its execute bit
+     * does not start the service at all, and a script the operator gave a mode of their
+     * own keeps it.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void theScriptKeepsItsMode() throws Exception {
+        File script = _tmp.newFile("i2prouter");
+        writeBytes(script, "#!/bin/sh", "PIDDIR=\"$I2P_CONFIG_DIR\"");
+        assertTrue("the fixture must be runnable", script.setExecutable(true, false));
+        List<String> lines = DataDirMigration.readLines(script);
+        assertEquals(1, DataDirMigration.patchLauncher(lines, null));
+
+        assertTrue(DataDirMigration.writeScript(script, lines));
+
+        assertEquals(Arrays.asList("#!/bin/sh", "PIDDIR=\"$I2P_CONFIG_DIR/run\""),
+                     DataDirMigration.readLines(script));
+        assertTrue("a launcher that lost its execute bit cannot start the service",
+                   script.canExecute());
+        assertFalse("the temporary file must not be left beside it",
+                    new File(_tmp.getRoot(), "i2prouter.new").exists());
+    }
+
+    /**
+     * The reconciliation rewrites the script of the install it was started from, so an
+     * upgraded installation converges on the layout without the operator hunting for a
+     * file to edit.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void theScriptInTheInstallIsRewritten() throws Exception {
+        File base = _tmp.newFolder("install");
+        Properties props = new Properties();
+        props.setProperty(I2PAppContext.PROP_BASE_DIR, base.getAbsolutePath());
+        I2PAppContext ctx = context(_tmp.getRoot(), props);
+        writeBytes(new File(base, "i2prouter"), "#!/bin/sh", "PIDDIR=\"$I2P_CONFIG_DIR\"",
+                   "LOGDIR=\"$I2P_CONFIG_DIR\"");
+
+        DataDirMigration.reconcile(ctx);
+
+        assertEquals(Arrays.asList("#!/bin/sh", "PIDDIR=\"$I2P_CONFIG_DIR/run\"",
+                                   "LOGDIR=\"$I2P_CONFIG_DIR/logs\""),
+                     DataDirMigration.readLines(new File(base, "i2prouter")));
     }
 
     /**

@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -98,6 +100,13 @@ public class DataDirMigration {
         "privateEncryption.key", "publicEncryption.key",
         "privateSigning.key", "publicSigning.key",
     };
+
+    /**
+     * The name the service wrapper writes its own log under, and the prefix of its
+     * rotations. The wrapper holds this file open for the whole run, so it is the one
+     * log file the pass must never move out from under a running wrapper.
+     */
+    static final String WRAPPER_LOG_PREFIX = "wrapper.log";
 
     /**
      * Log files that used to sit in the data directory, and what they are called
@@ -287,6 +296,8 @@ public class DataDirMigration {
     private final List<String> _movedKeys = new ArrayList<>(16);
     /** Names of the log files moved. */
     private final List<String> _movedLogs = new ArrayList<>(8);
+    /** Number of log files left where a running wrapper holds them open. */
+    private int _leftLogs;
     /** Number of addressbook files moved into the addressbook directory. */
     private int _movedBooks;
     /** Number of cache files moved into the cache directory. */
@@ -303,6 +314,8 @@ public class DataDirMigration {
     private int _movedHttpBlock;
     /** Number of identity files moved into the identity directory. */
     private int _movedIdentity;
+    /** Number of launcher script lines rewritten. */
+    private int _launcherLines;
     /** Number of directories moved whole. */
     private int _movedDirs;
     /** Number of directories removed as redundant. */
@@ -347,38 +360,153 @@ public class DataDirMigration {
     }
 
     /**
-     * Reconcile the process files with the directory this installation's launcher
-     * script writes them to. Unlike the rest of the pass this runs on every start: an
-     * installation whose script has not been updated writes them in the data directory
-     * for as long as that script is used, and a pass that ran once would leave the run
-     * directory holding a pid for a service that stopped three restarts ago.
+     * Reconcile this start with the launcher script that started it: point an older
+     * script at the run and logs directories for the start after this one, and put the
+     * process files where the script that is running actually writes them. Unlike the
+     * rest of the pass this runs on every start - an installation keeps using the
+     * script it has, and a pass that ran once would leave the run directory holding a
+     * pid for a service that stopped three restarts ago.
      *
      * @param ctx the context whose directories are reconciled
      * @return the number of files moved into the run directory or removed as stale
      * @since 0.9.72+
      */
-    public static int syncProcessFiles(I2PAppContext ctx) {
+    public static int reconcile(I2PAppContext ctx) {
         DataDirMigration m = new DataDirMigration(ctx);
+        m.patchLauncherScript();
         m.moveRunFiles();
         m.notifyRunFiles();
         return m._movedRun + m._removedRun;
     }
 
     /**
-     * Say what the process-file reconciliation did, in the log and on the tunnel
-     * manager's status line: a launcher script that still names the data directory is
-     * a fix the operator has to make, not one the router can make for them.
+     * Say what the process-file reconciliation did. An INFO row, not a warning: the
+     * router is running exactly as its launcher script says, and the run directory is
+     * where the files go from the start after the script is updated.
      */
     private void notifyRunFiles() {
         if (_leftRun == 0) {return;}
-        if (_log.shouldWarn())
-            _log.warn("Process files stay in the data directory -> The launcher script " +
-                      "still writes them here" +
+        if (_log.shouldInfo())
+            _log.info("Process files stay in the data directory -> The launcher script " +
+                      "writes them here" +
                       "\n* Files: " + _leftRun +
                       " * Stale copies removed: " + _removedRun +
-                      "\n* Fix: set PIDDIR to the run directory in the i2prouter script");
-        MigrationNotices.add("▲ Process files stay in the data directory - the i2prouter " +
-                             "script still writes them there");
+                      "\n* Script: i2prouter in the install directory");
+    }
+
+    /**
+     * Point an older launcher script at the run and logs directories, so an upgraded
+     * installation converges on the layout on its own - the update job and this pass
+     * both run at startup, and the script is fixed on the first start after either.
+     * Takes effect on the start after that one, since the wrapper read the script
+     * before this JVM ran.
+     *
+     * <p>Only the lines the shipped script writes are changed, and only while they still
+     * hold exactly that text. The script carries settings the router has no business
+     * rewriting - the install and data directory paths, the JVM options - and an operator
+     * who set either directory or the service account by hand is answered by their own
+     * choice, not by ours.
+     */
+    private void patchLauncherScript() {
+        File script = new File(_ctx.getBaseDir(), LAUNCHER_SCRIPT);
+        if (!script.isFile() || !script.canWrite()) {return;}
+        List<String> lines = readLines(script);
+        if (lines == null) {return;}
+        int changed = patchLauncher(lines, System.getProperty("user.name"));
+        if (changed == 0) {return;}
+        if (!writeScript(script, lines)) {
+            if (_log.shouldWarn())
+                _log.warn("Launcher script not updated -> The directories could not be " +
+                          "written" +
+                          "\n* Script: i2prouter in the install directory" +
+                          " * Lines: " + changed);
+            return;
+        }
+        _launcherLines = changed;
+        if (_log.shouldInfo())
+            _log.info("Launcher script updated -> Process and log files move to their own " +
+                      "directories" +
+                      "\n* Lines rewritten: " + changed +
+                      " * Takes effect: the next start");
+    }
+
+    /**
+     * Rewrite the launcher's process-file and log-file directory lines in place, and
+     * name the account the service runs as.
+     *
+     * <p>The commented <code>RUN_AS_USER</code> line is how every release ships it, and
+     * with it commented the service runs as whoever typed the start command - root, for
+     * a systemd or <code>i2psvc</code> start - against a data directory, key ring and log
+     * set that belong to one account. The account this router runs under is that account,
+     * so it is the one to name. An account of <code>root</code> names nothing: there is
+     * no better answer than the default, and writing it would pin one.
+     *
+     * @param lines the script's lines, changed in place
+     * @param account the account the router runs under, or null to leave that line alone
+     * @return the number of lines changed, 0 if the script needs nothing - an already
+     *         updated script, or one whose settings someone else chose
+     */
+    static int patchLauncher(List<String> lines, String account) {
+        boolean named = account != null && !account.isEmpty() && !"root".equals(account);
+        int changed = 0;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (line.equals(LAUNCHER_PIDDIR)) {
+                lines.set(i, "PIDDIR=\"$I2P_CONFIG_DIR/" + I2PAppContext.RUN_DIR_NAME + '"');
+                changed++;
+            } else if (line.equals(LAUNCHER_LOGDIR)) {
+                lines.set(i, "LOGDIR=\"$I2P_CONFIG_DIR/" + I2PAppContext.LOG_DIR_NAME + '"');
+                changed++;
+            } else if (named && line.equals(LAUNCHER_RUN_AS)) {
+                lines.set(i, "RUN_AS_USER=" + account);
+                changed++;
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * Write the script back with its mode intact - a launcher that loses its execute bit
+     * does not start the service at all, and a script the operator gave a mode of their
+     * own keeps that mode. The new text goes into a file beside the script and is moved
+     * in over it, so a start interrupted mid-write leaves the old script readable.
+     *
+     * @param script the launcher script to rewrite
+     * @param lines the lines to write
+     * @return true if the script now holds the new lines
+     */
+    static boolean writeScript(File script, List<String> lines) {
+        Set<PosixFilePermission> mode = null;
+        try {
+            mode = Files.getPosixFilePermissions(script.toPath());
+        } catch (IOException | UnsupportedOperationException e) {
+            // no POSIX permissions to read, Windows - the execute bit is restored by hand below
+        }
+        File tmp = new File(script.getParentFile(), script.getName() + ".new");
+        try (BufferedWriter w = new BufferedWriter(
+                 new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8))) {
+            for (String line : lines) {
+                w.write(line);
+                w.newLine();
+            }
+        } catch (IOException e) {
+            tmp.delete();
+            return false;
+        }
+        if (!tmp.renameTo(script)) {
+            tmp.delete();
+            return false;
+        }
+        if (mode != null) {
+            try {
+                Files.setPosixFilePermissions(script.toPath(), mode);
+            } catch (IOException | UnsupportedOperationException e) {
+                FileUtil.setExecutable(script);
+            }
+        } else {
+            FileUtil.setExecutable(script);
+        }
+        return true;
     }
 
     /**
@@ -411,6 +539,7 @@ public class DataDirMigration {
         rewritePathRefs();
         moveAddressbookLog();
         moveAddressbookFiles();
+        patchLauncherScript();
         notifyRunFiles();
         report();
     }
@@ -538,9 +667,15 @@ public class DataDirMigration {
      * pattern already puts them there.
      */
     private void moveLogFiles() {
+        // The wrapper holds its own log open and rotates it, so moving the file it is
+        // writing splits one log across two inodes - the running half in the log
+        // directory and a fresh file at the old path. Those files move on the start
+        // after the launcher script is updated, when the loose ones are leftovers.
+        boolean wrapper = wrapperWritesInDataDir();
         for (String[] pair : LOG_FILES) {
             File from = new File(_dataDir, pair[0]);
             if (!from.isFile()) {continue;}
+            if (wrapper && pair[0].startsWith(WRAPPER_LOG_PREFIX)) {_leftLogs++; continue;}
             if (move(from, new File(_logDir, pair[1]))) {_movedLogs.add(pair[1]);}
         }
         for (String name : LOG_DIRS) {
@@ -607,6 +742,24 @@ public class DataDirMigration {
             if (children != null && children.length == 0 && dir.delete()) {_removedDirs++;}
         }
     }
+
+    /**
+     * The unix launcher script, at the install root. It names the directories the
+     * service wrapper writes its pid, status and log files into, and passes them on the
+     * wrapper's command line, where they override anything in <code>wrapper.config</code>
+     * - so an install that keeps an older copy of the script keeps writing those files
+     * in the data directory however many times the pass runs.
+     */
+    static final String LAUNCHER_SCRIPT = "i2prouter";
+
+    /** The launcher's process-file directory line, as the release before the run directory wrote it. */
+    static final String LAUNCHER_PIDDIR = "PIDDIR=\"$I2P_CONFIG_DIR\"";
+
+    /** The launcher's log-file directory line, as the release before the logs directory wrote it. */
+    static final String LAUNCHER_LOGDIR = "LOGDIR=\"$I2P_CONFIG_DIR\"";
+
+    /** The launcher's service-account line, as every release ships it - commented out. */
+    static final String LAUNCHER_RUN_AS = "#RUN_AS_USER=";
 
     /**
      * Move the process files into the run directory - unless the launcher script that
@@ -795,7 +948,7 @@ public class DataDirMigration {
         int logs = _movedLogs.size();
         boolean nothing = keys == 0 && logs == 0 && _movedBooks == 0 && _movedCache == 0 &&
                           _movedFeed == 0 && _movedRun == 0 && _removedRun == 0 &&
-                          _movedHttpBlock == 0 && _movedIdentity == 0 &&
+                          _movedHttpBlock == 0 && _movedIdentity == 0 && _launcherLines == 0 &&
                           _movedDirs == 0 &&
                           _removedDirs == 0 &&
                           _removedLogs == 0 && _rewritten == 0 && _rewrittenPaths == 0;
@@ -805,12 +958,14 @@ public class DataDirMigration {
            .append("\n* Identity files: ").append(_movedIdentity)
            .append(" * Key files: ").append(keys)
            .append(" * Log files: ").append(logs)
+           .append(" * Wrapper logs left in place: ").append(_leftLogs)
            .append("\n* Addressbook files: ").append(_movedBooks)
            .append(" * Cache files: ").append(_movedCache)
            .append(" * Feed files: ").append(_movedFeed)
            .append("\n* Blocklist files: ").append(_movedHttpBlock)
            .append(" * Process files: ").append(_movedRun)
            .append(" * Stale process files removed: ").append(_removedRun)
+           .append(" * Launcher script lines: ").append(_launcherLines)
            .append("\n* Directories moved: ").append(_movedDirs)
            .append(" * Directories removed: ").append(_removedDirs)
            .append(" * Log files removed: ").append(_removedLogs)

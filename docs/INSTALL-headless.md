@@ -40,6 +40,14 @@ address; remove it and the router builds itself a new identity on the next
 start. Back up `routerId/router.keys.dat`, `PrivateKeys/` and the
 `*.config` files - everything else can be rebuilt.
 
+The wrapper's pid, status and log files are named by the `i2prouter` script,
+not by the router, so they follow whatever that script says. On the first
+start after an upgrade the router rewrites the two directory lines the
+shipped script carries and fills in `RUN_AS_USER` with the account it runs
+under, leaving everything else in the script - the install and data
+directory paths, the JVM options, an account or directory you set yourself -
+as you left it. It takes effect on the start after that one.
+
 To relocate these directories (or configure a portable installation), edit
 `i2prouter` (Linux) and `wrapper.config.commented` (Linux/Windows) and look
 for comments labelled `PORTABLE`; the shipped `wrapper.config` itself is a

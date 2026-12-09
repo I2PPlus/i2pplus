@@ -112,7 +112,7 @@
 <tr><td><%=intl._t("Directory for the HTTP server tunnels' blocklists: <code>httpblocklist.txt</code>, the text to refuse in a request, one entry per line, and <code>blockedclients.txt</code>, the destinations that were refused. A <code>readme.txt</code> in the directory explains the format. Defaults to an <code>httpblock</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
 
 <tr class=config><th id=dirpid>i2p.dir.pid={/path}</th></tr>
-<tr><td><%=intl._t("Directory for the process files: the <code>i2p.pid</code>, <code>i2p.status</code> and <code>i2p.java.status</code> files written by the service wrapper, and the <code>router.ping</code> file the router writes to show it is alive. The <code>i2prouter</code> script names the same directory. Defaults to a <code>run</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
+<tr><td><%=intl._t("Directory for the process files: the <code>i2p.pid</code>, <code>i2p.status</code> and <code>i2p.java.status</code> files written by the service wrapper, and the <code>router.ping</code> file the router writes to show it is alive. The <code>i2prouter</code> script names the same directory, and the router points an older copy of that script at it, changing only the lines the shipped script writes. Defaults to a <code>run</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
 
 <tr class=section><th>Router</th></tr>
 
