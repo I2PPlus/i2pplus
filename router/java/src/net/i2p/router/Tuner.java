@@ -5035,6 +5035,100 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
     }
 
+    /**
+     * A parameter whose value describes a condition in force when it was written -
+     * a path, a load of transit, a load spike - rather than the machine it runs on.
+     * <p>{@link BaseParam} restores last session's value from autotune.config on its
+     * first pass. That is right for a queue sized by this router's own load and wrong
+     * for a timeout sized by the path it carried: the restored number is a record of
+     * the worst condition the previous session happened to meet, and nothing in a
+     * fresh session decays it. The parameter starts at the bound that condition
+     * pushed it to, and if its stat records nothing in the new session it never moves
+     * again. Measured 25 min after a restart on a live router: 93 of 144 parameters
+     * sat at a range bound, and six whose only signal is {@code jobQueue.loadRecoveryTime}
+     * held values a previous session had written while that stat recorded no events
+     * at all in this one.
+     * <p>These parameters start from the code default instead, and the measurements
+     * raise them again if the condition is really there. This class exists to
+     * override {@link BaseParam#restorePersistedValue()} in one place rather than in
+     * sixty rules.
+     *
+     * @since 0.9.72+
+     */
+    abstract static class ConditionDrivenParam extends BaseParam {
+
+        /**
+         * Creates a parameter that starts each session from its code default.
+         *
+         * @param name internal property key
+         * @param description human-readable label shown in Tuner UI
+         * @param subsystem subsystem identifier (e.g. "i2ptunnel", "streaming")
+         * @param defaultMin minimum allowed value
+         * @param defaultMax maximum allowed value
+         * @param defaultStep tuning step size
+         * @param statName router stat name for observed feedback
+         * @param ctx router context; dereferenced here, so it must not be null
+         */
+        protected ConditionDrivenParam(String name, String description, String subsystem,
+                                       int defaultMin, int defaultMax,
+                                       int defaultStep, String statName, RouterContext ctx) {
+            super(name, description, subsystem, defaultMin, defaultMax, defaultStep, statName, ctx);
+        }
+
+        /**
+         * Creates a parameter that starts each session from its code default.
+         *
+         * @param name internal property key
+         * @param description human-readable label shown in Tuner UI
+         * @param subsystem subsystem identifier (e.g. "i2ptunnel", "streaming")
+         * @param defaultMin minimum allowed value
+         * @param defaultMax maximum allowed value
+         * @param defaultStep tuning step size
+         * @param statName router stat name for observed feedback
+         * @param ctx router context; dereferenced here, so it must not be null
+         * @param autotune autotune config, or null for shared
+         */
+        protected ConditionDrivenParam(String name, String description, String subsystem,
+                                       int defaultMin, int defaultMax,
+                                       int defaultStep, String statName, RouterContext ctx,
+                                       AutotuneConfig autotune) {
+            super(name, description, subsystem, defaultMin, defaultMax, defaultStep, statName, ctx, autotune);
+        }
+
+        /**
+         * Creates a parameter that starts each session from its code default.
+         *
+         * @param name internal property key
+         * @param description human-readable label shown in Tuner UI
+         * @param subsystem subsystem identifier (e.g. "i2ptunnel", "streaming")
+         * @param defaultMin minimum allowed value
+         * @param defaultMax maximum allowed value
+         * @param defaultStep tuning step size
+         * @param statName router stat name for observed feedback
+         * @param ctx router context; dereferenced here, so it must not be null
+         * @param autotune autotune config, or null for shared
+         * @param defaultValue the code-level default value, or 0 to use runtime default
+         */
+        protected ConditionDrivenParam(String name, String description, String subsystem,
+                                       int defaultMin, int defaultMax,
+                                       int defaultStep, String statName, RouterContext ctx,
+                                       AutotuneConfig autotune, int defaultValue) {
+            super(name, description, subsystem, defaultMin, defaultMax, defaultStep, statName, ctx, autotune,
+                  defaultValue);
+        }
+
+        /**
+         * A condition in force last session is not in force at boot, so the value it
+         * produced is not a starting point: the measurements raise it again if the
+         * condition is back.
+         *
+         * @return false, so this session starts from the configured value
+         */
+        protected boolean restorePersistedValue() {
+            return false;
+        }
+    }
+
     // ==================== Transport Params ====================
 
     /**
@@ -5043,7 +5137,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Target: decrease frequency (more ACKs) when RTT is high,
      * increase (fewer ACKs) when RTT is low and no loss.
      */
-    private class AckFrequencyParam extends BaseParam {
+    private class AckFrequencyParam extends ConditionDrivenParam {
         /** Observed RTT below which the ACK interval is lowered, in ms. */
         private static final double LOW_THRESHOLD = 200;
         /** Observed RTT above which the ACK interval is raised, in ms. */
@@ -5183,7 +5277,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * the transport even begins sending; LeaseSet lookups can take
      * 15-20s when the network is congested.
      */
-    private class DataMessageTimeoutParam extends BaseParam {
+    private class DataMessageTimeoutParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the streaming data timeout in ms. */
         DataMessageTimeoutParam() {
@@ -5315,7 +5409,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /** Tunes the outbound SSU2 handshake timeout. */
-    private class ObEstablishTimeParam extends BaseParam {
+    private class ObEstablishTimeParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the outbound establish timeout in ms. */
         ObEstablishTimeParam() {
@@ -5374,7 +5468,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Tunes MAX_IB_ESTABLISH_TIME based on inbound establish time stat.
      * Target: ~4x observed average inbound establish time with floor.
      */
-    private class IbEstablishTimeParam extends BaseParam {
+    private class IbEstablishTimeParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the inbound establish timeout in ms. */
         IbEstablishTimeParam() {
@@ -5439,7 +5533,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class NtcpEstablishTimeParam extends BaseParam {
+    private class NtcpEstablishTimeParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the NTCP handshake timeout in ms. */
         NtcpEstablishTimeParam() {
@@ -5894,7 +5988,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Target: increase requeue time when queue depth is high (reduce CPU thrash),
      * decrease when queue depth is low (reduce latency).
      */
-    private class RequeueTimeParam extends BaseParam {
+    private class RequeueTimeParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the tunnel pumper requeue delay in ms. */
         RequeueTimeParam() {
@@ -6108,7 +6202,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Target: decrease frequency (faster refill) when bandwidth is high,
      * increase (save CPU) when bandwidth is low.
      */
-    private class ReplenishFrequencyParam extends BaseParam {
+    private class ReplenishFrequencyParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the bandwidth token refill interval in ms. */
         ReplenishFrequencyParam() {
@@ -6307,7 +6401,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Target: decrease batch when queue is filling (reduce latency),
      * increase when queue is empty and no pressure (maximize throughput).
      */
-    private class ObMsgsPerPumpParam extends BaseParam {
+    private class ObMsgsPerPumpParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the outbound gateway batch size. */
         ObMsgsPerPumpParam() {
@@ -6377,7 +6471,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Target: decrease batch when queue is filling (reduce latency),
      * increase when queue is empty and no pressure (maximize throughput).
      */
-    private class IbMsgsPerPumpParam extends BaseParam {
+    private class IbMsgsPerPumpParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the inbound gateway batch size. */
         IbMsgsPerPumpParam() {
@@ -6452,7 +6546,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Higher initial window = faster ramp-up for new connections.
      * Target: increase when RTT is low (fast pipe), decrease when dropping (congestion).
      */
-    private class InitialWindowSizeParam extends BaseParam {
+    private class InitialWindowSizeParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the initial congestion window. */
         InitialWindowSizeParam() {
@@ -6577,7 +6671,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Higher RTO = more tolerant of latency spikes, lower = faster loss detection.
      * Target: 2x RTT as baseline, adjust based on congestion and network health.
      */
-    private class InitialRTOParam extends BaseParam {
+    private class InitialRTOParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the first retransmit timeout in ms. */
         InitialRTOParam() {
@@ -6768,7 +6862,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * initial RTO is 9000ms, which lands the multiplier at 180% until the Tuner
      * walks the RTO down.
      */
-    private class ConnectTimeoutMultiplierParam extends BaseParam {
+    private class ConnectTimeoutMultiplierParam extends ConditionDrivenParam {
 
         /** Creates the parameter that scales the connect timeout, 30 to 200 percent. */
         ConnectTimeoutMultiplierParam() {
@@ -6940,7 +7034,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Lower delay = more responsive ACKs, higher = more piggybacking.
      * Target: decrease when sends are backing up, increase when stable.
      */
-    private class InitialAckDelayParam extends BaseParam {
+    private class InitialAckDelayParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the piggyback ACK wait in ms. */
         InitialAckDelayParam() {
@@ -7010,7 +7104,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Lower delay = lower latency, higher = better batching.
      * Target: decrease under load (low latency), increase when idle (batch efficiency).
      */
-    private class PassiveFlushDelayParam extends BaseParam {
+    private class PassiveFlushDelayParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the Nagle flush delay in ms. */
         PassiveFlushDelayParam() {
@@ -7082,7 +7176,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Controls how large a stream's congestion window can grow during slow start.
      * Higher = more aggressive ramp-up, lower = gentler.
      */
-    private class MaxSlowStartWindowParam extends BaseParam {
+    private class MaxSlowStartWindowParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps the streaming slow start window. */
         MaxSlowStartWindowParam() {
@@ -8933,7 +9027,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * SSU2 sent-messages cleanup interval. Lower = more aggressive cleanup
      * of unacked packet tracking, preventing _sentMessages backlog.
      */
-    private class SentMessagesCleanTimeParam extends BaseParam {
+    private class SentMessagesCleanTimeParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the SSU2 sent-message ACK sweep interval. */
         SentMessagesCleanTimeParam() {
@@ -9003,7 +9097,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Outbound message expiration timeout. Shorter = messages fail faster,
      * preventing OutboundMessageState + OutNetMessage pileup behind stuck peers.
      */
-    private class OutboundMsgExpirationParam extends BaseParam {
+    private class OutboundMsgExpirationParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the outbound message expiration timeout. */
         OutboundMsgExpirationParam() {
@@ -9142,7 +9236,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Transit message throttle factor.
      * Controls how aggressively transit messages are dropped under bandwidth pressure.
      */
-    private class TransitThrottleFactorParam extends BaseParam {
+    private class TransitThrottleFactorParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes how aggressively transit load is throttled. */
         TransitThrottleFactorParam() {
@@ -9374,7 +9468,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Higher divisor = less bandwidth per tunnel = conservative transit.
      * Auto-scales with capacity: lower when spare, higher when near limits.
      */
-    private class PerTunnelBweDivisorParam extends BaseParam {
+    private class PerTunnelBweDivisorParam extends ConditionDrivenParam {
 
         /** Creates the parameter that divides bandwidth estimates across tunnels. */
         PerTunnelBweDivisorParam() {
@@ -9446,7 +9540,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Lower factor = throttle sooner when growing fast.
      * Relaxes when capacity is available.
      */
-    private class TunnelGrowthFactorParam extends BaseParam {
+    private class TunnelGrowthFactorParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes how far tunnels may grow past their share. */
         TunnelGrowthFactorParam() {
@@ -9715,7 +9809,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Good deficit throttle interval.
      * Minimum time between rebuilds when pools are healthy.
      */
-    private class GoodDeficitThrottleParam extends BaseParam {
+    private class GoodDeficitThrottleParam extends ConditionDrivenParam {
 
         /** Creates the parameter that throttles rebuilds of good tunnels, in ms. */
         GoodDeficitThrottleParam() {
@@ -9788,7 +9882,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class MaxRTOParam extends BaseParam {
+    private class MaxRTOParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps the streaming retransmit timeout in ms. */
         MaxRTOParam() {
@@ -9886,7 +9980,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class RTOMultiplierParam extends BaseParam {
+    private class RTOMultiplierParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the RTO backoff multiplier in percent. */
         RTOMultiplierParam() {
@@ -9948,7 +10042,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Max delay between retransmissions.
      * Controls how long to wait before retrying a lost packet.
      */
-    private class MaxResendDelayParam extends BaseParam {
+    private class MaxResendDelayParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps the streaming resend delay in ms. */
         MaxResendDelayParam() {
@@ -10028,7 +10122,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Max retransmissions before giving up.
      * Controls how many times to retry a lost packet before abandoning the stream.
      */
-    private class MaxRetransmissionsParam extends BaseParam {
+    private class MaxRetransmissionsParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps the streaming retransmission count. */
         MaxRetransmissionsParam() {
@@ -10096,7 +10190,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * while staying below RTT for fast loss detection. During congestion the
      * delay is raised above the RTT target to reduce retransmit volume.
      */
-    private class MinResendDelayParam extends BaseParam {
+    private class MinResendDelayParam extends ConditionDrivenParam {
 
         /** Creates the parameter that floors the streaming resend delay in ms. */
         MinResendDelayParam() {
@@ -10163,7 +10257,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * which avoids the pathologically slow settings the old [1,16] range allowed.
      * Primary signal: {@code stream.con.sendDuplicateSize}, retransmit pressure.
      */
-    private class CongestionAvoidanceGrowthParam extends BaseParam {
+    private class CongestionAvoidanceGrowthParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the streaming congestion-avoidance growth rate. */
         CongestionAvoidanceGrowthParam() {
@@ -10341,7 +10435,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * signal is strong. This prevents the classic ping-pong where RTT
      * fluctuates around the threshold.
      */
-    private class SlowStartGrowthParam extends BaseParam {
+    private class SlowStartGrowthParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the streaming slow-start growth rate. */
         SlowStartGrowthParam() {
@@ -10631,7 +10725,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Min of 5000 keeps the cap at or above normal I2P RTT so genuine
      * measurements are not clamped.
      */
-    private class MaxRttParam extends BaseParam {
+    private class MaxRttParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps the streaming RTT estimate in ms. */
         MaxRttParam() {
@@ -10690,7 +10784,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Delay before the first retransmission of an unACKed packet.
      * Lower = faster loss detection, higher = avoid spurious retransmits on slow pipes.
      */
-    private class InitialResendDelayParam extends BaseParam {
+    private class InitialResendDelayParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the first streaming resend delay in ms. */
         InitialResendDelayParam() {
@@ -10758,7 +10852,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Delay before sending an ACK for a duplicate or out-of-order packet.
      * Lower = faster sender feedback, higher = allow piggybacking on data.
      */
-    private class ImmediateAckDelayParam extends BaseParam {
+    private class ImmediateAckDelayParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the duplicate ACK delay in ms. */
         ImmediateAckDelayParam() {
@@ -10826,7 +10920,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * 1,407ms — so its tighten branch was true on every cycle and the value sat
      * pinned at the 120s floor whatever the streams were doing.
      */
-    private class InactivityTimeoutParam extends BaseParam {
+    private class InactivityTimeoutParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the streaming inactivity timeout in ms. */
         InactivityTimeoutParam() {
@@ -10927,7 +11021,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class MaxSynResendsParam extends BaseParam {
+    private class MaxSynResendsParam extends ConditionDrivenParam {
 
         /**
          * The streaming-side default this param converges back to when the path is
@@ -11246,7 +11340,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Grows while our own searches are failing or a failed search burns the whole
      * candidate budget, and only shrinks when searches converge well inside it.
      */
-    private class NetDBSearchLimitParam extends BaseParam {
+    private class NetDBSearchLimitParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the NetDB search candidate limit. */
         NetDBSearchLimitParam() {
@@ -11315,7 +11409,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * cap, the cap and not the network ended them, so the cap grows. It relaxes
      * toward the floor only while searches succeed and finish well inside it.
      */
-    private class NetDBMaxSearchTimeParam extends BaseParam {
+    private class NetDBMaxSearchTimeParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the total NetDB search time budget in ms. */
         NetDBMaxSearchTimeParam() {
@@ -11392,7 +11486,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Bounded by demand: it grows while searches queue for want of a free slot,
      * and settles back to {@link #MAX_CONCURRENT_IDLE_TARGET} when nothing queues.
      */
-    private class NetDBMaxConcurrentParam extends BaseParam {
+    private class NetDBMaxConcurrentParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps concurrent NetDB searches. */
         NetDBMaxConcurrentParam() {
@@ -11458,7 +11552,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * misses the window is written off as a dead peer, so tightening the window
      * during a failure converts slow peers into failed ones and feeds the loop.
      */
-    private class NetDBSingleSearchTimeParam extends BaseParam {
+    private class NetDBSingleSearchTimeParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes one NetDB search round in ms. */
         NetDBSingleSearchTimeParam() {
@@ -11536,7 +11630,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * meaning client.leaseSetFailedRemoteTime near the cap, and won't shrink while
      * LeaseSet lookups are failing or the system is congested.
      */
-    private class LsLookupTimeoutParam extends BaseParam {
+    private class LsLookupTimeoutParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the LeaseSet lookup timeout in ms. */
         LsLookupTimeoutParam() {
@@ -11648,7 +11742,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * request timeout - and a truncated-but-viable search directly inflates the
      * network-wide build timeout rate.
      */
-    private class RiLookupTimeoutParam extends BaseParam {
+    private class RiLookupTimeoutParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the RouterInfo lookup timeout in ms. */
         RiLookupTimeoutParam() {
@@ -11773,7 +11867,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * reach the closest floodfills. Scales with network latency and grows when
      * republished searches are failing.
      */
-    private class ResendTimeoutParam extends BaseParam {
+    private class ResendTimeoutParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the NetDB republish window in ms. */
         ResendTimeoutParam() {
@@ -11837,7 +11931,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * grow the fanout when republished stores stay missing, shrink it when the
      * system or the network is congested.
      */
-    private class LeaseResendCountParam extends BaseParam {
+    private class LeaseResendCountParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the lease republish fanout. */
         LeaseResendCountParam() {
@@ -11892,7 +11986,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * it warms more neighbors at the cost of more query traffic. Config value
      * is read by {@link ExploreJob} at each job construction.
      */
-    private class ExploreBredthParam extends BaseParam {
+    private class ExploreBredthParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the exploratory search breadth. */
         ExploreBredthParam() {
@@ -11950,7 +12044,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * Max concurrent SSU session establishment.
      */
-    private class MaxConcurrentEstablishParam extends BaseParam {
+    private class MaxConcurrentEstablishParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps concurrent I2NP handshakes. */
         MaxConcurrentEstablishParam() {
@@ -12186,7 +12280,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.71+
      */
-    private class LossyThresholdParam extends BaseParam {
+    private class LossyThresholdParam extends ConditionDrivenParam {
 
         /** Config property for the multiplier over the average peer loss ratio. */
         private static final String PROP_LOSSY_FACTOR = "profileOrganizer.lossyFactor";
@@ -12439,7 +12533,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * BuildExecutor.LATENCY_HEADROOM_MS}, so a budget walked under the measured build
      * time lowers the ceiling for every build that follows.
      */
-    private class BuildRequestTimeoutParam extends BaseParam {
+    private class BuildRequestTimeoutParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the build request reply timeout in ms. */
         BuildRequestTimeoutParam() {
@@ -12615,7 +12709,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Build first-hop delivery timeout.
      * Primary signal: {@code tunnel.buildFailFirstHop} (direct first-hop failures).
      */
-    private class BuildFirstHopTimeoutParam extends BaseParam {
+    private class BuildFirstHopTimeoutParam extends ConditionDrivenParam {
 
         /**
          * Creates the parameter that tunes the build first-hop delivery
@@ -12738,7 +12832,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class MaxConcurrentBuildsParam extends BaseParam {
+    private class MaxConcurrentBuildsParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps concurrent tunnel builds. */
         MaxConcurrentBuildsParam() {
@@ -12949,7 +13043,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class ActivityWindowParam extends BaseParam {
+    private class ActivityWindowParam extends ConditionDrivenParam {
 
         /** Creates the parameter that multiplies the peer selection activity window. */
         ActivityWindowParam() {
@@ -13023,7 +13117,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class LookupLimitParam extends BaseParam {
+    private class LookupLimitParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps concurrent RouterInfo lookups for builds. */
         LookupLimitParam() {
@@ -13090,7 +13184,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class PercentLookupLimitParam extends BaseParam {
+    private class PercentLookupLimitParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the next-hop lookup share in percent. */
         PercentLookupLimitParam() {
@@ -13616,7 +13710,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class MaxConcurrentMessagesParam extends BaseParam {
+    private class MaxConcurrentMessagesParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps concurrent UDP messages per peer. */
         MaxConcurrentMessagesParam() {
@@ -13729,7 +13823,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class InitConcurrentMsgsParam extends BaseParam {
+    private class InitConcurrentMsgsParam extends ConditionDrivenParam {
 
         /**
          * Memory-derived ceiling: ~1 concurrent init message per 8MB of max
@@ -13806,7 +13900,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class MinConcurrentMsgsParam extends BaseParam {
+    private class MinConcurrentMsgsParam extends ConditionDrivenParam {
 
         /** Creates the parameter that floors the concurrent UDP messages per peer. */
         MinConcurrentMsgsParam() {
@@ -13851,7 +13945,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class InitRTOParam extends BaseParam {
+    private class InitRTOParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the initial UDP retransmit timeout in ms. */
         InitRTOParam() {
@@ -13911,7 +14005,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class MinRTOParam extends BaseParam {
+    private class MinRTOParam extends ConditionDrivenParam {
 
         /** Creates the parameter that floors the UDP retransmit timeout in ms. */
         MinRTOParam() {
@@ -13989,7 +14083,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class UdpMaxRtoParam extends BaseParam {
+    private class UdpMaxRtoParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps the UDP retransmit timeout in ms. */
         UdpMaxRtoParam() {
@@ -14082,7 +14176,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class MaxSendWindowParam extends BaseParam {
+    private class MaxSendWindowParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps the UDP send window in bytes. */
         MaxSendWindowParam() {
@@ -14345,7 +14439,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @since 0.9.70+
      */
-    private class PostRTOWindowParam extends BaseParam {
+    private class PostRTOWindowParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the post-RTO restart window in MTUs. */
         PostRTOWindowParam() {
@@ -14633,7 +14727,7 @@ protected int computeTarget(double observed) {
      *
      * @since 0.9.70+
      */
-    private class MaxQueuedOutboundParam extends BaseParam {
+    private class MaxQueuedOutboundParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps pending UDP handshakes. */
         MaxQueuedOutboundParam() {
@@ -14853,7 +14947,7 @@ protected int computeTarget(double observed) {
      *
      * @since 0.9.70+
      */
-    private class TestJobMinDelayParam extends BaseParam {
+    private class TestJobMinDelayParam extends ConditionDrivenParam {
 
         /** Creates the parameter that floors the tunnel test delay in ms. */
         TestJobMinDelayParam() {
@@ -14923,7 +15017,7 @@ protected int computeTarget(double observed) {
      *
      * @since 0.9.70+
      */
-    private class TestJobMaxDelayParam extends BaseParam {
+    private class TestJobMaxDelayParam extends ConditionDrivenParam {
 
         /** Creates the parameter that caps the tunnel test delay in ms. */
         TestJobMaxDelayParam() {
@@ -15089,7 +15183,7 @@ protected int computeTarget(double observed) {
      * Cross-refs: {@code tunnel.testFailedTime} for failing tests, and
      * {@code tunnel.testPeriod} for the window actually applied by TestJob.
      */
-    private class TestJobMaxPeriodParam extends BaseParam {
+    private class TestJobMaxPeriodParam extends ConditionDrivenParam {
 
         /** Creates the parameter that tunes the tunnel test failure window in ms. */
         TestJobMaxPeriodParam() {
@@ -15137,7 +15231,7 @@ protected int computeTarget(double observed) {
      * Cross-refs: {@code tunnel.testFailedLateReplyTime} (primary),
      * {@code tunnel.testSuccessTime}, {@code tunnel.testPeriod}.
      */
-    private class TestJobMinPeriodParam extends BaseParam {
+    private class TestJobMinPeriodParam extends ConditionDrivenParam {
 
         /** Creates the parameter that floors the tunnel test failure window in ms. */
         TestJobMinPeriodParam() {
@@ -17177,7 +17271,7 @@ protected int computeTarget(double observed) {
      * Tunes the transit rejection threshold (%) — start rejecting at count/limit ratio this high.
      * Lower = more aggressive (reject earlier). Modulated by load score at runtime.
      */
-    private class TransitRejectThresholdParam extends BaseParam {
+    private class TransitRejectThresholdParam extends ConditionDrivenParam {
         /** Creates the parameter that sets the transit rejection threshold in percent. */
         TransitRejectThresholdParam() {
             super("i2p.tunnel.participatingThrottle.rejectThreshold", "Transit reject threshold (%)",
@@ -17205,7 +17299,7 @@ protected int computeTarget(double observed) {
      * Tunes the transit rejection steepness — 100=linear, 200=quadratic (faster ramp at high ratios).
      * Higher values escalate rejection probability more quickly past the threshold.
      */
-    private class TransitRejectSteepnessParam extends BaseParam {
+    private class TransitRejectSteepnessParam extends ConditionDrivenParam {
         /** Creates the parameter that tunes the transit rejection curve steepness. */
         TransitRejectSteepnessParam() {
             super("i2p.tunnel.participatingThrottle.rejectSteepness", "Transit reject steepness",
@@ -17233,7 +17327,7 @@ protected int computeTarget(double observed) {
      * Tunes how much system load inflates the effective count/limit ratio.
      * 0 = no load sensitivity, 100 = 2x at full load, 300 = 4x at full load.
      */
-    private class TransitLoadWeightParam extends BaseParam {
+    private class TransitLoadWeightParam extends ConditionDrivenParam {
         /** Creates the parameter that weights transit load in percent. */
         TransitLoadWeightParam() {
             super("i2p.tunnel.participatingThrottle.loadWeight", "Transit load weight (%)",
@@ -17260,7 +17354,7 @@ protected int computeTarget(double observed) {
     /**
      * Tunes the minimum per-peer request throttle limit.
      */
-    private class RequestThrottleMinParam extends BaseParam {
+    private class RequestThrottleMinParam extends ConditionDrivenParam {
         /** Creates the parameter that floors the build request throttle in ms. */
         RequestThrottleMinParam() {
             super("i2p.tunnel.requestThrottle.minLimit", "Build request throttle min (ms)",
@@ -17294,7 +17388,7 @@ protected int computeTarget(double observed) {
     /**
      * Tunes the maximum per-peer request throttle limit.
      */
-    private class RequestThrottleMaxParam extends BaseParam {
+    private class RequestThrottleMaxParam extends ConditionDrivenParam {
         /** Creates the parameter that caps the build request throttle in ms. */
         RequestThrottleMaxParam() {
             super("i2p.tunnel.requestThrottle.maxLimit", "Build request throttle max (ms)",
@@ -17331,7 +17425,7 @@ protected int computeTarget(double observed) {
      * When utilization is low, raise faster to ensure limits keep pace
      * with the capacity factor in RequestThrottle.
      */
-    private class RequestThrottlePctParam extends BaseParam {
+    private class RequestThrottlePctParam extends ConditionDrivenParam {
         /** Creates the parameter that tunes the build request throttle target in percent. */
         RequestThrottlePctParam() {
             super("i2p.tunnel.requestThrottle.percentLimit", "Build request throttle target (%)",
@@ -17367,7 +17461,7 @@ protected int computeTarget(double observed) {
      * Higher = less sensitive (fewer false positives). Lower = more aggressive (more bans).
      * Relax when healthy, tighten under stress.
      */
-    private class RequestThrottleBurstParam extends BaseParam {
+    private class RequestThrottleBurstParam extends ConditionDrivenParam {
         /** Creates the parameter that sets the one-second build request burst threshold. */
         RequestThrottleBurstParam() {
             super("i2p.tunnel.requestThrottle.burst1sThreshold", "Build request burst threshold",
@@ -17402,7 +17496,7 @@ protected int computeTarget(double observed) {
      * Tunes the request rejection threshold (%) — start rejecting requests at count/limit ratio
      * this high. Lower = more aggressive. Modulated by load score at runtime.
      */
-    private class RequestRejectThresholdParam extends BaseParam {
+    private class RequestRejectThresholdParam extends ConditionDrivenParam {
         /** Creates the parameter that sets the build request rejection threshold in percent. */
         RequestRejectThresholdParam() {
             super("i2p.tunnel.requestThrottle.rejectThreshold", "Request reject threshold (%)",
@@ -17430,7 +17524,7 @@ protected int computeTarget(double observed) {
      * Tunes the request rejection steepness — 100=linear, 200=quadratic.
      * Higher values escalate rejection probability more quickly past the threshold.
      */
-    private class RequestRejectSteepnessParam extends BaseParam {
+    private class RequestRejectSteepnessParam extends ConditionDrivenParam {
         /** Creates the parameter that tunes the request rejection curve steepness. */
         RequestRejectSteepnessParam() {
             super("i2p.tunnel.requestThrottle.rejectSteepness", "Request reject steepness",
@@ -17458,7 +17552,7 @@ protected int computeTarget(double observed) {
      * Tunes how much system load inflates the effective request count/limit ratio.
      * 0 = no load sensitivity, 100 = 2x at full load, 300 = 4x at full load.
      */
-    private class RequestLoadWeightParam extends BaseParam {
+    private class RequestLoadWeightParam extends ConditionDrivenParam {
         /** Creates the parameter that weights request load in percent. */
         RequestLoadWeightParam() {
             super("i2p.tunnel.requestThrottle.loadWeight", "Request load weight (%)",
@@ -17708,7 +17802,7 @@ protected int computeTarget(double observed) {
      * needs the tolerance, so lowering the threshold on weak builds punishes
      * exactly the pools it is meant to protect.
      */
-    private class PoolFailureThresholdParam extends BaseParam {
+    private class PoolFailureThresholdParam extends ConditionDrivenParam {
         /** Creates the parameter that sets the pool failure count threshold. */
         PoolFailureThresholdParam() {
             super("tunnel.pool.failureThreshold", "Pool failure threshold (count)",
@@ -17746,7 +17840,7 @@ protected int computeTarget(double observed) {
      * it. Cooling longer than a build round does not cool anything: it removes
      * the pool from the race.
      */
-    private class PoolBackoffMsParam extends BaseParam {
+    private class PoolBackoffMsParam extends ConditionDrivenParam {
         /** Creates the parameter that tunes the pool rebuild backoff in ms. */
         PoolBackoffMsParam() {
             super("tunnel.pool.backoffMs", "Pool rebuild backoff (ms)",
@@ -17787,7 +17881,7 @@ protected int computeTarget(double observed) {
      * (builds extra spares to prevent collapse). Decreases toward
      * zero when pools are healthy and at target (saves bandwidth).
      */
-    private class TunnelTargetBufferParam extends BaseParam {
+    private class TunnelTargetBufferParam extends ConditionDrivenParam {
         /** Creates the parameter that tunes the spare tunnel buffer per pool. */
         TunnelTargetBufferParam() {
             super("i2p.tunnel.targetBuffer", "Pool spare tunnel buffer",
@@ -17857,7 +17951,7 @@ protected int computeTarget(double observed) {
      * (allows more untested accumulation during testing stalls).
      * Decreases toward default when healthy (prevents wasteful backlog).
      */
-    private class UntestedMultiplierParam extends BaseParam {
+    private class UntestedMultiplierParam extends ConditionDrivenParam {
         /** Creates the parameter that multiplies the cap on untested tunnels. */
         UntestedMultiplierParam() {
             super("i2p.tunnel.untestedMultiplier", "Untested tunnel cap multiplier",
@@ -17923,7 +18017,7 @@ protected int computeTarget(double observed) {
      * forgiving of transient issues.
      */
     /** Tunes the cooldown applied after repeated first-hop build failures. */
-    private class FirstHopFailureCooldownParam extends BaseParam {
+    private class FirstHopFailureCooldownParam extends ConditionDrivenParam {
         /** Creates the parameter that tunes the first-hop failure cooldown. */
         FirstHopFailureCooldownParam() {
             super("tunnel.build.firstHopCooldown",
@@ -17975,7 +18069,7 @@ protected int computeTarget(double observed) {
      * required before a peer is skipped.  Higher values are more tolerant;
      * lower values skip peers after fewer failures.
      */
-    private class FirstHopFailureThresholdParam extends BaseParam {
+    private class FirstHopFailureThresholdParam extends ConditionDrivenParam {
         /** Creates the parameter that sets the first-hop failure count threshold. */
         FirstHopFailureThresholdParam() {
             super("tunnel.build.firstHopThreshold",
@@ -18015,7 +18109,7 @@ protected int computeTarget(double observed) {
      * are pruned before dispatch.  Higher values let older builds through
      * (more tolerant). Lower values prune sooner (more aggressive).
      */
-    private class StaleBuildThresholdParam extends BaseParam {
+    private class StaleBuildThresholdParam extends ConditionDrivenParam {
         /** Creates the parameter that sets the age at which builds are pruned. */
         StaleBuildThresholdParam() {
             super("tunnel.build.staleThreshold",
@@ -18054,7 +18148,7 @@ protected int computeTarget(double observed) {
      * throttled.  Lower values throttle earlier (more conservative);
      * higher values allow more timeouts before throttling.
      */
-    private class ConcurrencyThrottleThresholdParam extends BaseParam {
+    private class ConcurrencyThrottleThresholdParam extends ConditionDrivenParam {
         /** Creates the parameter that sets the concurrency throttle threshold. */
         ConcurrencyThrottleThresholdParam() {
             super("tunnel.build.concurrencyThrottle",
@@ -18098,7 +18192,7 @@ protected int computeTarget(double observed) {
      * edge sat pinned at its 50% maximum while the fixed edge held the per-iteration
      * cap at 8.0 against 248.7 starved builds a pass.
      */
-    private class ConcurrencyRestoreThresholdParam extends BaseParam {
+    private class ConcurrencyRestoreThresholdParam extends ConditionDrivenParam {
         /** Creates the parameter that sets the concurrency restore threshold. */
         ConcurrencyRestoreThresholdParam() {
             super("tunnel.build.concurrencyRestore",

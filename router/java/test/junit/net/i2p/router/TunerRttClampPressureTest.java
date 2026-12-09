@@ -54,10 +54,15 @@ public class TunerRttClampPressureTest {
     private static final java.util.regex.Pattern FIXED_THRESHOLD =
         java.util.regex.Pattern.compile("observed\\s*>\\s*([0-9]+)");
 
-    /** Where a parameter class body begins in Tuner.java. */
+    /**
+     * Where a parameter class body begins in Tuner.java. A parameter may hang
+     * off either base: {@code BaseParam} for one whose value describes this
+     * machine, {@code ConditionDrivenParam} for one describing the network.
+     */
     private static final java.util.regex.Pattern PARAM_CLASS =
         java.util.regex.Pattern.compile(
-            "\n    (?:private )?class \\w+Param extends BaseParam");
+            "\n    (?:private )?class \\w+Param extends " +
+            "(?:BaseParam|ConditionDrivenParam)");
 
     /**
      * The clamp as streaming applies it: a positive clamp caps the sample.
@@ -257,8 +262,10 @@ public class TunerRttClampPressureTest {
      * @return that parameter's block, or null when it is not in the file
      */
     private static String paramBlock(String src, String name) {
+        String decl = "class " + name + " extends ";
         for (String block : paramBlocks(src)) {
-            if (block.contains("class " + name + " extends BaseParam")) {
+            if (block.contains(decl + "BaseParam") ||
+                block.contains(decl + "ConditionDrivenParam")) {
                 return block;
             }
         }
