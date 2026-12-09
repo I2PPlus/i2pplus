@@ -31,8 +31,12 @@ public class JobQueueRunnerThreadsTest {
     /** The queue whose registry and thread count the cases read. */
     private JobQueue _queue;
 
-    /** How many runners the queue started, so the cases count relative to it. */
-    private int _started;
+    /**
+     * How long the gauge case waits for the two gauges to agree, ms. It is a
+     * ceiling on a thread start, not on a timer: the pair normally agrees on the
+     * first reading and the wait is never entered.
+     */
+    private static final int GAUGE_SETTLE_MS = 5000;
 
     /**
      * The gauge's cases. Each drives a real job queue, because what is pinned
@@ -51,8 +55,7 @@ public class JobQueueRunnerThreadsTest {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
         _queue = _ctx.jobQueue();
         _queue.allowParallelOperation();
-        _started = _queue.getActiveRunnerCount();
-        assertTrue("runners did not start", _started >= 6);
+        assertTrue("runners did not start", _queue.getActiveRunnerCount() >= 6);
     }
 
     /**
@@ -69,13 +72,32 @@ public class JobQueueRunnerThreadsTest {
      * that exist. The one-way test is deliberate: a runner is registered before
      * its thread starts, so the registry can legitimately be one ahead of the
      * gauge, while a gauge ahead of the registry is a thread nothing owns.
+     *
+     * <p>Both gauges are read together and re-read until they agree, rather than
+     * once each a whole test setup apart. The context's pool is still starting
+     * its threads when the case begins and the scaler retires idle runners on its
+     * own schedule, so either gauge moves between one reading and the next - a
+     * 32-slot pool measured 30 live two assertions later on a loaded CI host,
+     * with nothing wrong but the reading.
+     *
+     * @throws InterruptedException from the wait between readings
      */
     @Test
-    public void startedRunnersAreCounted() {
+    public void startedRunnersAreCounted() throws InterruptedException {
+        int registered = _queue.getActiveRunnerCount();
         int live = _queue.getLiveRunnerThreadCount();
-        assertTrue("live threads " + live + " above registered " + _started, live <= _started);
-        assertTrue("live threads " + live + " far below registered " + _started,
-                   live >= _started - 1);
+        long deadline = System.currentTimeMillis() + GAUGE_SETTLE_MS;
+        boolean apart = live > registered || live < registered - 1;
+        while (apart && System.currentTimeMillis() < deadline) {
+            Thread.sleep(20);
+            registered = _queue.getActiveRunnerCount();
+            live = _queue.getLiveRunnerThreadCount();
+            apart = live > registered || live < registered - 1;
+        }
+        assertTrue("live threads " + live + " above registered " + registered, live <= registered);
+        assertTrue("live threads " + live + " below registered " + registered +
+                   " after " + GAUGE_SETTLE_MS + "ms -> a started runner is not counted",
+                   live >= registered - 1);
     }
 
     /**
