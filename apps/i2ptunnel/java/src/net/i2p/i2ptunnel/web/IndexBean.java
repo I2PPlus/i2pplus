@@ -52,6 +52,7 @@ import net.i2p.i2ptunnel.ui.TunnelConfig;
 import net.i2p.util.Addresses;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
+import net.i2p.util.MigrationNotices;
 import net.i2p.util.UIMessages;
 
 /**
@@ -727,6 +728,11 @@ public class IndexBean {
         if (groupMessages != null && !groupMessages.isEmpty()) {
             for (String msg : groupMessages) {addUniqueMessage(msg);}
         }
+
+        // One-time notices from the startup pass that reorganized the data
+        // directory. It runs in the router, which cannot reach this page, so it
+        // queues the lines in the core and this page drains them.
+        for (String msg : MigrationNotices.drain()) {addUniqueMessage(msg);}
 
         // One monitor across copy-sort-trim-writeback: two concurrent console
         // renders interleaving clear()+addAll() would duplicate every message.

@@ -104,7 +104,7 @@ public class TunnelController implements Logging {
      * the key directory. One copy per destination, appended to and never pruned,
      * so an old destination can always be recovered.
      */
-    public static final String KEY_BACKUP_DIR = "destination-backups";
+    public static final String KEY_BACKUP_DIR = "backups";
 
     /**
      * The directory destination-key backups are copied into -

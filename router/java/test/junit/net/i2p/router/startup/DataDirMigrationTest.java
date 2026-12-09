@@ -1,0 +1,345 @@
+package net.i2p.router.startup;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import java.util.Properties;
+
+import net.i2p.I2PAppContext;
+import net.i2p.client.I2PClientFactory;
+
+/**
+ * The one-time pass that moves the loose files of a data directory into the
+ * directories they belong to. The two decisions that decide what moves are tested
+ * here: whether a file is really a private key file, so a <code>.dat</code> file in
+ * some other format is never moved; and how a config value that named a moved file
+ * has to change, so a key file kept in a location of its own is left alone.
+ *
+ * <p>All fixtures are built under a temporary folder, never the source tree.
+ *
+ * @since 0.9.72+
+ */
+public class DataDirMigrationTest {
+
+    /**
+     * Runs the migration cases; it holds no state.
+     */
+    public DataDirMigrationTest() {}
+
+    /**
+     * Stands in for the data directory.
+     */
+    @Rule
+    public TemporaryFolder _tmp = new TemporaryFolder();
+
+    /**
+     * The pass runs for an installation that never recorded a layout, and never
+     * again once it has recorded the current one.
+     */
+    @Test
+    public void runsOncePerInstallation() {
+        assertTrue(DataDirMigration.needed(0));
+        assertTrue(DataDirMigration.needed(DataDirMigration.LAYOUT_VERSION - 1));
+        assertFalse(DataDirMigration.needed(DataDirMigration.LAYOUT_VERSION));
+        assertFalse(DataDirMigration.needed(DataDirMigration.LAYOUT_VERSION + 1));
+    }
+
+    /**
+     * A file written by the destination-key generator is a private key file.
+     *
+     * @throws Exception if the key file cannot be generated or written
+     */
+    @Test
+    public void generatedKeyFileIsRecognized() throws Exception {
+        File f = keyFile();
+        assertTrue(DataDirMigration.isKeyFile(f, I2PClientFactory.createClient()));
+    }
+
+    /**
+     * A <code>.dat</code> file in another format is not key material, and neither is
+     * a file too small to hold keys - the transient session keys file and stray
+     * scratch files are the cases this keeps in place.
+     *
+     * @throws Exception if a fixture cannot be written
+     */
+    @Test
+    public void otherFilesAreNotKeyFiles() throws Exception {
+        StringBuilder buf = new StringBuilder(600);
+        for (int i = 0; i < 600; i++) {buf.append("not a key file, just text, index ").append(i).append('\n');}
+        File text = _tmp.newFile("sessionKeys.dat");
+        try (OutputStream out = new FileOutputStream(text)) {
+            out.write(buf.toString().getBytes(StandardCharsets.UTF_8));
+        }
+        assertFalse(DataDirMigration.isKeyFile(text, I2PClientFactory.createClient()));
+
+        File tiny = _tmp.newFile("tiny.dat");
+        try (OutputStream out = new FileOutputStream(tiny)) {out.write("short".getBytes(StandardCharsets.UTF_8));}
+        assertFalse(DataDirMigration.isKeyFile(tiny, I2PClientFactory.createClient()));
+
+        assertFalse(DataDirMigration.isKeyFile(new File(_tmp.getRoot(), "absent.dat"),
+                                              I2PClientFactory.createClient()));
+    }
+
+    /**
+     * A value that named a moved file by absolute path inside the data directory
+     * becomes the bare name the key directory resolves; a value that was already a
+     * bare name needs nothing.
+     *
+     * @throws Exception if the config file cannot be written
+     */
+    @Test
+    public void absolutePathIntoTheDataDirBecomesAName() throws Exception {
+        File config = write("63-harry.config",
+                            "# a comment that must survive",
+                            "name=harry.i2p",
+                            "privKeyFile=" + _tmp.getRoot() + "/harry.dat",
+                            "spoofedHost=harry.i2p");
+        Set<String> moved = new HashSet<>(Collections.singletonList("harry.dat"));
+        assertTrue(DataDirMigration.rewriteValues(config, DataDirMigration.KEY_FILE_PROPS, moved, _tmp.getRoot()));
+        List<String> lines = read(config);
+        assertEquals(Arrays.asList("# a comment that must survive",
+                                   "name=harry.i2p",
+                                   "privKeyFile=harry.dat",
+                                   "spoofedHost=harry.i2p"), lines);
+    }
+
+    /**
+     * A key file kept outside the data directory is not the migration's to move, so
+     * the value that names it is not rewritten either - and a value naming a file
+     * that did not move stays as it was.
+     *
+     * @throws Exception if the config file cannot be written
+     */
+    @Test
+    public void customLocationIsLeftAlone() throws Exception {
+        File config = write("64-custom.config",
+                            "privKeyFile=/opt/keys/harry.dat",
+                            "option.altPrivKeyFile=" + _tmp.getRoot() + "/other.dat");
+        Set<String> moved = new HashSet<>(Collections.singletonList("harry.dat"));
+        assertFalse("nothing to rewrite",
+                    DataDirMigration.rewriteValues(config, DataDirMigration.KEY_FILE_PROPS, moved, _tmp.getRoot()));
+        assertEquals(Arrays.asList("privKeyFile=/opt/keys/harry.dat",
+                                   "option.altPrivKeyFile=" + _tmp.getRoot() + "/other.dat"), read(config));
+    }
+
+    /**
+     * A bare name that matches a moved file is already correct - the key directory
+     * supplies the directory - so the file is not rewritten for it.
+     *
+     * @throws Exception if the config file cannot be written
+     */
+    @Test
+    public void bareNameNeedsNoRewrite() throws Exception {
+        File config = write("65-bare.config", "privKeyFile=harry.dat");
+        Set<String> moved = new HashSet<>(Collections.singletonList("harry.dat"));
+        assertFalse(DataDirMigration.rewriteValues(config, DataDirMigration.KEY_FILE_PROPS, moved, _tmp.getRoot()));
+        assertEquals(Collections.singletonList("privKeyFile=harry.dat"), read(config));
+    }
+
+    /**
+     * The config files the pass rewrites are the <code>*.config</code> files in the
+     * data directory and in each <code>*.config.d</code> directory beside it - not
+     * the addressbook's text configs, and not a directory that merely ends in the
+     * right suffix.
+     *
+     * @throws Exception if the fixtures cannot be created
+     */
+    @Test
+    public void configFilesAreFound() throws Exception {
+        _tmp.newFile("i2ptunnel.config");
+        File dir = _tmp.newFolder("i2ptunnel.config.d");
+        writeBytes(new File(dir, "63-harry.config"), "x=y");
+        writeBytes(new File(dir, "notes.txt"), "x=y");
+        _tmp.newFolder("backup.config.d");
+        _tmp.newFile("addressbook.config.txt");
+        List<File> found = DataDirMigration.configFiles(_tmp.getRoot());
+        List<String> names = new ArrayList<>(found.size());
+        for (File f : found) {names.add(f.getName());}
+        assertEquals(2, found.size());
+        assertTrue(names.contains("i2ptunnel.config"));
+        assertTrue(names.contains("63-harry.config"));
+    }
+
+    /**
+     * The whole pass on a data directory laid out the way an installation that
+     * predates the split directories has it: keys, key backups, the event log, the
+     * ban log and the addressbook log all loose. Everything ends up under the key
+     * directory or the log directory, the config values that named them by absolute
+     * path are rewritten to names, and a file that is not key material stays where
+     * it is.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void wholePassMovesTheLooseFiles() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+
+        keyFile();
+        String filler = new String(new char[300]).replace('\0', 'x');
+        File notKeys = write("sessionKeys.dat", "transient session keys, not a key file", filler);
+        File keyBackup = _tmp.newFolder("keyBackup");
+        writeBytes(new File(keyBackup, "privateEncryption.key"), "key");
+        _tmp.newFolder("i2ptunnel-keyBackup");
+        write("eventlog.txt", "1234 STARTED 0.9.71");
+        _tmp.newFolder("sessionbans");
+        File ab = _tmp.newFolder("addressbook");
+        write("addressbook/log.txt", "addressbook log line");
+        File abConfig = write("addressbook/config.txt", "log=log.txt", "sub=1");
+        File tunnel = write("i2ptunnel.config", "name=harry.i2p", "privKeyFile=" + data + "/harry.dat");
+
+        assertTrue(DataDirMigration.migrate(ctx));
+
+        assertTrue("the key file must be in the key directory",
+                   new File(ctx.getKeyDir(), "harry.dat").isFile());
+        assertFalse("the key directory must not keep a second copy", new File(data, "harry.dat").exists());
+        assertTrue("a file that is not key material must stay put", notKeys.isFile());
+        assertTrue("the router key mirror must move under the key directory",
+                   new File(new File(ctx.getKeyDir(), "router-keys"), "privateEncryption.key").isFile());
+        assertTrue("the destination-key backups must move under the key directory",
+                   new File(ctx.getKeyDir(), "backups").isDirectory());
+        assertTrue("the event log must be in the log directory",
+                   new File(ctx.getLogDir(), "eventlog.txt").isFile());
+        assertTrue("the ban log must be in the log directory",
+                   new File(ctx.getLogDir(), "sessionbans").isDirectory());
+        assertTrue("the addressbook log must be in the log directory",
+                   new File(ctx.getLogDir(), "addressbook.log").isFile());
+        assertEquals("the addressbook config must name the log by its new name",
+                     Arrays.asList("log=addressbook.log", "sub=1"), read(abConfig));
+        assertEquals("the tunnel config must name the key file by name, not by old path",
+                     Arrays.asList("name=harry.i2p", "privKeyFile=harry.dat"), read(tunnel));
+    }
+
+    /**
+     * The pass runs once: once the layout version is recorded - the caller writes
+     * it to the router config after the pass returns - a second call does nothing,
+     * so the data directory is not rescanned on every startup.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void secondRunDoesNothing() throws Exception {
+        I2PAppContext ctx = context(_tmp.getRoot());
+        keyFile();
+        assertTrue(DataDirMigration.migrate(ctx));
+        File moved = new File(ctx.getKeyDir(), "harry.dat");
+        assertTrue(moved.isFile());
+        Properties recorded = new Properties();
+        recorded.setProperty(DataDirMigration.PROP_LAYOUT, Integer.toString(DataDirMigration.LAYOUT_VERSION));
+        assertFalse(DataDirMigration.migrate(context(_tmp.getRoot(), recorded)));
+        assertTrue("the moved file must stay where the first pass put it", moved.isFile());
+    }
+
+    /**
+     * A context whose data, key and log directories are the given folder and the
+     * directories the context creates under it.
+     *
+     * @param data the folder to use as the data directory
+     * @return a context over that folder
+     */
+    private I2PAppContext context(File data) {
+        return context(data, new Properties());
+    }
+
+    /**
+     * A context whose data, key and log directories are the given folder and the
+     * directories the context creates under it, with extra properties merged in.
+     *
+     * @param data the folder to use as the data directory
+     * @param extra additional properties for the context
+     * @return a context over that folder
+     */
+    private I2PAppContext context(File data, Properties extra) {
+        Properties props = new Properties();
+        props.setProperty("i2p.dir.config", data.getAbsolutePath());
+        props.setProperty("loggerConfigLocation", new File(data, "no-logger.config").getPath());
+        props.putAll(extra);
+        return new I2PAppContext(props);
+    }
+
+    /**
+     * Writes a destination key file in the scratch folder.
+     *
+     * @return the key file, holding a freshly generated destination
+     * @throws Exception if the destination cannot be generated or written
+     */
+    private File keyFile() throws Exception {
+        File f = _tmp.newFile("harry.dat");
+        try (OutputStream out = new FileOutputStream(f)) {
+            I2PClientFactory.createClient().createDestination(out);
+        }
+        assertTrue(f.length() > 128);
+        return f;
+    }
+
+    /**
+     * Writes a file with the given lines, for a fixture that only needs content.
+     *
+     * @param f the file to write
+     * @param lines the lines to write, joined with line terminators
+     * @throws IOException if the file cannot be written
+     */
+    private void writeBytes(File f, String... lines) throws IOException {
+        StringBuilder buf = new StringBuilder(64);
+        for (String line : lines) {buf.append(line).append('\n');}
+        try (OutputStream out = new FileOutputStream(f)) {
+            out.write(buf.toString().getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    /**
+     * Writes a config file with the given lines.
+     *
+     * @param name the file name
+     * @param lines the lines to write
+     * @return the file written
+     * @throws Exception if the file cannot be written
+     */
+    private File write(String name, String... lines) throws Exception {
+        File f = _tmp.newFile(name);
+        StringBuilder buf = new StringBuilder(128);
+        for (String line : lines) {buf.append(line).append('\n');}
+        try (OutputStream out = new FileOutputStream(f)) {
+            out.write(buf.toString().getBytes(StandardCharsets.UTF_8));
+        }
+        return f;
+    }
+
+    /**
+     * Reads a file back as lines, for comparing a rewrite against what should have
+     * changed.
+     *
+     * @param f the file to read
+     * @return its lines, without terminators
+     * @throws Exception if the file cannot be read
+     */
+    private List<String> read(File f) throws Exception {
+        List<String> rv = new ArrayList<>();
+        try (BufferedReader r = new BufferedReader(
+                 new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = r.readLine()) != null) {rv.add(line);}
+        }
+        return rv;
+    }
+}

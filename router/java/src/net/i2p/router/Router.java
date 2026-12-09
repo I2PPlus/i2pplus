@@ -47,6 +47,7 @@ import net.i2p.router.message.GarlicMessageHandler;
 import net.i2p.router.networkdb.PublishLocalRouterInfoJob;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.startup.CreateRouterInfoJob;
+import net.i2p.router.startup.DataDirMigration;
 import net.i2p.router.startup.PortableWorkingDir;
 import net.i2p.router.startup.StartupJob;
 import net.i2p.router.startup.WorkingDir;
@@ -425,6 +426,15 @@ public class Router implements RouterClock.ClockShiftListener {
         // i2p.dir.base defaults to user.dir == $CWD
         _context = new RouterContext(this, envProps, false);
         RouterContext.setGlobalContext(_context);
+
+        // Put the key files and the log files into directories of their own, once.
+        // This must happen before the event log is opened below - the pass moves the
+        // file the log reads - and before the client applications are loaded, whose
+        // configs name the key files the pass moves.
+        if (DataDirMigration.migrate(_context)) {
+            saveConfig(DataDirMigration.PROP_LAYOUT, Integer.toString(DataDirMigration.LAYOUT_VERSION));
+        }
+
         _eventLog = new EventLog(_context, eventLogFile(_context));
 
         // This is here so that we can get the directory location from the context for the ping file

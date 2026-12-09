@@ -124,7 +124,7 @@ public class KeyFileLocationTest {
     @Test
     public void backupsAreUnderTheKeyDir() {
         I2PAppContext ctx = context();
-        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/destination-backups"),
+        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/backups"),
                      TunnelController.keyBackupDir(ctx));
     }
 }
