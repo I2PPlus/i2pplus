@@ -39,7 +39,32 @@ public class Daemon {
     /** Checks the hosts the service will answer for. */
     private static HostChecker hostChecker;
     /** Logger writing to the addressbook's own log file. */
-    private final Log _log = new Log(new File(I2PAppContext.getGlobalContext().getLogDir(), "addressbook.log"));
+    private final Log _log = new Log(logFile(I2PAppContext.getGlobalContext(), DEFAULT_LOG_FILE));
+
+    /** Config key naming the addressbook's log file. */
+    public static final String LOG_FILE_PROP = "log";
+
+    /**
+     * The addressbook log file's name, used when the config does not name one.
+     * It is a name, not a path - the log directory supplies the directory.
+     */
+    public static final String DEFAULT_LOG_FILE = "addressbook.log";
+
+    /**
+     * The addressbook's log file: the one the daemon writes and the console's
+     * addressbook log page reads. The configured value names the file and the log
+     * directory supplies the directory, so a value that carries a directory of its
+     * own - the <code>log.txt</code> that used to sit in the addressbook directory
+     * - is reduced to its name.
+     *
+     * @param ctx the context whose log directory holds the log
+     * @param name the configured log file name
+     * @return the log file, which may not exist yet
+     * @since 0.9.72+
+     */
+    public static File logFile(I2PAppContext ctx, String name) {
+        return new File(ctx.getLogDir(), new File(name).getName());
+    }
     /** Subscriptions added on a first run. Keep in step with SubscriptionBean. */
     private static final String DEFAULT_SUB = "http://stats.i2p/cgi-bin/newhosts.txt" + "\n" +
                                               "http://skank.i2p/hosts.txt" + "\n" +
@@ -724,7 +749,10 @@ public class Daemon {
         if (shouldPublish)
             published = new File(home, settings.get("published_addressbook"));
         File subscriptionFile = new File(home, settings.get("subscriptions"));
-        File logFile = new File(home, settings.get("log"));
+        // The log is named in the settings, but it lives with the other logs, not
+        // among the addressbook's data files.
+        File logFile = logFile(I2PAppContext.getGlobalContext(),
+                               settings.getOrDefault(LOG_FILE_PROP, DEFAULT_LOG_FILE));
         File etagsFile = new File(home, settings.get("etags"));
         File lastModifiedFile = new File(home, settings.get("last_modified"));
         File lastFetchedFile = new File(home, settings.get("last_fetched"));
@@ -867,7 +895,7 @@ public class Daemon {
         defaultSettings.put("router_addressbook", "../hosts.txt");
         defaultSettings.put("published_addressbook", "../eepsite/docroot/hosts.txt");
         defaultSettings.put("should_publish", "false");
-        defaultSettings.put("log", "log.txt");
+        defaultSettings.put(LOG_FILE_PROP, DEFAULT_LOG_FILE);
         defaultSettings.put("subscriptions", "subscriptions.txt");
         defaultSettings.put("etags", "etags");
         defaultSettings.put("last_modified", "last_modified");

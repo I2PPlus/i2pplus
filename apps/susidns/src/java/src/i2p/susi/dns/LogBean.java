@@ -14,6 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import net.i2p.addressbook.Daemon;
 import net.i2p.data.DataHelper;
 
 import java.nio.charset.StandardCharsets;
@@ -37,8 +38,6 @@ public class LogBean extends BaseBean
     private String logged;
     /** Entries dated today, counted in the same pass that reads the file. */
     private int todayEntryCount;
-    /** Name of the addressbook's own log file. */
-    private static final String LOG_FILE = "log.txt";
     /** Splits a log line at its separator. */
     private static final Pattern DASH_SPLIT = Pattern.compile("\\s*--\\s*");
 
@@ -53,12 +52,16 @@ public class LogBean extends BaseBean
     }
 
     /**
-     * The addressbook log file.
+     * The addressbook log file - the log directory plus the name the config gives
+     * it, the same file the addressbook daemon writes.
      *
      * @return the log file path, which may not exist on disk yet
      * @since 0.9.35
      */
-    private File logFile() {return new File(addressbookDir(), LOG_FILE);}
+    private File logFile() {
+        loadConfig();
+        return Daemon.logFile(_context, properties.getProperty(Daemon.LOG_FILE_PROP, Daemon.DEFAULT_LOG_FILE));
+    }
 
     /**
      * Reload the log file and parse entries into HTML.
@@ -124,7 +127,7 @@ public class LogBean extends BaseBean
                     catch (IOException ioe) { /* ignored */ }
                 }
             }
-        } else {logged = LOG_FILE;}
+        } else {logged = logFile().getName();}
     }
 
     /**
