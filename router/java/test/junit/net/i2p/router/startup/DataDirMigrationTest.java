@@ -2,6 +2,7 @@ package net.i2p.router.startup;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.BufferedReader;
@@ -573,6 +574,99 @@ public class DataDirMigrationTest {
                        new File(dir, name).isFile());
             assertFalse("and must not stay loose in the data directory: " + name,
                         new File(data, name).exists());
+        }
+    }
+
+    /**
+     * The pid file a launcher wrote for this start is live: the script reads it to
+     * stop or verify the service, and moving it out from under a running wrapper is
+     * what makes a restart report a service that never came up. So when the loose
+     * file names the wrapper that started this JVM it stays where it is, and the run
+     * directory's copies - of a start that has stopped - are the stale ones. The
+     * router writes its own ping file into the run directory whatever the script
+     * says, so that one still moves.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void aLivePidFileIsNeverMoved() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        write("i2p.pid", "1827648");
+        write("i2p.status", "STARTED");
+        write("i2p.java.status", "STARTED");
+        write("router.ping", "1750000000000");
+        // what an earlier start left in the run directory
+        writeBytes(new File(ctx.getPIDDir(), "i2p.pid"), "1826190");
+        writeBytes(new File(ctx.getPIDDir(), "i2p.status"), "STARTED");
+        System.setProperty("wrapper.pid", "1827648");
+        try {
+            // the ping file moved, the two stale copies removed
+            assertEquals(3, DataDirMigration.syncProcessFiles(ctx));
+        } finally {
+            System.clearProperty("wrapper.pid");
+        }
+        assertEquals("the live pid file must stay where the script reads it",
+                     Arrays.asList("1827648"), read(new File(data, "i2p.pid")));
+        assertFalse("the stale run-directory pid must not be kept beside it",
+                    new File(ctx.getPIDDir(), "i2p.pid").exists());
+        assertTrue("the live status files must stay beside it",
+                   new File(data, "i2p.status").isFile() &&
+                   new File(data, "i2p.java.status").isFile());
+        assertFalse(new File(ctx.getPIDDir(), "i2p.status").exists());
+        assertTrue("the router writes its own ping file into the run directory",
+                   new File(ctx.getPIDDir(), "router.ping").isFile());
+        assertFalse(new File(data, "router.ping").exists());
+    }
+
+    /**
+     * A start whose launcher wrote the process files in the data directory, followed
+     * by a start whose launcher writes them in the run directory: the loose files are
+     * leftovers then, and the run directory holds the live ones. The loose copies are
+     * removed rather than moved over them.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void aLooseCopyIsRemovedWhenTheRunDirCopyIsLive() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        write("i2p.pid", "1826190");
+        writeBytes(new File(ctx.getPIDDir(), "i2p.pid"), "1827648");
+        System.setProperty("wrapper.pid", "1827648");
+        try {
+            assertEquals(1, DataDirMigration.syncProcessFiles(ctx));
+        } finally {
+            System.clearProperty("wrapper.pid");
+        }
+        assertFalse("the leftover must not stay beside the live file",
+                    new File(data, "i2p.pid").exists());
+        assertEquals("the live file must keep its contents",
+                     Arrays.asList("1827648"), read(new File(ctx.getPIDDir(), "i2p.pid")));
+    }
+
+    /**
+     * A router started without the service wrapper has no <code>wrapper.pid</code>
+     * property, so its loose process files are leftovers like any other and move into
+     * the run directory.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void filesFromAStartWithoutTheWrapperMove() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        write("i2p.pid", "1826190");
+        write("i2p.status", "STOPPED");
+        assertNull("a start without the wrapper has no pid to compare against",
+                   DataDirMigration.readPid(new File(data, "no-such.pid")));
+
+        assertEquals(2, DataDirMigration.syncProcessFiles(ctx));
+
+        for (String name : new String[] {"i2p.pid", "i2p.status"}) {
+            assertTrue("the process file must be in the run directory: " + name,
+                       new File(ctx.getPIDDir(), name).isFile());
+            assertFalse("and must not stay loose: " + name, new File(data, name).exists());
         }
     }
 

@@ -219,6 +219,21 @@ public class DataDirMigration {
     };
 
     /**
+     * The process file the wrapper writes first and the launcher script reads to find
+     * the running service. Its contents are the wrapper's pid, which the wrapper also
+     * hands the JVM as <code>wrapper.pid</code>, so the pass can tell a live pid file
+     * from a leftover - see {@link #wrapperWritesInDataDir()}.
+     */
+    static final String PID_FILE = "i2p.pid";
+
+    /**
+     * The process file the router writes itself, in the pid directory. It is never
+     * swept as a stale copy, because the running router owns it whatever the launcher
+     * script says.
+     */
+    static final String PING_FILE = "router.ping";
+
+    /**
      * The HTTP server tunnels' blocklists, moved into the blocklist directory by the
      * names the tunnels now resolve: the URL patterns the operator writes, and the
      * client destinations the tunnels have blocked for themselves. The second is
@@ -280,6 +295,10 @@ public class DataDirMigration {
     private int _movedFeed;
     /** Number of process files moved into the run directory. */
     private int _movedRun;
+    /** Number of process files left where a launcher script is still writing them. */
+    private int _leftRun;
+    /** Number of stale process files removed - a leftover copy of one that is live. */
+    private int _removedRun;
     /** Number of HTTP blocklist files moved into the blocklist directory. */
     private int _movedHttpBlock;
     /** Number of identity files moved into the identity directory. */
@@ -328,6 +347,41 @@ public class DataDirMigration {
     }
 
     /**
+     * Reconcile the process files with the directory this installation's launcher
+     * script writes them to. Unlike the rest of the pass this runs on every start: an
+     * installation whose script has not been updated writes them in the data directory
+     * for as long as that script is used, and a pass that ran once would leave the run
+     * directory holding a pid for a service that stopped three restarts ago.
+     *
+     * @param ctx the context whose directories are reconciled
+     * @return the number of files moved into the run directory or removed as stale
+     * @since 0.9.72+
+     */
+    public static int syncProcessFiles(I2PAppContext ctx) {
+        DataDirMigration m = new DataDirMigration(ctx);
+        m.moveRunFiles();
+        m.notifyRunFiles();
+        return m._movedRun + m._removedRun;
+    }
+
+    /**
+     * Say what the process-file reconciliation did, in the log and on the tunnel
+     * manager's status line: a launcher script that still names the data directory is
+     * a fix the operator has to make, not one the router can make for them.
+     */
+    private void notifyRunFiles() {
+        if (_leftRun == 0) {return;}
+        if (_log.shouldWarn())
+            _log.warn("Process files stay in the data directory -> The launcher script " +
+                      "still writes them here" +
+                      "\n* Files: " + _leftRun +
+                      " * Stale copies removed: " + _removedRun +
+                      "\n* Fix: set PIDDIR to the run directory in the i2prouter script");
+        MigrationNotices.add("▲ Process files stay in the data directory - the i2prouter " +
+                             "script still writes them there");
+    }
+
+    /**
      * Whether the pass still has to run for an installation that recorded the given
      * layout version. A version of zero means the installation has never recorded
      * one, which is every installation predating the split directories.
@@ -357,6 +411,7 @@ public class DataDirMigration {
         rewritePathRefs();
         moveAddressbookLog();
         moveAddressbookFiles();
+        notifyRunFiles();
         report();
     }
 
@@ -554,17 +609,73 @@ public class DataDirMigration {
     }
 
     /**
-     * Move the process files into the run directory. The launcher script and the
-     * service unit name the same directory, so a router started by the new build
-     * writes its pid and status there from the next start; the files an older start
-     * left loose in the data directory are moved here so the data directory does not
-     * keep a stale pid beside the current one.
+     * Move the process files into the run directory - unless the launcher script that
+     * started this router is still writing them in the data directory, in which case
+     * they stay where they are and the run directory's copies are the stale ones. The
+     * launcher script and the service unit name the run directory, so a router started
+     * by an updated script writes its pid and status there from that start, and the
+     * files an older start left loose move here.
+     *
+     * <p>A live pid file must never be moved: the wrapper wrote it before the JVM
+     * started and the script reads it to stop or verify the service, so moving it
+     * leaves the script looking for a file that is not there, and a restart reports a
+     * service that did not start.
      */
     private void moveRunFiles() {
+        boolean launcher = wrapperWritesInDataDir();
         for (String name : RUN_FILES) {
             File from = new File(_dataDir, name);
+            File to = new File(_runDir, name);
+            // the router writes its own ping file into the run directory whatever the
+            // launcher script says, so that one is never kept as the live copy
+            if (launcher && !PING_FILE.equals(name)) {
+                // this start's launcher wrote the file in the data directory, so it is
+                // live and the run directory holds a copy of a start that has stopped
+                if (from.isFile()) {_leftRun++;}
+                if (to.isFile() && to.delete()) {_removedRun++;}
+                continue;
+            }
             if (!from.isFile()) {continue;}
-            if (move(from, new File(_runDir, name))) {_movedRun++;}
+            // the live copy is already in the run directory - the loose one is what an
+            // older start left behind
+            if (to.isFile()) {
+                if (from.delete()) {_removedRun++;}
+                continue;
+            }
+            if (move(from, to)) {_movedRun++;}
+        }
+    }
+
+    /**
+     * Whether the launcher script that started this router still names the data
+     * directory for the process files. The pid file loose there holds the pid of the
+     * wrapper, and the wrapper hands that same pid to the JVM as
+     * <code>wrapper.pid</code>, so the two are compared rather than guessed at. A
+     * router started without the wrapper has no such property, and its loose files are
+     * leftovers like any other.
+     *
+     * @return true if a live wrapper is writing the process files here
+     */
+    private boolean wrapperWritesInDataDir() {
+        String pid = System.getProperty("wrapper.pid");
+        if (pid == null || pid.isEmpty()) {return false;}
+        return pid.equals(readPid(new File(_dataDir, PID_FILE)));
+    }
+
+    /**
+     * The pid a launcher wrote, which the wrapper writes as one line and nothing else.
+     *
+     * @param file the pid file to read
+     * @return the pid it names, or null if the file cannot be read
+     */
+    static String readPid(File file) {
+        if (!file.isFile()) {return null;}
+        try (BufferedReader r = new BufferedReader(
+                 new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            String line = r.readLine();
+            return line != null ? line.trim() : null;
+        } catch (IOException e) {
+            return null;
         }
     }
 
@@ -683,8 +794,8 @@ public class DataDirMigration {
         int keys = _movedKeys.size();
         int logs = _movedLogs.size();
         boolean nothing = keys == 0 && logs == 0 && _movedBooks == 0 && _movedCache == 0 &&
-                          _movedFeed == 0 && _movedRun == 0 && _movedHttpBlock == 0 &&
-                          _movedIdentity == 0 &&
+                          _movedFeed == 0 && _movedRun == 0 && _removedRun == 0 &&
+                          _movedHttpBlock == 0 && _movedIdentity == 0 &&
                           _movedDirs == 0 &&
                           _removedDirs == 0 &&
                           _removedLogs == 0 && _rewritten == 0 && _rewrittenPaths == 0;
@@ -699,6 +810,7 @@ public class DataDirMigration {
            .append(" * Feed files: ").append(_movedFeed)
            .append("\n* Blocklist files: ").append(_movedHttpBlock)
            .append(" * Process files: ").append(_movedRun)
+           .append(" * Stale process files removed: ").append(_removedRun)
            .append("\n* Directories moved: ").append(_movedDirs)
            .append(" * Directories removed: ").append(_removedDirs)
            .append(" * Log files removed: ").append(_removedLogs)

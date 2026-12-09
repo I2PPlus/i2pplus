@@ -437,6 +437,12 @@ public class Router implements RouterClock.ClockShiftListener {
         // configs name the key files the pass moves.
         if (DataDirMigration.migrate(_context)) {
             saveConfig(DataDirMigration.PROP_LAYOUT, Integer.toString(DataDirMigration.LAYOUT_VERSION));
+        } else {
+            // The process files are reconciled on every start, not once. A launcher
+            // script that has not been updated writes them in the data directory for
+            // as long as it is used, and a pass that ran once would leave the run
+            // directory holding a pid for a service that stopped starts ago.
+            DataDirMigration.syncProcessFiles(_context);
         }
 
         // Say what the router's identity directory holds, for the first start that
