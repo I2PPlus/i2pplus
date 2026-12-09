@@ -12,6 +12,7 @@ import freenet.support.CPUInformation.UnknownCPUException;
 import gnu.getopt.Getopt;
 import java.io.File;
 import java.io.IOException;
+import net.i2p.I2PAppContext;
 import net.i2p.stat.RateConstants;
 import java.util.Collection;
 import java.util.Collections;
@@ -230,6 +231,19 @@ public class Router implements RouterClock.ClockShiftListener {
     private static final String PROP_ADVANCED = "routerconsole.advanced";
     /** Config key relaxing the congestion cap rules. */
     private static final String PROP_RELAX_CONGESTION_CAP = "router.relaxCongestionCap";
+
+    /**
+     * The event log file: {@code eventlog.txt} under the log directory. Package
+     * visible so a test can pin where the event log lands without booting a router.
+     *
+     * @param ctx the context whose log directory holds the event log
+     * @return the path of the event log, whether or not it exists yet
+     * @since 0.9.72+
+     */
+    static File eventLogFile(I2PAppContext ctx) {
+        return new File(ctx.getLogDir(), EVENTLOG);
+    }
+
     /**
      * Whether advanced mode is enabled.
      *
@@ -410,7 +424,7 @@ public class Router implements RouterClock.ClockShiftListener {
         // i2p.dir.base defaults to user.dir == $CWD
         _context = new RouterContext(this, envProps, false);
         RouterContext.setGlobalContext(_context);
-        _eventLog = new EventLog(_context, new File(_context.getRouterDir(), EVENTLOG));
+        _eventLog = new EventLog(_context, eventLogFile(_context));
 
         // This is here so that we can get the directory location from the context for the ping file
         // Check for other router but do not start a thread yet so the update doesn't cause a NCDFE

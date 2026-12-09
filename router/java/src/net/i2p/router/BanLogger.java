@@ -22,6 +22,7 @@ import java.util.TimeZone;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
+import net.i2p.I2PAppContext;
 import net.i2p.data.Hash;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.JobImpl;
@@ -84,6 +85,20 @@ public class BanLogger {
     /** True once the file header was written. */
     private static volatile boolean headerWritten = false;
 
+    /**
+     * The ban log file this router writes: <code>sessionbans/sessionbans.txt</code>
+     * under the log directory. Public so that the console's ban page reads the one
+     * path the logger writes, instead of rebuilding it from its own idea of where
+     * the ban logs live.
+     *
+     * @param context the context whose log directory holds the ban logs
+     * @return the path of the current ban log, whether or not it exists yet
+     * @since 0.9.72+
+     */
+    public static File banLogFile(I2PAppContext context) {
+        return new File(new File(context.getLogDir(), LOG_DIR), LOG_FILENAME);
+    }
+
     /** No-arg constructor for deferred initialization. */
     public BanLogger() {
         _banCount = new AtomicInteger();
@@ -111,7 +126,7 @@ public class BanLogger {
             if (initialized) {return;}
             _context = context;
             _log = context.logManager().getLog(BanLogger.class);
-            File dataDir = context.getRouterDir();
+            File dataDir = context.getLogDir();
             File logDir = new File(dataDir, LOG_DIR);
             if (!logDir.exists() && !logDir.mkdirs()) {
                 if (_log.shouldLog(Log.WARN))

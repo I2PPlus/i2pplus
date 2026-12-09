@@ -29,6 +29,7 @@ import java.util.regex.Matcher;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.router.RouterInfo;
+import net.i2p.router.BanLogger;
 import net.i2p.router.Banlist;
 import net.i2p.router.NetworkDatabaseFacade;
 import net.i2p.router.RouterContext;
@@ -117,8 +118,7 @@ class BanlistRenderer {
         Map<String, String> versionMap = new HashMap<>();
         List<IPBanEntry> ipBans = new ArrayList<>();
         Set<String> seenIPs = new HashSet<>();
-        File logDir = new File(_context.getRouterDir(), "sessionbans");
-        File logFile = new File(logDir, "sessionbans.txt");
+        File logFile = BanLogger.banLogFile(_context);
         if (!logFile.exists()) {
         return new Object[] { ipMap, hostnameMap, capsMap, ipBans, versionMap };
         }
