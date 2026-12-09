@@ -2304,19 +2304,33 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>The late-answer term is a floor in its own right and the slow-build cap
      * does not apply to it: a 15s slow-success average must not pull a 30s
      * late-answer floor down to 15s, because the two measure different builds.
+     * <p>It is gated on how many builds that tail accounts for, because holding slots
+     * is not free. Over 8h45m on a live router, 15,818 client builds expired and 117
+     * of them (0.74%) were answered afterwards - the tail was real and it was almost
+     * the whole population of nothing. Its average of 23-29s sat above the
+     * successful-build term and was the binding half of this floor, so the budget was
+     * being held 2-6s above twice the successful-build average to catch 1 build in
+     * 135, while every expired build held its slot for the whole budget and the pass
+     * cap rationed 248.7 queued builds down to 8.
+     * <p>The gate is a feedback loop, not a switch: a shorter budget pushes more
+     * answers past their deadline, the share rises, and the term comes back on its
+     * own.
      *
      * @param successMs the average duration of builds that succeeded, NaN for none
      * @param slowSuccessMs the average duration of builds that were slow and still
      *                      succeeded, NaN for none
      * @param lateAnswerMs the average duration of builds answered after their own
      *                     deadline, NaN for none
+     * @param lateAnswerShare the share of expired builds that were answered
+     *                        afterwards, from {@link #lateAnswerShare(long, long)},
+     *                        NaN for no data, which keeps the term
      * @param hardFloorMs the smallest budget the parameter may hold at all
      * @param ceilingMs the largest budget the parameter may hold at all
      * @return the floor, inside {@code hardFloorMs} and {@code ceilingMs}
      * @since 0.9.72+
      */
     static int buildBudgetFloorMs(double successMs, double slowSuccessMs, double lateAnswerMs,
-                                  int hardFloorMs, int ceilingMs) {
+                                  double lateAnswerShare, int hardFloorMs, int ceilingMs) {
         double floor = hardFloorMs;
         if (!Double.isNaN(successMs) && successMs > 0) {
             floor = successMs * BUILD_BUDGET_FLOOR_MULTIPLIER;
@@ -2327,11 +2341,45 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // The deadline the base produces is the base plus the headroom, so a late
         // answer of N ms asks for a base of at least N - headroom. Below the
         // headroom the term asks for nothing: the headroom alone already covers it.
-        if (!Double.isNaN(lateAnswerMs) && lateAnswerMs > BuildExecutor.LATENCY_HEADROOM_MS) {
+        // And below the share it asks for nothing either: a tail of 1 build in 135
+        // does not pay for holding every expired build's slot longer. No share data
+        // keeps the term - a bucket with no expirations recorded in it is not evidence
+        // the tail is worthless, and a late answer's own expiry may sit in the bucket
+        // before it.
+        if (!Double.isNaN(lateAnswerMs) && lateAnswerMs > BuildExecutor.LATENCY_HEADROOM_MS &&
+            (Double.isNaN(lateAnswerShare) || lateAnswerShare >= LATE_ANSWER_SHARE_MIN)) {
             floor = Math.max(floor, lateAnswerMs - BuildExecutor.LATENCY_HEADROOM_MS);
         }
         return (int) Math.max(hardFloorMs, Math.min(ceilingMs, floor));
     }
+
+    /**
+     * Share of the builds this router gave up on that the network answered anyway.
+     * <p>A late answer is also an expired build - {@code tunnel.buildClientLate} is
+     * written when a reply arrives after the build it belongs to has already expired -
+     * so the denominator is the expired count, not the two added together.
+     *
+     * @param lateAnswers late answers in the window, 0 or more
+     * @param expiredBuilds builds that expired in the window, 0 or more
+     * @return the share 0.0-1.0, NaN when nothing expired
+     * @since 0.9.72+
+     */
+    static double lateAnswerShare(long lateAnswers, long expiredBuilds) {
+        return expiredBuilds <= 0 ? Double.NaN : (double) lateAnswers / expiredBuilds;
+    }
+
+    /**
+     * Share of expired builds that came back answered, at which the late-answer term
+     * of {@link #buildBudgetFloorMs} starts being worth holding slots for.
+     * <p>An order of magnitude above the 0.74% measured over 8h45m. At 5% one expired
+     * build in twenty is answered, which is a deadline cutting answers off; at
+     * 0.74% the builds are not being answered at all and a longer deadline only holds
+     * the slot. The gate is a feedback loop either way - a shorter budget moves more
+     * answers past their deadline and raises the share back over the threshold.
+     *
+     * @since 0.9.72+
+     */
+    static final double LATE_ANSWER_SHARE_MIN = 0.05d;
 
     /**
      * Is the tunnel build success rate good enough for a param to act on it?
@@ -3567,6 +3615,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             Rate rate = rs.getRate(RateConstants.ONE_HOUR);
             if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
             return rate.getAverageValue();
+        }
+
+        /**
+         * Fetch how many events a stat recorded over one period, for the decisions
+         * where the share of a population matters and its average does not. An average
+         * of 117 samples says the tail is long; the count beside it says whether the
+         * tail is 0.74% of the expired builds or a third of them.
+         *
+         * @param ctx      the router context
+         * @param statName the stat to query
+         * @param period   the rate period, e.g. {@link RateConstants#ONE_HOUR}
+         * @return the events in the current bucket, 0 when the stat or rate is absent
+         * @since 0.9.72+
+         */
+        protected long getAdditionalStatEvents(RouterContext ctx, String statName, long period) {
+            RateStat rs = ctx.statManager().getRate(statName);
+            if (rs == null) return 0;
+            Rate rate = rs.getRate(period);
+            return rate == null ? 0 : rate.getLastEventCount();
         }
 
         /**
@@ -12292,11 +12359,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>The value is held in a band by two measurements: {@code
      * tunnel.buildClientSuccess}, the duration of builds that did succeed, and
      * {@code tunnel.buildClientLate}, the duration of the builds that were answered
-     * <em>after</em> their deadline. It is raised while under the floor those
-     * measurements support and may only be lowered while above it, see {@link
+     * <em>after</em> their deadline. The second only counts when it accounts for a
+     * meaningful share of the builds that expired - see {@link
+     * #lateAnswerShare(long, long)} - because a tail of 117 answers out of 15,818
+     * expirations is the fabric not answering, and holding every expired build's slot
+     * longer to catch it costs the throughput the pools are short of. It is raised
+     * while under the floor those measurements support and may only be lowered while
+     * above it, see {@link
      * #mayLowerBuildBudget(int, int, double)} and
-     * {@link #buildBudgetFloorMs(double, double, double, int, int)}. The band is not
-     * decoration - {@code BuildExecutor}
+     * {@link #buildBudgetFloorMs(double, double, double, double, int, int)}. The band
+     * is not decoration - {@code BuildExecutor}
      * caps its latency-derived deadline at this value plus {@code
      * BuildExecutor.LATENCY_HEADROOM_MS}, so a budget walked under the measured build
      * time lowers the ceiling for every build that follows.
@@ -12387,10 +12459,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // 19 late client answers in two hours, so a one-minute window is a coin flip
             // and its average would be a single build's accident.
             double lateAnswerMs = getAdditionalStatHourly(_context, "tunnel.buildClientLate");
+            // How much of the expired population that tail accounts for, over the same
+            // hour as its average. The average alone cannot carry the decision: 117
+            // late answers beside 15,818 expirations is a deadline that gave up on
+            // builds nobody answered, and holding every expired build's slot longer to
+            // catch them costs the throughput the pools are short of.
+            long lateEvents = getAdditionalStatEvents(_context, "tunnel.buildClientLate",
+                                                      RateConstants.ONE_HOUR);
+            long expiredEvents = getAdditionalStatEvents(_context, "tunnel.buildClientExpire",
+                                                         RateConstants.ONE_HOUR);
+            double lateShare = lateAnswerShare(lateEvents, expiredEvents);
             // The floor the measurements support, in place of the parameter's own
             // minimum, so the walk below cannot park the budget at the p50 of a
             // successful build - see buildBudgetFloorMs().
-            int floor = buildBudgetFloorMs(buildTime, slowBuildTime, lateAnswerMs, _min, _max);
+            int floor = buildBudgetFloorMs(buildTime, slowBuildTime, lateAnswerMs, lateShare,
+                                           _min, _max);
             // It used to read tunnel.buildRequestTime, which is not a build duration
             // at all: that stat records how long BuildExecutor took to dispatch the
             // request - message create, map insert, send - a lifetime average of

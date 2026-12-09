@@ -132,7 +132,7 @@ public class TunerBuildBudgetFloorTest {
      */
     @Test
     public void testTheMeasuredRouterWouldNotSitAtTheHardFloor() {
-        int floor = Tuner.buildBudgetFloorMs(4560, 12_300, Double.NaN, 5000, 30_000);
+        int floor = Tuner.buildBudgetFloorMs(4560, 12_300, Double.NaN, Double.NaN, 5000, 30_000);
         assertTrue("floor " + floor + " sits at the p50 it replaced", floor > 5000);
         assertTrue("and above the average successful build", floor > 4560);
     }
@@ -140,7 +140,7 @@ public class TunerBuildBudgetFloorTest {
     /** An average is not a bound: the floor clears it by the multiplier. */
     @Test
     public void testTheFloorClearsTheAverageByTheMultiplier() {
-        int floor = Tuner.buildBudgetFloorMs(4000, Double.NaN, Double.NaN, 5000, 30_000);
+        int floor = Tuner.buildBudgetFloorMs(4000, Double.NaN, Double.NaN, Double.NaN, 5000, 30_000);
         assertEquals((int) (4000 * Tuner.BUILD_BUDGET_FLOOR_MULTIPLIER), floor);
     }
 
@@ -151,27 +151,29 @@ public class TunerBuildBudgetFloorTest {
     @Test
     public void testSlowSuccessfulBuildsCapTheFloor() {
         assertEquals("capped at the slow-build average", 12_300,
-                     Tuner.buildBudgetFloorMs(9000, 12_300, Double.NaN, 5000, 30_000));
+                     Tuner.buildBudgetFloorMs(9000, 12_300, Double.NaN, Double.NaN, 5000, 30_000));
         assertTrue("and never above it",
-                   Tuner.buildBudgetFloorMs(20_000, 12_300, Double.NaN, 5000, 30_000) <= 12_300);
+                   Tuner.buildBudgetFloorMs(20_000, 12_300, Double.NaN, Double.NaN,
+                                            5000, 30_000) <= 12_300);
     }
 
     /** No measurements leave the parameter's own floor alone. */
     @Test
     public void testNoDataUsesTheHardFloor() {
         assertEquals(5000,
-                     Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, Double.NaN, 5000, 30_000));
-        assertEquals(5000, Tuner.buildBudgetFloorMs(0, 0, Double.NaN, 5000, 30_000));
-        assertEquals(5000, Tuner.buildBudgetFloorMs(-1, -1, Double.NaN, 5000, 30_000));
+                     Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, Double.NaN, Double.NaN,
+                                               5000, 30_000));
+        assertEquals(5000, Tuner.buildBudgetFloorMs(0, 0, Double.NaN, Double.NaN, 5000, 30_000));
+        assertEquals(5000, Tuner.buildBudgetFloorMs(-1, -1, Double.NaN, Double.NaN, 5000, 30_000));
     }
 
     /** The floor is always inside the parameter's bounds, whatever the stats say. */
     @Test
     public void testTheFloorStaysInsideTheBounds() {
         assertEquals("a long-build network cannot ask for more than the ceiling", 30_000,
-                     Tuner.buildBudgetFloorMs(20_000, 40_000, Double.NaN, 5000, 30_000));
+                     Tuner.buildBudgetFloorMs(20_000, 40_000, Double.NaN, Double.NaN, 5000, 30_000));
         assertEquals("a fast network cannot ask for less than the hard floor", 5000,
-                     Tuner.buildBudgetFloorMs(1000, 1200, Double.NaN, 5000, 30_000));
+                     Tuner.buildBudgetFloorMs(1000, 1200, Double.NaN, Double.NaN, 5000, 30_000));
     }
 
     /**
@@ -180,7 +182,8 @@ public class TunerBuildBudgetFloorTest {
      */
     @Test
     public void testTheFloorAndTheRaiseCannotBothBeStuck() {
-        int floor = Tuner.buildBudgetFloorMs(MEASURED, Double.NaN, Double.NaN, 5000, 30_000);
+        int floor = Tuner.buildBudgetFloorMs(MEASURED, Double.NaN, Double.NaN, Double.NaN,
+                                              5000, 30_000);
         for (int current = 5000; current <= 30_000; current += 100) {
             boolean raise = current < floor;
             boolean lower = Tuner.mayLowerBuildBudget(current, STEP, MEASURED);
@@ -195,20 +198,97 @@ public class TunerBuildBudgetFloorTest {
     private static final double LATE_ANSWER_MS = 30_346;
 
     /**
+     * A share of expired builds coming back answered at which the tail is worth
+     * holding slots for - above the parameter's threshold, used by the tests that
+     * are about the tail's <i>duration</i> rather than about whether it counts.
+     */
+    private static final double SHARE_JUSTIFIES = 0.2d;
+
+    /**
      * The live router: successful builds averaged 4,560 ms and the slow ones that
      * still succeeded 12,300 ms, so the success-derived floor was 9,120 ms - while
-     * the network answered 19 builds at 30,346 ms after their deadline. The late
-     * tail is the higher measurement and the floor follows it, because the base
-     * caps the deadline BuildExecutor actually uses.
+     * the network answered 19 builds at 30,346 ms after their deadline, 9.5% of the
+     * builds it expired. The late tail is the higher measurement and the floor
+     * follows it, because the base caps the deadline BuildExecutor actually uses.
      */
     @Test
     public void lateAnswersRaiseTheFloorAboveTheSuccessfulBuilds() {
-        int fromSuccess = Tuner.buildBudgetFloorMs(4560, 12_300, Double.NaN, 5000, 30_000);
-        int withLate = Tuner.buildBudgetFloorMs(4560, 12_300, LATE_ANSWER_MS, 5000, 30_000);
+        int fromSuccess = Tuner.buildBudgetFloorMs(4560, 12_300, Double.NaN, Double.NaN,
+                                                   5000, 30_000);
+        int withLate = Tuner.buildBudgetFloorMs(4560, 12_300, LATE_ANSWER_MS, SHARE_JUSTIFIES,
+                                                5000, 30_000);
         assertTrue("floor " + withLate + " must clear the success-only floor " + fromSuccess,
                    withLate > fromSuccess);
         assertEquals("the late answer less the headroom BuildExecutor adds on top",
                      (int) (LATE_ANSWER_MS - BuildExecutor.LATENCY_HEADROOM_MS), withLate);
+    }
+
+    // ---- how much of the expired population the tail accounts for ----
+
+    /**
+     * The 8h45m measurement: 15,818 client builds expired and 117 of them were
+     * answered afterwards. The tail was real and it was almost the whole population
+     * of nothing - 0.74% - and its 23-29s average was the binding half of this
+     * floor, holding the budget 2-6s above twice the successful-build average to
+     * catch one build in 135.
+     */
+    @Test
+    public void lateAnswerShareIsMeasuredAgainstTheExpirations() {
+        assertEquals(0.0074d, Tuner.lateAnswerShare(117, 15_818), 0.0001d);
+        assertEquals(1d, Tuner.lateAnswerShare(10, 10), 0d);
+    }
+
+    /**
+     * A late answer is also an expired build, so the denominator is the expirations
+     * alone. Adding the two together would report the same tail at half its size and
+     * hide it under the threshold.
+     */
+    @Test
+    public void nothingExpiredHasNoShare() {
+        assertTrue(Double.isNaN(Tuner.lateAnswerShare(0, 0)));
+        assertTrue(Double.isNaN(Tuner.lateAnswerShare(3, 0)));
+    }
+
+    /**
+     * The state that made this parameter a throughput tax: the late answers are the
+     * only measurement available, their average is high, and they are 0.74% of the
+     * builds that expired. Holding every expired build's slot for longer to catch
+     * them costs the build capacity the pools are already short of, so the term
+     * stands down and the successful-build average sizes the budget.
+     */
+    @Test
+    public void aTailTooSmallToPayForItselfLeavesTheFloorToTheSuccessfulBuilds() {
+        int fromSuccess = Tuner.buildBudgetFloorMs(4560, 12_300, Double.NaN, Double.NaN,
+                                                   5000, 30_000);
+        assertEquals(fromSuccess,
+                     Tuner.buildBudgetFloorMs(4560, 12_300, LATE_ANSWER_MS, 0.0074d, 5000, 30_000));
+        // And with no success average to fall back on, the floor is the parameter's
+        // own minimum rather than a value justified by nothing.
+        assertEquals(5000, Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, LATE_ANSWER_MS,
+                                                    0.0074d, 5000, 30_000));
+    }
+
+    /**
+     * No share data is not a small share. A window that recorded no expirations
+     * keeps the term the earlier release shipped, rather than concluding the tail is
+     * worthless from having measured nothing.
+     */
+    @Test
+    public void noShareDataKeepsTheLateAnswerFloor() {
+        assertEquals((int) (LATE_ANSWER_MS - BuildExecutor.LATENCY_HEADROOM_MS),
+                     Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, LATE_ANSWER_MS, Double.NaN,
+                                              5000, 30_000));
+    }
+
+    /** The threshold is inclusive, and the share below it is the one that stands down. */
+    @Test
+    public void theShareThresholdIsInclusive() {
+        double at = Tuner.LATE_ANSWER_SHARE_MIN;
+        assertEquals((int) (LATE_ANSWER_MS - BuildExecutor.LATENCY_HEADROOM_MS),
+                     Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, LATE_ANSWER_MS, at,
+                                              5000, 30_000));
+        assertEquals(5000, Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, LATE_ANSWER_MS,
+                                                    at - 0.001d, 5000, 30_000));
     }
 
     /**
@@ -221,11 +301,14 @@ public class TunerBuildBudgetFloorTest {
         long headroom = BuildExecutor.LATENCY_HEADROOM_MS;
         // The success-derived floor here is 8,000 ms, so the late term only takes
         // over past 8,000 + headroom.
-        assertEquals(8000, Tuner.buildBudgetFloorMs(4000, Double.NaN, headroom, 5000, 30_000));
+        assertEquals(8000, Tuner.buildBudgetFloorMs(4000, Double.NaN, headroom, SHARE_JUSTIFIES,
+                                                     5000, 30_000));
         assertEquals(8000,
-                     Tuner.buildBudgetFloorMs(4000, Double.NaN, 8000 + headroom, 5000, 30_000));
+                     Tuner.buildBudgetFloorMs(4000, Double.NaN, 8000 + headroom, SHARE_JUSTIFIES,
+                                               5000, 30_000));
         assertEquals(8001,
-                     Tuner.buildBudgetFloorMs(4000, Double.NaN, 8001 + headroom, 5000, 30_000));
+                     Tuner.buildBudgetFloorMs(4000, Double.NaN, 8001 + headroom, SHARE_JUSTIFIES,
+                                               5000, 30_000));
     }
 
     /**
@@ -236,8 +319,10 @@ public class TunerBuildBudgetFloorTest {
      */
     @Test
     public void slowSuccessfulBuildsDoNotCapTheLateAnswerFloor() {
-        assertEquals(12_300, Tuner.buildBudgetFloorMs(9000, 12_300, Double.NaN, 5000, 30_000));
-        assertEquals(15_000, Tuner.buildBudgetFloorMs(9000, 12_300, 30_000, 5000, 30_000));
+        assertEquals(12_300, Tuner.buildBudgetFloorMs(9000, 12_300, Double.NaN, Double.NaN,
+                                                       5000, 30_000));
+        assertEquals(15_000, Tuner.buildBudgetFloorMs(9000, 12_300, 30_000, SHARE_JUSTIFIES,
+                                                       5000, 30_000));
     }
 
     /**
@@ -248,20 +333,24 @@ public class TunerBuildBudgetFloorTest {
     @Test
     public void lateAnswersAloneSetTheFloor() {
         assertEquals(15_000,
-                     Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, 30_000, 5000, 30_000));
+                     Tuner.buildBudgetFloorMs(Double.NaN, Double.NaN, 30_000, SHARE_JUSTIFIES,
+                                               5000, 30_000));
     }
 
     /** No late answers in the window leave the floor exactly as the other two made it. */
     @Test
     public void noLateAnswersLeaveTheFloorAlone() {
-        int without = Tuner.buildBudgetFloorMs(4560, 12_300, Double.NaN, 5000, 30_000);
-        assertEquals(without, Tuner.buildBudgetFloorMs(4560, 12_300, 0, 5000, 30_000));
-        assertEquals(without, Tuner.buildBudgetFloorMs(4560, 12_300, -1, 5000, 30_000));
+        int without = Tuner.buildBudgetFloorMs(4560, 12_300, Double.NaN, Double.NaN, 5000, 30_000);
+        assertEquals(without, Tuner.buildBudgetFloorMs(4560, 12_300, 0, SHARE_JUSTIFIES,
+                                                        5000, 30_000));
+        assertEquals(without, Tuner.buildBudgetFloorMs(4560, 12_300, -1, SHARE_JUSTIFIES,
+                                                        5000, 30_000));
     }
 
     /** The parameter's own ceiling bounds the late-answer floor like any other term. */
     @Test
     public void lateAnswersCannotPushTheFloorPastTheCeiling() {
-        assertEquals(30_000, Tuner.buildBudgetFloorMs(4000, Double.NaN, 90_000, 5000, 30_000));
+        assertEquals(30_000, Tuner.buildBudgetFloorMs(4000, Double.NaN, 90_000, SHARE_JUSTIFIES,
+                                                       5000, 30_000));
     }
 }
