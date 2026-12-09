@@ -252,7 +252,7 @@ public class GraphGenerator implements Runnable, ClientApp {
             // delete files for unconfigured rates
             Set<String> configured = new HashSet<>(rates.length);
             for (String r : rates) {configured.add(GraphListener.createName(_context, r));}
-            File rrdDir = new File(_context.getRouterDir(), GraphListener.RRD_DIR);
+            File rrdDir = GraphListener.rrdDir(_context);
             FileFilter filter = new FileSuffixFilter(GraphListener.RRD_PREFIX, GraphListener.RRD_SUFFIX);
             File[] files = rrdDir.listFiles(filter);
             if (files != null) {
@@ -2264,11 +2264,14 @@ GraphListener lsnr = _listenerByRate.get(rate);
     }
 
     /**
-     * Delete the old rrd dir if we are no longer persistent.
+     * Delete the rrd dir if we are no longer persistent - the same directory the
+     * databases are written to, so turning the graphs off removes them instead of
+     * leaving them under the cache directory to be drawn again if it is turned back on.
+     *
      * @since 0.8.7
      */
     private void deleteOldRRDs() {
-        File rrdDir = new File(_context.getRouterDir(), GraphListener.RRD_DIR);
+        File rrdDir = GraphListener.rrdDir(_context);
         FileUtil.rmdir(rrdDir, false);
     }
 

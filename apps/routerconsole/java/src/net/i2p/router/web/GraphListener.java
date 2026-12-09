@@ -587,6 +587,21 @@ public class GraphListener implements RateSummaryListener {
     }
 
     /**
+     * The directory the graphs' round-robin databases live in: an {@link #RRD_DIR}
+     * directory under the context's cache directory. Every site that opens, sweeps or
+     * deletes those databases resolves it here, so a sweep cannot look in a directory
+     * nothing writes to.
+     *
+     * @param ctx the context whose cache directory holds the databases
+     * @return the database directory, which may not exist until the first graph is
+     *         drawn
+     * @since 0.9.72+
+     */
+    static File rrdDir(I2PAppContext ctx) {
+        return new File(ctx.getCacheDir(), RRD_DIR);
+    }
+
+    /**
      * JRobin can only deal with 20 character data source names, so we need to create a unique,
      * munged version from the user/developer-visible name.
      *
@@ -713,7 +728,7 @@ public class GraphListener implements RateSummaryListener {
             String rrdDefName;
             if (_isPersistent) {
                 // generate full path for persistent RRD files
-                File rrdDir = new File(_context.getCacheDir(), RRD_DIR);
+                File rrdDir = rrdDir(_context);
                 rrdFile = new File(rrdDir, RRD_PREFIX + _name + RRD_SUFFIX);
                 rrdDefName = rrdFile.getAbsolutePath();
                 if (rrdFile.exists()) {
