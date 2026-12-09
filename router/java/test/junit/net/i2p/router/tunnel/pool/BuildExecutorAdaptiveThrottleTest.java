@@ -24,6 +24,52 @@ public class BuildExecutorAdaptiveThrottleTest {
         BuildExecutor.setFirstHopFailureCooldownMs(5 * 60 * 1000L);
         BuildExecutor.setFirstHopFailureThreshold(3);
         BuildExecutor.setConcurrencyThrottleThresholdPct(30);
+        BuildExecutor.setConcurrencyRestoreThresholdPct(15);
+    }
+
+    // ---- Concurrency restore threshold ----
+
+    /** The shipped default. */
+    @Test
+    public void testConcurrencyRestoreDefault() {
+        assertEquals(15, BuildExecutor.getConcurrencyRestoreThresholdPct());
+    }
+
+    /**
+     * Out-of-range values are clamped, not wrapped or ignored. The throttle edge is
+     * set first because the setter clamps against whatever throttle threshold is in
+     * effect at the time - the Tuner applies the throttle param before this one for
+     * that reason.
+     */
+    @Test
+    public void testConcurrencyRestoreClamped() {
+        BuildExecutor.setConcurrencyThrottleThresholdPct(50);
+        BuildExecutor.setConcurrencyRestoreThresholdPct(0);
+        assertEquals(5, BuildExecutor.getConcurrencyRestoreThresholdPct());
+        BuildExecutor.setConcurrencyRestoreThresholdPct(90);
+        assertEquals(45, BuildExecutor.getConcurrencyRestoreThresholdPct());
+    }
+
+    /**
+     * The restore edge never reaches the throttle edge: one reading must not both
+     * cut the concurrency ceiling and climb it back.
+     */
+    @Test
+    public void testConcurrencyRestoreStaysBelowTheThrottleEdge() {
+        BuildExecutor.setConcurrencyThrottleThresholdPct(30);
+        BuildExecutor.setConcurrencyRestoreThresholdPct(45);
+        assertEquals(25, BuildExecutor.getConcurrencyRestoreThresholdPct());
+        assertTrue(BuildExecutor.getConcurrencyRestoreThresholdPct() <
+                   BuildExecutor.getConcurrencyThrottleThresholdPct());
+    }
+
+    /** The gates follow the threshold that was set. */
+    @Test
+    public void testConcurrencyRestoreMovesTheGate() {
+        BuildExecutor.setConcurrencyThrottleThresholdPct(50);
+        BuildExecutor.setConcurrencyRestoreThresholdPct(40);
+        assertTrue(BuildExecutor.shouldRestoreConcurrency(0.35));
+        assertFalse(BuildExecutor.shouldRestoreConcurrency(0.45));
     }
 
     // ---- Stale build pruning threshold ----

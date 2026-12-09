@@ -1434,6 +1434,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _params.add(new FirstHopFailureThresholdParam());
         _params.add(new StaleBuildThresholdParam());
         _params.add(new ConcurrencyThrottleThresholdParam());
+        _params.add(new ConcurrencyRestoreThresholdParam());
 
         // Streaming
         _params.add(new CongestionAvoidanceGrowthParam());
@@ -2129,6 +2130,52 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static boolean buildsUsable(double buildSuccess) {
         return buildSuccess >= BUILD_SUCCESS_USABLE;
+    }
+
+    /**
+     * Pure decision: where to move the concurrency restore threshold, the timeout
+     * rate below which the build ceiling climbs back and a dispatch pass drains its
+     * queued builds instead of rationing them.
+     * <p>Three rules, in order:
+     * <ul>
+     * <li>no data holds the value. A param that acted on a NaN would move on the
+     * strength of nothing.</li>
+     * <li>timeouts above the <i>throttle</i> threshold lower it. That is the band
+     * doing its job - the ceiling is being cut and it should not be climbing back
+     * until the rate falls further.</li>
+     * <li>timeouts below the current threshold while pools still want builds raises
+     * it. The rationing is then costing pools builds and relieving nothing, which is
+     * the state measured over 8h45m: a 31-41% timeout rate held the pass cap at 8
+     * against 248.7 starved builds, with those timeouts spread over 118-180 peers.</li>
+     * </ul>
+     * <p>The raise is bounded below the throttle threshold by one step, so the
+     * hysteresis band cannot close; and a value already above that ceiling is pulled
+     * back to it, which is what happens when the throttle threshold itself is lowered
+     * underneath this one.
+     *
+     * @param current the threshold in effect, as a percentage
+     * @param throttlePct the throttle threshold in effect, as a percentage
+     * @param timeoutRate unanswered builds over the tuning window, NaN for no data
+     * @param starved true when pools queued build requests that got no slot
+     * @param min the lowest the parameter may hold
+     * @param max the highest the parameter may hold
+     * @return the target threshold, inside {@code min} and {@code max}
+     * @since 0.9.72+
+     */
+    static int restoreThresholdTarget(int current, int throttlePct, double timeoutRate,
+                                      boolean starved, int min, int max) {
+        if (Double.isNaN(timeoutRate)) {
+            return current;
+        }
+        int band = 5;
+        int ceiling = Math.min(max, throttlePct - band);
+        if (timeoutRate > throttlePct) {
+            return Math.max(min, current - band);
+        }
+        if (timeoutRate < current && starved) {
+            return Math.min(ceiling, current + band);
+        }
+        return Math.min(Math.max(current, min), ceiling);
     }
 
     /**
@@ -17889,6 +17936,54 @@ protected int computeTarget(double observed) {
             if (healthy)
                 return Math.min(_max, current + 5);
             return current;
+        }
+    }
+
+    /**
+     * Tunes the timeout-rate threshold at which the concurrent-build ceiling climbs
+     * back, and with it the point at which a dispatch pass drains its queued builds
+     * instead of rationing them.
+     * <p>Its sibling {@link ConcurrencyThrottleThresholdParam} has Tuned the other
+     * edge of the same band since 0.9.71; this one was fixed at 15%, so the band was
+     * 35 points wide and only one edge could move. Measured over 8h45m the throttle
+     * edge sat pinned at its 50% maximum while the fixed edge held the per-iteration
+     * cap at 8.0 against 248.7 starved builds a pass.
+     */
+    private class ConcurrencyRestoreThresholdParam extends BaseParam {
+        /** Creates the parameter that sets the concurrency restore threshold. */
+        ConcurrencyRestoreThresholdParam() {
+            super("tunnel.build.concurrencyRestore",
+                  "Concurrency restore threshold",
+                  SUB_TUNNEL, 5, 45, 5,
+                  "tunnel.buildSuccessRate", _context);
+        }
+        protected void applyValue(int value) {
+            BuildExecutor.setConcurrencyRestoreThresholdPct(value);
+        }
+        protected int getRuntimeValue() {
+            return BuildExecutor.getConcurrencyRestoreThresholdPct();
+        }
+        protected double getObservedStat(RouterContext ctx) {
+            RateStat rs = _context.statManager().getRate(_statName);
+            if (rs == null) return Double.NaN;
+            Rate rate = rs.getRate(STAT_PERIOD);
+            if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
+            return buildSuccessFraction(rate.getAverageValue());
+        }
+        /**
+         * Reads the timeout rate over the tuning window rather than the hour bucket:
+         * {@link #getAdditionalStatHourly} reports NaN whenever the current clock-hour
+         * bucket holds no events, which for a build signal means the first bucket after
+         * every restart and every hour boundary.
+         */
+        protected int computeTarget(double observed) {
+            double timeoutRate = getAdditionalStat(_context, "tunnel.buildTimeoutRate");
+            double starved = getAdditionalStat(_context, "tunnel.buildPassStarvedBuilds");
+            return restoreThresholdTarget(getRuntimeValue(),
+                                          BuildExecutor.getConcurrencyThrottleThresholdPct(),
+                                          timeoutRate,
+                                          !Double.isNaN(starved) && starved > 0,
+                                          _min, _max);
         }
     }
 }

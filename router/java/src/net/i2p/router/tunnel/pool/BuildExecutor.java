@@ -1735,6 +1735,26 @@ public class BuildExecutor implements Runnable {
     public static int getConcurrencyRestoreThresholdPct() { return (int) (_concurrencyRestoreThreshold * 100); }
 
     /**
+     * Set the concurrency restore threshold (called by Tuner).
+     * <p>Clamped below the throttle threshold as well as to its own range. The two
+     * are a hysteresis pair - the ceiling is cut above one and climbs back below the
+     * other - and a restore threshold at or above the throttle threshold would let a
+     * single reading both cut the ceiling and restore it. Measured live the throttle
+     * threshold sat at its 50% ceiling for the whole 8h45m while the restore
+     * threshold stayed at its 15% default, so the band was 35 points wide and only
+     * one of its edges could be moved at all.
+     * <p>The clamp is against the throttle threshold in effect when this runs, so the
+     * throttle param is applied first each tuning cycle.
+     *
+     * @param pct the threshold percentage (5-45)
+     * @since 0.9.72+
+     */
+    public static void setConcurrencyRestoreThresholdPct(int pct) {
+        double v = Math.max(0.05d, Math.min(0.45d, pct / 100d));
+        _concurrencyRestoreThreshold = Math.min(v, _concurrencyThrottleThreshold - 0.05d);
+    }
+
+    /**
      * Whether the concurrency ceiling should be cut for this window.
      *
      * @param timeoutRate the share of recent builds that went unanswered (0.0-1.0)
