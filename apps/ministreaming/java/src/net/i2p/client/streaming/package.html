@@ -35,40 +35,40 @@
 </p>
 
 <figure class="diagram">
-<svg class="dgm" viewBox="0 0 660 360" role="img" aria-labelledby="streamlayers-title streamlayers-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:660px">
+<svg class="dgm" viewBox="0 0 940 408" role="img" aria-labelledby="streamlayers-title streamlayers-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
 <title id="streamlayers-title">Streaming layering</title>
 <desc id="streamlayers-desc">An application sees a byte stream; the socket manager turns each peer into a connection; the connection turns the stream into sequenced packets that are resent until acknowledged; and the packets travel over one I2CP session.</desc>
 <defs>
 <marker id="streamlayers-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
 </defs>
 <text class="dgm-heading" x="24" y="26">A stream, from the application down to the session</text>
-<rect class="dgm-boundary" x="16" y="156" width="592" height="132" rx="6"/>
-<text class="dgm-heading" x="600" y="284" text-anchor="end">IN STREAMING.JAR</text>
+<rect class="dgm-boundary" x="16" y="172" width="908" height="152" rx="6"/>
+<text class="dgm-heading" x="904" y="318" text-anchor="end">IN STREAMING.JAR</text>
 <g class="dgm-arrow">
-<line x1="312" y1="80" x2="312" y2="100" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
-<line x1="312" y1="144" x2="312" y2="164" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
-<line x1="312" y1="208" x2="312" y2="228" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
-<line x1="312" y1="272" x2="312" y2="292" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
+<line x1="470" y1="80" x2="470" y2="112" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
+<line x1="470" y1="156" x2="470" y2="188" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
+<line x1="470" y1="232" x2="470" y2="264" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
+<line x1="470" y1="308" x2="470" y2="340" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
 </g>
-<text class="dgm-label" x="312" y="94" text-anchor="middle">BYTES</text>
-<text class="dgm-label" x="312" y="158" text-anchor="middle">ONE PER PEER</text>
-<text class="dgm-label" x="312" y="222" text-anchor="middle">PACKETS</text>
-<text class="dgm-label" x="312" y="286" text-anchor="middle">I2NP</text>
-<rect class="dgm-node" x="24" y="36" width="576" height="44" rx="6"/>
-<text class="dgm-name" x="312" y="54" text-anchor="middle">Application code</text>
-<text class="dgm-sub" x="312" y="70" text-anchor="middle">I2PSocket * I2PServerSocket * I2PSocketOptions</text>
-<rect class="dgm-node" x="24" y="100" width="576" height="44" rx="6"/>
-<text class="dgm-name" x="312" y="118" text-anchor="middle">One destination's end of the system</text>
-<text class="dgm-sub" x="312" y="134" text-anchor="middle">I2PSocketManager * I2PSocketManagerFactory</text>
-<rect class="dgm-focal" x="24" y="164" width="576" height="44" rx="6"/>
-<text class="dgm-name" x="312" y="182" text-anchor="middle">One connection per peer</text>
-<text class="dgm-sub" x="312" y="198" text-anchor="middle">Connection * ConnectionHandler * ConnectionOptions</text>
-<rect class="dgm-node" x="24" y="228" width="576" height="44" rx="6"/>
-<text class="dgm-name" x="312" y="246" text-anchor="middle">Sequenced packets, resent until acknowledged</text>
-<text class="dgm-sub" x="312" y="262" text-anchor="middle">Packet * PacketQueue * RetransmissionTimer</text>
-<rect class="dgm-store" x="24" y="292" width="576" height="44" rx="6"/>
-<text class="dgm-name" x="312" y="310" text-anchor="middle">One I2CP session to the router</text>
-<text class="dgm-sub" x="312" y="326" text-anchor="middle">I2PSession * I2CPMessageProducer</text>
+<text class="dgm-label" x="470" y="100" text-anchor="middle">BYTES</text>
+<text class="dgm-label" x="470" y="176" text-anchor="middle">ONE PER PEER</text>
+<text class="dgm-label" x="470" y="252" text-anchor="middle">PACKETS</text>
+<text class="dgm-label" x="470" y="328" text-anchor="middle">I2NP</text>
+<rect class="dgm-node" x="24" y="36" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="54" text-anchor="middle">Application code</text>
+<text class="dgm-sub" x="470" y="70" text-anchor="middle">I2PSocket * I2PServerSocket * I2PSocketOptions</text>
+<rect class="dgm-node" x="24" y="112" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="130" text-anchor="middle">One destination's end of the system</text>
+<text class="dgm-sub" x="470" y="146" text-anchor="middle">I2PSocketManager * I2PSocketManagerFactory</text>
+<rect class="dgm-focal" x="24" y="188" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="206" text-anchor="middle">One connection per peer</text>
+<text class="dgm-sub" x="470" y="222" text-anchor="middle">Connection * ConnectionHandler * ConnectionOptions</text>
+<rect class="dgm-node" x="24" y="264" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="282" text-anchor="middle">Sequenced packets, resent until acknowledged</text>
+<text class="dgm-sub" x="470" y="298" text-anchor="middle">Packet * PacketQueue * RetransmissionTimer</text>
+<rect class="dgm-store" x="24" y="340" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="358" text-anchor="middle">One I2CP session to the router</text>
+<text class="dgm-sub" x="470" y="374" text-anchor="middle">I2PSession * I2CPMessageProducer</text>
 </svg>
 </figure>
 

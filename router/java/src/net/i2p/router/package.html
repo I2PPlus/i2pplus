@@ -58,7 +58,7 @@
 </p>
 
 <figure class="diagram">
-<svg class="dgm" viewBox="0 0 960 176" role="img" aria-labelledby="msgflow-title msgflow-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:960px">
+<svg class="dgm" viewBox="0 0 940 176" role="img" aria-labelledby="msgflow-title msgflow-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
 <title id="msgflow-title">Router message flow</title>
 <desc id="msgflow-desc">Bytes are read off a socket, pooled as I2NP messages, dispatched as jobs through the tunnel layer, pooled again for sending, granted bandwidth, and written back out.</desc>
 <defs>
@@ -67,55 +67,55 @@
 <text class="dgm-heading" x="24" y="26">Inbound</text>
 <text class="dgm-heading" x="24" y="98">Outbound</text>
 <g class="dgm-arrow">
-<line x1="136" y1="58" x2="172" y2="58" marker-end="url(#msgflow-head)"/>
-<line x1="336" y1="58" x2="372" y2="58" marker-end="url(#msgflow-head)"/>
-<line x1="552" y1="58" x2="588" y2="58" marker-end="url(#msgflow-head)"/>
-<line x1="752" y1="58" x2="788" y2="58" marker-end="url(#msgflow-head)"/>
-<line x1="864" y1="80" x2="864" y2="108" marker-end="url(#msgflow-head)"/>
-<line x1="792" y1="130" x2="756" y2="130" marker-end="url(#msgflow-head)"/>
-<line x1="592" y1="130" x2="556" y2="130" marker-end="url(#msgflow-head)"/>
-<line x1="376" y1="130" x2="340" y2="130" marker-end="url(#msgflow-head)"/>
-<line x1="176" y1="130" x2="140" y2="130" marker-end="url(#msgflow-head)"/>
+<line x1="112" y1="58" x2="160" y2="58" marker-end="url(#msgflow-head)"/>
+<line x1="316" y1="58" x2="368" y2="58" marker-end="url(#msgflow-head)"/>
+<line x1="508" y1="58" x2="560" y2="58" marker-end="url(#msgflow-head)"/>
+<line x1="716" y1="58" x2="768" y2="58" marker-end="url(#msgflow-head)"/>
+<line x1="842" y1="80" x2="842" y2="108" marker-end="url(#msgflow-head)"/>
+<line x1="768" y1="130" x2="716" y2="130" marker-end="url(#msgflow-head)"/>
+<line x1="560" y1="130" x2="508" y2="130" marker-end="url(#msgflow-head)"/>
+<line x1="368" y1="130" x2="316" y2="130" marker-end="url(#msgflow-head)"/>
+<line x1="160" y1="130" x2="112" y2="130" marker-end="url(#msgflow-head)"/>
 </g>
-<text class="dgm-label" x="154" y="62" text-anchor="middle">BYTES</text>
-<text class="dgm-label" x="354" y="62" text-anchor="middle">I2NP</text>
-<text class="dgm-label" x="570" y="62" text-anchor="middle">JOB</text>
-<text class="dgm-label" x="770" y="62" text-anchor="middle">MSG</text>
-<text class="dgm-label" x="864" y="98" text-anchor="middle">TRANSIT</text>
-<text class="dgm-label" x="774" y="134" text-anchor="middle">SEND</text>
-<text class="dgm-label" x="574" y="134" text-anchor="middle">PEER</text>
-<text class="dgm-label" x="358" y="134" text-anchor="middle">BW</text>
-<text class="dgm-label" x="158" y="134" text-anchor="middle">BYTES</text>
-<rect class="dgm-node" x="24" y="36" width="112" height="44" rx="6"/>
-<text class="dgm-name" x="80" y="54" text-anchor="middle">Kernel</text>
-<text class="dgm-sub" x="80" y="70" text-anchor="middle">socket</text>
-<rect class="dgm-node" x="176" y="36" width="160" height="44" rx="6"/>
-<text class="dgm-name" x="256" y="54" text-anchor="middle">Transport readers</text>
-<text class="dgm-sub" x="256" y="70" text-anchor="middle">Reader * SocketListener</text>
-<rect class="dgm-node" x="376" y="36" width="176" height="44" rx="6"/>
-<text class="dgm-name" x="464" y="54" text-anchor="middle">InNetMessagePool</text>
-<text class="dgm-sub" x="464" y="70" text-anchor="middle">MessageValidator</text>
-<rect class="dgm-node" x="592" y="36" width="160" height="44" rx="6"/>
-<text class="dgm-name" x="672" y="54" text-anchor="middle">JobQueue</text>
-<text class="dgm-sub" x="672" y="70" text-anchor="middle">HandlerJobBuilder</text>
-<rect class="dgm-focal" x="792" y="36" width="144" height="44" rx="6"/>
-<text class="dgm-name" x="864" y="54" text-anchor="middle">Tunnel layer</text>
-<text class="dgm-sub" x="864" y="70" text-anchor="middle">TunnelDispatcher</text>
-<rect class="dgm-node" x="792" y="108" width="144" height="44" rx="6"/>
-<text class="dgm-name" x="864" y="126" text-anchor="middle">OutNetMessagePool</text>
-<text class="dgm-sub" x="864" y="142" text-anchor="middle">ClientMessagePool</text>
-<rect class="dgm-node" x="592" y="108" width="160" height="44" rx="6"/>
-<text class="dgm-name" x="672" y="126" text-anchor="middle">Message registry</text>
-<text class="dgm-sub" x="672" y="142" text-anchor="middle">OutboundMessageRegistry</text>
-<rect class="dgm-focal" x="376" y="108" width="176" height="44" rx="6"/>
-<text class="dgm-name" x="464" y="126" text-anchor="middle">Bandwidth limiter</text>
-<text class="dgm-sub" x="464" y="142" text-anchor="middle">FIFOBandwidthLimiter</text>
-<rect class="dgm-node" x="176" y="108" width="160" height="44" rx="6"/>
-<text class="dgm-name" x="256" y="126" text-anchor="middle">Transport writers</text>
-<text class="dgm-sub" x="256" y="142" text-anchor="middle">Writer * UDPSender</text>
-<rect class="dgm-node" x="24" y="108" width="112" height="44" rx="6"/>
-<text class="dgm-name" x="80" y="126" text-anchor="middle">Kernel</text>
-<text class="dgm-sub" x="80" y="142" text-anchor="middle">socket</text>
+<text class="dgm-label" x="136" y="62" text-anchor="middle">IN</text>
+<text class="dgm-label" x="342" y="62" text-anchor="middle">I2NP</text>
+<text class="dgm-label" x="538" y="62" text-anchor="middle">JOB</text>
+<text class="dgm-label" x="742" y="62" text-anchor="middle">MSG</text>
+<text class="dgm-label" x="842" y="98" text-anchor="middle">TRANSIT</text>
+<text class="dgm-label" x="742" y="134" text-anchor="middle">SEND</text>
+<text class="dgm-label" x="538" y="134" text-anchor="middle">PEER</text>
+<text class="dgm-label" x="342" y="134" text-anchor="middle">BW</text>
+<text class="dgm-label" x="136" y="134" text-anchor="middle">OUT</text>
+<rect class="dgm-node" x="24" y="36" width="88" height="44" rx="6"/>
+<text class="dgm-name" x="68" y="54" text-anchor="middle">Kernel</text>
+<text class="dgm-sub" x="68" y="70" text-anchor="middle">socket</text>
+<rect class="dgm-node" x="160" y="36" width="156" height="44" rx="6"/>
+<text class="dgm-name" x="238" y="54" text-anchor="middle">Transport readers</text>
+<text class="dgm-sub" x="238" y="70" text-anchor="middle">Reader * SocketListener</text>
+<rect class="dgm-node" x="368" y="36" width="140" height="44" rx="6"/>
+<text class="dgm-name" x="438" y="54" text-anchor="middle">InNetMessagePool</text>
+<text class="dgm-sub" x="438" y="70" text-anchor="middle">MessageValidator</text>
+<rect class="dgm-node" x="560" y="36" width="156" height="44" rx="6"/>
+<text class="dgm-name" x="638" y="54" text-anchor="middle">JobQueue</text>
+<text class="dgm-sub" x="638" y="70" text-anchor="middle">HandlerJobBuilder</text>
+<rect class="dgm-focal" x="768" y="36" width="148" height="44" rx="6"/>
+<text class="dgm-name" x="842" y="54" text-anchor="middle">Tunnel layer</text>
+<text class="dgm-sub" x="842" y="70" text-anchor="middle">TunnelDispatcher</text>
+<rect class="dgm-node" x="768" y="108" width="148" height="44" rx="6"/>
+<text class="dgm-name" x="842" y="126" text-anchor="middle">OutNetMessagePool</text>
+<text class="dgm-sub" x="842" y="142" text-anchor="middle">ClientMessagePool</text>
+<rect class="dgm-node" x="560" y="108" width="156" height="44" rx="6"/>
+<text class="dgm-name" x="638" y="126" text-anchor="middle">Message registry</text>
+<text class="dgm-sub" x="638" y="142" text-anchor="middle">OutboundMessageRegistry</text>
+<rect class="dgm-focal" x="368" y="108" width="140" height="44" rx="6"/>
+<text class="dgm-name" x="438" y="126" text-anchor="middle">Bandwidth limiter</text>
+<text class="dgm-sub" x="438" y="142" text-anchor="middle">FIFOBandwidthLimiter</text>
+<rect class="dgm-node" x="160" y="108" width="156" height="44" rx="6"/>
+<text class="dgm-name" x="238" y="126" text-anchor="middle">Transport writers</text>
+<text class="dgm-sub" x="238" y="142" text-anchor="middle">Writer * UDPSender</text>
+<rect class="dgm-node" x="24" y="108" width="88" height="44" rx="6"/>
+<text class="dgm-name" x="68" y="126" text-anchor="middle">Kernel</text>
+<text class="dgm-sub" x="68" y="142" text-anchor="middle">socket</text>
 </svg>
 </figure>
 

@@ -36,7 +36,7 @@
 </p>
 
 <figure class="diagram">
-<svg class="dgm" viewBox="0 0 960 320" role="img" aria-labelledby="tunnelroles-title tunnelroles-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:960px">
+<svg class="dgm" viewBox="0 0 940 320" role="img" aria-labelledby="tunnelroles-title tunnelroles-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
 <title id="tunnelroles-title">Tunnel roles and the message pools they join</title>
 <desc id="tunnelroles-desc">Each tunnel role is a handler chain that starts at one of the router's message pools, crosses the network, and returns the message to a pool, with transit traffic passing straight through from the inbound pool to the outbound pool.</desc>
 <defs>
@@ -47,28 +47,28 @@
 <text class="dgm-heading" x="24" y="226">Inbound tunnel we built</text>
 <g class="dgm-arrow">
 <line x1="164" y1="58" x2="240" y2="58" marker-end="url(#tunnelroles-head)"/>
-<line class="dgm-optional" x1="420" y1="58" x2="556" y2="58" marker-end="url(#tunnelroles-head)"/>
+<line class="dgm-optional" x1="428" y1="58" x2="556" y2="58" marker-end="url(#tunnelroles-head)"/>
 <path d="M 648 80 L 648 96 L 94 96 L 94 84" marker-end="url(#tunnelroles-head)"/>
 <line x1="164" y1="158" x2="348" y2="158" marker-end="url(#tunnelroles-head)"/>
 <line x1="528" y1="158" x2="756" y2="158" marker-end="url(#tunnelroles-head)"/>
 <line x1="164" y1="258" x2="240" y2="258" marker-end="url(#tunnelroles-head)"/>
-<line class="dgm-optional" x1="420" y1="258" x2="556" y2="258" marker-end="url(#tunnelroles-head)"/>
+<line class="dgm-optional" x1="428" y1="258" x2="556" y2="258" marker-end="url(#tunnelroles-head)"/>
 <path d="M 648 280 L 648 296 L 94 296 L 94 284" marker-end="url(#tunnelroles-head)"/>
 </g>
 <text class="dgm-label" x="202" y="62" text-anchor="middle">DEQUEUE</text>
-<text class="dgm-label" x="488" y="62" text-anchor="middle">N HOPS</text>
+<text class="dgm-label" x="492" y="62" text-anchor="middle">N HOPS</text>
 <text class="dgm-label" x="371" y="100" text-anchor="middle">FULLY DECRYPTED</text>
 <text class="dgm-label" x="256" y="162" text-anchor="middle">TUNNEL DATA</text>
 <text class="dgm-label" x="642" y="162" text-anchor="middle">RE-ENCRYPTED</text>
 <text class="dgm-label" x="202" y="262" text-anchor="middle">DEQUEUE</text>
-<text class="dgm-label" x="488" y="262" text-anchor="middle">N HOPS</text>
+<text class="dgm-label" x="492" y="262" text-anchor="middle">N HOPS</text>
 <text class="dgm-label" x="371" y="300" text-anchor="middle">FULLY DECRYPTED</text>
 <rect class="dgm-store" x="24" y="36" width="140" height="44" rx="6"/>
 <text class="dgm-name" x="94" y="54" text-anchor="middle">Outbound pool</text>
 <text class="dgm-sub" x="94" y="70" text-anchor="middle">OutNetMessagePool</text>
-<rect class="dgm-focal" x="244" y="36" width="176" height="44" rx="6"/>
-<text class="dgm-name" x="332" y="54" text-anchor="middle">Outbound gateway</text>
-<text class="dgm-sub" x="332" y="70" text-anchor="middle">PumpedTunnelGateway</text>
+<rect class="dgm-focal" x="244" y="36" width="184" height="44" rx="6"/>
+<text class="dgm-name" x="336" y="54" text-anchor="middle">Outbound gateway</text>
+<text class="dgm-sub" x="336" y="70" text-anchor="middle">PumpedTunnelGateway</text>
 <rect class="dgm-node" x="560" y="36" width="176" height="44" rx="6"/>
 <text class="dgm-name" x="648" y="54" text-anchor="middle">Outbound endpoint</text>
 <text class="dgm-sub" x="648" y="70" text-anchor="middle">OutboundTunnelEndpoint</text>
@@ -78,15 +78,15 @@
 <rect class="dgm-node" x="352" y="136" width="176" height="44" rx="6"/>
 <text class="dgm-name" x="440" y="154" text-anchor="middle">Transit hop</text>
 <text class="dgm-sub" x="440" y="170" text-anchor="middle">TunnelParticipant</text>
-<rect class="dgm-store" x="760" y="136" width="176" height="44" rx="6"/>
+<rect class="dgm-store" x="760" y="136" width="156" height="44" rx="6"/>
 <text class="dgm-name" x="848" y="154" text-anchor="middle">Outbound pool</text>
 <text class="dgm-sub" x="848" y="170" text-anchor="middle">OutNetMessagePool</text>
 <rect class="dgm-store" x="24" y="236" width="140" height="44" rx="6"/>
 <text class="dgm-name" x="94" y="254" text-anchor="middle">Inbound pool</text>
 <text class="dgm-sub" x="94" y="270" text-anchor="middle">InNetMessagePool</text>
-<rect class="dgm-focal" x="244" y="236" width="176" height="44" rx="6"/>
-<text class="dgm-name" x="332" y="254" text-anchor="middle">Inbound gateway</text>
-<text class="dgm-sub" x="332" y="270" text-anchor="middle">ThrottledPumpedTunnelGateway</text>
+<rect class="dgm-focal" x="244" y="236" width="184" height="44" rx="6"/>
+<text class="dgm-name" x="336" y="254" text-anchor="middle">Inbound gateway</text>
+<text class="dgm-sub" x="336" y="270" text-anchor="middle">ThrottledPumpedTunnelGateway</text>
 <rect class="dgm-node" x="560" y="236" width="176" height="44" rx="6"/>
 <text class="dgm-name" x="648" y="254" text-anchor="middle">Inbound endpoint</text>
 <text class="dgm-sub" x="648" y="270" text-anchor="middle">InboundEndpointProcessor</text>

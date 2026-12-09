@@ -35,34 +35,34 @@
 </defs>
 <text class="dgm-heading" x="24" y="26">One connection, then one session at a time</text>
 <g class="dgm-arrow">
-<line x1="214" y1="58" x2="260" y2="58" marker-end="url(#i2cpserver-head)"/>
-<line x1="440" y1="58" x2="500" y2="58" marker-end="url(#i2cpserver-head)"/>
-<line x1="700" y1="58" x2="750" y2="58" marker-end="url(#i2cpserver-head)"/>
-<path d="M 530 80 L 530 110 L 164 110 L 164 140" marker-end="url(#i2cpserver-head)"/>
+<line x1="204" y1="58" x2="250" y2="58" marker-end="url(#i2cpserver-head)"/>
+<line x1="420" y1="58" x2="480" y2="58" marker-end="url(#i2cpserver-head)"/>
+<line x1="670" y1="58" x2="732" y2="58" marker-end="url(#i2cpserver-head)"/>
+<path d="M 520 80 L 520 110 L 164 110 L 164 140" marker-end="url(#i2cpserver-head)"/>
 <line x1="600" y1="80" x2="600" y2="140" marker-end="url(#i2cpserver-head)"/>
-<path d="M 670 80 L 670 110 L 776 110 L 776 140" marker-end="url(#i2cpserver-head)"/>
+<path d="M 650 80 L 650 110 L 776 110 L 776 140" marker-end="url(#i2cpserver-head)"/>
 <line x1="164" y1="184" x2="164" y2="244" marker-end="url(#i2cpserver-head)"/>
 <line x1="470" y1="184" x2="470" y2="244" marker-end="url(#i2cpserver-head)"/>
 <line x1="776" y1="184" x2="776" y2="244" marker-end="url(#i2cpserver-head)"/>
 </g>
-<text class="dgm-label" x="237" y="62" text-anchor="middle">TCP</text>
-<text class="dgm-label" x="470" y="62" text-anchor="middle">0x2A</text>
-<text class="dgm-label" x="725" y="62" text-anchor="middle">CREATE</text>
-<text class="dgm-label" x="347" y="114" text-anchor="middle">TUNNELS</text>
+<text class="dgm-label" x="227" y="62" text-anchor="middle">TCP</text>
+<text class="dgm-label" x="450" y="62" text-anchor="middle">0x2A</text>
+<text class="dgm-label" x="701" y="62" text-anchor="middle">CREATE</text>
+<text class="dgm-label" x="342" y="114" text-anchor="middle">TUNNELS</text>
 <text class="dgm-label" x="600" y="114" text-anchor="middle">LEASESET</text>
-<text class="dgm-label" x="723" y="114" text-anchor="middle">MESSAGES</text>
-<rect class="dgm-node" x="24" y="36" width="190" height="44" rx="6"/>
-<text class="dgm-name" x="119" y="54" text-anchor="middle">A client connects</text>
-<text class="dgm-sub" x="119" y="70" text-anchor="middle">127.0.0.1:7654, or TLS</text>
-<rect class="dgm-focal" x="260" y="36" width="180" height="44" rx="6"/>
-<text class="dgm-name" x="350" y="54" text-anchor="middle">The listener</text>
-<text class="dgm-sub" x="350" y="70" text-anchor="middle">ClientListenerRunner</text>
-<rect class="dgm-node" x="500" y="36" width="200" height="44" rx="6"/>
-<text class="dgm-name" x="600" y="54" text-anchor="middle">Connection runner</text>
-<text class="dgm-sub" x="600" y="70" text-anchor="middle">ClientConnectionRunner</text>
-<rect class="dgm-focal" x="750" y="36" width="166" height="44" rx="6"/>
-<text class="dgm-name" x="833" y="54" text-anchor="middle">Up to 4 sessions</text>
-<text class="dgm-sub" x="833" y="70" text-anchor="middle">one LeaseSet key</text>
+<text class="dgm-label" x="713" y="114" text-anchor="middle">MESSAGES</text>
+<rect class="dgm-node" x="24" y="36" width="180" height="44" rx="6"/>
+<text class="dgm-name" x="114" y="54" text-anchor="middle">A client connects</text>
+<text class="dgm-sub" x="114" y="70" text-anchor="middle">127.0.0.1:7654, or TLS</text>
+<rect class="dgm-focal" x="250" y="36" width="170" height="44" rx="6"/>
+<text class="dgm-name" x="335" y="54" text-anchor="middle">The listener</text>
+<text class="dgm-sub" x="335" y="70" text-anchor="middle">ClientListenerRunner</text>
+<rect class="dgm-node" x="480" y="36" width="190" height="44" rx="6"/>
+<text class="dgm-name" x="575" y="54" text-anchor="middle">Connection runner</text>
+<text class="dgm-sub" x="575" y="70" text-anchor="middle">ClientConnectionRunner</text>
+<rect class="dgm-focal" x="732" y="36" width="184" height="44" rx="6"/>
+<text class="dgm-name" x="824" y="54" text-anchor="middle">Up to 4 sessions</text>
+<text class="dgm-sub" x="824" y="70" text-anchor="middle">one LeaseSet key</text>
 <rect class="dgm-node" x="24" y="140" width="280" height="44" rx="6"/>
 <text class="dgm-name" x="164" y="158" text-anchor="middle">Build its tunnels</text>
 <text class="dgm-sub" x="164" y="174" text-anchor="middle">CreateSessionJob</text>
