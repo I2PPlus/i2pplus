@@ -1549,6 +1549,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _context.statManager().createRequiredRateStat(PARAM_BLIND_STAT,
             "Tunable params whose signal produced no value since startup", "Tuner",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
+        // Steps taken on a stat window the Tuner had already acted on. A counter
+        // for a suspicion, not a fix: the cycle is 15s and the shortest bucket a
+        // rule reads is a minute, and no pacing constant is chosen until this
+        // says how many steps that is actually costing.
+        _context.statManager().createRequiredRateStat(PARAM_WINDOW_REUSE_STAT,
+            "Tunable param steps taken on an already-read stat window", "Tuner",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
     }
 
     /**
@@ -1898,6 +1905,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final String PARAM_BLIND_STAT = "tuner.paramBlind";
 
     /**
+     * Counts steps the Tuner has taken on a stat window it had already acted on.
+     * The cycle is 15s and the shortest bucket a rule reads is a minute, so this
+     * is the 4x amplification that drives a short range to its bound inside a
+     * minute: the count is the measurement a pacing decision needs, and nothing
+     * is paced until it is read.
+     *
+     * @see BaseParam#noteSignalWindowReuse()
+     */
+    static final String PARAM_WINDOW_REUSE_STAT = "tuner.paramWindowReuse";
+
+    /**
      * How long a parameter runs before a signal that has never fired is reported.
      * Every signal is read through a {@code RateStat} bucket, and the slowest rules
      * read the one-hour bucket, so a bucket that empty is what a freshly started
@@ -1923,6 +1941,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private long _lastBlindReportMs;
     /** The count the last blind tally row carried, -1 before the first row. */
     private int _lastBlindCount = -1;
+
+    /** Window-reuse steps counted up to the previous tuning cycle. */
+    private long _lastWindowReuseTotal;
+    /** Window-reuse steps counted up to the last pinned row. */
+    private long _lastWindowReuseAtRow;
 
     /**
      * Tally the parameters that have spent {@link #PINNED_REPORT_CYCLES} of the last
@@ -1972,18 +1995,38 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         } catch (RuntimeException ignored) {
             // The counter is best effort; never let it mask the tuning cycle.
         }
+        // Steps taken on a window already acted on, since startup, summed over
+        // every parameter. The stat carries the change since the last cycle and
+        // the row the change since the last row: the lifetime total only ever
+        // rises and says nothing about the present.
+        long reuseTotal = 0;
+        for (TunableParam param : _params) {
+            if (param instanceof BaseParam)
+                reuseTotal += ((BaseParam) param).getSignalWindowReuse();
+        }
+        long reuseSinceCycle = reuseTotal - _lastWindowReuseTotal;
+        long reuseSinceRow = reuseTotal - _lastWindowReuseAtRow;
+        _lastWindowReuseTotal = reuseTotal;
+        try {
+            _context.statManager().addRateData(PARAM_WINDOW_REUSE_STAT, reuseSinceCycle);
+        } catch (RuntimeException ignored) {
+            // The counter is best effort; never let it mask the tuning cycle.
+        }
         long now = _context.clock().now();
         if (!pinnedReportDue(now, _lastPinnedReportMs, pinned, _lastPinnedCount,
                              PINNED_REPORT_INTERVAL_MS))
             return;
         _lastPinnedReportMs = now;
         _lastPinnedCount = pinned;
+        _lastWindowReuseAtRow = reuseTotal;
         if (_log.shouldWarn()) {
             _log.warn("Parameters pinned at a range bound -> " + pinned + " of " + total +
                       "\n* At minimum: " + atMin + " params * At maximum: " + atMax + " params" +
                       (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
                       (defaultOutside > 0 ?
                        "\n* Factory default outside the range: " + defaultOutside + " params" : "") +
+                      (reuseSinceRow > 0 ?
+                       "\n* Steps on an already-read window: " + reuseSinceRow : "") +
                       "\n* Most pinned: " + longestName +
                       " (" + longestCycles + " of " + PINNED_WINDOW_CYCLES + " cycles)");
         }
@@ -3188,6 +3231,22 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         private int _reversalCycles;
+
+        /**
+         * The stat window this parameter last acted on, as that window's close
+         * time. {@code NaN} until the first move.
+         *
+         * @since 0.9.72+
+         */
+        private double _lastMoveStamp = Double.NaN;
+
+        /**
+         * How many steps this parameter has taken on a stat window it had already
+         * acted on.
+         *
+         * @since 0.9.72+
+         */
+        private int _windowReuse;
 
         /** Whether this param's value is being driven by CPU load rather than its own stat. */
         protected boolean _cpuDriven;
@@ -4748,6 +4807,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
             _lastMoveDir = target > current ? 1 : -1;
             _reversalCycles = 0;
+            noteSignalWindowReuse();
             // Retrying a target that already failed to take effect is not tuning:
             // it emits the same log line every cycle while the value never moves.
             boolean repeatingNoEffect = target == _lastAppliedTarget;
@@ -4777,6 +4837,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _lastAppliedTarget = 0;
                 _noEffectReported = false;
             }
+        }
+
+        /**
+         * Counts a step taken on a stat window this parameter had already acted
+         * on.
+         * <p>The tuning cycle runs every {@link Tuner#SLOW_CYCLE_MS} while the
+         * shortest bucket a rule reads is a minute, so one closed window is what a
+         * step should cost. A step taken before the window closes is taken on a
+         * reading this parameter already used: on a live router every 1-minute
+         * window was consumed about four times, which is how a range of a handful
+         * of steps saturates inside a minute and stays there. This counts those
+         * steps and changes nothing else - a pacing constant is a decision, and
+         * the count is what makes it an informed one.
+         */
+        private void noteSignalWindowReuse() {
+            double stamp = getStatPeriodStamp(_ctx, _statName);
+            if (!signalIsFresh(stamp, _lastMoveStamp))
+                _windowReuse++;
+            _lastMoveStamp = stamp;
+        }
+
+        /**
+         * How many steps this parameter has taken on a window it had already read.
+         *
+         * @return the reuse count since this router started, 0 while every step has
+         *         followed a closed window
+         */
+        int getSignalWindowReuse() {
+            return _windowReuse;
         }
 
         /**
