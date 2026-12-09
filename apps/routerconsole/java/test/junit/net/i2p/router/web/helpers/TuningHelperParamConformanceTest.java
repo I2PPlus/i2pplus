@@ -147,6 +147,31 @@ public class TuningHelperParamConformanceTest {
         }
     }
 
+    /**
+     * The two edges of the build-concurrency hysteresis band. They are a pair - the
+     * ceiling is cut above the throttle edge and climbs back below the restore edge -
+     * and only the throttle one had a label until the restore edge became a Tuner
+     * parameter, so an operator looking at the tuning page saw one edge of a band and
+     * no way to tell what the other one did.
+     */
+    @Test
+    public void testBuildConcurrencyPairIsRegistered() {
+        for (String p : new String[] {"tunnel.build.concurrencyThrottle",
+                                      "tunnel.build.concurrencyRestore"}) {
+            assertTrue("missing display name: " + p, TuningHelper.DISPLAY_NAMES.containsKey(p));
+            assertTrue("missing description: " + p, TuningHelper.PARAM_DESCRIPTIONS.containsKey(p));
+        }
+    }
+
+    /** Lowering the restore edge holds build slots cut longer, so say which way. */
+    @Test
+    public void testRestoreEdgeDescriptionStatesDirection() {
+        String d = TuningHelper.PARAM_DESCRIPTIONS.get("tunnel.build.concurrencyRestore");
+        assertNotNull(d);
+        assertTrue("restore description must state the direction: " + d,
+                   d.toLowerCase().contains("lower") || d.toLowerCase().contains("higher"));
+    }
+
     /** The two growth factors invert the Tuner scale, so the label must say which way is faster. */
     @Test
     public void testGrowthFactorDescriptionsStateDirection() {

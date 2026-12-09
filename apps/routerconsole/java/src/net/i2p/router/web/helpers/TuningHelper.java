@@ -132,6 +132,7 @@ public class TuningHelper extends HelperBase {
         DISPLAY_NAMES.put("tunnel.build.inboundCongestion", _x("Inbound Congestion Threshold"));
         DISPLAY_NAMES.put("tunnel.build.staleThreshold", _x("Stale Build Pruning Threshold"));
         DISPLAY_NAMES.put("tunnel.build.concurrencyThrottle", _x("Concurrency Throttle Threshold"));
+        DISPLAY_NAMES.put("tunnel.build.concurrencyRestore", _x("Concurrency Restore Threshold"));
         DISPLAY_NAMES.put("ntcp.reader.threads", _x("NTCP Reader Threads"));
         DISPLAY_NAMES.put("ntcp.writer.threads", _x("NTCP Writer Threads"));
         DISPLAY_NAMES.put("ntcp.failsafe.iterationFreq", _x("NTCP Pumper Failsafe Interval"));
@@ -288,6 +289,7 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("tunnel.build.inboundCongestion", _x("Inbound tunnel count below which builds are throttled."));
         PARAM_DESCRIPTIONS.put("tunnel.build.staleThreshold", _x("Queue-wait fraction of timeout budget before pruning a build (%)."));
         PARAM_DESCRIPTIONS.put("tunnel.build.concurrencyThrottle", _x("Timeout rate that triggers concurrent build reduction (%)."));
+        PARAM_DESCRIPTIONS.put("tunnel.build.concurrencyRestore", _x("Timeout rate that lets build slots climb back (%); lower is stricter."));
         PARAM_DESCRIPTIONS.put("ntcp.reader.threads", _x("Threads decrypting inbound NTCP data."));
         PARAM_DESCRIPTIONS.put("ntcp.writer.threads", _x("Threads that encrypt outbound NTCP messages."));
         PARAM_DESCRIPTIONS.put("ntcp.failsafe.iterationFreq", _x("Failsafe scan interval for stuck NTCP pumps (ms)."));
