@@ -129,4 +129,37 @@ public class WorkingDirTest {
         // Should return true when source doesn't exist (nothing to do)
         assertTrue(WorkingDir.migrateJettyXml(srcDir, dstDir, "jetty.xml", "old", "new"));
     }
+
+    /**
+     * True when a wrapper.log sits in the directory the tests run in. The resolver
+     * leaves one there, for old installations, and that rule is checked separately
+     * from where a fresh file goes.
+     *
+     * @return true if the current directory already holds a wrapper.log
+     */
+    private static boolean localWrapperLog() {
+        return new File("wrapper.log").exists();
+    }
+
+    /**
+     * A data directory keeps its logs in a logs/ directory of its own, so the
+     * no-wrapper log goes there rather than loose beside the config files.
+     */
+    @Test
+    public void testWrapperLogIsInLogsDir() {
+        if (localWrapperLog()) { return; }
+        assertEquals(new File("/home/user/.i2p/logs/wrapper.log"),
+                     WorkingDir.wrapperLogFile("/home/user/.i2p"));
+    }
+
+    /**
+     * With no data directory - the failure paths of the working-directory setup -
+     * the Java temp dir is used, as before.
+     */
+    @Test
+    public void testWrapperLogFallsBackToTempDir() {
+        if (localWrapperLog()) { return; }
+        File tmp = new File(System.getProperty("java.io.tmpdir"));
+        assertEquals(new File(tmp, "wrapper.log"), WorkingDir.wrapperLogFile(null));
+    }
 }

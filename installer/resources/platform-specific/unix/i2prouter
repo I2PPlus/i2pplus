@@ -73,8 +73,9 @@ PRIORITY=
 PIDDIR="$I2P_CONFIG_DIR"
 #PIDDIR="$I2PTEMP"
 
-# Location of the wrapper.log file
-LOGDIR="$I2P_CONFIG_DIR"
+# Location of the wrapper.log file - the logs directory, the same one the
+# router's own log files go in.
+LOGDIR="$I2P_CONFIG_DIR/logs"
 #LOGDIR="$I2PTEMP"
 LOGFILE="$LOGDIR/wrapper.log"
 
@@ -312,6 +313,19 @@ if [ "$FIRST_CHAR" != "/" ]
 then
     PIDDIR=$REALDIR/$PIDDIR
 fi
+# Same test for LOGDIR, then create it: the wrapper writes wrapper.log there, and
+# the router's own logs go in the same directory. Recompute LOGFILE, as it was
+# built from LOGDIR before it was made absolute.
+FIRST_CHAR=`echo $LOGDIR | cut -c1,1`
+if [ "$FIRST_CHAR" != "/" ]
+then
+    LOGDIR=$REALDIR/$LOGDIR
+fi
+if [ ! -d "$LOGDIR" ]
+then
+    mkdir -p "$LOGDIR"
+fi
+LOGFILE="$LOGDIR/wrapper.log"
 # Same test for WRAPPER_CMD
 FIRST_CHAR=`echo $WRAPPER_CMD | cut -c1,1`
 if [ "$FIRST_CHAR" != "/" ]

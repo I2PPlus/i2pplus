@@ -178,13 +178,9 @@ wrapper.console.loglevel=INFO
 #  You may wish to change this.
 #  NOTE: On Linux/Mac this is overridden in the i2prouter script;
 #  changes here will have no effect.
-#  System temp directory:
-wrapper.logfile=$INSTALL_PATH/wrapper.log
-
-#  PORTABLE installation:
-#  Use the following instead. I2P will find the logfile here,
-#  no need for a wrapper.java.additional line too.
-#  wrapper.logfile=$INSTALL_PATH/wrapper.log
+#  The log directory, the same one the router's own logs use. The wrapper
+#  creates it if it is missing.
+wrapper.logfile=$INSTALL_PATH/logs/wrapper.log
 
 #  Format of output for the log file.
 #  The format consists of the tokens 'L' for log level, 'P' for prefix,

@@ -137,6 +137,14 @@ public class I2PAppContext {
     protected final Set<Runnable> _shutdownTasks;
     /** The installation's base directory. */
     private final File _baseDir;
+    /**
+     * Name of the log directory used when <code>i2p.dir.log</code> is not set: a
+     * directory of this name under the router directory. Startup code that runs
+     * before a context exists uses it to pick the same place.
+     *
+     * @since 0.9.72+
+     */
+    public static final String LOG_DIR_NAME = "logs";
     /** Directory holding i2p.properties. */
     private final File _configDir;
     /** Directory holding the router's egress files. */
@@ -399,7 +407,7 @@ public class I2PAppContext {
                 if (!_logDir.exists())
                     _logDir.mkdir();
             } else {
-                _logDir = new SecureDirectory(_routerDir, "logs");
+                _logDir = new SecureDirectory(_routerDir, LOG_DIR_NAME);
                 if (!_logDir.exists())
                     _logDir.mkdir();
             }

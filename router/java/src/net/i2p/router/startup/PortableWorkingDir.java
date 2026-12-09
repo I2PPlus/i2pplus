@@ -56,8 +56,6 @@ public class PortableWorkingDir {
     private static final String PROP_WORKING_DIR = "i2p.dir.config";
     /** We do a couple of things differently if this is the username. */
     private static final String PROP_WRAPPER_LOG = "wrapper.logfile";
-    /** Wrapper log moved out of the way when it sits in the home directory. */
-    private static final String DEFAULT_WRAPPER_LOG = "wrapper.log";
 
     /**
      * Only call this once on router invocation.
@@ -122,7 +120,8 @@ public class PortableWorkingDir {
      * If there is no -Dwrapper.log=/path/to/wrapper.log on the java command line
      * to specify a log file, check for existence of wrapper.log in CWD,
      * for backward compatibility in old installations (don't move it).
-     * Otherwise, use (system temp dir)/wrapper.log.
+     * Otherwise, use (data directory)/logs/wrapper.log, or the system temp dir
+     * when there is no data directory.
      * Create if it doesn't exist, and append to it if it does.
      * Put the location in the environment as an absolute path, so logs.jsp can find it.
      *
@@ -135,17 +134,10 @@ public class PortableWorkingDir {
         if (System.getProperty("I2P_DISABLE_OUTPUT_OVERRIDE") != null)
             return;
         String path = System.getProperty(PROP_WRAPPER_LOG);
-        File logfile;
-        if (path != null) {
-            logfile = new File(path);
-        } else {
-            logfile = new File(DEFAULT_WRAPPER_LOG);
-            if (!logfile.exists()) {
-                if (dir == null)
-                    dir = System.getProperty("java.io.tmpdir");
-                logfile = new File(dir, DEFAULT_WRAPPER_LOG);
-            }
-        }
+        File logfile = path != null ? new File(path) : WorkingDir.wrapperLogFile(dir);
+        File parent = logfile.getParentFile();
+        if (parent != null)
+            parent.mkdirs();
         System.setProperty(PROP_WRAPPER_LOG, logfile.getAbsolutePath());
         try {
             PrintStream ps = new PrintStream(new SecureFileOutputStream(logfile, true), true, "UTF-8");

@@ -347,7 +347,7 @@ public class ConfigServiceHandler extends FormHandler {
             if (path != null) {f = new File(path);}
             else { // look in new and old places
                 f = new File(System.getProperty("java.io.tmpdir"), "wrapper.log");
-                if (!f.exists()) {f = new File(ctx.getBaseDir(), "wrapper.log");}
+                if (!f.exists()) {f = new File(ctx.getLogDir(), "wrapper.log");}
              }
         }
         return f;

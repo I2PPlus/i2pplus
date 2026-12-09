@@ -11,6 +11,7 @@ import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
+import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 import net.i2p.util.SecureDirectory;
 import net.i2p.util.SecureFileOutputStream;
@@ -308,7 +309,8 @@ public class WorkingDir {
      * If there is no -Dwrapper.log=/path/to/wrapper.log on the java command line
      * to specify a log file, check for existence of wrapper.log in CWD,
      * for backward compatibility in old installations (don't move it).
-     * Otherwise, use (system temp dir)/wrapper.log.
+     * Otherwise, use (data directory)/logs/wrapper.log, or the system temp dir
+     * when there is no data directory.
      * Create if it doesn't exist, and append to it if it does.
      * Put the location in the environment as an absolute path, so logs.jsp can find it.
      *
@@ -321,17 +323,10 @@ public class WorkingDir {
         if (System.getProperty("I2P_DISABLE_OUTPUT_OVERRIDE") != null)
             return;
         String path = System.getProperty(PROP_WRAPPER_LOG);
-        File logfile;
-        if (path != null) {
-            logfile = new File(path);
-        } else {
-            logfile = new File(DEFAULT_WRAPPER_LOG);
-            if (!logfile.exists()) {
-                if (dir == null)
-                    dir = System.getProperty("java.io.tmpdir");
-                logfile = new File(dir, DEFAULT_WRAPPER_LOG);
-            }
-        }
+        File logfile = path != null ? new File(path) : wrapperLogFile(dir);
+        File parent = logfile.getParentFile();
+        if (parent != null)
+            parent.mkdirs();
         System.setProperty(PROP_WRAPPER_LOG, logfile.getAbsolutePath());
         try {
             PrintStream ps = new PrintStream(new SecureFileOutputStream(logfile, true), true, "UTF-8");
@@ -340,6 +335,25 @@ public class WorkingDir {
         } catch (IOException ioe) {
             ioe.printStackTrace();
         }
+    }
+
+    /**
+     * The file stdout and stderr go to when there is no wrapper. A data directory
+     * keeps its logs in a logs/ directory of its own, so that is where this file
+     * goes; with no data directory, the Java temp dir, as before. A wrapper.log
+     * already sitting in the current directory is left where it is.
+     *
+     * @param dir the data directory, or null for the Java temp dir
+     * @return the log file, which may not exist yet
+     * @since 0.9.72+
+     */
+    static File wrapperLogFile(String dir) {
+        File local = new File(DEFAULT_WRAPPER_LOG);
+        if (local.exists())
+            return local;
+        File parent = dir != null ? new File(dir, I2PAppContext.LOG_DIR_NAME)
+                                  : new File(System.getProperty("java.io.tmpdir"));
+        return new File(parent, DEFAULT_WRAPPER_LOG);
     }
 
     /**
