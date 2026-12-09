@@ -48,6 +48,7 @@ import net.i2p.router.networkdb.PublishLocalRouterInfoJob;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.startup.CreateRouterInfoJob;
 import net.i2p.router.startup.DataDirMigration;
+import net.i2p.router.startup.HttpBlockReadme;
 import net.i2p.router.startup.KeyDirReadme;
 import net.i2p.router.startup.PortableWorkingDir;
 import net.i2p.router.startup.StartupJob;
@@ -439,6 +440,9 @@ public class Router implements RouterClock.ClockShiftListener {
 
         // Say what is in the key directory, for the first start that has no readme there.
         KeyDirReadme.ensure(_context);
+
+        // Say how the HTTP blocklists are used, for the first start that has no readme there.
+        HttpBlockReadme.ensure(_context);
 
         _eventLog = new EventLog(_context, eventLogFile(_context));
 

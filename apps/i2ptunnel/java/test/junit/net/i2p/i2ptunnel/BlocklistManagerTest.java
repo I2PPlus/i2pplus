@@ -23,10 +23,22 @@ import net.i2p.util.Log;
  */
 public class BlocklistManagerTest {
 
+    /**
+     * Runs one client-list case; the file it exercises is saved and restored around
+     * each case, so the suite leaves an installation's own list as it found it.
+     */
+    public BlocklistManagerTest() {}
+
+    /**
+     * A destination blocked three times is recorded once: the manager must hold its
+     * own write in memory, or each repeat request appends another line.
+     *
+     * @throws IOException if the blocklist file cannot be read or written
+     */
     @Test
     public void testOwnWriteRecordedNoDuplicates() throws IOException {
-        File dir = I2PAppContext.getGlobalContext().getConfigDir();
-        File file = new File(dir, BlocklistManager.HTTP_BLOCKLIST_CLIENTS);
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        File file = ctx.httpblockFile(BlocklistManager.HTTP_BLOCKLIST_CLIENTS);
         File backup = null;
         if (file.exists()) {
             backup = File.createTempFile("blocklistbak", ".txt");
@@ -53,10 +65,16 @@ public class BlocklistManagerTest {
         }
     }
 
+    /**
+     * The size cap bounds the file, not just memory: past the cap the oldest entry
+     * is dropped from the file as well, so it does not return on the next reload.
+     *
+     * @throws IOException if the blocklist file cannot be read or written
+     */
     @Test
     public void testCapRewritesFile() throws IOException {
-        File dir = I2PAppContext.getGlobalContext().getConfigDir();
-        File file = new File(dir, BlocklistManager.HTTP_BLOCKLIST_CLIENTS);
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        File file = ctx.httpblockFile(BlocklistManager.HTTP_BLOCKLIST_CLIENTS);
         File backup = null;
         if (file.exists()) {
             backup = File.createTempFile("blocklistbak", ".txt");

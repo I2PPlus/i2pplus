@@ -232,7 +232,7 @@ Utility scripts for I2P+ development and administration.
 
 | Path                                   | Description                |
 | -------------------------------------- | -------------------------- |
-| `/home/i2p/.i2p/sessionbans/`          | Sessionban files directory |
+| `/home/i2p/.i2p/logs/sessionbans/`     | Sessionban files directory |
 | `/home/i2p/i2p-sessionbans.txt`        | Ban tracking file          |
 | `/var/log/i2p-sessionban-iptables.log` | Log file                   |
 | `/var/run/i2p-sessionban.lock`         | Lock file                  |

@@ -130,7 +130,7 @@ The script uses only Python standard library modules and has no pip dependencies
 : Nftables ruleset save path for boot persistence. Default: `/etc/nftables/i2p-bans.nft`. After each sync the current ban table is dumped here so it can be reloaded at boot.
 
 `--ban-dir` *PATH*
-: Directory containing I2P sessionban files. Default: `/home/i2p/.i2p/sessionbans`. The script reads `sessionbans.txt` in this directory plus any `sessionbans-*.txt` files within the time window.
+: Directory containing I2P sessionban files. Default: `/home/i2p/.i2p/logs/sessionbans`. The script reads `sessionbans.txt` in this directory plus any `sessionbans-*.txt` files within the time window.
 
 `--tracking-file` *PATH*
 : Ban tracking file that records `IP|timestamp` pairs. Default: `/home/i2p/i2p-sessionbans.txt`. This is how the script knows when a ban was first seen and when it should expire. Written atomically (temp file + rename).
@@ -584,8 +584,8 @@ i2p-sessionban-nftables.py --reset
 
 | Path                                           | Description                                  | Persistent?        |     |
 | ---------------------------------------------- | -------------------------------------------- | ------------------ | --- |
-| `/home/i2p/.i2p/sessionbans/`                  | Sessionban files directory                   | Yes (I2P data)     |     |
-| `/home/i2p/.i2p/sessionbans/sessionbans.txt`   | Current sessionban file                      | Yes                |     |
+| `/home/i2p/.i2p/logs/sessionbans/`             | Sessionban files directory                   | Yes (I2P data)     |     |
+| `/home/i2p/.i2p/logs/sessionbans/sessionbans.txt` | Current sessionban file                   | Yes                |     |
 | `/home/i2p/i2p-sessionbans.txt`                | Ban tracking file (IP                        | timestamp)         | Yes |
 | `/var/log/i2p-sessionban-iptables.log`         | Log file                                     | Depends on /var    |     |
 | `/var/run/i2p-sessionban.lock`                 | Lock file                                    | No (tmpfs OK)      |     |
@@ -601,8 +601,8 @@ All paths except `/etc/nftables.conf` can be overridden via CLI options.
 Check that the sessionban files exist and contain valid data:
 
 ```sh
-ls -la /home/i2p/.i2p/sessionbans/
-head /home/i2p/.i2p/sessionbans/sessionbans.txt
+ls -la /home/i2p/.i2p/logs/sessionbans/
+head /home/i2p/.i2p/logs/sessionbans/sessionbans.txt
 ```
 
 Run with `--dry-run` to see if any IPs are being extracted.

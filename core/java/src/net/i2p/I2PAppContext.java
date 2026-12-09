@@ -225,8 +225,8 @@ public class I2PAppContext {
 
     /**
      * Name of the directory holding the router's regenerable caches: the reverse DNS
-     * lookup cache, the blinded build cache, the client blocklist the router writes
-     * for itself, the round-robin database the graphs are drawn from, and the
+     * lookup cache, the blinded build cache, the round-robin database the graphs are
+     * drawn from, the archive of news entries the console has fetched, and the
      * archive of news entries the console has fetched. None of it is configuration
      * and none of it is worth backing up - a cache directory loses nothing but work
      * if it goes. A cache file named by the code is a name in this directory, not a
@@ -247,6 +247,17 @@ public class I2PAppContext {
      * @since 0.9.72+
      */
     public static final String FEED_DIR_NAME = "feed";
+
+    /**
+     * Name of the directory the HTTP server tunnels' blocklists live in: the URL
+     * patterns the operator writes, and the client destinations those tunnels have
+     * blocked. One directory because the two files are read and written together, by
+     * the same code, for one feature. A blocklist file named by the code is a name in
+     * this directory, not a path.
+     *
+     * @since 0.9.72+
+     */
+    public static final String HTTPBLOCK_DIR_NAME = "httpblock";
 
     /**
      * Config property naming the installation directory - <code>webapps/</code>,
@@ -306,8 +317,8 @@ public class I2PAppContext {
     public static final String PROP_ADDRESSBOOK_DIR = "i2p.dir.addressbook";
     /**
      * Config property naming the directory the router's regenerable caches live in -
-     * the reverse DNS cache, the blinded build cache, the client blocklist, the
-     * graphs' round-robin database and the fetched news archive. A cache file is a
+     * the reverse DNS cache, the blinded build cache, the graphs' round-robin
+     * database and the fetched news archive. A cache file is a
      * name in this directory, not a path. Defaults to a {@link #CACHE_DIR_NAME}
      * directory under the router directory.
      *
@@ -323,6 +334,16 @@ public class I2PAppContext {
      * @since 0.9.72+
      */
     public static final String PROP_FEED_DIR = "i2p.dir.feed";
+    /**
+     * Config property naming the directory the HTTP server tunnels' blocklists live
+     * in - <code>httpblocklist.txt</code>, the URL patterns the operator writes, and
+     * <code>blockedclients.txt</code>, the destinations the tunnels have blocked. A
+     * blocklist file is a name in this directory, not a path. Defaults to
+     * a {@link #HTTPBLOCK_DIR_NAME} directory under the router directory.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_HTTPBLOCK_DIR = "i2p.dir.httpblock";
     /**
      * Config property naming the directory applications may store data in -
      * <code>eepsite/</code>. Defaults to the router directory.
@@ -381,6 +402,11 @@ public class I2PAppContext {
      * construction - only a router that fetches news needs it.
      */
     private volatile File _feedDir;
+    /**
+     * Directory of the HTTP server tunnels' blocklists. Created on first use, not at
+     * construction - only a router running an HTTP server tunnel needs it.
+     */
+    private volatile File _httpblockDir;
     /** Directory of the running application. */
     private final File _appDir;
     /**
@@ -566,13 +592,14 @@ public class I2PAppContext {
     * Addressbook	i2p.dir.addressbook	getAddressbookDir()	addressbook/ - defaults under Router
     * Cache	i2p.dir.cache	getCacheDir()	cache/ - defaults under Router
     * Feed	i2p.dir.feed	getFeedDir()	feed/ - defaults under Router
+    * HTTP blocklists	i2p.dir.httpblock	getHttpblockDir()	httpblock/ - defaults under Router
     * App	i2p.dir.app	getAppDir()	eepsite/, ...
     *
     * A log filename is a name, not a path: LogManager.setBaseLogfilename()
     * drops the directory a configured value carries and the log dir supplies it.
-    * A key, filter, keystore, address book, cache or feed filename is a name the
-    * same way - see keyFile(), filterFile(), keystoreFile(), addressbookFile(),
-    * cacheFile() and feedFile().
+    * A key, filter, keystore, address book, cache, feed or HTTP blocklist filename
+    * is a name the same way - see keyFile(), filterFile(), keystoreFile(),
+    * addressbookFile(), cacheFile(), feedFile() and httpblockFile().
     *
     * Note that we can't control where the wrapper puts its files.
     *
@@ -1062,6 +1089,43 @@ public class I2PAppContext {
             return null;
         File rv = new File(name);
         return rv.isAbsolute() ? rv : new File(getFeedDir(), name);
+    }
+
+    /**
+     * The directory the HTTP server tunnels' blocklists live in: a
+     * {@link #HTTPBLOCK_DIR_NAME} directory under the router directory, created on
+     * first call. A router running no HTTP server tunnel has no use for it, so it is
+     * not created at construction.
+     *
+     * @return the blocklist directory, which may not exist if it could not be created
+     * @since 0.9.72+
+     */
+    public File getHttpblockDir() {
+        File dir = _httpblockDir;
+        if (dir == null) {
+            dir = dirProperty(PROP_HTTPBLOCK_DIR, HTTPBLOCK_DIR_NAME);
+            _httpblockDir = dir;
+        }
+        return dir;
+    }
+
+    /**
+     * The HTTP blocklist file the code names, in the blocklist directory. A name with
+     * path data in it is used as given, so an operator who keeps the patterns
+     * somewhere else - under version control, say - points at that file.
+     *
+     * @param name name in the blocklist directory, or a path, may be null
+     * @return the file to read or write, or null if there is no name
+     * @since 0.9.72+
+     */
+    public File httpblockFile(String name) {
+        if (name == null)
+            return null;
+        name = name.trim();
+        if (name.isEmpty())
+            return null;
+        File rv = new File(name);
+        return rv.isAbsolute() ? rv : new File(getHttpblockDir(), name);
     }
 
     /**

@@ -215,6 +215,7 @@ public class DataDirMigrationTest {
         _tmp.newFolder("sybil-analysis");
         write("rdnscache.txt", "1.2.3.4=host.example");
         write("router.blindcache.dat", "blind build records");
+        write("http_blocklist.txt", "/adm/", "/.env");
         write("http_blocklist_clients.txt", "someb32.b32.i2p");
         File rrd = _tmp.newFolder("rrd");
         writeBytes(new File(rrd, "router.graph.rrd"), "rrd");
@@ -307,6 +308,14 @@ public class DataDirMigrationTest {
             assertFalse("and must not stay loose in the data directory: " + name,
                         new File(data, name).exists());
         }
+        for (String[] pair : DataDirMigration.HTTPBLOCK_FILES) {
+            File moved = new File(ctx.getHttpblockDir(), pair[1]);
+            if (!moved.isFile()) {continue;}
+            assertTrue("the blocklist file must be in the blocklist directory: " + pair[1],
+                       moved.isFile());
+            assertFalse("and must not stay under its old name: " + pair[0],
+                        new File(data, pair[0]).exists());
+        }
         assertEquals("the tunnel config must name the key file by name, not by old path",
                      Arrays.asList("name=harry.i2p", "privKeyFile=harry.dat",
                                    "filterDefinition=" + new File(new File(ctx.getLogDir(), "filter"),
@@ -319,6 +328,29 @@ public class DataDirMigrationTest {
                                    "deny file " + new File(new File(ctx.getLogDir(), "filter"),
                                                            "enemies.txt").getPath()),
                      read(new File(new File(ctx.getLogDir(), "filter"), "webserver.txt")));
+    }
+
+    /**
+     * An installation that has already run the cache round holds the blocked-client
+     * list under the cache directory, where that round's build wrote it. It moves to
+     * the blocklist directory under the name the tunnels now use.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void blocklistsMoveFromTheCacheRoundToo() throws Exception {
+        File data = _tmp.getRoot();
+        File cache = _tmp.newFolder(I2PAppContext.CACHE_DIR_NAME);
+        writeBytes(new File(cache, "http_blocklist_clients.txt"), "someb32.b32.i2p");
+        write("http_blocklist.txt", "/adm/");
+        I2PAppContext ctx = context(data);
+        assertTrue(DataDirMigration.migrate(ctx));
+        assertTrue("the client list must reach the blocklist directory by its new name",
+                   new File(ctx.getHttpblockDir(), "blockedclients.txt").isFile());
+        assertFalse("and must not stay under the cache directory",
+                    new File(cache, "http_blocklist_clients.txt").exists());
+        assertTrue("the patterns must reach the blocklist directory by their new name",
+                   new File(ctx.getHttpblockDir(), "httpblocklist.txt").isFile());
     }
 
     /**

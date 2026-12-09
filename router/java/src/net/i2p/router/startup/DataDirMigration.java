@@ -35,8 +35,10 @@ import net.i2p.util.SecureFileOutputStream;
  * The one-time pass that puts the data directory's files into directories of
  * their own: the private key files under <code>PrivateKeys/</code>, the log files
  * under <code>logs/</code>, the address books and the naming-service database under
- * <code>addressbook/</code>, and the regenerable caches under
- * <code>cache/</code>. A long-running installation has all of them loose in the
+ * <code>addressbook/</code>, the regenerable caches under <code>cache/</code>, the
+ * fetched feed files under <code>feed/</code>, the HTTP blocklists under
+ * <code>httpblock/</code> and the process files under <code>run/</code>. A
+ * long-running installation has all of them loose in the
  * data directory, mixed in with the config files and the netDb, and the router now
  * reads and writes them in the new places, so an upgraded router would come up with
  * no keys, no log history and an empty cache until this pass moves them.
@@ -65,8 +67,8 @@ public class DataDirMigration {
     /**
      * The layout this build uses: keys under <code>PrivateKeys/</code>, logs under
      * <code>logs/</code>, address books under <code>addressbook/</code>, caches under
-     * <code>cache/</code>, feed files under <code>feed/</code> and the process files
-     * under <code>run/</code>.
+     * <code>cache/</code>, feed files under <code>feed/</code>, the HTTP blocklists
+     * under <code>httpblock/</code> and the process files under <code>run/</code>.
      */
     public static final int LAYOUT_VERSION = 2;
 
@@ -167,12 +169,11 @@ public class DataDirMigration {
 
     /**
      * The router's own regenerable caches that used to sit loose in the data
-     * directory: the reverse DNS cache, the blinded build cache and the client list
-     * the HTTP blocklist accumulates. Named here as the writers name them - the
-     * writers live in modules this one does not link against.
+     * directory: the reverse DNS cache and the blinded build cache. Named here as the
+     * writers name them - the writers live in modules this one does not link against.
      */
     static final String[] CACHE_FILES = {
-        "rdnscache.txt", "router.blindcache.dat", "http_blocklist_clients.txt",
+        "rdnscache.txt", "router.blindcache.dat",
     };
 
     /**
@@ -216,6 +217,19 @@ public class DataDirMigration {
         "routerjvm.pid",
     };
 
+    /**
+     * The HTTP server tunnels' blocklists, moved into the blocklist directory by the
+     * names the tunnels now resolve: the URL patterns the operator writes, and the
+     * client destinations the tunnels have blocked for themselves. The second is
+     * written by the tunnels, so an installation that has already run the cache round
+     * holds it under the cache directory, and both places are looked in.
+     */
+    static final String[][] HTTPBLOCK_FILES = {
+        {"http_blocklist.txt", "httpblocklist.txt"},
+        {"http_blocklist_clients.txt", "blockedclients.txt"},
+        {I2PAppContext.CACHE_DIR_NAME + "/http_blocklist_clients.txt", "blockedclients.txt"},
+    };
+
     private final I2PAppContext _ctx;
     private final Log _log;
     /** The data directory the loose files sit in. */
@@ -234,6 +248,8 @@ public class DataDirMigration {
     private final File _feedDir;
     /** Where the process files go. */
     private final File _runDir;
+    /** Where the HTTP blocklists go. */
+    private final File _httpblockDir;
     /** Names of the key files moved, in the order they were moved. */
     private final List<String> _movedKeys = new ArrayList<>(16);
     /** Names of the log files moved. */
@@ -246,6 +262,8 @@ public class DataDirMigration {
     private int _movedFeed;
     /** Number of process files moved into the run directory. */
     private int _movedRun;
+    /** Number of HTTP blocklist files moved into the blocklist directory. */
+    private int _movedHttpBlock;
     /** Number of directories moved whole. */
     private int _movedDirs;
     /** Number of directories removed as redundant. */
@@ -273,6 +291,7 @@ public class DataDirMigration {
         _cacheDir = ctx.getCacheDir();
         _feedDir = ctx.getFeedDir();
         _runDir = ctx.getPIDDir();
+        _httpblockDir = ctx.getHttpblockDir();
     }
 
     /**
@@ -311,6 +330,7 @@ public class DataDirMigration {
         moveKeystoreDir();
         moveLogFiles();
         moveCacheFiles();
+        moveHttpBlockFiles();
         moveFeedFiles();
         moveRunFiles();
         rewritePathRefs();
@@ -471,6 +491,21 @@ public class DataDirMigration {
     }
 
     /**
+     * Move the HTTP server tunnels' blocklists into the blocklist directory - the URL
+     * patterns the operator edits and the client list the tunnels accumulate. They
+     * belong together: one feature reads and writes both, and the readme that
+     * explains the format sits beside them. Every reader resolves the names through
+     * {@link I2PAppContext#httpblockFile(String)}.
+     */
+    private void moveHttpBlockFiles() {
+        for (String[] pair : HTTPBLOCK_FILES) {
+            File from = new File(_dataDir, pair[0]);
+            if (!from.isFile()) {continue;}
+            if (move(from, new File(_httpblockDir, pair[1]))) {_movedHttpBlock++;}
+        }
+    }
+
+    /**
      * Move the fetched feed files out of the data directory's <code>docs/</code>: the
      * news feed the console renders and the blocklist the same signed feed carries go
      * into the feed directory, and the archive of fetched entries goes under the
@@ -541,6 +576,10 @@ public class DataDirMigration {
         for (String name : CACHE_FILES) {
             prefixes.add(new String[] {new File(_dataDir, name).getPath(),
                                        new File(_cacheDir, name).getPath()});
+        }
+        for (String[] pair : HTTPBLOCK_FILES) {
+            prefixes.add(new String[] {new File(_dataDir, pair[0]).getPath(),
+                                       new File(_httpblockDir, pair[1]).getPath()});
         }
         prefixes.add(new String[] {new File(_dataDir, RRD_DIR).getPath() + File.separator,
                                    new File(_cacheDir, RRD_DIR).getPath() + File.separator});
@@ -616,7 +655,8 @@ public class DataDirMigration {
         int keys = _movedKeys.size();
         int logs = _movedLogs.size();
         boolean nothing = keys == 0 && logs == 0 && _movedBooks == 0 && _movedCache == 0 &&
-                          _movedFeed == 0 && _movedRun == 0 && _movedDirs == 0 &&
+                          _movedFeed == 0 && _movedRun == 0 && _movedHttpBlock == 0 &&
+                          _movedDirs == 0 &&
                           _removedDirs == 0 &&
                           _removedLogs == 0 && _rewritten == 0 && _rewrittenPaths == 0;
         if (nothing) {return;}
@@ -628,6 +668,7 @@ public class DataDirMigration {
            .append(" * Cache files: ").append(_movedCache)
            .append(" * Feed files: ").append(_movedFeed)
            .append(" * Process files: ").append(_movedRun)
+           .append(" * Blocklist files: ").append(_movedHttpBlock)
            .append("\n* Directories moved: ").append(_movedDirs)
            .append(" * Directories removed: ").append(_removedDirs)
            .append(" * Log files removed: ").append(_removedLogs)

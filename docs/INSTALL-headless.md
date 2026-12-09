@@ -20,7 +20,17 @@ I2P+ stores configuration data in the user directory `~/.i2p/` on Linux
 and `%LOCALAPPDATA%\I2P\` on Windows. This directory is created on first run.
 When run as a Windows service, the config directory is moved to
 `%PROGRAMDATA%\i2p` instead (see `service.ps1` in `docs/WINDOWS.md`).
-Additional files are written to the JVM temporary directory.
+Scratch files are written to the JVM temporary directory.
+
+Inside the data directory, each class of file has a directory of its own:
+`PrivateKeys/` (destination keys, their backups and the keystores), `logs/`
+(the router's rotating logs, the event log, the ban log and `wrapper.log`),
+`addressbook/` (the address books and the naming-service database), `cache/`
+(regenerable caches, none of it worth backing up), `feed/` (what the news
+fetcher downloads), `httpblock/` (the HTTP server tunnels' blocklists, with
+a `readme.txt` explaining them) and `run/` (the pid, status and ping files).
+The `i2p.dir.*` properties move any of them; a file named by an absolute
+path elsewhere stays where its owner put it.
 
 To relocate these directories (or configure a portable installation), edit
 `i2prouter` (Linux) and `wrapper.config.commented` (Linux/Windows) and look

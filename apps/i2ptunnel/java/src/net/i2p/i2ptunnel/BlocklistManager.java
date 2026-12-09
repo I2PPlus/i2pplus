@@ -24,26 +24,26 @@ import net.i2p.util.Log;
  * <p>
  * This class handles two types of blocklists:
  * <ul>
- *   <li><b>URL Blocklist</b> (http_blocklist.txt) - Contains patterns to match
+ *   <li><b>URL Blocklist</b> (httpblocklist.txt) - Contains patterns to match
  *       against request URLs. Requests matching these patterns are blocked.</li>
- *   <li><b>Client Blocklist</b> (http_blocklist_clients.txt) - Tracks destinations
+ *   <li><b>Client Blocklist</b> (blockedclients.txt) - Tracks destinations
  *       that have been blocked, to prevent repeated abuse.</li>
  * </ul>
  * <p>
- * The blocklist files are located in the I2P config directory and are monitored
- * for changes. The URL blocklist is compiled into a regex pattern for efficient
- * matching.
+ * Both files live in the HTTP blocklist directory under the data directory, named
+ * by {@link I2PAppContext#httpblockFile(String)}, and are monitored for changes.
+ * The URL blocklist is compiled into a regex pattern for efficient matching.
  * </p>
  *
  * @since 0.10.0
  */
 public class BlocklistManager {
 
-    /** Default filename for the URL blocklist. */
-    public static final String HTTP_BLOCKLIST = "http_blocklist.txt";
+    /** Filename of the URL blocklist, in the HTTP blocklist directory. */
+    public static final String HTTP_BLOCKLIST = "httpblocklist.txt";
 
-    /** Default filename for the client blocklist. */
-    public static final String HTTP_BLOCKLIST_CLIENTS = "http_blocklist_clients.txt";
+    /** Filename of the blocked-destination list, in the HTTP blocklist directory. */
+    public static final String HTTP_BLOCKLIST_CLIENTS = "blockedclients.txt";
 
     /** Default maximum number of entries in the client blocklist. */
     public static final int DEFAULT_CLIENT_LIMIT = 512;
@@ -57,14 +57,17 @@ public class BlocklistManager {
 
     /** Logger for this class. */
     private final Log _log;
-    /** Directory the operator's own URL blocklist is read from. */
-    private final File _configDir;
     /**
-     * The list of destinations this router blocked itself, in the cache directory -
-     * it is written from what the router saw, so losing it costs the throttle
-     * history, not a setting.
+     * The destinations this router's HTTP server tunnels blocked themselves - it is
+     * written from what the tunnels saw, so losing it costs the throttle history,
+     * not a setting.
      */
     private final File _clientBlocklistFile;
+    /**
+     * The URL patterns the operator writes. Read on the first request after the file
+     * changes, so an edit takes effect without a restart.
+     */
+    private final File _urlBlocklistFile;
     /**
      * Compiled URL pattern together with the file mtime it was built from, as
      * one immutable holder swapped in a single volatile write — connection
@@ -90,8 +93,8 @@ public class BlocklistManager {
     public BlocklistManager(Log log, int clientLimit) {
         _log = log;
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
-        _configDir = ctx.getConfigDir();
-        _clientBlocklistFile = ctx.cacheFile(HTTP_BLOCKLIST_CLIENTS);
+        _urlBlocklistFile = ctx.httpblockFile(HTTP_BLOCKLIST);
+        _clientBlocklistFile = ctx.httpblockFile(HTTP_BLOCKLIST_CLIENTS);
         _clientLimit = clientLimit > 0 ? clientLimit : DEFAULT_CLIENT_LIMIT;
     }
 
@@ -99,7 +102,7 @@ public class BlocklistManager {
      * Checks if a request should be blocked based on the URL blocklist.
      * <p>
      * This method checks if the request URL matches any pattern in the
-     * http_blocklist.txt file. The blocklist file is monitored for changes
+     * httpblocklist.txt file. The blocklist file is monitored for changes
      * and will be reloaded if modified.
      * </p>
      * <p>
@@ -111,7 +114,7 @@ public class BlocklistManager {
      * @return true if the request should be blocked, false otherwise
      */
     public boolean shouldBlockRequest(StringBuilder command) {
-        File blocklistFile = new File(_configDir, HTTP_BLOCKLIST);
+        File blocklistFile = _urlBlocklistFile;
         if (!blocklistFile.exists()) {
             _urlPattern = null;
             return false;
@@ -203,7 +206,7 @@ public class BlocklistManager {
     /**
      * Logs a blocked destination to the client blocklist.
      * <p>
-     * This method adds the destination to the http_blocklist_clients.txt file
+     * This method adds the destination to the blockedclients.txt file
      * if not already present. The client blocklist is used to track destinations
      * that have been blocked, to prevent repeated abuse attempts.
      * </p>

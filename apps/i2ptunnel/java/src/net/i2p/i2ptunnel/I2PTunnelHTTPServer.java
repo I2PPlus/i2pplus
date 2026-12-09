@@ -1884,7 +1884,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 if (connType == CONN_UPGRADE) {upgrade = true;}
                 else {setEntry(headers, "Connection", "close");}
 
-                // process http_blocklist.txt entries
+                // process httpblocklist.txt entries
                 if (command.length() > 0) {processBlocklist(socket, command);}
 
                 // HTTP Persistent Connections (RFC 2616) for the I2P socket.

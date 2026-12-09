@@ -92,9 +92,24 @@
 <tr><td><%=intl._t("Directory for the log files: the router's rotating logs, the event log shown on the <a href=/events>Event Log page</a>, the ban log, the addressbook log and the <code>wrapper.log</code> written by the service wrapper. Defaults to a <code>logs</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
 
 <tr class=config><th id=dirkeys>i2p.dir.keys={/path}</th></tr>
-<tr><td><%=intl._t("Directory for the private key files: the <code>.dat</code> file of each client and tunnel destination, the router's own mirrored keys in a <code>router-keys</code> subdirectory, and the backups of deleted destinations in a <code>backups</code> subdirectory. Defaults to a <code>PrivateKeys</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
+<tr><td><%=intl._t("Directory for the private key files: a <code>destinations</code> subdirectory with one <code>.dat</code> file per tunnel destination, a <code>destinations-backup</code> subdirectory with the key file of every destination deleted in the tunnel manager, and a <code>keystore</code> subdirectory with the console's HTTPS certificate and the other keystores. The router's own key file stays beside <code>router.info</code>. Defaults to a <code>PrivateKeys</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
 
-<tr><td class=infohelp><%=intl._t("Both directories are named by the settings above, so a value in a configuration file - <code>privKeyFile=</code> for a tunnel, <code>loggerFilenameOverride=</code> for the router log - is normally just a file name in that directory, and an absolute path is still used as given. On the first start after an upgrade, the key and log files that were loose in the data directory are moved into these two directories, and the new locations are reported in the router logs and on the <a href=/i2ptunnel>client tunnels page</a>. Set the properties before that start to choose other locations. [I2P+ 0.9.72]")%></td></tr>
+<tr><td class=infohelp><%=intl._t("Every one of these directories is named by the setting above, so a value in a configuration file - <code>privKeyFile=</code> for a tunnel, <code>loggerFilenameOverride=</code> for the router log, a filter definition's <code>record</code> line - is normally just a file name in that directory, and an absolute path is still used as given. On the first start after an upgrade, the files that were loose in the data directory are moved into these directories once, the paths that named them are rewritten, and the new locations are reported in the router logs and on the <a href=/i2ptunnel>client tunnels page</a>. Set the properties before that start to choose other locations. [I2P+ 0.9.72]")%></td></tr>
+
+<tr class=config><th id=diraddressbook>i2p.dir.addressbook={/path}</th></tr>
+<tr><td><%=intl._t("Directory for the address books the <a href=/addressbook>addressbook page</a> edits - <code>hosts.txt</code>, <code>userhosts.txt</code> and <code>privatehosts.txt</code> - and for the naming-service database <code>hostsdb.blockfile</code>. Defaults to an <code>addressbook</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
+
+<tr class=config><th id=dircache>i2p.dir.cache={/path}</th></tr>
+<tr><td><%=intl._t("Directory for the regenerable caches: the reverse DNS cache, the blinded build cache, the round-robin database the graphs are drawn from, and the archive of news entries the console has fetched. None of it is configuration and none of it is worth backing up. Defaults to a <code>cache</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
+
+<tr class=config><th id=dirfeed>i2p.dir.feed={/path}</th></tr>
+<tr><td><%=intl._t("Directory for what the console's news fetcher leaves behind: the news feed the front page renders, and the blocklist the same signed feed carries, which the router enforces. Defaults to a <code>feed</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
+
+<tr class=config><th id=dirhttpblock>i2p.dir.httpblock={/path}</th></tr>
+<tr><td><%=intl._t("Directory for the HTTP server tunnels' blocklists: <code>httpblocklist.txt</code>, the text to refuse in a request, one entry per line, and <code>blockedclients.txt</code>, the destinations that were refused. A <code>readme.txt</code> in the directory explains the format. Defaults to an <code>httpblock</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
+
+<tr class=config><th id=dirpid>i2p.dir.pid={/path}</th></tr>
+<tr><td><%=intl._t("Directory for the process files: the <code>i2p.pid</code>, <code>i2p.status</code> and <code>i2p.java.status</code> files written by the service wrapper, and the <code>router.ping</code> file the router writes to show it is alive. The <code>i2prouter</code> script names the same directory. Defaults to a <code>run</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
 
 <tr class=section><th>Router</th></tr>
 
