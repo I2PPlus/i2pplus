@@ -5,13 +5,25 @@
 </head>
 <body>
 <p>
-    The webmail layer, mostly its log: a message id's log form, since a UIDL is
-    a base64 blob of up to 70 characters and the reader needs something
-    identifiable, not the whole blob; the Jetty session id as it appears in the
-    request log; the wording of the request debug log, which has to say why a
-    message list came up empty; and how a character read while parsing a MIME
-    boundary is reported. Run by <code>ant test</code> in
-    <code>apps/susimail</code>.
+    The unit tests for {@link i2p.susi.webmail}, the webmail servlet and its message model. The
+    cache gets the most: MailCacheOversizeFetchTest, FetchBudgetTest, MailCacheRekeyTest and
+    MailCacheSealLegacyTest pin what a refresh asks the server for when a message is larger than
+    this tree will store, the ceiling one refresh may spend, re-sealing the cache after the mailbox
+    password changes, and moving plain gzip cache files into sealed ones.
+</p>
+
+<p>
+    The rest pin how untrusted input is handled: WebMailComposeTextareaTest that the compose body is
+    escaped, WebMailZipEntryNameTest the name written inside a downloaded archive,
+    WebMailSessionRotationTest which transition re-keys the session identifier,
+    WebMailConfigGateTest who may rewrite the global mail settings, MailPartDepthTest what an
+    unreasonable MIME structure costs, and SenderDisplayTest what the mailbox shows for text a
+    correspondent wrote.
+</p>
+
+<p>
+    Run by the test target of the susimail module; none of these classes are part of the shipped
+    webmail.
 </p>
 </body>
 </html>

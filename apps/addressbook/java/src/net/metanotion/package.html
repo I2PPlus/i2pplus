@@ -6,31 +6,83 @@
 <body>
 <p>
     BlockFile, an embeddable single-file database engine from the Metanotion
-    project (2006), heavily modified from the original 0.1.1 release. It is
-    the database behind the router's default naming service
-    ({@link net.i2p.router.naming.BlockfileNamingService}, stored in hostsdb.dat).
-    Not for direct use by apps, clients or plugins; the API may change.
+    project, heavily modified from the original 0.1.1 release. In I2P it is the
+    store behind the default naming service:
+    {@link net.i2p.router.naming.BlockfileNamingService} keeps the router's
+    local destination list in <code>hostsdb.blockfile</code>, one index per naming
+    service. Not for direct use by apps, clients or plugins, and the API is not
+    maintained as stable.
 </p>
 
 <p>
-    Data is stored in named skip lists ({@link net.metanotion.util.skiplist}) that
-    behave roughly like a persistent java.util.SortedMap, with keys
-    implementing Comparable. Values are serialized by implementing the
-    {@link net.metanotion.io.Serializer} interface. The engine reads and writes
-    through {@link net.metanotion.io.RandomAccessInterface}, an interface form of
-    java.io.RandomAccessFile, so it has no dependence on the file system and
-    runs on constrained platforms. There are no transactions, no SQL and no
-    reflection-based serialization. The I2P fork adds on-disk page headers for
-    robustness, automatic repair of some corruption types, and read-only
-    databases.
+    A database is one file holding paged storage plus any number of named
+    indexes over it. Each index is a skip list that behaves roughly like a
+    persistent <code>java.util.SortedMap</code>: keys implement
+    {@link java.lang.Comparable}, values are arbitrary, and an iterator can be positioned
+    at a key rather than only at the start. Nothing is stored as an object -
+    a type is storable only if a hand-written
+    {@link net.metanotion.io.Serializer} exists for it, so there is no
+    reflection and no automatic serialization. All reads and writes go through
+    {@link net.metanotion.io.RandomAccessInterface}, an interface form of
+    <code>java.io.RandomAccessFile</code>, which is what lets the engine run on
+    a platform with no usable file API.
 </p>
 
 <p>
-    Subpackages: {@link net.metanotion.io} (I/O and serialization),
-    {@link net.metanotion.io.block} (block allocation),
-    {@link net.metanotion.io.block.index} (indexes),
-    {@link net.metanotion.io.data} (object serialization),
-    {@link net.metanotion.util.skiplist} (skip lists).
+    The public interface an application uses is on
+    {@link net.metanotion.io.block.BlockFile}:</p>
+
+<pre>
+public class BlockFile implements Closeable {
+    public BlockFile(RandomAccessInterface rai) ...
+    public BlockFile(RandomAccessFile raf) ...
+    public BlockFile(RandomAccessFile raf, boolean init) ...
+    public BlockFile(File f, boolean init) ...
+    public BlockFile(RandomAccessInterface rai, boolean init) ...
+
+    // Open an existing index, or create one
+    public &lt;K extends Comparable&lt;? super K&gt;, V&gt; BSkipList&lt;K, V&gt;
+            getIndex(String name, Serializer&lt;K&gt; key, Serializer&lt;V&gt; val) ...
+    public &lt;K extends Comparable&lt;? super K&gt;, V&gt; BSkipList&lt;K, V&gt;
+            makeIndex(String name, Serializer&lt;K&gt; key, Serializer&lt;V&gt; val) ...
+    public void delIndex(String name) ...
+    public void closeIndex(String name) ...
+
+    public void close() ...
+}
+</pre>
+
+<p>
+    An index is read through the skip-list interface, in which
+    {@code find()} is the reason the structure is worth using - it lands on the
+    first key greater than or equal to the argument, which is how a prefix
+    range is scanned:</p>
+
+<pre>
+public class SkipList&lt;K extends Comparable&lt;? super K&gt;, V&gt;
+        implements Flushable, Iterable&lt;V&gt; {
+    public int size() ...
+    public V put(K key, V val) ...
+    public V remove(K key) ...
+    public V get(K key) ...
+    public SkipIterator&lt;K, V&gt; iterator() ...
+    // First key &gt;= key, or the largest key &lt; key if none is
+    public SkipIterator&lt;K, V&gt; find(K key) ...
+}
+</pre>
+
+<p>
+    What this engine deliberately does not have: no transactions, no SQL, no
+    JDBC, no query language, and no rollback. A crash part-way through a write
+    can leave the file inconsistent, and the repair pass
+    (<code>bfck()</code>) runs at open time rather than undoing anything. The
+    I2P fork adds per-page magic numbers so a damaged page can be told from a
+    page belonging to another file, automatic repair of some corruption at open,
+    and read-only databases. Subpackages: {@link net.metanotion.io} (the I/O and
+    serialization seams), {@link net.metanotion.io.block} (the engine and page
+    allocation), {@link net.metanotion.io.block.index} (the on-disk indexes),
+    {@link net.metanotion.io.data} (ready-made serializers), and
+    {@link net.metanotion.util.skiplist} (the in-memory skip list).
 </p>
 </body>
 </html>

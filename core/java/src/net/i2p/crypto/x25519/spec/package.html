@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>X25519 parameter specifications</title>
+    <title>X25519 parameter specification</title>
 </head>
 <body>
 <p>
-    Algorithm parameter specifications for the X25519 key agreement and key pair generator.
+    The single class {@link net.i2p.crypto.x25519.spec.X25519Spec} is the
+    {@link java.security.spec.AlgorithmParameterSpec} marker for the X25519 key agreement. X25519
+    has no negotiable parameters - the curve, the base point and the output length are fixed by RFC
+    7748 - so the object carries nothing, every instance is equivalent, and the shared
+    {@code X25519_SPEC} constant is what callers use.
+</p>
+
+<p>
+    It exists so {@link net.i2p.crypto.EncType} can answer a parameter-spec request for ECIES_X25519
+    the way it does for the JVM's own EC and DSA types. The key agreement itself is in
+    {@link net.i2p.crypto.x25519}.
 </p>
 </body>
 </html>

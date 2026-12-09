@@ -1,34 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Java getopt command-line parsing</title>
+    <title>Java getopt option parsing</title>
 </head>
 <body>
 <p>
-    GNU-style command-line option parsing.
+    java-getopt, Aaron M. Renn's Java port of the GNU getopt C functions; I2P bundles release
+    1.0.14. It parses a command line into options, their arguments, and the leftover operands.
 </p>
 
 <p>
-    Changes:
+    {@link gnu.getopt.Getopt} is built from the argv array plus a string describing the valid
+    short options; getopt() is then called until it returns -1, and the option argument, the
+    first operand's index, and any invalid option are read through getters.
+    {@link gnu.getopt.LongOpt} objects describe the long options instead. The
+    MessagesBundle_*.properties files hold the error text in each locale, chosen by the default
+    locale.
 </p>
 
-<ul>
-<li>
-    Simplified Chinese
-    MessagesBundle_chs.properties renamed to MessagesBundle_zh.properties
-</li>
-<li>
-    Traditional Chinese
-    MessagesBundle_cht.properties renamed to MessagesBundle_zh_TW.properties
-</li>
-<li>
-    Norwegian Bokmaal
-    MessagesBundle_no.properties renamed to MessagesBundle_nb.properties
-</li>
-</ul>
-
 <p>
-    From <a href="https://github.com/arenn/java-getopt">java-getopt 1.0.14</a> (2012-02-08).
+    The copy is not stock: three message bundles were renamed to locale names Java accepts (chs
+    to zh, cht to zh_TW, no to nb). It is vendored third-party code, not I2P API; the core
+    callers are {@link net.i2p.util.EepGet}, {@link net.i2p.util.EepPost} and
+    {@link net.i2p.util.DNSOverHTTPS}.
 </p>
 </body>
 </html>

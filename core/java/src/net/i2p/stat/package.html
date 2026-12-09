@@ -1,15 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>RateStat statistics framework</title>
+    <title>Rate and frequency statistics</title>
 </head>
 <body>
 <p>
-    Statistics collection framework used throughout the router for adaptive operation, monitoring and debugging.
+    The in-memory counters the router keeps to run itself: bandwidth, message and build rates,
+    processing times, and the peer and tunnel tallies its adaptive subsystems read. Everything
+    is addressed by name; nothing here draws a graph or renders a page.
 </p>
 
 <p>
-    RateStat and Rate average rates over 5-minute, 60-minute and lifetime periods, Frequency counts events, StatManager is the central registry, and selected statistics persist across restarts.
+    {@link net.i2p.stat.StatManager} is the registry, creating and looking up stats by name and
+    group and running the periodic coalesce sweep. A {@link net.i2p.stat.RateStat} holds one
+    {@link net.i2p.stat.Rate} per averaging period, each keeping an average, an event count and
+    lifetime totals; {@link net.i2p.stat.Frequency} counts events with a rolling average and no
+    buckets. {@link net.i2p.stat.RateConstants} holds the shared period arrays.
+</p>
+
+<p>
+    Coalesced samples reach a {@link net.i2p.stat.RateSummaryListener} through
+    {@link net.i2p.stat.RateSampleDelivery}, off the timer thread, so a listener doing disk I/O
+    cannot stall the sweep. Saving across restarts is not here: {@code StatManager.store()}
+    writes the values out and the router's profile persistence reads them back. Not for apps,
+    clients or plugins.
 </p>
 </body>
 </html>

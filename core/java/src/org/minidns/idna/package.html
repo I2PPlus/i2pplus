@@ -1,11 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>IDNA punycode conversion</title>
+    <title>IDNA name conversion</title>
 </head>
 <body>
 <p>
-    IDNA2008 name-to-ASCII conversion (punycode), from the MiniDNS 1.0.0 core subset (see {@link org.minidns}).
+    MiniDNS's hook for converting an internationalized domain name between Unicode and its
+    punycode form, bundled in core as part of the MiniDNS subset (see {@link org.minidns}).
+    The classes that render a name as Unicode or as punycode go through it.
+</p>
+
+<p>
+    {@link org.minidns.idna.MiniDnsIdna} is the static entry point, and it forwards to whichever
+    {@link org.minidns.idna.IdnaTransformator} is currently installed. The default,
+    {@link org.minidns.idna.DefaultIdnaTransformator}, delegates to the JDK's java.net.IDN and
+    passes a lone "." through unchanged, because some IDN implementations reject the root label.
+</p>
+
+<p>
+    No punycode or IDNA algorithm is implemented in this package; the conversion is the JDK's
+    work. setActiveTransformator() can swap the implementation but nothing in I2P calls it. This
+    is vendored MiniDNS code, not I2P API.
 </p>
 </body>
 </html>

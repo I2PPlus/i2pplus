@@ -5,7 +5,29 @@
 </head>
 <body>
 <p>
-    Router-specific data structures: RouterInfo and RouterIdentity with their transport addresses and capabilities, router key generation, and the optionally password-protected router private key file. Not for use by apps, clients or plugins.
+    What a router says about itself. {@link net.i2p.data.router.RouterInfo}
+    is the signed descriptor the network database stores: the router's
+    {@link net.i2p.data.router.RouterIdentity}, one
+    {@link net.i2p.data.router.RouterAddress} per transport with its host,
+    port and options, the capability letters, and the version.
+</p>
+
+<p>
+    These structures are built once and then frozen - setters throw
+    <code>IllegalStateException</code> once the RouterInfo is signed, and
+    nothing in them is synchronized - so fill them in through
+    <code>readBytes()</code>, or with setters on one thread.
+    {@link net.i2p.data.router.RouterPrivateKeyFile} reads and writes the
+    private-key file that proves the identity.
+</p>
+
+<p>
+    {@link net.i2p.data.router.RouterKeyGenerator} turns a hash into the
+    date-modified routing key the DHT keys itself by, forcing a Sybil attacker
+    to hold the whole keyspace. The client-facing equivalents,
+    <code>Destination</code> and its keys, stay in <code>net.i2p.data</code> -
+    these classes were moved out of it so router internals could diverge. Not
+    for use by apps, clients or plugins.
 </p>
 </body>
 </html>

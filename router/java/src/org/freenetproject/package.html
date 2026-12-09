@@ -1,15 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Freenet UPnP glue</title>
+    <title>Freenet port-forwarding types</title>
 </head>
 <body>
 <p>
-    Glue classes imported from the Freenet project so {@link net.i2p.router.transport.UPnP} can drive the Cybergarage UPnP library. Not for use by apps, clients or plugins.
+    The data and callback types the router's UPnP support shares with Freenet's port-forwarding
+    plugins. {@link org.freenetproject.ForwardPort} names an interface, address family, protocol and
+    port to forward; {@link org.freenetproject.ForwardPortStatus} reports how well a forward went,
+    from definite failure to definite success, plus the external port actually used;
+    {@link org.freenetproject.ForwardPortCallback} hands back a map of those statuses.
 </p>
 
 <p>
-    See also: <a href="https://freenetproject.org/">Freenet</a>.
+    {@link org.freenetproject.DetectedIP} carries a detected public address with a NAT-type code -
+    full cone, restricted cone, port restricted, symmetric, or no UDP at all.
+    {@link net.i2p.router.transport.UPnP} and {@link net.i2p.router.transport.UPnPManager} drive
+    this contract against the bundled Cybergarage UPnP library.
+</p>
+
+<p>
+    Imported from the Freenet project and GPL-licensed, so it is not I2P API. Not for use by apps,
+    clients or plugins.
 </p>
 </body>
 </html>

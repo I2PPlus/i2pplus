@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Desktop GUI internationalization</title>
+    <title>Desktop GUI translations</title>
 </head>
 <body>
 <p>
-    Internationalization support for the desktop GUI, including pluralized resource handling.
+    Translates the text the desktop tray application shows.
+    {@link net.i2p.desktopgui.i18n.DesktopguiTranslator} holds one bundle name,
+    net.i2p.desktopgui.messages, and exposes static methods that look a string up in it, with an
+    overload that substitutes a single parameter into the translated result.
+</p>
+
+<p>
+    The lookup itself, including choosing the locale and falling back when a string is missing, is
+    done by {@link net.i2p.util.Translate} in the core; this package only pins down which bundle the
+    tray menus read. The bundle is not here either — it is built from the po files under
+    apps/desktopgui/locale and packaged into the jar as a resource.
+</p>
+
+<p>
+    Only the tray managers in net.i2p.desktopgui call it. It is not a general translation helper for
+    apps, clients or plugins, and it does not translate the router console, which uses its own
+    bundles.
 </p>
 </body>
 </html>

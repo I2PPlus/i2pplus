@@ -5,7 +5,23 @@
 </head>
 <body>
 <p>
-    X25519 elliptic curve Diffie-Hellman key exchange (RFC 7748), wrapping Noise's Curve25519 operations with Java Security API parameter specifications. Used for session key establishment in the router's encrypted transports.
+    Curve25519 Diffie-Hellman as I2P's ECIES_X25519 encryption type.
+    {@link net.i2p.crypto.x25519.X25519DH} is one static call: given an ECIES_X25519 private key and
+    public key it performs the Curve25519 scalar multiplication and returns the 32-byte shared
+    secret as a {@link net.i2p.data.SessionKey}.
+</p>
+
+<p>
+    The arithmetic is not reimplemented here - it is the Noise protocol library's
+    {@link com.southernstorm.noise.crypto.x25519.Curve25519}, vendored into the tree. The inputs are
+    checked first: both keys must be ECIES_X25519 and the public key's high bit must be clear, and
+    an all-zero result is rejected as low-order input under RFC 7748.
+</p>
+
+<p>
+    The parameter specification the JCA carries for this algorithm is in
+    {@link net.i2p.crypto.x25519.spec}. Its caller in this tree is
+    {@link net.i2p.data.EncryptedLeaseSet}; apps and clients should not use it.
 </p>
 </body>
 </html>

@@ -5,7 +5,29 @@
 </head>
 <body>
 <p>
-    Router-side implementation of the Invisible Internet Client Protocol (I2CP): client sessions over plain or TLS sockets, message delivery, and lease and tunnel management on behalf of clients. Not for use by apps, clients or plugins.
+    The I2CP server: the socket every I2P client application on this machine
+    connects to, and the router's half of that protocol. It turns a client's
+    requests into router work and the router's messages into I2CP frames, so an
+    application never sees tunnels, leases or session keys.
+</p>
+
+<p>
+    {@link net.i2p.router.client.ClientManager} accepts connections and caps
+    how many sessions the router will hold;
+    {@link net.i2p.router.client.ClientListenerRunner} owns the listening
+    socket, with {@link net.i2p.router.client.SSLClientListenerRunner} behind
+    TLS. {@link net.i2p.router.client.ClientConnectionRunner} then runs one
+    session, and {@link net.i2p.router.client.CreateSessionJob} has the tunnel
+    manager build its tunnels before asking the client for a lease set.
+</p>
+
+<p>
+    A client in the same JVM skips the socket and talks through
+    {@link net.i2p.router.client.I2CPMessageQueueImpl};
+    {@link net.i2p.router.client.ClientWriterRunner} keeps a stalled client
+    from blocking the job queue. The API an application links against is
+    <code>net.i2p.client</code> in <code>core.jar</code>, not this package, and
+    nothing here is a stable API.
 </p>
 </body>
 </html>

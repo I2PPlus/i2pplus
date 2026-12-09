@@ -1,11 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Skip list for BlockFile indexes</title>
+    <title>Skip list data structure</title>
 </head>
 <body>
 <p>
-    Skip-list implementation used for BlockFile indexes. See {@link net.metanotion}.
+    A sorted key-value map built as a skip list: a chain of spans holding the
+    entries in order, with levels of forward pointers above the chain so a
+    lookup skips over runs instead of walking them, giving logarithmic search,
+    insert and delete. {@link net.metanotion.util.skiplist.SkipList} is the map
+    itself; {@link net.metanotion.util.skiplist.SkipSpan} is one run of entries
+    and {@link net.metanotion.util.skiplist.SkipLevels} the pointer stack above
+    it.
+</p>
+
+<p>
+    Keys must implement {@link java.lang.Comparable}; values are unconstrained.
+    {@link net.metanotion.util.skiplist.SkipIterator} implements
+    <code>java.util.ListIterator</code> over the values and adds
+    <code>nextKey()</code>, which is what makes range scans possible -
+    <code>SkipList.find(key)</code> positions it at the first key greater than or
+    equal to the argument. The mutation methods of the iterator
+    (<code>add()</code>, <code>remove()</code>, <code>set()</code>) throw
+    <code>UnsupportedOperationException</code>; entries are changed through the
+    map, never through the iterator.
+</p>
+
+<p>
+    This package is the plain in-memory structure and holds no file I/O. The
+    BlockFile engine's persistent indexes are in
+    {@link net.metanotion.io.block.index} and subclass these classes, adding the
+    page reads and writes. The level coin-flip uses the router's shared
+    {@link net.i2p.util.RandomSource} rather than a private generator. Not for
+    general use outside the BlockFile engine; the API may change.
 </p>
 </body>
 </html>

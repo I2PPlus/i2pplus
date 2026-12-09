@@ -5,9 +5,20 @@
 </head>
 <body>
 <p>
-    The ElGamal parameter spec: the group parameters (p, q, g) a key is built
-    from, and the equality and accessors a caller relies on. Run by
-    <code>ant test</code> in <code>core/java</code>.
+    JUnit tests for {@link net.i2p.crypto.elgamal.spec.ElGamalParameterSpec}, the prime
+    modulus and base generator an ElGamal key is built from. They check the two accessors,
+    equality against the same values and against a different prime or a different generator,
+    equality against {@code null} and against an unrelated type, and that the hash code
+    follows equality in both directions.
+</p>
+
+<p>
+    Two tests use I2P's own 2048-bit group from {@link net.i2p.crypto.CryptoConstants} rather
+    than small made-up numbers, so the spec that every ElGamal key in the router carries is
+    exercised as well. Only this class is tested directly; the public and private key specs
+    beside it appear only as inputs to the key tests in <code>net.i2p.crypto.elgamal.impl</code>.
+    Not part of the shipped library: built and run by <code>ant test</code> in
+    <code>core/java</code>.
 </p>
 </body>
 </html>

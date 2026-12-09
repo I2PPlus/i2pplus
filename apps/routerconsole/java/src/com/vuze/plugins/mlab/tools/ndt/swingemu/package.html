@@ -1,11 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Swing compatibility stubs for NDT</title>
+    <title>Headless Swing stand-ins</title>
 </head>
 <body>
 <p>
-    Swing compatibility stubs for the imported Vuze M-Lab NDT client.
+    Headless stand-ins for the Swing and AWT classes the imported NDT client calls. The NDT sources
+    import this package in place of javax.swing and java.awt, so a window, button, panel or spinner
+    here is only an object that accepts the calls:
+    {@link com.vuze.plugins.mlab.tools.ndt.swingemu.JFrame} hands back a plain
+    {@link com.vuze.plugins.mlab.tools.ndt.swingemu.Panel} as its content pane, and
+    {@link com.vuze.plugins.mlab.tools.ndt.swingemu.Toolkit} builds a fresh empty clipboard per
+    call.
+</p>
+
+<p>
+    One class does real work: {@link com.vuze.plugins.mlab.tools.ndt.swingemu.JTextArea} keeps the
+    text it is given and forwards it to the I2P log, which is how the test's output reaches the
+    console instead of a window. Everything else is a no-op, kept only so the client compiles and
+    runs with no display.
+</p>
+
+<p>
+    Vendored third-party code from the Vuze plugin, GPLv2 or later, and not an I2P API. Nothing
+    outside edu.internet2.ndt and com.vuze.plugins.mlab should reference these, not a general Swing
+    replacement.
 </p>
 </body>
 </html>

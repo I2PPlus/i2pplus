@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Snark command-line client</title>
+    <title>Standalone I2PSnark launcher</title>
 </head>
 <body>
 <p>
-    Command-line client for running Snark without the web interface.
+    Runs the I2PSnark web interface in its own JVM, with its own
+    I2PAppContext and an embedded Jetty server, while the I2P router runs
+    in another process. The launch-i2psnark script starts it.
+</p>
+
+<p>
+    RunStandalone builds an app context from i2psnark-appctx.config,
+    starts JettyStart from jetty-i2psnark.xml, reads the host and port
+    from that XML or the command line, and opens the browser at
+    /i2psnark/. HostCheckHandler drops requests whose Host header is not
+    one of the loopback hosts plus i2psnark.allowedHosts, which is what
+    blocks DNS rebinding. ConfigUIHelper renders the language dropdown on
+    the settings page.
+</p>
+
+<p>
+    ConfigUIHelper is a reduced copy of the router console helper of the
+    same name: language only, no theme or password settings, and it does
+    not extend HelperBase. HostCheckHandler is an AbstractHandler, not
+    the console's wrapper. Nothing here runs when I2PSnark is deployed as
+    a webapp in the router.
 </p>
 </body>
 </html>

@@ -5,14 +5,31 @@
 </head>
 <body>
 <p>
-    Legacy GeoIP country and city lookups from the geoip-database files in
-    <code>/usr/share/GeoIP/</code>, used only on Debian-based systems where that package is installed.
-    See {@link net.i2p.router.transport.GeoIP}.
+    Reader for MaxMind's legacy GeoIP <code>.dat</code> databases, the
+    country-only files that predate the <code>.mmdb</code> format. I2P uses
+    them only as a fallback, for the <code>GeoIP.dat</code> and
+    <code>GeoIPv6.dat</code> files the Debian <code>geoip-database</code>
+    package installs under <code>/usr/share/GeoIP/</code>, when no GeoLite2
+    database is present.
 </p>
 
 <p>
-    From <a href="https://github.com/maxmind/geoip-api-java">geoip-api-java 1.3.1</a> (2016-02-08),
-    unmodified except that regionName.java and timeZone.java are omitted.
+    {@link com.maxmind.geoip.LookupService} opens one database file with a
+    random-access handle and looks an address up in it, returning a
+    {@link com.maxmind.geoip.Country} code and name;
+    {@link com.maxmind.geoip.DatabaseInfo} reports which edition the file
+    holds, and {@link com.maxmind.geoip.Location} and
+    {@link com.maxmind.geoip.Region} carry the extra fields of the city and
+    region editions.
+</p>
+
+<p>
+    Vendored unmodified from
+    <a href="https://github.com/maxmind/geoip-api-java">geoip-api-java</a>,
+    except that <code>regionName.java</code> and <code>timeZone.java</code>
+    are left out. Third-party code, not I2P API; only
+    {@link net.i2p.router.transport.GeoIP} calls it, and the current format is
+    read by {@link com.maxmind.geoip2} instead.
 </p>
 </body>
 </html>

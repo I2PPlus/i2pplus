@@ -5,11 +5,24 @@
 </head>
 <body>
 <p>
-    Fortuna pseudo-random number generator from GNU Crypto, modified for I2P. Provides a seedable random source with multiple entropy pools and automatic reseeding. Not for use by apps, clients or plugins.
+    The Fortuna continuously-seeded PRNG from GNU Crypto, modified by I2P. It turns a seed into
+    a long stream of pseudo-random bytes, reseeding itself as fresh entropy is added.
 </p>
 
 <p>
-    See also: <a href="https://www.schneier.com/academic/fortuna/">Fortuna</a>.
+    {@link gnu.crypto.prng.FortunaStandalone} accumulates input into 32 pools and drives an AES
+    counter-mode generator whose key is rehashed after every pass;
+    {@link gnu.crypto.prng.AsyncFortunaStandalone} adds background buffers and a refill thread
+    so callers do not block, and is the one I2P uses. {@link gnu.crypto.prng.DevRandom} reads
+    /dev/random for seeding, and BasePRNGStandalone and IRandomStandalone are the shared base
+    class and interface.
+</p>
+
+<p>
+    The classes carry a Standalone suffix and had their exceptions removed so they cannot clash
+    with a JVM that has GNU Crypto installed as a JCE provider.
+    {@link net.i2p.util.FortunaRandomSource} wraps them; nothing else should call this package
+    and it is not I2P API.
 </p>
 </body>
 </html>

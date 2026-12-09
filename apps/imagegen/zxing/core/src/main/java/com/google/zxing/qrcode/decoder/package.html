@@ -1,22 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>QR code data structures</title>
+    <title>QR code data model</title>
 </head>
 <body>
 <p>
-    The QR code structures the encoder writes and a reader would read:
-    {@link com.google.zxing.qrcode.decoder.ErrorCorrectionLevel},
-    {@link com.google.zxing.qrcode.decoder.Mode},
-    {@link com.google.zxing.qrcode.decoder.Version} and
-    {@link com.google.zxing.qrcode.decoder.FormatInformation}. This subset has
-    no reader, detector or bit-source classes; the parent package uses these
-    for writing only.
+    The QR code data model that writing and reading share upstream:
+    {@link com.google.zxing.qrcode.decoder.ErrorCorrectionLevel}, the
+    four levels; {@link com.google.zxing.qrcode.decoder.Mode}, the
+    encoding modes such as numeric, alphanumeric, byte and kanji;
+    {@link com.google.zxing.qrcode.decoder.Version}, the 40 symbol
+    versions with their alignment pattern centers and per-level codeword
+    tables; and the package-private
+    {@link com.google.zxing.qrcode.decoder.FormatInformation}, the format
+    bits naming the mask and the level.
 </p>
 
 <p>
-    See also: <a href="https://github.com/zxing/zxing">zxing</a>, from which
-    this subset is taken.
+    Nothing in this package decodes: there is no reader, no detector, no
+    bit stream parser and no bit source. The encoder subpackage uses
+    these types to choose a mode, version and level, and Version takes
+    only the bit-difference helper from FormatInformation when matching
+    version information bits. Vendored zxing, not I2P API.
 </p>
 </body>
 </html>

@@ -5,11 +5,27 @@
 </head>
 <body>
 <p>
-    SOCKS 4 and SOCKS 5 client protocol implementations, extracted from i2ptunnel for broader use across I2P applications, including SSLEepGet. The SOCKS server implementation is in {@link net.i2p.i2ptunnel.socks}.
+    Client-side SOCKS handling for anything that has to reach the network through a SOCKS
+    proxy: the version handshake, the authentication exchange, and the request naming the
+    destination to be relayed. Extracted from the tunnel package so applications outside it
+    can use it, {@link net.i2p.util.SSLEepGet} among them.
 </p>
 
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc1928">RFC 1928 (SOCKS5)</a> &bull; <a href="https://datatracker.ietf.org/doc/html/rfc1929">RFC 1929</a>.
+    {@link net.i2p.socks.SOCKS5Client} and {@link net.i2p.socks.SOCKS4Client} expose static
+    {@code connect()} methods taking a {@code Socket} or a pair of streams; they speak the
+    handshake, offer username and password for version 5, use the 4a extension to send a
+    hostname, and leave the caller holding an open relay.
+    {@link net.i2p.socks.SOCKS5Constants} and {@link net.i2p.socks.SOCKS4Constants} hold the
+    method, command, reply and address bytes; {@link net.i2p.socks.SOCKSException} reports a
+    protocol failure.
+</p>
+
+<p>
+    Clients only. The SOCKS server that terminates these requests for I2P tunnels, and the UDP
+    associate, stay in {@link net.i2p.i2ptunnel.socks}, and nothing here knows about tunnels or
+    destinations. See <a href="https://datatracker.ietf.org/doc/html/rfc1928">RFC 1928
+    (SOCKS5)</a> and <a href="https://datatracker.ietf.org/doc/html/rfc1929">RFC 1929</a>.
 </p>
 </body>
 </html>

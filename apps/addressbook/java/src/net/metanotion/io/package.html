@@ -5,7 +5,30 @@
 </head>
 <body>
 <p>
-    I/O abstractions (streams, buffering, file access) for the Metanotion BlockFile database. See {@link net.metanotion}.
+    The two seams the BlockFile engine is built on: an interface for random
+    access to a byte store, and an interface for turning an object into bytes and
+    back. Both exist so the engine has no hard dependency on the file system -
+    {@link net.metanotion.io.RandomAccessInterface} is an interface form of
+    <code>java.io.RandomAccessFile</code>, which is what lets a database be
+    opened over anything that can seek and read, including a read-only resource
+    on a constrained platform.
+</p>
+
+<p>
+    {@link net.metanotion.io.RAIFile} is the implementation that wraps a real
+    <code>RandomAccessFile</code>, and is the only one in the tree.
+    {@link net.metanotion.io.Serializer} is the contract a stored object's keys
+    and values must satisfy: <code>getBytes()</code> writes it out,
+    <code>construct()</code> rebuilds it. There is no reflection-based
+    serialization anywhere in this engine - if a type cannot be written by a
+    hand-written serializer, it cannot be stored.
+</p>
+
+<p>
+    Ready-made serializers for the types the router actually stores are in
+    {@link net.metanotion.io.data}. The engine itself is
+    {@link net.metanotion.io.block.BlockFile}; the indexes are in
+    {@link net.metanotion.io.block.index}.
 </p>
 </body>
 </html>

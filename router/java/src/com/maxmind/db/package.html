@@ -5,12 +5,28 @@
 </head>
 <body>
 <p>
-    Reads MaxMind GeoLite2 database files, the format used by the router for GeoIP lookups.
+    Low-level reader for the MaxMind <code>.mmdb</code> binary database
+    format - the IP search-tree walk that the friendlier
+    {@link com.maxmind.geoip2.DatabaseReader} is built on. I2P also calls it
+    directly for the autonomous-system database, to name the organization
+    behind a peer's IP address in the console's peer and ban tables.
 </p>
 
 <p>
-    From <a href="https://github.com/maxmind/MaxMind-DB-Reader-java">MaxMind-DB-Reader-java 1.2.2</a> (2017-02-17),
-    heavily modified to drop the <code>com.fasterxml.jackson.databind</code> dependency and return POJOs instead.
+    {@link com.maxmind.db.Reader} opens the file, locates the
+    {@link com.maxmind.db.Metadata} block near the end of it, and walks the
+    tree; {@link com.maxmind.db.Decoder} turns the record it lands on into
+    Java values, and {@link com.maxmind.db.BufferHolder} supplies the bytes,
+    memory-mapped or read into memory. {@link com.maxmind.db.CHMCache} caches
+    visited tree nodes; {@link com.maxmind.db.NoCache} is the default.
+</p>
+
+<p>
+    Vendored from
+    <a href="https://github.com/maxmind/MaxMind-DB-Reader-java">MaxMind-DB-Reader-java</a>
+    and heavily modified to drop the Jackson dependency and return plain maps
+    instead of bound objects. Third-party code, not I2P API, and only
+    {@link net.i2p.router.transport.GeoIP} calls it.
 </p>
 </body>
 </html>

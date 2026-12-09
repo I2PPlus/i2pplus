@@ -1,11 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>UPnP device model core</title>
+    <title>CyberGarage UPnP device model</title>
 </head>
 <body>
 <p>
-    Core UPnP device, service and root-device model of the Cybergarage stack.
+    The object model at the centre of the CyberGarage UPnP framework (CyberUPnP, Satoshi
+    Konno, 2002-2004): the classes standing for a discovered device, its services, actions
+    and state variables. The router's port forwarding runs through
+    {@link org.cybergarage.upnp.ControlPoint}, which its UPnP transport class extends.
+    Patched for I2P: {@link org.cybergarage.upnp.ControlPoint} ignores a device whose
+    description location names a publicly routable host, and a device may hold several
+    locations.
+</p>
+
+<p>
+    {@link org.cybergarage.upnp.Device} and {@link org.cybergarage.upnp.Service} hold what
+    a description declares; {@link org.cybergarage.upnp.Action} and
+    {@link org.cybergarage.upnp.Argument} are what gets invoked,
+    {@link org.cybergarage.upnp.StateVariable} holds a queryable or subscribable value, and
+    {@link org.cybergarage.upnp.UPnPStatus} reports a failed action.
+    {@link org.cybergarage.upnp.UPnP} carries the framework-wide flags, including the
+    IPv4-only flag the router sets.
+</p>
+
+<p>
+    The subpackages supply the wire protocols: ssdp for discovery, control and soap
+    for action calls, event for subscriptions, xml for the parsed description. None of this
+    is I2P API; no app, client or plugin should call it.
 </p>
 </body>
 </html>

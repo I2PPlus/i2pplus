@@ -5,12 +5,23 @@
 </head>
 <body>
 <p>
-    JSON parsing and serialization.
+    json-simple, a small third-party JSON library; I2P bundles the cliftonlabs fork at release
+    2.3.1. It needs nothing beyond the JDK, and the copy is I2P-modified.
 </p>
 
 <p>
-    From <a href="https://github.com/cliftonlabs/json-simple">json-simple 2.3.1</a> (2018-02-05),
-    only the 2.0 API, unmodified.
+    {@link org.json.simple.Jsoner} does both directions: deserialize() turns JSON text into
+    Maps, Lists, Strings, Numbers, booleans and null, and serialize() turns them back into text.
+    {@link org.json.simple.JsonObject} and {@link org.json.simple.JsonArray} are the collection
+    types; their contents are validated only when written out. Yylex is a JFlex-generated
+    scanner and DeserializationException reports where in the input the text went wrong.
+</p>
+
+<p>
+    The older 1.1 API (JSONObject, JSONArray, JSONValue and the parser package) was dropped,
+    leaving only the 2.0 API, and the scanner was changed to read byte streams as UTF-8. Callers
+    in this tree are the JSON-RPC classes in i2pcontrol and the network diagnostic code in the
+    router console. This is vendored code, not I2P API.
 </p>
 </body>
 </html>

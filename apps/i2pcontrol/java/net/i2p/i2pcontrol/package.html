@@ -1,11 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>JSON-RPC 2.0 router control service</title>
+    <title>I2P Control service</title>
 </head>
 <body>
 <p>
-    I2P Control service: a JSON-RPC 2.0 interface for controlling and monitoring the router from external applications, served over TLS on the configured port.
+    Runs the I2P Control service, a JSON-RPC 2.0 API that lets a program outside the router read
+    its status and change its configuration over the network.
+    {@link net.i2p.i2pcontrol.I2PControlController} serves it from an embedded Jetty server over
+    HTTPS; {@link net.i2p.i2pcontrol.SocketController} answers the same requests on a TLS socket.
+    Both are client apps started from clients.config.
+</p>
+
+<p>
+    {@link net.i2p.i2pcontrol.HostCheckHandler} rejects a request whose Host header is not
+    configured, blocking DNS rebinding against all the webapps it wraps.
+    {@link net.i2p.i2pcontrol.I2PControlVersion} records the API versions this build accepts.
+</p>
+
+<p>
+    Not here: the request dispatcher and the method handlers are in net.i2p.i2pcontrol.servlets and
+    net.i2p.i2pcontrol.servlets.jsonrpc2handlers, the password store and auth tokens in
+    net.i2p.i2pcontrol.security, and the persisted settings in
+    net.i2p.i2pcontrol.servlets.configuration. This is server-side code for the router, not an API
+    for I2P clients.
 </p>
 </body>
 </html>

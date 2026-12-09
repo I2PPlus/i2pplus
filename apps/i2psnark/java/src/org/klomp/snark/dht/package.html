@@ -1,15 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>BitTorrent DHT peer discovery</title>
+    <title>BitTorrent DHT over I2P datagrams</title>
 </head>
 <body>
 <p>
-    BitTorrent distributed hash table (DHT) implementation following the Mainline protocol, for trackerless peer discovery.
+    Trackerless peer discovery for I2PSnark: a Kademlia DHT node and an
+    embedded tracker that speak the Mainline BEP 5 KRPC protocol over
+    I2P datagrams, with peers named by destination hash rather than
+    address and port.
 </p>
 
 <p>
-    See also: <a href="https://www.bittorrent.org/beps/bep_0005.html">BEP 5 (DHT)</a> &bull; <a href="https://www.bittorrent.org/beps/bep_0033.html">BEP 33 (scrape bloom filters)</a>.
+    KRPC is the node. It keeps its routing table in DHTNodes, ordered by
+    the XOR distance comparator NodeInfoComparator and trimmed by
+    KBTrimmer, and runs ping, find_node, get_peers and announce_peer with
+    tokens from Token. DHTTracker holds the peers announced for each
+    InfoHash in Torrents and Peers, and answers get_peers with a BEP 33
+    BloomFilter swarm-size estimate. TorrentKRPC gives a per-torrent
+    destination its own node id, ports and tokens while sharing the
+    routing table; PersistDHT stores the node list between runs.
+</p>
+
+<p>
+    Only I2PSnark calls this, from {@link org.klomp.snark.I2PSnarkUtil}
+    and {@link org.klomp.snark.TorrentDest}. The torrent engine, and the
+    UDP tracker client that shares DatagramSender with this package, are
+    in {@link org.klomp.snark}.
 </p>
 </body>
 </html>

@@ -5,7 +5,26 @@
 </head>
 <body>
 <p>
-    Simplified fake implementations of router interfaces (comm system and friends) for testing and embedded builds. Testing only.
+    Stand-ins for the router's subsystem interfaces, so a router can run with
+    parts of its real machinery switched off. One facade each for the client
+    manager, network database, network database segmentor, peer manager and
+    tunnel manager; each keeps just enough state to answer calls without
+    touching the network or the disk.
+</p>
+
+<p>
+    {@link net.i2p.router.RouterContext} swaps one in when the matching
+    <code>i2p.dummy*</code> property is set.
+    {@link net.i2p.router.dummy.VMCommSystem} is the transport stand-in,
+    selected by <code>i2p.vmCommSystem</code>: it carries messages between
+    contexts in the same JVM through a singleton, advertises no router
+    addresses, and cannot reach anything outside that JVM.
+</p>
+
+<p>
+    For unit tests and for {@link net.i2p.router.MultiRouter}, which starts
+    several contexts at once. None of these is a working implementation of
+    anything, and none is a stable API or for use by apps, clients or plugins.
 </p>
 </body>
 </html>

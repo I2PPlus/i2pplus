@@ -5,10 +5,28 @@
 </head>
 <body>
 <p>
-    Router time synchronization: peer-based clock sync (RouterTimestamper) and an NTP client with time zone support. Not for use by apps, clients or plugins.
+    Keeps this router's clock near everyone else's, because peer profiles,
+    RouterInfo timestamps and the DHT all compare times.
+    {@link net.i2p.router.time.RouterTimestamper} queries NTP servers over
+    SNTP on UDP port 123 and reports an offset to its listeners;
+    {@link net.i2p.router.RouterClock} applies it and refuses a change that
+    would increase peer clock skew.
 </p>
+
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc2030">RFC 2030 (SNTP)</a>.
+    The server list is built from the country GeoIP last resolved this router
+    to, so a router asks a nearby pool first, and
+    {@link net.i2p.router.time.Zones} maps country codes to continent pool
+    names for that. The offset calculation follows
+    <a href="https://datatracker.ietf.org/doc/html/rfc2030">RFC 2030</a> and
+    lives in {@link net.i2p.router.time.NtpClient}, with
+    {@link net.i2p.router.time.NtpMessage} encoding the packet.
+</p>
+
+<p>
+    Not for use by apps, clients or plugins. The client-facing side is
+    {@link net.i2p.util.Clock} in <code>core.jar</code>, whose
+    {@link net.i2p.time.Timestamper} is a stub that defers to this package.
 </p>
 </body>
 </html>

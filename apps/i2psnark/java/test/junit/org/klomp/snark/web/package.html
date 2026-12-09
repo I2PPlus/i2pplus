@@ -1,32 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>I2PSnark web tests</title>
+    <title>I2PSnark web interface tests</title>
 </head>
 <body>
 <p>
-    The console servlet's decisions, extracted from the servlet as pure statics
-    so they can be tested without a router. The renderers: the torrent-list
-    header helpers, the list-page decision helpers, the two per-row render
-    helpers (including the suffix icon, which used to be found by scanning
-    every registered suffix), the single-file listing's row link, and the
-    status classifier whose branch order mirrors the historical cascade.
-    {@code StreamingEquivalenceTest} is the golden-equivalence harness: it
-    boots a real servlet through its production {@code init()} against a temp
-    I2P base and proves the streamed rendering matches the buffered one.
+    The console servlet's decisions, lifted out of <code>I2PSnarkServlet</code>
+    as pure statics so they test with no router. Rendering:
+    <code>AppendSnarkHeaderHelpersTest</code>, <code>GetListHTMLHelpersTest</code>,
+    <code>RenderCellHelperTest</code>, <code>RenderFileRowTest</code>,
+    <code>SingleFileListingTest</code> and <code>StatusKindClassifierTest</code>,
+    whose branch order mirrors the historical cascade.
+    <code>StreamingEquivalenceTest</code> boots the servlet through its real
+    <code>init()</code> against a temp I2P base and proves the streamed page
+    byte-identical to the buffered one.
 </p>
 
 <p>
-    The validators, one per form: appending a peer row, displaying comments,
-    creating a torrent, saving a torrent edit. The request layer: the path
-    classifiers that route a GET or POST, the fetch-and-add state derivation,
-    the complete-file lookup, and the action tokens - minted and checked by
-    minimal unique prefix. The escaping: the JavaScript string escaper, the
-    urlify-and-quote pair (only the href was HTML-escaped), and the language
-    tag sanitiser. Plus the Bridge extension's version helpers and
-    {@code TrackerDisplayTest}, which pins the per-host tracker pills and their
-    transport badges. Run by <code>ant test</code> in
-    <code>apps/i2psnark/java</code>.
+    Forms and requests: one validator test per form -
+    <code>AppendPeerRowValidatorTest</code>,
+    <code>DisplayCommentsValidatorTest</code>,
+    <code>HandleCreateValidatorTest</code>,
+    <code>SaveTorrentEditValidatorTest</code> - the path classifiers in
+    <code>DoGetAndPostRoutingTest</code>, the state carried between list links
+    in <code>TorrentListQueryTest</code>, the add-torrent prefill,
+    fetch-and-add state, the complete-file lookup and
+    <code>ActionTokensTest</code>. Escaping and serving:
+    <code>EscapeJSStringTest</code>, <code>JSConstEscapingTest</code>,
+    <code>UrlifyQuoteTest</code>, <code>SanitizeLangTest</code>,
+    <code>RangeResponseTest</code>, <code>DownloadedFileIsolationTest</code>,
+    <code>TextFileExtensionTest</code>, <code>PrettyAnnounceTest</code>,
+    <code>TrackerDisplayTest</code> and <code>BridgeVersionTest</code>.
+</p>
+
+<p>
+    Not part of the shipped application. <code>ant test</code> in
+    <code>apps/i2psnark/java</code> runs them.
 </p>
 </body>
 </html>

@@ -1,11 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>ML-KEM interfaces</title>
+    <title>KEM parameter interface</title>
 </head>
 <body>
 <p>
-    Interfaces and parameter base classes for the bundled Bouncy Castle post-quantum KEM primitives (ML-KEM). Not for use by apps, clients or plugins.
+    One interface, {@link org.bouncycastle.pqc.crypto.KEMParameters}, marking a class as the
+    parameter set of a key encapsulation mechanism. It extends
+    {@link org.bouncycastle.crypto.CipherParameters} and adds no methods, so an implementation only
+    has to carry whatever its KEM reads.
+</p>
+
+<p>
+    {@link org.bouncycastle.pqc.crypto.mlkem.MLKEMParameters} implements it and holds the three
+    ML-KEM security levels; the object an encapsulation returns,
+    {@link org.bouncycastle.pqc.crypto.util.SecretWithEncapsulationImpl}, is in the util subpackage.
+</p>
+
+<p>
+    Part of the bundled Bouncy Castle copy, not I2P API, and not for use by apps, clients or
+    plugins.
 </p>
 </body>
 </html>

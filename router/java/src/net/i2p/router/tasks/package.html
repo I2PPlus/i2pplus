@@ -5,7 +5,30 @@
 </head>
 <body>
 <p>
-    Periodic maintenance jobs: stats coalescing, cryptographic algorithm checks, liveliness marking, out-of-memory handling, thread dumps, the watchdog, graceful shutdown and soft restart, update installation, republishing and config reloading. Not for use by apps, clients or plugins.
+    The recurring jobs that look after this router process rather than doing
+    I2P's work. They run on the router's timers and job queue, and they are
+    what keeps a long-running router from quietly wedging itself.
+</p>
+
+<p>
+    {@link net.i2p.router.tasks.RouterWatchdog} watches for a wedged job queue
+    or an unresponsive client manager and takes recovery action.
+    {@link net.i2p.router.tasks.GracefulShutdown} and
+    {@link net.i2p.router.tasks.Restarter} carry out a shutdown or a soft
+    restart, {@link net.i2p.router.tasks.Spinner} holds the JVM open until
+    cleanup finishes, {@link net.i2p.router.tasks.ShutdownHook} is the failsafe
+    if the JVM exits another way, and
+    {@link net.i2p.router.tasks.OOMListener} does the same on out-of-memory.
+</p>
+
+<p>
+    The periodic ones: {@link net.i2p.router.tasks.CoalesceStatsEvent} folds
+    component counters into the statistics the console reads,
+    {@link net.i2p.router.tasks.Republish} re-publishes our RouterInfo,
+    {@link net.i2p.router.tasks.ReadConfigJob} re-reads the config file so
+    external edits take effect, {@link net.i2p.router.tasks.InstallUpdate}
+    applies an update archive, and {@link net.i2p.router.tasks.CryptoChecker}
+    reports missing algorithms. Not for use by apps, clients or plugins.
 </p>
 </body>
 </html>

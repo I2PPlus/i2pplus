@@ -5,13 +5,28 @@
 </head>
 <body>
 <p>
-    Reads MaxMind GeoLite2 database files.
+    The reader I2P uses for the GeoLite2 country database,
+    <code>GeoLite2-Country.mmdb</code> in the router's <code>geoip</code>
+    directory. The country code it returns decides whether this router and a
+    given peer are in a strict country, which in turn gates floodfill
+    selection, peer promotion and which routers go into a reseed bundle.
 </p>
 
 <p>
-    From <a href="https://github.com/maxmind/GeoIP2-java">GeoIP2-java 2.12.0</a> (2018-04-11),
-    containing only the DatabaseReader class, heavily modified to drop the
-    com.fasterxml.jackson.databind dependency and use POJOs instead.
+    {@link com.maxmind.geoip2.DatabaseReader} is built through its nested
+    <code>Builder</code>, then answers <code>country()</code> for one address
+    or writes out every address of one country with
+    <code>countryToIP()</code>. The tree walk and the decoding are done by
+    {@link com.maxmind.db.Reader} in the sibling package, which also serves
+    the ASN database directly.
+</p>
+
+<p>
+    A trimmed copy of
+    <a href="https://github.com/maxmind/GeoIP2-java">GeoIP2-java</a>: only
+    this one class is kept, the upstream response and record model classes are
+    gone, and the Jackson binding was replaced with plain maps. Third-party
+    code, not I2P API.
 </p>
 </body>
 </html>

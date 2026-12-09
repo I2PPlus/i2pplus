@@ -1,19 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>ZXing barcode core subset</title>
+    <title>ZXing QR code writer subset</title>
 </head>
 <body>
 <p>
-    QR-code encoding subset: the writer, its encoder, the supporting decoder
-    data classes, and bit matrices. No readers or detectors are included.
-    Used by {@link net.i2p.imagegen} for QR code generation; apps, clients and
-    plugins should consume those HTTP endpoints rather than these classes.
+    A trimmed copy of the <a href="https://github.com/zxing/zxing">zxing</a>
+    barcode library, holding only what is needed to write a QR code. The
+    copy is built by apps/imagegen/zxing/build.xml into zxing.jar.
 </p>
 
 <p>
-    See also: <a href="https://github.com/zxing/zxing">zxing</a>, from which
-    this subset is taken.
+    The root package is the small API the writer is built on:
+    {@link com.google.zxing.Writer}, the interface a barcode writer
+    implements, {@link com.google.zxing.BarcodeFormat},
+    {@link com.google.zxing.EncodeHintType} for the optional encoder
+    settings such as margin and error-correction level, and
+    {@link com.google.zxing.WriterException}. The bit structures are in
+    {@link com.google.zxing.common} and the QR writer in
+    {@link com.google.zxing.qrcode}.
+</p>
+
+<p>
+    Nothing decodes: there are no readers, detectors or binarizers, and
+    only the QR writer exists even though BarcodeFormat still lists
+    Aztec, Data Matrix, PDF417 and the 1-D formats. I2P's own code is
+    {@link net.i2p.imagegen}; apps, clients and plugins should use the
+    imagegen HTTP endpoints rather than these classes.
 </p>
 </body>
 </html>

@@ -1,15 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Bundled post-quantum parent package</title>
+    <title>Bundled post-quantum cryptography</title>
 </head>
 <body>
 <p>
-    Parent package for the bundled Bouncy Castle post-quantum primitives; contains no classes of its own. Not for use by apps, clients or plugins.
+    The root of the post-quantum code bundled with the router. It declares no classes of its own:
+    the key-encapsulation parameter interface is in {@link org.bouncycastle.pqc.crypto}, the ML-KEM
+    implementation in {@link org.bouncycastle.pqc.crypto.mlkem}, and the encapsulation result holder
+    in {@link org.bouncycastle.pqc.crypto.util}.
 </p>
 
 <p>
-    See also: <a href="https://www.bouncycastle.org/">Bouncy Castle</a>.
+    This is a trimmed copy of upstream Bouncy Castle, reduced by cutting dependencies, and it is not
+    I2P API. The supporting {@code org.bouncycastle.crypto} and {@code org.bouncycastle.util}
+    classes it needs are vendored beside it in the same jar.
+</p>
+
+<p>
+    Router internals reach it through {@link net.i2p.router.crypto.pqc.MLKEM}; apps, clients and
+    plugins should not call these classes at all.
 </p>
 </body>
 </html>

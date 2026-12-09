@@ -1,19 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>M-Lab Network Diagnostic Tool</title>
+    <title>NDT speed test client</title>
 </head>
 <body>
 <p>
-    Web100 Network Diagnostic Tool applet behind the router console speed test.
+    The NDT client behind the router console's speed test. It connects to an M-Lab server, runs a
+    download and an upload test, and reads back the TCP state the server reports — round-trip time,
+    retransmits, receive window — plus a diagnosis of what limits the link.
+    {@link edu.internet2.ndt.Tcpbw100} drives the run and exposes each result through getters;
+    {@link edu.internet2.ndt.Protocol} and {@link edu.internet2.ndt.Message} do the wire work.
 </p>
 
 <p>
-    From <a href="https://github.com/ndt-project/ndt/releases">M-Lab NDT 3.7.0.2</a> (2015-05-20).
+    Vendored third-party code, not an I2P API. Upstream is the Web100 Network Diagnostic Tool,
+    copyrighted by the University of Chicago under its own licence; the client announces protocol
+    version v3.7.0. I2P reaches it only through com.vuze.plugins.mlab.MLabRunner.
 </p>
 
 <p>
-    See also: <a href="https://www.measurementlab.net/tests/ndt/">Measurement Lab NDT</a>.
+    A trimmed applet: the Swing it was written against is replaced by the stand-ins in
+    com.vuze.plugins.mlab.tools.ndt.swingemu, so {@link edu.internet2.ndt.StatusPanel} keeps only
+    its stop flag and draws nothing. Its strings come from the Tcpbw100_msgs bundles in the locale
+    subpackage.
 </p>
 </body>
 </html>

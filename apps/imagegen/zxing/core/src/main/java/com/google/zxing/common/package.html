@@ -1,17 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Bit arrays and matrices</title>
+    <title>ZXing bit arrays and matrices</title>
 </head>
 <body>
 <p>
-    Bit-level data structures shared by the QR encoder: a packed bit array, a
-    2D bit matrix holding a rendered symbol, and the extended channel
-    interpretation character-set table.
+    The bit-level structures the QR writer works in:
+    {@link com.google.zxing.common.BitArray}, a bit list packed into ints;
+    {@link com.google.zxing.common.BitMatrix}, the row-major 2-D matrix a
+    symbol is rendered into and the value a {@code Writer.encode()} call
+    answers with; and {@link com.google.zxing.common.CharacterSetECI}, the
+    ISO 18004 extended channel interpretation table mapping an ECI value
+    to a character set.
 </p>
 
 <p>
-    See also: <a href="https://github.com/zxing/zxing">zxing</a>.
+    Vendored zxing, not I2P API. Only these three classes are kept from
+    upstream's common package: the binarizers, the bit source, the grid
+    samplers and the perspective-transform math a reader needs are all
+    absent, because this copy never reads a barcode. The Reed-Solomon
+    arithmetic the encoder uses is in the reedsolomon subpackage.
 </p>
 </body>
 </html>

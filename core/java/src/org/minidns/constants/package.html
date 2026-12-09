@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>DNS constants</title>
+    <title>DNSSEC algorithm constants</title>
 </head>
 <body>
 <p>
-    DNS record type, class and opcode constants, from the MiniDNS 1.0.0 core subset bundled in core (see {@link org.minidns}).
+    The numeric DNSSEC constants the MiniDNS record classes need when they decode a signature
+    or a digest field off the wire, so those bytes are named in one place rather than scattered
+    as magic numbers. Part of the MiniDNS subset bundled in core (see {@link org.minidns}).
+</p>
+
+<p>
+    {@link org.minidns.constants.DnssecConstants} holds two enums, SignatureAlgorithm and
+    DigestAlgorithm, each carrying the number registered for it on the wire, plus a forByte()
+    lookup returning null for a number that is not registered. RRSIG and DNSKEY use the
+    signature algorithms; DS, DLV and DelegatingDnssecRR use the digest algorithms.
+</p>
+
+<p>
+    Nothing else lives here: the record type, class, opcode and response-code constants are
+    nested enums of {@link org.minidns.record.Record} and
+    {@link org.minidns.dnsmessage.DnsMessage}, and no cryptographic code is bundled, only the
+    numbers. This is vendored MiniDNS code, not I2P API.
 </p>
 </body>
 </html>

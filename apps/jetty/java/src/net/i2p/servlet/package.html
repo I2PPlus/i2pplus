@@ -1,11 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Shared servlet glue for webapps</title>
+    <title>Servlet glue for I2P webapps</title>
 </head>
 <body>
 <p>
-    Servlet glue classes shared across I2P webapps, originally from susimail: error and default servlets, request wrapping and webapp provider configuration.
+    Servlet-level glue shared by the I2P webapps over the embedded Jetty server.
+    {@link net.i2p.servlet.ErrorServlet} renders the 403, 404 and 500 pages the console shows;
+    {@link net.i2p.servlet.I2PDefaultServlet} serves static files and directory listings with the
+    timestamp's locale fixed so it does not leak;
+    {@link net.i2p.servlet.I2PErrorPageErrorHandler} chooses an error response's content type from
+    the client's headers in a single pass.
+</p>
+
+<p>
+    {@link net.i2p.servlet.RequestWrapper} adds multipart-aware access to a form's parameters and
+    files on top of the container's own parsing, and
+    {@link net.i2p.servlet.WebAppProviderConfiguration} supplies the InstanceManager a deployed
+    webapp asks for. The header and scripting guards are in net.i2p.servlet.filters.
+</p>
+
+<p>
+    This is not the web server itself: the Jetty bootstrap, connectors and request logging are in
+    net.i2p.jetty, and the container classes come from the Jetty and javax.servlet jars.
+    ErrorServlet uses console resources, so it suits the console and local plugins, not eepsites or
+    remote plugins.
 </p>
 </body>
 </html>

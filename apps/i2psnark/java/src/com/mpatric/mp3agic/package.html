@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>MP3 and ID3 tag library</title>
+    <title>mp3agic MP3 and ID3 tag library</title>
 </head>
 <body>
 <p>
-    MP3 and ID3 tag library from <a href="https://github.com/mpatric/mp3agic">mp3agic</a>, used by I2PSnark to read audio metadata. Not for use by apps, clients or plugins.
+    A vendored copy of the upstream <a href="https://github.com/mpatric/mp3agic">mp3agic</a>
+    library, kept in this tree and compiled into i2psnark.jar. It is
+    third-party code, not I2P API, it is left out of the published
+    javadoc, and nothing outside I2PSnark uses it.
+</p>
+
+<p>
+    Mp3File parses an MP3: MPEG frame count and offsets, length, bitrate,
+    VBR state and the Xing frame, plus the ID3v1 tag and the ID3v2 tag,
+    the latter read through ID3v2TagFactory as ID3v22Tag, ID3v23Tag or
+    ID3v24Tag. FileWrapper, BufferTools and MpegFrame are the supporting
+    parsing, and InvalidDataException, UnsupportedTagException and
+    NoSuchTagException are what the parsers throw.
+</p>
+
+<p>
+    I2P only reads: {@link org.klomp.snark.web.Mp3Tags} takes the artist
+    and title of a completed MP3 so the torrent's file listing can show
+    them instead of the filename. The tag-writing and file-saving paths
+    are present but unused here, and changes should come from an upstream
+    release rather than local edits.
 </p>
 </body>
 </html>

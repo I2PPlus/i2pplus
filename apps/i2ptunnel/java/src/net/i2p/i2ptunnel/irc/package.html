@@ -5,7 +5,29 @@
 </head>
 <body>
 <p>
-    IRC tunnel support: DCC and CTCP handling for IRC clients using a client tunnel.
+    The IRC filtering and direct-client-to-client layer an IRC client tunnel
+    drives. Lines from a local IRC client are inspected in both directions so
+    CTCP queries and DCC chat, send, resume and accept requests carry I2P
+    addresses rather than the local ones the client writes.
+</p>
+
+<p>
+    {@link IrcInboundFilter} and {@link IrcOutboundFilter} are the two threads
+    on one session's socket and apply the line filters in
+    {@link IRCFilter}; {@link IrcSession} is the bookkeeping they share, so
+    only the filter that notices a break first reports a reason.
+    {@link DCCHelper} is the interface the IRC tunnel implements to open DCC
+    tunnels: {@link I2PTunnelDCCServer} answers on registered ports, once per
+    port, {@link I2PTunnelDCCClient} dials out, and {@link DCCClientManager}
+    starts, tracks and expires those clients.
+</p>
+
+<p>
+    The IRC tunnel itself, {@link net.i2p.i2ptunnel.I2PTunnelIRCClient}, stays
+    in the parent package. {@link EventReceiver} is the minimal
+    {@link net.i2p.util.EventDispatcher} that {@link DCCClientManager} extends.
+    Reached from the IRC tunnel and
+    {@link net.i2p.i2ptunnel.socks.I2PSOCKSIRCTunnel} only.
 </p>
 </body>
 </html>

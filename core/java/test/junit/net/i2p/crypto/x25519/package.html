@@ -5,10 +5,20 @@
 </head>
 <body>
 <p>
-    X25519 Diffie-Hellman: the shared secret two parties derive from each
-    other's key pair, checked against the published test vectors. This is the
-    primitive the session handshake's forward-secure key agreement uses. Run
-    by <code>ant test</code> in <code>core/java</code>.
+    JUnit tests for {@link net.i2p.crypto.x25519.X25519DH}, the Curve25519 Diffie-Hellman
+    wrapper that takes and returns I2P's own key and session-key types. The shared secrets are
+    checked against the RFC 7748 test vectors, including the one-iteration and
+    thousand-iteration scalar-multiplication vectors, and both directions of a pair are
+    checked to agree.
+</p>
+
+<p>
+    The rest cover what the wrapper refuses: a key of the wrong encryption type on either
+    side, and a low-order public key, which shows up as an all-zero shared secret and has to be
+    rejected here because the transports only check the top bit before running the
+    Diffie-Hellman. Only the wrapper is tested; the Curve25519 arithmetic it calls is in the
+    bundled Noise library at {@code com.southernstorm.noise.crypto}. Not part of the shipped
+    library: built and run by <code>ant test</code> in <code>core/java</code>.
 </p>
 </body>
 </html>

@@ -1,11 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>ElGamal cryptosystem</title>
+    <title>ElGamal keys and JCA integration</title>
 </head>
 <body>
 <p>
-    Implementation of the ElGamal public-key cryptosystem for I2P, copied from Bouncy Castle 1.53 and adapted for the I2P security provider. Provides the key and parameter interfaces and implementations used for the encryption layer of I2P messages.
+    Key, parameter and factory types that let I2P's ElGamal keys be used through the Java
+    Cryptography Architecture. {@link net.i2p.crypto.elgamal.ElGamalKey} and its public and private
+    subinterfaces extend the Diffie-Hellman key interfaces, since I2P's ElGamal runs on the same
+    prime-and-generator group.
+</p>
+
+<p>
+    {@link net.i2p.crypto.elgamal.KeyFactory} and {@link net.i2p.crypto.elgamal.KeyPairGenerator}
+    are the JCA services registered by {@link net.i2p.crypto.provider.I2PProvider}; concrete key
+    objects live in {@link net.i2p.crypto.elgamal.impl} and the plain value-and-parameter holders
+    they are built from in {@link net.i2p.crypto.elgamal.spec}. Only the fixed 2048-bit group held
+    in {@link net.i2p.crypto.CryptoConstants} is accepted.
+</p>
+
+<p>
+    The code is derived from Bouncy Castle, as recorded in the project's license notes; the spec
+    classes are copies of BC's JCA spec classes and cannot be handed to the real BC provider. The
+    encryption math itself is in {@link net.i2p.crypto.ElGamalEngine}, which works on raw big
+    integers.
 </p>
 </body>
 </html>

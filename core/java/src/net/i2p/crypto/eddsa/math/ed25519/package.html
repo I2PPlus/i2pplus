@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Optimized Ed25519 field math</title>
+    <title>Optimized Ed25519 field arithmetic</title>
 </head>
 <body>
 <p>
-    Optimized mathematical implementation for Ed25519 using Radix 2^51 field representation for performance on 64-bit processors. Used by default for Ed25519 operations; for other curves see the bigint implementation.
+    The fast implementation of the EdDSA math abstractions for the one field 2^255-19.
+    {@link net.i2p.crypto.eddsa.math.ed25519.Ed25519FieldElement} keeps an element as ten 32-bit
+    limbs in a radix-2^51 representation, so products are formed in longs and no general-purpose big
+    integer is touched; {@link net.i2p.crypto.eddsa.math.ed25519.Ed25519LittleEndianEncoding}
+    reduces mod p and converts to and from the 32-byte form.
+</p>
+
+<p>
+    {@link net.i2p.crypto.eddsa.math.ed25519.Ed25519ScalarOps} reduces a 64-byte scalar mod the
+    group order and offers a fused multiply-add, again with limbs rather than big integers.
+    {@link net.i2p.crypto.eddsa.spec.EdDSANamedCurveTable} wires these into the Ed25519
+    specification, so they are what EdDSA signatures actually run on.
+</p>
+
+<p>
+    Hard-wired to this field: the limb count and the reduction constants are specific to it. For any
+    other curve use {@link net.i2p.crypto.eddsa.math.bigint}.
 </p>
 </body>
 </html>

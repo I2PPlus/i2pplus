@@ -5,7 +5,23 @@
 </head>
 <body>
 <p>
-    EDNS(0) option structures (RFC 6891), from the MiniDNS 1.0.0 core subset (see {@link org.minidns}).
+    MiniDNS's EDNS(0) support, bundled in core as part of the MiniDNS subset (see
+    {@link org.minidns}). EDNS is how a DNS message carries a larger UDP payload size, a wider
+    response code, and extra options.
+</p>
+
+<p>
+    {@link org.minidns.edns.Edns} wraps the OPT pseudo-record: it reads the payload size,
+    extended response code, version and flags from the record's class and TTL fields, and
+    rebuilds the record with asRecord(). Edns.fromRecord() recognizes an OPT record in a
+    message, a nested Builder builds one from scratch, and {@link org.minidns.edns.EdnsOption}
+    is the base of the options in the variable part.
+</p>
+
+<p>
+    Only the name server identifier option has a parser ({@link org.minidns.edns.Nsid}); every
+    other option code resolves to UnknownEdnsOption and is kept as opaque bytes, so there is no
+    client subnet, cookie or keepalive support. This is vendored MiniDNS code, not I2P API.
 </p>
 </body>
 </html>

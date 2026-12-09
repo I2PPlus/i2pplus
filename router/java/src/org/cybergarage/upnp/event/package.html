@@ -5,7 +5,28 @@
 </head>
 <body>
 <p>
-    UPnP GENA eventing of the Cybergarage stack.
+    GENA eventing in the vendored CyberGarage UPnP framework (Satoshi Konno, 2002-2003):
+    subscribing to a service's state variables and receiving the property changes. The
+    router subscribes to a gateway so it notices a change in its connection state or port
+    mappings, and implements {@link org.cybergarage.upnp.event.EventListener} for the
+    callbacks. An I2P change guards a notification whose envelope failed to parse.
+</p>
+
+<p>
+    {@link org.cybergarage.upnp.event.SubscriptionRequest} and
+    {@link org.cybergarage.upnp.event.SubscriptionResponse} carry SUBSCRIBE and UNSUBSCRIBE
+    over HTTP; {@link org.cybergarage.upnp.event.NotifyRequest} carries the changed values
+    as {@link org.cybergarage.upnp.event.Property} entries in a
+    {@link org.cybergarage.upnp.event.PropertyList}.
+    {@link org.cybergarage.upnp.event.Subscriber} and
+    {@link org.cybergarage.upnp.event.SubscriberList} track the subscriptions held on a
+    served device, and {@link org.cybergarage.upnp.event.Subscription} holds the timeout
+    and method constants.
+</p>
+
+<p>
+    The rest is plumbing for the framework's own device and control-point classes: not I2P
+    API, and not meant for apps, clients or plugins.
 </p>
 </body>
 </html>

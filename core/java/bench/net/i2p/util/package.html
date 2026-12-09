@@ -5,10 +5,20 @@
 </head>
 <body>
 <p>
-    JMH benchmark of {@code modPow} and {@code modInverse} on
-    {@link net.i2p.util.NativeBigInteger}, the jbigi-backed big integer, over
-    the ElGamal group constants. Built by <code>ant bench</code>; the router
-    does not use anything here.
+    JMH benchmarks of {@link net.i2p.util.NativeBigInteger}, the big integer that calls the
+    jbigi native library for the modular operations that dominate asymmetric crypto here. One
+    benchmark times {@code modPow} of I2P's ElGamal generator raised to a random exponent
+    modulo the ElGamal prime; the other times {@code modInverse} of a random value against
+    that same prime, with the operand re-randomised every iteration.
+</p>
+
+<p>
+    Both run in average time, reported in microseconds, with one fork. The <code>bench</code>
+    ant target builds jbigi first, compiles this tree into <code>i2p-benchmarks.jar</code> and
+    hands it to the JMH runner, so the numbers describe the native path rather than the pure
+    Java fallback. Nothing here is shipped or used by the router. The AES, ElGamal and SHA-256
+    benchmarks sit in {@code net.i2p.crypto}, the Ed25519 ones in its {@code eddsa.math}
+    subpackage.
 </p>
 </body>
 </html>

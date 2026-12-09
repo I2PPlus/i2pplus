@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>StreamR adaptive-rate streaming</title>
+    <title>StreamR one-to-many datagram streaming</title>
 </head>
 <body>
 <p>
-    StreamR adaptive-rate streaming tunnel: streams audio and video over a single I2P tunnel, adapting the encoder rate to the measured tunnel bandwidth.
+    The StreamR tunnel type: one I2P destination feeds datagrams to many
+    listeners, so a single broadcaster carries a feed over I2P. Both ends are
+    datagram tunnels, so the payload arrives whole.
+</p>
+
+<p>
+    {@link StreamrProducer} is the server end: it reads datagrams from one
+    local UDP port and sends them out as raw I2P datagrams.
+    {@link StreamrConsumer} is the client end, subscribing to one I2P
+    destination and handing what arrives to a configured local host and port.
+    On the producer {@link MultiSource} copies each datagram to each
+    registered listener and {@link Subscriber} reads control bytes as subscribe
+    or unsubscribe, dropping a subscription not renewed within a minute;
+    {@link Pinger} sends those renewals.
+</p>
+
+<p>
+    Both ends extend the bases in {@link net.i2p.i2ptunnel.udpTunnel} and move
+    datagrams with the sources and sinks of {@link net.i2p.i2ptunnel.udp}. No
+    encoder and no rate adaptation live here. Started as the streamrclient and
+    streamrserver tunnel types.
 </p>
 </body>
 </html>

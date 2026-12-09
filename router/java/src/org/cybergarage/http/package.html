@@ -1,11 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Cybergarage HTTP server and client</title>
+    <title>CyberGarage HTTP server and client</title>
 </head>
 <body>
 <p>
-    Minimal HTTP server and client used by the Cybergarage UPnP stack.
+    The HTTP layer of the CyberGarage UPnP framework (CyberHTTP, Satoshi Konno,
+    2002-2004), vendored with that stack. I2P uses it only to carry UPnP control, event
+    and description traffic. The copy is patched for I2P: socket timeouts short enough
+    that a vanished gateway cannot hang a console page, and an option to bind a request
+    to one local address.
+</p>
+
+<p>
+    {@link org.cybergarage.http.HTTPPacket} is the base of
+    {@link org.cybergarage.http.HTTPRequest} and
+    {@link org.cybergarage.http.HTTPResponse}, with
+    {@link org.cybergarage.http.HTTPHeader} and {@link org.cybergarage.http.ParameterList}
+    for the fields; {@link org.cybergarage.http.HTTPServer} accepts a connection on
+    {@link org.cybergarage.http.HTTPSocket} and hands it to an
+    {@link org.cybergarage.http.HTTPServerThread}, while
+    {@link org.cybergarage.http.HTTPServerList} opens one server per local address.
+</p>
+
+<p>
+    The request class doubles as a small client, used by the framework to post actions and
+    fetch descriptions. Nothing here is I2P API: it serves the UPnP subpackages and the
+    router's port-forwarding code, and no app, client or plugin should call it.
 </p>
 </body>
 </html>

@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Time synchronization interface</title>
+    <title>Time interface and build date</title>
 </head>
 <body>
 <p>
-    Time synchronization interface (Timestamper) and the build timestamp. The router's implementation, including the NTP client, is in {@link net.i2p.router.time}.
+    Two small pieces that let code outside the router deal with time without a router context:
+    the timestamper type that {@link net.i2p.util.Clock} hands back, and the build date of
+    {@code i2p.jar}, used as a bound on what the clock could plausibly read.
+</p>
+
+<p>
+    {@link net.i2p.time.Timestamper} is a shim - every method is a no-op, kept so applications
+    compiled against older libraries still link. Its {@code UpdateListener} interface is what a
+    real timestamper calls to report the corrected time and its stratum.
+    {@link net.i2p.time.BuildTime} reads the {@code Build-Date} attribute from the jar manifest
+    and reports the earliest and latest epoch values that could still be genuine.
+</p>
+
+<p>
+    The synchronization itself is elsewhere: querying peers, the NTP client and the clock offset
+    are in {@link net.i2p.router.time}. {@code BuildTime} is not maintained as a public API and
+    is not for plugins or applications.
 </p>
 </body>
 </html>

@@ -1,11 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>DOM/XML node wrapper</title>
+    <title>CyberGarage XML node model</title>
 </head>
 <body>
 <p>
-    Small DOM/XML node wrapper used by the Cybergarage stack.
+    The XML tree model of the CyberGarage UPnP framework (CyberXML, Satoshi Konno,
+    2002-2003), vendored with that stack. I2P reads every UPnP device description and SOAP
+    body through it, and the router console's news subsystem reuses the same node classes.
+    The copy is patched: {@link org.cybergarage.xml.Parser} refuses a non-HTTP location and
+    any host that resolves to a publicly routable address, and gives a description fetch a
+    two-second connect and one-second read timeout.
+</p>
+
+<p>
+    {@link org.cybergarage.xml.Node} is the node, with {@link org.cybergarage.xml.NodeList}
+    and {@link org.cybergarage.xml.Attribute} beside it; {@link org.cybergarage.xml.Parser}
+    is the abstract parser holding those fetch rules,
+    {@link org.cybergarage.xml.parser.JaxpParser} is the implementation that gets loaded,
+    {@link org.cybergarage.xml.XML} escapes text on the way out, and a failed parse is a
+    {@link org.cybergarage.xml.ParserException}.
+</p>
+
+<p>
+    This is the framework's own lightweight model, not a DOM library for I2P code in
+    general. Nothing here is I2P API: no app, client or plugin should call it.
 </p>
 </body>
 </html>

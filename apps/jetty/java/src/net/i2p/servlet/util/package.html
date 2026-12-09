@@ -1,11 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>JSP precompilation and servlet utilities</title>
+    <title>Shared servlet helpers</title>
 </head>
 <body>
 <p>
-    Utilities for JSP precompilation (JspC) and servlet I/O shared across I2P webapps.
+    Small helpers the I2P webapps share, consolidated so the per-app copies stop drifting apart.
+    {@link net.i2p.servlet.util.ServletUtil} classifies a user-agent string as a small, text or
+    mobile browser and produces the Content-Security-Policy nonce and the script tag that carries
+    it. {@link net.i2p.servlet.util.WriterOutputStream} presents a Writer as an OutputStream, so a
+    JSP's PrintWriter can go where bytes are wanted.
+</p>
+
+<p>
+    {@link net.i2p.servlet.util.OriginCheck} is the single Origin-header rule applied to a POST by
+    the console, the address book, SusiMail and I2PSnark: it compares the header against the Host
+    header and the scheme. A POST with no Origin header is left to the nonce and password checks
+    behind it.
+</p>
+
+<p>
+    {@link net.i2p.servlet.util.JspC} is different: a build-time main that calls the Jasper JSP
+    compiler reflectively and then exits, letting the build precompile JSPs without that API on the
+    compile classpath. It is not in the runtime jars.
 </p>
 </body>
 </html>

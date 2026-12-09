@@ -1,11 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>JCA provider for EdDSA</title>
+    <title>I2P JCA provider</title>
 </head>
 <body>
 <p>
-    Java Security (JCA) Provider registering I2P's EdDSA signature algorithm with the standard Java security APIs. Needed only for runtime registration via Security.addProvider(new I2PProvider()); once registered, algorithms are accessible through java.security.Signature and related classes.
+    One class, {@link net.i2p.crypto.provider.I2PProvider}, a {@link java.security.Provider} that
+    maps algorithm names onto I2P's own implementations: SHA-1 as a message digest, EdDSA key
+    factories, key pair generators and SHA512withEdDSA signatures, and ElGamal key factories,
+    generators and SHA256withElGamal signatures. OID aliases are registered beside the names so that
+    certificates and keytool accept the same algorithms.
+</p>
+
+<p>
+    {@code addProvider()} installs it, and does so ahead of Bouncy Castle when BC is present,
+    because I2P's ElGamal keys are not necessarily interchangeable with BC's. Registration is only
+    needed by code that looks an algorithm up by name through {@link java.security.Signature} or
+    {@link java.security.KeyFactory}; I2P's own crypto calls the engine classes directly.
 </p>
 </body>
 </html>

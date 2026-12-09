@@ -1,15 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Bencode tests</title>
+    <title>Bencode codec tests</title>
 </head>
 <body>
 <p>
-    One test of {@code BEncoder}: that dictionary keys are written in the
-    sorted order bencode requires. A torrent file whose keys are out of order
-    has a different SHA-1 hash, so the info hash a peer computes stops
-    matching, and this is the property that keeps it from happening. Run by
-    <code>ant test</code> in <code>apps/i2psnark/java</code>.
+    The bencode codec in <code>org.klomp.snark.bencode</code>, tested at the two
+    places a peer, a tracker or a DHT node can hurt it: a message that ends in
+    the middle of a container, and the order a dictionary's keys come out in.
+</p>
+
+<p>
+    <code>BDecoderTruncationTest</code> feeds unclosed lists and dictionaries, a
+    key cut short or left with no value, a byte string longer than the message
+    carrying it, and digits posing as a number, each under a timeout - the
+    guard against an unclosed list that decodes forever.
+    <code>BEncoderKeyOrderTest</code> pins that keys sort as raw UTF-8 bytes,
+    not Java strings, a prefix before the longer key, because
+    <code>MetaInfo</code> re-encodes the info dictionary to recompute the info
+    hash.
+</p>
+
+<p>
+    Not part of the shipped application. <code>ant test</code> in
+    <code>apps/i2psnark/java</code> runs both classes.
 </p>
 </body>
 </html>

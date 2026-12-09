@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>I2P torrent comment metadata</title>
+    <title>Torrent comments and ratings</title>
 </head>
 <body>
 <p>
-    Parsing and formatting of the I2P comment metadata stored in the comment field of torrent files, carrying the I2P destination and other per-torrent data.
+    The review metadata I2PSnark keeps about a torrent and shares with
+    peers: short text comments, the commenter's name, and a rating from
+    0 to 5.
+</p>
+
+<p>
+    Comment is one immutable comment, with the text and name truncated to
+    fixed limits and the timestamp bucketed to four hours so that the
+    same comment heard twice compares equal and collapses into one entry.
+    CommentSet is the set that enforces the count and total-text limits,
+    keeps removed comments as hidden entries so they do not come back,
+    totals the ratings, and persists the whole set gzipped through
+    save() and the File constructor.
+</p>
+
+<p>
+    Peers exchange these over the ut_comment extension, handled in
+    {@link org.klomp.snark}; {@link org.klomp.snark.SnarkManager} loads
+    and saves the file, and {@link org.klomp.snark.web} renders the
+    comments and the rating. CommentSet is not thread safe, so callers
+    hold the torrent lock.
 </p>
 </body>
 </html>

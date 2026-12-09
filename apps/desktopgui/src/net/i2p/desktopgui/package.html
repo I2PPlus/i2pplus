@@ -1,11 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Desktop GUI system-tray monitor</title>
+    <title>Desktop system-tray GUI</title>
 </head>
 <body>
 <p>
-    Desktop GUI for monitoring and controlling the router from the system tray: status display, start/stop/restart controls and console access. Started from the desktopgui.jar launcher, not clients.config.
+    Puts an I2P icon in the desktop system tray so the router can be watched and controlled without
+    a browser. {@link net.i2p.desktopgui.Main} is the entry point when router.jar is on the
+    classpath and builds an {@link net.i2p.desktopgui.InternalTrayManager} with the router's own
+    context; {@link net.i2p.desktopgui.ExternalMain} needs only i2p.jar and builds an
+    {@link net.i2p.desktopgui.ExternalTrayManager}, which can start I2P but has no in-process
+    router to query.
+</p>
+
+<p>
+    {@link net.i2p.desktopgui.TrayManager} is the shared base: it installs the icon, builds the
+    popup menu in AWT or in Swing as desktopgui.swing selects, and raises desktop notifications.
+    Both entry points give up on a headless system or when the platform tray is unsupported.
+</p>
+
+<p>
+    The shipped clients.config does not start this app; adding an entry is a manual step. Menu
+    commands live in net.i2p.desktopgui.router, translated strings in net.i2p.desktopgui.i18n.
+    This is a standalone application, not an API for clients.
 </p>
 </body>
 </html>

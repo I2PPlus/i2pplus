@@ -5,12 +5,23 @@
 </head>
 <body>
 <p>
-    Galois-field arithmetic and the Reed-Solomon encoder used by the QR
-    encoder to compute error-correction codewords.
+    The Galois-field arithmetic and Reed-Solomon encoder that produce a
+    QR code's error-correction codewords.
+    {@link com.google.zxing.common.reedsolomon.GenericGF} is one field
+    for a given primitive polynomial, and QR_CODE_FIELD_256 is the
+    constant the QR encoder picks.
+    {@link com.google.zxing.common.reedsolomon.GenericGFPoly} is an
+    immutable polynomial over such a field, and
+    {@link com.google.zxing.common.reedsolomon.ReedSolomonEncoder}
+    appends the parity bytes a block needs, found by dividing its data
+    polynomial by a generator polynomial.
 </p>
 
 <p>
-    See also: <a href="https://github.com/zxing/zxing">zxing</a>.
+    Vendored zxing, not I2P API, and only the encoding half of upstream's
+    package is here: there is no ReedSolomonDecoder, because nothing in
+    this copy reads a barcode. The one caller is
+    {@link com.google.zxing.qrcode.encoder.Encoder}.
 </p>
 </body>
 </html>

@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>SSDP discovery</title>
+    <title>UPnP SSDP discovery</title>
 </head>
 <body>
 <p>
-    SSDP discovery (multicast search and notify) of the Cybergarage stack.
+    SSDP discovery in the vendored CyberGarage UPnP framework (Satoshi Konno, 2002-2004):
+    the UDP multicast and unicast messages that find an Internet gateway on the LAN and
+    announce one. I2P uses it to search for gateways and to listen for ones that appear
+    later. Patched for I2P: the sockets bind to a chosen local address and tolerate a
+    socket closed under them.
+</p>
+
+<p>
+    {@link org.cybergarage.upnp.ssdp.HTTPUSocket} and
+    {@link org.cybergarage.upnp.ssdp.HTTPMUSocket} are the unicast and multicast sockets;
+    {@link org.cybergarage.upnp.ssdp.SSDPSearchRequest},
+    {@link org.cybergarage.upnp.ssdp.SSDPSearchResponse},
+    {@link org.cybergarage.upnp.ssdp.SSDPNotifyRequest} and
+    {@link org.cybergarage.upnp.ssdp.SSDPPacket} are the messages. Each socket-list class
+    starts one listener per local address.
+</p>
+
+<p>
+    The router drives the search-response and notify sockets directly as well as through
+    {@link org.cybergarage.upnp.ControlPoint}. None of this is I2P API; no app, client or
+    plugin should call it.
 </p>
 </body>
 </html>

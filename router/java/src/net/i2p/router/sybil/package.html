@@ -1,11 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Sybil attack analysis tools</title>
+    <title>Sybil attack analysis</title>
 </head>
 <body>
 <p>
-    Offline analysis tools for detecting Sybil attacks and malicious peer coordination by correlating peer relationships. Run manually; not part of normal router operation.
+    Sybil detection looks for clusters of routers that read as one operator with
+    many identities, created to hold a slice of the keyspace.
+    {@link net.i2p.router.sybil.Analysis} scores them; the console's Sybil page
+    ranks by that score.
+</p>
+
+<p>
+    Points come from how close two routers' published addresses are - a /32
+    pair scores higher than a /24, IPv6 prefixes count too - from how close
+    their routing keys are to ours and to each other, and from version, family
+    and reachability. A matching family subtracts, a mismatch adds heavily.
+    Past a threshold the peer is banlisted and blocklisted for a day.
+</p>
+
+<p>
+    {@link net.i2p.router.sybil.PersistSybil} writes each pass to a timestamped
+    file, so earlier runs stay viewable and the bans survive a restart. It runs
+    on its own schedule as a registered application, over floodfills only
+    unless configured otherwise. Not for use by apps, clients or plugins.
 </p>
 </body>
 </html>

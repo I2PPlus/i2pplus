@@ -5,7 +5,34 @@
 </head>
 <body>
 <p>
-    The I2PSnark web interface (i2psnark.war): servlets and helpers for torrent management, file browsing and configuration.
+    The HTML front end of I2PSnark: the torrent list, adding a torrent by
+    file, URL or magnet, creating one, browsing and downloading its
+    files, comments and ratings, DHT and tracker status, and
+    configuration. Servlets write the pages; there are no JSPs.
+</p>
+
+<p>
+    {@link org.klomp.snark.web.I2PSnarkServlet} renders everything and
+    extends {@link org.klomp.snark.web.BasicServlet}, a static-content
+    servlet cut down from Jetty's DefaultServlet so downloaded files can
+    be served from the data directory: GET and HEAD only, one byte range
+    per request, MIME types from
+    {@link org.klomp.snark.web.MimeTypes}, no directories, gzip or
+    caching.
+</p>
+
+<p>
+    Supporting classes: {@link org.klomp.snark.web.I2PSnarkConfigure}
+    renders the three /configure forms,
+    {@link org.klomp.snark.web.ActionTokens} mints short per-torrent
+    tokens for the row controls,
+    {@link org.klomp.snark.web.RedirectQuery} validates the query strings
+    the UI round-trips, {@link org.klomp.snark.web.Mp3Tags} reads ID3
+    tags for the file listing, and
+    {@link org.klomp.snark.web.BrowserApiInstaller} and
+    {@link org.klomp.snark.web.BridgeVersion} handle the browser-side
+    Bridge. The torrent engine is in {@link org.klomp.snark}, not here,
+    and only the i2psnark webapp calls it.
 </p>
 </body>
 </html>

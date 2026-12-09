@@ -5,7 +5,28 @@
 </head>
 <body>
 <p>
-    The I2PTunnel configuration web interface (i2ptunnel.war): servlets and helpers for creating and editing tunnels.
+    The request beans behind the I2PTunnel console pages under
+    <code>apps/i2ptunnel/jsp</code>: the tunnel list, the create and edit
+    forms, the wizard, the registration page and the SSL helper page. They are
+    the model those pages read and the handlers for the forms the pages post
+    back.
+</p>
+
+<p>
+    {@link IndexBean} exposes the tunnel list - count, type, name, ports,
+    status, theme - and carries out the index page's actions, including the
+    form nonce pair {@code getNextNonce()} and {@code haveNonce()}.
+    {@link EditBean} extends it for the edit and create form.
+    {@link SSLHelper} splits a quoted, space-separated argument string
+    into the arguments the SSL helper page needs.
+</p>
+
+<p>
+    Both beans carry a warning: they were moved out of the jar into
+    <code>i2ptunnel.war</code>, are not part of the I2PTunnel API, and use
+    outside the war is deprecated. The supported way to configure a tunnel from
+    code is {@link net.i2p.i2ptunnel.ui.TunnelConfig} and
+    {@link net.i2p.i2ptunnel.ui.GeneralHelper}.
 </p>
 </body>
 </html>

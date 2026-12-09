@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>SusiMail webmail webapp</title>
+    <title>SusiMail webmail application</title>
 </head>
 <body>
 <p>
-    The SusiMail webapp (mail.war): webmail interface with POP3 and SMTP clients over I2P and local caching.
+    The SusiMail webmail: one servlet, {@link i2p.susi.webmail.WebMail}, and the model and cache
+    classes it drives. It presents a POP3 mailbox as paged, sortable folders in the browser and
+    sends what the operator writes, both through servers reached over I2P.
+</p>
+
+<p>
+    {@link i2p.susi.webmail.MailCache} holds one folder's messages and asks the POP3 client for
+    what is missing, while {@link i2p.susi.webmail.PersistentMailCache} keeps them on disk,
+    gzipped and, where the account has a mailbox password, sealed.
+    {@link i2p.susi.webmail.Mail} and {@link i2p.susi.webmail.MailPart} parse a message's headers
+    and MIME structure, {@link i2p.susi.webmail.Draft} carries an unsent one,
+    {@link i2p.susi.webmail.FetchBudget} caps what a single refresh may pull down, and
+    {@link i2p.susi.webmail.LocalPassword} holds the proof re-asked before the mail settings are
+    rewritten.
+</p>
+
+<p>
+    The protocol clients and the transfer encodings are in the subpackages, so nothing here opens
+    a socket. {@link i2p.susi.webmail.Messages} is the translation layer and
+    {@link i2p.susi.webmail.Sorters} the comparators the folder headings use; only the webapp
+    calls them.
 </p>
 </body>
 </html>

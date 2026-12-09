@@ -1,11 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Bloom filter interfaces</title>
+    <title>Bloom filter for SHA-1 digests</title>
 </head>
 <body>
 <p>
-    Bloom filter interfaces and implementation from the xlattice project, used by {@link net.i2p.router.util.DecayingBloomFilter}. Not for use by apps, clients or plugins.
+    A Bloom filter over SHA-1 digests. {@link org.xlattice.crypto.filters.BloomSHA1} sets k bits per
+    digest in a filter of M bits, taking the k hash values from disjoint bit ranges of the 20-byte
+    digest, so an unset bit proves absence while a full match only suggests it.
+    {@link org.xlattice.crypto.filters.KeySelector} selects those bit and word offsets out of a key.
+</p>
+
+<p>
+    M is constrained to a power of two and the bits taken from each digest are bounded by the
+    filter's size and k, which is what fixes the false-positive rate. The router's copy widens the
+    allowed M and K and exposes unsynchronized accessors; only the locked accessors are used here.
+</p>
+
+<p>
+    BSD-licensed from the xlattice project and not I2P API.
+    {@link net.i2p.router.util.DecayingBloomFilter} is its only caller and the supported entry
+    point; apps, clients and plugins should not use these classes.
 </p>
 </body>
 </html>

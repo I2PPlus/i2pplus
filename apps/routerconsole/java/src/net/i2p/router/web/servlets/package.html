@@ -5,7 +5,24 @@
 </head>
 <body>
 <p>
-    Router console servlets packaged in routerconsole.war, for pages that require servlet features rather than JSP helpers.
+    The console URLs served by a servlet rather than by a JSP helper.
+    {@link net.i2p.router.web.servlets.LoginServlet} is mapped to /login: it checks the submitted
+    credentials against the console password manager, forwards back to the login page when something
+    is missing, and creates the session every other console page relies on.
+    {@link net.i2p.router.web.servlets.LogoutServlet} on /logout drops that session.
+</p>
+
+<p>
+    {@link net.i2p.router.web.servlets.SessionCheckServlet} on /session/check answers page polling
+    with 200 or 401 and renders nothing;
+    {@link net.i2p.router.web.servlets.CodedIconRendererServlet}, mapped to /Plugins/*, draws an
+    installed plugin's icon. Session tokens live in net.i2p.servlet.filters.SessionManager, which
+    also counts failed attempts per client address and blocks an address that fails too often.
+</p>
+
+<p>
+    The rest of the console is JSP helpers in net.i2p.router.web. These four are declared in the
+    webapp's web.xml and packaged in routerconsole.war; they are not an API for clients.
 </p>
 </body>
 </html>

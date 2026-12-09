@@ -1,15 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Curve and field definitions</title>
+    <title>EdDSA curve and field abstractions</title>
 </head>
 <body>
 <p>
-    Data structures that define curves and fields, and the mathematical operations on them.
+    The curve arithmetic shared by all EdDSA curves, written against abstractions rather than a
+    number representation. {@link net.i2p.crypto.eddsa.math.Curve} is a twisted Edwards curve over a
+    {@link net.i2p.crypto.eddsa.math.Field}, and {@link net.i2p.crypto.eddsa.math.GroupElement} a
+    point on it, carrying the addition, doubling and scalar multiplication built on those
+    coordinates.
 </p>
 
 <p>
-    Low-level implementation is in <a href="bigint/package-summary.html">bigint</a> for any curve using BigIntegers, and in <a href="ed25519/package-summary.html">ed25519</a> for Curve 25519 using Radix $2^{51}$.
+    {@link net.i2p.crypto.eddsa.math.FieldElement} and {@link net.i2p.crypto.eddsa.math.Encoding}
+    are the abstract field element and its byte form; {@link net.i2p.crypto.eddsa.math.ScalarOps}
+    covers scalars reduced mod the group order. None of these chooses how numbers are stored.
+</p>
+
+<p>
+    The concrete families plug in below: {@link net.i2p.crypto.eddsa.math.bigint} for any curve
+    using Java BigIntegers, {@link net.i2p.crypto.eddsa.math.ed25519} for the 2^255-19 field alone.
+    {@link net.i2p.crypto.eddsa.spec.EdDSANamedCurveTable} picks one for a named curve, and most
+    callers work through the specifications and the signature engine instead of these classes.
 </p>
 </body>
 </html>

@@ -5,7 +5,24 @@
 </head>
 <body>
 <p>
-    DNS message structures with wire-format parsing and serialization (no transport), from the MiniDNS 1.0.0 core subset (see {@link org.minidns}).
+    MiniDNS's DNS message object, bundled in core as part of the MiniDNS subset (see
+    {@link org.minidns}). It turns the bytes of a query or a response into objects and objects
+    back into bytes; it never sends or receives anything.
+</p>
+
+<p>
+    {@link org.minidns.dnsmessage.DnsMessage} parses a header (the id, opcode, flag bits and
+    response code) plus the question, answer, nameserver and additional sections, and writes
+    them out with toArray(), writeTo() or asDatagram(). Its nested Builder builds a message or
+    turns a received one into a response, and {@link org.minidns.dnsmessage.Question} is the
+    query entry in the question section.
+</p>
+
+<p>
+    There is no transport, retry logic, resolver or cache: the caller supplies the bytes, which
+    in this tree {@link net.i2p.util.DNSOverHTTPS} does over HTTPS. EDNS is reached through
+    getEdns() and the classes in {@link org.minidns.edns}. This is vendored MiniDNS code, not
+    I2P API.
 </p>
 </body>
 </html>

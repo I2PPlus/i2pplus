@@ -5,7 +5,28 @@
 </head>
 <body>
 <p>
-    Base classes for UDP client and server tunnels, mapping a local UDP port to an I2P tunnel through the sinks and sources in {@link net.i2p.i2ptunnel.udp}.
+    The two tunnel tasks that own one end of an I2P datagram tunnel: the client
+    end, which dials a destination, and the server end, which answers as one.
+    Each sets up the session, the keys and the I2P-side source and sink.
+</p>
+
+<p>
+    {@link I2PTunnelUDPClientBase} connects to a configured destination, reads
+    repliable and raw datagrams on every I2CP port, and sends repliable ones
+    out. {@link I2PTunnelUDPServerBase} runs its own session, expects repliable
+    datagrams on all ports and answers with raw ones. Neither touches a local
+    UDP socket: the subclass must build the
+    {@link net.i2p.i2ptunnel.udp.UDPSource} and
+    {@link net.i2p.i2ptunnel.udp.UDPSink} it needs and call
+    {@link I2PTunnelUDPClientBase#setSink}, since the UDP side is either
+    one-way or two-way.
+</p>
+
+<p>
+    That gap is why there are two classes - the local-socket shape differs per
+    tunnel type. Subclassed by
+    {@link net.i2p.i2ptunnel.socks.SOCKSUDPTunnel} and the StreamR producer and
+    consumer; the datagram objects are in {@link net.i2p.i2ptunnel.udp}.
 </p>
 </body>
 </html>

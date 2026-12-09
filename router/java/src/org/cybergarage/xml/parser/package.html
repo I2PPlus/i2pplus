@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>XML parser abstraction</title>
+    <title>CyberGarage JAXP XML parser</title>
 </head>
 <body>
 <p>
-    XML parser abstraction used by the Cybergarage xml package.
+    The one XML parser implementation the vendored CyberGarage UPnP framework (CyberXML,
+    Satoshi Konno, 2004) uses to read device descriptions and SOAP bodies; the router
+    console's news parser subclasses it for XHTML. Patched for I2P: validation is off,
+    external entities resolve to an empty body so a hostile description cannot fetch a
+    resource, and null characters are filtered out of the stream before parsing.
+</p>
+
+<p>
+    {@link org.cybergarage.xml.parser.JaxpParser} extends
+    {@link org.cybergarage.xml.Parser}: it parses a stream with the JDK's JAXP DOM parser
+    and copies the result into the framework's own {@link org.cybergarage.xml.Node} tree.
+</p>
+
+<p>
+    Upstream also had kXML2 and Xerces parsers; those are deliberately absent here, and the
+    loader in {@link org.cybergarage.upnp.UPnP} names only this class. Not I2P API, and
+    not meant for apps, clients or plugins.
 </p>
 </body>
 </html>

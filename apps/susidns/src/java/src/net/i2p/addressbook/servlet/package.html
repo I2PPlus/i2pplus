@@ -5,7 +5,24 @@
 </head>
 <body>
 <p>
-    Servlet that starts and manages the addressbook DaemonThread from the SusiDNS webapp.
+    The one servlet that starts the addressbook daemon from inside the SusiDNS webapp.
+    {@link net.i2p.addressbook.servlet.Servlet} is a wrapper, not the addressbook itself: its
+    init() loads {@link net.i2p.addressbook.DaemonThread} from the webapp's class loader and starts
+    it as a daemon thread, so a missing addressbook.jar is a log warning instead of a webapp that
+    fails to start.
+</p>
+
+<p>
+    The class is named in a string rather than imported for that reason, and destroy() calls the
+    thread's halt() the same way. init() retries until {@link net.i2p.addressbook.Daemon} has
+    published its HostChecker, then puts that object in the servlet context for the pages to read.
+    A request answers only a short status line.
+</p>
+
+<p>
+    The addressbook itself, its books and subscription fetching, live in
+    {@link net.i2p.addressbook}, a separate application; the SusiDNS pages and beans are in
+    {@link i2p.susi.dns}. Only the webapp's deployment descriptor starts this servlet, at startup.
 </p>
 </body>
 </html>

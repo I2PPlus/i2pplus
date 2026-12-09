@@ -5,11 +5,24 @@
 </head>
 <body>
 <p>
-    SMTP client for SusiMail, including STARTTLS and authentication.
+    The SMTP client SusiMail uses to send a message over I2P. The package holds one class,
+    {@link i2p.susi.webmail.smtp.SMTPClient}: it opens the connection, reads the EHLO answer, and
+    hands over the message. There is no session object and no pooled connection.
 </p>
 
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc5321">RFC 5321</a>.
+    It authenticates with AUTH LOGIN, writing each credential as a single line of base64, and
+    sends its commands back to back where the server advertises PIPELINING. The size it will
+    attempt comes from the server's SIZE reply, with a lower ceiling worked out for a binary
+    body, and an attachment is encoded for the wire by an encoder from
+    {@link i2p.susi.webmail.encoding.EncodingFactory}. A command that is not one line is refused
+    before anything is written.
+</p>
+
+<p>
+    Only the webmail servlet calls it. The connection is plain, with no STARTTLS, and the
+    single-line rule above is shared with the POP3 writer through
+    {@link i2p.susi.util.CommandUtil}.
 </p>
 </body>
 </html>

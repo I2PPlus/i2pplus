@@ -1,11 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>ML-KEM implementation helpers</title>
+    <title>KEM encapsulation result</title>
 </head>
 <body>
 <p>
-    Shared implementation helpers for the bundled Bouncy Castle post-quantum KEM primitives. Not for use by apps, clients or plugins.
+    One class, {@link org.bouncycastle.pqc.crypto.util.SecretWithEncapsulationImpl}, the
+    implementation of {@link org.bouncycastle.crypto.SecretWithEncapsulation} that carries the
+    outcome of an ML-KEM encapsulation: the session key both sides now hold, and the encapsulated
+    key that was sent to the other side.
+</p>
+
+<p>
+    Both arrays are copied on every read and zeroed by {@code destroy()}, so a caller cannot keep a
+    window into a buffer that is wiped underneath it, and reading after destruction throws.
+    {@link org.bouncycastle.pqc.crypto.mlkem.MLKEMGenerator} returns one of these.
+</p>
+
+<p>
+    Part of the bundled Bouncy Castle copy, not I2P API. The router reaches it through
+    {@link net.i2p.router.crypto.pqc.MLKEM}, and apps, clients and plugins should not use it.
 </p>
 </body>
 </html>

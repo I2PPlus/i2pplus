@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Router update download and staging</title>
+    <title>Router update checking and installation</title>
 </head>
 <body>
 <p>
-    Router-side update checking and installation: fetching update notifications, downloading and verifying updates, and staging them for the restart. Plugin updates are checked and applied separately against their own trusted signing keys. Not for use by apps, clients or plugins.
+    The router's own update process: finding a new version, downloading it,
+    checking its signature, and getting it into place before the restart.
+    Signed, unsigned and developer updates, and plugins, each get a checker, a
+    handler and a downloader.
+</p>
+
+<p>
+    {@link ConsoleUpdateManager} is registered with the router context and owns
+    the state - it starts and stops updates and keeps two from running at once.
+    {@link UpdateRunner} is the downloader and the base for the others;
+    {@link UpdateHandler} fires the {@code EepGet}, verifies the result with
+    {@link net.i2p.crypto.TrustedUpdate}, unpacks it and restarts.
+    {@link NewsFetcher}, {@link NewsHandler} and {@link NewsTimerTask} poll the
+    news feed for a version announcement, and {@link TrustedPluginKeys} holds
+    the signing keys plugin updates are checked against.
+</p>
+
+<p>
+    The router-free half of the same API is <code>net.i2p.update</code> in core,
+    and parsing the feed these classes read is {@link net.i2p.router.news}. Not
+    for apps, clients or plugins to call.
 </p>
 </body>
 </html>

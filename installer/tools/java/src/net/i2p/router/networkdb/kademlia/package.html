@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Reseed routerinfo bundler tool</title>
+    <title>Reseed router-info bundler</title>
 </head>
 <body>
 <p>
-    Build-time tools that bundle and filter router info files for reseed distributions, selecting suitable router infos by reachability, age and other criteria. Build-time only; not part of the runtime API.
+    A build-time tool for a reseed bundle.
+    {@link net.i2p.router.networkdb.kademlia.BundleRouterInfos} copies a random selection of router
+    info files from a router's netDb directory into an output directory, for packing into an
+    i2pseeds file, taking the directories and the count on the command line.
+</p>
+
+<p>
+    It filters as it goes, skipping an entry that is the local router, will not parse or verify, is
+    older than a week, is flagged unreachable, unreachable-only or slow, has no addresses, has an
+    SSU introduction point, has no IPv4 address, shares an address with another, or is in a country
+    on the strict list. If nothing qualifies it exits 1.
+</p>
+
+<p>
+    The package name matches the router's NetDB implementation but is not part of it: the class
+    compiles into tools.jar, a build-only jar run by the prepRouterInfos ant target, not shipped
+    and off the router's classpath.
 </p>
 </body>
 </html>

@@ -1,11 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>UPnP device and service handling</title>
+    <title>UPnP device and discovery helpers</title>
 </head>
 <body>
 <p>
-    UPnP device and service handling, including the local device description, of the Cybergarage stack.
+    Device-side helpers and SSDP header vocabularies in the vendored CyberGarage UPnP
+    framework (Satoshi Konno, 2002-2004). I2P uses the device-change listener to learn that
+    a gateway appeared or went away; the advertiser thread belongs to a process that
+    advertises its own UPnP device, which the router does not do. No I2P-specific code was
+    added to this package.
+</p>
+
+<p>
+    {@link org.cybergarage.upnp.device.Advertiser} sends the periodic SSDP announce for a
+    served device and {@link org.cybergarage.upnp.device.Disposer} drops devices and
+    subscriptions that have lapsed. The rest are the header vocabularies
+    {@link org.cybergarage.upnp.device.MAN}, {@link org.cybergarage.upnp.device.NT},
+    {@link org.cybergarage.upnp.device.NTS}, {@link org.cybergarage.upnp.device.ST} and
+    {@link org.cybergarage.upnp.device.USN}, the listener interfaces a control point or
+    device registers, and {@link org.cybergarage.upnp.device.InvalidDescriptionException}.
+</p>
+
+<p>
+    Not I2P API: the router implements one callback from this package, the device-change
+    listener, and no app, client or plugin should call anything here.
 </p>
 </body>
 </html>

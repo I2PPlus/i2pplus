@@ -5,20 +5,28 @@
 </head>
 <body>
 <p>
-    Tests for the filters the webapps declare in their <code>web.xml</code>:
-    {@code OriginFilter}, the cross-origin POST refusal the address book reaches
-    through a filter mapping, and {@code XSSRequestWrapper}, the parameter
-    scrubber the console and all three webapps wrap every request in.
+    The servlet filters in <code>net.i2p.servlet.filters</code>, tested as
+    wiring, not as decisions. <code>OriginFilterTest</code> covers the
+    cross-origin POST refusal SusiDNS reaches through its
+    <code>web-template.xml</code>; <code>XSSRequestWrapperNamesTest</code>
+    covers the parameter scrubber the console and four webapps wrap every
+    request in.
 </p>
 
 <p>
-    The decision rules themselves live with the classes they guard — the Origin
-    rule is pinned beside it in the <code>servlet.util</code> suite — so what is
-    covered here is the wiring: which methods a filter guards, which requests it
-    lets through untouched, and that a refusal stops the chain instead of
-    reporting a refusal and carrying out the change anyway. No Jetty, socket or
-    webapp is started; the requests are mocked. {@code ant test} in
-    <code>apps/jetty</code> runs each {@code *Test.java}.
+    What is pinned is the wiring: only POST is guarded, a POST with no
+    <code>Origin</code> or with <code>Origin: null</code> still reaches the
+    servlet, and a refusal stops the chain rather than carrying out the change
+    anyway. The other test pins that a value rejected by the character whitelist
+    is dropped from the enumeration as well as nulled, so a scan that lists
+    names then reads them never meets a null. The Origin decision is
+    <code>OriginCheck</code>'s, pinned in the <code>servlet.util</code> suite.
+</p>
+
+<p>
+    No Jetty, socket or webapp is started; the requests are mocked. Not part of
+    the shipped filters. <code>ant test</code> in <code>apps/jetty</code> runs
+    them.
 </p>
 </body>
 </html>

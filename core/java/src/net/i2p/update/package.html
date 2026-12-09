@@ -5,7 +5,24 @@
 </head>
 <body>
 <p>
-    Update checking and installation interfaces: update types, version comparison, status reporting and the UpdateManager used by the router and the console to offer updates.
+    The contracts the update process is built on: asking whether a newer version exists,
+    fetching and installing it, and reporting progress to the user. No work happens here - no
+    HTTP, no signature checking, no file copying.
+</p>
+
+<p>
+    {@link net.i2p.update.UpdateManager} is the central object, registered with the context: it
+    starts and stops updates and receives every notification. A {@link net.i2p.update.Checker}
+    asks whether a newer version exists and an {@link net.i2p.update.Updater} fetches it, each
+    registered for one {@link net.i2p.update.UpdateType} reached by one
+    {@link net.i2p.update.UpdateMethod}, and each returns an
+    {@link net.i2p.update.UpdateTask} that cannot be restarted.
+</p>
+
+<p>
+    A {@link net.i2p.update.UpdatePostProcessor} covers files needing more than a copy into the
+    config dir. Every implementation is in {@link net.i2p.router.update}, in the router
+    console, where the SU3 verification and the news and plugin handling live.
 </p>
 </body>
 </html>

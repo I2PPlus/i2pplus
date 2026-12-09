@@ -5,15 +5,20 @@
 </head>
 <body>
 <p>
-    BCrypt password hashing for the I2P Control service password store. Not for use by apps, clients or plugins.
+    OpenBSD-style Blowfish password hashing, the future-adaptable scheme of Provos and Mazières.
+    {@link org.mindrot.jbcrypt.BCrypt} generates a salt with a tunable work factor, hashes a
+    password with that salt, and checks a candidate against the stored hash with a constant-time
+    comparison. The work doubles with each increment of the factor, so it can be raised as hardware
+    gets faster.
 </p>
 
 <p>
-    From jBCrypt 0.2 (2006).
-</p>
-
-<p>
-    See also: <a href="https://www.mindrot.org/projects/jBCrypt/">jBCrypt</a>.
+    Vendored third-party code, not an I2P API. The upstream is
+    <a href="https://www.mindrot.org/projects/jBCrypt/">jBCrypt</a> by Damien Miller, and this copy
+    is at the 0.4 source level, where {@code crypt_raw} rejects a log_rounds outside 4 to 30 (the
+    fix for CVE-2015-0886) and {@code checkpw} compares in constant time. I2P uses it in one place
+    only, {@link net.i2p.i2pcontrol.security.SecurityManager}, to store and verify the I2P Control
+    password. Nothing else should call it.
 </p>
 </body>
 </html>

@@ -1,11 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>HTTP connection utilities</title>
+    <title>Address checks and public suffixes</title>
 </head>
 <body>
 <p>
-    HTTP connection utilities extracted from Apache HttpClient 4.4.1: public-suffix matching and network address validation, with minimal modifications to remove other Apache dependencies. Not for use by apps, clients or plugins.
+    Two things the TLS and address-handling code needs and Apache already had: deciding whether
+    a string is a literal IP address rather than a hostname, and matching a hostname against the
+    Public Suffix List. Vendored under an I2P package name so no Apache library ships.
+</p>
+
+<p>
+    {@link net.i2p.apache.http.conn.util.InetAddressUtils} answers whether text is a plain
+    IPv4 address, a standard or compressed IPv6 address, or an IPv4-mapped IPv6 one, and
+    {@link net.i2p.util.Addresses} uses it for that.
+    {@link net.i2p.apache.http.conn.util.PublicSuffixMatcher} decides whether a name is a
+    public suffix and what its registrable root is, over the rules and exceptions that
+    {@link net.i2p.apache.http.conn.util.PublicSuffixListParser} reads out of a
+    publicsuffix.org list into a {@link net.i2p.apache.http.conn.util.PublicSuffixList}.
+</p>
+
+<p>
+    Trimmed: Apache's loader for a default list is not here, because
+    {@link net.i2p.util.I2PSSLSocketFactory} builds the matcher itself and merges in I2P's own
+    suffixes. Not for use by apps, clients or plugins.
 </p>
 </body>
 </html>

@@ -1,15 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Cybergarage UPnP stack</title>
+    <title>CyberGarage UPnP stack</title>
 </head>
 <body>
 <p>
-    UPnP stack from the Cybergarage project (Satoshi Konno, 2002-2004), imported for NAT traversal. The router uses it only through {@link net.i2p.router.transport.UPnP}. Not for use by apps, clients or plugins.
+    The <a href="https://www.cybergarage.org/">CyberGarage</a> UPnP framework for Java
+    (Satoshi Konno, 2002-2004), bundled so the router can find an Internet gateway on the
+    LAN and ask it to forward the transport ports. Not a stock copy: it arrived through
+    Freenet's tree and carries I2P patches for socket timeouts, address binding and host
+    checks.
 </p>
 
 <p>
-    See also: <a href="https://www.cybergarage.org/">Cybergarage</a>.
+    {@link net.i2p.router.transport.UPnP} extends {@link org.cybergarage.upnp.ControlPoint}:
+    it discovers gateways over SSDP, fetches their descriptions with
+    {@link org.cybergarage.xml.Parser} and calls their port-mapping actions through the
+    control and soap subpackages. The device-side classes are here because the control
+    point reuses them, not because the router serves a UPnP device.
+</p>
+
+<p>
+    This root package declares no classes beyond a package-private placeholder that makes
+    javadoc emit the page. None of it is I2P API: only the router's UPnP transport classes
+    and the console's news parser use it, and no app, client or plugin should call it.
 </p>
 </body>
 </html>

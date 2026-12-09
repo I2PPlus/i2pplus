@@ -5,9 +5,20 @@
 </head>
 <body>
 <p>
-    The ElGamal key classes: public and private key encoding round trips, the
-    formats a key is written and read in, and the parameters they carry. Run
-    by <code>ant test</code> in <code>core/java</code>.
+    JUnit tests for {@link net.i2p.crypto.elgamal.impl.ElGamalPublicKeyImpl} and
+    {@link net.i2p.crypto.elgamal.impl.ElGamalPrivateKeyImpl}. Each is built two ways in the
+    tests, from the matching key spec and from the value plus a parameter spec, and the tests
+    check that the secret exponent or public value and the prime and generator
+    survive the trip.
+</p>
+
+<p>
+    The key-metadata contract is pinned separately: the algorithm name, the encoding format
+    each half reports (X.509 for the public key, PKCS#8 for the private one), an encoded form
+    that is non-empty and opens with an ASN.1 sequence, and that two instances built from one
+    value report that value while a different value does not. Encryption and decryption are
+    not exercised by these tests, only the key objects that carry the values. Not part of the
+    shipped library: built and run by <code>ant test</code> in <code>core/java</code>.
 </p>
 </body>
 </html>

@@ -5,10 +5,29 @@
 </head>
 <body>
 <p>
-    SOCKS 4, 4a and 5 server implementations exposing I2P client tunnels to SOCKS clients. The SOCKS client protocol code is in {@link net.i2p.socks}.
+    The SOCKS server an application talks to for an I2P client tunnel: it
+    accepts a local SOCKS connection and carries it to an I2P destination, a
+    name the naming service resolves, or a configured outproxy.
+    {@link SOCKSServerFactory} reads the version byte and builds a
+    {@link SOCKS4aServer} or {@link SOCKS5Server}, both built on
+    {@link SOCKSServer}.
 </p>
+
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc1928">RFC 1928 (SOCKS5)</a> &bull; <a href="https://datatracker.ietf.org/doc/html/rfc1929">RFC 1929 (username and password authentication)</a>.
+    {@link I2PSOCKSTunnel} is the tunnel type, holding the per-port outproxy
+    settings; {@link I2PSOCKSIRCTunnel} adds the IRC line filters;
+    {@link SocketWrapper} presents an outproxy's TCP socket as an I2P socket.
+    For UDP ASSOCIATE, {@link SOCKSUDPTunnel} runs several UDP ports,
+    {@link SOCKSUDPWrapper} and {@link SOCKSUDPUnwrapper} add and strip
+    the RFC 1928 header in {@link SOCKSHeader}, and {@link MultiSink} routes
+    replies by port.
+</p>
+
+<p>
+    Not the SOCKS client - code dialing out to a SOCKS proxy is in
+    {@link net.i2p.socks}. The tunnel lifecycle is in the parent package, the
+    datagram plumbing in {@link net.i2p.i2ptunnel.udp}. Started by the tunnel
+    framework.
 </p>
 </body>
 </html>

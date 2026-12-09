@@ -5,9 +5,21 @@
 </head>
 <body>
 <p>
-    One test of the SMTP client's log: the capability line, where the server's
-    EHLO answer used to be written in a form that said nothing about what the
-    server offers. Run by <code>ant test</code> in <code>apps/susimail</code>.
+    The unit tests for {@link i2p.susi.webmail.smtp}, the SMTP client. SMTPClientAuthTest covers the
+    base64 an AUTH LOGIN sends, that each credential stays on one line rather than being broken at
+    76 characters, and that a command is refused before a byte of it reaches the server.
+    SMTPReplyLimitsTest bounds one server reply and pins that a reply cut off before its last line
+    is not read as a command the server accepted.
+</p>
+
+<p>
+    SMTPClientLogWordingTest covers the capability line, where the EHLO answer used to be written in
+    fragments that did not say which capabilities were absent and left the size limit a bare count.
+</p>
+
+<p>
+    No test starts a server: the socket is a stub and the private readers are called directly. They
+    run under the test target of the susimail module and are not part of the shipped webmail.
 </p>
 </body>
 </html>

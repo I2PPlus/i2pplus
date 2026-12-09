@@ -5,14 +5,23 @@
 </head>
 <body>
 <p>
-    QR code writing: {@link com.google.zxing.qrcode.QRCodeWriter} and the
-    encoder and data classes it needs. The decoder subpackage supplies the
-    data classes only (error-correction levels, mode, version, format
-    information); no reader or detector is included in this subset.
+    The QR writer of this zxing copy.
+    {@link com.google.zxing.qrcode.QRCodeWriter} implements
+    {@link com.google.zxing.Writer}: given the text, a requested size and
+    the optional {@link com.google.zxing.EncodeHintType} settings, it
+    encodes the symbol through the encoder subpackage, scales it up by a
+    whole number of modules, and answers with a
+    {@link com.google.zxing.common.BitMatrix} padded with the quiet zone.
 </p>
 
 <p>
-    See also: <a href="https://github.com/zxing/zxing">zxing</a>.
+    The symbol model and the layout work are in
+    {@link com.google.zxing.qrcode.encoder}; the enums and tables that
+    writing and reading share are in
+    {@link com.google.zxing.qrcode.decoder}. Despite that package's name
+    there is no reader, detector or bit source anywhere in this copy, so
+    nothing here decodes. Vendored zxing, not I2P API; the caller is
+    {@link net.i2p.imagegen.QRServlet}.
 </p>
 </body>
 </html>

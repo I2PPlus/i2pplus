@@ -5,7 +5,27 @@
 </head>
 <body>
 <p>
-    Utility classes for the SusiMail webmail client.
+    The stream, buffer and text plumbing the SusiMail webmail reads and writes mail through.
+    Nothing here speaks POP3 or SMTP: the package exists so a message taken off a socket can be
+    counted, capped, decoded and stored without every caller redoing it.
+</p>
+
+<p>
+    {@link i2p.susi.util.Buffer} is the interface for message data, with
+    {@link i2p.susi.util.MemoryBuffer}, {@link i2p.susi.util.FileBuffer},
+    {@link i2p.susi.util.GzipFileBuffer} and the encrypted {@link i2p.susi.util.SealedFileBuffer}
+    behind it. Stream wrappers do the rest: {@link i2p.susi.util.LimitInputStream} caps a read,
+    {@link i2p.susi.util.EOFOnMatchInputStream} ends one at a terminating dot, and
+    {@link i2p.susi.util.RegexOutputStream} rewrites an HTML body as it passes.
+    {@link i2p.susi.util.CommandUtil} and {@link i2p.susi.util.LogHelper} hold the command and
+    message-id rules both protocol writers share.
+</p>
+
+<p>
+    {@link i2p.susi.util.Folder} pages and sorts a mailbox listing and
+    {@link i2p.susi.util.Config} reads the settings shared by every folder; the protocol clients
+    themselves are in the pop3 and smtp subpackages. These classes serve the webmail in this tree
+    and are not a general library.
 </p>
 </body>
 </html>

@@ -1,11 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>BlockFile skip-list indexes</title>
+    <title>BlockFile on-disk skip-list indexes</title>
 </head>
 <body>
 <p>
-    Skip-list based indexes over BlockFile data. See {@link net.metanotion}.
+    The persistent indexes of the BlockFile engine - the skip-list classes that
+    store their spans, levels and values in the database file rather than in
+    memory. An application does not construct these directly; it asks
+    {@link net.metanotion.io.block.BlockFile} for an index by name and gets a
+    {@link net.metanotion.io.block.index.BSkipList} back.
+</p>
+
+<p>
+    Each class here subclasses its in-memory counterpart in
+    {@link net.metanotion.util.skiplist} and adds the page I/O:
+    {@link net.metanotion.io.block.index.BSkipList} over
+    <code>SkipList</code>, {@link net.metanotion.io.block.index.BSkipSpan} over
+    <code>SkipSpan</code>, {@link net.metanotion.io.block.index.BSkipLevels} over
+    <code>SkipLevels</code>. A span holds a run of keys and values and links to
+    the next span; levels are the forward pointers that make the search
+    logarithmic. Keys and values are converted to bytes by the
+    {@link net.metanotion.io.Serializer} pair the index was opened with, so an
+    index's key type is fixed by its serializers, not by the file.
+</p>
+
+<p>
+    The <code>IB</code> classes are the I2P fork's memory-efficient variants and
+    are what the engine actually uses:
+    {@link net.metanotion.io.block.index.IBSkipSpan} keeps only the first key of
+    a span in memory and reads the rest on demand, and
+    {@link net.metanotion.io.block.index.IBSkipIterator} loads a span when the
+    iterator reaches it and drops it again on leaving, so scanning a large index
+    does not pull the whole index into memory.
+    {@link net.metanotion.io.block.index.BSkipList}'s <code>iterator()</code> and
+    <code>find()</code> return the <code>IB</code> iterator. There are no
+    transactions here: an interrupted write can leave an index inconsistent, and
+    <code>bslck()</code> is the repair pass, run from the file-level repair at
+    open time.
 </p>
 </body>
 </html>

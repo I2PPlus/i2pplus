@@ -1,11 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Argument validation utilities</title>
+    <title>Argument validation shim</title>
 </head>
 <body>
 <p>
-    Argument validation and related utilities extracted from Apache HttpCore 4.4.1, with minimal modifications to remove other Apache dependencies. Not for use by apps, clients or plugins.
+    The argument-checking helper the vendored Apache HTTP classes in this namespace need, kept
+    under an I2P package name so that no Apache library has to be shipped alongside them.
+</p>
+
+<p>
+    {@link net.i2p.apache.http.util.Args} holds one static method, {@code notNull()}, which
+    returns its argument or throws an {@code IllegalArgumentException} naming it. It exists so
+    {@link net.i2p.apache.http.conn.util.PublicSuffixList} and
+    {@link net.i2p.apache.http.conn.util.PublicSuffixMatcher} compile close to unmodified.
+</p>
+
+<p>
+    This is not the Apache utility set: the rest of {@code org.apache.http.util} was not taken
+    and is not needed here. Nothing outside this namespace calls it. Not for use by apps,
+    clients or plugins.
 </p>
 </body>
 </html>

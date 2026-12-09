@@ -1,11 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>BlockFile object serialization</title>
+    <title>BlockFile serializers for common types</title>
 </head>
 <body>
 <p>
-    Serialization of Java objects into BlockFile records. See {@link net.metanotion}.
+    Ready-made {@link net.metanotion.io.Serializer} implementations for the
+    types an index actually stores. A BlockFile index can hold a type only if
+    something converts it to bytes and back, and the engine does no reflection,
+    so one of these is used for keys and values unless a caller writes its own.
+</p>
+
+<p>
+    {@link net.metanotion.io.data.IdentityBytes} is the pass-through for
+    <code>byte[]</code> keys - it returns the array unchanged, and copies the
+    reference rather than the contents, so mutating an array handed back by a
+    lookup changes what is in memory.
+    {@link net.metanotion.io.data.IntBytes} writes an <code>Integer</code> as
+    four big-endian bytes, which orders the encoded keys the same way the
+    numbers order, the property that makes an integer key usable for range
+    scans. {@link net.metanotion.io.data.StringBytes} encodes US-ASCII only,
+    and {@link net.metanotion.io.data.UTF8StringBytes} encodes UTF-8 for text
+    that is not ASCII.
+</p>
+
+<p>
+    There is no serializer for arbitrary objects here and no object graph - a
+    composite value is stored by writing a serializer for it, or by encoding it
+    into a byte array first. The naming service uses
+    {@link net.metanotion.io.data.UTF8StringBytes} for host names and its own
+    serializers for the destination records. The engine these feed is
+    {@link net.metanotion.io.block.BlockFile}.
 </p>
 </body>
 </html>

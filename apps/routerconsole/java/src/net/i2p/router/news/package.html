@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>I2P news feed parser</title>
+    <title>I2P news feed parsing and storage</title>
 </head>
 <body>
 <p>
-    Parser for the I2P news format, which follows Atom with additional metadata for the update notification feature. In the standard router package this is a router console function, but these classes are in their own package so they may also be easily bundled in Android.
+    The I2P news feed: parsing it, holding what it says, and keeping it on
+    disk. The format is Atom with extra metadata for the update-notification
+    feature, plus the blocklist and revocation entries that ride in the same
+    feed.
+</p>
+
+<p>
+    {@link NewsManager} is the client app that owns the current entries.
+    {@link NewsXMLParser} turns a feed into {@link NewsEntry} objects and a
+    {@link NewsMetadata} release list, sanitising XHTML through
+    {@link XMLParser}, which extends the UPnP XML parser.
+    {@link PersistNews} writes each entry as its own compressed XML file named
+    from the SHA-256 of its id, {@link RFC3339Date} handles the
+    Atom timestamps, and {@link NewsCommandLine} is the command-line front.
+</p>
+
+<p>
+    In the standard router this is a console function; the package exists so
+    these classes can be bundled for Android. Fetching the feed and acting on
+    an announcement is {@link net.i2p.router.update}; the pages that show news
+    are in {@link net.i2p.router.web}.
 </p>
 </body>
 </html>

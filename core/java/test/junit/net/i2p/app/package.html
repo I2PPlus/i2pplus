@@ -1,14 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Client application manager tests</title>
+    <title>Client app registry tests</title>
 </head>
 <body>
 <p>
-    {@link net.i2p.app.ClientAppManagerImplTest} over the client-app
-    registry: registering an app, the state it is asked to start in, the
-    listener callbacks as it moves, and unregistering. Run by
-    <code>ant test</code> in <code>core/java</code>.
+    JUnit tests for {@link net.i2p.app.ClientAppManagerImpl}, the registry that lets client
+    apps find each other by name. They pin the register-and-look-up contract, a duplicate
+    name being refused while the first app stays registered, unregistering, an unregister
+    naming a different instance under the same name doing nothing, a lookup of a name that
+    was never registered, and registering again after an unregister.
+</p>
+
+<p>
+    A small in-test {@link net.i2p.app.ClientApp} supplies the names and states, so no router
+    and no running app is involved; one test checks that {@code notify()} is a no-op that
+    leaves the app's {@link net.i2p.app.ClientAppState} untouched. Only the manager is
+    covered here - the services and interfaces beside it in that package have no tests in
+    this tree. Not part of the shipped library: built and run by <code>ant test</code> in
+    <code>core/java</code>.
 </p>
 </body>
 </html>

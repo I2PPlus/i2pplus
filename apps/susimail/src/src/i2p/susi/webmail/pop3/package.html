@@ -5,11 +5,24 @@
 </head>
 <body>
 <p>
-    POP3 client (RFC 1939) for SusiMail, including APOP authentication.
+    The POP3 client SusiMail uses to read a mailbox over I2P.
+    {@link i2p.susi.webmail.pop3.POP3MailBox} owns one session: it logs in, keeps the mapping from
+    a message's UIDL to its number, asks for headers only where the server answers TOP, and sends
+    its commands back to back, because a round trip over I2P costs far more than the bytes.
 </p>
 
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc1939">RFC 1939</a>.
+    Three helpers keep a session usable in a browser-driven application.
+    {@link i2p.susi.webmail.pop3.BackgroundChecker} polls for new mail and reports it to a
+    {@link i2p.susi.webmail.NewMailListener}, {@link i2p.susi.webmail.pop3.IdleCloser} drops the
+    connection after a period of inactivity, and {@link i2p.susi.webmail.pop3.DelayedDeleter}
+    queues deletions so mail can be deleted while the connection is closed.
+</p>
+
+<p>
+    Only the webmail calls this; it is not a general POP3 library. APOP is not implemented, the
+    reply limits and the single-line command rule are shared with the SMTP writer through
+    {@link i2p.susi.util.CommandUtil}.
 </p>
 </body>
 </html>

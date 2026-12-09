@@ -1,11 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>UPnP control actions</title>
+    <title>UPnP control messages</title>
 </head>
 <body>
 <p>
-    UPnP control actions and subscription messages of the Cybergarage stack.
+    The control layer of the vendored CyberGarage UPnP framework (Satoshi Konno,
+    2002-2003): the SOAP-over-HTTP messages that invoke an action on a device or read one
+    of its state variables. The router reaches a gateway's port-mapping actions through
+    these classes. Patched for I2P: {@link org.cybergarage.upnp.control.ControlRequest}
+    takes the IPv6 description location when the service is the WAN IPv6 firewall service.
+</p>
+
+<p>
+    {@link org.cybergarage.upnp.control.ControlRequest} and
+    {@link org.cybergarage.upnp.control.ControlResponse} extend the soap package's
+    messages; {@link org.cybergarage.upnp.control.ActionRequest} and
+    {@link org.cybergarage.upnp.control.QueryRequest} are the two kinds, each with a
+    matching response. On the device side,
+    {@link org.cybergarage.upnp.control.ActionListener} and
+    {@link org.cybergarage.upnp.control.QueryListener} are the callbacks a served device
+    registers, while {@link org.cybergarage.upnp.control.RenewSubscriber} keeps a control
+    point's event subscriptions alive.
+</p>
+
+<p>
+    Only the model classes in the upnp package post these messages. Not I2P API, and not
+    meant for apps, clients or plugins.
 </p>
 </body>
 </html>

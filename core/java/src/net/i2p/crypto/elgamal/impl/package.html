@@ -5,7 +5,23 @@
 </head>
 <body>
 <p>
-    Concrete implementations of ElGamal public and private keys, based on Bouncy Castle 1.53 and modified for the I2P security provider. Supports PKCS#8 and X.509 encodings.
+    Concrete key objects for I2P's ElGamal. {@link net.i2p.crypto.elgamal.impl.ElGamalPublicKeyImpl}
+    holds the public value y = g^x mod p, {@link net.i2p.crypto.elgamal.impl.ElGamalPrivateKeyImpl}
+    the secret exponent x, each together with the prime and generator it belongs to. Both implement
+    the interfaces of {@link net.i2p.crypto.elgamal} and can also be built from the matching
+    Diffie-Hellman key types.
+</p>
+
+<p>
+    Each half encodes itself in the standard form for its kind - X.509 for the public key, PKCS#8
+    for the private one - and decodes the same form, so ElGamal keys can be stored in files and
+    certificates. {@link net.i2p.crypto.elgamal.KeyFactory} creates these objects; callers should
+    not construct them directly.
+</p>
+
+<p>
+    Derived from Bouncy Castle, as recorded in the project's license notes, and adapted to I2P's own
+    parameter specification instead of BC's.
 </p>
 </body>
 </html>

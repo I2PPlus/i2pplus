@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>I2P Control configuration handlers</title>
+    <title>I2P Control settings store</title>
 </head>
 <body>
 <p>
-    I2P Control handlers for reading and writing router configuration parameters.
+    Persists the settings of the I2P Control service itself.
+    {@link net.i2p.i2pcontrol.servlets.configuration.ConfigurationManager} reads a properties file
+    from the plugin or webapp directory, tries each value as an integer, then a boolean, then a
+    string, and hands typed values back to the server classes. A key that is absent is filled in
+    with the caller's default and remembered, so it is written out on the next save.
+</p>
+
+<p>
+    The file is I2PControl.conf for the plugin and i2pcontrol.config for the webapp. It holds the
+    listen address and port, the allowed host names, and the BCrypt salt and password hash — not the
+    router's own configuration.
+</p>
+
+<p>
+    The API methods that read and write the router's configuration are not here; they live in
+    net.i2p.i2pcontrol.servlets.jsonrpc2handlers. Only the I2P Control server classes and
+    net.i2p.i2pcontrol.security call this package.
 </p>
 </body>
 </html>

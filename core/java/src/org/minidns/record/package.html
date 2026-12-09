@@ -5,10 +5,23 @@
 </head>
 <body>
 <p>
-    DNS resource record types (A, AAAA, NS, SOA, MX, TXT, SRV and the DNSSEC records) with wire-format parsing, from the MiniDNS 1.0.0 core subset (see {@link org.minidns}).
+    MiniDNS's resource record classes, bundled in core as part of the MiniDNS subset (see
+    {@link org.minidns}). Each class decodes and re-encodes the RDATA of one record type.
 </p>
+
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc2782">RFC 2782 (SRV records)</a> &bull; <a href="https://datatracker.ietf.org/doc/html/rfc4034">RFC 4034 (DNSSEC records)</a> &bull; <a href="https://datatracker.ietf.org/doc/html/rfc5155">RFC 5155 (NSEC3)</a>.
+    {@link org.minidns.record.Record} is the envelope: name, type, class, TTL and a payload that
+    is a subclass of Data. Its TYPE enum lists every registered type number, but only twenty
+    have a parser here: A, AAAA, NS, CNAME, DNAME, PTR, SOA, MX, TXT, SRV, OPT, DS, RRSIG,
+    DNSKEY, NSEC, NSEC3, NSEC3PARAM, TLSA, OPENPGPKEY and DLV. Anything else falls through to
+    UNKNOWN as raw bytes. InternetAddressRR, RRWithTarget and DelegatingDnssecRR are shared
+    bases.
+</p>
+
+<p>
+    The DNSSEC records are parsed but never validated: no signature checking and no chain-of-trust
+    code is bundled. This is vendored MiniDNS code, not I2P API;
+    {@link net.i2p.util.DNSOverHTTPS} reads the A, AAAA and CNAME answers out of it.
 </p>
 </body>
 </html>

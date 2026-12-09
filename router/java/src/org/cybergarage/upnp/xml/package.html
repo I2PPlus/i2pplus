@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>UPnP XML parsing</title>
+    <title>UPnP description data holders</title>
 </head>
 <body>
 <p>
-    Device-description and service-control XML parsing of the Cybergarage stack.
+    The mutable half of a parsed UPnP description in the vendored CyberGarage UPnP
+    framework (Satoshi Konno, 2002-2003): the per-device and per-service state kept beside
+    the XML node it was read from, so the node tree itself stays a plain parse result. The
+    I2P change here is that a device may hold more than one description location.
+</p>
+
+<p>
+    {@link org.cybergarage.upnp.xml.NodeData} is the base, holding the node a device,
+    service, action, argument or state variable was parsed from.
+    {@link org.cybergarage.upnp.xml.DeviceData},
+    {@link org.cybergarage.upnp.xml.ServiceData},
+    {@link org.cybergarage.upnp.xml.ActionData},
+    {@link org.cybergarage.upnp.xml.ArgumentData} and
+    {@link org.cybergarage.upnp.xml.StateVariableData} add the per-kind fields: a served
+    device's locations, a service's listeners and subscribers, a state variable's current
+    value.
+</p>
+
+<p>
+    Pure plumbing: only the model classes in the upnp package touch it. Not I2P API, and
+    not meant for apps, clients or plugins.
 </p>
 </body>
 </html>

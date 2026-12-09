@@ -1,18 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>ZXing Java SE bridge</title>
+    <title>ZXing Java SE image output</title>
 </head>
 <body>
 <p>
-    Renders a {@link com.google.zxing.common.BitMatrix} to a
-    {@link java.awt.image.BufferedImage} or an image file, with the on/off
-    pixel colours configurable.
+    The Java SE half of this zxing copy.
+    {@link com.google.zxing.client.j2se.MatrixToImageWriter} renders a
+    {@link com.google.zxing.common.BitMatrix} as a
+    {@link java.awt.image.BufferedImage}, or writes it to a file or
+    stream through ImageIO.
+    {@link com.google.zxing.client.j2se.MatrixToImageConfig} carries the
+    dark and light module colours as ARGB values and chooses the image
+    type that matches them.
 </p>
 
 <p>
-    See also: <a href="https://github.com/zxing/zxing">zxing</a> (the javase
-    module; only the matrix-to-image writers are included here).
+    Only these two classes are kept from upstream's javase module: no
+    luminance source, no image reader, no gamma helpers and no
+    command-line runner, so nothing here turns an image back into a
+    barcode. {@link net.i2p.imagegen.QRServlet} calls them to make the
+    image it serves. Vendored zxing, not I2P API.
 </p>
 </body>
 </html>

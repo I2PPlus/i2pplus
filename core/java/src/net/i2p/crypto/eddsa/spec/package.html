@@ -1,11 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>EdDSA curve specifications</title>
+    <title>EdDSA curve and key specifications</title>
 </head>
 <body>
 <p>
-    Specifications and parameter tables for EdDSA elliptic curves and keys, including the Ed25519 (Curve25519) specification and the named-curve registry.
+    Curve, key and generation parameters for I2P's EdDSA signatures, as plain specification objects
+    for the JCA. {@link net.i2p.crypto.eddsa.spec.EdDSAParameterSpec} bundles a curve, a hash
+    algorithm, the scalar arithmetic and the base point, and rejects a hash whose output is not
+    twice the field size; {@link net.i2p.crypto.eddsa.spec.EdDSANamedCurveSpec} adds a name to that.
+</p>
+
+<p>
+    {@link net.i2p.crypto.eddsa.spec.EdDSANamedCurveTable} is the registry - it builds the Ed25519
+    field, curve and base point from the RFC 8032 constants and looks a specification up by name.
+    {@link net.i2p.crypto.eddsa.spec.EdDSAPublicKeySpec} names a public point,
+    {@link net.i2p.crypto.eddsa.spec.EdDSAPrivateKeySpec} a seed, from which it hashes the private
+    scalar and the prefix.
+</p>
+
+<p>
+    Specifications only - no arithmetic and no signature code. The curve arithmetic they point at is
+    in {@link net.i2p.crypto.eddsa.math}, the engine is in {@link net.i2p.crypto.eddsa}, and Ed25519
+    is the only curve the table defines.
 </p>
 </body>
 </html>

@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Byte and hex helpers</title>
+    <title>MiniDNS helper classes</title>
 </head>
 <body>
 <p>
-    Byte, hex and network helper classes, from the MiniDNS 1.0.0 core subset (see {@link org.minidns}).
+    The small encoders and address helpers the MiniDNS record classes call, bundled in core as
+    part of the MiniDNS subset (see {@link org.minidns}). They exist to keep that subset free of
+    dependencies.
+</p>
+
+<p>
+    Base64 renders the RRSIG, DNSKEY and OPENPGPKEY payloads and Base32 the NSEC3 hash, while
+    Hex renders an EDNS option that has no parser. InetAddressUtil tests whether a string is an
+    address literal, converts one to an InetAddress, and builds the reverse-lookup name for an
+    IPv4 or IPv6 address. SafeCharSequence is the CharSequence base that DnsLabel and DnsName
+    extend, marking a string form that is guaranteed safe to expose.
+</p>
+
+<p>
+    Only the helpers this subset needs are present; I2P's own general-purpose encoders are in
+    {@link net.i2p.data.DataHelper} and code outside MiniDNS should use that. This is vendored
+    MiniDNS code, not I2P API.
 </p>
 </body>
 </html>

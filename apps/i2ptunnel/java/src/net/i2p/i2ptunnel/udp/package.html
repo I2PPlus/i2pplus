@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>UDP tunnel datagram plumbing</title>
+    <title>Datagram plumbing for UDP tunnels</title>
 </head>
 <body>
 <p>
-    Datagram plumbing for UDP tunnels: sinks and sources that bridge a local UDP socket and an I2P stream, framing each datagram onto the stream and back.
+    The pieces every UDP tunnel is assembled from: source and sink objects that
+    join a local UDP socket to an I2P session, with the I2CP port and the
+    repliable-versus-raw choice kept explicit instead of assumed.
+</p>
+
+<p>
+    {@link Source} and {@link Sink} are the seams; a send names the I2CP source
+    and destination port, so one session carries many logical ports.
+    {@link I2PSource} listens on a session for repliable datagrams, raw
+    datagrams or both, optionally on one I2CP port, and passes each to its sink.
+    {@link I2PSink} sends to one fixed destination,
+    {@link I2PSinkAnywhere} to the destination named per send; repliable traffic
+    is framed by {@link net.i2p.client.datagram.I2PDatagramMaker}.
+    {@link UDPSource} and {@link UDPSink} are the local-socket ends.
+</p>
+
+<p>
+    No session, keys or tunnel lifecycle belongs here -
+    {@link net.i2p.i2ptunnel.udpTunnel} owns those, and the SOCKS framing sits
+    in {@link net.i2p.i2ptunnel.socks}. Built by the tunnel bases and by the
+    SOCKS and StreamR tunnels.
 </p>
 </body>
 </html>

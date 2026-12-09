@@ -1,28 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>DHT tests</title>
+    <title>DHT and KRPC tests</title>
 </head>
 <body>
 <p>
-    The DHT extensions I2PSnark answers with. The BEP 33 bloom filter is
-    checked against the specification's own test vector: the IPv4 range
-    192.0.2.0 - 192.0.2.255 and the IPv6 range 2001:DB8:: - 2001:DB8::3E7 must
-    produce the exact byte array the BEP gives, with the size estimate it
-    states. The DHT tracker is covered for the filter cache - one filter per
-    torrent, built once and reused until it ages out, the seed and non-seed
-    split matching the peers actually stored, and no filter at all for a
-    torrent with no peers.
+    The DHT and KRPC extensions I2PSnark answers trackers with, tested with no
+    running router. <code>BloomFilterTest</code> checks the BEP 33 bloom filter
+    against the specification's own vector and <code>DHTTrackerTest</code>
+    caches one filter per torrent until it ages out. Node identity:
+    <code>KRPCFilterTest</code> never stores or returns our own entry, which a
+    peer may echo back, while <code>NodeNIDMatchTest</code>,
+    <code>NodeDestinationTest</code> and <code>NodeInfoTest</code> cover a
+    mismatched id, a wrong destination and a node's log form.
 </p>
 
 <p>
-    The KRPC layer: a peer may echo our own node entry back, since we put our
-    NID in every query, and a remote may persist and re-advertise it, so the
-    filter is checked for never storing that entry in the routing table, never
-    returning it from a closest-nodes lookup, and dropping it from candidate
-    lists; and a torrent's KRPC is checked to run on its own identity, with its
-    own query and response ports. Run by <code>ant test</code> in
-    <code>apps/i2psnark/java</code>.
+    Routing-table health: <code>DHTBlacklistTest</code> keeps an unresponsive
+    node out of the iterative walks,
+    <code>NIDFailureCountConcurrencyTest</code> that the eviction count survives
+    several walk threads, and <code>DestCacheSharingTest</code> that the DHT
+    shares snark's destination cache. What we serve:
+    <code>OutgoingTokenTest</code>, <code>PeersPerQueryTest</code>,
+    <code>RxQueueTest</code> and <code>TorrentKRPCTest</code> cover a full token
+    map, addresses per reply, work off the listener thread, and each torrent's
+    identity.
+</p>
+
+<p>
+    Not part of the shipped application. <code>ant test</code> in
+    <code>apps/i2psnark/java</code> runs them.
 </p>
 </body>
 </html>

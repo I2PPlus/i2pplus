@@ -1,11 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Embedded HTTP server for tunnel admin</title>
+    <title>HTTP proxy's built-in file server</title>
 </head>
 <body>
 <p>
-    Minimal embedded HTTP server used by the I2PTunnel local admin interface.
+    The answers the HTTP client tunnel gives itself under the reserved host
+    <code>proxy.i2p</code> rather than sending them out over I2P. It exists so
+    the proxy's error and address-helper pages can reference CSS and images
+    without assuming the router console listens on 127.0.0.1.
+</p>
+
+<p>
+    {@link LocalHTTPServer} is a single abstract class of static methods.
+    {@code serveLocalFile()} answers a request for that host: a
+    <code>/themes/</code> path is read out of <code>docs/themes</code> with
+    traversal blocked, <code>/add</code> writes a destination into a
+    naming-service address book and redirects back, and <code>/b32</code> sends
+    a blinding info message. Request headers such as
+    <code>If-Modified-Since</code> are ignored and only the themes tree is
+    reachable.
+</p>
+
+<p>
+    Not a tunnel type and not a general-purpose server: only
+    {@link net.i2p.i2ptunnel.I2PTunnelHTTPClient} calls it, and the pages it
+    serves are built there. Its translated strings come from a bundle in the
+    jar, read through the {@code _t()} helpers here.
 </p>
 </body>
 </html>

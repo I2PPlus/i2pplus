@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Cybergarage host and socket helpers</title>
+    <title>CyberGarage host interface helper</title>
 </head>
 <body>
 <p>
-    Host, interface and socket helpers used by the Cybergarage UPnP stack.
+    The interface-and-address helper of the CyberGarage UPnP framework (Satoshi Konno,
+    2002-2003), vendored with that stack. I2P relies on it to choose which local addresses
+    the UPnP servers and SSDP sockets bind to. No I2P-specific code was added to this
+    package.
+</p>
+
+<p>
+    {@link org.cybergarage.net.HostInterface} is the only class. It enumerates the host's
+    interfaces and addresses, filters them by the loopback, IPv4-only and IPv6-only flags
+    that {@link org.cybergarage.upnp.UPnP} sets on its static fields, and builds the host
+    URLs a description or an event-subscription callback is reached at.
+</p>
+
+<p>
+    I2P's own address work lives in net.i2p.util and the transport layer; this class exists
+    to serve the UPnP stack and nothing else. It is not I2P API and no app, client or
+    plugin should call it.
 </p>
 </body>
 </html>

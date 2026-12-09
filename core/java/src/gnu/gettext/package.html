@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Gettext plural-form handling</title>
+    <title>Gettext plural forms</title>
 </head>
 <body>
 <p>
-    GettextResource class for ngettext() plural form handling, taken unchanged from GNU gettext 0.19.8. Called only from {@link net.i2p.util.Translate}; all other gettext functionality is implemented in that class.
+    GettextResource, the catalog lookup class from GNU gettext 0.19.8, taken unchanged apart
+    from comments. I2P bundles it for one job: picking the right plural form of a translated
+    string.
+</p>
+
+<p>
+    Compiled .po catalogs become ordinary ResourceBundles, so
+    {@link gnu.gettext.GettextResource} looks the msgid up in one of them. ngettext() reaches
+    into the msgfmt-generated class by reflection, calling its lookup() and pluralEval() to get
+    the form that language uses, and falls back to the English singular or plural when no
+    catalog answers.
+</p>
+
+<p>
+    gettext(), pgettext() and npgettext() are present but unused, and putting the count into the
+    message is done by {@link net.i2p.util.Translate}, the only caller in I2P. This is vendored
+    GNU code, not I2P API.
 </p>
 </body>
 </html>

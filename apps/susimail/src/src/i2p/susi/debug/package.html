@@ -1,16 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>SusiMail Debug Package</title>
+    <title>SusiMail debug package</title>
 </head>
 <body>
 <p>
-Debug and diagnostic utilities for SusiMail.
+    The namespace SusiMail's own debugging support used to occupy. It holds no classes at all,
+    only this page: the single helper that was here was removed when SusiMail stopped writing
+    diagnostics of its own and started logging through the router.
 </p>
+
 <p>
-This package provides debugging and diagnostic support for the SusiMail
-webmail client, including logging, performance tracing, and troubleshooting
-tools for mail delivery and protocol issues.
+    Diagnostics now come from {@link net.i2p.util.Log}. Each SusiMail class takes its own logger
+    from the context's LogManager, so POP3 sessions, SMTP sends and web requests appear on the
+    router console's log pages like any other router component.
+</p>
+
+<p>
+    Nothing calls this package and nothing should be added to it without a reason to keep the
+    name; it is documented only so the javadoc group that lists it resolves.
 </p>
 </body>
 </html>

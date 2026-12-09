@@ -5,15 +5,24 @@
 </head>
 <body>
 <p>
-    Minimal DNS message parsing and construction, used by {@link net.i2p.util.DNSOverHTTPS} for DNS-over-HTTPS lookups.
+    MiniDNS is a third-party Java DNS library. I2P bundles its minidns-core module so that
+    {@link net.i2p.util.DNSOverHTTPS} can build a DNS query and read the reply it gets back
+    over HTTPS; the bundled copy is trimmed to parsing and serialization and is not stock
+    upstream source.
 </p>
 
 <p>
-    From <a href="https://github.com/MiniDNS/minidns/">MiniDNS</a> 1.0.0 (2020-07-18),
-    the minidns-core portion only, with tests, most util classes and DnsRootServer removed.
+    The work sits in the subpackages: {@link org.minidns.dnsmessage} parses and serializes the
+    header and the four sections, {@link org.minidns.record} holds one payload class per record
+    type, {@link org.minidns.dnsname} and {@link org.minidns.dnslabel} validate and compare
+    names and labels, {@link org.minidns.edns} handles EDNS(0), {@link org.minidns.idna}
+    converts Unicode to punycode, and {@link org.minidns.util} holds the encoders they call.
 </p>
+
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc1035">RFC 1035 (DNS)</a>.
+    This package declares no classes of its own. Upstream's root name server list is not
+    bundled, and there is no resolver, socket transport, response cache, or DNSSEC signature
+    validation anywhere in the subset. None of it is I2P API.
 </p>
 </body>
 </html>

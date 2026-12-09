@@ -5,7 +5,27 @@
 </head>
 <body>
 <p>
-    Network database message handling shared by all facades: database lookup jobs and local RouterInfo publication. The distributed hash table (DHT) implementation is in the {@link net.i2p.router.networkdb.kademlia} subpackage. Not for use by apps, clients or plugins.
+    The router's own side of the network database, the distributed table of
+    RouterInfos and LeaseSets every router shares. Only the jobs that
+    coordinate it live here; the lookup, store and explore machinery itself is
+    in {@link net.i2p.router.networkdb.kademlia}.
+</p>
+
+<p>
+    {@link net.i2p.router.networkdb.PublishLocalRouterInfoJob} builds fresh
+    transport addresses, folds in the published statistics, signs the new
+    RouterInfo and hands it to the facade to publish - skipping the round
+    entirely when capabilities, costs and addresses are unchanged, and
+    rebuilding the identity if the old one will not verify.
+    {@link net.i2p.router.networkdb.HandleDatabaseLookupMessageJob} is the
+    abstract shape of answering a lookup, extended by the Kademlia subclasses
+    rather than used directly.
+</p>
+
+<p>
+    {@link net.i2p.router.networkdb.reseed} sits alongside: reseeding, the
+    bundle of RouterInfos a new router starts from. Not for use by apps,
+    clients or plugins.
 </p>
 </body>
 </html>

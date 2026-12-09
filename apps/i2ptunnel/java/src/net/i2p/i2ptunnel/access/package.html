@@ -5,7 +5,28 @@
 </head>
 <body>
 <p>
-    Definition-based incoming connection filter for server tunnels, with fine-grained access control by destination. The filter definition format is documented in DefinitionParser.
+    Per-destination throttling and denial for connections arriving at a server
+    tunnel. A tunnel's definition file is parsed into rules and turned into a
+    connection filter that counts each remote destination's attempts and
+    refuses it once a rule is breached.
+</p>
+
+<p>
+    {@link FilterFactory} reads the file and hands the lines to
+    {@link DefinitionParser}, which builds {@link Threshold} rules - a
+    connection count over a number of seconds, or the words allow and deny -
+    for one destination, for the destinations in a file, or as a recorder.
+    {@link AccessFilter} is the
+    {@link net.i2p.client.streaming.StatefulConnectionFilter} the streaming
+    layer consults; {@link DestTracker} and {@link AccessCounter} keep each
+    destination's attempt history in a fixed circular buffer.
+</p>
+
+<p>
+    Only {@link FilterFactory} and {@link InvalidDefinitionException} are
+    public. {@link net.i2p.i2ptunnel.I2PTunnelServer} builds the filter from a
+    tunnel's filter-definition file and nothing else calls this package; it
+    gates one tunnel's inbound connections, not which peers the router uses.
 </p>
 </body>
 </html>

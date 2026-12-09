@@ -5,7 +5,28 @@
 </head>
 <body>
 <p>
-    The router's default naming service, BlockfileNamingService, backed by the Metanotion BlockFile database ({@link net.metanotion}) in hostsdb.dat. Resolves hosts.txt and subscription-supplied names to destinations. Registered with the router by the addressbook webapp.
+    The router's default naming service, the thing that turns a short name like
+    <code>ahmia.i2p</code> into a destination for the console, the addressbook
+    and anything else in the router that resolves names.
+    {@link net.i2p.router.naming.BlockfileNamingService} is the whole package.
+</p>
+
+<p>
+    Its store is one block file, <code>hostsdb.blockfile</code> in the router
+    directory: a skiplist per source, the local hosts files and each
+    subscription, searched in order, plus a reverse index keyed on the first
+    bytes of the destination's hash. On first run it imports
+    <code>hosts.txt</code>, <code>userhosts.txt</code> and
+    <code>privatehosts.txt</code>.
+</p>
+
+<p>
+    The block file and skiplist code it writes into is
+    {@link net.metanotion.io.block} and {@link net.metanotion.util.skiplist},
+    third-party and vendored in the same application. The router loads this
+    class reflectively as the default implementation of
+    {@link net.i2p.client.naming.NamingService}; set
+    <code>i2p.naming.impl</code> to use another.
 </p>
 </body>
 </html>

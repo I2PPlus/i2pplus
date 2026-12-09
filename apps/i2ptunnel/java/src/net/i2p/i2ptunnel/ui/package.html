@@ -5,7 +5,27 @@
 </head>
 <body>
 <p>
-    Public API classes for programmatic tunnel configuration and management, providing a stable API for external applications, including the Android client.
+    The stable, UI-facing API for listing, creating and editing tunnels, kept
+    apart from the tunnel implementations so another front end can drive the
+    same tunnel list without the web interface. Both helpers carry a note to
+    stay source-compatible for Android.
+</p>
+
+<p>
+    {@link TunnelConfig} collects one tunnel's settings from a form and produces
+    the properties a {@link net.i2p.i2ptunnel.TunnelController} accepts.
+    {@link GeneralHelper#saveTunnel} writes them out and returns the status and
+    error messages for display; the same class reads type, name, ports, key
+    files, depth, quantity and variance out of a
+    {@link net.i2p.i2ptunnel.TunnelControllerGroup}. {@link Messages}
+    translates the strings here; its bundle ships in the war.
+</p>
+
+<p>
+    Nothing that runs a tunnel is here - the tunnel types and controllers are in
+    the parent package, and the JSP beans in {@link net.i2p.i2ptunnel.web} are
+    outside this API. Called by the controllers, the tunnel pages and an
+    external front end.
 </p>
 </body>
 </html>

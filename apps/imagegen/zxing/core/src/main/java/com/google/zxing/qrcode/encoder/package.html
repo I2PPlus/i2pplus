@@ -5,21 +5,23 @@
 </head>
 <body>
 <p>
-    Turns content into the symbol's bit matrix.
-    {@link com.google.zxing.qrcode.encoder.Encoder} chooses the mode and
-    version and lays out the data; {@link com.google.zxing.qrcode.encoder.QRCode}
-    holds the symbol while it is built;
-    {@link com.google.zxing.qrcode.encoder.MaskUtil} and
-    {@link com.google.zxing.qrcode.encoder.MatrixUtil} apply the mask and place
-    the format and version information;
-    {@link com.google.zxing.qrcode.encoder.ByteMatrix} is the byte grid they
-    write into, and {@link com.google.zxing.qrcode.encoder.BlockPair} a data
-    block with its error-correction block.
+    Turns text into a QR symbol's module grid.
+    {@link com.google.zxing.qrcode.encoder.Encoder} picks the mode and
+    the smallest version that fits, writes the data and error-correction
+    codewords, then tries each mask and keeps the one with the lowest
+    penalty. {@link com.google.zxing.qrcode.encoder.MatrixUtil} lays the
+    finder patterns, timing, format and version bits into the grid, and
+    {@link com.google.zxing.qrcode.encoder.MaskUtil} applies a mask and
+    scores it.
 </p>
 
 <p>
-    See also: <a href="https://github.com/zxing/zxing">zxing</a>, from which
-    this subset is taken.
+    {@link com.google.zxing.qrcode.encoder.QRCode} holds the symbol while
+    it is being assembled, {@link com.google.zxing.qrcode.encoder.ByteMatrix}
+    is the grid of module values they write into, and BlockPair is one
+    data block with its error-correction block. BlockPair, MaskUtil and
+    MatrixUtil are package-private; only Encoder, QRCode and ByteMatrix
+    are visible from outside the package. Vendored zxing, not I2P API.
 </p>
 </body>
 </html>

@@ -1,13 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>I2CP message reader tests</title>
+    <title>In-JVM I2CP reader tests</title>
 </head>
 <body>
 <p>
-    The reader that frames I2CP messages off a stream: the queue it hands
-    complete messages to, and what it does with a partial frame at the end of
-    the input. Run by <code>ant test</code> in <code>core/java</code>.
+    JUnit tests for the shared dispatch pool inside
+    {@link net.i2p.internal.QueuedI2CPMessageReader}, the reader that drains I2CP messages off
+    an in-JVM queue rather than off a socket. They cover the per-pass drain budget, an empty
+    queue reporting nothing back, a registered reader being served, a stopped reader not being
+    served, delivery order across repeated starts, and a message that arrives after a drain
+    still reaching its listener.
+</p>
+
+<p>
+    The rest pin down fairness, the failure these tests were written for: a registered reader
+    left with no worker at all, and one backlogged client holding the only worker while every
+    other client's queue fills. Each test uses its own stub queue and counts deliveries, so no
+    router and no real session is involved. Not part of the shipped library: built and run by
+    <code>ant test</code> in <code>core/java</code>.
 </p>
 </body>
 </html>

@@ -1,11 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>BlockFile block and allocation management</title>
+    <title>BlockFile storage engine and page allocation</title>
 </head>
 <body>
 <p>
-    Block-level file and allocation management for the Metanotion BlockFile database. See {@link net.metanotion}.
+    The BlockFile engine itself: a single file holding paged storage with one or
+    more named indexes over it. {@link net.metanotion.io.block.BlockFile} opens,
+    creates, mounts, repairs and closes the file, and is the entry point an
+    application uses to get an index.
+</p>
+
+<p>
+    The file is a sequence of 1024-byte pages numbered from 1. Page 1 is the
+    superblock - magic number, format version, file length, the start of the free
+    list, the mounted flag, and the span and block sizes - and page 2 holds the
+    metaindex, the index that names the other indexes. Every page carries its own
+    magic number, which is an I2P change from the upstream format: it is what
+    makes it possible to tell a damaged page from a page that belongs to a
+    different file. {@link net.metanotion.io.block.FreeListBlock} is the chain of
+    pages that records which pages are free; each freelist block holds a number
+    of free page references and links to the next one.
+</p>
+
+<p>
+    There are no transactions, no SQL and no query language. A crash in the
+    middle of a write can leave the file inconsistent, and the repair code runs
+    at open time, not as a rollback. Indexes over this storage are in
+    {@link net.metanotion.io.block.index}; the I/O and serialization seams are in
+    {@link net.metanotion.io}.
 </p>
 </body>
 </html>

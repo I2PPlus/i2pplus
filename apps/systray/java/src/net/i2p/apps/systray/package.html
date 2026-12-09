@@ -1,11 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>System tray launcher applet</title>
+    <title>Console browser launcher</title>
 </head>
 <body>
 <p>
-    System tray applet that launches a browser to the router console when the router is ready. Multi-platform launcher with browser detection and router-readiness detection.
+    Opens a browser at the router console once the console will actually answer.
+    {@link net.i2p.apps.systray.UrlLauncher} is a client app listed in clients.config: it polls the
+    console URL's host and port with a plain socket connect, retrying for a bounded time, and only
+    then tries to display the page.
+</p>
+
+<p>
+    A browser command set in routerconsole.browser is tried first. Otherwise it works down a fixed,
+    ordered list of launchers and browsers for the platform — sensible-browser, xdg-open, firefox
+    and others, text-mode browsers last — running each through
+    {@link net.i2p.util.ShellCommand} until one succeeds. On Windows it reads the registry for the
+    registered default browser instead.
+</p>
+
+<p>
+    Despite the package name there is no tray icon here; that is net.i2p.desktopgui. Besides the
+    launcher entry in clients.config, the router console's configuration page and
+    org.klomp.snark.standalone.RunStandalone call this class. It is not an API for I2P clients.
 </p>
 </body>
 </html>

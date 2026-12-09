@@ -5,10 +5,26 @@
 </head>
 <body>
 <p>
-    MIME and character encoding support for SusiMail.
+    The content-transfer and header encodings SusiMail needs to put a message on the wire and show
+    one on a page. {@link i2p.susi.webmail.encoding.Encoding} is the abstract base, and
+    {@link i2p.susi.webmail.encoding.EncodingFactory} hands out an instance by the name given in a
+    message's Content-Transfer-Encoding header.
 </p>
+
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc2047">RFC 2047 (MIME encoded words)</a>.
+    {@link i2p.susi.webmail.encoding.Base64} and {@link i2p.susi.webmail.encoding.QuotedPrintable}
+    handle the two body encodings, {@link i2p.susi.webmail.encoding.SevenBit} and
+    {@link i2p.susi.webmail.encoding.EightBit} are decode-only pass-throughs,
+    {@link i2p.susi.webmail.encoding.HeaderLine} reads and writes RFC 2047 encoded words, and
+    {@link i2p.susi.webmail.encoding.HTML} escapes text for display. A failure is reported as
+    {@link i2p.susi.webmail.encoding.DecodingException} or
+    {@link i2p.susi.webmail.encoding.EncodingException}.
+</p>
+
+<p>
+    This is a small decoder set, not a MIME library: multipart structure, boundary handling and
+    the charset of a part belong to {@link i2p.susi.webmail.MailPart} in the parent package. Only
+    the webmail calls it.
 </p>
 </body>
 </html>

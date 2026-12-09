@@ -1,11 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>I2P Control authentication and tokens</title>
+    <title>I2P Control authentication</title>
 </head>
 <body>
 <p>
-    Authentication and authorization for the I2P Control service: token management and keystore handling.
+    Authenticates callers of the I2P Control API and holds the TLS key material the service listens
+    with. {@link net.i2p.i2pcontrol.security.SecurityManager} keeps the account password as a salted
+    BCrypt hash in the service's config file, checks a submitted password against it, and issues
+    one-day {@link net.i2p.i2pcontrol.security.AuthToken}s that
+    {@link net.i2p.i2pcontrol.security.SecurityManager#verifyToken(String)} accepts by ID until they
+    expire. A background job drops the aged-out tokens.
+</p>
+
+<p>
+    {@link net.i2p.i2pcontrol.security.KeyStoreProvider} loads, and generates when absent, the
+    self-signed certificate the HTTPS connector presents.
+    {@link net.i2p.i2pcontrol.security.InvalidAuthTokenException} and
+    {@link net.i2p.i2pcontrol.security.ExpiredAuthTokenException} tell an unknown token apart from
+    one that has simply aged out.
+</p>
+
+<p>
+    Only the I2P Control server classes call into this package; the router console's own login is
+    handled elsewhere and does not use it. It is not an API for apps, clients or plugins.
 </p>
 </body>
 </html>

@@ -1,14 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>CPU information tests</title>
+    <title>AMD CPU flag tests</title>
 </head>
 <body>
 <p>
-    One test of the CPUID compatibility flags the bundled
-    <code>freenet.support.CPUInformation</code> reports for AMD processors,
-    where the vendor strings and the flag bits it parses disagree with the
-    Intel layout. Run by <code>ant test</code> in <code>core/java</code>.
+    JUnit tests for the family and model table in <code>AMDInfoImpl</code>, the class in the
+    vendored Freenet CPUID package that turns an AMD family and model into the Zen compatibility
+    flags. They check that a Zen 5 part sets the whole chain of flags down to the oldest
+    generation, while a Zen 4, Zen 3 or Zen 2 part stops at its own.
+</p>
+
+<p>
+    The rest cover two ways a wrong pick goes unnoticed: a family not in the table at all, and
+    probing a second CPU, whose flags must not inherit the first result because they sit in
+    statics. The generation name reaching the console comes from
+    {@link net.i2p.util.NativeBigInteger#amdFamily}, also tested here, since the jbigi library
+    names stop below what the flags report. Not part of the shipped library: built and run by
+    <code>ant test</code> in <code>core/java</code>.
 </p>
 </body>
 </html>

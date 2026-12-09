@@ -1,11 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>BigInteger curve math reference</title>
+    <title>BigInteger EdDSA curve arithmetic</title>
 </head>
 <body>
 <p>
-    Generic elliptic curve mathematical implementation using Java BigIntegers, serving as the reference implementation for curves without specialized optimizations. Used by {@link net.i2p.router.crypto.ratchet.Elligator2}. For Curve25519 operations the optimized ed25519 implementation is used instead.
+    The general-purpose implementation of the EdDSA math abstractions, doing every field and scalar
+    operation with {@link java.math.BigInteger}.
+    {@link net.i2p.crypto.eddsa.math.bigint.BigIntegerFieldElement} is a field element,
+    {@link net.i2p.crypto.eddsa.math.bigint.BigIntegerLittleEndianEncoding} converts elements to and
+    from the little-endian byte form EdDSA uses on the wire, and
+    {@link net.i2p.crypto.eddsa.math.bigint.BigIntegerScalarOps} reduces and combines scalars mod
+    the group order.
+</p>
+
+<p>
+    It assumes nothing about the prime, so it is what a curve that is not Ed25519 has to use:
+    {@link net.i2p.router.crypto.ratchet.Elligator2} uses the encoding to move Curve25519 field
+    elements in and out of BigInteger form, and {@link net.i2p.crypto.eddsa.EdDSABlinding} uses the
+    scalar operations when it blinds a key.
+</p>
+
+<p>
+    Straightforward rather than fast. For Ed25519 signatures the radix-2^51 classes of
+    {@link net.i2p.crypto.eddsa.math.ed25519} are used instead.
 </p>
 </body>
 </html>

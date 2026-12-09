@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>DNS labels and punycode</title>
+    <title>DNS labels</title>
 </head>
 <body>
 <p>
-    DNS label representation, validation and punycode conversion, from the MiniDNS 1.0.0 core subset (see {@link org.minidns}).
+    MiniDNS's representation of a single DNS label, the text between two dots in a name, bundled
+    in core as part of the MiniDNS subset (see {@link org.minidns}). Each form a label can take
+    is a subclass of its own.
+</p>
+
+<p>
+    {@link org.minidns.dnslabel.DnsLabel} is the base: it rejects labels over 63 octets, compares
+    labels in the canonical DNS name order of RFC 4034, and converts between the ASCII and
+    Unicode forms. Its from() factory returns the class matching the text: the classical
+    letters-digits-hyphen form as NonReservedLdhLabel or ReservedLdhLabel, punycode as XnLabel or
+    ALabel, and the rest as UnderscoreLabel, LeadingOrTrailingHyphenLabel or OtherNonLdhLabel.
+</p>
+
+<p>
+    Whole names live in {@link org.minidns.dnsname} and the punycode conversion itself in
+    {@link org.minidns.idna}. A FakeALabel is an xn-- label that decodes back to itself, kept
+    distinct from an ordinary ASCII label. This is vendored MiniDNS code, not I2P API.
 </p>
 </body>
 </html>

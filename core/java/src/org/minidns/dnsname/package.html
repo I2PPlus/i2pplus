@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>DNS name parsing</title>
+    <title>DNS names</title>
 </head>
 <body>
 <p>
-    DNS name parsing, validation and comparison, from the MiniDNS 1.0.0 core subset (see {@link org.minidns}).
+    MiniDNS's domain name type, bundled in core as part of the MiniDNS subset (see
+    {@link org.minidns}). A name is a sequence of validated labels, with the rules about what it
+    may contain applied once, at construction.
+</p>
+
+<p>
+    {@link org.minidns.dnsname.DnsName} keeps three forms of the same name: the lower-cased ACE
+    form used on the wire, the raw ACE as received, and the Unicode form for display. from()
+    builds a name from a string or from parts, parse() reads one out of a message following the
+    compression pointers, and isChildOf(), getLabels() and compareTo() work on the label list.
+    {@link org.minidns.dnsname.InvalidDnsNameException} reports an invalid name.
+</p>
+
+<p>
+    Individual labels are classified in {@link org.minidns.dnslabel} and the Unicode conversion
+    happens in {@link org.minidns.idna}. No lookups and no wildcard matching happen here. This is
+    vendored MiniDNS code, not I2P API; {@link net.i2p.util.DNSOverHTTPS} is the only caller.
 </p>
 </body>
 </html>

@@ -5,7 +5,28 @@
 </head>
 <body>
 <p>
-    Peer profiles and capacity calculation, peer test jobs, peer selection for tunnel building, and the database and tunnel history used for peer selection. Profiles persist across restarts. Not for use by apps, clients or plugins.
+    Decides which peers are worth using. Every peer the router knows gets a
+    {@link net.i2p.router.peermanager.PeerProfile} recording what it has
+    actually done for us - latency, tunnel accept and reject rates, NetDB
+    replies - and this package turns that history into a decision.
+</p>
+
+<p>
+    {@link net.i2p.router.peermanager.CapacityCalculator} estimates how many of
+    our tunnels a peer could join per hour and
+    {@link net.i2p.router.peermanager.SpeedCalculator} scores its speed from
+    its advertised bandwidth tier and measured latency;
+    {@link net.i2p.router.peermanager.ProfileOrganizer} sorts the profiles into
+    the fast, high-capacity and well-integrated tiers the tunnel layer picks
+    from. {@link net.i2p.router.peermanager.PeerTestJob} does the measuring, by
+    looping a RouterInfo back to its owner through a tunnel.
+</p>
+
+<p>
+    {@link net.i2p.router.peermanager.DBHistory} and
+    {@link net.i2p.router.peermanager.TunnelHistory} hold the per-peer counters
+    those scores read, and profiles are written to gzip-compressed files so
+    they survive a restart. Not for use by apps, clients or plugins.
 </p>
 </body>
 </html>

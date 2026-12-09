@@ -1,11 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Installer helper utilities</title>
+    <title>Installer command helpers</title>
 </head>
 <body>
 <p>
-    Helper utilities and support classes used by the I2P installer: configuration file generation, service installation helpers and platform-specific operations. Not for use by apps, clients or plugins.
+    The handful of commands the I2P installer runs in a separate JVM.
+    {@link net.i2p.installer.Main} is the utility jar's single entry point and dispatches on the
+    first word: copy, delete, exec, fixwinpaths. {@link net.i2p.installer.Copy} and
+    {@link net.i2p.installer.Delete} are thin wrappers over {@link net.i2p.util.FileUtil};
+    {@link net.i2p.installer.Exec} starts a program in the background and halts without waiting for
+    it.
+</p>
+
+<p>
+    {@link net.i2p.installer.FixWinPaths} is the Windows post-install fixup. The installer's
+    variable substitution leaves forward slashes in the installed wrapper.config, which the service
+    wrapper then resolves as UNIX-style paths and silently logs elsewhere, so those few paths
+    become backslashes and nothing else in the file is touched.
+</p>
+
+<p>
+    Installer-time programs, not runtime code: nothing in the router or the apps links against
+    them, and each is entered through main() with a command line. Code inside a running router uses
+    {@link net.i2p.util.FileUtil} or {@link net.i2p.util.ShellCommand} directly.
 </p>
 </body>
 </html>

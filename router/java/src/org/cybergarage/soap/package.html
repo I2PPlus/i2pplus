@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Cybergarage SOAP handling</title>
+    <title>CyberGarage SOAP envelopes</title>
 </head>
 <body>
 <p>
-    SOAP envelope handling used by the Cybergarage UPnP stack.
+    The SOAP layer of the CyberGarage UPnP framework (CyberSOAP, Satoshi Konno, 2002),
+    vendored with that stack. A UPnP control message is a SOAP envelope carried over
+    HTTP, so this is the XML half of every port-mapping call the router makes. No
+    I2P-specific code was added to this package.
+</p>
+
+<p>
+    {@link org.cybergarage.soap.SOAP} holds the envelope, fault and UPnPError element
+    names and builds an empty Envelope and Body node pair;
+    {@link org.cybergarage.soap.SOAPRequest} and
+    {@link org.cybergarage.soap.SOAPResponse} extend the http package's request and
+    response classes to put that envelope in a message body and read one back.
+</p>
+
+<p>
+    Only the upnp, upnp.control and upnp.event subpackages use it. This is not a general
+    SOAP library and not I2P API: no app, client or plugin should call it.
 </p>
 </body>
 </html>

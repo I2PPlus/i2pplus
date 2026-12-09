@@ -1,11 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Translation completeness checker tool</title>
+    <title>Translation status report</title>
 </head>
 <body>
 <p>
-    Build-time tool that reports translation completeness across I2P modules by scanning the ResourceBundles in the built jars and wars. Build-time only; not part of the runtime API.
+    One build-time report. {@link net.i2p.util.TranslationStatus} loads the compiled resource
+    bundles out of the built jars and wars and prints, per language, how many strings are
+    translated, as text or as an HTML fragment the console serves. It reads the jars in the build
+    output directory, never the source po files.
+</p>
+
+<p>
+    Resources that are never compiled into a bundle — the readme and help pages, the man pages, the
+    getopt and NDT property files — cannot be counted that way, so for those the report only says
+    whether a file for the language exists. The source tree is located by the i2p.src.dir system
+    property, which the ant targets set.
+</p>
+
+<p>
+    Not the core net.i2p.util package, despite the name: it compiles into tools.jar, a build-only
+    jar that is not shipped and not on the router's classpath. Nothing at runtime calls it.
 </p>
 </body>
 </html>

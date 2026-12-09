@@ -1,11 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Session key management</title>
+    <title>Router session key management</title>
 </head>
 <body>
 <p>
-    Router-specific cryptography: ElGamal+AES garlic encryption (ElGamalAESEngine), session key and tag caching for repeated peer communication (TransientSessionKeyManager), router-family shared keys (FamilyKeyCrypto), and the ratchet and pqc subpackages. Not for use by apps, clients or plugins.
+    The cryptography a router does that a client does not: the layered
+    encryption of garlic messages, the shared key a router family signs with,
+    and the session keys and tags reused between two peers. Kept apart from
+    <code>net.i2p.crypto</code> so these internals can change freely.
+</p>
+
+<p>
+    {@link net.i2p.router.crypto.ElGamalAESEngine} does the ElGamal plus AES
+    layering a garlic clove is wrapped in.
+    {@link net.i2p.router.crypto.TransientSessionKeyManager} holds outbound and
+    inbound session keys and tags in memory only, so a repeat conversation does
+    not renegotiate, and counts tags as undelivered until an acknowledgement
+    returns. {@link net.i2p.router.crypto.FamilyKeyCrypto} keeps the keystore
+    that signs the family claim in a RouterInfo.
+</p>
+
+<p>
+    Not here: the Double Ratchet and the post-quantum key exchange, in the
+    {@link net.i2p.router.crypto.ratchet} and
+    {@link net.i2p.router.crypto.pqc} subpackages. None of this is for use by
+    apps, clients or plugins.
 </p>
 </body>
 </html>

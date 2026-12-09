@@ -1,11 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>SSL socket factory</title>
+    <title>Hostname verification</title>
 </head>
 <body>
 <p>
-    SSL/TLS socket factory and hostname verification extracted from Apache HttpClient 4.4.1, with minimal modifications to remove other Apache dependencies. Not for use by apps, clients or plugins.
+    Checking a TLS peer's certificate against the hostname it was reached on, vendored from
+    Apache HttpClient under an I2P package name so no Apache library ships. Despite the package
+    name there is no socket factory here - one class, a {@code HostnameVerifier}.
+</p>
+
+<p>
+    {@link net.i2p.apache.http.conn.ssl.DefaultHostnameVerifier} compares the host against the
+    certificate's subject alternative names, matching IPv4 and IPv6 hosts as addresses and
+    other hosts as DNS names, falling back to the subject's common name when there are no
+    alternative names. A {@link net.i2p.apache.http.conn.util.PublicSuffixMatcher} rejects a
+    wildcard identity that would match a whole public suffix.
+    {@link net.i2p.util.I2PSSLSocketFactory} calls it on outbound TLS connections.
+</p>
+
+<p>
+    Only this verifier was taken: Apache's SSL socket factory and its trust and verifier
+    strategies are not here, and on Android the factory uses the JDK's own verifier instead.
+    Not for use by apps, clients or plugins.
 </p>
 </body>
 </html>

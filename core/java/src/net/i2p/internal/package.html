@@ -5,7 +5,24 @@
 </head>
 <body>
 <p>
-    Internal communication between a router and a client running in the same JVM, using queues instead of socket-based I2CP (the Invisible Internet Client Protocol), to avoid the serialization and socket overhead. Not for use by apps, clients or plugins.
+    Queues that carry I2CP messages between a router and a client in the same JVM, so the two
+    skip the socket and the serialization a socket would need. Nothing here opens a port:
+    messages cross as objects between the two halves of one process.
+</p>
+
+<p>
+    {@link net.i2p.internal.I2CPMessageQueue} is the pair of queues, one each way, with the
+    blocking and non-blocking {@code offer} methods of a {@code BlockingQueue}.
+    {@link net.i2p.internal.QueuedI2CPMessageReader} drains one on a shared dispatcher pool
+    instead of a thread per session, taking a bounded number of messages per pass so one
+    backlogged client cannot hold a worker. {@link net.i2p.internal.PoisonI2CPMessage} ends a
+    queue; {@link net.i2p.internal.InternalClientManager#connect()} hands a client its queue.
+</p>
+
+<p>
+    Transport only - no session, no wire framing, and no queue implementation. The router
+    builds both ends in {@link net.i2p.router.client} and {@link net.i2p.client.impl} is the
+    caller. Internal to the router, not for apps, clients or plugins.
 </p>
 </body>
 </html>

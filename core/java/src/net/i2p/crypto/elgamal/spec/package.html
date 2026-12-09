@@ -1,11 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>ElGamal parameter specifications</title>
+    <title>ElGamal key and parameter specifications</title>
 </head>
 <body>
 <p>
-    Parameter specifications and key interfaces for ElGamal, copied from Bouncy Castle 1.53 and adapted for the I2P security provider.
+    Plain holders that name an ElGamal key or a group, for passing to
+    {@link net.i2p.crypto.elgamal.KeyFactory}.
+    {@link net.i2p.crypto.elgamal.spec.ElGamalParameterSpec} carries the prime p and the generator
+    g; {@link net.i2p.crypto.elgamal.spec.ElGamalKeySpec} is the base of
+    {@link net.i2p.crypto.elgamal.spec.ElGamalPublicKeySpec} and
+    {@link net.i2p.crypto.elgamal.spec.ElGamalPrivateKeySpec}, which add the public value y or the
+    secret exponent x.
+</p>
+
+<p>
+    {@link net.i2p.crypto.elgamal.spec.ElGamalGenParameterSpec} asks for a prime of a given bit
+    size. Nothing here does arithmetic, builds a key, or checks a value - the key objects are in
+    {@link net.i2p.crypto.elgamal.impl}.
+</p>
+
+<p>
+    Copied from Bouncy Castle's JCA spec classes, as recorded in the project's license notes. They
+    are not BC's classes and cannot be passed to the BC provider;
+    {@link net.i2p.crypto.elgamal.KeyFactory} is the code that accepts them.
 </p>
 </body>
 </html>

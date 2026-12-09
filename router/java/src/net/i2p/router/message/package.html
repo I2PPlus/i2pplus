@@ -5,7 +5,30 @@
 </head>
 <body>
 <p>
-    Garlic message creation, parsing and handling, and the outbound message jobs: one-shot sends, source routing and delivery status handling. Not for use by apps, clients or plugins.
+    Garlic: the bundling that lets one encrypted message carry several
+    payloads, each with its own delivery instructions, so a router can forward
+    a payload it cannot read. This is the router's half of building and
+    unwrapping them.
+</p>
+
+<p>
+    {@link net.i2p.router.message.GarlicMessageBuilder} turns a
+    {@link net.i2p.router.message.GarlicConfig} of
+    {@link net.i2p.router.message.PayloadGarlicConfig} cloves into a garlic
+    message, for both ElGamal/AES and ECIES;
+    {@link net.i2p.router.message.GarlicMessageParser} decrypts one back into
+    a {@link net.i2p.router.message.CloveSet}.
+</p>
+
+<p>
+    The outbound jobs are here too.
+    {@link net.i2p.router.message.OutboundClientMessageOneShotJob} sends a
+    client message down a tunnel and decides whether to bundle our lease set,
+    session tags, or a delivery-status acknowledgement;
+    {@link net.i2p.router.message.OutboundCache} holds the leases and tunnels
+    it reuses. The handler jobs cover garlic received outside a tunnel, which
+    is what a floodfill sees from NetDB. Not for use by apps, clients or
+    plugins.
 </p>
 </body>
 </html>
