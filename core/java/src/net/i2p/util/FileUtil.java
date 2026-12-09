@@ -14,14 +14,17 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Set;
 import java.util.jar.JarOutputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.attribute.PosixFilePermission;
 /**
  * General helper methods for messing with files
  * <p>
@@ -157,6 +160,7 @@ public class FileUtil {
                         }
                         return false;
                     }
+                    addGroupAccess(parent);
                 }
                 if (entry.isDirectory()) {
                     if (!target.exists()) {
@@ -167,7 +171,9 @@ public class FileUtil {
                                                    entry.getName() + "]");
                             }
                             return false;
-                        } else if (logLevel <= Log.INFO) {
+                        }
+                        addGroupAccess(target);
+                        if (logLevel <= Log.INFO) {
                             System.err.println("Creating directory [" + entry.getName() + "]");
                         }
                     }
@@ -215,6 +221,7 @@ public class FileUtil {
                             }
                             return false;
                         }
+                        addGroupAccess(target);
                     } catch (IOException ioe) {
                         tmp.delete();
                         if (logLevel <= Log.ERROR) {
@@ -286,6 +293,45 @@ public class FileUtil {
             tmp.delete();
         }
         return ok;
+    }
+
+    /**
+     * Gives the group the access the owner has on a path an extraction just
+     * created or replaced: read and write, plus execute where the owner has
+     * execute. An install runs as a service account and is administered by an
+     * account in that group, but an entry written by the JVM lands at the
+     * process umask - 0644 with the usual 022 - so every file an update
+     * installs is read-only to the group that has to edit it afterwards.
+     * <p>
+     * Additive, never subtractive: bits already set are kept, so a mode someone
+     * chose by hand stays as chosen, and a path that already has the group bits
+     * is left alone without a syscall. Only paths this extraction made or
+     * replaced are touched - the permission API rewrites the mode from the nine
+     * owner/group/other bits alone and so would clear a setgid directory, and a
+     * directory that already exists was set up by someone else.
+     * <p>
+     * The permission classes are JDK classes, not I2P classes, so calling this
+     * from the update path is safe after the jars have been replaced.
+     *
+     * @param path the file or directory to open up to the group
+     * @since 0.9.72+
+     */
+    static void addGroupAccess(File path) {
+        try {
+            Set<PosixFilePermission> current = Files.getPosixFilePermissions(path.toPath());
+            EnumSet<PosixFilePermission> wanted = EnumSet.copyOf(current);
+            wanted.add(PosixFilePermission.GROUP_READ);
+            wanted.add(PosixFilePermission.GROUP_WRITE);
+            if (current.contains(PosixFilePermission.OWNER_EXECUTE)) {
+                wanted.add(PosixFilePermission.GROUP_EXECUTE);
+            }
+            if (wanted.equals(current)) {return;}
+            Files.setPosixFilePermissions(path.toPath(), wanted);
+        } catch (IOException ioe) {
+            // the path is gone or the filesystem has no permission support
+        } catch (UnsupportedOperationException uoe) {
+            // not a POSIX filesystem (e.g. Windows), ignore
+        }
     }
 
     /**

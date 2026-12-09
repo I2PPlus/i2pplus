@@ -154,6 +154,175 @@ public class FileUtilExtractZipTest {
     }
 
     /**
+     * A file an update installs is writable by the group that owns the install,
+     * not only by the service account that wrote it. An install is administered
+     * by an account in the install's group, and an entry written by the JVM
+     * lands at the process umask - 0644 under the usual 022 - so without this
+     * every theme file, config and script the update ships is read-only to the
+     * people who have to edit it afterwards.
+     *
+     * @throws Exception on a temporary folder or write failure
+     */
+    @Test
+    public void extractedFilesAreWritableByTheGroup() throws Exception {
+        Assume.assumeTrue("POSIX permissions required",
+                          isPosix(_tmp.getRoot().toPath()));
+        File zip = _tmp.newFile("update.zip");
+        java.util.Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
+        entries.put("docs/", new byte[0]);
+        entries.put("docs/themes/console.css", "body {}".getBytes(StandardCharsets.UTF_8));
+        makeZip(zip, entries);
+        File dir = _tmp.newFolder("install");
+        assertTrue("extract refused", FileUtil.extractZip(zip, dir));
+        Set<PosixFilePermission> perms = perms(new File(dir, "docs/themes/console.css"));
+        assertTrue("the group cannot write the file the update installed",
+                   perms.contains(PosixFilePermission.GROUP_WRITE));
+        assertTrue("the group cannot read the file the update installed",
+                   perms.contains(PosixFilePermission.GROUP_READ));
+    }
+
+    /**
+     * A directory the extraction creates is group-writable too, so a file may be
+     * added to a directory the update installed - the theme directory a new
+     * theme lands in is created by the update, not by the operator.
+     *
+     * @throws Exception on a temporary folder or write failure
+     */
+    @Test
+    public void aDirectoryCreatedByTheExtractionIsWritableByTheGroup() throws Exception {
+        Assume.assumeTrue("POSIX permissions required",
+                          isPosix(_tmp.getRoot().toPath()));
+        File zip = _tmp.newFile("update.zip");
+        java.util.Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
+        entries.put("docs/", new byte[0]);
+        entries.put("docs/themes/console.css", "body {}".getBytes(StandardCharsets.UTF_8));
+        makeZip(zip, entries);
+        File dir = _tmp.newFolder("install");
+        assertTrue("extract refused", FileUtil.extractZip(zip, dir));
+        // docs/ is an entry of its own; docs/themes/ is only implied by the file
+        // path, and both are created here.
+        for (String path : new String[] {"docs", "docs/themes"}) {
+            Set<PosixFilePermission> perms = perms(new File(dir, path));
+            assertTrue(path + " is not group-writable", perms.contains(PosixFilePermission.GROUP_WRITE));
+            assertTrue(path + " is not group-traversable", perms.contains(PosixFilePermission.GROUP_EXECUTE));
+        }
+    }
+
+    /**
+     * The group is given what the owner has, not a fixed mode: a file the owner
+     * may run is runnable by the group as well, so an update that replaces a
+     * script does not leave it executable to one account only.
+     *
+     * @throws Exception on a temporary folder or write failure
+     */
+    @Test
+    public void groupExecuteFollowsOwnerExecute() throws Exception {
+        Assume.assumeTrue("POSIX permissions required",
+                          isPosix(_tmp.getRoot().toPath()));
+        File dir = _tmp.newFolder("install");
+        File script = new File(dir, "eepget");
+        try (OutputStream out = new FileOutputStream(script)) {out.write("old".getBytes(StandardCharsets.UTF_8));}
+        Files.setPosixFilePermissions(script.toPath(),
+                                      EnumSet.of(PosixFilePermission.OWNER_READ,
+                                                 PosixFilePermission.OWNER_WRITE,
+                                                 PosixFilePermission.OWNER_EXECUTE));
+        File zip = _tmp.newFile("update.zip");
+        java.util.Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
+        entries.put("eepget", "new".getBytes(StandardCharsets.UTF_8));
+        makeZip(zip, entries);
+        assertTrue("extract refused", FileUtil.extractZip(zip, dir));
+        Set<PosixFilePermission> perms = perms(script);
+        assertTrue("the owner's execute bit was lost", perms.contains(PosixFilePermission.OWNER_EXECUTE));
+        assertTrue("the group cannot run the script the update replaced",
+                   perms.contains(PosixFilePermission.GROUP_EXECUTE));
+        assertTrue("the group cannot write the script the update replaced",
+                   perms.contains(PosixFilePermission.GROUP_WRITE));
+    }
+
+    /**
+     * A file the owner may only read is not made executable: the rule adds the
+     * group where the owner has access, it does not invent permissions the
+     * archive never had.
+     *
+     * @throws Exception on a temporary folder or write failure
+     */
+    @Test
+    public void aFileTheOwnerCannotRunIsNotMadeExecutable() throws Exception {
+        Assume.assumeTrue("POSIX permissions required",
+                          isPosix(_tmp.getRoot().toPath()));
+        File dir = _tmp.newFolder("install");
+        File data = new File(dir, "blocklist.txt");
+        try (OutputStream out = new FileOutputStream(data)) {out.write("old".getBytes(StandardCharsets.UTF_8));}
+        Files.setPosixFilePermissions(data.toPath(),
+                                      EnumSet.of(PosixFilePermission.OWNER_READ,
+                                                 PosixFilePermission.OWNER_WRITE));
+        File zip = _tmp.newFile("update.zip");
+        java.util.Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
+        entries.put("blocklist.txt", "new".getBytes(StandardCharsets.UTF_8));
+        makeZip(zip, entries);
+        assertTrue("extract refused", FileUtil.extractZip(zip, dir));
+        Set<PosixFilePermission> perms = perms(data);
+        assertTrue("the group cannot write the file the update replaced",
+                   perms.contains(PosixFilePermission.GROUP_WRITE));
+        assertFalse("execute was invented for a file that never had it",
+                    perms.contains(PosixFilePermission.GROUP_EXECUTE));
+    }
+
+    /**
+     * Widening is additive and narrow. A file the group can already write is
+     * left at that mode rather than opened to the world, and a directory that
+     * already exists keeps the mode it was given - including a setgid directory,
+     * which the permission API would clear if it rewrote the mode.
+     *
+     * @throws Exception on a temporary folder or write failure
+     */
+    @Test
+    public void anExistingPathKeepsEveryBitItAlreadyHad() throws Exception {
+        Assume.assumeTrue("POSIX permissions required",
+                          isPosix(_tmp.getRoot().toPath()));
+        File dir = _tmp.newFolder("install");
+        File group = new File(dir, "group");
+        assertTrue("could not create the group-writable fixture", group.mkdirs());
+        Files.setPosixFilePermissions(group.toPath(),
+                                      EnumSet.of(PosixFilePermission.OWNER_READ,
+                                                 PosixFilePermission.OWNER_WRITE,
+                                                 PosixFilePermission.OWNER_EXECUTE,
+                                                 PosixFilePermission.GROUP_READ,
+                                                 PosixFilePermission.GROUP_WRITE,
+                                                 PosixFilePermission.GROUP_EXECUTE));
+        File privateDir = new File(dir, "private");
+        assertTrue("could not create the private fixture", privateDir.mkdirs());
+        Files.setPosixFilePermissions(privateDir.toPath(),
+                                      EnumSet.of(PosixFilePermission.OWNER_READ,
+                                                 PosixFilePermission.OWNER_WRITE,
+                                                 PosixFilePermission.OWNER_EXECUTE));
+        File zip = _tmp.newFile("update.zip");
+        java.util.Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
+        entries.put("group/keep.txt", "kept".getBytes(StandardCharsets.UTF_8));
+        entries.put("private/keep.txt", "kept".getBytes(StandardCharsets.UTF_8));
+        makeZip(zip, entries);
+        assertTrue("extract refused", FileUtil.extractZip(zip, dir));
+        assertFalse("the world was given write access it did not have",
+                    perms(group).contains(PosixFilePermission.OTHERS_WRITE));
+        assertEquals("a directory that already existed was rewritten",
+                     EnumSet.of(PosixFilePermission.OWNER_READ,
+                                PosixFilePermission.OWNER_WRITE,
+                                PosixFilePermission.OWNER_EXECUTE),
+                     perms(privateDir));
+    }
+
+    /**
+     * The permission set of a path.
+     *
+     * @param path the file or directory to read
+     * @return its nine owner, group and other bits
+     * @throws IOException if the path is gone or carries no POSIX permissions
+     */
+    private static Set<PosixFilePermission> perms(File path) throws IOException {
+        return Files.getPosixFilePermissions(path.toPath());
+    }
+
+    /**
      * Whether the filesystem behind a path carries POSIX permissions.
      *
      * @param path a path on the filesystem in question
