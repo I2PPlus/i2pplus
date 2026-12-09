@@ -98,65 +98,6 @@ public class FragmentTest {
         }
     }
 
-    /**
-     * Send a fragmented message, except wait a while between each fragment, causing
-     * the defragmentation to fail (since the fragments will expire).
-     *
-     */
-    public void runDelayed() {
-        PendingGatewayMessage pending = createPending(2048, false, false);
-        List<PendingGatewayMessage> messages = new ArrayList<PendingGatewayMessage>();
-        messages.add(pending);
-        TunnelGateway.QueuePreprocessor pre = createPreprocessor(_context);
-        FragmentHandler handler = new FragmentHandler(_context, new DefragmentedReceiverImpl(pending.getData()));
-        ReceiverImpl receiver = new ReceiverImpl(handler, 11 * 1000);
-
-        boolean keepGoing = true;
-        while (keepGoing) {
-            keepGoing = pre.preprocessQueue(messages, new SenderImpl(), receiver);
-            if (keepGoing) {
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException ie) {
-                    fail(ie.getMessage());
-                }
-            }
-        }
-    }
-
-    public void runVaried() {
-        for (int i = 0; i <= 4096; i++) {
-            assertTrue(runVaried(i, false, false));
-            assertTrue(runVaried(i, true, false));
-            assertTrue(runVaried(i, true, true));
-        }
-    }
-
-    protected boolean runVaried(int size, boolean includeRouter, boolean includeTunnel) {
-        PendingGatewayMessage pending = createPending(size, includeRouter, includeTunnel);
-        List<PendingGatewayMessage> messages = new ArrayList<PendingGatewayMessage>();
-        messages.add(pending);
-
-        TunnelGateway.QueuePreprocessor pre = createPreprocessor(_context);
-        DefragmentedReceiverImpl handleReceiver = new DefragmentedReceiverImpl(pending.getData());
-        FragmentHandler handler = new FragmentHandler(_context, handleReceiver);
-        ReceiverImpl receiver = new ReceiverImpl(handler, 0);
-
-        boolean keepGoing = true;
-        while (keepGoing) {
-            keepGoing = pre.preprocessQueue(messages, new SenderImpl(), receiver);
-            if (keepGoing) {
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException ie) {
-                    fail(ie.getMessage());
-                }
-            }
-        }
-
-        return handleReceiver.receivedOk();
-    }
-
     protected PendingGatewayMessage createPending(int size, boolean includeRouter, boolean includeTunnel) {
         DataMessage m = new DataMessage(_context);
         byte[] data = new byte[size];
