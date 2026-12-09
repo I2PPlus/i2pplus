@@ -1,34 +1,103 @@
+2026-12-09 dr|z3d
+  * Router:
+    - Call a published lease short only when nothing is building behind it, and
+      count the raw shortfall apart from the lapse - 1,972 lapses were 39% of
+      publishes, judged against a window that moves with the timeout rate
+    - Let a build pass drain its demand when its timeouts are spread over many
+      peers, and tune the edge its slots come back at - 200 silent-hop credits
+      over 118-180 peers, 8 slots for 248 builds, the edge stuck at 15%
+    - Floor a build reply budget on late answers only when the late share says
+      the tail is worth waiting for - 117 answers to 15,818 expired builds,
+      0.7% of them, at 23-29s each
+    - Keep the session a throttler would have dropped when that peer carries
+      one of our tunnels, and split the failsafe closes by whether they did -
+      177 unguarded disconnects, 260 tunnels outside their pool's health
+  * Tuner:
+    - Start condition-driven params from their code default at restart and
+      revert them to a value the range can hold - 82 reopened a timeout sized
+      by the worst session carried, one writing 8,000ms past a 2,511 band
+    - Count a pin over a 64-cycle window and say why each pinned param is
+      pinned - 93 of 144 sat at a bound, 6 on a signal that never produced a
+      value, and a blind param's range is not what is holding it
+    - Count the steps taken on a stat window already read, and stop the pool
+      backoff pair cooling a sensitive pool - the 15s cycle consumes a 1-minute
+      bucket four times, and a count of 5 with a 15s cool is one punishment
+  * Console:
+    - Label the build concurrency restore edge the Tuner now moves - the row
+      showed the old hard-coded 15% beside a value that had moved
+  * I2PTunnel:
+    - Emit the stall stat the Tuner declares as the signal for the server IO
+      stall timeout - the counter was in the servlet, never in /stats
+  * Javadoc:
+    - Draw the subsystems the package docs only named, as SVG the fork lets
+      doclint through - 15 figures in 15 pages, 263 package docs all link-clean
+
+2026-12-08 dr|z3d
+  * Router:
+    - Stop searching twice for a next hop whose lookup just failed, and bound a
+      lookup by a share of the build reply budget - 279 spent 5-12s
+    - Hold an LU ban 8h, mint every ban once until it expires and the next one
+      the moment a hold lapses - 1,382 rows kept a ban 34s past its expiry
+    - Count a build dispatched with no session, print the real wait a rejected
+      build spent, and clear a strike a 24-36s reply contradicts
+    - Judge a published lease by the rebuild window in effect, and re-mint when
+      it lost its local session - 84 re-mints a gate refused
+    - Weigh a tunnel's own traffic before condemning it on send timeouts, and
+      keep the session a dropped build request would have cut - 1,160
+      condemnations at 12% build success, 260 tunnels lost a hop session to us
+    - Let an SSU2 data packet carry the priority of what is in it, and widen
+      the Tuner's bands - 92 of 143 params sat pinned at one end
+    - Size a build pass by demand, floor its reply budget on late answers, and
+      stagger replacement lead times - 3 slots for 272 builds
+  * Logging:
+    - One ban row per cause with its tally on the row it counts, handshake
+      states in words, rows inside the width - 15,320 rows in one ring file
+  * Streaming:
+    - Double a repeat SYN flooder's temp ban to 30m in one atomic step - two
+      peers took 73 and 72 of the 334 autobans at 3,800 refused SYNs an hour
+    - Hold a peer refused at the door for an hour, not forever, and never
+      re-time a running hold - one destination filled 216 refusals
+    - End a stream held past its bounds once its peer has gone silent, not on
+      the 120s clock - one download hung 121s on a peer silent 91s
+  * Core:
+    - Print a failed eepget attempt over the progress bar's row, not under it
+  * Snark:
+    - Reject a redirect p value of digits too many for an int
+    - Widen the DHT receive queue that was dropping datagrams - 2,503 dropped
+      against a 64-deep queue, one worker parsing and replying in sequence
+
 2026-12-07 dr|z3d
   * Streaming:
-    - Floor the connect window at the SYN patience both ends keep, and report
-      the path when a SYN dies - four attempts each died at 22s on one egress
+    - Floor the connect window at the SYN patience both ends keep, and cool a
+      peer only after two spaced SYN-ACK give-ups, capped at 2m, never us
   * Router:
-    - Count the floodfill checks and LeaseSet drops the publication path never
+    - Count the floodfill checks and LeaseSet drops publication never
       reported, and credit a lost session once per peer per cooldown
+    - Throttle or demote the rows a stalled tunnel and a cached LeaseSet emit -
+      116,165 rows in 54 min, one store row per floodfill and one pair per
+      refused send - and one arrow style, no em dash, linkable banlist hash
     - Floor the build reply budget from what builds measure, not a fixed 5s -
-      it sat at 5000 ms against a 4560 ms average, 292 builds expiring at it
-    - Publish only leases worth advertising, and never fewer than the target -
-      the trim cut update.skank to 2 of 4 routes while it held 4/4 tunnels
-    - Report a short published lease set only once it lapses inside the pool's
-      rebuild window - 19 of 23 rows named an ordinary 3-5m lease
+      292 builds expired at 5000 ms against a 4560 ms average
+    - Publish only leases worth advertising and never fewer than the target -
+      the trim cut update.skank to 2 of 4 routes on 4/4 tunnels
+    - Report a short published lease set only once it lapses inside the pool
+      rebuild window - 19 of 23 named an ordinary 3-5m lease
   * I2PTunnel:
-    - Name why a tunnel-failover walk stopped where it did - pool down,
-      cooldown, deadline, leg budget or legs exhausted, 143 walks reasonless
-    - Say why a ping failed and exit non-zero when no pong arrived - three
-      attempts printed "------" and exited 0, each failure nameless
-    - Let hostping share one client session across a run - it built a fresh
-      destination and two tunnels per ping, 20 builds for one 10-ping run
+    - Name why a tunnel-failover walk stopped - pool down, cooldown, deadline,
+      leg budget, or legs exhausted; 143 walks stopped reasonless
+    - Say why a ping failed, exit non-zero with no pong, and share one
+      client session across a run - 10 pings built 20 tunnels
+    - Report each IRC teardown once with its cause, and size the latency
+      tolerance to the 320s ping cycle, not 20s of slack
   * Core:
     - Measure the fetch rate over a trailing 15s window, retry on bytes moved,
-      report each attempt's own bytes, and fetch in chunks on request - 11
-      attempts gave up 104 MB short of a 185 MB file
+      fetch in chunks, wait out a proxy refusal - 104 MB lost in 11 attempts
   * Graphs:
-    - Print fewer value-axis labels as the plot gets shorter, and the top value
-      alone on the 296x60 mini-graphs that stacked four labels 14px apart
+    - Print fewer value-axis labels as the plot gets shorter, and only the top
+      value on the 296x60 mini-graphs that stacked four labels 14px apart
   * Installer:
-    - Fill the install path into the launchers at startup, and ship i2ping.bat -
-      updates re-ship them with the shell variable unset, and a ping with no
-      result row exited 0 whatever happened
+    - Fill the install path into the launchers at startup and ship i2ping.bat -
+      updates re-ship them with the path unset, and a nameless ping exit 0
   * Snark:
     - Place an expanded tracker panel wholly in the viewport
 
@@ -215,6 +284,31 @@
   * Console: Zoom a graph from its right-hand edge, so a look at current
     data stays current, and size one by scaling, not redrawing per frame
   * Logging: One row per finding, and the words for it - 2.1M rows cut
+  * Core:
+    - Give the private keys, the keystores and the filter files directories of
+      their own, resolving a bare name there and an absolute path as given -
+      40 key files, 6 keystores and 9 filter files out of the data directory
+    - Keep the router's own key file beside router.info, where it is read before
+      the key directory is open, and drop the four-file key mirror whose 128
+      bytes are byte for byte inside it
+  * Router:
+    - Move the loose keys, logs, ban log, filter files, access logs and sybil
+      analysis into their directories once at startup, rewriting the config and
+      definition paths that named them - 40 keys, 3 logs, 6 directories moved,
+      1 removed, 5 files rewritten, one notice per moved key
+    - Keep the identity a rebuild replaces in PrivateKeys/router-keys-backup,
+      clearing that directory first, so a router that rekeys on every restart
+      holds one replaced identity rather than a pile of hashes no peer knows
+  * I2PTunnel:
+    - Resolve a server tunnel's filter definition, and every list and recorder
+      its declarations name, through the filter directory under the log dir, so
+      a bare name works where only an absolute path used to
+  * Console:
+    - Document the log, key and filter directories, and the rule that a name is
+      resolved and a path is used as given, on the advanced settings and tunnel
+      filter help pages
+  * Installer:
+    - Write the wrapper log into the log directory beside the router's own logs
 
 2026-11-30 dr|z3d
   * Console:
