@@ -19,6 +19,12 @@ import org.junit.Test;
  * floor and the pool backoff at its ceiling. The two helpers here are what turn
  * that state from invisible into one row.
  *
+ * <p>A pin is judged over a window of the last 64 cycles, not as an unbroken
+ * streak. A value the range is holding does not sit motionless - its stat moves
+ * and the clamp puts it back at the bound - so a streak of 20 was a condition a
+ * genuinely pinned parameter could fail forever, and the row stayed silent for
+ * 7h30m while 76 of 145 parameters sat at a bound.
+ *
  * @since 0.9.72+
  */
 public class TunerPinnedParamTest {
@@ -133,5 +139,93 @@ public class TunerPinnedParamTest {
                    settleMs >= 60_000);
         assertTrue("and stay short enough to report within a session",
                    settleMs <= 15L * 60 * 1000);
+    }
+
+    // ---- the window a pin is judged over ----
+
+    /** An unbroken streak at a bound clears the requirement, as it always did. */
+    @Test
+    public void aStreakAtOneBoundIsPinned() {
+        long streak = (1L << Tuner.PINNED_REPORT_CYCLES) - 1;
+        assertTrue(Tuner.BaseParam.pinnedInWindow(streak, 0, Tuner.PINNED_REPORT_CYCLES));
+    }
+
+    /** One cycle short of the requirement is not settled yet. */
+    @Test
+    public void oneCycleShortIsNotPinned() {
+        long streak = (1L << (Tuner.PINNED_REPORT_CYCLES - 1)) - 1;
+        assertFalse(Tuner.BaseParam.pinnedInWindow(streak, 0, Tuner.PINNED_REPORT_CYCLES));
+    }
+
+    /**
+     * The state the old rule could never report: a value at a bound every other
+     * cycle, because its stat moves and the clamp puts it back. Thirty-two pinned
+     * cycles of sixty-four is a parameter the range is holding, and an unbroken
+     * streak of twenty is a condition it can never satisfy. This is what kept the
+     * row silent for 7h30m on a live router with 76 of 145 parameters at a bound.
+     */
+    @Test
+    public void aPinnedValueThatVisitsTheRangeIsStillPinned() {
+        long alternating = 0x5555_5555_5555_5555L;
+        assertEquals(32, Long.bitCount(alternating));
+        assertTrue(Tuner.BaseParam.pinnedInWindow(alternating, 0,
+                                                  Tuner.PINNED_REPORT_CYCLES));
+    }
+
+    /** A value that spends most of the window inside its range is not pinned. */
+    @Test
+    public void aValueMostlyInsideItsRangeIsNotPinned() {
+        long rare = 0x0000_0000_0000_FFFF0L;
+        assertEquals(16, Long.bitCount(rare));
+        assertFalse(Tuner.BaseParam.pinnedInWindow(rare, 0, Tuner.PINNED_REPORT_CYCLES));
+    }
+
+    /** Either end counts on its own; the two ends are not added together. */
+    @Test
+    public void theTwoEndsAreNotPooled() {
+        long atMin = (1L << 12) - 1;
+        long atMax = (1L << 12) - 1;
+        assertFalse("12 at each end is not 24 pinned",
+                    Tuner.BaseParam.pinnedInWindow(atMin, atMax,
+                                                   Tuner.PINNED_REPORT_CYCLES));
+    }
+
+    /** The report names the bound to widen - whichever end the window favours. */
+    @Test
+    public void theDominantBoundIsTheOneReported() {
+        long atMin = (1L << 25) - 1;
+        long atMax = (1L << 21) - 1;
+        assertEquals(-1, Tuner.BaseParam.dominantBound(atMin, atMax));
+        assertEquals(1, Tuner.BaseParam.dominantBound(atMax << 8, atMin));
+    }
+
+    /** A window with no pinned cycle at all has no bound to name. */
+    @Test
+    public void anEmptyWindowHasNoBound() {
+        assertEquals(0, Tuner.BaseParam.dominantBound(0, 0));
+    }
+
+    /**
+     * A tie between the ends is reported at the floor. The row exists to say which
+     * bound to widen, and a param that visits both ends is a range that is too
+     * tight at both - naming one of them consistently is better than an arbitrary
+     * choice that changes between cycles.
+     */
+    @Test
+    public void aTieIsReportedAtTheFloor() {
+        long bits = 0x0000_0000_FFFF_0000L;
+        assertEquals(-1, Tuner.BaseParam.dominantBound(bits, bits));
+    }
+
+    /**
+     * The requirement has to be reachable inside the window: a threshold at or
+     * above the window length would put the streak rule back in through the side
+     * door, since a value that spends one cycle inside its range per few cycles
+     * could never satisfy it.
+     */
+    @Test
+    public void theRequirementFitsInsideTheWindow() {
+        assertTrue(Tuner.PINNED_REPORT_CYCLES < Tuner.PINNED_WINDOW_CYCLES);
+        assertEquals(Long.SIZE, Tuner.PINNED_WINDOW_CYCLES);
     }
 }

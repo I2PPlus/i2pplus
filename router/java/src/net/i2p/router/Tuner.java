@@ -1537,9 +1537,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // cycle since it was added, and never created: StatManager drops an unknown
         // name with only a DEBUG line, so the one number that says how much of the
         // Tuner has stopped optimizing recorded nothing while looking like a working
-        // counter. Read at the hour and the day as well as the minute - a slow cycle
-        // is 15 minutes, so a minute bucket is usually empty and its average is one
-        // cycle's accident.
+        // counter. The hour and day buckets are what a range change gets judged
+        // against - the minute bucket is four cycles and moves with the load.
         _context.statManager().createRequiredRateStat(PARAM_PINNED_STAT,
             "Tunable params held at one end of their range", "Tuner",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
@@ -1846,14 +1845,27 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final String PARAM_PINNED_STAT = "tuner.paramPinned";
 
     /**
-     * Cycles a value must hold at one bound before the pin counts as settled
-     * rather than as a walk still in progress. Twenty slow cycles is five
-     * minutes, long enough that a value crossing its range under real load has
-     * finished crossing.
+     * Cycles at one bound, within the last {@link #PINNED_WINDOW_CYCLES}, before a pin
+     * counts as settled rather than as a walk still in progress. Twenty of sixty-four
+     * slow cycles is five pinned cycles out of every sixteen minutes - enough that a
+     * value crossing its range under real load, which spends its cycles inside the
+     * range as it crosses, does not clear it, and enough that a value the range is
+     * actually holding does.
      *
      * @see #PINNED_REPORT_INTERVAL_MS
+     * @see #PINNED_WINDOW_CYCLES
      */
     static final int PINNED_REPORT_CYCLES = 20;
+
+    /**
+     * How many cycles a pin is judged over. A long holds one bit per cycle, so the
+     * window is exact and costs two longs per parameter with no allocation, and at the
+     * 15s slow cycle it covers sixteen minutes - long enough to outlast a tuning
+     * change and short enough to report inside a console session.
+     *
+     * @since 0.9.72+
+     */
+    static final int PINNED_WINDOW_CYCLES = Long.SIZE;
 
     /** Minimum gap between the pinned-parameter tally rows. */
     private static final long PINNED_REPORT_INTERVAL_MS = 30L * 60 * 1000;
@@ -1864,8 +1876,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private int _lastPinnedCount = -1;
 
     /**
-     * Tally the parameters that have held at one end of their range for
-     * {@link #PINNED_REPORT_CYCLES} cycles and write one row about the set.
+     * Tally the parameters that have spent {@link #PINNED_REPORT_CYCLES} of the last
+     * {@link #PINNED_WINDOW_CYCLES} cycles against one end of their range, and write
+     * one row about the set.
      *
      * <p>Each parameter hill-climbs inside its own {@code [min, max]} band, so a
      * value that reaches a bound stays there and reports success: the ladder is
@@ -1912,9 +1925,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _lastPinnedCount = pinned;
         if (_log.shouldWarn()) {
             _log.warn("Parameters pinned at a range bound -> " + pinned + " of " + total +
-                      "\n* At minimum: " + atMin + " params * At maximum: " + atMax +
-                      " params * Longest pinned: " + longestName +
-                      " (" + DataHelper.formatDuration(longestCycles * SLOW_CYCLE_MS) + ')');
+                      "\n* At minimum: " + atMin + " params * At maximum: " + atMax + " params" +
+                      "\n* Most pinned: " + longestName +
+                      " (" + longestCycles + " of " + PINNED_WINDOW_CYCLES + " cycles)");
         }
         if (_log.shouldDebug())
             _log.debug(listPinnedParams());
@@ -4099,12 +4112,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Which bound the runtime value is held at, and for how long. Zero bound
-         * means the value is inside its range and the count is reset.
+         * Which end of its range the runtime value sat at, one bit per cycle for the
+         * last {@link Tuner#PINNED_WINDOW_CYCLES} cycles - bit 0 is the oldest cycle
+         * still in the window. Zero means no cycle in the window was at that end.
          */
-        private int _pinnedBound;
-        /** Consecutive cycles the runtime value has sat at {@link #_pinnedBound}. */
-        private int _pinnedCycles;
+        private long _atMinHistory;
+        /** As {@link #_atMinHistory}, for cycles at the range ceiling. */
+        private long _atMaxHistory;
 
         /**
          * Count the cycles this parameter's runtime value has sat against one end
@@ -4117,18 +4131,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         private void notePinnedState() {
             if (_override >= 0) {
-                _pinnedBound = 0;
-                _pinnedCycles = 0;
+                _atMinHistory = 0;
+                _atMaxHistory = 0;
                 return;
             }
             int bound = boundAt(getRuntimeValue(), _min, _max);
-            if (bound == _pinnedBound) {
-                if (bound != 0 && _pinnedCycles < Integer.MAX_VALUE)
-                    _pinnedCycles++;
-            } else {
-                _pinnedBound = bound;
-                _pinnedCycles = bound == 0 ? 0 : 1;
-            }
+            _atMinHistory = (_atMinHistory << 1) | (bound < 0 ? 1L : 0L);
+            _atMaxHistory = (_atMaxHistory << 1) | (bound > 0 ? 1L : 0L);
         }
 
         /**
@@ -4148,21 +4157,68 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * How long this parameter has held at one bound.
+         * Pure decision: has this parameter spent enough of its recent cycles against
+         * one end of its range to count as settled there?
+         * <p>A window, not a streak. A param at a bound does not sit motionless - it
+         * keeps proposing a value past the bound and the clamp puts it back - but a
+         * param whose stat moves can spend a cycle or two inside its range every few
+         * cycles and be at the bound again after that. Requiring an unbroken streak was
+         * what kept this report silent for 7h30m on a live router while 76 of 145
+         * parameters sat at a range bound.
          *
-         * @return the consecutive cycle count, 0 while the value is inside its range
+         * @param atMinHistory one bit per cycle for the window, set for a cycle at the
+         *                     range floor
+         * @param atMaxHistory one bit per cycle for the window, set for a cycle at the
+         *                     range ceiling
+         * @param required how many cycles in the window must be at one end
+         * @return true when either end clears the requirement
+         * @since 0.9.72+
          */
-        int getPinnedCycles() {
-            return _pinnedCycles;
+        static boolean pinnedInWindow(long atMinHistory, long atMaxHistory, int required) {
+            return Math.max(Long.bitCount(atMinHistory), Long.bitCount(atMaxHistory)) >= required;
         }
 
         /**
-         * Which bound {@link #getPinnedCycles()} is counting.
+         * Pure decision: which end of the range the window is mostly spent at. A param
+         * that visits both ends is reported at whichever it visits more, because the
+         * report's whole purpose is to say which bound to widen.
+         *
+         * @param atMinHistory one bit per cycle for the window, set for a cycle at the
+         *                     range floor
+         * @param atMaxHistory one bit per cycle for the window, set for a cycle at the
+         *                     range ceiling
+         * @return -1 when the floor dominates, 1 when the ceiling does, 0 when the
+         *         window holds no pinned cycle at all
+         * @since 0.9.72+
+         */
+        static int dominantBound(long atMinHistory, long atMaxHistory) {
+            int atMin = Long.bitCount(atMinHistory);
+            int atMax = Long.bitCount(atMaxHistory);
+            if (atMin == 0 && atMax == 0)
+                return 0;
+            return atMin >= atMax ? -1 : 1;
+        }
+
+        /**
+         * How many of its recent cycles this parameter spent against one end of its
+         * range.
+         *
+         * @return the pinned cycle count within the last
+         *         {@link Tuner#PINNED_WINDOW_CYCLES} cycles, 0 while the value stays
+         *         inside its range
+         */
+        int getPinnedCycles() {
+            return Math.max(Long.bitCount(_atMinHistory), Long.bitCount(_atMaxHistory));
+        }
+
+        /**
+         * Which bound {@link #getPinnedCycles()} is counting - whichever end of the
+         * range the window is mostly spent at.
          *
          * @return -1 at the range floor, 1 at the range ceiling, 0 inside the range
          */
         int getPinnedBound() {
-            return _pinnedBound;
+            return dominantBound(_atMinHistory, _atMaxHistory);
         }
 
         /**
