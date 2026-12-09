@@ -1542,6 +1542,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _context.statManager().createRequiredRateStat(PARAM_PINNED_STAT,
             "Tunable params held at one end of their range", "Tuner",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
+        // How many params never read a number from the stat they are tuned on.
+        // Written every slow cycle once the stat windows have filled; a param
+        // whose signal is missing is not optimizing either, and the pinned
+        // counter above cannot tell that case from a range that is too tight.
+        _context.statManager().createRequiredRateStat(PARAM_BLIND_STAT,
+            "Tunable params whose signal produced no value since startup", "Tuner",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
     }
 
     /**
@@ -1640,6 +1647,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             updateSlowParams(health);
             // Say which values the ladder has run out of room to move.
             reportPinnedParams();
+            // Say which values never moved because the rule could not read
+            // anything - a different finding, with a different fix.
+            reportBlindSignals();
             // Heal cross-parameter inversions the independent hill-climbers can
             // each stay inside their own range while creating together
             enforceInvariants();
@@ -1876,6 +1886,45 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private int _lastPinnedCount = -1;
 
     /**
+     * Counts parameters whose signal has never produced a number, per tuning
+     * cycle. A parameter tuned on a stat that does not exist, or that exists and
+     * records nothing, is not adapting to anything: the cycle reads NaN, returns,
+     * and the value stays wherever it started with nothing in the Tuner saying
+     * otherwise. This is the counter that separates "the range is too tight" from
+     * "the rule cannot see".
+     *
+     * @see #reportBlindSignals()
+     */
+    static final String PARAM_BLIND_STAT = "tuner.paramBlind";
+
+    /**
+     * How long a parameter runs before a signal that has never fired is reported.
+     * Every signal is read through a {@code RateStat} bucket, and the slowest rules
+     * read the one-hour bucket, so a bucket that empty is what a freshly started
+     * router looks like for the first hour no matter what the network is doing.
+     * Judging before the window has filled would report every parameter on the
+     * tree, which is how a diagnostic gets turned off.
+     *
+     * @see #BLIND_REPORT_INTERVAL_MS
+     */
+    static final long BLIND_GRACE_MS = 60L * 60 * 1000;
+
+    /**
+     * Minimum gap between rows about the same set of blind parameters. A signal
+     * that does not fire stays that way for the whole session, so the row is worth
+     * writing once and then only often enough to confirm it is still true.
+     */
+    private static final long BLIND_REPORT_INTERVAL_MS = 6L * 60 * 60 * 1000;
+
+    /** How many blind parameters a row names before tallying the rest. */
+    private static final int BLIND_LIST_LIMIT = 8;
+
+    /** When the blind-parameter tally was last written. */
+    private long _lastBlindReportMs;
+    /** The count the last blind tally row carried, -1 before the first row. */
+    private int _lastBlindCount = -1;
+
+    /**
      * Tally the parameters that have spent {@link #PINNED_REPORT_CYCLES} of the last
      * {@link #PINNED_WINDOW_CYCLES} cycles against one end of their range, and write
      * one row about the set.
@@ -1934,12 +1983,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Whether the pinned-parameter row is due: the set has to have changed since
-     * the last row, or enough time has passed to say it is still pinned.
+     * Whether a tally row is due: the set has to have changed since the last row,
+     * or enough time has passed to say it is still the same set. Shared by the
+     * pinned and the blind-signal tallies, whose sets both stay put for a whole
+     * session once they form.
      *
      * @param now current time in ms
      * @param lastReport the time of the last row, 0 before the first
-     * @param pinned how many params are pinned now
+     * @param pinned how many params the tally holds now
      * @param lastCount the count the last row carried, -1 before the first
      * @param intervalMs minimum gap between rows
      * @return true if a row should be written
@@ -1984,6 +2035,91 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /** How many pinned parameters the DEBUG row names before tallying the rest. */
     private static final int PINNED_LIST_LIMIT = 12;
+
+    /**
+     * Pure decision: is the router up long enough for a signal that has never
+     * fired to count as dead rather than as a stat window still filling?
+     *
+     * @param uptimeMs how long this router has been running
+     * @param graceMs how long to wait before judging, {@link #BLIND_GRACE_MS}
+     * @return true when the grace window has passed
+     * @since 0.9.72+
+     */
+    static boolean blindScanDue(long uptimeMs, long graceMs) {
+        return uptimeMs >= graceMs;
+    }
+
+    /**
+     * Report the parameters whose signal has never produced a number, so a value
+     * that has not moved for an hour can be read as "the rule cannot see" instead
+     * of "the network is calm".
+     * <p>Two findings, kept apart because they get different fixes: a signal name
+     * StatManager has never heard of is a defect in the Tuner itself, while a
+     * registered signal that recorded nothing may simply be an event this router
+     * has not had yet - a stall counter on a router that has not stalled. The
+     * first is written as part of the same row and is the one to chase.
+     * <p>Nothing is done to the parameters themselves. A blind parameter is held
+     * at its starting value by the NaN check in {@link BaseParam#update()}, and
+     * moving it to something arbitrary because a stat is missing would be a change
+     * made on no evidence at all.
+     *
+     * @see #BLIND_GRACE_MS
+     * @see BaseParam#hasRegisteredSignal()
+     */
+    private void reportBlindSignals() {
+        long uptime = _context.router().getUptime();
+        if (!blindScanDue(uptime, BLIND_GRACE_MS))
+            return;
+        long now = _context.clock().now();
+        int blind = 0;
+        int total = 0;
+        StringBuilder unregistered = new StringBuilder(128);
+        StringBuilder silent = new StringBuilder(128);
+        for (TunableParam param : _params) {
+            if (!(param instanceof BaseParam) || _fastParams.contains(param))
+                continue;
+            BaseParam bp = (BaseParam) param;
+            // A parameter with no signal of its own, one the operator pinned, and
+            // one whose auto-tuning is off are not blind: they are not trying to
+            // read anything, and reporting them hides the ones that are.
+            if (bp._statName == null || bp._statName.isEmpty() ||
+                bp._override >= 0 || !bp._autoTuning)
+                continue;
+            total++;
+            if (bp.getEvidenceCycles() > 0)
+                continue;
+            blind++;
+            if (blind > BLIND_LIST_LIMIT)
+                continue;
+            StringBuilder into = bp.hasRegisteredSignal() ? silent : unregistered;
+            if (into.length() > 0)
+                into.append(" * ");
+            into.append(param.getName()).append(" on ").append(bp._statName);
+        }
+        try {
+            _context.statManager().addRateData(PARAM_BLIND_STAT, blind);
+        } catch (RuntimeException ignored) {
+            // The counter is best effort; never let it mask the tuning cycle.
+        }
+        if (!pinnedReportDue(now, _lastBlindReportMs, blind, _lastBlindCount,
+                             BLIND_REPORT_INTERVAL_MS))
+            return;
+        _lastBlindReportMs = now;
+        _lastBlindCount = blind;
+        if (blind == 0) {
+            if (_log.shouldDebug())
+                _log.debug("Every auto-tuned parameter read its signal since startup");
+            return;
+        }
+        if (_log.shouldWarn()) {
+            _log.warn("Tuner signal never produced a number -> " + blind + " of " + total +
+                      " parameters cannot adapt" +
+                      (unregistered.length() > 0 ? "\n* Stat never registered: " + unregistered : "") +
+                      (silent.length() > 0 ? "\n* No events since startup: " + silent : "") +
+                      (blind > BLIND_LIST_LIMIT ? "\n* Remaining parameters: " + (blind - BLIND_LIST_LIMIT) : ""));
+        }
+    }
+
 
     /** Refresh XDH, EDH and MLKEM precomputation pool sizes. */
     private void refreshCryptoPoolSizes() {
@@ -4049,6 +4185,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // that never tunes - no stat events, auto-reverted - is still counted.
             notePinnedState();
             double observed = getObservedStat(_ctx);
+            noteEvidence(observed);
             recordHistory(observed);
             // First tick: restore persisted value from autotune.config
             if (_firstTick) {
@@ -4109,6 +4246,57 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 target = dampenTarget(target);
             target = clampTarget(target);
             applyTarget(target);
+        }
+
+        /**
+         * How many tuning cycles this parameter has read a real number from its
+         * signal.
+         * <p>Absence of data is not the same as a calm network, and the Tuner
+         * cannot tell the two apart from one cycle: {@link #getObservedStat}
+         * returns NaN when the stat name is not registered or when it registered
+         * but recorded no events, and the cycle stops there. The parameter keeps
+         * the value it started with, keeps reporting itself as tuned, and never
+         * moves again. Measured on a live router, six parameters were tuned on
+         * {@code jobQueue.loadRecoveryTime} while that stat recorded no events for
+         * the whole session, and one was tuned on
+         * {@code i2ptunnel.serverIO.stallEvents}, which no code in this tree
+         * writes.
+         */
+        private int _evidenceCycles;
+
+        /**
+         * Counts a cycle in which the signal produced a number.
+         *
+         * @param observed the value read from the signal, NaN when the stat is not
+         *                 registered or recorded no events in its window
+         */
+        private void noteEvidence(double observed) {
+            if (!Double.isNaN(observed))
+                _evidenceCycles++;
+        }
+
+        /**
+         * How many cycles this parameter has had a number to tune on.
+         *
+         * @return cycles with a real signal value; 0 means the signal has never
+         *         fired since this router started
+         */
+        int getEvidenceCycles() {
+            return _evidenceCycles;
+        }
+
+        /**
+         * Whether StatManager knows the signal this parameter is tuned on. A name
+         * that was never handed to {@code createRequiredRateStat} is a typo, or a
+         * stat deleted while the rule that reads it stayed, and every read of it
+         * is NaN forever - which is a different finding from a stat that exists
+         * and simply has not fired yet.
+         *
+         * @return true when StatManager holds a rate under this parameter's signal
+         *         name
+         */
+        boolean hasRegisteredSignal() {
+            return _statName != null && _ctx.statManager().getRate(_statName) != null;
         }
 
         /**
