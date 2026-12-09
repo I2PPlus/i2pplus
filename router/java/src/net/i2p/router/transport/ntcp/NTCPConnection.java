@@ -3020,6 +3020,13 @@ void noteEstablishmentRtt(int rttMs) {
         }
     }
 
+    /**
+     * This connection as a fragment for a log line: direction, peer address,
+     * connection id and the remote peer's hash, so one row identifies one
+     * session without naming a class.
+     *
+     * @return the fragment, never null
+     */
     private String toShortString() {
         return (_isInbound ? "inbound " : "outbound ") + peerAddress() + " [conn " + _connID + ' ' +
                (_remotePeer == null ? "Unknown" : _remotePeer.calculateHash().toShortBase64()) + ']';

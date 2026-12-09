@@ -743,6 +743,8 @@ public class FloodfillPeerSelector extends PeerSelector {
         }
 
         /**
+         * The words to print for this reason in the selection tally.
+         *
          * @return the prose label for the selection tally, never null
          */
         String label() {

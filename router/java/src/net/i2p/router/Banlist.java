@@ -1080,6 +1080,8 @@ public class Banlist {
         private final AtomicLong _count = new AtomicLong();
 
         /**
+         * Start one cause's tally at zero bans.
+         *
          * @param words the cause as the first ban recorded under this key described
          *              it, already stripped of the console's markup and any leading
          *              arrow - see {@link #banCauseWords(String)}

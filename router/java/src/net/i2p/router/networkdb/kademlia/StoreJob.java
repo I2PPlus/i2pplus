@@ -341,7 +341,14 @@ abstract class StoreJob extends JobImpl {
      *
      * @since 0.9.72+
      */
-    enum StoreRoute { CLIENT, EXPLORATORY, WRAPPED_EXPLORATORY }
+    enum StoreRoute {
+        /** Through the client tunnels of the destination the store is for. */
+        CLIENT,
+        /** Through this router's exploratory tunnels, for one of its own destinations. */
+        EXPLORATORY,
+        /** Through exploratory tunnels, with the store wrapped before it is sent. */
+        WRAPPED_EXPLORATORY
+    }
 
     /**
      * Pure decision: which tunnels carry a LeaseSet store.

@@ -11,14 +11,16 @@
 </p>
 
 <p>
-    {@link StreamrProducer} is the server end: it reads datagrams from one
-    local UDP port and sends them out as raw I2P datagrams.
-    {@link StreamrConsumer} is the client end, subscribing to one I2P
-    destination and handing what arrives to a configured local host and port.
-    On the producer {@link MultiSource} copies each datagram to each
-    registered listener and {@link Subscriber} reads control bytes as subscribe
-    or unsubscribe, dropping a subscription not renewed within a minute;
-    {@link Pinger} sends those renewals.
+    {@link net.i2p.i2ptunnel.streamr.StreamrProducer} is the server end: it
+    reads datagrams from one local UDP port and sends them out as raw I2P
+    datagrams. {@link net.i2p.i2ptunnel.streamr.StreamrConsumer} is the client
+    end, subscribing to one I2P destination and handing what arrives to a
+    configured local host and port. On the producer
+    {@link net.i2p.i2ptunnel.streamr.MultiSource} copies each datagram to each
+    registered listener and
+    {@link net.i2p.i2ptunnel.streamr.Subscriber} reads control bytes as
+    subscribe or unsubscribe, dropping a subscription not renewed within a
+    minute; {@link net.i2p.i2ptunnel.streamr.Pinger} sends those renewals.
 </p>
 
 <p>

@@ -197,6 +197,17 @@ public class ChaChaPolyCipherState implements CipherState {
         }
     }
 
+    /**
+     * XOR the plaintext against the ChaCha20 keystream, one 64-byte block at a
+     * time, advancing the block counter after each block. No Poly1305 tag is
+     * produced here - the caller authenticates what this returns.
+     *
+     * @param plaintext the bytes to be encrypted
+     * @param plaintextOffset where in {@code plaintext} the run begins
+     * @param ciphertext the array the keystream result is written into
+     * @param ciphertextOffset where in {@code ciphertext} the run begins
+     * @param length bytes to encrypt; both runs are this long
+     */
     private void encrypt(byte[] plaintext, int plaintextOffset, byte[] ciphertext, int ciphertextOffset, int length) {
         while (length > 0) {
             int tempLen = 64;

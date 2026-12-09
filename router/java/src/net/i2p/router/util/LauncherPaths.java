@@ -75,10 +75,15 @@ public class LauncherPaths {
      */
     private static final String ASSIGNMENT = "I2P=";
 
+    /** Context the install directory and the log come from. */
     private final I2PAppContext _context;
+
+    /** Logger for the rows this helper writes. */
     private final Log _log;
 
     /**
+     * Find and repair the launcher scripts for this install.
+     *
      * @param ctx the context, for the install directory and the log
      */
     public LauncherPaths(I2PAppContext ctx) {
@@ -258,5 +263,12 @@ public class LauncherPaths {
      * behaviour of its own.
      */
     private static class RouterPathsMarker {
+
+        /**
+         * The object a log row from this helper is attributed to; nothing about
+         * it varies, and nothing constructs it.
+         */
+        private RouterPathsMarker() {
+        }
     }
 }

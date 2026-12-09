@@ -11,21 +11,23 @@
 </p>
 
 <p>
-    {@link LimitOutputStream} is the base: it counts what has been written and
-    fires a done callback exactly once. {@link ByteLimitOutputStream} extends it
-    to fail with an {@code EOFException} past a byte cap, and
-    {@link DechunkedOutputStream} checks and optionally removes RFC 2616
-    chunked framing, ending the stream on a byte that cannot appear where its
-    parser stands, so a desynchronised parse cannot forward the rest of a body
-    as chunk data. {@link GunzipOutputStream} inflates an RFC 1952 gzip stream;
-    {@link DummyOutputStream} discards.
+    {@link net.i2p.i2ptunnel.util.LimitOutputStream} is the base: it counts what
+    has been written and fires a done callback exactly once.
+    {@link net.i2p.i2ptunnel.util.ByteLimitOutputStream} extends it to fail with
+    an {@code EOFException} past a byte cap, and
+    {@link net.i2p.i2ptunnel.util.DechunkedOutputStream} checks and optionally
+    removes RFC 2616 chunked framing, ending the stream on a byte that cannot
+    appear where its parser stands, so a desynchronised parse cannot forward the
+    rest of a body as chunk data.
+    {@link net.i2p.i2ptunnel.util.GunzipOutputStream} inflates an RFC 1952 gzip
+    stream; {@link net.i2p.i2ptunnel.util.DummyOutputStream} discards.
 </p>
 
 <p>
     No HTTP header parsing belongs here -
     {@link net.i2p.i2ptunnel.HTTPResponseOutputStream} reads the status line
     and headers, in the parent package, and composes these.
-    {@link GunzipOutputStream} is also used by
+    {@link net.i2p.i2ptunnel.util.GunzipOutputStream} is also used by
     {@link net.i2p.i2ptunnel.localServer.LocalHTTPServer} and is marked not for
     external use.
 </p>

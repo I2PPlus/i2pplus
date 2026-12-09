@@ -12,21 +12,24 @@
 </p>
 
 <p>
-    {@link FilterFactory} reads the file and hands the lines to
-    {@link DefinitionParser}, which builds {@link Threshold} rules - a
-    connection count over a number of seconds, or the words allow and deny -
-    for one destination, for the destinations in a file, or as a recorder.
-    {@link AccessFilter} is the
+    {@link net.i2p.i2ptunnel.access.FilterFactory} reads the file and hands the
+    lines to {@link net.i2p.i2ptunnel.access.DefinitionParser}, which builds
+    {@link net.i2p.i2ptunnel.access.Threshold} rules - a connection count over
+    a number of seconds, or the words allow and deny - for one destination, for
+    the destinations in a file, or as a recorder.
+    {@link net.i2p.i2ptunnel.access.AccessFilter} is the
     {@link net.i2p.client.streaming.StatefulConnectionFilter} the streaming
-    layer consults; {@link DestTracker} and {@link AccessCounter} keep each
-    destination's attempt history in a fixed circular buffer.
+    layer consults; {@link net.i2p.i2ptunnel.access.DestTracker} and
+    {@link net.i2p.i2ptunnel.access.AccessCounter} keep each destination's
+    attempt history in a fixed circular buffer.
 </p>
 
 <p>
-    Only {@link FilterFactory} and {@link InvalidDefinitionException} are
-    public. {@link net.i2p.i2ptunnel.I2PTunnelServer} builds the filter from a
-    tunnel's filter-definition file and nothing else calls this package; it
-    gates one tunnel's inbound connections, not which peers the router uses.
+    Only {@link net.i2p.i2ptunnel.access.FilterFactory} and
+    {@link net.i2p.i2ptunnel.access.InvalidDefinitionException} are public.
+    {@link net.i2p.i2ptunnel.I2PTunnelServer} builds the filter from a tunnel's
+    filter-definition file and nothing else calls this package; it gates one
+    tunnel's inbound connections, not which peers the router uses.
 </p>
 </body>
 </html>

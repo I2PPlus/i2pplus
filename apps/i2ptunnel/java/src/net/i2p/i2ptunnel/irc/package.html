@@ -12,22 +12,26 @@
 </p>
 
 <p>
-    {@link IrcInboundFilter} and {@link IrcOutboundFilter} are the two threads
-    on one session's socket and apply the line filters in
-    {@link IRCFilter}; {@link IrcSession} is the bookkeeping they share, so
+    {@link net.i2p.i2ptunnel.irc.IrcInboundFilter} and
+    {@link net.i2p.i2ptunnel.irc.IrcOutboundFilter} are the two threads on one
+    session's socket and apply the line filters in
+    {@link net.i2p.i2ptunnel.irc.IRCFilter};
+    {@link net.i2p.i2ptunnel.irc.IrcSession} is the bookkeeping they share, so
     only the filter that notices a break first reports a reason.
-    {@link DCCHelper} is the interface the IRC tunnel implements to open DCC
-    tunnels: {@link I2PTunnelDCCServer} answers on registered ports, once per
-    port, {@link I2PTunnelDCCClient} dials out, and {@link DCCClientManager}
-    starts, tracks and expires those clients.
+    {@link net.i2p.i2ptunnel.irc.DCCHelper} is the interface the IRC tunnel
+    implements to open DCC tunnels:
+    {@link net.i2p.i2ptunnel.irc.I2PTunnelDCCServer} answers on registered
+    ports, once per port, {@link net.i2p.i2ptunnel.irc.I2PTunnelDCCClient} dials
+    out, and {@link net.i2p.i2ptunnel.irc.DCCClientManager} starts, tracks and
+    expires those clients.
 </p>
 
 <p>
     The IRC tunnel itself, {@link net.i2p.i2ptunnel.I2PTunnelIRCClient}, stays
-    in the parent package. {@link EventReceiver} is the minimal
-    {@link net.i2p.util.EventDispatcher} that {@link DCCClientManager} extends.
-    Reached from the IRC tunnel and
-    {@link net.i2p.i2ptunnel.socks.I2PSOCKSIRCTunnel} only.
+    in the parent package. {@link net.i2p.i2ptunnel.irc.EventReceiver} is the
+    minimal {@link net.i2p.util.EventDispatcher} that
+    {@link net.i2p.i2ptunnel.irc.DCCClientManager} extends. Reached from the IRC
+    tunnel and {@link net.i2p.i2ptunnel.socks.I2PSOCKSIRCTunnel} only.
 </p>
 </body>
 </html>

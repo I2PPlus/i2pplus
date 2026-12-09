@@ -11,15 +11,16 @@
 </p>
 
 <p>
-    {@link I2PTunnelUDPClientBase} connects to a configured destination, reads
-    repliable and raw datagrams on every I2CP port, and sends repliable ones
-    out. {@link I2PTunnelUDPServerBase} runs its own session, expects repliable
-    datagrams on all ports and answers with raw ones. Neither touches a local
-    UDP socket: the subclass must build the
+    {@link net.i2p.i2ptunnel.udpTunnel.I2PTunnelUDPClientBase} connects to a
+    configured destination, reads repliable and raw datagrams on every I2CP
+    port, and sends repliable ones out.
+    {@link net.i2p.i2ptunnel.udpTunnel.I2PTunnelUDPServerBase} runs its own
+    session, expects repliable datagrams on all ports and answers with raw ones.
+    Neither touches a local UDP socket: the subclass must build the
     {@link net.i2p.i2ptunnel.udp.UDPSource} and
     {@link net.i2p.i2ptunnel.udp.UDPSink} it needs and call
-    {@link I2PTunnelUDPClientBase#setSink}, since the UDP side is either
-    one-way or two-way.
+    {@link net.i2p.i2ptunnel.udpTunnel.I2PTunnelUDPClientBase#setSink}, since
+    the UDP side is either one-way or two-way.
 </p>
 
 <p>

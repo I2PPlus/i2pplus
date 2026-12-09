@@ -48,6 +48,8 @@ class LocalPassword {
     private final int _iterations;
 
     /**
+     * A password's derived key, as read back from the session store.
+     *
      * @param salt the salt the key was derived with, as hex
      * @param key the derived key, as hex
      * @param iterations the rounds the key was derived with

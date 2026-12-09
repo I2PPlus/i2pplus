@@ -195,7 +195,7 @@ public class Reseeder {
     /**
      * Resolves the configured reseed proxy type to one the fetch can actually use.
      * <p>
-     * {@link SSLEepGet.ProxyType} has seven values and a reseed can use five of them.
+     * {@code SSLEepGet.ProxyType} has seven values and a reseed can use five of them.
      * HTTPS and TRANSPARENT are the other two, and neither is a choice a reseed can
      * make: {@link SSLEepGet} throws "Unsupported proxy type" for both from its
      * connect switch, so every reseed URL fails with that one line and no reseed

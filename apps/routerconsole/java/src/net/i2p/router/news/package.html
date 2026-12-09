@@ -12,20 +12,22 @@
 </p>
 
 <p>
-    {@link NewsManager} is the client app that owns the current entries.
-    {@link NewsXMLParser} turns a feed into {@link NewsEntry} objects and a
-    {@link NewsMetadata} release list, sanitising XHTML through
-    {@link XMLParser}, which extends the UPnP XML parser.
-    {@link PersistNews} writes each entry as its own compressed XML file named
-    from the SHA-256 of its id, {@link RFC3339Date} handles the
-    Atom timestamps, and {@link NewsCommandLine} is the command-line front.
+    {@link net.i2p.router.news.NewsManager} is the client app that owns the
+    current entries. {@link net.i2p.router.news.NewsXMLParser} turns a feed into
+    {@link net.i2p.router.news.NewsEntry} objects and a
+    {@link net.i2p.router.news.NewsMetadata} release list, sanitising XHTML
+    through {@link net.i2p.router.news.XMLParser}, which extends the UPnP XML
+    parser. {@link net.i2p.router.news.PersistNews} writes each entry as its own
+    compressed XML file named from the SHA-256 of its id,
+    {@link net.i2p.router.news.RFC3339Date} handles the Atom timestamps, and
+    {@link net.i2p.router.news.NewsCommandLine} is the command-line front.
 </p>
 
 <p>
     In the standard router this is a console function; the package exists so
-    these classes can be bundled for Android. Fetching the feed and acting on
-    an announcement is {@link net.i2p.router.update}; the pages that show news
-    are in {@link net.i2p.router.web}.
+    these classes can be bundled for Android. Fetching the feed and acting on an
+    announcement is {@link net.i2p.router.update}; the pages that show news are
+    in {@link net.i2p.router.web}.
 </p>
 </body>
 </html>

@@ -10053,6 +10053,12 @@ public class TunnelPool {
         private int aging;
         /** Tunnels marked failed or failed by their last test round. */
         private int failed;
+
+        /**
+         * A sweep that has looked at no tunnel yet.
+         */
+        private FreshBuildCounts() {
+        }
     }
 
     /**

@@ -11,14 +11,17 @@
 </p>
 
 <p>
-    {@link Source} and {@link Sink} are the seams; a send names the I2CP source
-    and destination port, so one session carries many logical ports.
-    {@link I2PSource} listens on a session for repliable datagrams, raw
-    datagrams or both, optionally on one I2CP port, and passes each to its sink.
-    {@link I2PSink} sends to one fixed destination,
-    {@link I2PSinkAnywhere} to the destination named per send; repliable traffic
-    is framed by {@link net.i2p.client.datagram.I2PDatagramMaker}.
-    {@link UDPSource} and {@link UDPSink} are the local-socket ends.
+    {@link net.i2p.i2ptunnel.udp.Source} and
+    {@link net.i2p.i2ptunnel.udp.Sink} are the seams; a send names the I2CP
+    source and destination port, so one session carries many logical ports.
+    {@link net.i2p.i2ptunnel.udp.I2PSource} listens on a session for repliable
+    datagrams, raw datagrams or both, optionally on one I2CP port, and passes
+    each to its sink. {@link net.i2p.i2ptunnel.udp.I2PSink} sends to one fixed
+    destination, {@link net.i2p.i2ptunnel.udp.I2PSinkAnywhere} to the
+    destination named per send; repliable traffic is framed by
+    {@link net.i2p.client.datagram.I2PDatagramMaker}.
+    {@link net.i2p.i2ptunnel.udp.UDPSource} and
+    {@link net.i2p.i2ptunnel.udp.UDPSink} are the local-socket ends.
 </p>
 
 <p>

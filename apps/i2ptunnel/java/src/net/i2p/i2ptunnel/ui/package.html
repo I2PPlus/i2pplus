@@ -12,13 +12,15 @@
 </p>
 
 <p>
-    {@link TunnelConfig} collects one tunnel's settings from a form and produces
-    the properties a {@link net.i2p.i2ptunnel.TunnelController} accepts.
-    {@link GeneralHelper#saveTunnel} writes them out and returns the status and
-    error messages for display; the same class reads type, name, ports, key
-    files, depth, quantity and variance out of a
-    {@link net.i2p.i2ptunnel.TunnelControllerGroup}. {@link Messages}
-    translates the strings here; its bundle ships in the war.
+    {@link net.i2p.i2ptunnel.ui.TunnelConfig} collects one tunnel's settings
+    from a form and produces the properties a
+    {@link net.i2p.i2ptunnel.TunnelController} accepts.
+    {@link net.i2p.i2ptunnel.ui.GeneralHelper#saveTunnel} writes them out and
+    returns the status and error messages for display; the same class reads
+    type, name, ports, key files, depth, quantity and variance out of a
+    {@link net.i2p.i2ptunnel.TunnelControllerGroup}.
+    {@link net.i2p.i2ptunnel.ui.Messages} translates the strings here; its
+    bundle ships in the war.
 </p>
 
 <p>

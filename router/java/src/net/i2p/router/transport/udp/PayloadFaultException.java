@@ -38,6 +38,7 @@ class PayloadFaultException extends DataFormatException {
         /** An OPTIONS block carrying less than the 12 bytes the spec requires. */
         SHORT_OPTIONS("Options block is shorter than 12 bytes");
 
+        /** The words this fault is logged with. */
         private final String _words;
 
         /**

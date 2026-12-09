@@ -1249,8 +1249,9 @@ public class EepGet {
         }
     }
 
-    /** Marker glyph that leads the progress line, and its ASCII stand-in. */
+    /** Marker glyph that leads the progress line. */
     private static final String PROGRESS_MARKER = "◼ ";
+    /** The marker for a console that cannot render the block glyph. */
     private static final String ASCII_MARKER = "* ";
     /**
      * Cells in the progress bar's track. The bar is drawn at 1/8-cell resolution
@@ -1264,13 +1265,17 @@ public class EepGet {
      * so no field slides when another one's digits change.
      */
     static final int PROGRESS_LINE_WIDTH = 78;
-    /** Filled cell, unfilled cell, and the fractional head cells at 1/8 steps. */
+    /** Cell drawn completely filled. */
     private static final char PROGRESS_FILL = '█';
+    /** Cell drawn empty, the rest of the track. */
     private static final char PROGRESS_TRACK = '░';
+    /** Partial cell at each of seven eighths, so the bar advances smoothly. */
     private static final char[] PROGRESS_HEAD = {'▏', '▎', '▍', '▌', '▋', '▊', '▉'};
     /** Stand-ins for a console that cannot render the block glyphs. */
     private static final char ASCII_FILL = '#';
+    /** Empty track for a console that cannot render the block glyphs. */
     private static final char ASCII_TRACK = '-';
+    /** Partial-cell stand-in, one glyph rather than seven eighths. */
     private static final char ASCII_HEAD = '>';
     /** Placeholder for a figure the fetch cannot know - a chunked body, no rate yet. */
     private static final String PROGRESS_UNKNOWN = "----";

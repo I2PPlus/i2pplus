@@ -8,19 +8,23 @@
     The SOCKS server an application talks to for an I2P client tunnel: it
     accepts a local SOCKS connection and carries it to an I2P destination, a
     name the naming service resolves, or a configured outproxy.
-    {@link SOCKSServerFactory} reads the version byte and builds a
-    {@link SOCKS4aServer} or {@link SOCKS5Server}, both built on
-    {@link SOCKSServer}.
+    {@link net.i2p.i2ptunnel.socks.SOCKSServerFactory} reads the version byte
+    and builds a {@link net.i2p.i2ptunnel.socks.SOCKS4aServer} or
+    {@link net.i2p.i2ptunnel.socks.SOCKS5Server}, both built on
+    {@link net.i2p.i2ptunnel.socks.SOCKSServer}.
 </p>
 
 <p>
-    {@link I2PSOCKSTunnel} is the tunnel type, holding the per-port outproxy
-    settings; {@link I2PSOCKSIRCTunnel} adds the IRC line filters;
-    {@link SocketWrapper} presents an outproxy's TCP socket as an I2P socket.
-    For UDP ASSOCIATE, {@link SOCKSUDPTunnel} runs several UDP ports,
-    {@link SOCKSUDPWrapper} and {@link SOCKSUDPUnwrapper} add and strip
-    the RFC 1928 header in {@link SOCKSHeader}, and {@link MultiSink} routes
-    replies by port.
+    {@link net.i2p.i2ptunnel.socks.I2PSOCKSTunnel} is the tunnel type, holding
+    the per-port outproxy settings;
+    {@link net.i2p.i2ptunnel.socks.I2PSOCKSIRCTunnel} adds the IRC line filters;
+    {@link net.i2p.i2ptunnel.socks.SocketWrapper} presents an outproxy's TCP
+    socket as an I2P socket. For UDP ASSOCIATE,
+    {@link net.i2p.i2ptunnel.socks.SOCKSUDPTunnel} runs several UDP ports,
+    {@link net.i2p.i2ptunnel.socks.SOCKSUDPWrapper} and
+    {@link net.i2p.i2ptunnel.socks.SOCKSUDPUnwrapper} add and strip the RFC 1928
+    header in {@link net.i2p.i2ptunnel.socks.SOCKSHeader}, and
+    {@link net.i2p.i2ptunnel.socks.MultiSink} routes replies by port.
 </p>
 
 <p>

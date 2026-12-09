@@ -149,6 +149,8 @@ class PersistentMailCache {
         private final SecretKey _previous;
 
         /**
+         * The key for a mailbox password, with the key it replaces.
+         *
          * @param pass the mailbox password the key was derived from
          * @param key the derived key
          * @param previous the key the previous password derived, null if there was none

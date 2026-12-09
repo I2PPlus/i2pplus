@@ -13152,7 +13152,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Floor for {@link MaxConcurrentBuildsParam}. A build reply arrives in
+     * Floor for {@code MaxConcurrentBuildsParam}. A build reply arrives in
      * milliseconds on a healthy path, so at these rates the cap is not
      * protecting anything - it is the queue in front of every replacement
      * build. On a live router carrying 1,498 tunnels the ladder had walked the
@@ -13164,7 +13164,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int MAX_CONCURRENT_BUILDS_FLOOR = 64;
 
     /**
-     * Ceiling for {@link MaxConcurrentBuildsParam} - twice the floor, so the
+     * Ceiling for {@code MaxConcurrentBuildsParam} - twice the floor, so the
      * ladder still has room to widen the queue on a router with more pools than
      * the floor covers, while staying below the limit {@code BuildExecutor}
      * would clamp to anyway.
@@ -17533,6 +17533,9 @@ protected int computeTarget(double observed) {
         private static final double STRESS_BUILD_SUCCESS = 70;
 
         /**
+         * One of the three transit limits, tuned against the shared build-success
+         * stat and filed under the transit section of the Tuner page.
+         *
          * @param name the config key the limit is stored under
          * @param description the label shown on the Tuner page
          * @param min range minimum, in the unit the limit is measured in
@@ -18127,7 +18130,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Floor for {@link PoolFailureThresholdParam} - the shipped default, and the
+     * Floor for {@code PoolFailureThresholdParam} - the shipped default, and the
      * least tolerance a pool may be given before a run of failed builds parks it.
      *
      * @since 0.9.72+
@@ -18135,14 +18138,14 @@ protected int computeTarget(double observed) {
     static final int POOL_FAILURE_THRESHOLD_FLOOR = 5;
 
     /**
-     * Ceiling for {@link PoolFailureThresholdParam}.
+     * Ceiling for {@code PoolFailureThresholdParam}.
      *
      * @since 0.9.72+
      */
     static final int POOL_FAILURE_THRESHOLD_CEILING = 20;
 
     /**
-     * Ceiling for {@link PoolBackoffMsParam} - one build round. Cooling a pool for
+     * Ceiling for {@code PoolBackoffMsParam} - one build round. Cooling a pool for
      * longer than it takes to dispatch a build, reach the first hop and get a
      * reply removes it from the race rather than protecting anything.
      *
@@ -18153,8 +18156,8 @@ protected int computeTarget(double observed) {
     /**
      * Pure decision: are the two halves of the pool recovery pair sitting at the
      * corner neither of them is meant to reach alone?
-     * <p>{@link PoolFailureThresholdParam} lowers its count when builds look weak
-     * and {@link PoolBackoffMsParam} lengthens the cool when builds look weak.
+     * <p>{@code PoolFailureThresholdParam} lowers its count when builds look weak
+     * and {@code PoolBackoffMsParam} lengthens the cool when builds look weak.
      * Each is reasonable read alone and ruinous read together: a pool that backs
      * off after five failures and is then cooled for a full build round is out of
      * the race for as long as a tolerant pool would have been, and neither ladder
@@ -18185,7 +18188,7 @@ protected int computeTarget(double observed) {
      * Lower = more sensitive (backoff kicks in sooner).
      * <p>The floor is the shipped default, not below it. The ladder walks this
      * down whenever builds look weak, and on a live router it reached the old
-     * floor of 3 while {@link PoolBackoffMsParam} sat at its ceiling of 30s -
+     * floor of 3 while {@code PoolBackoffMsParam} sat at its ceiling of 30s -
      * three consecutive timeouts parked a client pool for half a minute, which
      * is what an eepget run showed as five attempts transferring nothing
      * between each partial transfer. A pool that cannot build is the one that

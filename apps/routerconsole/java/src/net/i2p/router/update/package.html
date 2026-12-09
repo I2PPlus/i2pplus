@@ -12,20 +12,23 @@
 </p>
 
 <p>
-    {@link ConsoleUpdateManager} is registered with the router context and owns
-    the state - it starts and stops updates and keeps two from running at once.
-    {@link UpdateRunner} is the downloader and the base for the others;
-    {@link UpdateHandler} fires the {@code EepGet}, verifies the result with
-    {@link net.i2p.crypto.TrustedUpdate}, unpacks it and restarts.
-    {@link NewsFetcher}, {@link NewsHandler} and {@link NewsTimerTask} poll the
-    news feed for a version announcement, and {@link TrustedPluginKeys} holds
-    the signing keys plugin updates are checked against.
+    {@link net.i2p.router.update.ConsoleUpdateManager} is registered with the
+    router context and owns the state - it starts and stops updates and keeps
+    two from running at once. {@link net.i2p.router.update.UpdateRunner} is the
+    downloader and the base for the others;
+    {@link net.i2p.router.update.UpdateHandler} fires the {@code EepGet},
+    verifies the result with {@link net.i2p.crypto.TrustedUpdate}, unpacks it
+    and restarts. {@link net.i2p.router.update.NewsFetcher},
+    {@link net.i2p.router.update.NewsHandler} and
+    {@link net.i2p.router.update.NewsTimerTask} poll the news feed for a version
+    announcement, and {@link net.i2p.router.update.TrustedPluginKeys} holds the
+    signing keys plugin updates are checked against.
 </p>
 
 <p>
-    The router-free half of the same API is <code>net.i2p.update</code> in core,
-    and parsing the feed these classes read is {@link net.i2p.router.news}. Not
-    for apps, clients or plugins to call.
+    The router-free half of the same API is {@link net.i2p.update}, and parsing
+    the feed these classes read is {@link net.i2p.router.news}. Not for apps,
+    clients or plugins to call.
 </p>
 </body>
 </html>

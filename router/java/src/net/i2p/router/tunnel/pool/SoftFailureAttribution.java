@@ -122,6 +122,13 @@ class SoftFailureAttribution {
     private static class Tracked {
         /** When this key last produced a failure, in ms. */
         long _lastSeen;
+
+        /**
+         * A tally entry that has not produced a failure yet. Package-private so
+         * the two entry kinds below can build on it.
+         */
+        Tracked() {
+        }
     }
 
     /**
@@ -130,6 +137,12 @@ class SoftFailureAttribution {
     private static final class History extends Tracked {
         /** Failures attributed to this destination in the current window. */
         int _count;
+
+        /**
+         * A destination with nothing recorded against it yet.
+         */
+        private History() {
+        }
     }
 
     /**
@@ -140,8 +153,15 @@ class SoftFailureAttribution {
         int _exempt;
         /** Which destinations those failures were addressed to, capped. */
         final Set<Hash> _dests = new HashSet<Hash>(4);
+
+        /**
+         * A hop with nothing recorded against it yet.
+         */
+        private HopHistory() {
+        }
     }
 
+    /** Recent soft failures per destination, the first dimension of the attribution. */
     private final ConcurrentHashMap<Hash, History> _histories =
             new ConcurrentHashMap<Hash, History>();
 

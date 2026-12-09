@@ -12,10 +12,10 @@
 </p>
 
 <p>
-    {@link LocalHTTPServer} is a single abstract class of static methods.
-    {@code serveLocalFile()} answers a request for that host: a
-    <code>/themes/</code> path is read out of <code>docs/themes</code> with
-    traversal blocked, <code>/add</code> writes a destination into a
+    {@link net.i2p.i2ptunnel.localServer.LocalHTTPServer} is a single abstract
+    class of static methods. {@code serveLocalFile()} answers a request for that
+    host: a <code>/themes/</code> path is read out of <code>docs/themes</code>
+    with traversal blocked, <code>/add</code> writes a destination into a
     naming-service address book and redirects back, and <code>/b32</code> sends
     a blinding info message. Request headers such as
     <code>If-Modified-Since</code> are ignored and only the themes tree is
