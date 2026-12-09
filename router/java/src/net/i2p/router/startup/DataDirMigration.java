@@ -68,7 +68,8 @@ public class DataDirMigration {
      * The layout this build uses: keys under <code>PrivateKeys/</code>, logs under
      * <code>logs/</code>, address books under <code>addressbook/</code>, caches under
      * <code>cache/</code>, feed files under <code>feed/</code>, the HTTP blocklists
-     * under <code>httpblock/</code> and the process files under <code>run/</code>.
+     * under <code>httpblock/</code>, the process files under <code>run/</code> and the
+     * router's own identity under <code>routerId/</code>.
      */
     public static final int LAYOUT_VERSION = 2;
 
@@ -230,6 +231,21 @@ public class DataDirMigration {
         {I2PAppContext.CACHE_DIR_NAME + "/http_blocklist_clients.txt", "blockedclients.txt"},
     };
 
+    /**
+     * The router's own identity files, moved into the identity directory under the
+     * names they already have: the published router info, the key file holding its
+     * private keys, and the old-format key file an installation that old may still
+     * hold. They are the whole identity, so they move as a set - a router with the
+     * key file in one place and the router info in another has two identities, not
+     * one. A key file an intermediate build put under the key directory is picked up
+     * from there as well.
+     */
+    static final String[] IDENTITY_FILES = {
+        CreateRouterInfoJob.INFO_FILENAME,
+        CreateRouterInfoJob.KEYS2_FILENAME,
+        CreateRouterInfoJob.KEYS_FILENAME,
+    };
+
     private final I2PAppContext _ctx;
     private final Log _log;
     /** The data directory the loose files sit in. */
@@ -250,6 +266,8 @@ public class DataDirMigration {
     private final File _runDir;
     /** Where the HTTP blocklists go. */
     private final File _httpblockDir;
+    /** Where the router's own identity goes. */
+    private final File _identityDir;
     /** Names of the key files moved, in the order they were moved. */
     private final List<String> _movedKeys = new ArrayList<>(16);
     /** Names of the log files moved. */
@@ -264,6 +282,8 @@ public class DataDirMigration {
     private int _movedRun;
     /** Number of HTTP blocklist files moved into the blocklist directory. */
     private int _movedHttpBlock;
+    /** Number of identity files moved into the identity directory. */
+    private int _movedIdentity;
     /** Number of directories moved whole. */
     private int _movedDirs;
     /** Number of directories removed as redundant. */
@@ -292,6 +312,7 @@ public class DataDirMigration {
         _feedDir = ctx.getFeedDir();
         _runDir = ctx.getPIDDir();
         _httpblockDir = ctx.getHttpblockDir();
+        _identityDir = ctx.getIdentityDir();
     }
 
     /**
@@ -322,7 +343,7 @@ public class DataDirMigration {
      * Move everything, then report what moved.
      */
     private void run() {
-        restoreRouterKeysFile();
+        moveIdentityFiles();
         moveKeyFiles();
         rewriteKeyPaths();
         removeKeyMirror();
@@ -340,21 +361,22 @@ public class DataDirMigration {
     }
 
     /**
-     * Put the router's own key file back in the router directory. A build between
-     * the key directory's introduction and this one moved it into the key directory;
-     * the router reads it before anything else is in place, and
-     * {@link CreateRouterInfoJob#keysFile(I2PAppContext)} looks in the router
-     * directory first, so it goes back beside <code>router.info</code>.
+     * Move the router's identity into the identity directory: the published router
+     * info and the key file it is built from, plus the old-format key file of an
+     * installation old enough to still have one. A build between the key directory's
+     * introduction and this one put the key file under the key directory, so that
+     * place is looked in as well. They move as a set because the directory is the
+     * thing an operator copies to move the identity elsewhere, or removes to force a
+     * new one - a copy missing either half is not an identity.
      */
-    private void restoreRouterKeysFile() {
-        File moved = new File(_keyDir, CreateRouterInfoJob.KEYS2_FILENAME);
-        if (!moved.isFile()) {return;}
-        File active = new File(_routerDir, CreateRouterInfoJob.KEYS2_FILENAME);
-        if (active.isFile()) {return;}
-        if (move(moved, active) && _log.shouldInfo())
-            _log.info("Router key file moved back to the router directory -> " +
-                      "It is read before the key directory is open" +
-                      "\n* File: " + CreateRouterInfoJob.KEYS2_FILENAME);
+    private void moveIdentityFiles() {
+        for (String name : IDENTITY_FILES) {
+            File to = new File(_identityDir, name);
+            File loose = new File(_routerDir, name);
+            if (loose.isFile() && move(loose, to)) {_movedIdentity++;}
+            File inKeys = new File(_keyDir, name);
+            if (inKeys.isFile() && move(inKeys, to)) {_movedIdentity++;}
+        }
     }
 
     /**
@@ -364,8 +386,8 @@ public class DataDirMigration {
      * example - where it is. A file the destination directory already holds is left
      * alone, so a half-finished pass does not overwrite what it moved on an earlier
      * run.
-     * The router's own key file is the exception: it stays in the router directory,
-     * where the router reads it before the key directory is open.
+     * The router's own key file is the exception: it is part of the identity, and
+     * {@link #moveIdentityFiles()} has already put it in the identity directory.
      */
     private void moveKeyFiles() {
         File[] files = _dataDir.listFiles();
@@ -581,6 +603,12 @@ public class DataDirMigration {
             prefixes.add(new String[] {new File(_dataDir, pair[0]).getPath(),
                                        new File(_httpblockDir, pair[1]).getPath()});
         }
+        for (String name : IDENTITY_FILES) {
+            prefixes.add(new String[] {new File(_routerDir, name).getPath(),
+                                       new File(_identityDir, name).getPath()});
+            prefixes.add(new String[] {new File(_keyDir, name).getPath(),
+                                       new File(_identityDir, name).getPath()});
+        }
         prefixes.add(new String[] {new File(_dataDir, RRD_DIR).getPath() + File.separator,
                                    new File(_cacheDir, RRD_DIR).getPath() + File.separator});
         for (String[] pair : FEED_FILES) {
@@ -656,19 +684,21 @@ public class DataDirMigration {
         int logs = _movedLogs.size();
         boolean nothing = keys == 0 && logs == 0 && _movedBooks == 0 && _movedCache == 0 &&
                           _movedFeed == 0 && _movedRun == 0 && _movedHttpBlock == 0 &&
+                          _movedIdentity == 0 &&
                           _movedDirs == 0 &&
                           _removedDirs == 0 &&
                           _removedLogs == 0 && _rewritten == 0 && _rewrittenPaths == 0;
         if (nothing) {return;}
         StringBuilder buf = new StringBuilder(128);
         buf.append("Data directory layout updated -> Files moved into directories of their own")
-           .append("\n* Key files: ").append(keys)
+           .append("\n* Identity files: ").append(_movedIdentity)
+           .append(" * Key files: ").append(keys)
            .append(" * Log files: ").append(logs)
-           .append(" * Addressbook files: ").append(_movedBooks)
+           .append("\n* Addressbook files: ").append(_movedBooks)
            .append(" * Cache files: ").append(_movedCache)
            .append(" * Feed files: ").append(_movedFeed)
+           .append("\n* Blocklist files: ").append(_movedHttpBlock)
            .append(" * Process files: ").append(_movedRun)
-           .append(" * Blocklist files: ").append(_movedHttpBlock)
            .append("\n* Directories moved: ").append(_movedDirs)
            .append(" * Directories removed: ").append(_removedDirs)
            .append(" * Log files removed: ").append(_removedLogs)
@@ -683,6 +713,10 @@ public class DataDirMigration {
         if (keys > MigrationNotices.MAX_NOTICES) {
             MigrationNotices.add("▲ " + (keys - MigrationNotices.MAX_NOTICES) +
                                  " more private keys moved to " + dir);
+        }
+        if (_movedIdentity > 0) {
+            MigrationNotices.add("▲ Router identity moved to " + I2PAppContext.IDENTITY_DIR_NAME +
+                                 "/ - its key file and router info, the whole identity");
         }
     }
 

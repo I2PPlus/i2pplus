@@ -58,23 +58,53 @@ public class CreateRouterInfoJob extends JobImpl {
     public static final String KEYS2_FILENAME = "router.keys.dat";
 
     /**
+     * One of the router's identity files - its key file, the published router info,
+     * or the old-format key file - in the identity directory, where this build keeps
+     * them. A file of that name still loose in the router directory is found there:
+     * the startup pass moves it into the identity directory, and reading it where it
+     * sits means a router does not quietly build itself a new identity because the
+     * pass has not run yet.
+     *
+     * @param ctx the context whose directories are searched
+     * @param name the file's name, one of the three filename constants above
+     * @return the file to read or write, whether or not it exists yet
+     * @since 0.9.72+
+     */
+    public static File identityFile(I2PAppContext ctx, String name) {
+        File f = ctx.identityFile(name);
+        if (f.exists())
+            return f;
+        File loose = new File(ctx.getRouterDir(), name);
+        return loose.exists() ? loose : f;
+    }
+
+    /**
      * The router's own key file: the one file holding its identity keys, read at
-     * startup and rewritten whenever the identity is rebuilt. It stays in the router
-     * directory beside <code>router.info</code> - it is the only key file not kept
-     * under the key directory, because the router reads it before anything else is
-     * in place. An install where an earlier build moved it into the key directory
-     * keeps using it there.
+     * startup and rewritten whenever the identity is rebuilt. It sits in the identity
+     * directory beside the router info built from it, so copying that directory moves
+     * the identity to another installation and removing the directory forces a new
+     * one.
      *
      * @param ctx the context whose directories are searched
      * @return the key file, whether or not it exists yet
      * @since 0.9.72+
      */
     public static File keysFile(I2PAppContext ctx) {
-        File keys = new File(ctx.getRouterDir(), KEYS2_FILENAME);
-        if (keys.exists())
-            return keys;
-        File moved = new File(ctx.getKeyDir(), KEYS2_FILENAME);
-        return moved.exists() ? moved : keys;
+        return identityFile(ctx, KEYS2_FILENAME);
+    }
+
+    /**
+     * The router's published router info: the identity from its key file, this
+     * router's addresses and its statistics, signed with the key file's signing key.
+     * It is derived from the key file and rewritten on every start, so the key file is
+     * the one of the two that has to be backed up.
+     *
+     * @param ctx the context whose directories are searched
+     * @return the router info file, whether or not it exists yet
+     * @since 0.9.72+
+     */
+    public static File infoFile(I2PAppContext ctx) {
+        return identityFile(ctx, INFO_FILENAME);
     }
     /** Property for router signature type. */
     static final String PROP_ROUTER_SIGTYPE = "router.sigType";
@@ -114,9 +144,10 @@ public class CreateRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Writes 6 files: {@code router.info} (standard RI format),
-     * {@code router.keys.dat}, and 4 individual key files under the key mirror
-     * directory.
+     * Writes the router's two identity files into the identity directory:
+     * {@code router.info} (standard RI format) and {@code router.keys.dat}. The four
+     * individual key files an older build wrote under a key mirror directory are no
+     * longer written - they are byte for byte inside {@code router.keys.dat}.
      * <p>
      * {@code router.keys.dat} file format: This is the
      * same "eepPriv.dat" format used by the client code,
@@ -183,11 +214,12 @@ public class CreateRouterInfoJob extends JobImpl {
             if (!info.isValid())
                 throw new DataFormatException("RouterInfo we just built is invalid: " + info);
 
-            // remove router.keys
+            // remove the old-format key file, from either place it may still sit
+            identityFile(ctx, KEYS_FILENAME).delete();
             (new File(ctx.getRouterDir(), KEYS_FILENAME)).delete();
 
             // write router.info
-            File ifile = new File(ctx.getRouterDir(), INFO_FILENAME);
+            File ifile = infoFile(ctx);
             try (OutputStream fos1 = new BufferedOutputStream(new SecureFileOutputStream(ifile))) {
                 info.writeBytes(fos1);
             }

@@ -49,6 +49,7 @@ import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.startup.CreateRouterInfoJob;
 import net.i2p.router.startup.DataDirMigration;
 import net.i2p.router.startup.HttpBlockReadme;
+import net.i2p.router.startup.IdentityDirReadme;
 import net.i2p.router.startup.KeyDirReadme;
 import net.i2p.router.startup.PortableWorkingDir;
 import net.i2p.router.startup.StartupJob;
@@ -437,6 +438,10 @@ public class Router implements RouterClock.ClockShiftListener {
         if (DataDirMigration.migrate(_context)) {
             saveConfig(DataDirMigration.PROP_LAYOUT, Integer.toString(DataDirMigration.LAYOUT_VERSION));
         }
+
+        // Say what the router's identity directory holds, for the first start that
+        // finds no readme there.
+        IdentityDirReadme.ensure(_context);
 
         // Say what is in the key directory, for the first start that has no readme there.
         KeyDirReadme.ensure(_context);
@@ -1549,38 +1554,60 @@ public class Router implements RouterClock.ClockShiftListener {
     public EventLog eventLog() {return _eventLog;}
 
     /**
-     * Names of the identity files that stay in the router directory - the published
-     * router info and the transport state. The key material is not listed here,
-     * because it lives in the key directory; see {@link #rebuildFiles}.
+     * Names of the router's own identity files - the published router info, the key
+     * file, and the old-format key file an installation that old may still hold. They
+     * are resolved in the identity directory; see {@link #rebuildFiles}.
      */
-    private static final String[] _rebuildNames = new String[] {
+    private static final String[] _identityNames = new String[] {
         CreateRouterInfoJob.INFO_FILENAME,
         CreateRouterInfoJob.KEYS_FILENAME,
+        CreateRouterInfoJob.KEYS2_FILENAME,
+    };
+
+    /**
+     * Names of the transport state a new identity makes useless - the replay
+     * protection state of the two transports. It is not part of the identity, so it
+     * stays in the router directory, but it is dropped along with the identity it
+     * belongs to.
+     */
+    private static final String[] _transportNames = new String[] {
         "connectionTag.keys",
         "ssu2tokens.txt"
     };
 
     /**
-     * The files to kill when a new router identity is built: the router info and
-     * the transport state in the router directory, and the key material in the key
-     * directory. A key file still sitting in the router directory, from before the
-     * key directory existed, is included as well, so a rebuild does not leave the
-     * old identity behind.
+     * The files to kill when a new router identity is built: the identity files in the
+     * identity directory and the transport state in the router directory. An identity
+     * file still loose in the router directory, from before the identity directory
+     * existed, is included as well, so a rebuild does not leave half an identity
+     * behind.
      *
      * @param ctx the context whose directories hold the identity files
-     * @return the files to remove, whether or not they exist
+     * @return the files to remove, whether or not they exist, with no path listed
+     *         twice
      * @since 0.9.72+
      */
     static List<File> rebuildFiles(I2PAppContext ctx) {
         List<File> rv = new ArrayList<>(10);
-        for (String name : _rebuildNames)
-            rv.add(new File(ctx.getRouterDir(), name));
-        File keys = CreateRouterInfoJob.keysFile(ctx);
-        rv.add(keys);
-        File legacy = new File(ctx.getRouterDir(), CreateRouterInfoJob.KEYS2_FILENAME);
-        if (!legacy.equals(keys))
-            rv.add(legacy);
+        for (String name : _identityNames) {
+            addIdentityFile(rv, ctx.identityFile(name));
+            addIdentityFile(rv, new File(ctx.getRouterDir(), name));
+        }
+        for (String name : _transportNames)
+            addIdentityFile(rv, new File(ctx.getRouterDir(), name));
         return rv;
+    }
+
+    /**
+     * Adds one of the rebuild's files unless that path is already listed, so a file
+     * that resolves to the same place from both directories is not deleted - or backed
+     * up - twice.
+     *
+     * @param files the list being built
+     * @param file the file to add, may be null
+     */
+    private static void addIdentityFile(List<File> files, File file) {
+        if (file != null && !files.contains(file)) {files.add(file);}
     }
 
     /**

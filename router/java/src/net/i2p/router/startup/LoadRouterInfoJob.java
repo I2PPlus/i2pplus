@@ -90,15 +90,16 @@ class LoadRouterInfoJob extends JobImpl {
     }
 
     /**
-     * Loads {@code router.info} and either {@code router.keys.dat} or {@code router.keys}.
+     * Loads {@code router.info} and either {@code router.keys.dat} or
+     * {@code router.keys}, both from the identity directory.
      * <p>
      * See CreateRouterInfoJob for file formats.
      */
     private void loadRouterInfo() {
         RouterInfo info = null;
-        File rif = new File(getContext().getRouterDir(), CreateRouterInfoJob.INFO_FILENAME);
+        File rif = CreateRouterInfoJob.infoFile(getContext());
         boolean infoExists = rif.exists();
-        File rkf = new File(getContext().getRouterDir(), CreateRouterInfoJob.KEYS_FILENAME);
+        File rkf = CreateRouterInfoJob.identityFile(getContext(), CreateRouterInfoJob.KEYS_FILENAME);
         boolean keysExist = rkf.exists();
         File rkf2 = CreateRouterInfoJob.keysFile(getContext());
         boolean keys2Exist = rkf2.exists();

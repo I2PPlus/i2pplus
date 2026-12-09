@@ -23,14 +23,22 @@ When run as a Windows service, the config directory is moved to
 Scratch files are written to the JVM temporary directory.
 
 Inside the data directory, each class of file has a directory of its own:
-`PrivateKeys/` (destination keys, their backups and the keystores), `logs/`
-(the router's rotating logs, the event log, the ban log and `wrapper.log`),
-`addressbook/` (the address books and the naming-service database), `cache/`
-(regenerable caches, none of it worth backing up), `feed/` (what the news
-fetcher downloads), `httpblock/` (the HTTP server tunnels' blocklists, with
-a `readme.txt` explaining them) and `run/` (the pid, status and ping files).
-The `i2p.dir.*` properties move any of them; a file named by an absolute
-path elsewhere stays where its owner put it.
+`PrivateKeys/` (destination keys, their backups and the keystores),
+`routerId/` (the router's own identity - its key file and the router
+info built from it), `logs/` (the router's rotating logs, the event log,
+the ban log and `wrapper.log`), `addressbook/` (the address books and the
+naming-service database), `cache/` (regenerable caches, none of it worth
+backing up), `feed/` (what the news fetcher downloads), `httpblock/` (the
+HTTP server tunnels' blocklists, with a `readme.txt` explaining them) and
+`run/` (the pid, status and ping files). The `i2p.dir.*` properties move
+any of them; a file named by an absolute path elsewhere stays where its
+owner put it.
+
+`routerId/` is the unit to handle: copy it, whole, to another installation
+before that installation's first start and it is the same router, same
+address; remove it and the router builds itself a new identity on the next
+start. Back up `routerId/router.keys.dat`, `PrivateKeys/` and the
+`*.config` files - everything else can be rebuilt.
 
 To relocate these directories (or configure a portable installation), edit
 `i2prouter` (Linux) and `wrapper.config.commented` (Linux/Windows) and look

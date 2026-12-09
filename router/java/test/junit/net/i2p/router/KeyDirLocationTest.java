@@ -88,38 +88,40 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * The router's own key file is read from the router directory, beside the
-     * router info, and a rebuild removes it there.
+     * The router's own identity files are read from the identity directory, and a
+     * rebuild removes them there - and any loose copy, so a half-finished pass cannot
+     * leave half an identity behind.
      */
     @Test
-    public void routerKeysStayInTheRouterDir() {
+    public void routerIdentityIsInItsOwnDir() {
         I2PAppContext ctx = context();
-        File keys = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
+        File dir = ctx.getIdentityDir();
+        File keys = new File(dir, CreateRouterInfoJob.KEYS2_FILENAME);
         assertEquals(keys, CreateRouterInfoJob.keysFile(ctx));
         List<File> files = Router.rebuildFiles(ctx);
         assertTrue("the router key file must be removed", files.contains(keys));
         assertTrue("the router info must still be removed",
-                   files.contains(new File(_tmp.getRoot(), CreateRouterInfoJob.INFO_FILENAME)));
+                   files.contains(new File(dir, CreateRouterInfoJob.INFO_FILENAME)));
+        assertTrue("a loose key file must be removed as well",
+                   files.contains(new File(_tmp.getRoot(),
+                                           CreateRouterInfoJob.KEYS2_FILENAME)));
     }
 
     /**
-     * An install whose router key file was moved into the key directory, by a build
-     * between the key directory's introduction and this one, has that file read and
-     * removed as well, so a rebuild does not leave the old identity behind where the
-     * loader would find it again.
+     * An install whose identity files are still loose in the data directory, because
+     * its pass has not run, has those files read and removed, so a rebuild does not
+     * leave the old identity behind where the loader would find it again.
      *
      * @throws IOException when a fixture file cannot be created
      */
     @Test
-    public void aMovedRouterKeyFileIsStillFound() throws IOException {
+    public void aLooseIdentityFileIsStillRemoved() throws IOException {
         I2PAppContext ctx = context();
-        File moved = new File(_tmp.getRoot(),
-                              "PrivateKeys/" + CreateRouterInfoJob.KEYS2_FILENAME);
-        moved.getParentFile().mkdirs();
-        assertTrue("the fixture must create the moved key file", moved.createNewFile());
-        assertEquals("the loader must read the file where it is", moved,
+        File loose = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
+        assertTrue("the fixture must create the loose key file", loose.createNewFile());
+        assertEquals("the loader must read the file where it is", loose,
                      CreateRouterInfoJob.keysFile(ctx));
-        assertTrue(Router.rebuildFiles(ctx).contains(moved));
+        assertTrue(Router.rebuildFiles(ctx).contains(loose));
     }
 
     /**
@@ -132,17 +134,18 @@ public class KeyDirLocationTest {
     @Test
     public void rebuildKeepsOneReplacedIdentity() throws IOException {
         I2PAppContext ctx = context();
-        File keys = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
-        File info = new File(_tmp.getRoot(), CreateRouterInfoJob.INFO_FILENAME);
+        File dir = ctx.getIdentityDir();
+        File keys = new File(dir, CreateRouterInfoJob.KEYS2_FILENAME);
+        File info = new File(dir, CreateRouterInfoJob.INFO_FILENAME);
         byte[] keyBytes = "the old keys".getBytes("UTF-8");
         byte[] infoBytes = "the old router info".getBytes("UTF-8");
         write(keys, keyBytes);
         write(info, infoBytes);
         List<File> files = Router.rebuildFiles(ctx);
         Router.backupIdentity(ctx, files);
-        File dir = new File(_tmp.getRoot(),
-                            "PrivateKeys/" + I2PAppContext.IDENTITY_BACKUP_DIR_NAME);
-        File[] saved = dir.listFiles();
+        File backupDir = new File(_tmp.getRoot(),
+                                  "PrivateKeys/" + I2PAppContext.IDENTITY_BACKUP_DIR_NAME);
+        File[] saved = backupDir.listFiles();
         assertNotNull(saved);
         assertEquals("the identity is two files", 2, saved.length);
         for (File f : saved) {
@@ -155,7 +158,7 @@ public class KeyDirLocationTest {
         // a second rebuild with a new identity leaves exactly one identity behind
         write(keys, "the newer keys".getBytes("UTF-8"));
         Router.backupIdentity(ctx, Router.rebuildFiles(ctx));
-        saved = dir.listFiles();
+        saved = backupDir.listFiles();
         assertNotNull(saved);
         assertEquals("only the most recently replaced identity is kept", 2, saved.length);
     }

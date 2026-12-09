@@ -164,6 +164,18 @@ public class I2PAppContext {
     public static final String RUN_DIR_NAME = "run";
 
     /**
+     * Name of the directory holding the router's own identity - the key file with its
+     * private keys and the published <code>router.info</code> built from them - used
+     * when <code>i2p.dir.identity</code> is not set: a directory of this name under
+     * the router directory. The two files are one thing: copying the directory to
+     * another installation moves the identity there, and removing it makes the router
+     * build a new one on the next start.
+     *
+     * @since 0.9.72+
+     */
+    public static final String IDENTITY_DIR_NAME = "routerId";
+
+    /**
      * Name of the directory under the key directory holding the key file of every
      * destination this router runs - one <code>.dat</code> file per tunnel and
      * client destination, named by the tunnel's <code>privKeyFile</code> option. A
@@ -268,13 +280,17 @@ public class I2PAppContext {
     /**
      * Config property naming the data directory - the <code>*.config</code> files
      * and the directories of the files that go with them: <code>logs/</code>,
-     * <code>PrivateKeys/</code>, <code>addressbook/</code>. Defaults to the base
+     * <code>PrivateKeys/</code>, <code>addressbook/</code>, <code>cache/</code>,
+     * <code>feed/</code>, <code>httpblock/</code>, <code>run/</code> and the
+     * router's own <code>routerId/</code>. Defaults to the base
      * directory, and the router, pid, app and key directories default to it in turn.
      */
     public static final String PROP_CONFIG_DIR = "i2p.dir.config";
     /**
      * Config property naming the directory the router keeps its egress files in -
-     * <code>netDb/</code>, <code>peerProfiles/</code>, <code>router.info</code>.
+     * <code>netDb/</code>, <code>peerProfiles/</code>, <code>router.config</code>.
+     * The router's own identity files are not here: they are in the identity
+     * directory, see {@link #PROP_IDENTITY_DIR}.
      * Defaults to the config directory.
      */
     public static final String PROP_ROUTER_DIR = "i2p.dir.router";
@@ -345,6 +361,15 @@ public class I2PAppContext {
      */
     public static final String PROP_HTTPBLOCK_DIR = "i2p.dir.httpblock";
     /**
+     * Config property naming the directory the router's own identity lives in - its
+     * key file and the published router info built from it. Both are named by the
+     * code, not by a config value, so this is the only way to move them. Defaults to
+     * an {@link #IDENTITY_DIR_NAME} directory under the router directory.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_IDENTITY_DIR = "i2p.dir.identity";
+    /**
      * Config property naming the directory applications may store data in -
      * <code>eepsite/</code>. Defaults to the router directory.
      */
@@ -407,6 +432,12 @@ public class I2PAppContext {
      * construction - only a router running an HTTP server tunnel needs it.
      */
     private volatile File _httpblockDir;
+    /**
+     * Directory of the router's own identity - its key file and the router info built
+     * from it. Created on first use, not at construction - the startup pass and the
+     * router-info jobs are the only callers, and both run after the context exists.
+     */
+    private volatile File _identityDir;
     /** Directory of the running application. */
     private final File _appDir;
     /**
@@ -586,9 +617,10 @@ public class I2PAppContext {
     * (the following all default to the same as Config, except where noted)
     *
     * PID	i2p.dir.pid	getPIDDir()	run/ - defaults under Router
-    * Router	i2p.dir.router	getRouterDir()	netDb/, peerProfiles/, router.*, ...
+    * Router	i2p.dir.router	getRouterDir()	netDb/, peerProfiles/, router.config, ...
     * Log	i2p.dir.log	getLogDir()	logs/ - defaults to a logs/ under Router
     * Keys	i2p.dir.keys	getKeyDir()	PrivateKeys/ - defaults to a PrivateKeys/ under Router
+    * Identity	i2p.dir.identity	getIdentityDir()	routerId/ - defaults under Router
     * Addressbook	i2p.dir.addressbook	getAddressbookDir()	addressbook/ - defaults under Router
     * Cache	i2p.dir.cache	getCacheDir()	cache/ - defaults under Router
     * Feed	i2p.dir.feed	getFeedDir()	feed/ - defaults under Router
@@ -599,7 +631,9 @@ public class I2PAppContext {
     * drops the directory a configured value carries and the log dir supplies it.
     * A key, filter, keystore, address book, cache, feed or HTTP blocklist filename
     * is a name the same way - see keyFile(), filterFile(), keystoreFile(),
-    * addressbookFile(), cacheFile(), feedFile() and httpblockFile().
+    * addressbookFile(), cacheFile(), feedFile(), httpblockFile() and identityFile().
+    * The router's own identity files are named by the code, not by a config value,
+    * and go in the identity directory - see getIdentityDir().
     *
     * Note that we can't control where the wrapper puts its files.
     *
@@ -1126,6 +1160,45 @@ public class I2PAppContext {
             return null;
         File rv = new File(name);
         return rv.isAbsolute() ? rv : new File(getHttpblockDir(), name);
+    }
+
+    /**
+     * The directory the router's own identity lives in: an {@link #IDENTITY_DIR_NAME}
+     * directory under the router directory, created on first call. The two files in it
+     * are the whole identity - the key file holding the router's private keys and the
+     * published router info built from them - so copying the directory moves the
+     * router's identity to another installation, and removing it gives this one a new
+     * identity on the next start.
+     *
+     * @return the identity directory, which may not exist if it could not be created
+     * @since 0.9.72+
+     */
+    public File getIdentityDir() {
+        File dir = _identityDir;
+        if (dir == null) {
+            dir = dirProperty(PROP_IDENTITY_DIR, IDENTITY_DIR_NAME);
+            _identityDir = dir;
+        }
+        return dir;
+    }
+
+    /**
+     * One of the router's identity files, in the identity directory. A name with path
+     * data in it is used as given, so an installation that keeps its identity
+     * somewhere else - on a mount only the router can reach - points at those files.
+     *
+     * @param name name in the identity directory, or a path, may be null
+     * @return the file to read or write, or null if there is no name
+     * @since 0.9.72+
+     */
+    public File identityFile(String name) {
+        if (name == null)
+            return null;
+        name = name.trim();
+        if (name.isEmpty())
+            return null;
+        File rv = new File(name);
+        return rv.isAbsolute() ? rv : new File(getIdentityDir(), name);
     }
 
     /**

@@ -33,6 +33,9 @@ import net.i2p.util.SecureFileOutputStream;
  * 45 seconds (the current check frequency), the router info will be rebuilt with new
  * addresses and stats, as well as a new version, then republished.  Afterwards, the
  * {@code router.info.rebuild} file is deleted.
+ * <p>
+ * The identity files - {@code router.info} and {@code router.keys.dat} - are in the
+ * identity directory, {@code routerId/} by default, and so is that flag file.
  */
 class RebuildRouterInfoJob extends JobImpl {
     /** Logger for this class. */
@@ -80,8 +83,8 @@ class RebuildRouterInfoJob extends JobImpl {
     void rebuildRouterInfo(boolean alreadyRunning) {
         _log.debug("Rebuilding the new RouterInfo");
         RouterInfo info = null;
-        File infoFile = new File(getContext().getRouterDir(), CreateRouterInfoJob.INFO_FILENAME);
-        File keyFile = new File(getContext().getRouterDir(), CreateRouterInfoJob.KEYS_FILENAME);
+        File infoFile = CreateRouterInfoJob.infoFile(getContext());
+        File keyFile = CreateRouterInfoJob.identityFile(getContext(), CreateRouterInfoJob.KEYS_FILENAME);
         File keyFile2 = CreateRouterInfoJob.keysFile(getContext());
 
         if (keyFile2.exists() || keyFile.exists()) {

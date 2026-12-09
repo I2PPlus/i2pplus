@@ -39,7 +39,7 @@ import net.i2p.util.SecureFileOutputStream;
  * <strong>Persistence Process:</strong>
  * <ul>
  * <li>Retrieves current RouterInfo from router</li>
- * <li>Writes to {@code router.info} file in router directory</li>
+ * <li>Writes to {@code router.info} file in the identity directory</li>
  * <li>Uses synchronized access to prevent corruption</li>
  * <li>Employs atomic file writing for safety</li>
  * <li>Handles errors gracefully with detailed logging</li>
@@ -94,7 +94,7 @@ public class PersistRouterInfoJob extends JobImpl {
         if (_log.shouldDebug())
             _log.debug("Saving our updated RouterInfo file to disk");
 
-        File infoFile = new File(getContext().getRouterDir(), CreateRouterInfoJob.INFO_FILENAME);
+        File infoFile = CreateRouterInfoJob.infoFile(getContext());
 
         RouterInfo info = getContext().router().getRouterInfo();
 

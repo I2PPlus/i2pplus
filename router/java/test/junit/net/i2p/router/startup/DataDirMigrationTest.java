@@ -204,6 +204,7 @@ public class DataDirMigrationTest {
         File keystore = _tmp.newFolder("keystore");
         writeBytes(new File(keystore, "console.ks"), "ks");
         writeBytes(new File(data, "router.keys.dat"), "router keys");
+        writeBytes(new File(data, "router.info"), "the published router info");
         write("eventlog.txt", "1234 STARTED 0.9.71");
         _tmp.newFolder("sessionbans");
         File filter = _tmp.newFolder("filter");
@@ -256,10 +257,14 @@ public class DataDirMigrationTest {
                    new File(ctx.getKeyDir(), "destinations-backup").isDirectory());
         assertTrue("the keystores must move under the key directory",
                    new File(ctx.getKeyDir(), "keystore/console.ks").isFile());
-        assertTrue("the router's own key file must stay in the data directory",
-                   new File(data, "router.keys.dat").isFile());
-        assertFalse("and must not be copied into the key directory",
-                    new File(ctx.getKeyDir(), "router.keys.dat").exists());
+        assertTrue("the router's own key file must be in the identity directory",
+                   new File(ctx.getIdentityDir(), "router.keys.dat").isFile());
+        assertFalse("and must not stay loose in the data directory",
+                    new File(data, "router.keys.dat").exists());
+        assertTrue("the router info must be in the identity directory beside it",
+                   new File(ctx.getIdentityDir(), "router.info").isFile());
+        assertFalse("and must not stay loose either",
+                    new File(data, "router.info").exists());
         assertTrue("the event log must be in the log directory",
                    new File(ctx.getLogDir(), "eventlog.txt").isFile());
         assertTrue("the ban log must be in the log directory",
@@ -517,24 +522,58 @@ public class DataDirMigrationTest {
 
     /**
      * A build between the key directory's introduction and this one moved the
-     * router's own key file into it. The pass puts it back, because the router reads
-     * it before the key directory is open.
+     * router's own key file into it. The pass takes it out of the key directory and
+     * into the identity directory, where the router info is - the two are one
+     * identity, and a copy of one without the other is not an identity.
      *
      * @throws Exception if a fixture cannot be created
      */
     @Test
-    public void aMovedRouterKeyFileGoesBack() throws Exception {
+    public void aMovedRouterKeyFileJoinsTheIdentity() throws Exception {
         File data = _tmp.getRoot();
         I2PAppContext ctx = context(data);
         File moved = new File(ctx.getKeyDir(), "router.keys.dat");
         moved.getParentFile().mkdirs();
         writeBytes(moved, "router keys");
+        writeBytes(new File(data, "router.info"), "the published router info");
 
         assertTrue(DataDirMigration.migrate(ctx));
 
-        assertTrue("the key file must be back in the data directory",
-                   new File(data, "router.keys.dat").isFile());
+        assertTrue("the key file must be in the identity directory",
+                   new File(ctx.getIdentityDir(), "router.keys.dat").isFile());
         assertFalse("and must not be left in the key directory", moved.exists());
+        assertTrue("and the router info must be beside it",
+                   new File(ctx.getIdentityDir(), "router.info").isFile());
+    }
+
+    /**
+     * The whole identity moves as a set: the key file, the router info, and the
+     * old-format key file of an installation old enough to still have one. A custom
+     * identity directory is where they land, so an operator who moves the directory
+     * before the first start of the new build gets one identity, in one place.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void theIdentityMovesAsOneSet() throws Exception {
+        File data = _tmp.getRoot();
+        Properties props = new Properties();
+        props.setProperty(I2PAppContext.PROP_IDENTITY_DIR,
+                          new File(_tmp.getRoot(), "identity-here").getAbsolutePath());
+        I2PAppContext ctx = context(data, props);
+        writeBytes(new File(data, "router.keys.dat"), "router keys");
+        writeBytes(new File(data, "router.info"), "the published router info");
+        writeBytes(new File(data, "router.keys"), "the old-format key file");
+
+        assertTrue(DataDirMigration.migrate(ctx));
+
+        File dir = ctx.getIdentityDir();
+        for (String name : DataDirMigration.IDENTITY_FILES) {
+            assertTrue("the identity file must be in the identity directory: " + name,
+                       new File(dir, name).isFile());
+            assertFalse("and must not stay loose in the data directory: " + name,
+                        new File(data, name).exists());
+        }
     }
 
     /**

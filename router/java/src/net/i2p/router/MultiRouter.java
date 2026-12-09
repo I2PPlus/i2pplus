@@ -193,8 +193,6 @@ public class MultiRouter {
 
         props.setProperty("router.profileDir", "/peerProfiles");
         props.setProperty("router.sessionKeys.location", "/sessionKeys.dat");
-        props.setProperty("router.info.location", "/router.info");
-        props.setProperty("router.keys.location", "/router.keys");
         props.setProperty("router.networkDatabase.dbDir", "/netDb");
         props.setProperty("router.tunnelPoolFile", "/tunnelPool.dat");
         props.setProperty("router.clientConfigFile", getBaseDir(id) + "/clients.config");

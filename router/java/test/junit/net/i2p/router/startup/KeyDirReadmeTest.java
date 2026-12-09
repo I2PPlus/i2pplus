@@ -85,8 +85,8 @@ public class KeyDirReadmeTest {
     @Test
     public void namesMatchTheCode() {
         String text = String.join("\n", KeyDirReadme.TEXT);
-        assertTrue("the readme must name the router's own key file",
-                   text.contains(CreateRouterInfoJob.KEYS2_FILENAME));
+        assertTrue("the readme must point at the router's own identity directory",
+                   text.contains(I2PAppContext.IDENTITY_DIR_NAME + "/"));
         assertTrue("the readme must name the destination key directory",
                    text.contains(I2PAppContext.DESTINATIONS_DIR_NAME + "/"));
         assertTrue("the readme must name the destination-key backup directory",
