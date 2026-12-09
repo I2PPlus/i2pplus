@@ -1166,19 +1166,27 @@ public class TunnelPool {
     static final String STAT_LEASESET_ADVERTISED_MS = "tunnel.poolLeaseAdvertisedMs";
 
     /**
-     * Stat name for a published LeaseSet whose advertised lifetime is shorter
-     * than the window this pool needs to replace the tunnel behind its shortest
-     * lease; the value written is 1.
+     * Stat name for a published LeaseSet that advertises a route this pool cannot
+     * keep: its advertised lifetime is shorter than the window in which the pool
+     * replaces the tunnel behind its shortest lease, <b>and</b> the pool has no
+     * build in progress to replace it. The value written is 1.
+     * <p>The second half is what makes the counter mean something. A healthy pool's
+     * oldest tunnel enters that window at the moment the pool replaces it, so the
+     * first half alone flags an ordinary mid-life state - 39% of publishes on a
+     * live router. See {@link #publishedSetNeedsRebuild(boolean, int)}.
      */
     static final String STAT_LEASESET_LAPSE = "tunnel.poolLeaseLapse";
 
     /**
      * Stat name for a pool escaping a short-lived published LeaseSet; the value
      * written is how long it spent advertising the short set before a publish
-     * carried a lease long enough to outlast the rebuild window.
-     * <p>This is the number the rebuild window has to be sized against. The
-     * window is a guess about how long a replacement takes; this is what a
-     * replacement actually took, including the passes that timed out.
+     * either carried a lease long enough to outlast the rebuild window or found a
+     * replacement already building.
+     * <p>Read it as a span between publishes, not as a build time: the clock is only
+     * sampled where a LeaseSet is published, so one publish cycle is the floor, and
+     * a pool that has a replacement under way has already escaped. Measured over
+     * 8h45m on a live router: 130-167s average, 235s highest, 849 samples - two to
+     * three publish cycles, not a build.
      */
     static final String STAT_LEASESET_RECOVERY_MS = "tunnel.poolLeaseRecoveryMs";
 
@@ -1252,7 +1260,7 @@ public class TunnelPool {
                                      "Published LeaseSet advertised lifetime (ms)",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_LEASESET_LAPSE,
-                                     "LeaseSet lapses inside the rebuild window",
+                                     "LeaseSet advertises a short route, nothing building behind it",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_LEASESET_RECOVERY_MS,
                                      "Time advertising a short LeaseSet (ms)",
@@ -2866,11 +2874,13 @@ public class TunnelPool {
 
     /**
      * When this pool last published a LeaseSet that lapses inside its own rebuild
-     * window, 0 when the published set outlasts that window.
+     * window with nothing being built behind it, 0 when the published set outlasts
+     * that window or a replacement is under way.
      * <p>The span between the two states is what {@link #STAT_LEASESET_RECOVERY_MS}
      * records: how long the network was told to use routes the pool could not
      * replace in time. Claimed with a compare-and-set so the first short publish
-     * owns the clock, and cleared by the first publish that outlives the window.
+     * owns the clock, and cleared by the first publish that outlives the window or
+     * finds a replacement building.
      *
      * @since 0.9.72+
      */
@@ -2906,13 +2916,17 @@ public class TunnelPool {
      * @param lifetimeMs the advertised lifetime of this publish, -1 for none
      * @param windowMs the rebuild window in effect, from
      *                 {@link #computePreBuildWindowMs(double)}
+     * @param inProgressBuilds how many tunnels this pool is building right now
      * @param now current time in ms
      * @return ms the pool spent advertising a short set, -1 for no sample
      * @since 0.9.72+
      */
-    static long leaseRecoveryMs(long shortSince, long lifetimeMs, long windowMs, long now) {
+    static long leaseRecoveryMs(long shortSince, long lifetimeMs, long windowMs,
+                                int inProgressBuilds, long now) {
         return shortSince > 0 && lifetimeMs >= 0 &&
-               !publishedSetLapsesInsideRebuildWindow(now + lifetimeMs, now, windowMs)
+               !publishedSetNeedsRebuild(publishedSetLapsesInsideRebuildWindow(now + lifetimeMs,
+                                                                              now, windowMs),
+                                         inProgressBuilds)
                ? now - shortSince : -1L;
     }
 
@@ -2930,11 +2944,16 @@ public class TunnelPool {
         if (lifetime < 0) {return;}
         long window = computePreBuildWindowMs(getBuildTimeoutRate());
         _context.statManager().addRateData(STAT_LEASESET_ADVERTISED_MS, lifetime);
-        long recovery = leaseRecoveryMs(_shortLeaseSince.get(), lifetime, window, now);
+        // Both halves are counted, because the ratio between them is the only way
+        // to read the first: a pool whose short publishes all have replacements
+        // building is healing, and one whose do not is advertising routes that die.
+        boolean insideLeadTime = publishedSetLapsesInsideRebuildWindow(now + lifetime, now, window);
+        int building = getInProgressCount();
+        long recovery = leaseRecoveryMs(_shortLeaseSince.get(), lifetime, window, building, now);
         if (recovery >= 0) {
             _context.statManager().addRateData(STAT_LEASESET_RECOVERY_MS, recovery);
         }
-        if (publishedSetLapsesInsideRebuildWindow(now + lifetime, now, window)) {
+        if (publishedSetNeedsRebuild(insideLeadTime, building)) {
             _context.statManager().addRateData(STAT_LEASESET_LAPSE, 1);
             _shortLeaseSince.compareAndSet(0, now);
         } else {
@@ -5000,11 +5019,15 @@ public class TunnelPool {
                 // replacement building against it for longer than the base window
                 // suggests. The row printed 3m either way.
                 long rebuildWindow = computePreBuildWindowMs(getBuildTimeoutRate());
-                if (publishedSetLapsesInsideRebuildWindow(shortest, now, rebuildWindow)) {
-                    // Nothing could be withheld - the pool is at its target and every
-                    // lease is short, and the shortest lapses before the pool starts
-                    // replacing it. Say so: the pool, not the trim, is what is
-                    // advertising the short lifetime.
+                if (publishedSetNeedsRebuild(publishedSetLapsesInsideRebuildWindow(shortest, now,
+                                                                                   rebuildWindow),
+                                              getInProgressCount())) {
+                    // Nothing could be withheld and nothing is being built - the pool
+                    // is at its target, every lease is short, and the shortest dies
+                    // with no replacement on the way. Say so: the pool, not the trim,
+                    // is what is advertising the short lifetime. A short lease with a
+                    // replacement building is the ordinary mid-life state, and stays
+                    // unreported.
                     if (_log.shouldInfo()) {
                         _log.infoThrottled("pool-lease-short-" + toString(),
                                            toString() + " -> Published leases lapse before the pool" +
@@ -5964,15 +5987,16 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a published set's advertised lifetime is short enough to be worth
-     * reporting: less than the window in which the pool starts replacing the
-     * tunnel the shortest lease came from.
-     * <p>A set whose shortest lease still has that window left heals itself - the
-     * pool begins the replacement build before the lease lapses, and the
-     * publication cycle re-mints inside it - so reporting that state is noise.
-     * Measured over 5 minutes on a live router, 19 of 23 rows about short
-     * published leases named a shortest lease of 3-5m, an ordinary mid-life
-     * state, while the failures being chased named 134-171s.
+     * The lead-time half of {@link #publishedSetNeedsRebuild(boolean, int)}:
+     * whether a published set's advertised lifetime is shorter than the window in
+     * which the pool starts replacing the tunnel the shortest lease came from.
+     * <p>This half alone is not a defect, and on its own it was not one. A healthy
+     * pool's oldest tunnel is replaced exactly when it enters that window, so the
+     * advertised life of a healthy pool sits just above the window by construction,
+     * and the test flips on build jitter. Measured over 8h45m on a live router, 1,972
+     * of 4,991 publishes (39%) failed this test while their advertised life, 267-290s,
+     * sat beside a window of 236-254s - the same mid-life state the earlier 5-minute
+     * sample had called noise, at four times the rate.
      *
      * @param shortestEndTime when the shortest lease in the set ends, in ms
      * @param now the mint's time in ms
@@ -5980,12 +6004,38 @@ public class TunnelPool {
      *                        tunnels, the window in effect from
      *                        {@link #computePreBuildWindowMs(double)}, not the
      *                        base {@link #PRE_BUILD_WINDOW_MS}
-     * @return true when the set lapses before the pool can rebuild it
+     * @return true when the set's shortest lease ends inside the rebuild window
      * @since 0.9.72+
      */
     static boolean publishedSetLapsesInsideRebuildWindow(long shortestEndTime, long now,
                                                          long rebuildWindowMs) {
         return rebuildWindowMs > 0 && shortestEndTime < now + rebuildWindowMs;
+    }
+
+    /**
+     * Whether a published LeaseSet is short in the way that cannot heal itself: the
+     * advertised life is inside the pool's replacement lead time <b>and</b> the pool
+     * has no build in progress to replace the tunnel behind that lease.
+     * <p>The lead time alone cannot tell those two states apart, and they are not the
+     * same finding. A pool with a replacement building has already answered the short
+     * lease - the network holds a route that will be superseded before it lapses. A
+     * pool at its target with nothing building is the failure the counter exists for:
+     * it re-signs the same short copy on every mint and the advertised route dies with
+     * nothing behind it. That is the state measured on a live router before this test
+     * existed, hosted pools at target, nothing building, every re-mint logging a stored
+     * and a fresh expiry of the same 3m.
+     * <p>The in-progress count is the pool's own record of a replacement under way
+     * ({@link #getInProgressCount()}), so the test asks about work the pool has
+     * committed to rather than about how the pool is feeling.
+     *
+     * @param insideLeadTime the lead-time half, from
+     *                       {@link #publishedSetLapsesInsideRebuildWindow(long, long, long)}
+     * @param inProgressBuilds how many tunnels this pool is building right now
+     * @return true when the short lease has nothing being built behind it
+     * @since 0.9.72+
+     */
+    static boolean publishedSetNeedsRebuild(boolean insideLeadTime, int inProgressBuilds) {
+        return insideLeadTime && inProgressBuilds <= 0;
     }
 
     /**

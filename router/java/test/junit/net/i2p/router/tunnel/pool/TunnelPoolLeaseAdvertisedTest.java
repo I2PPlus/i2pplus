@@ -21,6 +21,14 @@ import org.junit.Test;
  * window every lease rule is written against could not be checked against the
  * lifetime it was meant to cover.
  *
+ * <p>Comparing them is what showed the first version of the lapse test wrong. A
+ * healthy pool replaces its oldest tunnel exactly as that tunnel enters the rebuild
+ * window, so a healthy pool's advertised life sits just above the window by
+ * construction: over 8h45m, 1,972 of 4,991 publishes (39%) failed a test of
+ * advertised life 267-290s against a window of 236-254s. The test now also asks
+ * whether anything is being built behind the short lease, which is the difference
+ * between a pool mid-life and a pool advertising routes that die.
+ *
  * @since 0.9.72+
  */
 public class TunnelPoolLeaseAdvertisedTest {
@@ -100,11 +108,40 @@ public class TunnelPoolLeaseAdvertisedTest {
 
     // ---- the lapse predicate against a lifetime ----
 
-    /** A lifetime under the window is a lapse; one equal to it is not. */
+    /** A lifetime under the window is inside the lead time; one equal to it is not. */
     @Test
     public void aLifetimeInsideTheWindowLapses() {
         assertTrue(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + WINDOW - 1, NOW, WINDOW));
         assertFalse(TunnelPool.publishedSetLapsesInsideRebuildWindow(NOW + WINDOW, NOW, WINDOW));
+    }
+
+    // ---- publishedSetNeedsRebuild ----
+
+    /**
+     * Inside the lead time with nothing building is the defect: the advertised
+     * route dies and no replacement is on its way.
+     */
+    @Test
+    public void shortAndNothingBuildingNeedsARebuild() {
+        assertTrue(TunnelPool.publishedSetNeedsRebuild(true, 0));
+    }
+
+    /**
+     * Inside the lead time with a replacement building is the ordinary mid-life
+     * state a healthy pool sits in by construction, and reporting it is the 39%
+     * of publishes this counter used to flag.
+     */
+    @Test
+    public void aBuildInProgressHealsTheShortLease() {
+        assertFalse(TunnelPool.publishedSetNeedsRebuild(true, 1));
+        assertFalse(TunnelPool.publishedSetNeedsRebuild(true, 4));
+    }
+
+    /** A set that outlives the lead time needs nothing, building or not. */
+    @Test
+    public void aLongLeaseNeedsNoRebuild() {
+        assertFalse(TunnelPool.publishedSetNeedsRebuild(false, 0));
+        assertFalse(TunnelPool.publishedSetNeedsRebuild(false, 3));
     }
 
     // ---- leaseRecoveryMs ----
@@ -112,16 +149,16 @@ public class TunnelPoolLeaseAdvertisedTest {
     /** Nothing is owed while the pool was never short. */
     @Test
     public void aPoolThatWasNeverShortOwesNothing() {
-        assertEquals(-1, TunnelPool.leaseRecoveryMs(0, 10 * MINUTE, WINDOW, NOW));
-        assertEquals(-1, TunnelPool.leaseRecoveryMs(0, MINUTE, WINDOW, NOW));
+        assertEquals(-1, TunnelPool.leaseRecoveryMs(0, 10 * MINUTE, WINDOW, 0, NOW));
+        assertEquals(-1, TunnelPool.leaseRecoveryMs(0, MINUTE, WINDOW, 0, NOW));
     }
 
-    /** A publish that still lapses does not end the span, however long it is. */
+    /** A publish that is still short, with nothing building, does not end the span. */
     @Test
     public void aStillShortPublishDoesNotEndTheSpan() {
         long since = NOW - 2 * MINUTE;
-        assertEquals(-1, TunnelPool.leaseRecoveryMs(since, WINDOW - 1, WINDOW, NOW));
-        assertEquals(-1, TunnelPool.leaseRecoveryMs(since, MINUTE, WINDOW, NOW));
+        assertEquals(-1, TunnelPool.leaseRecoveryMs(since, WINDOW - 1, WINDOW, 0, NOW));
+        assertEquals(-1, TunnelPool.leaseRecoveryMs(since, MINUTE, WINDOW, 0, NOW));
     }
 
     /**
@@ -132,15 +169,26 @@ public class TunnelPoolLeaseAdvertisedTest {
     @Test
     public void theFirstLongPublishClosesTheSpan() {
         long since = NOW - 2 * MINUTE;
-        assertEquals(2 * MINUTE, TunnelPool.leaseRecoveryMs(since, WINDOW, WINDOW, NOW));
-        assertEquals(2 * MINUTE, TunnelPool.leaseRecoveryMs(since, 10 * MINUTE, WINDOW, NOW));
+        assertEquals(2 * MINUTE, TunnelPool.leaseRecoveryMs(since, WINDOW, WINDOW, 0, NOW));
+        assertEquals(2 * MINUTE, TunnelPool.leaseRecoveryMs(since, 10 * MINUTE, WINDOW, 0, NOW));
+    }
+
+    /**
+     * A replacement under way ends the span as surely as a long lease does - the
+     * pool has answered the short route, and the clock measures how long it took to
+     * start answering, not how long the build took.
+     */
+    @Test
+    public void aBuildUnderWayClosesTheSpan() {
+        long since = NOW - 90_000L;
+        assertEquals(90_000L, TunnelPool.leaseRecoveryMs(since, MINUTE, WINDOW, 1, NOW));
     }
 
     /** A publish with no lifetime at all neither starts nor ends a span. */
     @Test
     public void aPublishWithNoLifetimeChangesNothing() {
         long since = NOW - 2 * MINUTE;
-        assertEquals(-1, TunnelPool.leaseRecoveryMs(since, -1, WINDOW, NOW));
+        assertEquals(-1, TunnelPool.leaseRecoveryMs(since, -1, WINDOW, 0, NOW));
     }
 
     /**
@@ -151,8 +199,8 @@ public class TunnelPoolLeaseAdvertisedTest {
     @Test
     public void theWindowInEffectDecidesBothSides() {
         long since = NOW - MINUTE;
-        assertEquals(MINUTE, TunnelPool.leaseRecoveryMs(since, 4 * MINUTE, 3 * MINUTE, NOW));
-        assertEquals(-1, TunnelPool.leaseRecoveryMs(since, 4 * MINUTE, 6 * MINUTE, NOW));
+        assertEquals(MINUTE, TunnelPool.leaseRecoveryMs(since, 4 * MINUTE, 3 * MINUTE, 0, NOW));
+        assertEquals(-1, TunnelPool.leaseRecoveryMs(since, 4 * MINUTE, 6 * MINUTE, 0, NOW));
     }
 
     /** A window of zero turns the check off rather than calling everything short. */
