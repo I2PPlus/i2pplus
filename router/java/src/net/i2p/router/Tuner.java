@@ -18151,6 +18151,35 @@ protected int computeTarget(double observed) {
     static final int POOL_BACKOFF_CEILING_MS = 15_000;
 
     /**
+     * Pure decision: are the two halves of the pool recovery pair sitting at the
+     * corner neither of them is meant to reach alone?
+     * <p>{@link PoolFailureThresholdParam} lowers its count when builds look weak
+     * and {@link PoolBackoffMsParam} lengthens the cool when builds look weak.
+     * Each is reasonable read alone and ruinous read together: a pool that backs
+     * off after five failures and is then cooled for a full build round is out of
+     * the race for as long as a tolerant pool would have been, and neither ladder
+     * has a reason to back off once it is there. Measured on a live router the
+     * pair sat at exactly that corner - threshold 5 of 5-20, backoff 15,000ms of
+     * 1,000-15,000 - with the build rate at 65.6% holding both, and the eepget
+     * symptom was a run of attempts that transferred nothing between partial
+     * transfers.
+     * <p>"Long cool" is half the ceiling and up, because the ceiling is itself one
+     * build round and half of it is already two passes of the 15s tuning cycle.
+     *
+     * @param threshold the consecutive-failure count in force
+     * @param thresholdFloor the lowest count the threshold parameter allows
+     * @param backoffMs the pool cool-off in force, ms
+     * @param backoffCeilingMs the longest cool-off the backoff parameter allows, ms
+     * @return true when the count is at its floor and the cool is at least half
+     *         its ceiling
+     * @since 0.9.72+
+     */
+    static boolean poolRecoveryPairAtCorner(int threshold, int thresholdFloor,
+                                            long backoffMs, long backoffCeilingMs) {
+        return threshold <= thresholdFloor + 1 && backoffMs >= backoffCeilingMs / 2;
+    }
+
+    /**
      * Tunes the consecutive failure threshold for pool backoff.
      * Higher = more tolerant (pools keep building through failures).
      * Lower = more sensitive (backoff kicks in sooner).
@@ -18181,6 +18210,13 @@ protected int computeTarget(double observed) {
         }
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
+            // The corner first: with the cool already long, this ladder's own
+            // rule - lower the count when builds are weak - is what keeps the
+            // pool out of the race. Tolerance is the half that can move without
+            // costing a build round, so the pair leaves the corner through here.
+            if (poolRecoveryPairAtCorner(current, _min, BuildExecutor.getPoolBackoffMs(),
+                                         POOL_BACKOFF_CEILING_MS))
+                return Math.min(_max, current + 1);
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
             boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
             boolean healthy = buildsStrong(observed) && !cpuPressure;
@@ -18231,7 +18267,13 @@ protected int computeTarget(double observed) {
             if (memPressure > 0.85)
                 return Math.max(_min, current - 2000);
             if (healthy) return Math.max(_min, current - 2000);
-            if (failing) return Math.min(_max, current + 2000);
+            // The other half of the pair. A pool that gives up after almost no
+            // failures is already as sensitive as its partner allows, so adding a
+            // longer cool on top of that buys no cooling and is the corner the
+            // threshold ladder exists to walk out of.
+            boolean countIsSensitive =
+                BuildExecutor.getPoolFailureThreshold() <= POOL_FAILURE_THRESHOLD_FLOOR + 1;
+            if (failing && !countIsSensitive) return Math.min(_max, current + 2000);
             return current;
         }
     }
