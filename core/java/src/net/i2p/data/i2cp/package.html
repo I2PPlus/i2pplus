@@ -5,34 +5,118 @@
 </head>
 <body>
 <p>
-    The Invisible Internet Client Protocol (I2CP) allows applications simplified access to I2P network without requiring them to deal with the issues involved with the Invisible Internet Network Protocol (I2NP).
+    The Invisible Internet Client Protocol: the messages a client and a router
+    exchange over a bidirectional socket, almost always to
+    <code>127.0.0.1:7654</code>. I2CP exists so an application never touches I2NP,
+    tunnels or leases - it asks for a session, gets a LeaseSet, and sends or
+    receives payloads. This package is the wire form of that conversation: the
+    message classes and their type numbers, the framing, and
+    {@link net.i2p.data.i2cp.SessionConfig}, the signed record that opens a
+    session. The two state machines that speak it are elsewhere -
+    {@link net.i2p.client.impl} on the client side,
+    {@link net.i2p.router.client} on the router's.
 </p>
 
 <p>
-    Specifically, it defines the wire level protocol as well as semantics for the messages passed between clients and the router for communicating with the router over bidirectional TCP/IP sockets. I2CP does not specify how the client libraries are created, what APIs they expose to applications, or even what language they're written in.
+    The drawing is one connection seen from both ends: the client on the left, the
+    router on the right, and the dashed band is the socket between them. A
+    one-headed arrow is a single message; a two-headed arrow is a request and the
+    reply that answers it. The number after each name is the type byte that
+    selects the class.
 </p>
 
-<h2>Requirements</h2>
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 404" role="img" aria-labelledby="i2cplife-title i2cplife-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="i2cplife-title">I2CP session lifecycle</title>
+<desc id="i2cplife-desc">Over one framed connection the client and router exchange the date, a signed session request and its status, the lease set exchange, message delivery in both directions, and the session teardown.</desc>
+<defs>
+<marker id="i2cplife-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<rect class="dgm-boundary" x="196" y="96" width="548" height="286" rx="6"/>
+<text class="dgm-heading" x="208" y="116">One connection: 4-byte length, 1-byte type, then the body</text>
+<g class="dgm-rule">
+<line x1="164" y1="80" x2="164" y2="380"/>
+<line x1="776" y1="80" x2="776" y2="380"/>
+</g>
+<g class="dgm-arrow">
+<line x1="164" y1="150" x2="776" y2="150" marker-start="url(#i2cplife-head)" marker-end="url(#i2cplife-head)"/>
+<line x1="164" y1="186" x2="776" y2="186" marker-end="url(#i2cplife-head)"/>
+<line x1="776" y1="222" x2="164" y2="222" marker-end="url(#i2cplife-head)"/>
+<line x1="776" y1="258" x2="164" y2="258" marker-start="url(#i2cplife-head)" marker-end="url(#i2cplife-head)"/>
+<line x1="164" y1="294" x2="776" y2="294" marker-start="url(#i2cplife-head)" marker-end="url(#i2cplife-head)"/>
+<line x1="776" y1="330" x2="164" y2="330" marker-end="url(#i2cplife-head)"/>
+<line x1="164" y1="366" x2="776" y2="366" marker-end="url(#i2cplife-head)"/>
+</g>
+<text class="dgm-label" x="470" y="154" text-anchor="middle">GETDATE 32 / SETDATE 33</text>
+<text class="dgm-label" x="470" y="190" text-anchor="middle">CREATESESSION 1 (SIGNED)</text>
+<text class="dgm-label" x="470" y="226" text-anchor="middle">SESSIONSTATUS 20 CREATED</text>
+<text class="dgm-label" x="470" y="262" text-anchor="middle">REQUESTLEASESET 21/37 / CREATELEASESET 4/41</text>
+<text class="dgm-label" x="470" y="298" text-anchor="middle">SENDMESSAGE 5/36 / MESSAGESTATUS 22</text>
+<text class="dgm-label" x="470" y="334" text-anchor="middle">MESSAGESTATUS 22 AVAILABLE / PAYLOAD 31 / BEGIN 6 / END 7</text>
+<text class="dgm-label" x="470" y="370" text-anchor="middle">DESTROYSESSION 3 / DISCONNECT 30</text>
+<rect class="dgm-node" x="24" y="36" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="164" y="54" text-anchor="middle">The client</text>
+<text class="dgm-sub" x="164" y="70" text-anchor="middle">net.i2p.client.impl</text>
+<rect class="dgm-node" x="636" y="36" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="776" y="54" text-anchor="middle">The router</text>
+<text class="dgm-sub" x="776" y="70" text-anchor="middle">net.i2p.router.client</text>
+</svg>
+</figure>
+
 <p>
-    I2CP requires that the client can access the router over bidirectional TCP sockets. In nearly all cases, these connections will be over to the local machine.
+    Before any message, the client writes one byte, <code>0x2a</code>, and the
+    router closes the socket if it is wrong or late. Every message after that is a
+    4-byte length, a 1-byte type, and a body no longer than 128 KiB;
+    {@link net.i2p.data.i2cp.I2CPMessageHandler} reads that header and builds the
+    class for the type, and {@link net.i2p.data.i2cp.I2CPMessageReader} runs the
+    read loop. Both sides use them, so the framing cannot drift apart. A client
+    running inside the router's own JVM skips the framing entirely and passes the
+    message objects through a queue in {@link net.i2p.internal}.
 </p>
 
-<h2>Threat Model</h2>
 <p>
-    I2CP does not provide data confidentiality or handle lossy connections beyond what TCP has built in. For this reason, I2CP really should only be run between clients and routers on the same machine or over trusted networks. Secured I2CP transports may be added in future. I2CP however does not expose any private keys across the wire - proof of authorization to collect messages for a Destination is provided by public key signatures.
+    Two parts of the exchange carry weight of their own.
+    {@link net.i2p.data.i2cp.SessionConfig} is the destination, the options and
+    the creation time, signed with the destination's private key, and the router
+    rejects a signature it cannot verify or a creation time more than three
+    minutes from its own clock - so a replayed request fails, and no private key
+    crosses the wire. The router then allows at most four sessions on one
+    connection and requires them to share a lease-set key, and it asks for the
+    LeaseSet only after the tunnels are up. There is no ping or keepalive message:
+    the idle timeout is the client's, in
+    {@link net.i2p.client.impl.SessionIdleTimer}. A message that names no live
+    session is answered with a {@link net.i2p.data.i2cp.MessageStatusMessage}
+    carrying a bad-session status, or by dropping the connection, not with a
+    {@link net.i2p.data.i2cp.SessionStatusMessage}.
 </p>
 
-<h2>Messages</h2>
 <p>
-    The currently defined messages of the Invisible Internet Client Protocol (I2CP), though common data structures are located in the I2P Common Data Structure Specification. For simplicity, all I2CP messages begin with the same structure, though that structure is not listed below. Specifically, all I2CP messages transmitted begin with a 4 byte Integer specifying the entire size of the current message's body (the body being what's specified below), followed by a 1 byte Integer specifying the type of message (the id field below), after which the rest of the message is formatted according to the type of message, as specified below.
+    Streaming, datagram and raw are <em>not</em> modes of I2CP. The router never
+    branches on them: they are a protocol number and two port numbers written
+    into the gzip header of the payload by
+    {@link net.i2p.client.impl.I2PSessionMuxedImpl} and read back by
+    {@link net.i2p.client.impl.I2PSessionDemultiplexer}, so one I2CP session
+    carries streaming (protocol 6), datagrams (17, 19, 20) and raw datagrams (18)
+    at once. Per-message choices - reliability, tags, whether a fresh connection
+    is wanted - travel as flags inside
+    {@link net.i2p.data.i2cp.SendMessageExpiresMessage} and are read by
+    {@link net.i2p.client.SendMessageOptions}.
 </p>
 
 <p>
-    If there is a fatal error causing either the client or the router to desire to cancel sending a message part way through, it should drop its connection. Administrative sessions are not stateful (aka each administrative message from client to router must provide authentication), but normal client sessions are stateful and survive disconnects. Client sessions expire when either the client sends a DestroySessionMessage or the router times out the session according to its own configurable timer. If a client sends any message other than a CreateSessionMessage when there is no valid session, the router must reply with a SessionStatusMessage specifying that the session is not valid.
-</p>
-
-<p>
-    Note: the contents and bitbuckets for specific DataStructures are detailed in the I2P Data Structures Spec.
+    Also here: {@link net.i2p.data.i2cp.I2CPMessage}, the interface every message
+    implements, {@link net.i2p.data.i2cp.MessageId} and
+    {@link net.i2p.data.i2cp.SessionId}, and
+    {@link net.i2p.data.i2cp.AbuseReason} with
+    {@link net.i2p.data.i2cp.AbuseSeverity} for
+    {@link net.i2p.data.i2cp.ReportAbuseMessage}. Deliberately not here: the
+    client's session state machine and message handlers, in
+    {@link net.i2p.client.impl}; the router's connection state, session table and
+    lease-set jobs, in {@link net.i2p.router.client}; the in-JVM queue, in
+    {@link net.i2p.internal}; and the session keys themselves, which the router
+    picks from {@link net.i2p.crypto.SessionKeyManager} implementations and never
+    names in a message. I2CP provides no confidentiality of its own, so it is
+    meant for a client on the same machine or on a trusted network.
 </p>
 </body>
 </html>

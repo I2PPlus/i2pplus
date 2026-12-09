@@ -15,6 +15,67 @@
 </p>
 
 <p>
+    The drawing is the encode path from the text to the grid of modules: an arrow
+    is what one stage hands to the next, not a method call, and the three boxes
+    below the line are what the encoder consults while it decides. The two shaded
+    boxes are the two places a symbol can be rejected - the writer, which refuses
+    anything but a QR code, and the layout, which fails when the data will not fit
+    the chosen version. The small type under each label names the class that owns
+    that stage.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 312" role="img" aria-labelledby="qrencode-title qrencode-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="qrencode-title">Encoding a QR symbol</title>
+<desc id="qrencode-desc">The writer passes the text to the encoder, which chooses a mode and the smallest version that fits, generates error-correction codewords over GF(256), and picks the mask with the lowest penalty; the layout class then places the patterns and data into the grid the caller receives as a BitMatrix.</desc>
+<defs>
+<marker id="qrencode-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">Text in, module grid out</text>
+<g class="dgm-arrow">
+<line x1="224" y1="58" x2="260" y2="58" marker-end="url(#qrencode-head)"/>
+<line x1="450" y1="58" x2="490" y2="58" marker-end="url(#qrencode-head)"/>
+<line x1="690" y1="58" x2="730" y2="58" marker-end="url(#qrencode-head)"/>
+<path d="M 520 80 L 520 110 L 164 110 L 164 140" marker-end="url(#qrencode-head)"/>
+<line x1="590" y1="80" x2="590" y2="140" marker-end="url(#qrencode-head)"/>
+<path d="M 660 80 L 660 110 L 776 110 L 776 140" marker-end="url(#qrencode-head)"/>
+<path d="M 916 58 L 924 58 L 924 266 L 916 266" marker-end="url(#qrencode-head)"/>
+</g>
+<text class="dgm-label" x="242" y="62" text-anchor="middle">TEXT</text>
+<text class="dgm-label" x="470" y="62" text-anchor="middle">HINTS</text>
+<text class="dgm-label" x="710" y="62" text-anchor="middle">BITS</text>
+<text class="dgm-label" x="342" y="114" text-anchor="middle">SIZE</text>
+<text class="dgm-label" x="590" y="114" text-anchor="middle">EC BYTES</text>
+<text class="dgm-label" x="718" y="114" text-anchor="middle">MASK</text>
+<text class="dgm-label" x="924" y="166" text-anchor="middle">GRID</text>
+<rect class="dgm-node" x="24" y="36" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="124" y="54" text-anchor="middle">The text to encode</text>
+<text class="dgm-sub" x="124" y="70" text-anchor="middle">a URL carrying a destination</text>
+<rect class="dgm-focal" x="260" y="36" width="190" height="44" rx="6"/>
+<text class="dgm-name" x="355" y="54" text-anchor="middle">QRCodeWriter</text>
+<text class="dgm-sub" x="355" y="70" text-anchor="middle">encode(text, QR_CODE, w, h)</text>
+<rect class="dgm-node" x="490" y="36" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="590" y="54" text-anchor="middle">Encoder</text>
+<text class="dgm-sub" x="590" y="70" text-anchor="middle">mode, version, codewords</text>
+<rect class="dgm-focal" x="730" y="36" width="186" height="44" rx="6"/>
+<text class="dgm-name" x="823" y="54" text-anchor="middle">MatrixUtil</text>
+<text class="dgm-sub" x="823" y="70" text-anchor="middle">patterns and mask into a grid</text>
+<rect class="dgm-node" x="24" y="140" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="164" y="158" text-anchor="middle">Version tables</text>
+<text class="dgm-sub" x="164" y="174" text-anchor="middle">smallest version that fits</text>
+<rect class="dgm-node" x="330" y="140" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="158" text-anchor="middle">ReedSolomonEncoder</text>
+<text class="dgm-sub" x="470" y="174" text-anchor="middle">GF(256) error-correction codewords</text>
+<rect class="dgm-node" x="636" y="140" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="776" y="158" text-anchor="middle">MaskUtil</text>
+<text class="dgm-sub" x="776" y="174" text-anchor="middle">four penalty rules, lowest wins</text>
+<rect class="dgm-store" x="24" y="244" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="262" text-anchor="middle">A BitMatrix, then an image</text>
+<text class="dgm-sub" x="470" y="278" text-anchor="middle">scaled by whole modules and padded with a quiet zone * PNG by MatrixToImageWriter, SVG by QRServlet</text>
+</svg>
+</figure>
+
+<p>
     The symbol model and the layout work are in
     {@link com.google.zxing.qrcode.encoder}; the enums and tables that
     writing and reading share are in

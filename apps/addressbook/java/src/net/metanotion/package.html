@@ -29,6 +29,67 @@
 </p>
 
 <p>
+    The drawing is the stack a call falls through, from the one class in I2P that
+    uses the engine down to the bytes on disk: an arrow is what one layer asks of
+    the layer below it. The two shaded boxes are the two places anything is
+    decided - the index names a caller asks for, and the page allocator that
+    decides where those bytes land. The small type under each label names the
+    classes that own that layer.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 444" role="img" aria-labelledby="blockfilestack-title blockfilestack-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="blockfilestack-title">BlockFile layers</title>
+<desc id="blockfilestack-desc">A caller opens named indexes through BlockFile, which reads them as an on-disk skip list of serialized keys and values stored in pages reached through a random-access interface.</desc>
+<defs>
+<marker id="blockfilestack-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<g class="dgm-arrow">
+<line x1="470" y1="80" x2="470" y2="104" marker-end="url(#blockfilestack-head)"/>
+<line x1="470" y1="148" x2="470" y2="172" marker-end="url(#blockfilestack-head)"/>
+<line x1="470" y1="216" x2="470" y2="240" marker-end="url(#blockfilestack-head)"/>
+<line x1="470" y1="284" x2="470" y2="308" marker-end="url(#blockfilestack-head)"/>
+<line x1="470" y1="352" x2="470" y2="376" marker-end="url(#blockfilestack-head)"/>
+</g>
+<text class="dgm-label" x="470" y="96" text-anchor="middle">INDEX</text>
+<text class="dgm-label" x="470" y="164" text-anchor="middle">SPANS</text>
+<text class="dgm-label" x="470" y="232" text-anchor="middle">BYTES</text>
+<text class="dgm-label" x="470" y="300" text-anchor="middle">PAGES</text>
+<text class="dgm-label" x="470" y="368" text-anchor="middle">SEEK</text>
+<rect class="dgm-node" x="24" y="36" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="54" text-anchor="middle">The only caller in I2P</text>
+<text class="dgm-sub" x="470" y="70" text-anchor="middle">net.i2p.router.naming.BlockfileNamingService</text>
+<rect class="dgm-focal" x="24" y="104" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="122" text-anchor="middle">Open a named index</text>
+<text class="dgm-sub" x="470" y="138" text-anchor="middle">BlockFile.getIndex() * makeIndex() * delIndex() * reformatIndex()</text>
+<rect class="dgm-node" x="24" y="172" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="190" text-anchor="middle">Skip list that lives in the file</text>
+<text class="dgm-sub" x="470" y="206" text-anchor="middle">BSkipList * BSkipSpan * BSkipLevels, on util.skiplist</text>
+<rect class="dgm-node" x="24" y="240" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="258" text-anchor="middle">Keys and values as bytes</text>
+<text class="dgm-sub" x="470" y="274" text-anchor="middle">Serializer: StringBytes * IntBytes * UTF8StringBytes</text>
+<rect class="dgm-focal" x="24" y="308" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="326" text-anchor="middle">Pages, superblock, free list</text>
+<text class="dgm-sub" x="470" y="342" text-anchor="middle">BlockFile * FreeListBlock, 1024-byte pages</text>
+<rect class="dgm-store" x="24" y="376" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="394" text-anchor="middle">Random access to one file</text>
+<text class="dgm-sub" x="470" y="410" text-anchor="middle">RandomAccessInterface * RAIFile * java.io.RandomAccessFile</text>
+</svg>
+</figure>
+
+<p>
+    The index layer is the in-memory skip list of
+    {@link net.metanotion.util.skiplist} with page I/O added by subclassing -
+    {@link net.metanotion.io.block.index.BSkipList} extends
+    {@link net.metanotion.util.skiplist.SkipList}, and the span and level classes
+    follow - so the same structure runs in memory or in the file. A file's own
+    index of indexes is the metaindex on page 2, whose keys are index names and
+    whose values are root page numbers; the superblock on page 1 holds the magic,
+    the length, the free-list start and a mounted flag, which is how opening a
+    file that was never closed cleanly is detected.
+</p>
+
+<p>
     The public interface an application uses is on
     {@link net.metanotion.io.block.BlockFile}:</p>
 
@@ -62,11 +123,11 @@ public class BlockFile implements Closeable {
 public class SkipList&lt;K extends Comparable&lt;? super K&gt;, V&gt;
         implements Flushable, Iterable&lt;V&gt; {
     public int size() ...
-    public V put(K key, V val) ...
+    public void put(K key, V val) ...
     public V remove(K key) ...
     public V get(K key) ...
     public SkipIterator&lt;K, V&gt; iterator() ...
-    // First key &gt;= key, or the largest key &lt; key if none is
+    // The first key &gt;= key; the iterator is at the end if there is none
     public SkipIterator&lt;K, V&gt; find(K key) ...
 }
 </pre>

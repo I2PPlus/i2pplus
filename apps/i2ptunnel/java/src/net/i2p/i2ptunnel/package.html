@@ -5,28 +5,135 @@
 </head>
 <body>
 <p>
-    Implementation of preconfigured tunnels for clients and servers, including special-purpose tunnels for IRC, SOCKS, HTTP and streaming.
+    The tunnels the router runs for you: a browser, an IRC client or a web server
+    keeps talking plain TCP on localhost and this package carries the bytes over a
+    tunnel. {@link net.i2p.i2ptunnel.TunnelControllerGroup} is the
+    {@link net.i2p.app.ClientApp} started from <code>clients.config</code>; it
+    reads <code>i2ptunnel.config</code> (and the split layout in
+    <code>i2ptunnel.config.d</code>), makes one
+    {@link net.i2p.i2ptunnel.TunnelController} per tunnel, and starts the runner
+    that tunnel's <code>type</code> names - twelve types, from
+    <code>httpclient</code> and <code>sockstunnel</code> to
+    <code>streamrserver</code>. The group also owns the thread pools and the
+    shared I2P sessions the tunnels reuse.
 </p>
 
 <p>
-    The entry point is {@link net.i2p.i2ptunnel.TunnelControllerGroup}, started from clients.config; tunnel configuration is stored in i2ptunnel.config. The primary API consists of {@link net.i2p.i2ptunnel.TunnelControllerGroup} and {@link net.i2p.i2ptunnel.TunnelController}; other classes may not be maintained as a stable API.
+    The drawing shows the three shapes a tunnel takes, with the dashed band being
+    I2P and everything left of it this machine: an arrow is bytes crossing from
+    one side to the other, not a method call. The two shaded boxes are where a
+    connection is admitted, and therefore where it can be refused. The small type
+    under each label names the class that owns that stage.
 </p>
 
-<ul>
-<li><strong>Client tunnels:</strong> let external applications connect out to I2P destinations</li>
-<li><strong>Server tunnels:</strong> expose local services to the I2P network</li>
-<li><strong>HTTP proxy and server tunnels:</strong> browser-friendly web access</li>
-<li><strong>SOCKS tunnels:</strong> generic SOCKS proxy for TCP applications</li>
-<li><strong>IRC tunnels:</strong> DCC and CTCP handling for IRC clients</li>
-<li><strong>StreamR tunnels:</strong> adaptive-rate streaming</li>
-<li><strong>UDP tunnels:</strong> datagram bridging for DNS and voice</li>
-</ul>
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 304" role="img" aria-labelledby="tunnelshapes-title tunnelshapes-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="tunnelshapes-title">Tunnel shapes</title>
+<desc id="tunnelshapes-desc">A client tunnel listens on a local port and dials out through streaming, a server tunnel accepts on an I2P destination and dials a local service, and a datagram tunnel bridges local UDP ports to an I2P session.</desc>
+<defs>
+<marker id="tunnelshapes-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">Client tunnel, out to I2P</text>
+<text class="dgm-heading" x="24" y="122">Server tunnel, in from I2P</text>
+<text class="dgm-heading" x="24" y="218">Datagram tunnel</text>
+<rect class="dgm-boundary" x="706" y="28" width="210" height="252" rx="6"/>
+<text class="dgm-heading" x="718" y="112">I2P</text>
+<g class="dgm-arrow">
+<line x1="24" y1="58" x2="100" y2="58" marker-end="url(#tunnelshapes-head)"/>
+<line x1="300" y1="58" x2="380" y2="58" marker-end="url(#tunnelshapes-head)"/>
+<line x1="580" y1="58" x2="730" y2="58" marker-end="url(#tunnelshapes-head)"/>
+<line x1="730" y1="154" x2="580" y2="154" marker-end="url(#tunnelshapes-head)"/>
+<line x1="380" y1="154" x2="300" y2="154" marker-end="url(#tunnelshapes-head)"/>
+<line x1="100" y1="154" x2="24" y2="154" marker-end="url(#tunnelshapes-head)"/>
+<line x1="24" y1="250" x2="100" y2="250" marker-end="url(#tunnelshapes-head)"/>
+<line x1="300" y1="250" x2="380" y2="250" marker-end="url(#tunnelshapes-head)"/>
+<line x1="580" y1="250" x2="730" y2="250" marker-end="url(#tunnelshapes-head)"/>
+</g>
+<text class="dgm-label" x="62" y="62" text-anchor="middle">TCP</text>
+<text class="dgm-label" x="340" y="62" text-anchor="middle">COPY</text>
+<text class="dgm-label" x="655" y="62" text-anchor="middle">STREAM</text>
+<text class="dgm-label" x="655" y="158" text-anchor="middle">ACCEPT</text>
+<text class="dgm-label" x="340" y="158" text-anchor="middle">COPY</text>
+<text class="dgm-label" x="62" y="158" text-anchor="middle">TCP</text>
+<text class="dgm-label" x="62" y="254" text-anchor="middle">UDP</text>
+<text class="dgm-label" x="340" y="254" text-anchor="middle">BYTES</text>
+<text class="dgm-label" x="655" y="254" text-anchor="middle">DATAGRAM</text>
+<rect class="dgm-focal" x="100" y="36" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="200" y="54" text-anchor="middle">Local port</text>
+<text class="dgm-sub" x="200" y="70" text-anchor="middle">I2PTunnelClientBase</text>
+<rect class="dgm-node" x="380" y="36" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="480" y="54" text-anchor="middle">Byte copier</text>
+<text class="dgm-sub" x="480" y="70" text-anchor="middle">I2PTunnelRunner</text>
+<rect class="dgm-node" x="730" y="36" width="162" height="44" rx="6"/>
+<text class="dgm-name" x="811" y="54" text-anchor="middle">Streaming socket</text>
+<text class="dgm-sub" x="811" y="70" text-anchor="middle">I2PSocketManager</text>
+<rect class="dgm-focal" x="730" y="132" width="162" height="44" rx="6"/>
+<text class="dgm-name" x="811" y="150" text-anchor="middle">I2P listener</text>
+<text class="dgm-sub" x="811" y="166" text-anchor="middle">I2PServerSocket</text>
+<rect class="dgm-node" x="380" y="132" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="480" y="150" text-anchor="middle">Byte copier</text>
+<text class="dgm-sub" x="480" y="166" text-anchor="middle">I2PTunnelRunner</text>
+<rect class="dgm-node" x="100" y="132" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="200" y="150" text-anchor="middle">Local dial-out</text>
+<text class="dgm-sub" x="200" y="166" text-anchor="middle">I2PTunnelServer</text>
+<rect class="dgm-node" x="100" y="228" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="200" y="246" text-anchor="middle">Local UDP port</text>
+<text class="dgm-sub" x="200" y="262" text-anchor="middle">UDPSource * UDPSink</text>
+<rect class="dgm-node" x="380" y="228" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="480" y="246" text-anchor="middle">Datagram bridge</text>
+<text class="dgm-sub" x="480" y="262" text-anchor="middle">udpTunnel.I2PSource</text>
+<rect class="dgm-node" x="730" y="228" width="162" height="44" rx="6"/>
+<text class="dgm-name" x="811" y="246" text-anchor="middle">I2P session</text>
+<text class="dgm-sub" x="811" y="262" text-anchor="middle">I2PSession</text>
+</svg>
+</figure>
 
 <p>
-    The web interface for creating and editing tunnels is in {@link net.i2p.i2ptunnel.web}.
+    The copier is the same class in both directions -
+    {@link net.i2p.i2ptunnel.I2PTunnelRunner} copies bytes between one TCP socket
+    and one {@link net.i2p.client.streaming.I2PSocketManager} socket, and which
+    end is which is decided by the tunnel type. A client tunnel
+    ({@link net.i2p.i2ptunnel.I2PTunnelClientBase}) binds a local port, accepts
+    on it, and dials the destination the tunnel names; a server tunnel
+    ({@link net.i2p.i2ptunnel.I2PTunnelServer}) accepts on its own
+    {@link net.i2p.data.Destination} and dials a local port, optionally a
+    different one per incoming port. Both cap how many connections they hold and
+    hand the rest over, and a server tunnel can refuse a connection outright
+    through the access filter in {@link net.i2p.i2ptunnel.access}.
 </p>
+
 <p>
-    See also: <a href="https://datatracker.ietf.org/doc/html/rfc3986">RFC 3986 (URI generic syntax)</a> &bull; <a href="https://datatracker.ietf.org/doc/html/rfc7230">RFC 7230 (HTTP/1.1 message syntax)</a>.
+    What the type-specific runners add is the part that is not a byte copy.
+    {@link net.i2p.i2ptunnel.I2PTunnelHTTPClient} reads the request line, resolves
+    a <code>.i2p</code> or <code>.onion</code> name to a destination, answers
+    <code>proxy.i2p</code> requests itself from
+    {@link net.i2p.i2ptunnel.localServer.LocalHTTPServer}, and hands a target that
+    is not in I2P to a local outproxy over plain TCP.
+    {@link net.i2p.i2ptunnel.I2PTunnelHTTPServer} rewrites the request and
+    response headers, and is where the per-destination connection throttle and the
+    address blocklist live. The IRC runners replace the copier with filters that
+    rewrite DCC and CTCP lines so a file transfer gets its own tunnel. A SOCKS
+    tunnel does the SOCKS handshake before it copies anything, and its
+    <em>client</em> side - code dialling out to a SOCKS proxy - is in
+    {@link net.i2p.socks}, not here. StreamR inverts the localhost side on
+    purpose: a StreamR <em>client</em> listens locally and publishes a
+    destination, and a StreamR <em>server</em> dials out. The UDP tunnels skip
+    streaming entirely and move {@link net.i2p.client.I2PSession} datagrams.
+</p>
+
+<p>
+    Also here: {@link net.i2p.i2ptunnel.I2PTunnel} is the command-line entry
+    point, {@link net.i2p.i2ptunnel.TunnelController} is the per-tunnel state
+    machine the console drives, and {@link net.i2p.i2ptunnel.ui.TunnelConfig} and
+    {@link net.i2p.i2ptunnel.ui.GeneralHelper} are the stable, UI-facing API that
+    plugins use to create tunnels. Deliberately not here: the pages themselves,
+    in {@link net.i2p.i2ptunnel.web}, which are compiled into
+    <code>i2ptunnel.war</code> and are not part of this API; the access filter,
+    in {@link net.i2p.i2ptunnel.access}, which only
+    {@link net.i2p.i2ptunnel.I2PTunnelServer} calls; the streaming and I2CP
+    layers, which are in {@link net.i2p.client.streaming} and
+    {@link net.i2p.client}; and the SOCKS client library, in
+    {@link net.i2p.socks}.
 </p>
 </body>
 </html>

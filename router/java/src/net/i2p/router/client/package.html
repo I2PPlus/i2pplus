@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>I2CP router-side implementation</title>
+    <title>I2CP server - the router's half of the protocol</title>
 </head>
 <body>
 <p>
@@ -9,25 +9,119 @@
     connects to, and the router's half of that protocol. It turns a client's
     requests into router work and the router's messages into I2CP frames, so an
     application never sees tunnels, leases or session keys.
+    {@link net.i2p.router.client.ClientManager} hands out sessions and refuses
+    them past <code>i2cp.maxSessions</code>;
+    {@link net.i2p.router.client.ClientListenerRunner} owns the listening socket
+    on <code>127.0.0.1:7654</code>, with
+    {@link net.i2p.router.client.SSLClientListenerRunner} behind TLS. The API an
+    application links against is {@link net.i2p.client} in <code>i2p.jar</code>,
+    not this package, and nothing here is a stable API.
 </p>
 
 <p>
-    {@link net.i2p.router.client.ClientManager} accepts connections and caps
-    how many sessions the router will hold;
-    {@link net.i2p.router.client.ClientListenerRunner} owns the listening
-    socket, with {@link net.i2p.router.client.SSLClientListenerRunner} behind
-    TLS. {@link net.i2p.router.client.ClientConnectionRunner} then runs one
-    session, and {@link net.i2p.router.client.CreateSessionJob} has the tunnel
-    manager build its tunnels before asking the client for a lease set.
+    The drawing follows one connection from the socket it arrives on to the router
+    work a session causes: an arrow is what the stage hands to the next one, not
+    one message. The two shaded boxes are the two places a client can be refused
+    - the handshake, and the session limit. The small type under each label names
+    the class that owns that stage.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 312" role="img" aria-labelledby="i2cpserver-title i2cpserver-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="i2cpserver-title">From a socket to a session</title>
+<desc id="i2cpserver-desc">A client connection is accepted, checked for the protocol byte, and run as a connection holding up to four sessions; each session gets client tunnels, then a lease set request, then message delivery, all of which becomes router work.</desc>
+<defs>
+<marker id="i2cpserver-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">One connection, then one session at a time</text>
+<g class="dgm-arrow">
+<line x1="214" y1="58" x2="260" y2="58" marker-end="url(#i2cpserver-head)"/>
+<line x1="440" y1="58" x2="500" y2="58" marker-end="url(#i2cpserver-head)"/>
+<line x1="700" y1="58" x2="750" y2="58" marker-end="url(#i2cpserver-head)"/>
+<path d="M 530 80 L 530 110 L 164 110 L 164 140" marker-end="url(#i2cpserver-head)"/>
+<line x1="600" y1="80" x2="600" y2="140" marker-end="url(#i2cpserver-head)"/>
+<path d="M 670 80 L 670 110 L 776 110 L 776 140" marker-end="url(#i2cpserver-head)"/>
+<line x1="164" y1="184" x2="164" y2="244" marker-end="url(#i2cpserver-head)"/>
+<line x1="470" y1="184" x2="470" y2="244" marker-end="url(#i2cpserver-head)"/>
+<line x1="776" y1="184" x2="776" y2="244" marker-end="url(#i2cpserver-head)"/>
+</g>
+<text class="dgm-label" x="237" y="62" text-anchor="middle">TCP</text>
+<text class="dgm-label" x="470" y="62" text-anchor="middle">0x2A</text>
+<text class="dgm-label" x="725" y="62" text-anchor="middle">CREATE</text>
+<text class="dgm-label" x="347" y="114" text-anchor="middle">TUNNELS</text>
+<text class="dgm-label" x="600" y="114" text-anchor="middle">LEASESET</text>
+<text class="dgm-label" x="723" y="114" text-anchor="middle">MESSAGES</text>
+<rect class="dgm-node" x="24" y="36" width="190" height="44" rx="6"/>
+<text class="dgm-name" x="119" y="54" text-anchor="middle">A client connects</text>
+<text class="dgm-sub" x="119" y="70" text-anchor="middle">127.0.0.1:7654, or TLS</text>
+<rect class="dgm-focal" x="260" y="36" width="180" height="44" rx="6"/>
+<text class="dgm-name" x="350" y="54" text-anchor="middle">The listener</text>
+<text class="dgm-sub" x="350" y="70" text-anchor="middle">ClientListenerRunner</text>
+<rect class="dgm-node" x="500" y="36" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="600" y="54" text-anchor="middle">Connection runner</text>
+<text class="dgm-sub" x="600" y="70" text-anchor="middle">ClientConnectionRunner</text>
+<rect class="dgm-focal" x="750" y="36" width="166" height="44" rx="6"/>
+<text class="dgm-name" x="833" y="54" text-anchor="middle">Up to 4 sessions</text>
+<text class="dgm-sub" x="833" y="70" text-anchor="middle">one LeaseSet key</text>
+<rect class="dgm-node" x="24" y="140" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="164" y="158" text-anchor="middle">Build its tunnels</text>
+<text class="dgm-sub" x="164" y="174" text-anchor="middle">CreateSessionJob</text>
+<rect class="dgm-node" x="330" y="140" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="158" text-anchor="middle">Ask for a LeaseSet</text>
+<text class="dgm-sub" x="470" y="174" text-anchor="middle">RequestLeaseSetJob, after tunnels</text>
+<rect class="dgm-node" x="636" y="140" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="776" y="158" text-anchor="middle">Move messages</text>
+<text class="dgm-sub" x="776" y="174" text-anchor="middle">MessageReceivedJob * ClientWriterRunner</text>
+<rect class="dgm-store" x="24" y="244" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="262" text-anchor="middle">The router work behind it</text>
+<text class="dgm-sub" x="470" y="278" text-anchor="middle">tunnel manager * network database * message pool, none of it visible to the client</text>
+</svg>
+</figure>
+
+<p>
+    A connection is accepted and then checked: the first byte must be
+    {@link net.i2p.client.I2PClient#PROTOCOL_BYTE} and the socket is closed if it
+    is not. After that the framing is the same
+    {@link net.i2p.data.i2cp.I2CPMessageReader} the client uses, so the two ends
+    cannot drift apart. One connection carries at most four sessions, and every
+    session on it must use the same LeaseSet public key - a second destination
+    with a different key is refused, and a duplicate one is refused as a duplicate
+    destination. The router, not the client, builds the session's key manager from
+    the <code>i2cp.leaseSetEncType</code> option: a ratchet manager, a muxed
+    post-quantum pair, or a transient one.
 </p>
 
 <p>
-    A client in the same JVM skips the socket and talks through
-    {@link net.i2p.router.client.I2CPMessageQueueImpl};
-    {@link net.i2p.router.client.ClientWriterRunner} keeps a stalled client
-    from blocking the job queue. The API an application links against is
-    <code>net.i2p.client</code> in <code>core.jar</code>, not this package, and
-    nothing here is a stable API.
+    A session is not usable the moment it is created.
+    {@link net.i2p.router.client.CreateSessionJob} asks the tunnel manager to
+    build the client's tunnels, and the router will not ask for a LeaseSet until
+    an outbound tunnel exists, retrying once a second, so a client cannot start
+    sending into a tunnel that is not up. {@link net.i2p.router.client.RequestLeaseSetJob}
+    then sends <code>CREATELEASESET</code> and waits for the client's LeaseSet,
+    tracked in a {@link net.i2p.router.client.LeaseRequestState} so a late or
+    superseded request is recognised and a transient destination's publish is
+    retried. On the way back out, {@link net.i2p.router.client.ClientWriterRunner}
+    writes from a bounded queue - 256 messages by default, 32 to 2048 in the tuner
+    - because without it a client that stops reading blocks the job queue that is
+    trying to deliver to it.
+</p>
+
+<p>
+    Also here: {@link net.i2p.router.client.ClientManagerFacadeImpl} is the
+    {@link net.i2p.router.ClientManagerFacade} the rest of the router sees, with
+    {@link net.i2p.router.client.ClientManager} as the session table behind it,
+    {@link net.i2p.router.client.LookupDestJob} answers a client's name lookup
+    from the network database, {@link net.i2p.router.client.MessageReceivedJob}
+    puts an inbound message on the job queue,
+    {@link net.i2p.router.client.ReportAbuseJob} handles an abuse report, and
+    {@link net.i2p.router.client.I2CPMessageQueueImpl} with
+    {@link net.i2p.router.client.QueuedClientConnectionRunner} is how a client
+    running in this JVM skips the socket entirely through {@link net.i2p.internal}.
+    Deliberately not here: the message classes and their type numbers, in
+    {@link net.i2p.data.i2cp}; the client's half of the conversation, in
+    {@link net.i2p.client.impl}; the API applications link against, in
+    {@link net.i2p.client}; and the tunnels themselves, which the client's session
+    only asks for by name.
 </p>
 </body>
 </html>

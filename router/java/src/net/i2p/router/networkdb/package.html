@@ -1,31 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Network database message handling</title>
+    <title>Network database - publishing and answering</title>
 </head>
 <body>
 <p>
-    The router's own side of the network database, the distributed table of
-    RouterInfos and LeaseSets every router shares. Only the jobs that
-    coordinate it live here; the lookup, store and explore machinery itself is
-    in {@link net.i2p.router.networkdb.kademlia}.
-</p>
-
-<p>
-    {@link net.i2p.router.networkdb.PublishLocalRouterInfoJob} builds fresh
-    transport addresses, folds in the published statistics, signs the new
-    RouterInfo and hands it to the facade to publish - skipping the round
-    entirely when capabilities, costs and addresses are unchanged, and
-    rebuilding the identity if the old one will not verify.
+    The router's own side of the network database: the distributed table of
+    RouterInfos and LeaseSets every router shares. Only the jobs that coordinate
+    it live here - {@link net.i2p.router.networkdb.PublishLocalRouterInfoJob}
+    builds fresh transport addresses, folds in the published statistics, signs the
+    new RouterInfo and hands it to the facade, and
     {@link net.i2p.router.networkdb.HandleDatabaseLookupMessageJob} is the
     abstract shape of answering a lookup, extended by the Kademlia subclasses
-    rather than used directly.
+    rather than used directly. The lookup, store and explore machinery itself is
+    in {@link net.i2p.router.networkdb.kademlia}, behind the one interface
+    {@link net.i2p.router.NetworkDatabaseFacade}.
 </p>
 
 <p>
-    {@link net.i2p.router.networkdb.reseed} sits alongside: reseeding, the
-    bundle of RouterInfos a new router starts from. Not for use by apps,
-    clients or plugins.
+    The drawing is one search and the publish that follows it, from the router
+    that wants an entry to the router that answers: an arrow is one I2NP message
+    crossing, not a method call, and the number after each name is its I2NP type.
+    The shaded boxes are the two places a search can end - the floodfill deciding
+    what to send back, and our own job queue collecting the result. The small type
+    under each label names the class that owns that stage.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 418" role="img" aria-labelledby="netdbsearch-title netdbsearch-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="netdbsearch-title">A NetDb search and a publish</title>
+<desc id="netdbsearch-desc">This router asks floodfills with a DatabaseLookupMessage and is answered either with the entry itself or with up to three closer hashes; it also stores its own RouterInfo with floodfills, which acknowledge the store.</desc>
+<defs>
+<marker id="netdbsearch-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<rect class="dgm-boundary" x="196" y="96" width="548" height="246" rx="6"/>
+<text class="dgm-heading" x="208" y="116">Through tunnels, in both directions</text>
+<g class="dgm-rule">
+<line x1="164" y1="80" x2="164" y2="330"/>
+<line x1="776" y1="80" x2="776" y2="330"/>
+</g>
+<g class="dgm-arrow">
+<line x1="164" y1="150" x2="776" y2="150" marker-end="url(#netdbsearch-head)"/>
+<line x1="776" y1="190" x2="164" y2="190" marker-end="url(#netdbsearch-head)"/>
+<line x1="776" y1="230" x2="164" y2="230" marker-end="url(#netdbsearch-head)"/>
+<line x1="164" y1="270" x2="776" y2="270" marker-end="url(#netdbsearch-head)"/>
+<line x1="776" y1="310" x2="164" y2="310" marker-end="url(#netdbsearch-head)"/>
+<line x1="164" y1="330" x2="164" y2="350" marker-end="url(#netdbsearch-head)"/>
+</g>
+<text class="dgm-label" x="470" y="154" text-anchor="middle">DATABASELOOKUP 2 * SEARCH KEY * REPLY TUNNEL</text>
+<text class="dgm-label" x="470" y="194" text-anchor="middle">DATABASESTORE 1 * THE ENTRY WE ASKED FOR</text>
+<text class="dgm-label" x="470" y="234" text-anchor="middle">DATABASESEARCHREPLY 3 * UP TO 3 CLOSER HASHES</text>
+<text class="dgm-label" x="470" y="274" text-anchor="middle">DATABASESTORE 1 * OUR ROUTERINFO OR A LEASESET</text>
+<text class="dgm-label" x="470" y="314" text-anchor="middle">DELIVERYSTATUS 10 * THE ACK</text>
+<rect class="dgm-node" x="24" y="36" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="164" y="54" text-anchor="middle">This router</text>
+<text class="dgm-sub" x="164" y="70" text-anchor="middle">IterativeSearchJob * StoreJob</text>
+<rect class="dgm-node" x="636" y="36" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="776" y="54" text-anchor="middle">A floodfill</text>
+<text class="dgm-sub" x="776" y="70" text-anchor="middle">the &quot;f&quot; capability, not a setting</text>
+<rect class="dgm-store" x="24" y="350" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="368" text-anchor="middle">What the search leaves behind</text>
+<text class="dgm-sub" x="470" y="384" text-anchor="middle">success() queues the onFind jobs * misses go to NegativeLookupCache</text>
+</svg>
+</figure>
+
+<p>
+    A search starts when something calls
+    {@link net.i2p.router.NetworkDatabaseFacade#lookupRouterInfo} or
+    {@link net.i2p.router.NetworkDatabaseFacade#lookupLeaseSet} - a tunnel build,
+    the peer manager, an outbound message that needs a lease set. A local hit
+    queues the caller's job immediately and sends nothing; a miss goes through
+    {@link net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade#search}
+    to an {@link net.i2p.router.networkdb.kademlia.IterativeSearchJob}, which asks
+    several floodfills at once, chosen by
+    {@link net.i2p.router.networkdb.kademlia.FloodfillPeerSelector} against the
+    routing key with the current date folded in, not the raw hash. It registers a
+    reply job before it sends, so the answer is matched to the search rather than
+    polled for: a {@link net.i2p.data.i2np.DatabaseStoreMessage} carrying the
+    entry ends the search, a
+    {@link net.i2p.data.i2np.DatabaseSearchReplyMessage} names up to three routers
+    nearer the key and the search chases them. A floodfill that is asked answers
+    from its own copy or names the three it knows, and if it is not really a
+    floodfill it pushes its own RouterInfo back unsolicited.
+</p>
+
+<p>
+    Publishing is on a timer and mostly does nothing.
+    {@link net.i2p.router.networkdb.PublishLocalRouterInfoJob} runs every seven to
+    eleven minutes and skips the round when capabilities, costs and address counts
+    are unchanged; the facade then debounces for three seconds and drops the
+    publish if the RouterInfo did not change in that window either. A LeaseSet is
+    republished every five minutes, or sooner if the leases are expiring, and a
+    re-mint that would change nothing is refused. Stores go out through
+    {@link net.i2p.router.networkdb.kademlia.StoreJob} to eight floodfills with
+    eight-way redundancy, and
+    {@link net.i2p.router.networkdb.kademlia.FloodfillVerifyStoreJob} asks for the
+    entry back afterwards to prove it stuck. On the receiving side,
+    {@link net.i2p.router.networkdb.kademlia.HandleFloodfillDatabaseStoreMessageJob}
+    checks the banlist, that the key matches the entry's own identity, and the
+    version and fill-level limits, acknowledges even an entry it rejected, and
+    forwards to other floodfills only when the entry was new.
+</p>
+
+<p>
+    Also here: {@link net.i2p.router.networkdb.reseed.Reseeder} fetches and
+    verifies a reseed bundle and writes RouterInfos into
+    <code>netDb/</code>, {@link net.i2p.router.networkdb.reseed.ReseedChecker}
+    decides whether one is needed and tracks its status, and
+    {@link net.i2p.router.networkdb.reseed.ReseedBundler} is the other direction,
+    selecting local RouterInfos to hand to someone else. Deliberately not here:
+    the facades, searches, stores, inbound handlers, on-disk
+    {@link net.i2p.router.networkdb.kademlia.PersistentDataStore} and the caches,
+    all in {@link net.i2p.router.networkdb.kademlia}; the generic bucket library,
+    in {@link net.i2p.kademlia}; the I2NP message types, in
+    {@link net.i2p.data.i2np}; the console pages that render the table, in
+    <code>NetDbRenderer</code>, which the facade feeds but does not know about; and
+    the dummy facade used by tests, in {@link net.i2p.router.dummy}. Not for use by
+    apps, clients or plugins.
 </p>
 </body>
 </html>

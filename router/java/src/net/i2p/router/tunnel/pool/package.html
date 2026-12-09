@@ -1,11 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Tunnel pool management</title>
+    <title>Tunnel pools and tunnel building</title>
 </head>
 <body>
 <p>
-    Tunnel pool management: pool lifecycle, peer selection, build scheduling and failure handling for client and exploratory tunnels. Not for use by apps, clients or plugins.
+    The tunnels the router runs for itself and its clients.
+    {@link net.i2p.router.tunnel.pool.TunnelPool} is one client's tunnels in
+    one direction;
+    {@link net.i2p.router.tunnel.pool.TunnelPoolManager} is the
+    {@link net.i2p.router.TunnelManagerFacade} the rest of the router calls to
+    create or resize a pool, while
+    {@link net.i2p.router.tunnel.pool.AliasedTunnelPool} borrows another
+    pool's tunnels.
+</p>
+
+<p>
+    Peer choice is {@link net.i2p.router.tunnel.pool.TunnelPeerSelector} and
+    two subclasses:
+    {@link net.i2p.router.tunnel.pool.ClientPeerSelector} draws from fast
+    peers, {@link net.i2p.router.tunnel.pool.ExploratoryPeerSelector} from
+    not-failing peers, both ordering hops by XOR distance from a random key.
+    {@link net.i2p.router.tunnel.pool.BuildExecutor} loops over the pools
+    deciding what needs building;
+    {@link net.i2p.router.tunnel.pool.BuildRequestor} sends the build message
+    and {@link net.i2p.router.tunnel.pool.BuildHandler} runs the inbound
+    build queue:
+    {@link net.i2p.router.tunnel.pool.BuildMessageProcessor} decrypts a
+    foreign request at a hop and
+    {@link net.i2p.router.tunnel.pool.BuildReplyHandler} decrypts the replies.
+</p>
+
+<p>
+    {@link net.i2p.router.tunnel.pool.ExpireJob} retires a tunnel in two
+    passes, refreshing the LeaseSet first;
+    {@link net.i2p.router.tunnel.pool.TestJob} probes a new tunnel;
+    {@link net.i2p.router.tunnel.pool.RequestThrottler} and
+    {@link net.i2p.router.tunnel.pool.ParticipatingThrottler} cap what we
+    accept as a hop. Not here: what a built tunnel does with a message, in
+    {@link net.i2p.router.tunnel}, and the peer tiers the selectors read, in
+    {@link net.i2p.router.peermanager}. Router internals, not for apps,
+    clients or plugins, and not a stable API.
 </p>
 </body>
 </html>

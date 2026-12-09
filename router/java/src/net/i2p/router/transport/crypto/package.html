@@ -1,11 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Transport session cryptography</title>
+    <title>Precalculated transport key pairs</title>
 </head>
 <body>
 <p>
-    Transport-layer key agreement: the X25519 key factory used by the NTCP2 and SSU2 session handshakes for peer authentication and session encryption. Not for use by apps, clients or plugins.
+    One class, and not a handshake: the pool of precalculated X25519 key
+    pairs the NTCP2 and SSU2 handshakes draw on for their ephemeral
+    Diffie-Hellman value.
+    {@link net.i2p.router.transport.crypto.X25519KeyFactory} exists so a burst
+    of new connections does not generate keys on the transport I/O thread.
+</p>
+
+<p>
+    The factory is a thread. It fills a bounded queue of
+    {@link net.i2p.crypto.KeyPair} objects; {@code getKeys()} takes one, or
+    generates one on the caller's thread and wakes itself to refill. The
+    bounds are not fixed: they start from free heap, core count and job-queue
+    lag, then {@link net.i2p.router.Tuner} re-derives the fill ceiling every
+    15 seconds from consumption and memory pressure.
+    {@link net.i2p.router.transport.TransportManager} owns the one instance
+    and hands it to both transports; unused pairs go back with
+    {@code returnUnused()}.
+</p>
+
+<p>
+    Not here: the handshakes themselves, in
+    {@link net.i2p.router.transport.ntcp} and
+    {@link net.i2p.router.transport.udp}; the X25519 primitives in
+    {@link net.i2p.crypto}; and the sibling precalculation pools,
+    {@link net.i2p.router.crypto.ratchet.Elg2KeyFactory} and
+    {@link net.i2p.router.crypto.pqc.MLKEMKeyFactory}. The transports,
+    {@code TransportManager} and the Tuner are its callers. Router internals,
+    not for apps, clients or plugins, and not a stable API.
 </p>
 </body>
 </html>

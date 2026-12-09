@@ -5,30 +5,127 @@
 </head>
 <body>
 <p>
-    The I2P router application handles I2P network communication.
+    The I2P router application handles I2P network communication: sending and
+    receiving I2NP messages, building and maintaining tunnels, and the
+    multi-layer encryption that goes with both, plus the subsystems that support
+    them.
 </p>
 
 <p>
-    It encompasses sending and receiving messages, building up tunnels, encrypting and decrypting (on multiple levels) where applicable, and so on.
+    Classes in this package, its sub-packages, and others in
+    <code>router.jar</code> are not for use by apps, clients or plugins (except
+    for routerconsole). They are subject to change and are not maintained as a
+    stable API. An application that bundles the router instantiates
+    {@link net.i2p.router.Router} and calls
+    {@link net.i2p.router.Router#runRouter()}, or uses
+    {@link net.i2p.router.Router#main(String[])} or
+    {@link net.i2p.router.RouterLaunch}; most public methods on
+    {@link net.i2p.router.Router} are maintained as a stable API for that use.
 </p>
 
 <p>
-    Classes in this package, sub-packages, and others in router.jar are not for use by apps, clients or plugins (except for routerconsole). Subject to change. Not necessarily maintained as a stable API.
+    What is in the package is the application shell and the two message pools
+    that every other subsystem talks through -
+    {@link net.i2p.router.InNetMessagePool} and
+    {@link net.i2p.router.OutNetMessagePool} - along with
+    {@link net.i2p.router.JobQueue} and its job plumbing,
+    {@link net.i2p.router.RouterContext},
+    {@link net.i2p.router.StatisticsManager},
+    {@link net.i2p.router.KeyManager} and the ban and block lists. Deliberately
+    not here: the transports, which are in
+    {@link net.i2p.router.transport}, the tunnel layer in
+    {@link net.i2p.router.tunnel}, and the I2CP server side in
+    {@link net.i2p.router.client}.
 </p>
 
 <p>
-    For applications bundling I2P router, instantiate Router and call runRouter(), or use Router.main() or RouterLaunch. Most public methods in Router are maintained as a stable API for those bundling router.
+    A message crosses the router once in each direction, and the two halves join
+    at the tunnel layer. Inbound bytes are read off the socket by the transport,
+    reassembled and validated, and land in the inbound pool, which turns each one
+    into a handler job on the job queue. The handler decrypts and hands the
+    result to {@link net.i2p.router.tunnel.TunnelDispatcher}, which either
+    delivers it to a client tunnel or, for a transit hop, forwards it. Outbound
+    messages enter the outbound pool, are matched to a peer by
+    {@link net.i2p.router.transport.OutboundMessageRegistry}, wait for
+    {@link net.i2p.router.transport.FIFOBandwidthLimiter} to grant the bytes, and
+    are written by the transport. The drawing below follows that path: one arrow
+    per hand-off between subsystems rather than per method call, the words over
+    each arrow naming what is handed across, the small type under each box the
+    class that owns that stage. The two shaded boxes are where a message is
+    dropped on purpose - the tunnel layer when a pool is full or the router is
+    throttled, the limiter until the byte allowance is granted. The reader and
+    writer on the drawing are NTCP2's, the socket listener and UDP sender SSU's.
 </p>
 
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 960 176" role="img" aria-labelledby="msgflow-title msgflow-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:960px">
+<title id="msgflow-title">Router message flow</title>
+<desc id="msgflow-desc">Bytes are read off a socket, pooled as I2NP messages, dispatched as jobs through the tunnel layer, pooled again for sending, granted bandwidth, and written back out.</desc>
+<defs>
+<marker id="msgflow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">Inbound</text>
+<text class="dgm-heading" x="24" y="98">Outbound</text>
+<g class="dgm-arrow">
+<line x1="136" y1="58" x2="172" y2="58" marker-end="url(#msgflow-head)"/>
+<line x1="336" y1="58" x2="372" y2="58" marker-end="url(#msgflow-head)"/>
+<line x1="552" y1="58" x2="588" y2="58" marker-end="url(#msgflow-head)"/>
+<line x1="752" y1="58" x2="788" y2="58" marker-end="url(#msgflow-head)"/>
+<line x1="864" y1="80" x2="864" y2="108" marker-end="url(#msgflow-head)"/>
+<line x1="792" y1="130" x2="756" y2="130" marker-end="url(#msgflow-head)"/>
+<line x1="592" y1="130" x2="556" y2="130" marker-end="url(#msgflow-head)"/>
+<line x1="376" y1="130" x2="340" y2="130" marker-end="url(#msgflow-head)"/>
+<line x1="176" y1="130" x2="140" y2="130" marker-end="url(#msgflow-head)"/>
+</g>
+<text class="dgm-label" x="154" y="62" text-anchor="middle">BYTES</text>
+<text class="dgm-label" x="354" y="62" text-anchor="middle">I2NP</text>
+<text class="dgm-label" x="570" y="62" text-anchor="middle">JOB</text>
+<text class="dgm-label" x="770" y="62" text-anchor="middle">MSG</text>
+<text class="dgm-label" x="864" y="98" text-anchor="middle">TRANSIT</text>
+<text class="dgm-label" x="774" y="134" text-anchor="middle">SEND</text>
+<text class="dgm-label" x="574" y="134" text-anchor="middle">PEER</text>
+<text class="dgm-label" x="358" y="134" text-anchor="middle">BW</text>
+<text class="dgm-label" x="158" y="134" text-anchor="middle">BYTES</text>
+<rect class="dgm-node" x="24" y="36" width="112" height="44" rx="6"/>
+<text class="dgm-name" x="80" y="54" text-anchor="middle">Kernel</text>
+<text class="dgm-sub" x="80" y="70" text-anchor="middle">socket</text>
+<rect class="dgm-node" x="176" y="36" width="160" height="44" rx="6"/>
+<text class="dgm-name" x="256" y="54" text-anchor="middle">Transport readers</text>
+<text class="dgm-sub" x="256" y="70" text-anchor="middle">Reader * SocketListener</text>
+<rect class="dgm-node" x="376" y="36" width="176" height="44" rx="6"/>
+<text class="dgm-name" x="464" y="54" text-anchor="middle">InNetMessagePool</text>
+<text class="dgm-sub" x="464" y="70" text-anchor="middle">MessageValidator</text>
+<rect class="dgm-node" x="592" y="36" width="160" height="44" rx="6"/>
+<text class="dgm-name" x="672" y="54" text-anchor="middle">JobQueue</text>
+<text class="dgm-sub" x="672" y="70" text-anchor="middle">HandlerJobBuilder</text>
+<rect class="dgm-focal" x="792" y="36" width="144" height="44" rx="6"/>
+<text class="dgm-name" x="864" y="54" text-anchor="middle">Tunnel layer</text>
+<text class="dgm-sub" x="864" y="70" text-anchor="middle">TunnelDispatcher</text>
+<rect class="dgm-node" x="792" y="108" width="144" height="44" rx="6"/>
+<text class="dgm-name" x="864" y="126" text-anchor="middle">OutNetMessagePool</text>
+<text class="dgm-sub" x="864" y="142" text-anchor="middle">ClientMessagePool</text>
+<rect class="dgm-node" x="592" y="108" width="160" height="44" rx="6"/>
+<text class="dgm-name" x="672" y="126" text-anchor="middle">Message registry</text>
+<text class="dgm-sub" x="672" y="142" text-anchor="middle">OutboundMessageRegistry</text>
+<rect class="dgm-focal" x="376" y="108" width="176" height="44" rx="6"/>
+<text class="dgm-name" x="464" y="126" text-anchor="middle">Bandwidth limiter</text>
+<text class="dgm-sub" x="464" y="142" text-anchor="middle">FIFOBandwidthLimiter</text>
+<rect class="dgm-node" x="176" y="108" width="160" height="44" rx="6"/>
+<text class="dgm-name" x="256" y="126" text-anchor="middle">Transport writers</text>
+<text class="dgm-sub" x="256" y="142" text-anchor="middle">Writer * UDPSender</text>
+<rect class="dgm-node" x="24" y="108" width="112" height="44" rx="6"/>
+<text class="dgm-name" x="80" y="126" text-anchor="middle">Kernel</text>
+<text class="dgm-sub" x="80" y="142" text-anchor="middle">socket</text>
+</svg>
+</figure>
+
 <p>
-    Message flow: received bytes go from the kernel through NIO readers into
-    the transport - NTCP2 (TCP) per-connection queues, or SSU (UDP) reassembly with RED
-    and CoDel queue management and a retransmission window - then up to the
-    tunnel layer and bandwidth limiter; sent messages take the reverse path
-    through fragmentation and writers back to the kernel. As a middle hop, a
-    message moves from the inbound network message pool through the inbound
-    gateway queues to the outbound endpoint and the outbound network message
-    pool.
+    The tunnel layer is a chain of handlers per tunnel, and
+    {@link net.i2p.router.tunnel.TunnelDispatcher} builds one chain for each
+    role a tunnel plays here - outbound gateway, participant, outbound endpoint,
+    inbound gateway, inbound endpoint - each ending in whichever pool the next
+    hop needs. See <a href="tunnel/package-summary.html">net.i2p.router.tunnel</a>
+    for those chains.
 </p>
 </body>
 </html>

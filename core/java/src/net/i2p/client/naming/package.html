@@ -1,22 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Naming service interface</title>
+    <title>Naming services - names to destinations</title>
 </head>
 <body>
 <p>
-    Naming service for resolving human-readable names (such as ident.i2p) into I2P destinations, providing a standard interface without JNDI complexity.
+    Resolving a readable name to a {@link net.i2p.data.Destination}: the abstract
+    {@link net.i2p.client.naming.NamingService}, the implementations that read
+    the local hosts files or the router's block file, and the cache in front of
+    them. A name is looked up constantly and written rarely, so the read path is
+    what is tuned here - a static LRU of 128 resolved destinations shared by the
+    whole process, and a smaller negative cache so a missing name is not chased
+    every time.
+    {@link net.i2p.client.naming.NamingService#createInstance} picks the
+    implementation from <code>i2p.naming.impl</code>:
+    {@link net.i2p.router.naming.BlockfileNamingService} in a router context,
+    {@link net.i2p.client.naming.HostsTxtNamingService} for a standalone client,
+    and {@link net.i2p.client.naming.DummyNamingService} if both fail, which
+    leaves only <code>.b32.i2p</code> lookups working. The router context holds
+    exactly one instance.
 </p>
 
-<ul>
-<li>Hostname to Destination resolution</li>
-<li>hosts.txt file support</li>
-<li>Subscription-based updates</li>
-<li>Caching of resolved names</li>
-</ul>
+<p>
+    The drawing is the selection and the fallback chain: an arrow is a call
+    <code>lookup()</code> or <code>put()</code> makes, not one lookup. The shaded
+    box is the one place the implementation is chosen, and the three labels under
+    it name the configuration that picks each one. The small type under each
+    label names the classes that own that stage.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 364" role="img" aria-labelledby="namingchain-title namingchain-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="namingchain-title">Naming services</title>
+<desc id="namingchain-desc">Callers and writers both go through one NamingService, which picks an implementation from i2p.naming.impl - the hosts files, the router block file, or an opt-in remote HTTP naming site - and each of those reads or writes its own store.</desc>
+<defs>
+<marker id="namingchain-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">One service per context, chosen at startup</text>
+<g class="dgm-arrow">
+<line x1="239" y1="80" x2="239" y2="120" marker-end="url(#namingchain-head)"/>
+<line x1="701" y1="80" x2="701" y2="120" marker-end="url(#namingchain-head)"/>
+<line x1="164" y1="164" x2="164" y2="208" marker-end="url(#namingchain-head)"/>
+<line x1="470" y1="164" x2="470" y2="208" marker-end="url(#namingchain-head)"/>
+<line x1="776" y1="164" x2="776" y2="208" marker-end="url(#namingchain-head)"/>
+<line x1="164" y1="252" x2="164" y2="296" marker-end="url(#namingchain-head)"/>
+<line x1="470" y1="252" x2="470" y2="296" marker-end="url(#namingchain-head)"/>
+<line x1="776" y1="252" x2="776" y2="296" marker-end="url(#namingchain-head)"/>
+</g>
+<text class="dgm-label" x="239" y="104" text-anchor="middle">LOOKUP</text>
+<text class="dgm-label" x="701" y="104" text-anchor="middle">PUT</text>
+<text class="dgm-label" x="164" y="190" text-anchor="middle">STANDALONE</text>
+<text class="dgm-label" x="470" y="190" text-anchor="middle">ROUTER DEFAULT</text>
+<text class="dgm-label" x="776" y="190" text-anchor="middle">OPT-IN</text>
+<rect class="dgm-node" x="24" y="36" width="430" height="44" rx="6"/>
+<text class="dgm-name" x="239" y="54" text-anchor="middle">A caller resolving a name</text>
+<text class="dgm-sub" x="239" y="70" text-anchor="middle">console * tunnels * apps * namingService()</text>
+<rect class="dgm-node" x="486" y="36" width="430" height="44" rx="6"/>
+<text class="dgm-name" x="701" y="54" text-anchor="middle">A console or daemon writing one</text>
+<text class="dgm-sub" x="701" y="70" text-anchor="middle">addressbook * HTTP proxy form * subscriptions</text>
+<rect class="dgm-focal" x="24" y="120" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="138" text-anchor="middle">NamingService</text>
+<text class="dgm-sub" x="470" y="154" text-anchor="middle">createInstance() * one instance per context * a 128-entry result cache</text>
+<rect class="dgm-node" x="24" y="208" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="164" y="226" text-anchor="middle">hosts.txt chain</text>
+<text class="dgm-sub" x="164" y="242" text-anchor="middle">HostsTxtNamingService * one per file</text>
+<rect class="dgm-node" x="330" y="208" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="226" text-anchor="middle">Block file</text>
+<text class="dgm-sub" x="470" y="242" text-anchor="middle">BlockfileNamingService * hostsdb.blockfile</text>
+<rect class="dgm-node" x="636" y="208" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="776" y="226" text-anchor="middle">Remote HTTP naming</text>
+<text class="dgm-sub" x="776" y="242" text-anchor="middle">EepGetNamingService * i2p.naming.eepget.list</text>
+<rect class="dgm-store" x="24" y="296" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="314" text-anchor="middle">Where the entries live</text>
+<text class="dgm-sub" x="470" y="330" text-anchor="middle">privatehosts.txt userhosts.txt hosts.txt * one skiplist per source</text>
+</svg>
+</figure>
 
 <p>
-    The implementation is selected by the i2p.naming.impl property: {@link net.i2p.router.naming.BlockfileNamingService} in the router, {@link net.i2p.client.naming.HostsTxtNamingService} for standalone clients.
+    The read path is the same order for every implementation.
+    {@link net.i2p.client.naming.DummyNamingService#lookup} checks the shared
+    cache, treats a string of 516 characters or more as a base64 key, then
+    resolves a <code>.b32.i2p</code> name from its hash or a
+    <code>.i2p</code> hostname through {@link net.i2p.client.naming.LookupDest},
+    which opens a throwaway session and asks the router over I2CP; only after
+    that does it call the subclass, which reads the local stores. A
+    <code>.b32.i2p</code> name therefore needs no naming service at all - that is
+    why the fallback implementation is not a failure.
+    {@link net.i2p.client.naming.HostsTxtNamingService} is a chain of
+    {@link net.i2p.client.naming.SingleFileNamingService}, one per file named in
+    <code>i2p.hostsfilelist</code>, tried in order; a file is re-read lazily when
+    its modification time changes, not on a timer, and
+    {@link net.i2p.client.naming.MetaNamingService} chains services the same way.
+</p>
+
+<p>
+    Writes all go through the same API - <code>put()</code>,
+    <code>addDestination()</code> and <code>remove()</code>, with a
+    <code>list</code> option naming which store to write - and the addressbook
+    console and the subscription daemon are the only writers in a router. A
+    subscription list is not stored here: the console writes
+    <code>addressbook/subscriptions.txt</code> itself and then calls
+    {@link net.i2p.client.naming.NamingService#requestUpdate}, which only wakes
+    {@link net.i2p.addressbook.Daemon} through a
+    {@link net.i2p.client.naming.NamingServiceUpdater}. Reseeding does not touch
+    the naming service at all - it fills the network database, a different store.
+    <code>getConfiguration()</code> and <code>setConfiguration()</code> are
+    unimplemented in every subclass and return null and true.
+</p>
+
+<p>
+    Also here: {@link net.i2p.client.naming.HostTxtEntry}, the hosts.txt line as
+    an object, used by the addressbook parser as well as these services, and
+    {@link net.i2p.client.naming.NamingServiceListener} for a service that
+    changed. Deliberately not here: the router's default implementation,
+    {@link net.i2p.router.naming.BlockfileNamingService}, which lives in the
+    addressbook application and is loaded reflectively; the block file and skip
+    list it writes into, {@link net.metanotion.io.block} and
+    {@link net.metanotion.util.skiplist}; the subscription fetching and the
+    console pages, in {@link net.i2p.addressbook} and SusiDNS; and the network
+    database, which resolves <code>.b32.i2p</code> names by asking routers, not
+    by reading a file.
 </p>
 </body>
 </html>

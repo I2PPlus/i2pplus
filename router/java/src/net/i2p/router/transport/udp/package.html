@@ -1,15 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>SSU2 datagram transport</title>
+    <title>SSU2 UDP transport</title>
 </head>
 <body>
 <p>
-    SSU2, the UDP transport: datagram sessions with Holepunch peer discovery, plus the older SSU compatibility code. Not for use by apps, clients or plugins.
+    The router's UDP transport: datagram sessions between routers, where
+    reliability and path discovery are done here, not by TCP.
+    {@link net.i2p.router.transport.udp.UDPTransport} is the
+    {@link net.i2p.router.transport.TransportImpl} the transport framework
+    starts and bids against; it publishes SSU2 addresses only.
 </p>
 
 <p>
-    See also: <a href="https://i2p.net/en/docs/specs/ssu2/">SSU2 specification</a> &bull; <a href="https://datatracker.ietf.org/doc/html/rfc5681">RFC 5681 (congestion control)</a> &bull; <a href="https://datatracker.ietf.org/doc/html/rfc6298">RFC 6298 (RTO computation)</a>.
+    Only SSU2 is spoken: a datagram that does not decrypt as SSU2 is dropped.
+    The {@code 2} classes are the live protocol; the plain names are the bases
+    they extend. {@link net.i2p.router.transport.udp.PeerState2} extends
+    {@link net.i2p.router.transport.udp.PeerState} and is the only session
+    created; {@link net.i2p.router.transport.udp.InboundEstablishState2} and
+    {@link net.i2p.router.transport.udp.OutboundEstablishState2} are the only
+    establish states
+    {@link net.i2p.router.transport.udp.EstablishmentManager} runs.
+</p>
+
+<p>
+    Every bound address has its own
+    {@link net.i2p.router.transport.udp.UDPEndpoint} with a receiver and
+    sender thread; {@link net.i2p.router.transport.udp.PacketHandler} routes
+    each datagram to a session or a handshake,
+    {@link net.i2p.router.transport.udp.MessageReceiver} reassembles fragments
+    into I2NP messages, while
+    {@link net.i2p.router.transport.udp.PacketBuilder2} builds and encrypts
+    what goes out through
+    {@link net.i2p.router.transport.udp.SSU2Sender}.
+    {@link net.i2p.router.transport.udp.PeerTestManager} and
+    {@link net.i2p.router.transport.udp.IntroductionManager} do the
+    reachability test and introducer work. Not here: the bidding and bandwidth
+    framework in {@link net.i2p.router.transport}, the precalculated X25519
+    keys in {@link net.i2p.router.transport.crypto}. Router internals, not for
+    apps, clients or plugins, and not a stable API.
 </p>
 </body>
 </html>

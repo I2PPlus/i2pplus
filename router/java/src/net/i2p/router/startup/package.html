@@ -5,36 +5,112 @@
 </head>
 <body>
 <p>
-    The I2P startup package loads configuration when I2P is started.
+    The jobs that bring a router up, in the order they queue one another.
+    {@link net.i2p.router.startup.StartupJob} is the first job on the queue and
+    starts nothing itself: it queues
+    {@link net.i2p.router.startup.LoadClientAppsJob} and
+    {@link net.i2p.router.startup.LoadRouterInfoJob}, and each of those queues
+    the next thing it needs. Nothing here runs on a timer - the sequence is
+    expressed entirely by which job adds which.
 </p>
 
 <p>
-    The startup consists of a number of different jobs, like loading data from files for network database, creating new router information (keypairs), and so on.
+    {@link net.i2p.router.startup.LoadRouterInfoJob} reads our own
+    <code>RouterInfo</code> and the key pair beside it, and if either is missing
+    it rebuilds them - {@link net.i2p.router.startup.RebuildRouterInfoJob}
+    generating a fresh pair through
+    {@link net.i2p.router.startup.CreateRouterInfoJob} - then re-queues itself
+    to pick the result up. Once there is a signed
+    {@link net.i2p.data.router.RouterInfo},
+    {@link net.i2p.router.startup.BootCommSystemJob} turns on parallel operation
+    in the job queue before anything slow starts, because the network database
+    and the peer manager each read hundreds of files and would otherwise hold up
+    the console with a job lag for minutes.
 </p>
 
-<pre>
-Calling order:
+<p>
+    The drawing follows that sequence as the jobs express it: an arrow is one
+    job adding another to the queue, not a method call, and the small type under
+    each name says what that job loads. The dashed arrow is the only conditional
+    edge, and the shaded box is the hinge of the start-up - the one job that
+    changes how every later job is scheduled.
+</p>
 
-StartupJob
-	LoadClientAppsJob
-		starts clients and queues delayed client jobs
-	start stats publisher
-	LoadRouterInfoJob
-		RebuildRouterInfoJob if necessary
-			CreateRouterInfoJob if necessary
-		BootCommSystemJob
-			allow parallel operation in job queue
-			BootNetworkDbJob
-				starts netdb
-			BuildTrustedLinksJob (never used)
-			BootPeerManagerJob
-				starts peer manager
-			start comm system
-			start tunnel manager
-			StartAcceptingClientsJob
-				starts client manager
-			ReadConfigJob
-				loops every 30 seconds
-</pre>
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 308" role="img" aria-labelledby="startupjobs-title startupjobs-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="startupjobs-title">Startup job order</title>
+<desc id="startupjobs-desc">Each startup job queues the next ones it needs, from the single startup job at the top down to the network database, peer manager, client listener and configuration re-read.</desc>
+<defs>
+<marker id="startupjobs-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">Each job queues the jobs below it</text>
+<g class="dgm-arrow">
+<path d="M 480 80 L 480 96 L 160 96 L 160 104" marker-end="url(#startupjobs-head)"/>
+<path d="M 480 80 L 480 96 L 520 96 L 520 104" marker-end="url(#startupjobs-head)"/>
+<path class="dgm-optional" d="M 520 148 L 520 164 L 410 164 L 410 172" marker-end="url(#startupjobs-head)"/>
+<path d="M 520 148 L 520 164 L 670 164 L 670 172" marker-end="url(#startupjobs-head)"/>
+<path d="M 670 216 L 670 232 L 124 232 L 124 240" marker-end="url(#startupjobs-head)"/>
+<path d="M 670 232 L 352 232 L 352 240" marker-end="url(#startupjobs-head)"/>
+<path d="M 670 232 L 580 232 L 580 240" marker-end="url(#startupjobs-head)"/>
+<path d="M 670 232 L 808 232 L 808 240" marker-end="url(#startupjobs-head)"/>
+</g>
+<text class="dgm-label" x="465" y="168" text-anchor="middle">IF MISSING</text>
+<text class="dgm-label" x="739" y="236" text-anchor="middle">+2 MIN</text>
+<rect class="dgm-node" x="380" y="36" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="480" y="54" text-anchor="middle">StartupJob</text>
+<text class="dgm-sub" x="480" y="70" text-anchor="middle">the first job</text>
+<rect class="dgm-node" x="60" y="104" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="160" y="122" text-anchor="middle">LoadClientAppsJob</text>
+<text class="dgm-sub" x="160" y="138" text-anchor="middle">clients.config</text>
+<rect class="dgm-node" x="420" y="104" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="520" y="122" text-anchor="middle">LoadRouterInfoJob</text>
+<text class="dgm-sub" x="520" y="138" text-anchor="middle">our RouterInfo</text>
+<rect class="dgm-node" x="300" y="172" width="220" height="44" rx="6"/>
+<text class="dgm-name" x="410" y="190" text-anchor="middle">RebuildRouterInfoJob</text>
+<text class="dgm-sub" x="410" y="206" text-anchor="middle">CreateRouterInfoJob</text>
+<rect class="dgm-focal" x="560" y="172" width="220" height="44" rx="6"/>
+<text class="dgm-name" x="670" y="190" text-anchor="middle">BootCommSystemJob</text>
+<text class="dgm-sub" x="670" y="206" text-anchor="middle">allowParallelOperation()</text>
+<rect class="dgm-node" x="24" y="240" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="124" y="258" text-anchor="middle">BootNetworkDbJob</text>
+<text class="dgm-sub" x="124" y="274" text-anchor="middle">the network DB</text>
+<rect class="dgm-node" x="252" y="240" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="352" y="258" text-anchor="middle">BootPeerManagerJob</text>
+<text class="dgm-sub" x="352" y="274" text-anchor="middle">peer profiles</text>
+<rect class="dgm-node" x="480" y="240" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="580" y="258" text-anchor="middle">StartAcceptingClientsJob</text>
+<text class="dgm-sub" x="580" y="274" text-anchor="middle">I2CP</text>
+<rect class="dgm-node" x="708" y="240" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="808" y="258" text-anchor="middle">ReadConfigJob</text>
+<text class="dgm-sub" x="808" y="274" text-anchor="middle">net.i2p.router.tasks</text>
+</svg>
+</figure>
+
+<p>
+    Two parts of that drawing need the text beside them. The rebuild happens
+    only when the key pair or the signed <code>RouterInfo</code> is missing, and
+    it re-queues {@link net.i2p.router.startup.LoadRouterInfoJob} rather than
+    continuing directly, so every later job sees a signed RouterInfo. The shaded
+    {@link net.i2p.router.startup.BootCommSystemJob} enables parallel operation
+    on the job queue before starting the two jobs that read hundreds of files,
+    so the console is usable while they work.
+    {@link net.i2p.router.tasks.ReadConfigJob} is queued with a two-minute delay
+    and then re-reads <code>router.config</code> every minute; it lives in
+    {@link net.i2p.router.tasks}, not in this package, and is drawn here because
+    this is where it is scheduled.
+</p>
+
+<p>
+    Also here: {@link net.i2p.router.startup.RouterAppManager} starts and stops
+    the client applications listed in <code>clients.config</code> and reloads
+    them on a router restart, {@link net.i2p.router.startup.ClientAppConfig}
+    parses that file and handles the split-config layout, and
+    {@link net.i2p.router.startup.WorkingDir} and
+    {@link net.i2p.router.startup.PortableWorkingDir} resolve the data directory
+    for a service install and a portable one. Deliberately not here: the jobs
+    that run after startup, which are in {@link net.i2p.router.tasks}, and the
+    job queue itself, in {@link net.i2p.router}. Classes here are not for use by
+    apps, clients or plugins and are not a stable API.
+</p>
 </body>
 </html>

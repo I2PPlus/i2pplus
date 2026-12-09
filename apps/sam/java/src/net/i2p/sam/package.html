@@ -1,15 +1,124 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>SAM bridge text protocol</title>
+    <title>SAM bridge - text commands to I2P sessions</title>
 </head>
 <body>
 <p>
-    The SAM bridge: a simple text protocol server letting applications in any language use I2P streaming and datagram sessions without implementing the Invisible Internet Client Protocol (I2CP). Started from clients.config as sam.jar.
+    The SAM bridge: a server for a line-oriented text protocol, so an application
+    in any language can use I2P streaming sockets and datagram sessions without
+    speaking the Invisible Internet Client Protocol (I2CP) itself.
+    {@link net.i2p.sam.SAMBridge} is a
+    {@link net.i2p.app.ClientApp} started from <code>clients.config</code> and
+    runs in the router's JVM, but it talks to the router over I2CP exactly as any
+    other client does - nothing here reaches into the router. It listens on
+    <code>127.0.0.1:7656</code> (<code>sam.tcp.host</code>,
+    <code>sam.tcp.port</code>, optionally SSL with <code>sam.useSSL</code>), and
+    a UDP side on <code>7655</code> carries datagrams for the version 3 sessions
+    that ask for them.
 </p>
 
 <p>
-    See also: <a href="https://i2p.net/en/docs/api/samv3/">SAM specification</a>.
+    The drawing follows a command from the socket it arrives on to the I2CP
+    session it drives: an arrow is the path a command takes, not one message. The
+    two shaded boxes are the two session families, and they are the only place
+    the bridge decides what kind of I2P traffic it is making. The small type
+    under each label names the class that owns that stage.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 316" role="img" aria-labelledby="samsessions-title samsessions-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="samsessions-title">SAM sessions</title>
+<desc id="samsessions-desc">A SAM client's text commands reach the bridge and a version handler, which branches into either a streaming session or a datagram or raw session, and both families leave through the I2CP client library to the router.</desc>
+<defs>
+<marker id="samsessions-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="740" y="26">Streaming session</text>
+<text class="dgm-heading" x="740" y="152">Datagram or raw session</text>
+<g class="dgm-arrow">
+<line x1="174" y1="128" x2="240" y2="128" marker-end="url(#samsessions-head)"/>
+<line x1="430" y1="128" x2="500" y2="128" marker-end="url(#samsessions-head)"/>
+<path d="M 690 128 L 715 128 L 715 58 L 740 58" marker-end="url(#samsessions-head)"/>
+<path d="M 690 128 L 715 128 L 715 198 L 740 198" marker-end="url(#samsessions-head)"/>
+<path d="M 900 58 L 920 58 L 920 270 L 906 270" marker-end="url(#samsessions-head)"/>
+<line x1="820" y1="220" x2="820" y2="248" marker-end="url(#samsessions-head)"/>
+</g>
+<text class="dgm-label" x="207" y="132" text-anchor="middle">TCP</text>
+<text class="dgm-label" x="465" y="132" text-anchor="middle">HELLO</text>
+<text class="dgm-label" x="715" y="97" text-anchor="middle">STREAM</text>
+<text class="dgm-label" x="715" y="167" text-anchor="middle">DG/RAW</text>
+<text class="dgm-label" x="920" y="168" text-anchor="middle">I2CP</text>
+<text class="dgm-label" x="820" y="238" text-anchor="middle">I2CP</text>
+<rect class="dgm-node" x="24" y="106" width="150" height="44" rx="6"/>
+<text class="dgm-name" x="99" y="124" text-anchor="middle">SAM client</text>
+<text class="dgm-sub" x="99" y="140" text-anchor="middle">text over TCP</text>
+<rect class="dgm-node" x="240" y="106" width="190" height="44" rx="6"/>
+<text class="dgm-name" x="335" y="124" text-anchor="middle">Bridge listener</text>
+<text class="dgm-sub" x="335" y="140" text-anchor="middle">SAMBridge</text>
+<rect class="dgm-node" x="500" y="106" width="190" height="44" rx="6"/>
+<text class="dgm-name" x="595" y="124" text-anchor="middle">Command handler</text>
+<text class="dgm-sub" x="595" y="140" text-anchor="middle">SAMv3Handler</text>
+<rect class="dgm-focal" x="740" y="36" width="160" height="44" rx="6"/>
+<text class="dgm-name" x="820" y="54" text-anchor="middle">Stream session</text>
+<text class="dgm-sub" x="820" y="70" text-anchor="middle">SAMStreamSession</text>
+<rect class="dgm-focal" x="740" y="176" width="160" height="44" rx="6"/>
+<text class="dgm-name" x="820" y="194" text-anchor="middle">Message session</text>
+<text class="dgm-sub" x="820" y="210" text-anchor="middle">SAMMessageSession</text>
+<rect class="dgm-store" x="24" y="248" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="266" text-anchor="middle">The router, through the I2CP client library</text>
+<text class="dgm-sub" x="470" y="282" text-anchor="middle">I2PSocketManager * I2PSession * 127.0.0.1:7654 or in-JVM</text>
+</svg>
+</figure>
+
+<p>
+    A connection becomes a session in two steps. The first line must be
+    <code>HELLO VERSION MIN= Max=</code>, and
+    {@link net.i2p.sam.SAMHandlerFactory} answers with the best version it has -
+    3.3 down to 1.0 - then hands the connection to the handler for that major
+    version. Version 3 keeps the connection that created a session as a control
+    connection only: {@link net.i2p.sam.SAMv3Handler} refuses
+    <code>STREAM CONNECT</code> on a connection that already has a session, and a
+    streaming connection is opened on its own socket and handed over. A session
+    lives in {@link net.i2p.sam.SessionsDB} under the nickname it was created
+    with, so it survives the control connection dropping, and
+    {@link net.i2p.sam.SAMBridge} sweeps the ones nobody has touched.
+    Destinations are kept in <code>sam.keys</code> unless the command asks for a
+    transient one.
+</p>
+
+<p>
+    The two families differ only in what they hand to the client library. A
+    streaming session ({@link net.i2p.sam.SAMStreamSession} and its version 3
+    subclass) drives an {@link net.i2p.client.streaming.I2PSocketManager}:
+    <code>STREAM CONNECT</code> dials a destination, <code>STREAM ACCEPT</code>
+    waits on the server socket, and <code>STREAM FORWARD</code> bridges an
+    accepted I2P socket to a local TCP or SSL service. A message session
+    ({@link net.i2p.sam.SAMMessageSession} and its subclasses) drives an
+    {@link net.i2p.client.I2PSession} and sends one I2CP message per command:
+    <code>DATAGRAM SEND</code> frames it with
+    {@link net.i2p.client.datagram.I2PDatagramMaker} as protocol 17, 19 or 20,
+    and <code>RAW SEND</code> passes the bytes through on protocol 18 or on a
+    protocol number the client supplies. "Raw" here means raw datagrams - the
+    bridge never writes I2CP frames of its own.
+</p>
+
+<p>
+    Also here: {@link net.i2p.sam.SAMUtils} parses the <code>KEY=VALUE</code>
+    arguments every command carries and generates destinations,
+    {@link net.i2p.sam.SAMSecureSession} checks the optional
+    <code>AUTH</code> user against <code>sam.config</code>, and
+    {@link net.i2p.sam.SAMv3DatagramServer} is the UDP listener on 7655. Only
+    {@link net.i2p.sam.SAMBridge}, {@link net.i2p.sam.SAMException},
+    {@link net.i2p.sam.SAMSecureSession},
+    {@link net.i2p.sam.SAMSecureSessionInterface},
+    {@link net.i2p.sam.Handler} and {@link net.i2p.sam.UTF8Reader} are public;
+    the handlers, sessions and pools are package-private. Deliberately not here:
+    the I2CP client library itself, in {@link net.i2p.client}; the Java client
+    for talking <em>to</em> the bridge, in {@link net.i2p.sam.client}, which is
+    built as <code>samclient.jar</code> and left out of <code>sam.jar</code>;
+    and the <code>/samdebug</code> console page, which is in the router console.
+    The protocol itself is described at
+    <a href="https://i2p.net/en/docs/api/samv3/">the SAM specification</a>.
 </p>
 </body>
 </html>

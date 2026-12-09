@@ -5,23 +5,92 @@
 </head>
 <body>
 <p>
-    API, interfaces, and factory for a TCP-like (reliable, authenticated, in order) set of sockets for communicating over IP-like (unreliable, unauthenticated, unordered) I2P messages.
+    A TCP-like socket over I2P's IP-like messages: reliable, authenticated and
+    in order, on top of an I2CP session that guarantees none of those. This
+    package is the API an application codes against -
+    {@link net.i2p.client.streaming.I2PSocketManager} and
+    {@link net.i2p.client.streaming.I2PSocketManagerFactory} to get a
+    destination's end of the system, {@link net.i2p.client.streaming.I2PSocket}
+    for one connected stream, {@link net.i2p.client.streaming.I2PServerSocket}
+    for accepting them.
 </p>
 
 <p>
-    The implementation is split across two jars: the interfaces are in ministreaming.jar, the real work is done in streaming.jar. Clients need both jars, plus i2p.jar, on the classpath to communicate with the router.
+    The implementation is in a second jar: the interfaces here ship in
+    <code>ministreaming.jar</code> and the work is done in
+    <code>streaming.jar</code>, in {@link net.i2p.client.streaming.impl}. An
+    application needs both, plus <code>i2p.jar</code>, on its classpath. The
+    split is deliberate - a client that only wants to *talk* streaming compiles
+    against the small jar, and the sequencing, windowing and retransmission
+    arrive at runtime.
 </p>
 
 <p>
-    To use streams, fetch an {@link net.i2p.client.streaming.I2PSocketManager} from {@link net.i2p.client.streaming.I2PSocketManagerFactory}, which builds its own {@link net.i2p.client.I2PSession} internally. All communication over that session is handled by the {@link net.i2p.client.streaming.I2PSocketManager}, as it imposes its own formatting on raw messages sent and received. To accept streams from other clients on the network, use the blocking {@link net.i2p.client.streaming.I2PServerSocket#accept} method, which provides an {@link net.i2p.client.streaming.I2PSocket} when a new one is available. To create a new stream to a peer, use the appropriate {@link net.i2p.client.streaming.I2PSocketManager#connect} call.
+    The drawing below follows one stream down through those layers and back up
+    again, so every connector is double-headed, and the words beside each arrow
+    name what is handed across rather than what is invoked. The dashed
+    rectangle is {@link net.i2p.client.streaming.impl} - the layer in neither
+    this package nor this jar, and the one an application never calls. The
+    small type under each label names the classes that own that layer.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 660 360" role="img" aria-labelledby="streamlayers-title streamlayers-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:660px">
+<title id="streamlayers-title">Streaming layering</title>
+<desc id="streamlayers-desc">An application sees a byte stream; the socket manager turns each peer into a connection; the connection turns the stream into sequenced packets that are resent until acknowledged; and the packets travel over one I2CP session.</desc>
+<defs>
+<marker id="streamlayers-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">A stream, from the application down to the session</text>
+<rect class="dgm-boundary" x="16" y="156" width="592" height="132" rx="6"/>
+<text class="dgm-heading" x="600" y="284" text-anchor="end">IN STREAMING.JAR</text>
+<g class="dgm-arrow">
+<line x1="312" y1="80" x2="312" y2="100" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
+<line x1="312" y1="144" x2="312" y2="164" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
+<line x1="312" y1="208" x2="312" y2="228" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
+<line x1="312" y1="272" x2="312" y2="292" marker-start="url(#streamlayers-head)" marker-end="url(#streamlayers-head)"/>
+</g>
+<text class="dgm-label" x="312" y="94" text-anchor="middle">BYTES</text>
+<text class="dgm-label" x="312" y="158" text-anchor="middle">ONE PER PEER</text>
+<text class="dgm-label" x="312" y="222" text-anchor="middle">PACKETS</text>
+<text class="dgm-label" x="312" y="286" text-anchor="middle">I2NP</text>
+<rect class="dgm-node" x="24" y="36" width="576" height="44" rx="6"/>
+<text class="dgm-name" x="312" y="54" text-anchor="middle">Application code</text>
+<text class="dgm-sub" x="312" y="70" text-anchor="middle">I2PSocket * I2PServerSocket * I2PSocketOptions</text>
+<rect class="dgm-node" x="24" y="100" width="576" height="44" rx="6"/>
+<text class="dgm-name" x="312" y="118" text-anchor="middle">One destination's end of the system</text>
+<text class="dgm-sub" x="312" y="134" text-anchor="middle">I2PSocketManager * I2PSocketManagerFactory</text>
+<rect class="dgm-focal" x="24" y="164" width="576" height="44" rx="6"/>
+<text class="dgm-name" x="312" y="182" text-anchor="middle">One connection per peer</text>
+<text class="dgm-sub" x="312" y="198" text-anchor="middle">Connection * ConnectionHandler * ConnectionOptions</text>
+<rect class="dgm-node" x="24" y="228" width="576" height="44" rx="6"/>
+<text class="dgm-name" x="312" y="246" text-anchor="middle">Sequenced packets, resent until acknowledged</text>
+<text class="dgm-sub" x="312" y="262" text-anchor="middle">Packet * PacketQueue * RetransmissionTimer</text>
+<rect class="dgm-store" x="24" y="292" width="576" height="44" rx="6"/>
+<text class="dgm-name" x="312" y="310" text-anchor="middle">One I2CP session to the router</text>
+<text class="dgm-sub" x="312" y="326" text-anchor="middle">I2PSession * I2CPMessageProducer</text>
+</svg>
+</figure>
+
+<p>
+    Two parts of the drawing carry meaning on their own. The shaded box is
+    where reliability is established: one connection per peer, each with its own
+    sequence numbers and its own options, so a stalled peer costs a stalled
+    connection and not the destination. The bottom box is drawn as a store
+    because it is the one shared resource - every connection to a destination
+    multiplexes onto a single I2CP session, which is why a destination runs out
+    of socket slots rather than out of bandwidth.
 </p>
 
 <p>
-    This package also contains {@link net.i2p.client.streaming.I2PSocketEepGet}, an HTTP client that uses an existing {@link net.i2p.client.streaming.I2PSocketManager}.
-</p>
-
-<p>
-    Demo applications are in the demo directory: StreamSinkServer listens on a destination and dumps data from accepted sockets to individual files, while StreamSinkClient connects to a destination, sends a specific amount of random data, then disconnects.
+    To use it: fetch a manager from
+    {@link net.i2p.client.streaming.I2PSocketManagerFactory}, which builds its
+    own {@link net.i2p.client.I2PSession} and keeps it, then
+    {@link net.i2p.client.streaming.I2PSocketManager#connect} to reach a peer or
+    {@link net.i2p.client.streaming.I2PServerSocket#accept} to wait for one.
+    {@link net.i2p.client.streaming.I2PSocketEepGet} is an HTTP fetcher built on
+    an existing manager. Demo programs - <code>StreamSinkServer</code> and
+    <code>StreamSinkClient</code> - are in the module's demo directory.
 </p>
 </body>
 </html>

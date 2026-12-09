@@ -1,15 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Tunnel layer and build processing</title>
+    <title>Tunnel layer - message processing and forwarding</title>
 </head>
 <body>
 <p>
-    Tunnel messages and the tunnel layer: the {@link net.i2p.router.TunnelManagerFacade}, tunnel build request and reply processing, and the inbound and outbound tunnel structures.
+    The tunnel layer: what the router does with a message once it has decided
+    the message belongs to a tunnel. {@link net.i2p.router.tunnel.TunnelDispatcher}
+    holds one handler chain per tunnel the router is part of and routes each
+    inbound message to the chain for the router's role in that tunnel. The
+    classes here are the links of those chains - the gateways that put a message
+    onto a tunnel, the participants and endpoints that take a layer off it, and
+    the senders and receivers that hand the result to whichever message pool the
+    next hop needs.
 </p>
 
 <p>
-    {@link net.i2p.router.tunnel.TunnelDispatcher} routes each message to the processor for the router's role in the tunnel - inbound gateway or endpoint, outbound gateway or endpoint, or middle hop. Not for use by apps, clients or plugins.
+    A tunnel has up to four roles and the router plays one of them per tunnel:
+    outbound gateway, where a tunnel it built starts; outbound endpoint, where
+    that tunnel ends; inbound gateway, where a tunnel someone else built starts;
+    inbound endpoint, where that tunnel ends; and participant, a middle hop of a
+    tunnel it is neither end of. The two tunnels a client uses are separate -
+    an outbound tunnel carries messages away from us and an inbound tunnel
+    carries them to us - and each one is a loop through the network that starts
+    and ends at one of the router's two message pools.
+</p>
+
+<p>
+    The drawing shows those roles as the loops they are: a message leaves a
+    message pool, crosses the network, and comes back to a pool with one
+    encryption layer per hop removed. A solid connector is a hand-off inside
+    this router, between a message pool and a handler chain; a dashed one is a
+    hop, which is another router. The small type under each label names the
+    class that owns that role.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 960 320" role="img" aria-labelledby="tunnelroles-title tunnelroles-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:960px">
+<title id="tunnelroles-title">Tunnel roles and the message pools they join</title>
+<desc id="tunnelroles-desc">Each tunnel role is a handler chain that starts at one of the router's message pools, crosses the network, and returns the message to a pool, with transit traffic passing straight through from the inbound pool to the outbound pool.</desc>
+<defs>
+<marker id="tunnelroles-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">Outbound tunnel we built</text>
+<text class="dgm-heading" x="24" y="126">Transit through us</text>
+<text class="dgm-heading" x="24" y="226">Inbound tunnel we built</text>
+<g class="dgm-arrow">
+<line x1="164" y1="58" x2="240" y2="58" marker-end="url(#tunnelroles-head)"/>
+<line class="dgm-optional" x1="420" y1="58" x2="556" y2="58" marker-end="url(#tunnelroles-head)"/>
+<path d="M 648 80 L 648 96 L 94 96 L 94 84" marker-end="url(#tunnelroles-head)"/>
+<line x1="164" y1="158" x2="348" y2="158" marker-end="url(#tunnelroles-head)"/>
+<line x1="528" y1="158" x2="756" y2="158" marker-end="url(#tunnelroles-head)"/>
+<line x1="164" y1="258" x2="240" y2="258" marker-end="url(#tunnelroles-head)"/>
+<line class="dgm-optional" x1="420" y1="258" x2="556" y2="258" marker-end="url(#tunnelroles-head)"/>
+<path d="M 648 280 L 648 296 L 94 296 L 94 284" marker-end="url(#tunnelroles-head)"/>
+</g>
+<text class="dgm-label" x="202" y="62" text-anchor="middle">DEQUEUE</text>
+<text class="dgm-label" x="488" y="62" text-anchor="middle">N HOPS</text>
+<text class="dgm-label" x="371" y="100" text-anchor="middle">FULLY DECRYPTED</text>
+<text class="dgm-label" x="256" y="162" text-anchor="middle">TUNNEL DATA</text>
+<text class="dgm-label" x="642" y="162" text-anchor="middle">RE-ENCRYPTED</text>
+<text class="dgm-label" x="202" y="262" text-anchor="middle">DEQUEUE</text>
+<text class="dgm-label" x="488" y="262" text-anchor="middle">N HOPS</text>
+<text class="dgm-label" x="371" y="300" text-anchor="middle">FULLY DECRYPTED</text>
+<rect class="dgm-store" x="24" y="36" width="140" height="44" rx="6"/>
+<text class="dgm-name" x="94" y="54" text-anchor="middle">Outbound pool</text>
+<text class="dgm-sub" x="94" y="70" text-anchor="middle">OutNetMessagePool</text>
+<rect class="dgm-focal" x="244" y="36" width="176" height="44" rx="6"/>
+<text class="dgm-name" x="332" y="54" text-anchor="middle">Outbound gateway</text>
+<text class="dgm-sub" x="332" y="70" text-anchor="middle">PumpedTunnelGateway</text>
+<rect class="dgm-node" x="560" y="36" width="176" height="44" rx="6"/>
+<text class="dgm-name" x="648" y="54" text-anchor="middle">Outbound endpoint</text>
+<text class="dgm-sub" x="648" y="70" text-anchor="middle">OutboundTunnelEndpoint</text>
+<rect class="dgm-store" x="24" y="136" width="140" height="44" rx="6"/>
+<text class="dgm-name" x="94" y="154" text-anchor="middle">Inbound pool</text>
+<text class="dgm-sub" x="94" y="170" text-anchor="middle">InNetMessagePool</text>
+<rect class="dgm-node" x="352" y="136" width="176" height="44" rx="6"/>
+<text class="dgm-name" x="440" y="154" text-anchor="middle">Transit hop</text>
+<text class="dgm-sub" x="440" y="170" text-anchor="middle">TunnelParticipant</text>
+<rect class="dgm-store" x="760" y="136" width="176" height="44" rx="6"/>
+<text class="dgm-name" x="848" y="154" text-anchor="middle">Outbound pool</text>
+<text class="dgm-sub" x="848" y="170" text-anchor="middle">OutNetMessagePool</text>
+<rect class="dgm-store" x="24" y="236" width="140" height="44" rx="6"/>
+<text class="dgm-name" x="94" y="254" text-anchor="middle">Inbound pool</text>
+<text class="dgm-sub" x="94" y="270" text-anchor="middle">InNetMessagePool</text>
+<rect class="dgm-focal" x="244" y="236" width="176" height="44" rx="6"/>
+<text class="dgm-name" x="332" y="254" text-anchor="middle">Inbound gateway</text>
+<text class="dgm-sub" x="332" y="270" text-anchor="middle">ThrottledPumpedTunnelGateway</text>
+<rect class="dgm-node" x="560" y="236" width="176" height="44" rx="6"/>
+<text class="dgm-name" x="648" y="254" text-anchor="middle">Inbound endpoint</text>
+<text class="dgm-sub" x="648" y="270" text-anchor="middle">InboundEndpointProcessor</text>
+</svg>
+</figure>
+
+<p>
+    The two shaded boxes are the roles where a message enters a tunnel we
+    manage, and they are also where a message is dropped on purpose - the
+    inbound gateway throttles transit traffic when a pool is behind, and the
+    outbound gateway pumps at the rate the bandwidth limiter allows. A zero-hop
+    tunnel we built to ourselves is the exception to the drawing: there the
+    gateway and endpoint are the same
+    {@link net.i2p.router.tunnel.TunnelGatewayZeroHop} and no dashed segment is
+    crossed.
+</p>
+
+<p>
+    The chain built for each role, in the order a message passes through it, is
+    recorded on {@link net.i2p.router.tunnel.TunnelDispatcher}:</p>
+
+<pre>
+Tunnels we built:
+
+  Outbound gateway, more than zero hops
+    PumpedTunnelGateway
+      BatchedRouterPreprocessor -&gt; OutboundSender
+        -&gt; OutboundReceiver -&gt; OutNetMessagePool
+
+  Outbound zero-hop gateway and endpoint
+    TunnelGatewayZeroHop
+      OutboundMessageDistributor -&gt; OutNetMessagePool
+
+  Inbound endpoint, more than zero hops
+    TunnelParticipant
+      FragmentHandler -&gt; InboundEndpointProcessor
+        -&gt; InboundMessageDistributor -&gt; InNetMessagePool
+
+  Inbound zero-hop gateway and endpoint
+    TunnelGatewayZeroHop
+      InboundMessageDistributor -&gt; InNetMessagePool
+
+Tunnels someone else built:
+
+  Participant, neither gateway nor endpoint
+    TunnelParticipant
+      HopProcessor -&gt; OutNetMessagePool
+
+  Outbound endpoint, more than zero hops
+    OutboundTunnelEndpoint
+      FragmentHandler -&gt; HopProcessor
+        -&gt; OutboundMessageDistributor -&gt; OutNetMessagePool
+
+  Inbound gateway, more than zero hops
+    ThrottledPumpedTunnelGateway
+      BatchedRouterPreprocessor -&gt; InboundSender
+        -&gt; InboundGatewayReceiver -&gt; OutNetMessagePool
+</pre>
+
+<p>
+    Deliberately not in this package: the pools of tunnels and the build of the
+    tunnels themselves, which are in {@link net.i2p.router.tunnel.pool} -
+    {@link net.i2p.router.tunnel.pool.TunnelPoolManager} is the
+    {@link net.i2p.router.TunnelManagerFacade} the rest of the router talks to,
+    and that is where build requests are sent and replies processed. The
+    per-tunnel crypto is in {@link net.i2p.router.crypto}. Classes here are not
+    for use by apps, clients or plugins and are not a stable API.
 </p>
 </body>
 </html>

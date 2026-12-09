@@ -5,7 +5,113 @@
 </head>
 <body>
 <p>
-    Transport framework: the transport lifecycle and pool management, connection handling and bandwidth throttling for the transports (NTCP2 over TCP, SSU over UDP) that carry I2P messages between routers, plus NAT traversal via UPnP and GeoIP country lookups. Not for use by apps, clients or plugins.
+    The transport framework: the layer between the router's I2NP message pools
+    and the sockets that carry them. {@link net.i2p.router.transport.TransportManager}
+    owns the lifecycle of each transport - start, shutdown, restart, and the
+    bid-based choice between them when more than one is enabled - and
+    {@link net.i2p.router.transport.CommSystemFacadeImpl} is the
+    {@link net.i2p.router.CommSystemFacade} the rest of the router talks to.
+    {@link net.i2p.router.transport.GetBidsJob} runs periodically to make that
+    choice, and {@link net.i2p.router.transport.TransportUtil} holds the address
+    classes and the availability rules every transport shares.
+</p>
+
+<p>
+    Two transports ship with the router: NTCP2 over TCP, in
+    {@link net.i2p.router.transport.ntcp}, and SSU over UDP, in
+    {@link net.i2p.router.transport.udp}. Each has its own session and
+    connection objects, its own readers and writers, and its own packet or
+    stream framing, and neither is reachable from the other. What they share is
+    the framework above them and the throttling below them:
+    {@link net.i2p.router.transport.OutboundMessageRegistry} decides which peer a
+    message goes to and holds it until that peer's connection is ready, and
+    {@link net.i2p.router.transport.FIFOBandwidthLimiter} grants the bytes
+    before anything is written, refilled by
+    {@link net.i2p.router.transport.FIFOBandwidthRefiller}.
+</p>
+
+<p>
+    The drawing below reads downward as the outbound path: every solid
+    connector is a hand-off on that path, from the outbound pool through the
+    registry and the framework to whichever transport won the bid, and through
+    the limiter to the socket. The dashed line up the right edge is the inbound
+    direction - a socket read rises back through the transport that owns it and
+    lands in the inbound pool, without passing through the registry or the
+    limiter.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 980 456" role="img" aria-labelledby="transportlayers-title transportlayers-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:980px">
+<title id="transportlayers-title">Transport layering</title>
+<desc id="transportlayers-desc">An outbound message falls from the message pools through peer selection and the transport framework into one of the two transports, then through the bandwidth limiter to a socket; inbound traffic rises the same layers back to the inbound pool.</desc>
+<defs>
+<marker id="transportlayers-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">Outbound path, top to bottom</text>
+<rect class="dgm-boundary" x="16" y="228" width="904" height="80" rx="6"/>
+<text class="dgm-heading" x="24" y="244">Per-transport layers</text>
+<g class="dgm-arrow">
+<line x1="468" y1="80" x2="468" y2="104" marker-end="url(#transportlayers-head)"/>
+<line x1="468" y1="148" x2="468" y2="172" marker-end="url(#transportlayers-head)"/>
+<line x1="240" y1="216" x2="240" y2="248" marker-end="url(#transportlayers-head)"/>
+<line x1="696" y1="216" x2="696" y2="248" marker-end="url(#transportlayers-head)"/>
+<line x1="240" y1="296" x2="240" y2="320" marker-end="url(#transportlayers-head)"/>
+<line x1="696" y1="296" x2="696" y2="320" marker-end="url(#transportlayers-head)"/>
+<line x1="468" y1="364" x2="468" y2="388" marker-end="url(#transportlayers-head)"/>
+<line class="dgm-optional" x1="940" y1="410" x2="940" y2="64" marker-end="url(#transportlayers-head)"/>
+</g>
+<text class="dgm-label" x="468" y="96" text-anchor="middle">I2NP</text>
+<text class="dgm-label" x="468" y="164" text-anchor="middle">PEER</text>
+<text class="dgm-label" x="240" y="312" text-anchor="middle">ALLOW</text>
+<text class="dgm-label" x="696" y="312" text-anchor="middle">ALLOW</text>
+<text class="dgm-label" x="468" y="380" text-anchor="middle">BYTES</text>
+<text class="dgm-label" x="940" y="241" text-anchor="middle">INBOUND</text>
+<rect class="dgm-store" x="24" y="36" width="888" height="44" rx="6"/>
+<text class="dgm-name" x="468" y="54" text-anchor="middle">I2NP message pools</text>
+<text class="dgm-sub" x="468" y="70" text-anchor="middle">InNetMessagePool * OutNetMessagePool</text>
+<rect class="dgm-node" x="24" y="104" width="888" height="44" rx="6"/>
+<text class="dgm-name" x="468" y="122" text-anchor="middle">Pick the peer for a send</text>
+<text class="dgm-sub" x="468" y="138" text-anchor="middle">OutboundMessageRegistry * PrioritySendPool</text>
+<rect class="dgm-node" x="24" y="172" width="888" height="44" rx="6"/>
+<text class="dgm-name" x="468" y="190" text-anchor="middle">Transport framework</text>
+<text class="dgm-sub" x="468" y="206" text-anchor="middle">TransportManager * CommSystemFacadeImpl * GetBidsJob</text>
+<rect class="dgm-node" x="24" y="252" width="432" height="44" rx="6"/>
+<text class="dgm-name" x="240" y="270" text-anchor="middle">NTCP2 over TCP</text>
+<text class="dgm-sub" x="240" y="286" text-anchor="middle">NTCPTransport * NTCPConnection * Reader * Writer</text>
+<rect class="dgm-node" x="480" y="252" width="432" height="44" rx="6"/>
+<text class="dgm-name" x="696" y="270" text-anchor="middle">SSU over UDP</text>
+<text class="dgm-sub" x="696" y="286" text-anchor="middle">UDPTransport * PeerState * SocketListener * UDPSender</text>
+<rect class="dgm-focal" x="24" y="320" width="888" height="44" rx="6"/>
+<text class="dgm-name" x="468" y="338" text-anchor="middle">Bandwidth allowance</text>
+<text class="dgm-sub" x="468" y="354" text-anchor="middle">FIFOBandwidthLimiter * FIFOBandwidthRefiller</text>
+<rect class="dgm-node" x="24" y="388" width="888" height="44" rx="6"/>
+<text class="dgm-name" x="468" y="406" text-anchor="middle">Kernel sockets</text>
+<text class="dgm-sub" x="468" y="422" text-anchor="middle">TCP * UDP</text>
+</svg>
+</figure>
+
+<p>
+    Two parts of that stack carry meaning on their own. The dashed rectangle is
+    the layer that is not shared: NTCP2 and SSU keep their own session, framing
+    and I/O classes in their own packages and never call each other, so a
+    transport's state is never a third party's problem. The shaded box is the
+    one place a send is held rather than dropped - the limiter grants bytes on a
+    refill cycle, so a backlog waits instead of being discarded. The small type
+    under each label names the classes that own that layer.
+</p>
+
+<p>
+    Also here: {@link net.i2p.router.transport.UPnPManager} for port forwarding,
+    the GeoIP and reverse-DNS lookups behind
+    {@link net.i2p.router.transport.CountryLookup} and
+    {@link net.i2p.router.transport.StrictCountries}, and
+    {@link net.i2p.router.transport.TransportEventListener}, the callback a
+    transport uses to report a new connection or a failure upward. The NTCP2 and
+    SSU2 handshakes themselves live in their own transport packages; what
+    {@link net.i2p.router.transport.crypto} holds is the pool of precalculated
+    X25519 key pairs both handshakes draw on, kept ahead of demand so a burst of
+    connections does not generate keys on the I/O thread. Classes here are not
+    for use by apps, clients or plugins and are not a stable API.
 </p>
 </body>
 </html>

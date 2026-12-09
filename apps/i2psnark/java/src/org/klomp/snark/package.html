@@ -5,11 +5,128 @@
 </head>
 <body>
 <p>
-    I2P version of the Snark BitTorrent client, enhanced for I2P: peers are I2P destinations, torrents can be served anonymously as hidden services, and metadata carries I2P-specific comment fields. The main entry points are SnarkManager and the web interface in {@link org.klomp.snark.web}.
+    I2P version of the Snark BitTorrent client: peers are I2P destinations, a
+    torrent can be served anonymously as a hidden service, and the tracker sees a
+    destination instead of an address. {@link org.klomp.snark.SnarkManager} is the
+    {@link net.i2p.app.ClientApp} started from <code>clients.config</code>; it
+    watches the torrent directory, keeps one
+    {@link org.klomp.snark.Snark} per infohash, and holds the resume state for all
+    of them in one properties file, <code>i2psnark.metadata</code>. A
+    {@link org.klomp.snark.Snark} is the per-torrent state machine - there is no
+    state enum, only the flags <code>stopped</code>, <code>starting</code>,
+    <code>checking</code> and <code>completed</code> - and the console drives it
+    through the servlet in {@link org.klomp.snark.web}.
 </p>
 
 <p>
-    See also: <a href="https://www.bittorrent.org/beps/bep_0003.html">BEP 3</a> &bull; <a href="https://www.bittorrent.org/beps/bep_0005.html">BEP 5 (DHT)</a> &bull; <a href="https://www.bittorrent.org/beps/bep_0006.html">BEP 6 (FAST)</a> &bull; <a href="https://www.bittorrent.org/beps/bep_0010.html">BEP 10 (extension protocol)</a> &bull; <a href="https://www.bittorrent.org/beps/bep_0015.html">BEP 15 (UDP tracker)</a> &bull; <a href="https://www.bittorrent.org/beps/bep_0047.html">BEP 47 (padding)</a> &bull; <a href="https://www.bittorrent.org/beps/bep_0054.html">BEP 54 (dont_have)</a>.
+    The drawing is what one torrent consists of: an arrow is the work one layer
+    hands to the next, not a message. The two shaded boxes are where the decisions
+    are made - which pieces are missing, and which pieces to ask a peer for. The
+    small type under each label names the class that owns that stage.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 380" role="img" aria-labelledby="snarkwork-title snarkwork-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="snarkwork-title">What one torrent runs</title>
+<desc id="snarkwork-desc">SnarkManager turns a torrent file into a Snark, and each Snark runs three kinds of work: checking and storing pieces, requesting pieces from peers, and announcing to trackers and the DHT, all of it over I2P rather than the internet.</desc>
+<defs>
+<marker id="snarkwork-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">One torrent, three kinds of work</text>
+<g class="dgm-arrow">
+<line x1="239" y1="80" x2="239" y2="128" marker-end="url(#snarkwork-head)"/>
+<line x1="701" y1="80" x2="701" y2="128" marker-end="url(#snarkwork-head)"/>
+<line x1="164" y1="172" x2="164" y2="220" marker-end="url(#snarkwork-head)"/>
+<line x1="470" y1="172" x2="470" y2="220" marker-end="url(#snarkwork-head)"/>
+<line x1="776" y1="172" x2="776" y2="220" marker-end="url(#snarkwork-head)"/>
+<line x1="164" y1="264" x2="164" y2="312" marker-end="url(#snarkwork-head)"/>
+<line x1="470" y1="264" x2="470" y2="312" marker-end="url(#snarkwork-head)"/>
+<line x1="776" y1="264" x2="776" y2="312" marker-end="url(#snarkwork-head)"/>
+</g>
+<text class="dgm-label" x="239" y="108" text-anchor="middle">ADD</text>
+<text class="dgm-label" x="701" y="108" text-anchor="middle">START</text>
+<text class="dgm-label" x="164" y="200" text-anchor="middle">PIECES</text>
+<text class="dgm-label" x="470" y="200" text-anchor="middle">PEERS</text>
+<text class="dgm-label" x="776" y="200" text-anchor="middle">ANNOUNCE</text>
+<rect class="dgm-node" x="24" y="36" width="430" height="44" rx="6"/>
+<text class="dgm-name" x="239" y="54" text-anchor="middle">A .torrent lands, or the console adds one</text>
+<text class="dgm-sub" x="239" y="70" text-anchor="middle">DirMonitor scans the torrent dir every 30s</text>
+<rect class="dgm-node" x="486" y="36" width="430" height="44" rx="6"/>
+<text class="dgm-name" x="701" y="54" text-anchor="middle">SnarkManager</text>
+<text class="dgm-sub" x="701" y="70" text-anchor="middle">one Snark per infohash * i2psnark.metadata</text>
+<rect class="dgm-focal" x="24" y="128" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="146" text-anchor="middle">Snark, one per torrent</text>
+<text class="dgm-sub" x="470" y="162" text-anchor="middle">no state enum: stopped, starting, checking, completed</text>
+<rect class="dgm-focal" x="24" y="220" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="164" y="238" text-anchor="middle">Storage</text>
+<text class="dgm-sub" x="164" y="254" text-anchor="middle">files, SHA-1 pieces, saved bitfield</text>
+<rect class="dgm-node" x="330" y="220" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="238" text-anchor="middle">PeerCoordinator</text>
+<text class="dgm-sub" x="470" y="254" text-anchor="middle">rarest-first * choke * i2p_pex</text>
+<rect class="dgm-node" x="636" y="220" width="280" height="44" rx="6"/>
+<text class="dgm-name" x="776" y="238" text-anchor="middle">TrackerClient</text>
+<text class="dgm-sub" x="776" y="254" text-anchor="middle">HTTP * BEP 15 datagrams * DHT</text>
+<rect class="dgm-store" x="24" y="312" width="892" height="44" rx="6"/>
+<text class="dgm-name" x="470" y="330" text-anchor="middle">I2P, not the internet</text>
+<text class="dgm-sub" x="470" y="346" text-anchor="middle">streaming sockets * datagram sessions * our destination is the tracker's ip= value</text>
+</svg>
+</figure>
+
+<p>
+    Checking is the slow part and usually skipped. {@link org.klomp.snark.Storage}
+    creates or opens the data files and hashes each piece against the SHA-1s in
+    the {@link org.klomp.snark.MetaInfo}, on a capped pool of workers; when the
+    bitfield saved in the metadata file matches a file stamp that has not moved,
+    the whole pass is skipped, and otherwise only the pieces overlapping a changed
+    file are re-verified. There is no <code>.map</code> file - the bitfield is a
+    Base64 string under a per-torrent key in the one metadata file.
+</p>
+
+<p>
+    What to ask a peer for is decided twice. The bitfield each peer sends makes it
+    interesting or uninteresting, and the wanted set is ordered by priority and
+    then rarest-first, rebuilt as availability changes.
+    {@link org.klomp.snark.PeerCoordinator} owns that, plus the choke cycle, the
+    endgame where several peers are asked for the same block, and the pipeline
+    window; {@link org.klomp.snark.Peer} is one connection with one thread, and
+    inbound connections arrive through {@link org.klomp.snark.ConnectionAcceptor},
+    which sniffs the infohash out of the handshake and routes it to the right
+    torrent. The extension protocol uses I2P variants of two names -
+    <code>i2p_pex</code> and <code>i2p_dht</code>, not <code>ut_pex</code>,
+    because the compact peer format carries destinations instead of addresses.
+</p>
+
+<p>
+    Announcing is where I2P shows through most. An HTTP announce is fetched with
+    {@link net.i2p.client.streaming.I2PSocketEepGet} - EepGet over an I2P
+    streaming socket, not <code>HttpURLConnection</code> - and the
+    <code>ip=</code> parameter is the full Base64 of a
+    {@link net.i2p.data.Destination}, so a tracker and a peer both address us by
+    destination. BEP 15 UDP trackers are carried over I2P datagram sessions, and
+    the DHT in {@link org.klomp.snark.dht} runs over datagrams too. Each torrent
+    gets its own transient destination, session and server socket in a
+    {@link org.klomp.snark.TorrentDest}, rotated on a timer and optionally pooled,
+    so two torrents never share an identity. A private torrent turns off the DHT
+    and PEX. Bandwidth is limited in three layers - total, per torrent, per peer -
+    from the limits the router publishes over I2CP, and the session's tunnel count
+    follows the peer count rather than staying fixed.
+</p>
+
+<p>
+    Deliberately not here: the console UI, in {@link org.klomp.snark.web}, whose
+    servlet is its own webapp; the bencoding, in {@link org.klomp.snark.bencode};
+    the DHT, in {@link org.klomp.snark.dht}; the rating and comment exchange, in
+    {@link org.klomp.snark.comments}; the command-line front end, in
+    {@link org.klomp.snark.standalone}; and the streaming and datagram libraries
+    themselves, in {@link net.i2p.client.streaming}. The BitTorrent protocol
+    itself is described in <a href="https://www.bittorrent.org/beps/bep_0003.html">BEP 3</a>,
+    with <a href="https://www.bittorrent.org/beps/bep_0005.html">BEP 5 (DHT)</a>,
+    <a href="https://www.bittorrent.org/beps/bep_0006.html">BEP 6 (FAST)</a>,
+    <a href="https://www.bittorrent.org/beps/bep_0010.html">BEP 10 (extension
+    protocol)</a>, <a href="https://www.bittorrent.org/beps/bep_0015.html">BEP 15
+    (UDP tracker)</a>, <a href="https://www.bittorrent.org/beps/bep_0047.html">BEP
+    47 (padding)</a> and <a href="https://www.bittorrent.org/beps/bep_0054.html">BEP
+    54 (dont_have)</a> all implemented here in some part.
 </p>
 </body>
 </html>

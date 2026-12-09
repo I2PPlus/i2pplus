@@ -5,11 +5,39 @@
 </head>
 <body>
 <p>
-    NTCP2, the TCP transport: framed, ratchet-encrypted and mutually authenticated connections between routers. Not for use by apps, clients or plugins.
+    The router's TCP transport: turning a socket into an authenticated,
+    encrypted session between routers.
+    {@link net.i2p.router.transport.ntcp.NTCPTransport} is the
+    {@link net.i2p.router.transport.TransportImpl} the transport framework
+    starts and bids against; it publishes NTCP2 addresses only.
 </p>
 
 <p>
-    See also: <a href="https://i2p.net/en/docs/specs/ntcp2/">NTCP2 specification</a>.
+    Establishment is a state machine:
+    {@link net.i2p.router.transport.ntcp.EstablishState} is the interface,
+    {@link net.i2p.router.transport.ntcp.InboundEstablishState} runs it as Bob
+    on {@link net.i2p.router.transport.ntcp.EstablishBase} for a socket the
+    peer opened, and
+    {@link net.i2p.router.transport.ntcp.OutboundNTCP2State} runs it as Alice.
+    {@link net.i2p.router.transport.ntcp.NTCPConnection} is the session and
+    owns the keys; {@link net.i2p.router.transport.ntcp.NTCP2Payload} and
+    {@link net.i2p.router.transport.ntcp.NTCP2Options} are the record framing
+    and padding of the data phase.
+    {@link net.i2p.router.transport.ntcp.EventPumper} is the NIO selector
+    thread reading and writing every socket, while
+    {@link net.i2p.router.transport.ntcp.Reader} and
+    {@link net.i2p.router.transport.ntcp.Writer} are the pools that decrypt
+    bytes into I2NP messages and encrypt them back.
+</p>
+
+<p>
+    Not here: the bidding and bandwidth accounting in
+    {@link net.i2p.router.transport}, and the precalculated X25519 key pairs
+    the handshake draws on in {@link net.i2p.router.transport.crypto}. Only
+    the transport framework, {@link net.i2p.router.Tuner} and console or
+    i2pcontrol pages reach these classes; like everything under
+    {@code net.i2p.router} they are router internals, not for apps, clients or
+    plugins, and not a stable API.
 </p>
 </body>
 </html>
