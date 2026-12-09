@@ -523,8 +523,15 @@
     <property name="test.base.root" value="${java.io.tmpdir}/test-i2p/"/>
     <property name="junit.tmp.dir" value="${test.base.root}jetty/tmp"/>
     <mkdir dir="${junit.tmp.dir}"/>
+    <!-- The context root a test's I2PAppContext writes under. Without it the
+         global context falls back to the working directory and a suite leaves
+         logs/ in the source tree. -->
+    <property name="junit.test.base" value="${test.base.root}jetty/base"/>
+    <delete dir="${junit.test.base}"/>
+    <mkdir dir="${junit.test.base}"/>
     <property name="junit.test.filter" value="**/*Test.java"/>
     <junit printsummary="withOutAndErr" fork="yes" showoutput="yes" tempdir="${junit.tmp.dir}" timeout="15000">
+      <sysproperty key="i2p.dir.base" value="${junit.test.base}"/>
       <classpath>
         <pathelement location="${build.dir}/obj"/>
         <pathelement location="${build.dir}/testobj"/>
@@ -547,6 +554,7 @@
       </batchtest>
       <formatter type="xml"/>
     </junit>
+    <delete dir="${junit.test.base}"/>
   </target>
 
   <target name="test" depends="junit.test"/>
