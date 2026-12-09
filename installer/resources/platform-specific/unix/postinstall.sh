@@ -154,6 +154,45 @@ make_exec() {
 make_exec ./i2prouter ./runplain.sh ./eepget ./eephead ./i2ping \
           ./hostping ./graceful_update ./uninstall-i2p.sh ./osid
 
+# Name the account the service runs as.
+#
+# The shipped i2prouter leaves RUN_AS_USER commented out, so a router started as a
+# service runs as whoever typed the start command - root, for a systemd or i2psvc
+# start - against a data directory, key ring and log set that belong to one account.
+# The install already knows the right answer: the account that owns the install
+# directory is the account this router's files belong to.
+#
+# Only the untouched default is filled in. An operator who set the line keeps their
+# choice, since running under another account is often deliberate, and an install
+# owned by root is left alone because there is no better answer than the default.
+# The router fills the same line in on a start when it finds it still unset, so an
+# installation that predates this gets it too.
+set_run_as_user() {
+    script=./i2prouter
+    [ -f "$script" ] && [ -w "$script" ] || return 0
+    grep -q '^#RUN_AS_USER=$' "$script" || return 0
+    owner=$(stat -c %U . 2>/dev/null || stat -f %Su . 2>/dev/null)
+    case $owner in
+        ''|root|*[!A-Za-z0-9._-]*) return 0 ;;
+    esac
+    sed 's|^#RUN_AS_USER=$|RUN_AS_USER='"$owner"'|' "$script" > "$script.tmp" || {
+        rm -f "$script.tmp"
+        return 0
+    }
+    # A short file from a failed sed would replace a working launcher with a broken
+    # one, so the line count has to match before anything is written back.
+    if [ "$(wc -l < "$script.tmp")" -ne "$(wc -l < "$script")" ]; then
+        rm -f "$script.tmp"
+        return 0
+    fi
+    # Written back into the same file, not over it, so the mode and owner the install
+    # set stay set.
+    cat "$script.tmp" > "$script" && say "The service will run as $owner (RUN_AS_USER in i2prouter)."
+    rm -f "$script.tmp"
+}
+
+set_run_as_user
+
 case $HOST_OS in
     osx )
         make_exec "./Start I2P Router.app/Contents/MacOS/i2prouter"
