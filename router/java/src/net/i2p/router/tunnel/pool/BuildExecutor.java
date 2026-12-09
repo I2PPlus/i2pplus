@@ -1819,6 +1819,67 @@ public class BuildExecutor implements Runnable {
     static final int MAX_PER_ITERATION_CAP = 16;
 
     /**
+     * Credits per peer at or below which the unanswered builds are not a flooding
+     * problem this pass can ration away.
+     * <p>The tally this comes from counts one credit per expired build against the
+     * peer the request was sent to, over a rolling 200-credit window. Measured over
+     * 8h45m on a live router, two windows of 200 credits spread across 118 and 180
+     * distinct peers - 1.1 and 1.7 credits each, top peer 6. A router hammering a
+     * handful of first hops reads the other way, tens of credits per peer. The two
+     * states call for opposite responses: concentrated timeouts are relieved by
+     * sending fewer requests to those peers, spread timeouts are not relieved by
+     * anything the pass can do, and rationing them only starves the pools.
+     *
+     * @since 0.9.72+
+     */
+    static final double SILENT_HOP_SPREAD_MAX = 3d;
+
+    /**
+     * Whether this router's unanswered builds are spread across enough peers that
+     * rationing a pass cannot be what relieves them.
+     * <p>No data is not spread: a pass with no credits yet keeps the behaviour the
+     * congestion ladder asks for, rather than concluding the fabric is fine from
+     * having seen nothing.
+     *
+     * @param creditsPerPeer credits per peer from {@link #silentHopSpread()}, NaN
+     *                       when the window holds no credits
+     * @return true when the timeouts are too spread for the cap to be relieving them
+     * @since 0.9.72+
+     */
+    static boolean timeoutsAreSpread(double creditsPerPeer) {
+        return !Double.isNaN(creditsPerPeer) && creditsPerPeer <= SILENT_HOP_SPREAD_MAX;
+    }
+
+    /**
+     * Credits per peer in the current "open session, no answer" window.
+     * <p>The window is partial between tallies - it is cleared every
+     * {@link #SILENT_HOP_TALLY} credits - so this reads the spread as it is known
+     * right now rather than waiting for a full window to close.
+     *
+     * @return credits per peer, NaN when no credit has been recorded yet
+     * @since 0.9.72+
+     */
+    double silentHopSpread() {
+        int peers = _silentHopPeers.size();
+        int credits = _silentHopCredits.get();
+        return peers <= 0 || credits <= 0 ? Double.NaN : (double) credits / peers;
+    }
+
+    /**
+     * Size one pass's build budget, with no spread measurement to act on.
+     *
+     * @param timeoutRate the current timeout rate (0.0-1.0)
+     * @param wanted build requests queued by this pass, one per build wanted
+     * @param urgentWanted how many of those belong to a collapsed pool or one
+     *                     holding leases about to expire
+     * @return the cap, at least 1 and at most {@link #MAX_PER_ITERATION_CAP}
+     * @since 0.9.72+
+     */
+    static int calculatePerIterationCap(double timeoutRate, int wanted, int urgentWanted) {
+        return calculatePerIterationCap(timeoutRate, wanted, urgentWanted, Double.NaN);
+    }
+
+    /**
      * Size one pass's build budget from the congestion the network shows and the
      * demand sitting in front of it.
      * <p>The congestion ladder is kept as the floor of the decision: a pass runs
@@ -1829,24 +1890,36 @@ public class BuildExecutor implements Runnable {
      * <li>demand that belongs to a pool which cannot wait - collapsed, or holding
      * leases about to lapse - is served in this pass, up to
      * {@link #MAX_URGENT_PASS_BUILDS};</li>
-     * <li>when the timeout rate is below the restore threshold, the cap scales to
-     * drain the queue in {@link #DEMAND_DRAIN_PASSES} passes, up to
-     * {@link #MAX_PER_ITERATION_CAP}.</li>
+     * <li>when the timeout rate is below the restore threshold, <b>or</b> the
+     * timeouts are spread across the peer set rather than concentrated on a few
+     * first hops, the cap scales to drain the queue in
+     * {@link #DEMAND_DRAIN_PASSES} passes, up to {@link #MAX_PER_ITERATION_CAP}.</li>
      * </ul>
+     * <p>The spread half is what the rate alone cannot see. A 31-41% timeout rate
+     * pinned this cap at 8.0 against 248.7 starved builds per pass for 8h45m while
+     * those timeouts were spread over 118-180 peers per 200 credits - rationing was
+     * starving every pool and relieving nobody. Draining anyway is bounded, and not
+     * by this method: {@link #allowed()} has already subtracted what is in flight
+     * from the concurrency ceiling, so a pass can only spend the headroom the
+     * ceiling leaves, and the ceiling stays the congestion control.
      *
      * @param timeoutRate the current timeout rate (0.0-1.0)
      * @param wanted build requests queued by this pass, one per build wanted
      * @param urgentWanted how many of those belong to a collapsed pool or one
      *                     holding leases about to expire
+     * @param creditsPerPeer how thinly the unanswered builds are spread, from
+     *                       {@link #silentHopSpread()}, NaN for no data
      * @return the cap, at least 1 and at most {@link #MAX_PER_ITERATION_CAP}
      * @since 0.9.72+
      */
-    static int calculatePerIterationCap(double timeoutRate, int wanted, int urgentWanted) {
+    static int calculatePerIterationCap(double timeoutRate, int wanted, int urgentWanted,
+                                        double creditsPerPeer) {
         int cap = calculatePerIterationCap(timeoutRate);
         if (urgentWanted > 0) {
             cap = Math.max(cap, Math.min(urgentWanted, MAX_URGENT_PASS_BUILDS));
         }
-        if (wanted > cap && timeoutRate < _concurrencyRestoreThreshold) {
+        if (wanted > cap && (timeoutRate < _concurrencyRestoreThreshold ||
+                             timeoutsAreSpread(creditsPerPeer))) {
             cap = Math.max(cap, Math.min(wanted / DEMAND_DRAIN_PASSES, MAX_PER_ITERATION_CAP));
         }
         return Math.min(cap, MAX_PER_ITERATION_CAP);
@@ -3804,7 +3877,7 @@ public class BuildExecutor implements Runnable {
                 // waiting nine passes for its first replacement.
                 int urgentWanted = countUrgentWanted(wanted);
                 int perIterationCap = calculatePerIterationCap(_timeoutRate, wanted.size(),
-                                                               urgentWanted);
+                                                               urgentWanted, silentHopSpread());
                 if (allowed > perIterationCap) allowed = perIterationCap;
 
                 // Transport congestion backpressure: when the send pipeline is
