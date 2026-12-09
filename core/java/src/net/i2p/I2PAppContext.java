@@ -145,6 +145,14 @@ public class I2PAppContext {
      * @since 0.9.72+
      */
     public static final String LOG_DIR_NAME = "logs";
+    /**
+     * Name of the key directory used when <code>i2p.dir.keys</code> is not set: a
+     * directory of this name under the router directory, holding the private key
+     * files and their backups.
+     *
+     * @since 0.9.72+
+     */
+    public static final String KEYS_DIR_NAME = "PrivateKeys";
     /** Directory holding i2p.properties. */
     private final File _configDir;
     /** Directory holding the router's egress files. */
@@ -153,6 +161,8 @@ public class I2PAppContext {
     private final File _pidDir;
     /** Directory holding the log files. */
     private final File _logDir;
+    /** Directory holding the private key files and their backups. */
+    private final File _keyDir;
     /** Directory of the running application. */
     private final File _appDir;
     /**
@@ -332,8 +342,9 @@ public class I2PAppContext {
     * (the following all default to the same as Config, except where noted)
     *
     * PID	i2p.dir.pid	getPIDDir()	router.ping
-    * Router	i2p.dir.router	getRouterDir()	netDb/, peerProfiles/, router.*, keyBackup/, ...
+    * Router	i2p.dir.router	getRouterDir()	netDb/, peerProfiles/, router.*, ...
     * Log	i2p.dir.log	getLogDir()	logs/ - defaults to a logs/ under Router
+    * Keys	i2p.dir.keys	getKeyDir()	PrivateKeys/ - defaults to a PrivateKeys/ under Router
     * App	i2p.dir.app	getAppDir()	eepsite/, ...
     *
     * A log filename is a name, not a path: LogManager.setBaseLogfilename()
@@ -410,6 +421,18 @@ public class I2PAppContext {
                 _logDir = new SecureDirectory(_routerDir, LOG_DIR_NAME);
                 if (!_logDir.exists())
                     _logDir.mkdir();
+            }
+
+        // keys defaults to a PrivateKeys/ directory under the router directory
+            s = getProperty("i2p.dir.keys");
+            if (s != null) {
+                _keyDir = new SecureDirectory(s);
+                if (!_keyDir.exists())
+                    _keyDir.mkdir();
+            } else {
+                _keyDir = new SecureDirectory(_routerDir, KEYS_DIR_NAME);
+                if (!_keyDir.exists())
+                    _keyDir.mkdir();
             }
 
             s = getProperty("i2p.dir.app");
@@ -499,15 +522,54 @@ public class I2PAppContext {
     public File getPIDDir() { return _pidDir; }
 
     /**
-     * Where the router keeps its log directory.
-     * Applications should not use this.
-     * The same as the config dir for now.
-     * (i.e. ~/.i2p, NOT ~/.i2p/logs).
+     * Where the router keeps its log directory - a directory of its own, not the
+     * data directory. A log filename is a name in this directory, not a path.
      *
      * @return dir constant for the life of the context
      * @since 0.7.6
      */
     public File getLogDir() { return _logDir; }
+
+    /**
+     * Where the private key files live - the tunnel and client destinations'
+     * <code>.dat</code> files, the router's mirrored keys, and the backups of
+     * both. A key file named by a config value is a name in this directory, not a
+     * path.
+     *
+     * @return the key directory, created if it did not exist
+     * @since 0.9.72+
+     */
+    public File getKeyDir() { return _keyDir; }
+
+    /**
+     * The private key file a config value names. A value is a name in the key
+     * directory, not a path, so this context's key directory decides where it
+     * lives. An install that still has the file where it used to sit - loose in
+     * the data directory, from before the key directory existed - keeps using it,
+     * so a name resolves in the key directory first and in the data directory only
+     * when that is where the file actually is. A value that is an absolute path is
+     * used as given, which is how a key file kept outside the data directory
+     * altogether stays put.
+     *
+     * @param name name in the key directory, or an absolute path, may be null
+     * @return the file to read or write, or null if there is no name
+     * @since 0.9.72+
+     */
+    public File keyFile(String name) {
+        if (name == null)
+            return null;
+        name = name.trim();
+        if (name.isEmpty())
+            return null;
+        File rv = new File(name);
+        if (rv.isAbsolute())
+            return rv;
+        File keys = new File(_keyDir, name);
+        if (keys.exists())
+            return keys;
+        File data = new File(_configDir, name);
+        return data.exists() ? data : keys;
+    }
 
     /**
      * Where applications may store data.

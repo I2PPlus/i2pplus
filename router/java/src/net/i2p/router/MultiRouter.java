@@ -197,7 +197,6 @@ public class MultiRouter {
         props.setProperty("router.keys.location", "/router.keys");
         props.setProperty("router.networkDatabase.dbDir", "/netDb");
         props.setProperty("router.tunnelPoolFile", "/tunnelPool.dat");
-        props.setProperty("router.keyBackupDir", "/keyBackup");
         props.setProperty("router.clientConfigFile", getBaseDir(id) + "/clients.config");
         props.setProperty("router.configLocation", getBaseDir(id) + "/router.config");
         props.setProperty("router.pingFile", getBaseDir(id) + "/router.ping");
@@ -210,6 +209,7 @@ public class MultiRouter {
          */
         //props.setProperty("i2p.dir.base", getBaseDir(id));
         props.setProperty("i2p.dir.config", getBaseDir(id));
+        props.setProperty("i2p.dir.keys", getBaseDir(id) + "/" + I2PAppContext.KEYS_DIR_NAME);
         props.setProperty("i2p.dir.log", getBaseDir(id) + "/logs");
         props.setProperty("i2p.dir.router", getBaseDir(id));
         props.setProperty("i2p.dir.pid", getBaseDir(id));

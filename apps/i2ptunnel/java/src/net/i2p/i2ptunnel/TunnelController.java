@@ -34,7 +34,6 @@ import net.i2p.util.FileUtil;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
 import net.i2p.util.RandomSource;
-import net.i2p.util.SecureFile;
 import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
@@ -100,8 +99,26 @@ public class TunnelController implements Logging {
         DELAYED_START_PENDING,
     }
 
-    /** Key backup directory name. */
-    public static final String KEY_BACKUP_DIR = "i2ptunnel-keyBackup";
+    /**
+     * Name of the directory the copies of destination key files are kept in, under
+     * the key directory. One copy per destination, appended to and never pruned,
+     * so an old destination can always be recovered.
+     */
+    public static final String KEY_BACKUP_DIR = "destination-backups";
+
+    /**
+     * The directory destination-key backups are copied into -
+     * <code>KEY_BACKUP_DIR</code> under the key directory. Public so the console's
+     * tunnel page writes where the controller writes, instead of rebuilding the
+     * path from its own idea of where key files live.
+     *
+     * @param ctx the context whose key directory holds the backups
+     * @return the backup directory, which may not exist yet
+     * @since 0.9.72+
+     */
+    public static File keyBackupDir(I2PAppContext ctx) {
+        return new File(ctx.getKeyDir(), KEY_BACKUP_DIR);
+    }
 
     /** Human-readable description, shown in the tunnel list. */
     public static final String PROP_DESCR = "description";
@@ -398,7 +415,7 @@ public class TunnelController implements Logging {
             log("New destination: " + destStr);
             String b32 = dest.toBase32();
             log("Base32: " + b32);
-            File backupDir = new SecureFile(I2PAppContext.getGlobalContext().getConfigDir(), KEY_BACKUP_DIR);
+            File backupDir = keyBackupDir(I2PAppContext.getGlobalContext());
             if (backupDir.isDirectory() || backupDir.mkdir()) {
                 String name = b32 + '-' + I2PAppContext.getGlobalContext().clock().now() + ".dat";
                 File backup = new File(backupDir, name);
@@ -485,7 +502,7 @@ public class TunnelController implements Logging {
             log("• New alternate destination: " + destStr);
             String b32 = d.toBase32();
             log("• Base32: " + b32);
-            File backupDir = new SecureFile(I2PAppContext.getGlobalContext().getConfigDir(), KEY_BACKUP_DIR);
+            File backupDir = keyBackupDir(I2PAppContext.getGlobalContext());
             if (backupDir.isDirectory() || backupDir.mkdir()) {
                 String name = b32 + '-' + I2PAppContext.getGlobalContext().clock().now() + ".dat";
                 File backup = new File(backupDir, name);
@@ -1595,20 +1612,33 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * Does not necessarily exist.
+     * The key file a config value names. A value is a name in the key directory,
+     * not a path, so the key directory decides where it lives. An install that
+     * still has the file where it used to sit - loose in the data directory, from
+     * before the key directory existed - keeps using it, so a name resolves in the
+     * key directory first and in the data directory only when that is where the
+     * file actually is. A value that is an absolute path is used as given.
+     * Public so the console's tunnel page resolves a key name the same way the
+     * controller does.
+     *
      * @param f relative or absolute path, may be null
      * @return absolute path or null
      */
-    static File filenameToFile(String f) {
-        if (f == null)
-            return null;
-        f = f.trim();
-        if (f.isEmpty())
-            return null;
-        File rv = new File(f);
-        if (!rv.isAbsolute())
-            rv = new File(I2PAppContext.getGlobalContext().getConfigDir(), f);
-        return rv;
+    public static File filenameToFile(String f) {
+        return filenameToFile(I2PAppContext.getGlobalContext(), f);
+    }
+
+    /**
+     * The key file a config value names, resolved against the key directory of the
+     * given context.
+     *
+     * @param ctx the context whose key directory and data directory are searched
+     * @param f relative or absolute path, may be null
+     * @return absolute path or null
+     * @since 0.9.72+
+     */
+    static File filenameToFile(I2PAppContext ctx, String f) {
+        return ctx.keyFile(f);
     }
 
     /**

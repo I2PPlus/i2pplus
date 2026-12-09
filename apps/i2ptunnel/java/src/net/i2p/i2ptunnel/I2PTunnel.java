@@ -617,7 +617,8 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     }
 
     /**
-     * Resolve a private key file argument relative to the config dir.
+     * Resolve a private key file argument - a name in the key directory, or an
+     * absolute path.
      *
      * @param fileArg the key file argument
      * @param l logger to receive events and output
@@ -625,9 +626,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
      * @throws IllegalArgumentException if the file does not exist or is not readable
      */
     private File getPrivKeyFile(String fileArg, Logging l) {
-        File privKeyFile = new File(fileArg);
-        if (!privKeyFile.isAbsolute())
-            privKeyFile = new File(_context.getConfigDir(), fileArg);
+        File privKeyFile = TunnelController.filenameToFile(fileArg);
         if (!privKeyFile.canRead()) {
             l.log(getPrefix() + "Private key file does not exist or is not readable: " + fileArg);
             _log.error(getPrefix() + "Private key file does not exist or is not readable: " + fileArg);
@@ -1340,9 +1339,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
             if (portNum <= 0)
                 throw new IllegalArgumentException(getPrefix() + "Bad port " + args[0]);
 
-            File privKeyFile = new File(args[1]);
-            if (!privKeyFile.isAbsolute())
-                privKeyFile = new File(_context.getConfigDir(), args[1]);
+            File privKeyFile = TunnelController.filenameToFile(args[1]);
             if (!privKeyFile.canRead()) {
                 l.log("Private key file does not exist");
                 _log.error(getPrefix() + "Private key file does not exist or is not readable: " + args[1]);

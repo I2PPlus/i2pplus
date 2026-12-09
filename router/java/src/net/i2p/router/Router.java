@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import net.i2p.I2PAppContext;
 import net.i2p.stat.RateConstants;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -1529,36 +1530,60 @@ public class Router implements RouterClock.ClockShiftListener {
     public EventLog eventLog() {return _eventLog;}
 
     /**
-     * Ugly list of files that we need to kill if we are building a new identity.
+     * Names of the identity files that stay in the router directory - the published
+     * router info and the transport state. The key material is not listed here,
+     * because it lives in the key directory; see {@link #rebuildFiles}.
      */
-    private static final String[] _rebuildFiles = new String[] {
+    private static final String[] _rebuildNames = new String[] {
         CreateRouterInfoJob.INFO_FILENAME,
         CreateRouterInfoJob.KEYS_FILENAME,
-        CreateRouterInfoJob.KEYS2_FILENAME,
         "connectionTag.keys",
-        KeyManager.DEFAULT_KEYDIR + '/' + KeyManager.KEYFILE_PRIVATE_ENC,
-        KeyManager.DEFAULT_KEYDIR + '/' + KeyManager.KEYFILE_PUBLIC_ENC,
-        KeyManager.DEFAULT_KEYDIR + '/' + KeyManager.KEYFILE_PRIVATE_SIGNING,
-        KeyManager.DEFAULT_KEYDIR + '/' + KeyManager.KEYFILE_PUBLIC_SIGNING,
         "ssu2tokens.txt"
     };
+
+    /**
+     * The files to kill when a new router identity is built: the router info and
+     * the transport state in the router directory, and the key material in the key
+     * directory. A key file still sitting in the router directory, from before the
+     * key directory existed, is included as well, so a rebuild does not leave the
+     * old identity behind.
+     *
+     * @param ctx the context whose directories hold the identity files
+     * @return the files to remove, whether or not they exist
+     * @since 0.9.72+
+     */
+    static List<File> rebuildFiles(I2PAppContext ctx) {
+        List<File> rv = new ArrayList<>(10);
+        for (String name : _rebuildNames)
+            rv.add(new File(ctx.getRouterDir(), name));
+        File keys = CreateRouterInfoJob.keysFile(ctx);
+        rv.add(keys);
+        File legacy = new File(ctx.getRouterDir(), CreateRouterInfoJob.KEYS2_FILENAME);
+        if (!legacy.equals(keys))
+            rv.add(legacy);
+        File mirror = KeyManager.keyMirrorDir(ctx);
+        rv.add(new File(mirror, KeyManager.KEYFILE_PRIVATE_ENC));
+        rv.add(new File(mirror, KeyManager.KEYFILE_PUBLIC_ENC));
+        rv.add(new File(mirror, KeyManager.KEYFILE_PRIVATE_SIGNING));
+        rv.add(new File(mirror, KeyManager.KEYFILE_PUBLIC_SIGNING));
+        return rv;
+    }
 
     /**
      * Not for external use.
      */
     public void killKeys() {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < _rebuildFiles.length; i++) {
-            File f = new File(_context.getRouterDir(),_rebuildFiles[i]);
+        for (File f : rebuildFiles(_context)) {
             if (f.exists()) {
                 boolean removed = f.delete();
                 sb.setLength(0);
                 if (removed) {
                     _log.info(sb.append("Removing old identity file: ")
-                                .append(_rebuildFiles[i]).toString());
+                                .append(f.getPath()).toString());
                 } else {
                     _log.warn(sb.append("Could not remove old identity file: ")
-                                .append(_rebuildFiles[i]).toString());
+                                .append(f.getPath()).toString());
                 }
             }
         }

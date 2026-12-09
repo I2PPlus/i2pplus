@@ -301,9 +301,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
 
         // Normalize path so we can find it
         if (pkf != null) {
-            File keyFile = new File(pkf);
-            if (!keyFile.isAbsolute()) {keyFile = new File(_context.getConfigDir(), pkf);}
-            this.privKeyFile = keyFile.getAbsolutePath();
+            File keyFile = TunnelController.filenameToFile(pkf);
+            if (keyFile != null) {this.privKeyFile = keyFile.getAbsolutePath();}
         }
 
         // No need to load the netDb with leaseSets for destinations that will never be looked up

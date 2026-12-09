@@ -100,7 +100,7 @@ class LoadRouterInfoJob extends JobImpl {
         boolean infoExists = rif.exists();
         File rkf = new File(getContext().getRouterDir(), CreateRouterInfoJob.KEYS_FILENAME);
         boolean keysExist = rkf.exists();
-        File rkf2 = new File(getContext().getRouterDir(), CreateRouterInfoJob.KEYS2_FILENAME);
+        File rkf2 = CreateRouterInfoJob.keysFile(getContext());
         boolean keys2Exist = rkf2.exists();
 
         InputStream fis1 = null; // NOSONAR S2093: conditionally created/closed in complex flow

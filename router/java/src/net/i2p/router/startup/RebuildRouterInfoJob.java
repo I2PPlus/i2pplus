@@ -82,7 +82,7 @@ class RebuildRouterInfoJob extends JobImpl {
         RouterInfo info = null;
         File infoFile = new File(getContext().getRouterDir(), CreateRouterInfoJob.INFO_FILENAME);
         File keyFile = new File(getContext().getRouterDir(), CreateRouterInfoJob.KEYS_FILENAME);
-        File keyFile2 = new File(getContext().getRouterDir(), CreateRouterInfoJob.KEYS2_FILENAME);
+        File keyFile2 = CreateRouterInfoJob.keysFile(getContext());
 
         if (keyFile2.exists() || keyFile.exists()) {
             // ok, no need to rebuild a brand new identity, just update what we can

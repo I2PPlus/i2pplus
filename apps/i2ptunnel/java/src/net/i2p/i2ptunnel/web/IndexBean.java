@@ -2324,8 +2324,7 @@ public class IndexBean {
             return "Tunnel must be stopped before modifying destination";
         }
 
-        File keyFile = new File(privKeyFile);
-        if (!keyFile.isAbsolute()) {keyFile = new File(_context.getConfigDir(), privKeyFile);}
+        File keyFile = _context.keyFile(privKeyFile);
         PrivateKeyFile pkf = new PrivateKeyFile(keyFile);
         try {pkf.createIfAbsent();}
         catch (I2PException e) {return "Create private key file failed: " + e;}
@@ -2356,7 +2355,7 @@ public class IndexBean {
                 if (privKeyFile.equals(signerPKF)) {
                     return "Self-signed destinations not allowed";
                 }
-                Certificate c = pkf.setSignedCert(new PrivateKeyFile(signerPKF));
+                Certificate c = pkf.setSignedCert(new PrivateKeyFile(_context.keyFile(signerPKF)));
                 if (c == null) {
                     return "Signing failed - does signer destination exist?";
                 }

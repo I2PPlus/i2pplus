@@ -17,6 +17,7 @@ import java.io.OutputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.i2p.I2PAppContext;
 import net.i2p.crypto.SigType;
 import net.i2p.data.DataFormatException;
 import net.i2p.data.DataStructure;
@@ -49,11 +50,17 @@ public class KeyManager {
     private SigningPublicKey _signingPublicKey;
     /** The lease set keys, by destination hash. */
     private final Map<Hash, LeaseSetKeys> _leaseSetKeys; // Destination --> LeaseSetKeys
-    /** Property key for keydir. */
+    /**
+     * Config key naming the directory the router's own keys are mirrored into.
+     * The value is a name in the key directory, not a path.
+     */
 
     public static final String PROP_KEYDIR = "router.keyBackupDir";
-    /** Default keydir. */
-    public static final String DEFAULT_KEYDIR = "keyBackup";
+    /**
+     * Default name of the directory the router's four key files are mirrored
+     * into, under the key directory.
+     */
+    public static final String DEFAULT_KEYDIR = "router-keys";
     /** Path to the private enc key file. */
     public static final String KEYFILE_PRIVATE_ENC = "privateEncryption.key";
     /** Path to the public enc key file. */
@@ -62,6 +69,20 @@ public class KeyManager {
     public static final String KEYFILE_PRIVATE_SIGNING = "privateSigning.key";
     /** Path to the public signing key file. */
     public static final String KEYFILE_PUBLIC_SIGNING = "publicSigning.key";
+    /**
+     * The directory the router's four key files are mirrored into: the configured
+     * name under the key directory. Package visible so a test can pin where the
+     * mirror lands without booting a router.
+     *
+     * @param ctx the context whose key directory holds the mirror
+     * @return the mirror directory, which may not exist yet
+     * @since 0.9.72+
+     */
+    static File keyMirrorDir(I2PAppContext ctx) {
+        String keyDir = ctx.getProperty(PROP_KEYDIR, DEFAULT_KEYDIR);
+        return new SecureDirectory(ctx.getKeyDir(), keyDir);
+    }
+
     /**
      * Create a key manager.
      *
@@ -191,7 +212,7 @@ public class KeyManager {
     }
 
     /**
-     * Read/Write the 4 files in keyBackup/
+     * Read/Write the 4 files in the key mirror directory
      * As of 0.9.4 this is run on-demand only, there's no need to
      * periodically sync.
      * Actually, there's little need for this at all.
@@ -206,8 +227,7 @@ public class KeyManager {
         /** Execute the job. */
 
         public void runJob() {
-            String keyDir = getContext().getProperty(PROP_KEYDIR, DEFAULT_KEYDIR);
-            File dir = new SecureDirectory(getContext().getRouterDir(), keyDir);
+            File dir = keyMirrorDir(getContext());
             if (!dir.exists())
                 dir.mkdirs();
             if (dir.exists() && dir.isDirectory() && dir.canRead() && dir.canWrite()) {
@@ -215,7 +235,7 @@ public class KeyManager {
                     syncKeys(dir);
                 }
             } else {
-                _log.log(Log.CRIT, "Unable to synchronize keys in " + keyDir + " - permissions problem?");
+                _log.log(Log.CRIT, "Unable to synchronize keys in " + dir + " - permissions problem?");
             }
         }
 

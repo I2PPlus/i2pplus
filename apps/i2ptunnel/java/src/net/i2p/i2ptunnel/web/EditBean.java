@@ -105,9 +105,7 @@ public class EditBean extends IndexBean {
             return null;
         String keyFile = tun.getPrivKeyFile();
         if (keyFile != null && !keyFile.trim().isEmpty()) {
-            File f = new File(keyFile);
-            if (!f.isAbsolute())
-                f = new File(_context.getConfigDir(), keyFile);
+            File f = _context.keyFile(keyFile);
             PrivateKeyFile pkf = new PrivateKeyFile(f);
             return pkf.getSigningPrivKey();
         }

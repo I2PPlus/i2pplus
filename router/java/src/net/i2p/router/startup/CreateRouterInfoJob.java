@@ -15,6 +15,7 @@ import java.security.GeneralSecurityException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+import net.i2p.I2PAppContext;
 import net.i2p.crypto.EncType;
 import net.i2p.crypto.KeyPair;
 import net.i2p.crypto.SigType;
@@ -55,6 +56,23 @@ public class CreateRouterInfoJob extends JobImpl {
     public static final String KEYS_FILENAME = "router.keys";
     /** Router keys filename. */
     public static final String KEYS2_FILENAME = "router.keys.dat";
+
+    /**
+     * The router's own key file. It is private key material, so it lives in the
+     * key directory; an install that still has it in the router directory, from
+     * before the key directory existed, keeps using it there.
+     *
+     * @param ctx the context whose directories are searched
+     * @return the key file, whether or not it exists yet
+     * @since 0.9.72+
+     */
+    public static File keysFile(I2PAppContext ctx) {
+        File keys = new File(ctx.getKeyDir(), KEYS2_FILENAME);
+        if (keys.exists())
+            return keys;
+        File old = new File(ctx.getRouterDir(), KEYS2_FILENAME);
+        return old.exists() ? old : keys;
+    }
     /** Property for router signature type. */
     static final String PROP_ROUTER_SIGTYPE = "router.sigType";
     /** Property for router encryption type.
@@ -94,7 +112,8 @@ public class CreateRouterInfoJob extends JobImpl {
 
     /**
      * Writes 6 files: {@code router.info} (standard RI format),
-     * {@code router.keys.dat}, and 4 individual key files under keyBackup/
+     * {@code router.keys.dat}, and 4 individual key files under the key mirror
+     * directory.
      * <p>
      * {@code router.keys.dat} file format: This is the
      * same "eepPriv.dat" format used by the client code,
@@ -171,7 +190,7 @@ public class CreateRouterInfoJob extends JobImpl {
             }
 
             // write router.keys.dat
-            File kfile = new File(ctx.getRouterDir(), KEYS2_FILENAME);
+            File kfile = keysFile(ctx);
             PrivateKeyFile pkf = new PrivateKeyFile(kfile, pubkey, signingPubKey, cert,
                                                     privkey, signingPrivKey, padding);
             pkf.write();

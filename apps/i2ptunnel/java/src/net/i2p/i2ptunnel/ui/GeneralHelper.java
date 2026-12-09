@@ -31,7 +31,6 @@ import net.i2p.i2ptunnel.socks.I2PSOCKSTunnel;
 import net.i2p.util.ConvertToHash;
 import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
-import net.i2p.util.SecureFile;
 
 /**
  * General helper functions used by all UIs.
@@ -365,9 +364,12 @@ public class GeneralHelper {
          */
         String pk = cur.getPrivKeyFile();
         if (pk == null) {pk = privKeyFile;}
-        if (pk != null && pk.startsWith("i2ptunnel") && pk.endsWith("-privKeys.dat") &&
+        // A default name, wherever it is: the key directory holds the key files,
+        // and a configured value may still carry the directory it was written with.
+        String pkName = pk == null ? "" : new File(pk).getName();
+        if (pk != null && pkName.startsWith("i2ptunnel") && pkName.endsWith("-privKeys.dat") &&
             ((!TunnelController.isClient(cur.getType())) || cur.getPersistentClientKey())) {
-            File pkf = new File(context.getConfigDir(), pk);
+            File pkf = TunnelController.filenameToFile(pk);
             if (pkf.exists()) {
                 String name = cur.getName();
                 if (name == null) {
@@ -379,10 +381,10 @@ public class GeneralHelper {
                 }
                 name = name.replace(' ', '_').replace(':', '_').replace("..", "_").replace('/', '_').replace('\\', '_');
                 name = "i2ptunnel-deleted-" + name + '-' + context.clock().now() + "-privkeys.dat";
-                File backupDir = new SecureFile(context.getConfigDir(), TunnelController.KEY_BACKUP_DIR);
+                File backupDir = TunnelController.keyBackupDir(context);
                 File to;
                 if (backupDir.isDirectory() || backupDir.mkdir()) {to = new File(backupDir, name);}
-                else {to = new File(context.getConfigDir(), name);}
+                else {to = new File(context.getKeyDir(), name);}
                 boolean success = FileUtil.rename(pkf, to);
                 if (success) {msgs.add("✔ Private key file " + pkf.getAbsolutePath() + " renamed to " + to.getAbsolutePath());}
             }
@@ -475,21 +477,22 @@ public class GeneralHelper {
     }
 
     /**
-     * Return the private key file path for the tunnel.
+     * Return the private key file for the tunnel, a name in the key directory.
      *
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
-     * @return path, non-null, non-empty
+     * @return name, non-null, non-empty
      */
     public String getPrivateKeyFile(int tunnel) {
         return getPrivateKeyFile(_group, tunnel);
     }
 
     /**
-     * Return the private key file path, computing a default if none is configured.
+     * Return the private key file, computing a default name if none is configured.
+     * The value is a name in the key directory, not a path.
      *
      * @param tcg the controller group, may be null
      * @param tunnel the index of the tunnel in the controller group, or -1 if there is none
-     * @return path, non-null, non-empty
+     * @return name, non-null, non-empty
      */
     public String getPrivateKeyFile(TunnelControllerGroup tcg, int tunnel) {
         TunnelController tun = getController(tcg, tunnel);
@@ -503,7 +506,7 @@ public class GeneralHelper {
         // which could happen after other tunnels are deleted.
         int i = 0;
         StringBuilder buf = new StringBuilder(32);
-        while ((new File(_context.getConfigDir(), rv)).exists()) {
+        while (TunnelController.filenameToFile(rv).exists()) {
             buf.setLength(0);
             rv = buf.append("i2ptunnel").append(tunnel).append('.').append(++i).append("-privKeys.dat").toString();
         }

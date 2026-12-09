@@ -118,9 +118,7 @@ public class XI2PLocationFilter extends HandlerWrapper {
                             return sh;
                         String kf = tunnelProps.getProperty("privKeyFile");
                         if (kf != null) {
-                            File keyFile = new File(kf);
-                            if (!keyFile.isAbsolute())
-                                keyFile = new File(configDir, kf);
+                            File keyFile = I2PAppContext.getGlobalContext().keyFile(kf);
                             if (keyFile.exists()) {
                                 PrivateKeyFile pkf = new PrivateKeyFile(keyFile);
                                 try {
