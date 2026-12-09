@@ -232,18 +232,11 @@
     <echo message="  bumpBuildTime                                Update core/java/src/net/i2p/time/BuildTime.java with today's date"/>
     <echo message="  bumpMajorVersion                             Increment release major version and PUBLISHED_VERSION, reset patch and BUILD to 0"/>
     <echo message="  createThemesZip                              Create zip with all console and webapp themes and resources &#10140; ./dist/themes.zip"/>
-    <echo message="  debian-clean                                 Rollback Debian specific patches then run &apos;distclean&apos;"/>
-    <echo message="  debian                                       Generate Debian packages in ../ then run &apos;debian-clean&apos;"/>
-    <echo message="  debianhowto                                  Instructions on building Debian packages"/>
-    <echo message="  debian-patch                                 Apply the Debian quilt patches in distro/debian/patches/"/>
-    <echo message="  debian-unpatch                               Roll back the Debian quilt patches"/>
-    <echo message="  debianrepo                                   Build a Debian repository (reprepro required)"/>
     <echo message="  generateBadges                               Regenerate the tools/badges/ SVGs that are out of date"/>
     <echo message="  git-tag                                      Create annotated Git tag for release (e.g. 0.9.70+)"/>
     <echo message="  pkg                                          Run &apos;distclean&apos; then package everything up (updater, installer)"/>
     <echo message="  pkgTempDir                                   Print the directory package payloads are staged in (pkg.temp.dir)"/>
     <echo message="  revisions                                    Count commits per author since the last release tag"/>
-    <echo message="  slackpkg                                     Build Slackware package in ./distro/Slackware/i2p"/>
     <echo message="  tarball                                      Create tar archive for clean install &#10140; ./dist/i2p.tar.bz2"/>
     <echo message=""/>
     <echo message=" === Documentation ==="/>
@@ -293,21 +286,6 @@
     <echo message="  testscripts-all                              Run testscripts plus the network checks (remote certificate validity)"/>
   </target>
 
-  <target name="debianhowto">
-    <echo message="To build debian packages, ensure that you have the necessary build-dependencies installed, "/>
-    <echo message="indicated in the file &apos;distro/debian/control&apos; in the &apos;Build-Depends&apos; field."/>
-    <echo message="&#8199;"/>
-    <echo message="The following command will install the build dependencies:"/>
-    <echo message="sudo apt install debhelper ant debconf default-jdk gettext libgmp-dev po-debconf fakeroot \"/>
-    <echo message="  build-essential quilt dh-apparmor libservice-wrapper-java libjson-simple-java devscripts \"/>
-    <echo message="  libjetty9-java libtomcat9-java libtaglibs-standard-jstlel-java libgetopt-java"/>
-    <echo message="&#8199;"/>
-    <echo message="Additionally, for the runtime geoip database dependency:"/>
-    <echo message="sudo apt install geoip-database"/>
-    <echo message="&#8199;"/>
-    <echo message="Once the dependencies are installed, run &apos;ant debian&apos; to patch the source and build packages."/>
-    <echo message=""/>
-  </target>
 
   <target name="buildRequirements">
     <echo message="To build using ant, there are a few basic requirements:"/>
@@ -1566,21 +1544,6 @@
     </jar>
   </target>
 
-  <target name="jbigi-linux-x86-only" depends="buildProperties">
-    <!-- Set if unset -->
-    <property name="workspace.changes.jbigi.tr" value=""/>
-    <jar destfile="${build.root}build/jbigi.jar" whenmanifestonly="fail">
-      <fileset dir="installer/lib/jbigi" includes="*linux*.so" excludes="*linux-arm*.so,*linux-cortex*.so"/>
-      <manifest>
-        <attribute name="Implementation-Version" value="${full.version}"/>
-        <attribute name="Built-By" value="${build.built-by}"/>
-        <attribute name="Build-Date" value="${build.timestamp}"/>
-        <attribute name="Base-Revision" value="${workspace.version}"/>
-        <attribute name="Workspace-Changes" value="${workspace.changes.jbigi.tr}"/>
-      </manifest>
-    </jar>
-  </target>
-
   <target name="jbigi-linux-x86-64-only" depends="buildProperties">
     <!-- Set if unset -->
     <property name="workspace.changes.jbigi.tr" value=""/>
@@ -2010,10 +1973,6 @@
         <pathelement location="apps/jetty/jettylib/org.mortbay.jetty.jar"/>
         <pathelement location="apps/jetty/jettylib/tomcat-api.jar"/>
         <pathelement location="installer/lib/wrapper/all/wrapper.jar"/>
-        <!-- following are only for debian builds -->
-        <pathelement location="${core.java.build.dir}/gnu-getopt.jar"/>
-        <pathelement location="${core.java.build.dir}/json-simple.jar"/>
-        <pathelement location="${core.java.build.dir}/libintl.jar"/>
       </classpath>
       <!--
          These variables are stored in build.properties.
@@ -2561,11 +2520,6 @@
         </fileset>
       </delete>
       <delete quiet="true">
-        <fileset dir="distro/debian">
-          <include name="*.debhelper.log"/>
-        </fileset>
-      </delete>
-      <delete quiet="true">
         <fileset dir="installer/lib/wrapper/win64">
           <include name="*.o"/>
           <include name="*.rc"/>
@@ -2673,13 +2627,14 @@
     <copy quiet="true" verbose="false" file="installer/lib/wrapper/all/wrapper.jar" todir="${pkg.temp.dir}/lib"/>
   </target>
 
-  <!-- only what is needed for debian, etc. -->
+  <!-- the linux package payload: the deb and the linux installer both want the
+       wrapper and jbigi jars staged alongside the libs -->
   <target name="preppkg-linux-only" depends="preppkg-linux, jbigi-linux-only">
     <copy quiet="true" verbose="false" file="${build.root}build/jbigi.jar" todir="${pkg.temp.dir}/lib"/>
     <copy quiet="true" verbose="false" file="installer/lib/wrapper/all/wrapper.jar" todir="${pkg.temp.dir}/lib"/>
   </target>
 
-  <!-- This is the target called by distro/debian/rules -->
+  <!-- the unix launcher scripts, CLI tools and man pages, staged with +x -->
   <target name="preppkg-unix" depends="preppkg-base, prep-script-translation">
     <parallel>
       <copy quiet="true" verbose="false" file="installer/resources/platform-specific/unix/runplain.sh" todir="${pkg.temp.dir}/"/>
@@ -4902,10 +4857,6 @@
     <echo message="I2PSnark standalone (nozip) build finished and copied to ./dist/i2psnark_standalone"/>
   </target>
 
-  <target name="slackpkg">
-    <ant dir="distro/Slackware/i2p/" target="slackpkg"/>
-  </target>
-
   <!-- Requires sloccount package - https://dwheeler.com/sloccount/sloccount.html -->
   <target name="sloccount.report">
     <property name="sloccount.report.file" value="sloccount.sc"/>
@@ -5783,23 +5734,23 @@
   </target>
 
   <target name="releaseit"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJetty, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJetty, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
   <target name="releaseWithJbigi"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJettyAndJbigi, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJettyAndJbigi, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
   <target name="releaseWithGeoIP"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJettyAndGeoIP, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJettyAndGeoIP, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
   <target name="releaseRepack"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJettyRepack, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJettyRepack, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
   <target name="releaseWithJbigiRepack"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJettyAndJbigiRepack, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJettyAndJbigiRepack, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
   <target name="releaseWithGeoIPRepack"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJettyAndGeoIPRepack, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJettyAndGeoIPRepack, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
   <target name="release200"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJettyRepack, updater200WithJetty, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJettyRepack, updater200WithJetty, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
   <target name="releaseWithJbigi200"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJettyAndJbigiRepack, updater200WithJettyAndJbigi, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJettyAndJbigiRepack, updater200WithJettyAndJbigi, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
   <target name="releaseWithGeoIP200"
-    depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, updaterWithJettyAndGeoIPRepack, updater200WithJettyAndGeoIP, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
+    depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, updaterWithJettyAndGeoIPRepack, updater200WithJettyAndGeoIP, delete-j6-update, installer5-nowindows, delete-nonwindows, installer5-windows, -releaseit"/>
 
   <!-- Make this a lot easier by putting release.privkey.su3=/path/to/su3keystore.ks in override.properties -->
   <target name="-releaseit">
@@ -5919,7 +5870,7 @@
     </ant>
   </target>
 
-  <target name="mavenCentral" depends="verifyReleaseBuildNumbers, -pre-release, debcheckpatch, distclean, testscripts, mavenCentral.deps">
+  <target name="mavenCentral" depends="verifyReleaseBuildNumbers, -pre-release, distclean, testscripts, mavenCentral.deps">
     <mkdir dir="./pkg-mavencentral"/>
     <!-- Libraries -->
     <copy quiet="true" verbose="false" file="${build.root}build/i2p.jar" tofile="pkg-mavencentral/i2p-${release.number}.jar"/>
@@ -6089,267 +6040,16 @@
     </parallel>
   </target>
 
-  <target name="debian" depends="debian-clean, debchange, debian-binary"/>
-  <target name="precise" depends="copy-precise, debian"/>
-  <target name="wheezy" depends="precise"/>
-  <target name="trusty" depends="copy-trusty, debian"/>
-  <target name="jessie" depends="trusty"/>
-  <target name="xenial" depends="copy-xenial, debian"/>
-  <target name="bionic" depends="copy-bionic, debian"/>
-  <target name="buster" depends="debian"/>
 
-  <target name="copy-precise">
-    <copy quiet="true" verbose="false" todir="debian" overwrite="true">
-      <fileset dir="distro/debian-alt/precise/"/>
-    </copy>
-  </target>
-  <target name="copy-trusty">
-    <copy quiet="true" verbose="false" todir="debian" overwrite="true">
-      <fileset dir="distro/debian-alt/trusty/"/>
-    </copy>
-  </target>
-  <target name="copy-xenial">
-    <copy quiet="true" verbose="false" todir="debian" overwrite="true">
-      <fileset dir="distro/debian-alt/xenial/"/>
-    </copy>
-  </target>
-  <target name="copy-bionic">
-    <copy quiet="true" verbose="false" todir="debian" overwrite="true">
-      <fileset dir="distro/debian-alt/bionic/"/>
-    </copy>
-  </target>
 
-  <target name="getExtendedVersion" depends="buildProperties, trimRev">
-    <property name="shortHash" value="unknown"/>
-    <!-- Only append a well-formed hash: an unresolved or truncated property
-         value must not end up inside the distribution version string. -->
-    <condition property="Extended.Version" value="${full.version}-${shortHash}">
-      <matches pattern="[0-9a-f]{7,40}" string="${shortHash}"/>
-    </condition>
-    <!-- If not set above we'll set it here -->
-    <property name="Extended.Version" value="${full.version}"/>
-  </target>
 
-  <target name="debcheckpatch">
-    <echo message="Checking distro/debian/patches/0001-path-substitution.patch"/>
-    <exec executable="patch" failonerror="true" input="distro/debian/patches/0001-path-substitution.patch">
-      <arg value="--dry-run"/>
-      <arg value="-F0"/>
-      <arg value="-p1"/>
-    </exec>
-    <echo/>
-    <echo message="Checking distro/debian/patches/0002-jetty-compatibility.patch"/>
-    <exec executable="patch" failonerror="true" input="distro/debian/patches/0002-jetty-compatibility.patch">
-      <arg value="--dry-run"/>
-      <arg value="-F0"/>
-      <arg value="-p1"/>
-    </exec>
-    <echo/>
-    <echo message="Checking distro/debian/patches/0003-json-simple-3.patch"/>
-    <exec executable="patch" failonerror="true" input="distro/debian/patches/0003-json-simple-3.patch">
-      <arg value="--dry-run"/>
-      <arg value="-F0"/>
-      <arg value="-p1"/>
-    </exec>
-    <echo/>
-    <echo message="Checking distro/debian-alt/xenial/patches/0002-jetty-old-api.patch"/>
-    <exec executable="patch" failonerror="true" input="distro/debian-alt/xenial/patches/0002-jetty-old-api.patch">
-      <arg value="--dry-run"/>
-      <arg value="-F0"/>
-      <arg value="-p1"/>
-    </exec>
-  </target>
 
-  <target name="debchange" depends="getExtendedVersion" unless="noAutoDebchange">
-    <echo message="Debian version is ${Extended.Version}-1"/>
-    <exec executable="dch" failonerror="true">
-      <arg value="-b"/>
-      <arg value="--check-dirname-level"/>
-      <arg value="0"/>
-      <arg value="-v"/>
-      <arg value="${Extended.Version}-1"/>
-      <arg value="Unofficial Debian package built using &apos;ant debian&apos;"/>
-    </exec>
-  </target>
 
-  <target name="debian-binary" depends="getExtendedVersion">
-    <exec executable="fakeroot" failonerror="true">
-      <arg value="distro/debian/rules"/>
-      <arg value="patch"/>
-      <arg value="binary"/>
-      <arg value="clean"/>
-    </exec>
-    <delete dir=".pc"/>
-    <move todir=".dist">
-      <fileset dir=".." includes="libjbigi*${release.number}*.deb i2p*${release.number}*.deb"/>
-    </move>
-    <echo message="&#8199;"/>
-    <echo message="===================="/>
-    <echo message="Packages have been built and moved to ${basedir}"/>
-    <echo message="===================="/>
-  </target>
 
-  <target name="debian-clean" depends="getExtendedVersion">
-    <exec executable="fakeroot" failonerror="true">
-      <arg value="distro/debian/rules"/>
-      <arg value="clean"/>
-    </exec>
-    <delete dir="./.pc"/>
-  </target>
 
   <!-- buster, sid, bionic+ -->
-  <target name="debian-tarball" depends="getExtendedVersion, failIfNoVCS">
-    <!-- this will use the monotonerc file in the current workspace -->
-    <property name="debian.tarball.name" value="i2p_${Extended.Version}.orig.tar.bz2"/>
-    <property name="checkoutDir" value="../i2p-${Extended.Version}"/>
-    <ant target="checkoutFromVCS"/>
-    <delete includeemptydirs="true" quiet="false" failonerror="false">
-      <fileset dir="../i2p-${Extended.Version}/distro/debian-alt/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/" includes="*.xml"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/c/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/doc/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/lib/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/resources" includes="deletelist.txt install_* geoipv6-extras.csv makegeoip* po4a.config uninstall_* *.bat net.i2p.router.plist.template"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/resources/Start I2P Router.app/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/resources/portable/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/resources/small/"/>
-      <fileset dir="../i2p-${Extended.Version}/Slackware"/>
-      <fileset dir="../i2p-${Extended.Version}/.git"/>
-      <fileset dir="../i2p-${Extended.Version}/.idea"/>
-      <fileset dir="../i2p-${Extended.Version}/.tx"/>
-      <fileset dir="../i2p-${Extended.Version}/reproducible"/>
-      <fileset dir="../i2p-${Extended.Version}/.github"/>
-      <file name="../i2p-${Extended.Version}/.editorconfig"/>
-      <file name="../i2p-${Extended.Version}/.gitlab-ci.yml"/>
-      <file name="../i2p-${Extended.Version}/.dockerignore"/>
-      <fileset dir="../i2p-${Extended.Version}/" includes="Docker*"/>
-      <fileset dir="../i2p-${Extended.Version}/docker"/>
-      <fileset dir="../i2p-${Extended.Version}/docs"/>
-      <fileset dir="../i2p-${Extended.Version}/launchers"/>
-      <file name="../i2p-${Extended.Version}/.travis.yml"/>
-      <file name="../i2p-${Extended.Version}/.gitignore"/>
-      <!-- gradle files -->
-      <fileset dir="../i2p-${Extended.Version}/" includes="**/build.gradle"/>
-      <fileset dir="../i2p-${Extended.Version}/gradle"/>
-      <file name="../i2p-${Extended.Version}/gradlew"/>
-      <file name="../i2p-${Extended.Version}/gradlew.bat"/>
-      <file name="../i2p-${Extended.Version}/gradle.properties"/>
-      <file name="../i2p-${Extended.Version}/settings.gradle"/>
-      <!-- gettext-base -->
-      <fileset dir="../i2p-${Extended.Version}/core/java/src/gnu/gettext"/>
-      <!-- libgetopt-java -->
-      <fileset dir="../i2p-${Extended.Version}/core/java/src/gnu/getopt"/>
-      <!-- libjson-simple-java -->
-      <fileset dir="../i2p-${Extended.Version}/core/java/src/org/json"/>
-      <!-- geoip-database -->
-      <file name="../i2p-${Extended.Version}/installer/resources/geoip.txt"/>
-      <file name="../i2p-${Extended.Version}/installer/resources/geoipv6.dat.gz"/>
-      <file name="../i2p-${Extended.Version}/installer/resources/GeoLite2-Country.mmdb.gz"/>
-      <!-- libjetty9-java -->
-      <fileset dir="../i2p-${Extended.Version}/apps/jetty/jetty-distribution-${jetty.ver}"/>
-      <!-- libtomcat9-java -->
-      <fileset dir="../i2p-${Extended.Version}/apps/jetty/apache-tomcat-${tomcat.ver}"/>
-      <!-- libjstl1.1-java or glassfish-javaee or libtaglibs-standard -->
-      <file name="../i2p-${Extended.Version}/apps/susidns/src/lib/jstl.jar"/>
-      <!-- libjakarta-taglibs-standard-java or glassfish-javaee or libtaglibs-standard -->
-      <file name="../i2p-${Extended.Version}/apps/susidns/src/lib/standard.jar"/>
-      <!-- Anything added above, add in debian-release-tarball also -->
-    </delete>
-    <tar longfile="gnu" destfile="../${debian.tarball.name}" compression="bzip2">
-      <tarfileset dir="../i2p-${Extended.Version}" prefix="/i2p-${Extended.Version}">
-        <include name="**/**"/>
-        <exclude name="distro/debian/**"/>
-        <exclude name="**/*.sh"/>
-        <!-- Anything added above, add in debian-release-tarball also -->
-      </tarfileset>
-      <tarfileset dir="../i2p-${Extended.Version}" prefix="/i2p-${Extended.Version}" filemode="755">
-        <exclude name="distro/debian/**"/>
-        <include name="**/*.sh"/>
-      </tarfileset>
-    </tar>
-  </target>
 
-  <!-- buster, sid, bionic+ -->
-  <!-- same as debian-tarball but with a release tar.bz2 file name and tar prefix -->
-  <target name="debian-release-tarball" depends="getExtendedVersion, failIfNoVCS, debcheckpatch">
-    <property name="debian.tarball.name" value="i2p_${release.number}.orig.tar.bz2"/>
-    <property name="checkoutDir" value="../i2p-${Extended.Version}"/>
-    <ant target="checkoutFromVCS"/>
-    <delete includeemptydirs="true" quiet="false" failonerror="false">
-      <fileset dir="../i2p-${Extended.Version}/distro/debian-alt/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/" includes="*.xml"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/c/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/doc/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/lib/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/resources" includes="deletelist.txt install_* geoipv6-extras.csv makegeoip* po4a.config uninstall_* *.bat net.i2p.router.plist.template"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/resources/Start I2P Router.app/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/resources/portable/"/>
-      <fileset dir="../i2p-${Extended.Version}/installer/resources/small/"/>
-      <fileset dir="../i2p-${Extended.Version}/Slackware"/>
-      <fileset dir="../i2p-${Extended.Version}/.git"/>
-      <fileset dir="../i2p-${Extended.Version}/.idea"/>
-      <fileset dir="../i2p-${Extended.Version}/.tx"/>
-      <fileset dir="../i2p-${Extended.Version}/" includes="Docker*"/>
-      <fileset dir="../i2p-${Extended.Version}/reproducible"/>
-      <fileset dir="../i2p-${Extended.Version}/.github"/>
-      <file name="../i2p-${Extended.Version}/.editorconfig"/>
-      <file name="../i2p-${Extended.Version}/.gitlab-ci.yml"/>
-      <file name="../i2p-${Extended.Version}/.dockerignore"/>
-      <fileset dir="../i2p-${Extended.Version}/docker"/>
-      <fileset dir="../i2p-${Extended.Version}/docs"/>
-      <fileset dir="../i2p-${Extended.Version}/launchers"/>
-      <file name="../i2p-${Extended.Version}/.travis.yml"/>
-      <file name="../i2p-${Extended.Version}/.gitignore"/>
-      <!-- gradle files -->
-      <fileset dir="../i2p-${Extended.Version}/" includes="**/build.gradle"/>
-      <fileset dir="../i2p-${Extended.Version}/gradle"/>
-      <file name="../i2p-${Extended.Version}/gradlew"/>
-      <file name="../i2p-${Extended.Version}/gradlew.bat"/>
-      <file name="../i2p-${Extended.Version}/gradle.properties"/>
-      <file name="../i2p-${Extended.Version}/settings.gradle"/>
-      <fileset dir="../i2p-${Extended.Version}/core/java/src/gnu/gettext"/>
-      <fileset dir="../i2p-${Extended.Version}/core/java/src/gnu/getopt"/>
-      <fileset dir="../i2p-${Extended.Version}/core/java/src/org/json"/>
-      <file name="../i2p-${Extended.Version}/installer/resources/geoip.txt"/>
-      <file name="../i2p-${Extended.Version}/installer/resources/geoipv6.dat.gz"/>
-      <file name="../i2p-${Extended.Version}/installer/resources/GeoLite2-Country.mmdb.gz"/>
-      <fileset dir="../i2p-${Extended.Version}/apps/jetty/jetty-distribution-${jetty.ver}"/>
-      <fileset dir="../i2p-${Extended.Version}/apps/jetty/apache-tomcat-${tomcat.ver}"/>
-      <file name="../i2p-${Extended.Version}/apps/susidns/src/lib/jstl.jar"/>
-      <file name="../i2p-${Extended.Version}/apps/susidns/src/lib/standard.jar"/>
-      <!-- Anything added above, add in debian-tarball also -->
-    </delete>
-    <tar longfile="gnu" destfile="../${debian.tarball.name}" compression="bzip2">
-      <tarfileset dir="../i2p-${Extended.Version}" prefix="/i2p-${release.number}">
-        <include name="**/**"/>
-        <exclude name="distro/debian/**"/>
-        <exclude name="**/*.sh"/>
-        <!-- Anything added above, add in debian-tarball also -->
-      </tarfileset>
-      <tarfileset dir="../i2p-${Extended.Version}" prefix="/i2p-${release.number}" filemode="755">
-        <exclude name="distro/debian/**"/>
-        <include name="**/*.sh"/>
-      </tarfileset>
-    </tar>
-  </target>
 
-  <target name="debian-patch" depends="getExtendedVersion">
-    <exec executable="quilt" failonerror="true">
-      <arg value="-a"/>
-      <arg value="push"/>
-    </exec>
-    <echo message="===================="/>
-  </target>
-  <target name="debian-unpatch" depends="buildProperties">
-    <exec executable="quilt" failonerror="false">
-      <arg value="-a"/>
-      <arg value="pop"/>
-    </exec>
-  </target>
-
-  <target name="debianrepo" depends="debian">
-    <exec dir="debian" executable="./makerepo.sh" failonerror="true"/>
-  </target>
 
   <target name="updateTorBlocklist">
     <echo message="Updating Tor blocklist..."/>

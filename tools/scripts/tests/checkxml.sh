@@ -77,13 +77,13 @@ check "" \
   ./installer/lib/izpack/5/install5.xml \
   ./installer/lib/izpack/5/customicons.xml \
   ./installer/lib/izpack/5/i2pinstaller.xml \
-  ./installer/lib/izpack/resources/CustomLangPack.xml_eng \
+  ./installer/lib/izpack/resources/CustomLangPack.xml \
   ./installer/lib/izpack/resources/shortcutSpec.xml \
   ./installer/lib/izpack/5/patches/resources/installer/ind.xml \
   ./installer/lib/izpack/5/patches/resources/installer/por.xml \
   ./installer/lib/izpack/5/patches/resources/installer/zho.xml \
   ./installer/resources/eepsite/jetty-ssl.xml \
-  ./installer/resources/eepsite/contexts/cgi-context.xml \
+  ./installer/resources/eepsite/contexts/cgi-context.xml.disabled \
   ./installer/resources/eepsite/contexts/base-context.xml \
   ./installer/resources/eepsite/jetty-rewrite.xml \
   ./installer/resources/eepsite/etc/webdefault.xml \

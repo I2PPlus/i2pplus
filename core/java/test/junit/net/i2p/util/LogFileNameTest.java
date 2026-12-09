@@ -66,8 +66,8 @@ public class LogFileNameTest {
 
     /**
      * An absolute pattern names its own directory and is left alone - the Debian
-     * and Slackware packaging points the logs at {@code /var/log/i2p}, and that has
-     * to keep working.
+     * package points the logs at {@code /var/log/i2p}, and that has to keep
+     * working.
      */
     @Test
     public void absolutePatternKeepsItsDirectory() {

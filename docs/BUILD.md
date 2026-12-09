@@ -198,7 +198,7 @@ Still Ant-only: the heavy `updater*With*` / `signed-updater*` variant family
 (javadoc, GeoIP, ASN, jbigi, Jetty and Tomcat payloads beyond the plain and
 compact updaters), `jpackage-win`, the native `buildJbigi*` compiles (Gradle
 jars the vendored natives as `jbigi`), the `javadoc*` / `jsdoc*` / `devdocs*`
-documentation targets, and the `debian*` / `slackpkg` helpers.
+documentation targets.
 `tools/gradle/README.md` keeps the full task inventory, the properties each task
 takes, and the list of deliberate deviations from ant.
 

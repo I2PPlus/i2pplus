@@ -107,5 +107,5 @@ manual work is version bumps, testing, and updating the download site.
 - [ ] Publish the release announcement to the news feed (news.su3)
 - [ ] Verify the Docker image built on ghcr.io/i2pplus/i2pplus (built on master
     push by .github/workflows/docker.yml)
-- [ ] Optional: `ant buildAppImage` for the AppImage; Debian packages per
-    distro/debian-alt/doc/ (launchpad.txt, debian-build.txt)
+- [ ] Optional: `ant buildAppImage` for the AppImage; `ant buildDeb` for the
+    self-contained Debian package

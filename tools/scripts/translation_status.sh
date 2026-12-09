@@ -69,8 +69,8 @@ for po_dir, files in groups.items():
     names = [os.path.basename(f) for f in files]
     if "messages_en.po" not in names:
         # Nothing to diff against. Comparing against an empty set would mark
-        # every file 100% extra; the distro/ and man/ catalogs ship without a
-        # template, so just say they were not diffed.
+        # every file 100% extra; the installer and man-page catalogs ship
+        # without a template, so just say they were not diffed.
         print()
         print("msgid diff in '%s':" % po_dir)
         print("=================================================================")

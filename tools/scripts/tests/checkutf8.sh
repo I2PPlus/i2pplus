@@ -50,7 +50,6 @@ DIRS="
   apps/susidns/src/jsp
   apps/susimail/locale
   apps/desktopgui/locale
-  distro/debian/po
   installer/resources/console/proxy
   installer/resources/console/readme
   installer/resources/eepsite/docroot/help

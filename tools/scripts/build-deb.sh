@@ -254,7 +254,6 @@ cd "$BASEDIR"
 rm -rf "$BUILD_DIR" "$TMP_DEB"
 rm -rf debian .pc history.txt
 rm -rf core/c/jbigi/*.o core/c/jbigi/*.so core/c/jcpuid/*.o core/c/jcpuid/*.so
-rm -rf distro/debian/.debhelper distro/debian/files distro/debian/libjbigi-jni
 
 # Restore original source
 echo "Restoring original source..."

@@ -634,9 +634,9 @@ def collect_property_keys(root, docs):
     return keys
 
 
-# Files that run the build from outside: the Debian rules write keys into
-# override.properties, docker/ and the CI jobs pass -D switches.
-OUTSIDE_BUILD_FILES = re.compile(r'^(distro/|docker/|\.github/|tools/scripts/)')
+# Files that run the build from outside: docker/ and the CI jobs pass -D
+# switches, and the packaging scripts under tools/scripts/ do the same.
+OUTSIDE_BUILD_FILES = re.compile(r'^(docker/|\.github/|tools/scripts/)')
 OUTSIDE_KEY = re.compile(r'(?:-D|\A\s*)([A-Za-z][A-Za-z0-9_.-]*)\s*=')
 
 
@@ -1698,9 +1698,9 @@ def rules():
 
 def is_context_file(path):
     """A file that says how the build is run, without being one: docs, CI jobs,
-    the Debian rules, docker, and the scripts under tools/."""
+    docker, and the scripts under tools/."""
     return (path.endswith(('.md', '.sh', '.yml', '.yaml', '.mk', '.bat', '.txt')) or
-            path.startswith(('distro/', 'docker/', '.github/')))
+            path.startswith(('docker/', '.github/')))
 
 
 def build_corpus(root, only=None):
