@@ -1944,6 +1944,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int atMax = 0;
         int pinned = 0;
         int total = 0;
+        int blind = 0;
+        int defaultOutside = 0;
         String longestName = null;
         int longestCycles = 0;
         for (TunableParam param : _params) {
@@ -1956,6 +1958,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 continue;
             pinned++;
             if (bp.getPinnedBound() < 0) { atMin++; } else { atMax++; }
+            if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
+                blind++;
+            if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max))
+                defaultOutside++;
             if (cycles > longestCycles) {
                 longestCycles = cycles;
                 longestName = param.getName();
@@ -1975,6 +1981,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         if (_log.shouldWarn()) {
             _log.warn("Parameters pinned at a range bound -> " + pinned + " of " + total +
                       "\n* At minimum: " + atMin + " params * At maximum: " + atMax + " params" +
+                      (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
+                      (defaultOutside > 0 ?
+                       "\n* Factory default outside the range: " + defaultOutside + " params" : "") +
                       "\n* Most pinned: " + longestName +
                       " (" + longestCycles + " of " + PINNED_WINDOW_CYCLES + " cycles)");
         }
@@ -2007,8 +2016,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * The pinned parameters by name, one DEBUG row, so a tally of 92 can be read
      * without opening autotune.config.
+     * <p>Each name carries why the Tuner thinks it is pinned, because the three
+     * reasons get opposite fixes: a parameter that never read its signal needs
+     * the signal fixed, one whose factory default falls outside its range needs
+     * the range widened, and one with neither marker is a ladder the range really
+     * is holding - the only kind a range change answers.
      *
-     * @return the names with the bound each is held at, capped at a screenful
+     * @return the names with the bound each is held at and the reason, capped at a
+     *         screenful
      */
     private String listPinnedParams() {
         StringBuilder buf = new StringBuilder(512);
@@ -2027,6 +2042,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (buf.length() > 0)
                 buf.append(" * ");
             buf.append(param.getName()).append(bp.getPinnedBound() < 0 ? " at minimum" : " at maximum");
+            if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
+                buf.append(" no signal");
+            else if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max))
+                buf.append(" default out of range");
         }
         if (pinned > shown)
             buf.append(" * Remaining params: ").append(pinned - shown);
@@ -4366,6 +4385,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         static int revertTarget(int factoryDefault, int min, int max) {
             return Math.max(min, Math.min(max, factoryDefault));
+        }
+
+        /**
+         * Pure decision: is a parameter pinned with nothing to tune on?
+         * <p>A pin is only a tuning result if the parameter was reading something.
+         * A parameter whose signal never produced a number is held by the NaN
+         * check in {@link #update()}, not by its measurement, and widening its
+         * range would change nothing. A parameter with no signal name of its own -
+         * one driven by CPU load, say - is not in that group: it is not trying to
+         * read anything.
+         *
+         * @param statName the signal the parameter is tuned on, null when it has
+         *                 none
+         * @param evidenceCycles cycles in which that signal produced a number
+         * @return true when the parameter has a signal and has never read it
+         * @since 0.9.72+
+         */
+        static boolean pinnedWithoutSignal(String statName, int evidenceCycles) {
+            return statName != null && !statName.isEmpty() && evidenceCycles == 0;
         }
 
         /**

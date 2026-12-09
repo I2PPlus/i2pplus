@@ -228,4 +228,32 @@ public class TunerPinnedParamTest {
         assertTrue(Tuner.PINNED_REPORT_CYCLES < Tuner.PINNED_WINDOW_CYCLES);
         assertEquals(Long.SIZE, Tuner.PINNED_WINDOW_CYCLES);
     }
+
+    /**
+     * A parameter with a signal that has never produced a number is pinned by the
+     * missing signal, not by its range, and the row has to say so - widening the
+     * range of such a parameter changes nothing.
+     */
+    @Test
+    public void aPinWithNoSignalReadIsAttributedToTheSignal() {
+        assertTrue(Tuner.BaseParam.pinnedWithoutSignal("jobQueue.loadRecoveryTime", 0));
+    }
+
+    /** A parameter that did read its signal is pinned by its range. */
+    @Test
+    public void aPinWithEvidenceIsAttributedToTheRange() {
+        assertFalse(Tuner.BaseParam.pinnedWithoutSignal("stream.rtt", 1));
+        assertTrue(Tuner.BaseParam.pinnedWithoutSignal("stream.rtt", 0));
+    }
+
+    /**
+     * A parameter with no signal of its own - one sized by CPU load or memory - is
+     * not blind. It is not trying to read anything, and counting it as blind would
+     * bury the parameters whose signal is actually missing.
+     */
+    @Test
+    public void aParameterWithNoSignalIsNotBlind() {
+        assertFalse(Tuner.BaseParam.pinnedWithoutSignal(null, 0));
+        assertFalse(Tuner.BaseParam.pinnedWithoutSignal("", 0));
+    }
 }
