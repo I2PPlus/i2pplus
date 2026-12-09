@@ -160,14 +160,37 @@ class ConnectionHandler {
      */
     static final int MAX_ACCEPT_WORKERS = 16;
     /**
+     * Property naming how long a blocked {@link #accept} waits for one result
+     * before it re-checks whether the handler is still active, ms.
+     *
+     * @since 0.9.72+
+     */
+    static final String PROP_ACCEPT_POLL_INTERVAL = "i2p.streaming.acceptPollInterval";
+
+    /**
+     * Default for {@link #PROP_ACCEPT_POLL_INTERVAL} (ms). One wakeup a second per
+     * waiting thread is nothing next to an accept timeout measured in tens of
+     * seconds.
+     *
+     * @since 0.9.72+
+     */
+    static final long ACCEPT_POLL_INTERVAL_DEFAULT = 1000;
+
+    /**
      * How long a blocked {@link #accept} waits for one result before it re-checks
      * whether the handler is still active (ms). Nothing is offered to the result
      * queue when the handler stops, so an untimed wait would sleep straight
      * through the shutdown and the caller would never learn the socket closed.
-     * One wakeup a second per waiting thread is nothing next to an accept
-     * timeout measured in tens of seconds.
+     * <p>A property rather than a constant because the interval is also the
+     * latency at which a caller learns its listening period ended, and a test that
+     * asserts that wakeup should not have to spend a second per case to see it.
+     *
+     * @return the interval, at least 1ms so a poll is never untimed
+     * @since 0.9.72+
      */
-    private static final long ACCEPT_POLL_INTERVAL = 1000;
+    long acceptPollIntervalMs() {
+        return Math.max(1, _context.getProperty(PROP_ACCEPT_POLL_INTERVAL, ACCEPT_POLL_INTERVAL_DEFAULT));
+    }
 
     /**
      * This is both SYNs and subsequent packets, and with an initial window size of 12,
@@ -802,7 +825,7 @@ class ConnectionHandler {
      * Whether this handler is actively accepting new connections.
      * Setting it to false offers a poison packet to each accept worker so they
      * leave their SYN-queue waits; a caller blocked in {@link #accept} is woken
-     * by that method's own bounded poll, within {@link #ACCEPT_POLL_INTERVAL}.
+     * by that method's own bounded poll, within {@link #acceptPollIntervalMs()}.
      * <p>Setting it to true marks the handler active before the worker pool is
      * started, not after: a worker tests this flag as the first thing it does, so
      * a worker started while the handler still reads inactive ends itself before
@@ -1276,6 +1299,9 @@ class ConnectionHandler {
             return handlerInactive(state);
 
         long expiration = timeoutMs > 0 ? timeoutMs + _context.clock().now() : 0;
+        // Read once: the interval is a setting, and re-reading it per wakeup would
+        // let a mid-accept change alter how long this accept has already waited.
+        long pollMs = acceptPollIntervalMs();
         while (true) {
             if (timeoutMs > 0 && expiration < _context.clock().now()) {
                 throw new SocketTimeoutException("accept() timed out");
@@ -1285,9 +1311,9 @@ class ConnectionHandler {
                 // Never an untimed take(): stopping the handler offers nothing to
                 // this queue, so an untimed wait would sleep through the shutdown
                 // and the caller would never learn the socket closed.
-                long remaining = timeoutMs > 0 ? expiration - _context.clock().now() : ACCEPT_POLL_INTERVAL;
+                long remaining = timeoutMs > 0 ? expiration - _context.clock().now() : pollMs;
                 if (remaining < 1) break;
-                con = _resultQueue.poll(Math.min(remaining, ACCEPT_POLL_INTERVAL), TimeUnit.MILLISECONDS);
+                con = _resultQueue.poll(Math.min(remaining, pollMs), TimeUnit.MILLISECONDS);
             } catch (InterruptedException ie) {
                 Thread.currentThread().interrupt();
                 ConnectException ce = new ConnectException("Interrupted accept()");

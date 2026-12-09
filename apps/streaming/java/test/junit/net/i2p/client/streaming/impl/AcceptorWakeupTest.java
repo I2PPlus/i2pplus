@@ -40,8 +40,15 @@ public class AcceptorWakeupTest {
     /** How long to wait for a parked accept() to come back. */
     private static final int WAKEUP_LIMIT = 5000;
 
+    /**
+     * How long an accept thread is given to reach its park. It is a ceiling on a
+     * thread start, not a wait for a timer, so it is generous and normally costs
+     * a few milliseconds.
+     */
+    private static final int PARK_LIMIT_MS = 2000;
+
     /** How long one unaccepted connection's close takes in the slow-close case. */
-    private static final int SLOW_CLOSE_MS = 300;
+    private static final int SLOW_CLOSE_MS = 150;
 
     /** How many of those slow closes that case queues. */
     private static final int SLOW_CLOSE_COUNT = 3;
@@ -52,6 +59,19 @@ public class AcceptorWakeupTest {
      */
     private static final String PROP_WORKERS = "i2p.streaming.acceptWorkerThreads";
 
+    /**
+     * Property naming how long a blocked {@code accept()} re-checks the handler.
+     * Shortened for this class: at the production 1,000ms most of the class's
+     * wall-clock is the interval expiring, not the behaviour under test.
+     */
+    private static final String PROP_POLL = "i2p.streaming.acceptPollInterval";
+
+    /** The re-check interval this class runs at, ms. */
+    private static final String POLL_MS = "20";
+
+    /** How long to wait for several poll intervals to pass, ms. */
+    private static final int SEVERAL_POLLS_MS = 200;
+
     /** Owns the handler under test. */
     private ConnectionManager _manager;
 
@@ -60,6 +80,9 @@ public class AcceptorWakeupTest {
 
     /** What the worker-count property said before this test changed it. */
     private String _savedWorkers;
+
+    /** What the accept re-check interval said before this test changed it. */
+    private String _savedPoll;
 
     /**
      * Builds a manager and its accept side over a mocked session, with no accept
@@ -75,6 +98,8 @@ public class AcceptorWakeupTest {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
         _savedWorkers = System.getProperty(PROP_WORKERS);
         System.setProperty(PROP_WORKERS, "0");
+        _savedPoll = System.getProperty(PROP_POLL);
+        System.setProperty(PROP_POLL, POLL_MS);
         _manager = new ConnectionManager(ctx, session,
                                          new ConnectionOptions(), IncomingConnectionFilter.ALLOW);
         _handler = _manager.getConnectionHandler();
@@ -94,6 +119,10 @@ public class AcceptorWakeupTest {
             System.setProperty(PROP_WORKERS, _savedWorkers);
         else
             System.clearProperty(PROP_WORKERS);
+        if (_savedPoll != null)
+            System.setProperty(PROP_POLL, _savedPoll);
+        else
+            System.clearProperty(PROP_POLL);
     }
 
     /**
@@ -108,7 +137,6 @@ public class AcceptorWakeupTest {
         _handler.setActive(true);
         AtomicReference<Throwable> thrown = new AtomicReference<>();
         Thread waiter = parkAccept(0, null, thrown);
-        Thread.sleep(200);
         _handler.setActive(false);
         waiter.join(WAKEUP_LIMIT);
         assertFalse("accept(0) was still parked after the handler stopped", waiter.isAlive());
@@ -127,7 +155,6 @@ public class AcceptorWakeupTest {
         _handler.setActive(true);
         AtomicReference<Throwable> thrown = new AtomicReference<>();
         Thread waiter = parkAccept(0, null, thrown);
-        Thread.sleep(200);
         _handler.setRestartPending();
         waiter.join(WAKEUP_LIMIT);
         assertFalse("accept(0) was still parked after the restart was flagged", waiter.isAlive());
@@ -148,8 +175,11 @@ public class AcceptorWakeupTest {
         AtomicReference<Throwable> thrown = new AtomicReference<>();
         AtomicReference<Connection> got = new AtomicReference<>();
         Thread waiter = parkAccept(0, got, thrown);
-        // longer than the poll interval, so a poll that gave up early would show
-        Thread.sleep(2500);
+        // Several poll intervals, so a poll that gave up after its first wakeup
+        // would show. Derived from the interval this class sets, not a fixed 2.5s.
+        assertTrue("the wait must span several poll intervals",
+                   SEVERAL_POLLS_MS >= 5 * Integer.parseInt(POLL_MS));
+        Thread.sleep(SEVERAL_POLLS_MS);
         assertTrue("accept(0) returned on its own: " + got.get() + ' ' + thrown.get(),
                    waiter.isAlive());
         Connection con = mock(Connection.class);
@@ -210,7 +240,6 @@ public class AcceptorWakeupTest {
         _handler.setActive(true);
         AtomicReference<Throwable> thrown = new AtomicReference<>();
         Thread waiter = parkAccept(0, null, thrown);
-        Thread.sleep(200);
         _handler.setRestartPending();
         _handler.setActive(true);
         waiter.join(WAKEUP_LIMIT);
@@ -232,7 +261,6 @@ public class AcceptorWakeupTest {
         _handler.setActive(true);
         AtomicReference<Throwable> thrown = new AtomicReference<>();
         Thread waiter = parkAccept(0, null, thrown);
-        Thread.sleep(200);
         _handler.setActive(false);
         _handler.setActive(true);
         waiter.join(WAKEUP_LIMIT);
@@ -272,9 +300,8 @@ public class AcceptorWakeupTest {
         _handler.setActive(true);
         AtomicReference<Throwable> thrown = new AtomicReference<>();
         Thread waiter = parkAccept(0, null, thrown);
-        // inside the poll interval the waiter is parked in, so the SYN below is
-        // already queued by the time it wakes
-        Thread.sleep(200);
+        // parkAccept() has already waited for the waiter to be parked in the poll
+        // interval, so the SYN below is queued before it wakes
         _handler.setActive(false);
         _handler.setActive(true);
         Packet syn = mock(Packet.class);
@@ -387,7 +414,31 @@ public class AcceptorWakeupTest {
         }, "accept-waiter");
         t.setDaemon(true);
         t.start();
+        awaitParked(t);
         return t;
+    }
+
+    /**
+     * Waits until the accept thread has actually reached its park, instead of
+     * guessing how long that takes.
+     * <p>A fixed sleep here is a race: the class timed out in CI with a 200ms
+     * sleep, because on a loaded machine the sleep expired before the thread had
+     * entered {@code accept()}, and the test then waited out its whole join for a
+     * wakeup that had already been missed.
+     *
+     * @param t the thread that is about to park
+     */
+    private static void awaitParked(Thread t) {
+        long deadline = System.currentTimeMillis() + PARK_LIMIT_MS;
+        while (System.currentTimeMillis() < deadline) {
+            Thread.State state = t.getState();
+            if (state == Thread.State.WAITING || state == Thread.State.TIMED_WAITING)
+                return;
+            if (state == Thread.State.TERMINATED)
+                break;
+            Thread.yield();
+        }
+        fail("the accept thread never reached its park -> State: " + t.getState());
     }
 
     /**
