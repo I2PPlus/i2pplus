@@ -1,5 +1,8 @@
-# Large static-analysis tools (downloaded at runtime per .gitignore)
+# Large static-analysis tools (downloaded at runtime per .gitignore). None of them is
+# reachable from the image build, which runs build-buildtools, install-buildtools,
+# checkjsps and preppkg-linux-only; sonarqube is only used by the sonarqube-* targets.
 tools/codeql/
+tools/sonarqube/
 tools/jsdoc/
 tools/test/
 tools/checkstyle/
@@ -16,5 +19,15 @@ build/
 .opencode/
 wip/
 
+# The data and torrents directories docker-compose mounts, created under the repository
+# on first run - a running router's data directory is gigabytes and none of it belongs in
+# the build context.
+docker/run/
+
 # Not needed for Docker build
 gradle/
+
+# .git is deliberately not ignored: buildProperties depends on getGitRev, which fails
+# unless it reads a revision from the repository, and that revision is what the image's
+# jars report as the build. tools/build/ is not ignored either - the build runs with
+# -logger net.i2p.router.build.ConciseLogger, which is a tracked source file under it.
