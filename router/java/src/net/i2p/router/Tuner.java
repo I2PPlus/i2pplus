@@ -1533,6 +1533,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // handler swallows it and the param silently never tunes.
         _context.statManager().createRequiredRateStat(PARAM_UPDATE_FAILED_STAT,
             "Tunable params whose update threw during a tuning cycle", "Tuner", cpuRates);
+        // How many params are held at one end of their range. Written every slow
+        // cycle since it was added, and never created: StatManager drops an unknown
+        // name with only a DEBUG line, so the one number that says how much of the
+        // Tuner has stopped optimizing recorded nothing while looking like a working
+        // counter. Read at the hour and the day as well as the minute - a slow cycle
+        // is 15 minutes, so a minute bucket is usually empty and its average is one
+        // cycle's accident.
+        _context.statManager().createRequiredRateStat(PARAM_PINNED_STAT,
+            "Tunable params held at one end of their range", "Tuner",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
     }
 
     /**

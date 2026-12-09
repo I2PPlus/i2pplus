@@ -284,7 +284,8 @@ public class NTCPTransport extends TransportImpl {
         stats.createRequiredRateStat("ntcp.connectSuccessful", "Successful connection attempts to NTCP peer", "Transport [NTCP]", RATES);
         stats.createRateStat("ntcp.corruptI2NPIME", "Corrupt NTCP messages decrypted (IME)", "Transport [NTCP]", RATES);
         stats.createRateStat("ntcp.corruptSkew", "Corrupt clock skews received from NTCP peer", "Transport [NTCP]", RATES);
-        stats.createRequiredRateStat("ntcp.failsafeCloses", "Idle connection to peer closed (failsafe)", "Transport [NTCP]", RATES);
+        stats.createRequiredRateStat(EventPumper.STAT_FAILSAFE_CLOSES, "Idle connection to peer closed (failsafe)", "Transport [NTCP]", RATES);
+        stats.createRateStat(EventPumper.STAT_FAILSAFE_CLOSES_OUR_HOP, "Idle connection closed (failsafe) - peer carries one of our tunnels", "Transport [NTCP]", RATES);
         stats.createRateStat("ntcp.failsafeInvalid", "Connection to peer closed (JVM bug workaround)", "Transport [NTCP]", RATES);
         stats.createRateStat("ntcp.failsafeThrottle", "Delay event pumper", "Transport [NTCP]", RATES);
         stats.createRateStat("ntcp.failsafeWrites", "Extra nio writes added to peer (failsafe)", "Transport [NTCP]", RATES);

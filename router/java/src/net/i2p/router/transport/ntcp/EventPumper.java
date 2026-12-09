@@ -34,10 +34,12 @@ import net.i2p.data.router.RouterIdentity;
 import net.i2p.router.CommSystemFacade.Status;
 import net.i2p.router.RouterContext;
 import net.i2p.router.transport.FIFOBandwidthLimiter;
+import net.i2p.router.tunnel.pool.TunnelPoolManager;
 import net.i2p.router.BanLogger;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
+import net.i2p.stat.StatManager;
 import net.i2p.util.Addresses;
 import net.i2p.util.ConcurrentHashSet;
 import net.i2p.util.I2PThread;
@@ -194,6 +196,21 @@ class EventPumper implements Runnable {
     private static volatile long _currentDelay = _selectorLoopDelay;
     /** Blocked-IP statistics are logged every 43 minutes. */
     private static final long BLOCKED_IP_FREQ = 43 * 60 * 1000L;
+    /**
+     * Every idle connection the failsafe pass closed, whatever the peer was for us.
+     * Registered by {@link NTCPTransport#registerStats}.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_FAILSAFE_CLOSES = "ntcp.failsafeCloses";
+    /**
+     * The share of those closes that ended the session to a peer carrying one of our
+     * own tunnels - the closes that take a tunnel with them. Registered by
+     * {@link NTCPTransport#registerStats}.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_FAILSAFE_CLOSES_OUR_HOP = "ntcp.failsafeClosesOurHop";
     /** Tunnel test now disabled, but this should be long enough to allow an active tunnel to get started. */
     private static final long MIN_EXPIRE_IDLE_TIME = 120 * 1000L;
     /** Longest a connection may stay idle before being closed. */
@@ -672,11 +689,17 @@ class EventPumper implements Runnable {
             Set<SelectionKey> all = _selector.keys();
             int failsafeWrites = 0;
             int failsafeCloses = 0;
+            int failsafeClosesOurHops = 0;
             int failsafeInvalid = 0;
             boolean haveCap = _transport.haveCapacity(33);
             adjustExpireIdleWriteTime(haveCap);
 
             long now = System.currentTimeMillis();
+            // The tier split reads the pools' hop set, and the context only hands out
+            // the tunnel manager as its interface, so resolve it once per pass rather
+            // than once per close.
+            TunnelPoolManager pools = _context.tunnelManager() instanceof TunnelPoolManager ?
+                                      (TunnelPoolManager) _context.tunnelManager() : null;
             for (SelectionKey key : all) {
                 try {
                     Object att = key.attachment();
@@ -705,20 +728,51 @@ class EventPumper implements Runnable {
                         // decides which side is at fault.
                         RouterIdentity closedPeer = con.getRemotePeer();
                         if (closedPeer != null) {
-                            _transport.noteFailsafeClose(closedPeer.calculateHash(), now);
+                            Hash closedHash = closedPeer.calculateHash();
+                            _transport.noteFailsafeClose(closedHash, now);
+                            // The tier split. A close that ends the session to a peer
+                            // carrying one of our tunnels takes the tunnel with it -
+                            // the pool can neither use that tunnel nor put the session
+                            // back, only wait it out and pay for a replacement build -
+                            // and the flat total cannot tell that case from closing an
+                            // idle connection to a peer we have no tunnels through.
+                            if (pools != null && pools.isOurTunnelHop(closedHash))
+                                failsafeClosesOurHops++;
                         }
                     }
                 } catch (CancelledKeyException ignored) { /* ignored */ }
             }
             if (failsafeWrites > 0)
                 _context.statManager().addRateData("ntcp.failsafeWrites", failsafeWrites);
-            if (failsafeCloses > 0)
-                _context.statManager().addRateData("ntcp.failsafeCloses", failsafeCloses);
+            recordFailsafeCloses(_context.statManager(), failsafeCloses, failsafeClosesOurHops);
             if (failsafeInvalid > 0)
                 _context.statManager().addRateData("ntcp.failsafeInvalid", failsafeInvalid);
         } catch (ClosedSelectorException ignored) { /* ignored */ }
         long elapsed = (System.nanoTime() - startTime) / 1_000_000;
         _context.statManager().addRateData("ntcp.failsafeIterationTime", elapsed);
+    }
+
+    /**
+     * Records one failsafe pass's idle closes: the total, and the share of them that
+     * ended the session to a peer carrying one of our own tunnels.
+     * <p>The tier split is the part that was missing. {@code ntcp.failsafeCloses}
+     * counted every idle close the same way, so a router closing 40 idle connections
+     * looked the same whether those closes took 40 tunnels with them or none, and the
+     * pool's "why did this hop stop working" question had no answer beside the close.
+     * A close to a peer we hold no tunnel through is ordinary housekeeping; a close to
+     * a hop costs a replacement build, and the two rates move for different reasons.
+     *
+     * @param stats where to record the two counters
+     * @param total closes this pass made, 0 or more
+     * @param ourHopCloses how many of those were to a peer carrying one of our
+     *                     tunnels, at most {@code total}
+     * @since 0.9.72+
+     */
+    static void recordFailsafeCloses(StatManager stats, int total, int ourHopCloses) {
+        if (total > 0)
+            stats.addRateData(STAT_FAILSAFE_CLOSES, total);
+        if (ourHopCloses > 0)
+            stats.addRateData(STAT_FAILSAFE_CLOSES_OUR_HOP, ourHopCloses);
     }
 
     /**

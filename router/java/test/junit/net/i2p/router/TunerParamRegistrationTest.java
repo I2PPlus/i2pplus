@@ -9,6 +9,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import net.i2p.stat.StatManager;
+
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -66,6 +68,9 @@ public class TunerParamRegistrationTest {
     /** The tuner under test, built once against an isolated context. */
     private static Tuner _tuner;
 
+    /** The stat manager the tuner above registered its own counters into. */
+    private static StatManager _stats;
+
     /**
      * Builds the tuner. A tuner needs a context to read its parameters' runtime
      * values, so without one every case here is skipped rather than passed.
@@ -74,6 +79,7 @@ public class TunerParamRegistrationTest {
     public static void setUp() {
         RouterContext ctx = RouterTestHelper.newContext();
         Assume.assumeTrue("No RouterContext available", ctx != null);
+        _stats = ctx.statManager();
         try {
             _tuner = new Tuner(ctx);
         } catch (RuntimeException re) {
@@ -253,5 +259,24 @@ public class TunerParamRegistrationTest {
         assertNotNull("test window floor parameter missing", floor);
         assertEquals("the floor must track the rounds it decides the fate of",
                      LATE_REPLY_STAT, floor.observedStat);
+    }
+
+    /**
+     * The Tuner's own counters must be created, not only written.
+     * <p>{@code StatManager.addRateData()} looks the name up and, finding
+     * nothing, emits a DEBUG line and returns - so a counter written without
+     * its registration reports nothing while looking like a working one.
+     * {@code tuner.paramPinned} was written every slow cycle for a release
+     * and recorded nothing, which is how a router with 76 of 145 parameters
+     * parked at a range bound looked like a Tuner with nothing to report.
+     */
+    @Test
+    public void everyTunerCounterIsRegistered() {
+        String pinned = Tuner.PARAM_PINNED_STAT;
+        String failed = Tuner.PARAM_UPDATE_FAILED_STAT;
+        assertNotNull(pinned + " is written but never created",
+                      _stats.getRate(pinned));
+        assertNotNull(failed + " is written but never created",
+                      _stats.getRate(failed));
     }
 }

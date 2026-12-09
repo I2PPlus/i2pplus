@@ -8,6 +8,8 @@ package net.i2p.router.transport;
  */
 
 import net.i2p.data.Hash;
+import net.i2p.data.i2np.ShortTunnelBuildMessage;
+import net.i2p.data.i2np.TunnelBuildMessage;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.MessageSelector;
 import net.i2p.router.OutNetMessage;
@@ -41,6 +43,67 @@ class GetBidsJob {
      * Registered by {@link TransportManager}, like the failure counters.
      */
     static final String STAT_BID_ACCEPTED = "transport.bidAccepted";
+
+    /**
+     * Stat name for one of our own tunnel build requests that a transport took off
+     * the queue, valued at how long the request waited for that bid.
+     * <p>The build path counts what it dispatches and what it never hears back about,
+     * and the transport's own {@code bidAccepted} covers every message in the router,
+     * so nothing said whether a particular build request ever left. A build that
+     * expires with its first hop blamed for silence looks identical to one whose
+     * request sat in the outbound queue for five seconds and was written at the very
+     * end of its budget. Registered by {@code BuildExecutor}, the class that owns the
+     * other {@code tunnel.buildDispatch*} counters.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_BUILD_DISPATCH_ACCEPTED = "tunnel.buildDispatchTransportAccepted";
+
+    /**
+     * Stat name for one of our own tunnel build requests that was dropped before any
+     * transport wrote it - no target, banlisted, expired in the queue, or no transport
+     * bid. Valued at the request's age when it was dropped.
+     * <p>These builds are counted as expirations and blamed on a silent hop, and the
+     * hop never received a byte. Registered by {@code BuildExecutor}, like the
+     * accepted counter.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_BUILD_DISPATCH_REFUSED = "tunnel.buildDispatchTransportRefused";
+
+    /**
+     * Pure decision: is this I2NP message type one of the two build request forms
+     * this router sends?
+     *
+     * @param typeId the I2NP message type id, from
+     *               {@link OutNetMessage#getMessageTypeId()}
+     * @return true for a long (21) or short (25) tunnel build request
+     * @since 0.9.72+
+     */
+    static boolean isBuildRequest(int typeId) {
+        return typeId == TunnelBuildMessage.MESSAGE_TYPE ||
+               typeId == ShortTunnelBuildMessage.MESSAGE_TYPE;
+    }
+
+    /**
+     * Records the transport half of one of our build dispatches: whether a transport
+     * took the request or it was dropped on the way there.
+     * <p>Every other message in the router is ignored - the build pools are the only
+     * consumer of this split, and counting all messages would duplicate
+     * {@link #STAT_BID_ACCEPTED}.
+     *
+     * @param context the router context whose stat manager records the counter
+     * @param msg the outbound message being dispatched or dropped
+     * @param accepted true when a transport took the message
+     * @since 0.9.72+
+     */
+    static void noteBuildDispatch(RouterContext context, OutNetMessage msg, boolean accepted) {
+        if (!isBuildRequest(msg.getMessageTypeId()))
+            return;
+        context.statManager().addRateData(accepted ? STAT_BUILD_DISPATCH_ACCEPTED
+                                                   : STAT_BUILD_DISPATCH_REFUSED,
+                                         msg.getLifetime());
+    }
 
     /**
      * Constructor. Bid collection is driven entirely by the static {@link #getBids}
@@ -127,6 +190,7 @@ class GetBidsJob {
             // The bid's cost is the latency the transport quoted for reaching the
             // peer, which is what the bid ranking chose it on.
             context.statManager().addRateData(STAT_BID_ACCEPTED, bid.getLatencyMs());
+            noteBuildDispatch(context, msg, true);
             if (log.shouldDebug())
                 log.debug("[" + bid.getTransport().getStyle() + "] Bid accepted" +
                           " -> Handing the message to the transport" +
@@ -141,6 +205,7 @@ class GetBidsJob {
      * @param msg the outbound message being dropped; it is unregistered from the message registry
      */
     static void fail(RouterContext context, OutNetMessage msg) {
+        noteBuildDispatch(context, msg, false);
         if (msg.getOnFailedSendJob() != null) {
             context.jobQueue().addJob(msg.getOnFailedSendJob());
         }

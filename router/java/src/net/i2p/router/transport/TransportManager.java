@@ -243,6 +243,15 @@ public class TransportManager implements TransportEventListener {
         stats.createRequiredRateStat("transport.bidFailAllTransports", "Failed to bid on message (failed on all transports)", "Transport", RATES);
         stats.createRequiredRateStat(GetBidsJob.STAT_BID_FAIL_NULL_TARGET, "Failed to bid on message (no target on the message)", "Transport", RATES);
         stats.createRequiredRateStat("transport.dispatchExpired", "Messages dropped after exceeding max dispatch age", "Transport", RATES);
+        // The build-request halves of this path, counted only for our own tunnel
+        // build requests and grouped with the pool's dispatch counters rather than
+        // here: the pools are what read them, and a build that expires with its first
+        // hop blamed for silence is a different finding depending on which of these
+        // two rows its request landed in.
+        stats.createRateStat(GetBidsJob.STAT_BUILD_DISPATCH_ACCEPTED,
+                             "Build requests a transport took (age at dispatch, ms)", "Tunnels", RATES);
+        stats.createRateStat(GetBidsJob.STAT_BUILD_DISPATCH_REFUSED,
+                             "Build requests dropped before any transport wrote them (age, ms)", "Tunnels", RATES);
     }
 
     /**
