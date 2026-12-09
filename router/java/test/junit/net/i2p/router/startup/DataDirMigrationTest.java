@@ -223,6 +223,13 @@ public class DataDirMigrationTest {
         write("docs/news.xml", "<rss/>");
         write("docs/feed/news/news-abc.xml.gz", "a fetched entry");
         write("docs/feed/blocklist/blocklist.txt", "# 2026-01-01T00:00:00Z");
+        write("i2p.pid", "12345");
+        write("i2p.status", "STARTED");
+        write("i2p.java.status", "STARTED");
+        write("i2p.anchor", "1");
+        write("i2p.command", "restart");
+        write("router.ping", "1234567890");
+        write("routerjvm.pid", "23456");
         File ab = _tmp.newFolder("addressbook");
         write("addressbook/log.txt", "addressbook log line");
         File abConfig = write("addressbook/config.txt", "log=log.txt", "sub=1",
@@ -294,6 +301,12 @@ public class DataDirMigrationTest {
                    new File(ctx.getCacheDir(), "news/news-abc.xml.gz").isFile());
         assertFalse("the data directory must not keep a docs/ it no longer uses",
                     new File(data, "docs").exists());
+        for (String name : DataDirMigration.RUN_FILES) {
+            assertTrue("the process file must be in the run directory: " + name,
+                       new File(ctx.getPIDDir(), name).isFile());
+            assertFalse("and must not stay loose in the data directory: " + name,
+                        new File(data, name).exists());
+        }
         assertEquals("the tunnel config must name the key file by name, not by old path",
                      Arrays.asList("name=harry.i2p", "privKeyFile=harry.dat",
                                    "filterDefinition=" + new File(new File(ctx.getLogDir(), "filter"),

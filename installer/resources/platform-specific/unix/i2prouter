@@ -69,8 +69,9 @@ WRAPPER_CONF="$I2P/wrapper.config"
 # nice is only used if a priority is specified.
 PRIORITY=
 
-# Location of the pid and status files.
-PIDDIR="$I2P_CONFIG_DIR"
+# Location of the pid and status files - the run directory, the same one the
+# router's own router.ping goes in.
+PIDDIR="$I2P_CONFIG_DIR/run"
 #PIDDIR="$I2PTEMP"
 
 # Location of the wrapper.log file - the logs directory, the same one the
@@ -324,6 +325,13 @@ fi
 if [ ! -d "$LOGDIR" ]
 then
     mkdir -p "$LOGDIR"
+fi
+# Same for PIDDIR: the wrapper will not create the directory its pid file goes in,
+# and the router creates it only once the JVM is up, which is after the wrapper has
+# already written the pid.
+if [ ! -d "$PIDDIR" ]
+then
+    mkdir -p "$PIDDIR"
 fi
 LOGFILE="$LOGDIR/wrapper.log"
 # Same test for WRAPPER_CMD
@@ -1305,7 +1313,7 @@ Type=forking
 ExecStart=$I2P/i2prouter start
 ExecReload=$I2P/i2prouter restart
 ExecStop=$I2P/i2prouter stop
-PIDFile=$I2P_CONFIG_DIR/i2p.pid
+PIDFile=$PIDDIR/$APP_NAME.pid
 
 [Install]
 WantedBy=multi-user.target

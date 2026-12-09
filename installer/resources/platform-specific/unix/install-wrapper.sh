@@ -338,10 +338,15 @@ script_running() {
     for pid in $(pgrep -x "$(basename "$dst_launcher")" 2>/dev/null); do
         is_our_launcher "$pid" && return 0
     done
+    # The pid file the launcher wrote. wrapper.config may name it by a path relative
+    # to wherever the router was started from, and the process files live in the run
+    # directory under the data directory, so try the name in each place it can be.
     pid=$(sed -n 's/^wrapper\.pidfile=//p' "$I2P/wrapper.config" 2>/dev/null | head -1)
-    if [ -n "$pid" ] && [ -f "$pid" ]; then
-        is_our_launcher "$(cat "$pid" 2>/dev/null)" && return 0
-    fi
+    for candidate in $pid "$I2P/run/$(basename "$pid")" "$I2P/$(basename "$pid")" \
+                     "$HOME/.i2p/run/$(basename "$pid")" "$HOME/.i2p/$(basename "$pid")"; do
+        [ -n "$candidate" ] && [ -f "$candidate" ] || continue
+        is_our_launcher "$(cat "$candidate" 2>/dev/null)" && return 0
+    done
     return 1
 }
 

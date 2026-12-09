@@ -64,9 +64,11 @@ public class DataDirMigration {
 
     /**
      * The layout this build uses: keys under <code>PrivateKeys/</code>, logs under
-     * <code>logs/</code>.
+     * <code>logs/</code>, address books under <code>addressbook/</code>, caches under
+     * <code>cache/</code>, feed files under <code>feed/</code> and the process files
+     * under <code>run/</code>.
      */
-    public static final int LAYOUT_VERSION = 1;
+    public static final int LAYOUT_VERSION = 2;
 
     /**
      * Config keys whose value names a private key file. A value that is a bare
@@ -202,6 +204,18 @@ public class DataDirMigration {
      */
     static final String[] DOCS_DIRS = {"docs/feed/blocklist", "docs/feed", "docs"};
 
+    /**
+     * The process files that used to sit loose in the data directory: the launcher's
+     * pid, status, anchor and command files, the JVM pid file an install may ask the
+     * wrapper for, and the router's own ping file. They describe a running process
+     * rather than the installation, so they go in the run directory, which the
+     * launcher script and the wrapper configuration are pointed at as well.
+     */
+    static final String[] RUN_FILES = {
+        "i2p.pid", "i2p.status", "i2p.java.status", "i2p.anchor", "i2p.command", "router.ping",
+        "routerjvm.pid",
+    };
+
     private final I2PAppContext _ctx;
     private final Log _log;
     /** The data directory the loose files sit in. */
@@ -218,6 +232,8 @@ public class DataDirMigration {
     private final File _cacheDir;
     /** Where the fetched feed files go. */
     private final File _feedDir;
+    /** Where the process files go. */
+    private final File _runDir;
     /** Names of the key files moved, in the order they were moved. */
     private final List<String> _movedKeys = new ArrayList<>(16);
     /** Names of the log files moved. */
@@ -228,6 +244,8 @@ public class DataDirMigration {
     private int _movedCache;
     /** Number of feed files moved into the feed directory. */
     private int _movedFeed;
+    /** Number of process files moved into the run directory. */
+    private int _movedRun;
     /** Number of directories moved whole. */
     private int _movedDirs;
     /** Number of directories removed as redundant. */
@@ -254,6 +272,7 @@ public class DataDirMigration {
         _logDir = ctx.getLogDir();
         _cacheDir = ctx.getCacheDir();
         _feedDir = ctx.getFeedDir();
+        _runDir = ctx.getPIDDir();
     }
 
     /**
@@ -293,6 +312,7 @@ public class DataDirMigration {
         moveLogFiles();
         moveCacheFiles();
         moveFeedFiles();
+        moveRunFiles();
         rewritePathRefs();
         moveAddressbookLog();
         moveAddressbookFiles();
@@ -477,6 +497,21 @@ public class DataDirMigration {
     }
 
     /**
+     * Move the process files into the run directory. The launcher script and the
+     * service unit name the same directory, so a router started by the new build
+     * writes its pid and status there from the next start; the files an older start
+     * left loose in the data directory are moved here so the data directory does not
+     * keep a stale pid beside the current one.
+     */
+    private void moveRunFiles() {
+        for (String name : RUN_FILES) {
+            File from = new File(_dataDir, name);
+            if (!from.isFile()) {continue;}
+            if (move(from, new File(_runDir, name))) {_movedRun++;}
+        }
+    }
+
+    /**
      * Rewrite the absolute paths that named a file under one of the moved
      * directories, so a tunnel config that pointed at
      * <code>/data/filter/webserver.txt</code> points at the new place, a definition
@@ -581,7 +616,8 @@ public class DataDirMigration {
         int keys = _movedKeys.size();
         int logs = _movedLogs.size();
         boolean nothing = keys == 0 && logs == 0 && _movedBooks == 0 && _movedCache == 0 &&
-                          _movedFeed == 0 && _movedDirs == 0 && _removedDirs == 0 &&
+                          _movedFeed == 0 && _movedRun == 0 && _movedDirs == 0 &&
+                          _removedDirs == 0 &&
                           _removedLogs == 0 && _rewritten == 0 && _rewrittenPaths == 0;
         if (nothing) {return;}
         StringBuilder buf = new StringBuilder(128);
@@ -591,6 +627,7 @@ public class DataDirMigration {
            .append(" * Addressbook files: ").append(_movedBooks)
            .append(" * Cache files: ").append(_movedCache)
            .append(" * Feed files: ").append(_movedFeed)
+           .append(" * Process files: ").append(_movedRun)
            .append("\n* Directories moved: ").append(_movedDirs)
            .append(" * Directories removed: ").append(_removedDirs)
            .append(" * Log files removed: ").append(_removedLogs)

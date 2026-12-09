@@ -153,6 +153,15 @@ public class I2PAppContext {
      * @since 0.9.72+
      */
     public static final String KEYS_DIR_NAME = "PrivateKeys";
+    /**
+     * Name of the directory for the process files - the wrapper's pid and status
+     * files and the router's own <code>router.ping</code> - used when
+     * <code>i2p.dir.pid</code> is not set: a directory of this name under the router
+     * directory. The launcher script uses it to pick the same place.
+     *
+     * @since 0.9.72+
+     */
+    public static final String RUN_DIR_NAME = "run";
 
     /**
      * Name of the directory under the key directory holding the key file of every
@@ -259,8 +268,11 @@ public class I2PAppContext {
      */
     public static final String PROP_ROUTER_DIR = "i2p.dir.router";
     /**
-     * Config property naming the directory for pid and status files,
-     * <code>router.ping</code>. Defaults to the router directory.
+     * Config property naming the directory for the process files - the wrapper's
+     * <code>i2p.pid</code>, <code>i2p.status</code> and <code>i2p.java.status</code>,
+     * and the router's <code>router.ping</code>. A process file named by the code is
+     * a name in this directory, not a path. Defaults to a {@link #RUN_DIR_NAME}
+     * directory under the router directory.
      */
     public static final String PROP_PID_DIR = "i2p.dir.pid";
     /**
@@ -547,7 +559,7 @@ public class I2PAppContext {
     *
     * (the following all default to the same as Config, except where noted)
     *
-    * PID	i2p.dir.pid	getPIDDir()	router.ping
+    * PID	i2p.dir.pid	getPIDDir()	run/ - defaults under Router
     * Router	i2p.dir.router	getRouterDir()	netDb/, peerProfiles/, router.*, ...
     * Log	i2p.dir.log	getLogDir()	logs/ - defaults to a logs/ under Router
     * Keys	i2p.dir.keys	getKeyDir()	PrivateKeys/ - defaults to a PrivateKeys/ under Router
@@ -620,7 +632,11 @@ public class I2PAppContext {
                 if (!_pidDir.exists())
                     _pidDir.mkdir();
             } else {
-                _pidDir = _routerDir;
+                // the process files go in a run/ directory of their own, so the data
+                // directory holds configuration and nothing that describes a process
+                _pidDir = new SecureDirectory(_routerDir, RUN_DIR_NAME);
+                if (!_pidDir.exists())
+                    _pidDir.mkdir();
             }
 
         // log defaults to a logs/ directory under the router directory
@@ -727,11 +743,11 @@ public class I2PAppContext {
     public File getRouterDir() { return _routerDir; }
 
     /**
-     * Where {@code router.ping} goes.
-     * Applications should not use this.
-     * The same as the router dir by default as of 0.8.12
-     * Was the same as the system temp dir prior to that.
-     * Which was a problem for multi-user installations.
+     * Where the process files go - the wrapper's pid and status files and
+     * {@code router.ping}. Applications should not use this.
+     * A {@code run/} directory under the router directory as of 0.9.72; the router
+     * directory before that, and the system temp dir before 0.8.12, which was a
+     * problem for multi-user installations.
      *
      * @return dir constant for the life of the context
      * @since 0.7.6
