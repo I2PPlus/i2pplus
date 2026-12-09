@@ -1178,6 +1178,19 @@ public class TunnelPool {
     static final String STAT_LEASESET_LAPSE = "tunnel.poolLeaseLapse";
 
     /**
+     * Stat name for a published LeaseSet whose advertised lifetime ends inside the
+     * window in which this pool starts replacing the tunnel behind its shortest
+     * lease, whether or not a replacement is building; the value written is 1.
+     * <p>This is the raw half of {@link #STAT_LEASESET_LAPSE}, and the two are meant
+     * to be read as a ratio. A short lease with a replacement building is a pool
+     * healing on schedule; one without is a pool advertising a route that will die.
+     * The first ratio says which of the two a short publish was, and it also shows
+     * the yardstick moving: this count rises when the lead time grows with the
+     * pool's build-timeout rate, even when nothing about the leases changed.
+     */
+    static final String STAT_LEASESET_LEAD_SHORT = "tunnel.poolLeaseLeadShort";
+
+    /**
      * Stat name for a pool escaping a short-lived published LeaseSet; the value
      * written is how long it spent advertising the short set before a publish
      * either carried a lease long enough to outlast the rebuild window or found a
@@ -1261,6 +1274,9 @@ public class TunnelPool {
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_LEASESET_LAPSE,
                                      "LeaseSet advertises a short route, nothing building behind it",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(STAT_LEASESET_LEAD_SHORT,
+                                     "LeaseSet life inside the pool's rebuild lead time",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_LEASESET_RECOVERY_MS,
                                      "Time advertising a short LeaseSet (ms)",
@@ -2948,6 +2964,9 @@ public class TunnelPool {
         // to read the first: a pool whose short publishes all have replacements
         // building is healing, and one whose do not is advertising routes that die.
         boolean insideLeadTime = publishedSetLapsesInsideRebuildWindow(now + lifetime, now, window);
+        if (insideLeadTime) {
+            _context.statManager().addRateData(STAT_LEASESET_LEAD_SHORT, 1);
+        }
         int building = getInProgressCount();
         long recovery = leaseRecoveryMs(_shortLeaseSince.get(), lifetime, window, building, now);
         if (recovery >= 0) {

@@ -991,6 +991,20 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_STARVED = "tunnel.buildPassStarvedBuilds";
 
     /**
+     * Stat name for how many of a pass's queued build requests belonged to a pool
+     * that cannot wait - one collapsed, or one holding leases about to lapse.
+     * <p>The per-iteration cap already spends its allowance on these first
+     * ({@link #MAX_URGENT_PASS_BUILDS} per pass) and the other two pass counters
+     * cannot show whether that allowance was the binding constraint: 8 slots against
+     * 260 queued builds reads the same whether 8 of them were urgent or none were.
+     * Measured live over 8h45m the cap sat at 8.0 with 248.7 builds starved per pass,
+     * and nothing recorded how much of the 8 that urgency had already claimed.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PASS_URGENT = "tunnel.buildPassUrgentWanted";
+
+    /**
      * Check if full statistics are enabled.
      * @return true if full statistics are enabled
      */
@@ -1141,6 +1155,7 @@ public class BuildExecutor implements Runnable {
         // the demand beside it: the row carrying both is DEBUG-only here.
         stats.createRequiredRateStat(STAT_PASS_SLOTS, "Build slots one dispatch pass could spend", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_STARVED, "Build requests queued by a dispatch pass that got no slot", "Tunnels", RATES);
+        stats.createRequiredRateStat(STAT_PASS_URGENT, "Queued builds that cannot wait, per dispatch pass", "Tunnels", RATES);
 
         // One counter per recognised bandwidth tier, for the join tally by tier.
         String bwTiers = RouterInfo.BW_CAPABILITY_CHARS; // For each bandwidth tier, create tunnel build agree/reject/expire stats
@@ -1171,12 +1186,16 @@ public class BuildExecutor implements Runnable {
      * @param slots build slots the pass was allowed to spend, 0 or more
      * @param demand build requests queued when the pass began its allocation -
      *               one entry per build wanted, not one per pool
+     * @param urgentWanted how many of those requests belong to a pool that cannot
+     *                     wait, the same count the per-iteration cap spent its
+     *                     urgency allowance on
      * @since 0.9.72+
      */
-    static void notePassBudget(RouterContext ctx, int slots, int demand) {
+    static void notePassBudget(RouterContext ctx, int slots, int demand, int urgentWanted) {
         int spend = Math.max(0, slots);
         ctx.statManager().addRateData(STAT_PASS_SLOTS, spend);
         ctx.statManager().addRateData(STAT_PASS_STARVED, Math.max(0, demand - spend));
+        ctx.statManager().addRateData(STAT_PASS_URGENT, Math.max(0, urgentWanted));
     }
 
     /**
@@ -3783,8 +3802,9 @@ public class BuildExecutor implements Runnable {
                 // Demand and urgency ride along: the ladder alone rationed 272
                 // queued builds down to 3 a pass and left a collapsed pool
                 // waiting nine passes for its first replacement.
+                int urgentWanted = countUrgentWanted(wanted);
                 int perIterationCap = calculatePerIterationCap(_timeoutRate, wanted.size(),
-                                                               countUrgentWanted(wanted));
+                                                               urgentWanted);
                 if (allowed > perIterationCap) allowed = perIterationCap;
 
                 // Transport congestion backpressure: when the send pipeline is
@@ -3844,7 +3864,7 @@ public class BuildExecutor implements Runnable {
                                    " build requests\n* Pools: " + distinctPools(wanted) +
                                    " * Building map: " + _currentlyBuildingMap.size() + " entries");
                     }
-                    notePassBudget(_context, allowed, wanted.size());
+                    notePassBudget(_context, allowed, wanted.size(), urgentWanted);
                     if (allowed > 0 && !wanted.isEmpty()) {
                         // Snapshot scores before sorting to avoid TimSort crash from
                         // concurrent tunnel state changes during comparison (activeTunnelCount

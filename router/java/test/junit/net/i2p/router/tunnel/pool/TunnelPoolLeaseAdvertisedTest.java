@@ -3,11 +3,17 @@ package net.i2p.router.tunnel.pool;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import net.i2p.data.Hash;
 import net.i2p.data.Lease;
 import net.i2p.data.LeaseSet;
 import net.i2p.data.TunnelId;
+import net.i2p.stat.StatManager;
 
 import org.junit.Test;
 
@@ -213,13 +219,35 @@ public class TunnelPoolLeaseAdvertisedTest {
     // ---- the stat names are the ones the console graph labels ----
 
     /**
-     * The three counters exist under the names the pool records them under, and
-     * stay short enough to graph: a description is a graph label.
+     * The counters exist under the names the pool records them under, and stay
+     * short enough to graph: a description is a graph label.
+     * <p>The two halves of the lapse test are separate names on purpose - the raw
+     * lead-time half and the half that also asks whether anything is building - so
+     * their ratio can be read and a change to either is deliberate.
      */
     @Test
     public void theStatNamesAreRecordedAndShort() {
         assertEquals("tunnel.poolLeaseAdvertisedMs", TunnelPool.STAT_LEASESET_ADVERTISED_MS);
         assertEquals("tunnel.poolLeaseLapse", TunnelPool.STAT_LEASESET_LAPSE);
+        assertEquals("tunnel.poolLeaseLeadShort", TunnelPool.STAT_LEASESET_LEAD_SHORT);
         assertEquals("tunnel.poolLeaseRecoveryMs", TunnelPool.STAT_LEASESET_RECOVERY_MS);
+    }
+
+    /**
+     * Both halves are registered. An unregistered name is dropped in silence by
+     * {@link net.i2p.stat.StatManager#addRateData(String, long)}, which is how
+     * several of the pool's counters recorded nothing for a release while looking
+     * like working counters.
+     */
+    @Test
+    public void everyLeaseCounterIsRegistered() {
+        StatManager stats = mock(StatManager.class);
+        TunnelPool.registerStats(stats);
+        verify(stats).createRequiredRateStat(eq(TunnelPool.STAT_LEASESET_LAPSE), anyString(),
+                                             anyString(), any(long[].class));
+        verify(stats).createRequiredRateStat(eq(TunnelPool.STAT_LEASESET_LEAD_SHORT), anyString(),
+                                             anyString(), any(long[].class));
+        verify(stats).createRequiredRateStat(eq(TunnelPool.STAT_LEASESET_RECOVERY_MS), anyString(),
+                                             anyString(), any(long[].class));
     }
 }

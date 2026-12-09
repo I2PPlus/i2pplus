@@ -28,7 +28,10 @@ import net.i2p.stat.StatManager;
  * silence - and that the arithmetic cannot go negative.
  * <p>The demand is counted in build requests, not pools - a pool short of six
  * tunnels in each direction queues twelve entries - so the pool count is a
- * separate number, pinned here too.
+ * separate number, pinned here too. The third counter is the urgency behind the
+ * cap: the pass spends up to {@link BuildExecutor#MAX_URGENT_PASS_BUILDS} on pools
+ * that cannot wait, and until it was recorded neither of the other two could show
+ * whether that allowance was what bound the pass.
  *
  * @since 0.9.72+
  */
@@ -53,12 +56,14 @@ public class BuildExecutorPassBudgetTest {
      * like a working one, so the registration is part of the contract.
      */
     @Test
-    public void bothCountersAreRegistered() {
+    public void everyPassCounterIsRegistered() {
         StatManager stats = mock(StatManager.class);
         BuildExecutor.registerStats(stats);
         verify(stats).createRequiredRateStat(eq(BuildExecutor.STAT_PASS_SLOTS), anyString(),
                                              anyString(), any(long[].class));
         verify(stats).createRequiredRateStat(eq(BuildExecutor.STAT_PASS_STARVED), anyString(),
+                                             anyString(), any(long[].class));
+        verify(stats).createRequiredRateStat(eq(BuildExecutor.STAT_PASS_URGENT), anyString(),
                                              anyString(), any(long[].class));
     }
 
@@ -69,16 +74,46 @@ public class BuildExecutorPassBudgetTest {
     @Test
     public void demandBeyondTheSlotsIsRecordedAsStarved() {
         StatManager stats = mock(StatManager.class);
-        BuildExecutor.notePassBudget(ctxWithStats(stats), 3, 272);
+        BuildExecutor.notePassBudget(ctxWithStats(stats), 3, 272, 0);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_SLOTS, 3);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_STARVED, 269);
+    }
+
+    /**
+     * The urgency behind the cap is recorded beside it. The cap spends up to
+     * {@link BuildExecutor#MAX_URGENT_PASS_BUILDS} on pools that cannot wait, and
+     * slots and starvation alone cannot show whether that allowance was what bound
+     * the pass: 8 slots against 260 queued builds reads identically whether 8 of
+     * them were urgent or none were.
+     */
+    @Test
+    public void theUrgentShareOfDemandIsRecorded() {
+        StatManager stats = mock(StatManager.class);
+        BuildExecutor.notePassBudget(ctxWithStats(stats), 8, 260, 8);
+        verify(stats).addRateData(BuildExecutor.STAT_PASS_URGENT, 8);
+
+        StatManager none = mock(StatManager.class);
+        BuildExecutor.notePassBudget(ctxWithStats(none), 8, 260, 0);
+        verify(none).addRateData(BuildExecutor.STAT_PASS_URGENT, 0);
+    }
+
+    /**
+     * Urgent demand beyond the cap is still demand: a pass with 40 queued builds it
+     * called urgent reports 40, not the 8 it was allowed to spend, or the counter
+     * would read as a ceiling rather than as a shortfall.
+     */
+    @Test
+    public void urgentDemandIsNotClampedToTheSlots() {
+        StatManager stats = mock(StatManager.class);
+        BuildExecutor.notePassBudget(ctxWithStats(stats), 8, 260, 40);
+        verify(stats).addRateData(BuildExecutor.STAT_PASS_URGENT, 40);
     }
 
     /** A pass with more slots than demand spent nothing on rationing. */
     @Test
     public void surplusSlotsStarveNobody() {
         StatManager stats = mock(StatManager.class);
-        BuildExecutor.notePassBudget(ctxWithStats(stats), 8, 4);
+        BuildExecutor.notePassBudget(ctxWithStats(stats), 8, 4, 4);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_SLOTS, 8);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_STARVED, 0);
     }
@@ -90,22 +125,24 @@ public class BuildExecutorPassBudgetTest {
     @Test
     public void zeroSlotsStarvesEveryQueuedBuild() {
         StatManager stats = mock(StatManager.class);
-        BuildExecutor.notePassBudget(ctxWithStats(stats), 0, 5);
+        BuildExecutor.notePassBudget(ctxWithStats(stats), 0, 5, 5);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_SLOTS, 0);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_STARVED, 5);
+        verify(stats).addRateData(BuildExecutor.STAT_PASS_URGENT, 5);
     }
 
     /** A pass that queued nothing and a negative input both report zero. */
     @Test
     public void nothingAskedAndNegativeInputsReportZero() {
         StatManager stats = mock(StatManager.class);
-        BuildExecutor.notePassBudget(ctxWithStats(stats), 3, 0);
+        BuildExecutor.notePassBudget(ctxWithStats(stats), 3, 0, 0);
         verify(stats).addRateData(BuildExecutor.STAT_PASS_STARVED, 0);
 
         StatManager other = mock(StatManager.class);
-        BuildExecutor.notePassBudget(ctxWithStats(other), -1, -3);
+        BuildExecutor.notePassBudget(ctxWithStats(other), -1, -3, -7);
         verify(other).addRateData(BuildExecutor.STAT_PASS_SLOTS, 0);
         verify(other).addRateData(BuildExecutor.STAT_PASS_STARVED, 0);
+        verify(other).addRateData(BuildExecutor.STAT_PASS_URGENT, 0);
     }
 
     /**
@@ -119,6 +156,7 @@ public class BuildExecutorPassBudgetTest {
     public void statNamesAreTheDocumentedOnes() {
         assertEquals("tunnel.buildPassSlots", BuildExecutor.STAT_PASS_SLOTS);
         assertEquals("tunnel.buildPassStarvedBuilds", BuildExecutor.STAT_PASS_STARVED);
+        assertEquals("tunnel.buildPassUrgentWanted", BuildExecutor.STAT_PASS_URGENT);
     }
 
     /**
