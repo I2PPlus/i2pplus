@@ -187,6 +187,20 @@ public class SwarmPeerRetentionTest {
     }
 
     /**
+     * A scratch directory outside the workspace, created before anything is
+     * written to it, and resolved from {@code java.io.tmpdir} so the test runs
+     * wherever the suite runs.
+     *
+     * @param name the directory name, unique per test
+     * @return the directory, existing and writable
+     */
+    private static File tempDir(String name) {
+        File dir = new File(System.getProperty("java.io.tmpdir"), name);
+        assertTrue("could not create " + dir, dir.mkdirs() || dir.isDirectory());
+        return dir;
+    }
+
+    /**
      * A coordinator over a torrent with nothing on disk, whose checker timer is stopped by
      * the caller's {@code halt()}.
      *
@@ -197,7 +211,7 @@ public class SwarmPeerRetentionTest {
     private static PeerCoordinator coordinator(I2PSnarkUtil util) throws Throwable {
         MetaInfo mi = new MetaInfo(new ByteArrayInputStream(torrentBytes(8)));
         Storage st =
-                new Storage(util, new File("/tmp/opencode/snark-swarm-test"), mi, null, false);
+                new Storage(util, tempDir("snark-swarm-test"), mi, null, false);
         return new PeerCoordinator(
                 util, new byte[20], mi.getInfoHash(), mi, st, null, null, new NullBWL());
     }

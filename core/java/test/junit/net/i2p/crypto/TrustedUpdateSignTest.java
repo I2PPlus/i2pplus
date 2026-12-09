@@ -28,15 +28,26 @@ import net.i2p.data.SigningPublicKey;
  */
 public class TrustedUpdateSignTest {
 
-    /** Scratch directory for the output path the missing-input case names. */
-    private static final String TMP_DIR = "/tmp/test-i2p";
-
+    /**
+     * Holds the context every case signs through.
+     */
     private static I2PAppContext ctx;
 
+    /**
+     * Signs update payloads and checks what the signing path returns, and writes,
+     * when the signature is not produced.
+     */
+    public TrustedUpdateSignTest() {
+    }
+
+    /**
+     * Takes the context the cases sign through. It is the global one because
+     * {@link TrustedUpdate} reaches the key manager and the clock through it, and
+     * the junit target already points that context at the build root.
+     */
     @BeforeClass
     public static void setUpClass() {
         ctx = I2PAppContext.getGlobalContext();
-        new File(TMP_DIR).mkdirs();
     }
 
     /**
@@ -94,9 +105,11 @@ public class TrustedUpdateSignTest {
     @Test
     public void testMissingInputFileReturnsNull() {
         Object[] keys = keypair();
-        assertNull(new TrustedUpdate(ctx).sign("/nonexistent/i2p-update-payload",
-                                               "/tmp/opencode/tu-missing-out.signed",
-                                               (SigningPrivateKey) keys[1], "1.0"));
+        // named, not created: only the input is missing here, and the output has to
+        // be somewhere the signer could have written to if it had got that far
+        String out = new File(System.getProperty("java.io.tmpdir"), "tu-missing-out.signed").getPath();
+        assertNull(new TrustedUpdate(ctx).sign("/nonexistent/i2p-update-payload", out,
+                                              (SigningPrivateKey) keys[1], "1.0"));
     }
 
     /**

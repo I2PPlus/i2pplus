@@ -129,8 +129,7 @@ public class BlockCacheSizingTest {
     @Test
     public void testTheAssemblerPoolsForTheChunkSizeInUse() throws Exception {
         int[] saved = pipelineParams();
-        File tempDir = new File("/tmp/opencode/snark-block-cache-assembler");
-        assertTrue("could not create " + tempDir, tempDir.mkdirs() || tempDir.isDirectory());
+        File tempDir = tempDir("snark-block-cache-assembler");
         try {
             PeerState.setPipelineParams(saved[0], saved[1], RESIZED, saved[3]);
             PartialPiece pp = new PartialPiece(new Piece(0), ASSEMBLY_PIECE, tempDir);
@@ -157,11 +156,12 @@ public class BlockCacheSizingTest {
     @Test
     public void testTheReaderPoolsForTheChunkSizeInUse() throws Throwable {
         int[] saved = pipelineParams();
-        File dataDir = new File("/tmp/opencode/snark-block-cache-reader");
+        File tempDir = tempDir("snark-block-cache-reader");
+        File dataFile = new File(tempDir, "test.file");
         try {
             PeerState.setPipelineParams(saved[0], saved[1], RESIZED, saved[3]);
-            Storage st = storage(dataDir);
-            PartialPiece pp = new PartialPiece(new Piece(0), SERVED_PIECE, dataDir);
+            Storage st = storage(dataFile);
+            PartialPiece pp = new PartialPiece(new Piece(0), SERVED_PIECE, tempDir);
             pp.read(new DataInputStream(new ByteArrayInputStream(new byte[SERVED_PIECE])), 0,
                     SERVED_PIECE, new NullBWL());
             assertTrue("the piece was rejected", st.putPiece(pp));
@@ -182,16 +182,33 @@ public class BlockCacheSizingTest {
     }
 
     /**
+     * A scratch directory outside the workspace, created before anything is
+     * written to it. Resolved from {@code java.io.tmpdir} rather than a literal
+     * path so the test runs wherever the suite runs; {@code Storage.check()}
+     * creates its data file with no {@code mkdirs()} of its own, so a missing
+     * parent is an {@code IOException}, not a skipped test.
+     *
+     * @param name the directory name, unique per test
+     * @return the directory, existing and writable
+     */
+    private static File tempDir(String name) {
+        File dir = new File(System.getProperty("java.io.tmpdir"), name);
+        assertTrue("could not create " + dir, dir.mkdirs() || dir.isDirectory());
+        return dir;
+    }
+
+    /**
      * A storage over a two-piece single-file torrent, with its files created.
      *
-     * @param dataDir where the torrent file goes
+     * @param dataFile the path the single file's bytes go to - {@code Storage}
+     *                 takes the data file itself, not a directory to put it in
      * @return the storage, checked and ready for a piece write
      * @throws Throwable on metainfo or storage failure
      */
-    private static Storage storage(File dataDir) throws Throwable {
+    private static Storage storage(File dataFile) throws Throwable {
         I2PSnarkUtil util = new I2PSnarkUtil(I2PAppContext.getGlobalContext());
         MetaInfo mi = new MetaInfo(new ByteArrayInputStream(torrentBytes(2, SERVED_PIECE)));
-        Storage st = new Storage(util, dataDir, mi, null, false);
+        Storage st = new Storage(util, dataFile, mi, null, false);
         st.check();
         return st;
     }

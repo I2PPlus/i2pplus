@@ -28,11 +28,15 @@ public class PeerInputBufferTest {
     private static final int PIECE_HEADER_BYTES = 4 + 1 + 4 + 4;
 
     /**
-     * How many reads a PIECE header costs against an unbuffered stream: one per
-     * primitive, which is what {@code DataInputStream} does, one call for the length,
-     * one for the type and one each for the piece index and the block offset.
+     * The floor on what a PIECE header costs against an unbuffered stream: one
+     * read per primitive - length, type, piece index, block offset. It is a floor
+     * and not an exact count because {@code DataInputStream.readInt()} is free to
+     * fill its own scratch buffer in one call, as it does from JDK 21, or to read
+     * its four bytes one at a time, as it did through JDK 20 where this header
+     * costs 13 calls. Either way the framing is per-primitive work the buffer
+     * removes, and the pin has to hold on both JDKs.
      */
-    private static final int PIECE_HEADER_CALLS = 4;
+    private static final int PIECE_HEADER_PRIMITIVES = 4;
 
     /**
      * One instance per test method, as JUnit builds a fresh test object for each one;
@@ -104,8 +108,8 @@ public class PeerInputBufferTest {
 
     /**
      * Framing one PIECE header through an unbuffered {@code DataInputStream} costs
-     * one call against the socket stream per primitive, which is what the buffer
-     * exists to remove.
+     * at least one call against the socket stream per primitive, and always more
+     * than one call in total - which is what the buffer exists to remove.
      *
      * @throws IOException if the fixture header cannot be framed
      */
@@ -117,7 +121,8 @@ public class PeerInputBufferTest {
         din.readByte();
         din.readInt();
         din.readInt();
-        assertEquals(PIECE_HEADER_CALLS, raw.calls());
+        assertTrue("framing four primitives reached the socket fewer than four times: " + raw.calls(),
+                   raw.calls() >= PIECE_HEADER_PRIMITIVES);
     }
 
     /**
