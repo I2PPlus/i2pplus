@@ -46,11 +46,11 @@
 --tooltip:#101;
 --txtInputBevel:inset 0 0 0 1px #280028,inset 2px 2px 2px 1px #101;
 --txt_shadow:1px 1px 1px #000c;
---graphDownFill: #a00c;
---graphDownStroke: #900;
---graphUpFill: #900c;
---graphUpStroke: #800;
---graphStrokeWidth: 1;
+--graphDownFill: #4046;
+--graphDownStroke: #8008;
+--graphUpFill: #4046;
+--graphUpStroke: #8008;
+--graphStrokeWidth: 2;
 }
 
 /* globals */
