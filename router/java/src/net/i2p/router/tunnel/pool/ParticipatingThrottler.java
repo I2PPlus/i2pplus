@@ -674,7 +674,7 @@ public class ParticipatingThrottler {
                                             boolean shouldDisconnect, boolean isBanned, String caps, int bantime, RouterInfo ri) {
         if (VersionComparator.comp(version, MIN_VERSION) < 0 && isLU && shouldBlockOldRouters) {
             if (shouldDisconnect) {
-                context.commSystem().forceDisconnect(h, "Old version " + version);
+                TunnelPoolManager.forceDisconnectUnlessOurHop(context, h, "Old version " + version);
             }
             if (!isBanned && _log.shouldWarn()) {
                 _log.warn("Banning " + (caps.isEmpty() ? "" : caps + ' ') +
@@ -987,7 +987,7 @@ public class ParticipatingThrottler {
          */
         public void timeReached() {
             String reason = (version == null || version.isEmpty()) ? "Old version" : "Old version (" + version + ")";
-            context.commSystem().forceDisconnect(h, reason);
+            TunnelPoolManager.forceDisconnectUnlessOurHop(context, h, reason);
         }
     }
 }

@@ -1916,6 +1916,47 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
+     * Counter for a forced disconnect this router withheld because the peer carries
+     * one of its own tunnels. Without it the withholding is invisible: the caller has
+     * already logged its ban or its throttle, and the session that survived shows up
+     * nowhere - only the tunnels that would have died with it would have.
+     *
+     * @see #forceDisconnectUnlessOurHop
+     * @since 0.9.72+
+     */
+    static final String STAT_FORCE_DISCONNECT_HELD = "tunnel.buildForceDisconnectHeld";
+
+    /**
+     * Force the transports to drop their session to this peer, unless the peer
+     * carries one of our own tunnels.
+     * <p>Every caller here has decided something about the peer - it is old, it is
+     * throttled, it sent a burst of transit requests - and each of them follows the
+     * decision by offering up the session. The decision does not need the session
+     * gone: the ban, the throttle and the offence tally all stand on their own. What
+     * the session is carrying is one of our tunnels, and for a low-traffic client
+     * tunnel that session is the next thing the transport closes: the pool can neither
+     * use the tunnel nor put the session back, only wait it out and pay for a
+     * replacement build. See {@link #isOurTunnelHop}, which holds the peer set, and
+     * {@code BuildHandler.mayDisconnectUnlessOurHop()}, the same guard on the
+     * advisory side of this decision.
+     *
+     * @param ctx the router context, used for the hop set, the counter and the drop
+     * @param peer the peer whose session is being offered up, null ignored
+     * @param reason why the caller wants the session gone, for the transport's log
+     * @since 0.9.72+
+     */
+    static void forceDisconnectUnlessOurHop(RouterContext ctx, Hash peer, String reason) {
+        if (peer == null)
+            return;
+        if (ctx.tunnelManager() instanceof TunnelPoolManager &&
+            ((TunnelPoolManager) ctx.tunnelManager()).isOurTunnelHop(peer)) {
+            ctx.statManager().addRateData(STAT_FORCE_DISCONNECT_HELD, 1);
+            return;
+        }
+        ctx.commSystem().forceDisconnect(peer, reason);
+    }
+
+    /**
      * Pure decision: has the cached hop set aged out?
      * <p>A step backwards in the clock rebuilds as well as a step forwards. Comparing
      * only elapsed time would keep a stale set in place until the clock caught up, and

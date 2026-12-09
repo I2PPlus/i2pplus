@@ -7,12 +7,22 @@ import java.util.List;
 import java.util.Set;
 
 import net.i2p.data.Hash;
+import net.i2p.router.CommSystemFacade;
+import net.i2p.router.RouterContext;
 import net.i2p.router.TunnelInfo;
+import net.i2p.router.TunnelManagerFacade;
+import net.i2p.stat.StatManager;
 
 import org.junit.Test;
 
 import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -23,6 +33,9 @@ import static org.mockito.Mockito.when;
 public class TunnelPoolManagerOurHopsTest {
 
     private static final long TTL = TunnelPoolManager.OUR_HOPS_CACHE_MS;
+
+    /** The counter naming a forced disconnect the guard withheld. */
+    private static final String HELD = TunnelPoolManager.STAT_FORCE_DISCONNECT_HELD;
 
     private static Hash hash(char c) {
         byte[] b = new byte[32];
@@ -103,5 +116,105 @@ public class TunnelPoolManagerOurHopsTest {
         TunnelPoolManager.addTunnelHops(out, tunnels);
         assertEquals(3, out.size());
         assertTrue(out.contains(shared));
+    }
+
+    // ---- the guard on the forced side of the same decision ----
+
+    /**
+     * A throttler that has just banned or throttled a peer follows its decision by
+     * offering up the session. The decision does not need the session gone - the ban,
+     * the throttle and the offence tally all stand without it - and if that peer
+     * carries one of our tunnels, the session is the tunnel. Measured over 92 min,
+     * 260 tunnels sat excluded from their pool's health counts because this router had
+     * closed the session to the local hop, against 90 where the peer was gone; the
+     * 177 "Banning OUG Router … Older than 0.9.69 and low share" rows were dropping
+     * sessions with no guard at all.
+     */
+    @Test
+    public void testForcedDisconnectIsHeldForOurHop() {
+        Hash hop = hash('h');
+        RouterContext ctx = context(hop, true);
+        CommSystemFacade comms = ctx.commSystem();
+        TunnelPoolManager.forceDisconnectUnlessOurHop(ctx, hop, "Transit request burst");
+        verify(comms, never()).forceDisconnect(any(Hash.class), anyString());
+        verify(ctx.statManager()).addRateData(HELD, 1);
+    }
+
+    /** A peer carrying none of our tunnels is dropped, reason and all. */
+    @Test
+    public void testForcedDisconnectProceedsForOtherPeers() {
+        Hash other = hash('o');
+        RouterContext ctx = context(other, false);
+        TunnelPoolManager.forceDisconnectUnlessOurHop(ctx, other, "Old version (0.9.40)");
+        verify(ctx.commSystem()).forceDisconnect(other, "Old version (0.9.40)");
+        verify(ctx.statManager(), never())
+                .addRateData(eq(HELD), anyLong());
+    }
+
+    /** No peer means no action of any kind - not a drop, and not a held count. */
+    @Test
+    public void testNullPeerDoesNothing() {
+        RouterContext ctx = context(hash('h'), true);
+        TunnelPoolManager.forceDisconnectUnlessOurHop(ctx, null, "Old version");
+        verify(ctx.commSystem(), never()).forceDisconnect(any(Hash.class), anyString());
+        verify(ctx.statManager(), never())
+                .addRateData(eq(HELD), anyLong());
+    }
+
+    /**
+     * A context whose tunnel manager is not the pool manager cannot answer the hop
+     * question, and guessing "not our hop" there would drop the session on no
+     * evidence - so it falls through to the ordinary disconnect rather than counting
+     * a hold it never made.
+     */
+    @Test
+    public void testNoPoolManagerFallsThroughToTheDrop() {
+        Hash peer = hash('p');
+        RouterContext ctx = mock(RouterContext.class);
+        StatManager stats = mock(StatManager.class);
+        when(ctx.statManager()).thenReturn(stats);
+        when(ctx.tunnelManager()).thenReturn(mock(TunnelManagerFacade.class));
+        when(ctx.commSystem()).thenReturn(mock(CommSystemFacade.class));
+        String reason = "Transit request throttle";
+        TunnelPoolManager.forceDisconnectUnlessOurHop(ctx, peer, reason);
+        verify(ctx.commSystem()).forceDisconnect(peer, reason);
+        verify(stats, never()).addRateData(eq(HELD),
+                                           anyLong());
+    }
+
+    /**
+     * The counter is registered. An unregistered name is dropped in silence by
+     * {@link net.i2p.stat.StatManager#addRateData(String, long)}, which is how a
+     * guard that fired thousands of times can still report nothing.
+     */
+    @Test
+    public void testTheHeldCounterIsRegistered() {
+        StatManager stats = mock(StatManager.class);
+        BuildHandler.registerStats(stats);
+        verify(stats).createRequiredRateStat(eq(HELD),
+                                             anyString(), anyString(), any(long[].class));
+    }
+
+    /** The counter's name is the one the tuning page and the log rows quote. */
+    @Test
+    public void testTheHeldCounterName() {
+        assertEquals("tunnel.buildForceDisconnectHeld", HELD);
+    }
+
+    /**
+     * A context wired to a pool manager that answers the hop question one way.
+     *
+     * @param peer the peer whose hop status is being fixed
+     * @param isHop true when that peer should count as one of our tunnel hops
+     * @return the context, whose {@code commSystem()} is a mock to verify against
+     */
+    private static RouterContext context(Hash peer, boolean isHop) {
+        RouterContext ctx = mock(RouterContext.class);
+        TunnelPoolManager pools = mock(TunnelPoolManager.class);
+        when(pools.isOurTunnelHop(peer)).thenReturn(isHop);
+        when(ctx.tunnelManager()).thenReturn(pools);
+        when(ctx.statManager()).thenReturn(mock(StatManager.class));
+        when(ctx.commSystem()).thenReturn(mock(CommSystemFacade.class));
+        return ctx;
     }
 }

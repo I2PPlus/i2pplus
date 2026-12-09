@@ -609,7 +609,7 @@ public class RequestThrottler {
                     context.banlist().banlistRouter(h, "Transit request burst", null, null,
                         context.clock().now() + banTime);
                     if (cachedShouldDisconnect) {
-                        context.commSystem().forceDisconnect(h, "Transit request burst");
+                        TunnelPoolManager.forceDisconnectUnlessOurHop(context, h, "Transit request burst");
                     }
                 }
                 return true;
@@ -708,7 +708,7 @@ public class RequestThrottler {
                 // transit request: at the default limits an honest relay loses its
                 // session to us after ten forwarded requests.
                 if (cachedShouldDisconnect) {
-                    context.commSystem().forceDisconnect(h, "Transit request throttle");
+                    TunnelPoolManager.forceDisconnectUnlessOurHop(context, h, "Transit request throttle");
                 }
             }
         }
@@ -757,7 +757,7 @@ public class RequestThrottler {
         public Disconnector(Hash h, String version) { super(context.simpleTimer2()); this.h = h; this.version = version; }
         public void timeReached() {
             String reason = (version == null || version.isEmpty()) ? "Old version" : "Old version (" + version + ")";
-            context.commSystem().forceDisconnect(h, reason);
+            TunnelPoolManager.forceDisconnectUnlessOurHop(context, h, reason);
         }
     }
 

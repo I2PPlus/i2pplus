@@ -960,6 +960,13 @@ public class BuildHandler implements Runnable {
         stats.createRequiredRateStat(STAT_MAY_DISCONNECT_HELD,
                                      "Dropped build kept its session - the peer carries one of our tunnels",
                                      "Tunnels [Participating]", RATES);
+        // The same guard on the forced side: the throttlers drop the session to a
+        // peer they have just banned or throttled, and a peer carrying one of our
+        // tunnels is kept. Without this row the sessions that survived are invisible
+        // - only the tunnels that would have died with them would have shown up.
+        stats.createRequiredRateStat(TunnelPoolManager.STAT_FORCE_DISCONNECT_HELD,
+                                     "Forced disconnect kept its session - the peer carries one of our tunnels",
+                                     "Tunnels [Participating]", RATES);
         // Removed: tunnel.handleRemaining (the loop it described is gone). It was never emitted, so it read as an
         // absent stat rather than a zero one, and every graph, Tuner rule and health
         // check that referenced it silently no-oped. Nothing here ever measured.
