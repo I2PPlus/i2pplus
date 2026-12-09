@@ -289,10 +289,30 @@ public class SealedFileBuffer extends FileBuffer {
      * @throws IOException if the key cannot be derived
      */
     public static SecretKey deriveKey(String password, byte[] salt) throws IOException {
+        return deriveKey(password, salt, PBKDF2_ROUNDS);
+    }
+
+    /**
+     * The cache key for a mailbox password, derived at a chosen cost.
+     * <p>The rounds are a parameter so a test can exercise the derivation path
+     * without paying the login-path price: {@link #PBKDF2_ROUNDS} is deliberately
+     * about a second per call, and the tests that check a salt changes the key
+     * need three derivations. One test still runs at the production cost.
+     *
+     * @param password the mailbox password, non-null and not empty
+     * @param salt the per-account salt, {@link #SALT_LENGTH} bytes
+     * @param rounds PBKDF2 rounds, at least one
+     * @return an AES-256 key
+     * @throws IOException if the key cannot be derived
+     * @since 0.9.72+
+     */
+    public static SecretKey deriveKey(String password, byte[] salt, int rounds) throws IOException {
         if (password == null || password.isEmpty())
             throw new IllegalArgumentException("no password to derive a cache key from");
+        if (rounds < 1)
+            throw new IllegalArgumentException("no rounds to derive a cache key with");
         try {
-            PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, PBKDF2_ROUNDS, KEY_BITS);
+            PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, rounds, KEY_BITS);
             SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
             return new SecretKeySpec(factory.generateSecret(spec).getEncoded(), "AES");
         } catch (GeneralSecurityException gse) {

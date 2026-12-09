@@ -116,13 +116,15 @@ public class LocalPasswordTest {
     }
 
     /**
-     * The real cost still verifies, at the iteration count a session actually uses.
+     * The real cost still verifies, at the iteration count a session actually
+     * uses. Two derivations, not three: the wrong-password branch is pinned at the
+     * cheap iteration count by {@code testAWrongOrMissingPasswordDoesNotMatch}, and the cost
+     * does not change what the comparison does - it only changes how long it takes.
      */
     @Test
     public void testTheDefaultCostStillVerifies() {
         LocalPassword stored = LocalPassword.create("hunter2", "1a2b3c4d");
         assertTrue(stored.matches("hunter2"));
-        assertFalse(stored.matches("hunter3"));
     }
 
     /**

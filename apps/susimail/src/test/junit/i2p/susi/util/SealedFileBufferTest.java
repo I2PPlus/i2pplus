@@ -45,6 +45,15 @@ public class SealedFileBufferTest {
     /** A second key, to stand for another account or another password. */
     private static final SecretKey OTHER = otherKey();
 
+    /**
+     * Rounds for the derivations this class runs more than once. The production
+     * cost is about a second per call by design, and a test that only needs the
+     * derivation to happen three times should not spend three seconds on it;
+     * {@code theProductionCostDerivesAUsableKey} is the one case that pays the
+     * real cost.
+     */
+    private static final int TEST_ROUNDS = 1000;
+
     /** Scratch directories for the files under test. */
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
@@ -261,13 +270,46 @@ public class SealedFileBufferTest {
     @Test
     public void testTheKeyDependsOnThePasswordAndTheSalt() throws IOException {
         byte[] salt = SealedFileBuffer.newSalt();
-        SecretKey first = SealedFileBuffer.deriveKey("hunter2", salt);
-        SecretKey again = SealedFileBuffer.deriveKey("hunter2", salt);
+        SecretKey first = SealedFileBuffer.deriveKey("hunter2", salt, TEST_ROUNDS);
+        SecretKey again = SealedFileBuffer.deriveKey("hunter2", salt, TEST_ROUNDS);
         assertArrayEquals(first.getEncoded(), again.getEncoded());
         assertEquals(SealedFileBuffer.KEY_BITS / 8, first.getEncoded().length);
         byte[] otherSalt = SealedFileBuffer.newSalt();
-        SecretKey other = SealedFileBuffer.deriveKey("hunter2", otherSalt);
+        SecretKey other = SealedFileBuffer.deriveKey("hunter2", otherSalt, TEST_ROUNDS);
         assertNotEquals(Arrays.toString(first.getEncoded()), Arrays.toString(other.getEncoded()));
+    }
+
+    /**
+     * The production cost is still reachable and still yields a key of the length
+     * the file format seals with. One derivation, because this test is about the
+     * cost being usable, not about what the derivation does - the three-derivation
+     * version above runs at {@code TEST_ROUNDS} for that.
+     *
+     * @throws IOException if the key cannot be derived
+     */
+    @Test
+    public void theProductionCostDerivesAUsableKey() throws IOException {
+        byte[] salt = SealedFileBuffer.newSalt();
+        SecretKey key = SealedFileBuffer.deriveKey("hunter2", salt);
+        assertEquals(SealedFileBuffer.KEY_BITS / 8, key.getEncoded().length);
+        assertArrayEquals(key.getEncoded(),
+                          SealedFileBuffer.deriveKey("hunter2", salt).getEncoded());
+    }
+
+    /**
+     * A rounds count below one is refused rather than handed to PBKDF2, which
+     * accepts zero and returns a key derived from nothing.
+     *
+     * @throws IOException never - the argument is refused before any derivation
+     */
+    @Test
+    public void aRoundsCountBelowOneIsRefused() throws IOException {
+        try {
+            SealedFileBuffer.deriveKey("hunter2", SealedFileBuffer.newSalt(), 0);
+            fail("zero rounds derived a key");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(expected.getMessage().contains("rounds"));
+        }
     }
 
     /**
