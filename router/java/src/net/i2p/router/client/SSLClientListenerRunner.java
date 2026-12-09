@@ -199,7 +199,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
      */
     @Override
     protected void runServer() {
-        File keyStore = new File(_context.getConfigDir(), "keystore/i2cp.ks");
+        File keyStore = _context.keystoreFile("i2cp.ks");
         if (verifyKeyStore(keyStore) && initializeFactory(keyStore)) {
             super.runServer();
         } else {

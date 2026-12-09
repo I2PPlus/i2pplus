@@ -153,6 +153,106 @@ public class I2PAppContext {
      * @since 0.9.72+
      */
     public static final String KEYS_DIR_NAME = "PrivateKeys";
+
+    /**
+     * Name of the directory under the key directory holding a copy of the key file
+     * of every destination that was deleted - one copy per destination, never
+     * pruned, so an old destination can be recovered.
+     *
+     * @since 0.9.72+
+     */
+    public static final String KEY_BACKUP_DIR_NAME = "backups";
+
+    /**
+     * Name of the directory under the key directory holding the router identities
+     * this router replaced - the key file and router info of each, stamped with the
+     * time they were replaced, kept so a rebuilt identity can be put back.
+     *
+     * @since 0.9.72+
+     */
+    public static final String IDENTITY_BACKUP_DIR_NAME = "router-keys-backup";
+
+    /**
+     * Name of the directory under the key directory holding the Java keystores -
+     * the TLS keypairs and certificates of the console, of I2CP, of tunnels that
+     * authenticate clients by certificate, and of router families. A keystore named
+     * by a config value is a name in this directory, not a path.
+     *
+     * @since 0.9.72+
+     */
+    public static final String KEYSTORE_DIR_NAME = "keystore";
+
+    /**
+     * Name of the directory under the log directory holding the tunnel access
+     * filters: each definition file named in the tunnel manager, and the list and
+     * recorder files those definitions name. A filter file named by a config value
+     * or by a definition line is a name in this directory, not a path.
+     *
+     * @since 0.9.72+
+     */
+    public static final String FILTER_DIR_NAME = "filter";
+
+    /**
+     * Config property naming the installation directory - <code>webapps/</code>,
+     * <code>docs/</code>, <code>geoip/</code>, the jars' own home. Defaults to the
+     * JVM's working directory.
+     */
+    public static final String PROP_BASE_DIR = "i2p.dir.base";
+    /**
+     * Config property naming the data directory - the <code>*.config</code> files,
+     * <code>hosts.txt</code>, <code>addressbook/</code>. Defaults to the base
+     * directory, and the router, pid, app and key directories default to it in turn.
+     */
+    public static final String PROP_CONFIG_DIR = "i2p.dir.config";
+    /**
+     * Config property naming the directory the router keeps its egress files in -
+     * <code>netDb/</code>, <code>peerProfiles/</code>, <code>router.info</code>.
+     * Defaults to the config directory.
+     */
+    public static final String PROP_ROUTER_DIR = "i2p.dir.router";
+    /**
+     * Config property naming the directory for pid and status files,
+     * <code>router.ping</code>. Defaults to the router directory.
+     */
+    public static final String PROP_PID_DIR = "i2p.dir.pid";
+    /**
+     * Config property naming the directory the log files live in - the router's
+     * rotating logs, the event log, the ban log, the wrapper log. A log filename is
+     * a name in this directory, not a path. Defaults to a {@link #LOG_DIR_NAME}
+     * directory under the router directory.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_LOG_DIR = "i2p.dir.log";
+    /**
+     * Config property naming the directory the private key files live in - the
+     * tunnel and client destinations' <code>.dat</code> files, the router's
+     * mirrored keys, and the backups of both. A key filename is a name in this
+     * directory, not a path. Defaults to a {@link #KEYS_DIR_NAME} directory under
+     * the router directory.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_KEYS_DIR = "i2p.dir.keys";
+    /**
+     * Config property naming the directory applications may store data in -
+     * <code>eepsite/</code>. Defaults to the router directory.
+     */
+    public static final String PROP_APP_DIR = "i2p.dir.app";
+    /**
+     * Config property naming the directory the jars and native libraries are in.
+     * Defaults to a <code>lib/</code> directory under the base directory.
+     */
+    public static final String PROP_LIB_DIR = "i2p.dir.lib";
+    /**
+     * Config property naming the directory for temporary files. Defaults to a
+     * <code>temp/</code> directory under the system temp directory.
+     */
+    public static final String PROP_TEMP_DIR = "i2p.dir.temp";
+    /**
+     * Config property naming the directory an application's own files are in.
+     */
+    public static final String PROP_PORTABLE_MODE = "i2p.dir.portableMode";
     /** Directory holding i2p.properties. */
     private final File _configDir;
     /** Directory holding the router's egress files. */
@@ -163,6 +263,17 @@ public class I2PAppContext {
     private final File _logDir;
     /** Directory holding the private key files and their backups. */
     private final File _keyDir;
+    /**
+     * Directory holding the tunnel access filters, under the log directory. Created
+     * on first use, not at construction - only a router running filtered server
+     * tunnels needs it.
+     */
+    private volatile File _filterDir;
+    /**
+     * Directory holding the Java keystores, under the key directory. Created on
+     * first use, not at construction - only a router with a TLS endpoint needs it.
+     */
+    private volatile File _keystoreDir;
     /** Directory of the running application. */
     private final File _appDir;
     /**
@@ -378,11 +489,11 @@ public class I2PAppContext {
     * @since 0.7.6
     */
 
-            String s = getProperty("i2p.dir.base", System.getProperty("user.dir"));
+            String s = getProperty(PROP_BASE_DIR, System.getProperty("user.dir"));
             _baseDir = new File(s);
 
         // config defaults to base
-            s = getProperty("i2p.dir.config");
+            s = getProperty(PROP_CONFIG_DIR);
             if (s != null) {
                 _configDir = new SecureDirectory(s);
                 if (!_configDir.exists())
@@ -392,7 +503,7 @@ public class I2PAppContext {
             }
 
         // router defaults to config
-            s = getProperty("i2p.dir.router");
+            s = getProperty(PROP_ROUTER_DIR);
             if (s != null) {
                 _routerDir = new SecureDirectory(s);
                 if (!_routerDir.exists())
@@ -402,7 +513,7 @@ public class I2PAppContext {
             }
 
         // pid defaults to router directory (as of 0.8.12, was system temp dir previously)
-            s = getProperty("i2p.dir.pid");
+            s = getProperty(PROP_PID_DIR);
             if (s != null) {
                 _pidDir = new SecureDirectory(s);
                 if (!_pidDir.exists())
@@ -412,7 +523,7 @@ public class I2PAppContext {
             }
 
         // log defaults to a logs/ directory under the router directory
-            s = getProperty("i2p.dir.log");
+            s = getProperty(PROP_LOG_DIR);
             if (s != null) {
                 _logDir = new SecureDirectory(s);
                 if (!_logDir.exists())
@@ -424,7 +535,7 @@ public class I2PAppContext {
             }
 
         // keys defaults to a PrivateKeys/ directory under the router directory
-            s = getProperty("i2p.dir.keys");
+            s = getProperty(PROP_KEYS_DIR);
             if (s != null) {
                 _keyDir = new SecureDirectory(s);
                 if (!_keyDir.exists())
@@ -435,7 +546,7 @@ public class I2PAppContext {
                     _keyDir.mkdir();
             }
 
-            s = getProperty("i2p.dir.app");
+            s = getProperty(PROP_APP_DIR);
             if (s != null) {
                 _appDir = new SecureDirectory(s);
                 if (!_appDir.exists())
@@ -444,13 +555,13 @@ public class I2PAppContext {
                 _appDir = _routerDir;
             }
 
-            s = getProperty("i2p.dir.lib");
+            s = getProperty(PROP_LIB_DIR);
             if (s != null) {
                 _libDir = new File(s);
             } else {
                 _libDir = new File(_baseDir, "lib");
             }
-            String isPortableStr = System.getProperty("i2p.dir.portableMode");
+            String isPortableStr = System.getProperty(PROP_PORTABLE_MODE);
             boolean isPortable = Boolean.parseBoolean(isPortableStr);
             if (isPortable) {
             // In portable we like debug information :)
@@ -572,6 +683,104 @@ public class I2PAppContext {
     }
 
     /**
+     * The filter directory the tunnel access filters live in: a
+     * {@link #FILTER_DIR_NAME} directory under the log directory, created on first
+     * call. Only a router running filtered server tunnels needs it, so it is not
+     * created at construction.
+     *
+     * @return the filter directory, which may not exist if it could not be created
+     * @since 0.9.72+
+     */
+    public File getFilterDir() {
+        File dir = _filterDir;
+        if (dir == null) {
+            dir = new SecureDirectory(_logDir, FILTER_DIR_NAME);
+            if (!dir.exists())
+                dir.mkdirs();
+            _filterDir = dir;
+        }
+        return dir;
+    }
+
+    /**
+     * The filter file a tunnel config or a definition line names. A name with no
+     * path data in it is a file in the filter directory, so a recorder writing to
+     * <code>visitors.txt</code> writes to <code>logs/filter/visitors.txt</code>. An
+     * install that still has the file in the <code>filter</code> directory beside
+     * the data directory keeps using it, so a name resolves in the filter directory
+     * first and in the old one only where the file actually is. A value with path
+     * data in it is used as given, which is how a filter file kept somewhere else
+     * stays where its owner put it.
+     *
+     * @param name name in the filter directory, or a path, may be null
+     * @return the file to read or write, or null if there is no name
+     * @since 0.9.72+
+     */
+    public File filterFile(String name) {
+        if (name == null)
+            return null;
+        name = name.trim();
+        if (name.isEmpty())
+            return null;
+        File rv = new File(name);
+        if (rv.isAbsolute())
+            return rv;
+        File cur = new File(getFilterDir(), name);
+        if (cur.exists())
+            return cur;
+        File old = new File(_configDir, FILTER_DIR_NAME + File.separator + name);
+        return old.exists() ? old : cur;
+    }
+
+    /**
+     * The directory the Java keystores live in: a {@link #KEYSTORE_DIR_NAME}
+     * directory under the key directory, created on first call. Only a router with
+     * an HTTPS console, a certificate-authenticating tunnel or a family needs it, so
+     * it is not created at construction.
+     *
+     * @return the keystore directory, which may not exist if it could not be created
+     * @since 0.9.72+
+     */
+    public File getKeystoreDir() {
+        File dir = _keystoreDir;
+        if (dir == null) {
+            dir = new SecureDirectory(_keyDir, KEYSTORE_DIR_NAME);
+            if (!dir.exists())
+                dir.mkdirs();
+            _keystoreDir = dir;
+        }
+        return dir;
+    }
+
+    /**
+     * The keystore a config value names. A name with no path data in it is a file in
+     * the keystore directory under the key directory; an install that still has it in
+     * the <code>keystore</code> directory beside the data directory keeps using it
+     * there, so a name resolves in the keystore directory first and in the old one
+     * only where the file actually is. A value with path data in it is used as given,
+     * which is how a keystore kept on another volume stays where its owner put it.
+     *
+     * @param name name in the keystore directory, or a path, may be null
+     * @return the keystore to read or write, or null if there is no name
+     * @since 0.9.72+
+     */
+    public File keystoreFile(String name) {
+        if (name == null)
+            return null;
+        name = name.trim();
+        if (name.isEmpty())
+            return null;
+        File rv = new File(name);
+        if (rv.isAbsolute())
+            return rv;
+        File cur = new File(getKeystoreDir(), name);
+        if (cur.exists())
+            return cur;
+        File old = new File(_configDir, KEYSTORE_DIR_NAME + File.separator + name);
+        return old.exists() ? old : cur;
+    }
+
+    /**
      * Where applications may store data.
      * The same as the config dir for now, but may change in the future.
      * Apps should be careful not to overwrite router files.
@@ -598,7 +807,7 @@ public class I2PAppContext {
                 // Clean up stale temp directories from previous sessions
                 cleanupStaleTempDirs();
 
-                String d = getProperty("i2p.dir.temp", System.getProperty("java.io.tmpdir"));
+                String d = getProperty(PROP_TEMP_DIR, System.getProperty("java.io.tmpdir"));
                 // our random() probably isn't warmed up yet
                 byte[] rand = new byte[6];
                 _tmpDirRand.nextBytes(rand);
@@ -651,7 +860,7 @@ public class I2PAppContext {
      * merely looks like one of ours is not enough to delete it.
      */
     private void cleanupStaleTempDirs() {
-        String tempParent = getProperty("i2p.dir.temp", System.getProperty("java.io.tmpdir"));
+        String tempParent = getProperty(PROP_TEMP_DIR, System.getProperty("java.io.tmpdir"));
         File parentDir = new File(tempParent);
         if (!parentDir.exists() || !parentDir.isDirectory()) {
             return;

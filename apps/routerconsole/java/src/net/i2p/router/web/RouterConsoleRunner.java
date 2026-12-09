@@ -709,8 +709,7 @@ public class RouterConsoleRunner implements RouterApp {
                 _log.error("Bad RouterConsole SSL port " + _sslListenPort);
         }
         if (sslPort > 0) {
-            File keyStore = new File(_context.getConfigDir(), "keystore/console.ks");
-            keyStore.getParentFile().mkdirs();
+            File keyStore = _context.keystoreFile("console.ks");
             // Put the list of hosts together early, so we can put it in the selfsigned cert.
             StringTokenizer tok = new StringTokenizer(_sslListenHost, " ,");
             Set<String> altNames = new HashSet<>(4);

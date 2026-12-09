@@ -1,10 +1,13 @@
 package net.i2p.router;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 
@@ -16,12 +19,13 @@ import net.i2p.I2PAppContext;
 import net.i2p.router.startup.CreateRouterInfoJob;
 
 /**
- * Where the router keeps its own key material. The four mirrored key files used
- * to be written loose in a keyBackup/ directory in the data directory; they are
- * under the key directory now, beside the router's key file, and rebuilding the
- * router identity has to remove the files from both places - the key directory
- * the router writes to today, and the router directory an install may still be
- * using because the migration has not run yet.
+ * Where the router keeps its own key material. The router's key file stays in the
+ * router directory, since the router reads it before anything else is open; the
+ * keystores and the backups of replaced and deleted destinations are under the key
+ * directory. Rebuilding the router identity has to remove the key file from both
+ * places it may be - the router directory it is written to today, and the key
+ * directory an intermediate build moved it to - and keep one copy of the identity
+ * being replaced.
  *
  * <p>All fixtures are built under a temporary folder, never the source tree.
  *
@@ -55,62 +59,151 @@ public class KeyDirLocationTest {
     }
 
     /**
-     * The key mirror is a directory under the key directory, not under the data
-     * directory, and its name comes from the config property so an install that
-     * chose a name of its own keeps it.
+     * The keystores are a directory under the key directory, and a bare keystore
+     * name resolves there while an absolute path is used exactly as given.
      */
     @Test
-    public void keyMirrorIsUnderTheKeyDir() {
+    public void keystoresAreUnderTheKeyDir() {
         I2PAppContext ctx = context();
-        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/router-keys"),
-                     KeyManager.keyMirrorDir(ctx));
-
-        Properties props = new Properties();
-        props.setProperty("i2p.dir.config", _tmp.getRoot().getAbsolutePath());
-        props.setProperty("loggerConfigLocation",
-                          new File(_tmp.getRoot(), "no-logger.config").getPath());
-        props.setProperty(KeyManager.PROP_KEYDIR, "my-keys");
-        I2PAppContext ctx2 = new I2PAppContext(props);
-        assertEquals("a configured name must still be honoured",
-                     new File(_tmp.getRoot(), "PrivateKeys/my-keys"),
-                     KeyManager.keyMirrorDir(ctx2));
+        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/keystore"), ctx.getKeystoreDir());
+        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/keystore/console.ks"),
+                     ctx.keystoreFile("console.ks"));
+        assertEquals(new File("/opt/tls/i2cp.ks"), ctx.keystoreFile("/opt/tls/i2cp.ks"));
     }
 
     /**
-     * A rebuild removes the identity from the key directory, including the four
-     * mirrored files, so a fresh identity is not shadowed by the old key material.
+     * A keystore still sitting in the data directory's keystore directory, from
+     * before the key directory existed, is found there, so an install whose
+     * migration has not run yet keeps its HTTPS console working.
+     *
+     * @throws IOException when a fixture file cannot be created
      */
     @Test
-    public void rebuildCoversTheKeyDir() {
+    public void anUnmigratedKeystoreIsStillFound() throws IOException {
         I2PAppContext ctx = context();
+        File legacy = new File(_tmp.getRoot(), "keystore/console.ks");
+        assertTrue("the fixture must create the directory", legacy.getParentFile().mkdirs());
+        assertTrue("the fixture must create the unmigrated keystore", legacy.createNewFile());
+        assertEquals(legacy, ctx.keystoreFile("console.ks"));
+    }
+
+    /**
+     * The router's own key file is read from the router directory, beside the
+     * router info, and a rebuild removes it there.
+     */
+    @Test
+    public void routerKeysStayInTheRouterDir() {
+        I2PAppContext ctx = context();
+        File keys = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
+        assertEquals(keys, CreateRouterInfoJob.keysFile(ctx));
         List<File> files = Router.rebuildFiles(ctx);
-        File keys = new File(_tmp.getRoot(), "PrivateKeys/router.keys.dat");
-        File mirror = new File(_tmp.getRoot(), "PrivateKeys/router-keys");
-        assertTrue(files.contains(keys));
-        for (String name : new String[] {KeyManager.KEYFILE_PRIVATE_ENC,
-                                         KeyManager.KEYFILE_PUBLIC_ENC,
-                                         KeyManager.KEYFILE_PRIVATE_SIGNING,
-                                         KeyManager.KEYFILE_PUBLIC_SIGNING})
-            assertTrue("the mirror file " + name + " must be removed",
-                       files.contains(new File(mirror, name)));
+        assertTrue("the router key file must be removed", files.contains(keys));
         assertTrue("the router info must still be removed",
                    files.contains(new File(_tmp.getRoot(), CreateRouterInfoJob.INFO_FILENAME)));
     }
 
     /**
-     * An install whose router key file is still in the data directory has that
-     * file removed as well, so a rebuild does not leave the old identity behind
-     * where the loader would find it again.
+     * An install whose router key file was moved into the key directory, by a build
+     * between the key directory's introduction and this one, has that file read and
+     * removed as well, so a rebuild does not leave the old identity behind where the
+     * loader would find it again.
      *
      * @throws IOException when a fixture file cannot be created
      */
     @Test
-    public void rebuildCoversAnUnmigratedKeyFile() throws IOException {
+    public void aMovedRouterKeyFileIsStillFound() throws IOException {
         I2PAppContext ctx = context();
-        File legacy = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
-        assertTrue("the fixture must create the unmigrated key file", legacy.createNewFile());
-        assertTrue(Router.rebuildFiles(ctx).contains(legacy));
-        assertEquals("the loader must read the file where it is", legacy,
+        File moved = new File(_tmp.getRoot(),
+                              "PrivateKeys/" + CreateRouterInfoJob.KEYS2_FILENAME);
+        moved.getParentFile().mkdirs();
+        assertTrue("the fixture must create the moved key file", moved.createNewFile());
+        assertEquals("the loader must read the file where it is", moved,
                      CreateRouterInfoJob.keysFile(ctx));
+        assertTrue(Router.rebuildFiles(ctx).contains(moved));
+    }
+
+    /**
+     * A rebuild keeps one copy of the identity it replaces, in the backup directory
+     * under the key directory, and a second rebuild replaces that copy rather than
+     * accumulating identities.
+     *
+     * @throws IOException when a fixture file cannot be created
+     */
+    @Test
+    public void rebuildKeepsOneReplacedIdentity() throws IOException {
+        I2PAppContext ctx = context();
+        File keys = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
+        File info = new File(_tmp.getRoot(), CreateRouterInfoJob.INFO_FILENAME);
+        byte[] keyBytes = "the old keys".getBytes("UTF-8");
+        byte[] infoBytes = "the old router info".getBytes("UTF-8");
+        write(keys, keyBytes);
+        write(info, infoBytes);
+        List<File> files = Router.rebuildFiles(ctx);
+        Router.backupIdentity(ctx, files);
+        File dir = new File(_tmp.getRoot(),
+                            "PrivateKeys/" + I2PAppContext.IDENTITY_BACKUP_DIR_NAME);
+        File[] saved = dir.listFiles();
+        assertNotNull(saved);
+        assertEquals("the identity is two files", 2, saved.length);
+        for (File f : saved) {
+            if (f.getName().startsWith(CreateRouterInfoJob.KEYS2_FILENAME))
+                assertArrayEquals("the key file must be copied whole", keyBytes, read(f));
+            else
+                assertArrayEquals("the router info must be copied whole", infoBytes, read(f));
+        }
+
+        // a second rebuild with a new identity leaves exactly one identity behind
+        write(keys, "the newer keys".getBytes("UTF-8"));
+        Router.backupIdentity(ctx, Router.rebuildFiles(ctx));
+        saved = dir.listFiles();
+        assertNotNull(saved);
+        assertEquals("only the most recently replaced identity is kept", 2, saved.length);
+    }
+
+    /**
+     * Nothing is backed up when there is no identity to back up.
+     */
+    @Test
+    public void rebuildWithNoIdentityBacksUpNothing() {
+        I2PAppContext ctx = context();
+        Router.backupIdentity(ctx, Router.rebuildFiles(ctx));
+        File dir = new File(_tmp.getRoot(),
+                            "PrivateKeys/" + I2PAppContext.IDENTITY_BACKUP_DIR_NAME);
+        File[] saved = dir.listFiles();
+        assertTrue("an install with no identity yet has nothing to keep",
+                   saved == null || saved.length == 0);
+    }
+
+    /**
+     * Writes a fixture file.
+     *
+     * @param f the file to write
+     * @param bytes the bytes to write
+     * @throws IOException when the file cannot be written
+     */
+    private static void write(File f, byte[] bytes) throws IOException {
+        try (java.io.OutputStream out = new java.io.FileOutputStream(f)) {
+            out.write(bytes);
+        }
+    }
+
+    /**
+     * Reads a fixture file.
+     *
+     * @param f the file to read
+     * @return the bytes it holds, or a short array if the file changed while reading
+     * @throws IOException when the file cannot be read
+     */
+    private static byte[] read(File f) throws IOException {
+        try (java.io.InputStream in = new java.io.FileInputStream(f)) {
+            byte[] buf = new byte[(int) f.length()];
+            int off = 0;
+            while (off < buf.length) {
+                int n = in.read(buf, off, buf.length - off);
+                if (n < 0) {break;}
+                off += n;
+            }
+            return Arrays.copyOf(buf, off);
+        }
     }
 }

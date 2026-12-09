@@ -14,12 +14,13 @@ import org.junit.rules.TemporaryFolder;
 import net.i2p.I2PAppContext;
 
 /**
- * Where the router's own key file is read and written. It is private key
- * material, so a new install keeps it in the key directory, while an install
- * upgraded in place still has it in the data directory and must keep booting
- * with the identity it already has. The three jobs that touch the file - create,
- * load and rebuild - all go through one resolver, so they cannot disagree about
- * which of the two files is the router's identity.
+ * Where the router's own key file is read and written. It stays in the router
+ * directory beside <code>router.info</code>, because the router reads it before
+ * anything else is in place, while every other private key file lives under the
+ * key directory. A build between the key directory's introduction and this one
+ * moved it, so the resolver still finds it there, and the three jobs that touch
+ * the file - create, load and rebuild - all go through that one resolver, so they
+ * cannot disagree about which of the two files is the router's identity.
  *
  * <p>All fixtures are built under a temporary folder, never the source tree.
  *
@@ -53,45 +54,45 @@ public class RouterKeysFileTest {
     }
 
     /**
-     * With nothing on disk, the key directory is chosen - that is where a fresh
-     * router writes its identity.
+     * With nothing on disk, the router directory is chosen - that is where a fresh
+     * router writes its identity, beside the router info the same job writes.
      */
     @Test
-    public void newRouterKeysGoToTheKeyDir() {
+    public void newRouterKeysGoToTheRouterDir() {
         I2PAppContext ctx = context();
-        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/router.keys.dat"),
+        assertEquals(new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME),
                      CreateRouterInfoJob.keysFile(ctx));
     }
 
     /**
-     * An existing file in the data directory is found there, so an upgraded
-     * install boots with its existing identity before the migration runs.
+     * The file in the data directory is the one read, which is where every install
+     * keeps it.
      *
      * @throws IOException when a fixture file cannot be created
      */
     @Test
     public void existingRouterKeysAreFoundWhereTheyAre() throws IOException {
         I2PAppContext ctx = context();
-        File legacy = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
-        assertTrue("the fixture must create the data-dir key file", legacy.createNewFile());
-        assertEquals(legacy, CreateRouterInfoJob.keysFile(ctx));
+        File active = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
+        assertTrue("the fixture must create the key file", active.createNewFile());
+        assertEquals(active, CreateRouterInfoJob.keysFile(ctx));
     }
 
     /**
-     * Once the file has been moved, the key directory wins, and it wins even when
-     * a stale copy is left in the data directory - the migrated file is the
-     * router's identity.
+     * A key file an earlier build moved into the key directory is used from there,
+     * but only while the router directory has none - the file beside the router info
+     * is the router's identity, and it wins when both are present.
      *
      * @throws IOException when a fixture file cannot be created
      */
     @Test
-    public void migratedRouterKeysWin() throws IOException {
+    public void aMovedKeyFileIsUsedUntilTheRouterDirHasOne() throws IOException {
         I2PAppContext ctx = context();
-        File migrated = new File(ctx.getKeyDir(), CreateRouterInfoJob.KEYS2_FILENAME);
-        assertTrue("the fixture must create the migrated key file", migrated.createNewFile());
-        assertEquals(migrated, CreateRouterInfoJob.keysFile(ctx));
-        File legacy = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
-        assertTrue("the fixture must create the stale copy too", legacy.createNewFile());
-        assertEquals(migrated, CreateRouterInfoJob.keysFile(ctx));
+        File moved = new File(ctx.getKeyDir(), CreateRouterInfoJob.KEYS2_FILENAME);
+        assertTrue("the fixture must create the moved key file", moved.createNewFile());
+        assertEquals(moved, CreateRouterInfoJob.keysFile(ctx));
+        File active = new File(_tmp.getRoot(), CreateRouterInfoJob.KEYS2_FILENAME);
+        assertTrue("the fixture must create the router-dir copy too", active.createNewFile());
+        assertEquals("the router directory wins", active, CreateRouterInfoJob.keysFile(ctx));
     }
 }

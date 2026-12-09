@@ -14,6 +14,7 @@ import net.i2p.data.i2np.ShortEncryptedBuildRecord;
 import net.i2p.data.i2np.ShortTunnelBuildMessage;
 import net.i2p.data.i2np.TunnelBuildMessage;
 import net.i2p.router.RouterContext;
+import net.i2p.router.startup.CreateRouterInfoJob;
 import net.i2p.router.util.DecayingBloomFilter;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
@@ -137,7 +138,7 @@ class BuildMessageProcessor {
         // just look for a short router.keys.dat file.
         // If it doesn't exist, it will be created later as EC.
         // If we're rekeying to EC, it's ok to have a longer duration this time.
-        File f = new File(ctx.getConfigDir(), "router.keys.dat");
+        File f = CreateRouterInfoJob.keysFile(ctx);
         boolean isEC = f.length() < 663;
         int duration;
         if (isEC) {

@@ -45,8 +45,8 @@ public class ConfigFamilyHandler extends FormHandler {
                 addFormError("Family too long, 32 chars max: " + family);
             } else {
                 family = family.trim();
-                File ks = new SecureDirectory(_context.getConfigDir(), "keystore");
-                ks = new File(ks, FamilyKeyCrypto.KEYSTORE_PREFIX + family + FamilyKeyCrypto.KEYSTORE_SUFFIX);
+                File ks = _context.keystoreFile(FamilyKeyCrypto.KEYSTORE_PREFIX + family +
+                                                FamilyKeyCrypto.KEYSTORE_SUFFIX);
                 if (ks.exists()) {
                     addFormError("Keystore for family " + family + " already exists! Delete or rename it first: " + ks);
                 } else {
@@ -87,10 +87,8 @@ public class ConfigFamilyHandler extends FormHandler {
                 if (family.endsWith(FamilyKeyCrypto.CN_SUFFIX) && family.length() > FamilyKeyCrypto.CN_SUFFIX.length())
                     family = family.substring(0, family.length() - FamilyKeyCrypto.CN_SUFFIX.length());
                 // store to keystore
-                File ks = new SecureDirectory(_context.getConfigDir(), "keystore");
-                if (!ks.exists())
-                    ks.mkdirs();
-                ks = new File(ks, FamilyKeyCrypto.KEYSTORE_PREFIX + family + FamilyKeyCrypto.KEYSTORE_SUFFIX);
+                File ks = _context.keystoreFile(FamilyKeyCrypto.KEYSTORE_PREFIX + family +
+                                                FamilyKeyCrypto.KEYSTORE_SUFFIX);
                 if (ks.exists()) {
                     addFormError(_t("Keystore {0} already exists for family {1}! Delete or rename it first.", ks, family), true);
                     return;

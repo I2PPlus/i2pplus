@@ -439,8 +439,12 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
      * escape-hatch property {@value #PROP_FILTER_ALLOW_ON_ERROR} is set.
      *
      * @param log the router log for this server
-     * @param context the router context, for the escape-hatch property
-     * @param filterDefinition the configured definition file name, or null for no filtering
+     * @param context the router context, for the escape-hatch property and for
+     *                resolving a definition named by bare file name
+     * @param filterDefinition the configured definition file name, or null for no
+     *                         filtering. A name with no path data in it is a file in
+     *                         the filter directory under the log directory; a path is
+     *                         used as given.
      * @param logging the tunnel's console log, or null when there is none
      * @return the filter to apply, {@link IncomingConnectionFilter#ALLOW} when no
      *         definition is configured or the failure is tolerated
@@ -452,7 +456,9 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
                                                        String filterDefinition, Logging logging) {
         if (filterDefinition == null)
             return IncomingConnectionFilter.ALLOW;
-        File file = new File(filterDefinition);
+        File file = context.filterFile(filterDefinition);
+        if (file == null)
+            return IncomingConnectionFilter.ALLOW;
         try {
             return FilterFactory.createFilter(context, file);
         } catch (IOException | InvalidDefinitionException bad) {

@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
@@ -145,6 +146,24 @@ class DefinitionParser {
      * @throws InvalidDefinitionException if the definition is malformed
      */
     static FilterDefinition parse(String []definition) throws InvalidDefinitionException {
+        return parse(definition, null);
+    }
+
+    /**
+     * Parses a definition and resolves the files it names the way the router reads
+     * them: a name with no path data in it is a file in the filter directory under
+     * the log directory, so <code>60/5 record suspicious.txt</code> records to
+     * <code>logs/filter/suspicious.txt</code>. A name with path data in it is used
+     * as given.
+     *
+     * @param definition the string array defining the filter
+     * @param ctx the context whose filter directory supplies the location of a bare
+     *            name, or null to use every name as written
+     * @return a FilterDefinition POJO representation for internal use
+     * @throws InvalidDefinitionException if the definition is malformed
+     * @since 0.9.72+
+     */
+    static FilterDefinition parse(String []definition, I2PAppContext ctx) throws InvalidDefinitionException {
 
         DefinitionBuilder builder = new DefinitionBuilder();
 
@@ -155,7 +174,7 @@ class DefinitionParser {
             if (line.isEmpty() || line.startsWith("#"))
                 continue;
             try {
-                parseLine(line, builder);
+                parseLine(line, builder, ctx);
             } catch (InvalidDefinitionException bad) {
                 throw new InvalidDefinitionException("Line " + lineNo + ": " + bad.getMessage(), bad);
             }
@@ -172,10 +191,13 @@ class DefinitionParser {
      *
      * @param line the line to parse, already trimmed and non-empty
      * @param builder the definition being accumulated
+     * @param ctx the context whose filter directory resolves a bare file name, or
+     *            null to use each name as written
      * @throws InvalidDefinitionException if the line is not a rule this parser knows
      * @since 0.9.72+
      */
-    private static void parseLine(String line, DefinitionBuilder builder) throws InvalidDefinitionException {
+    private static void parseLine(String line, DefinitionBuilder builder,
+                                  I2PAppContext ctx) throws InvalidDefinitionException {
 
         // A run of spaces or a tab is one separator: splitting on a single
         // whitespace character turned "15/5  default" into an empty field where
@@ -198,11 +220,11 @@ class DefinitionParser {
             builder.addElement(new ExplicitFilterDefinitionElement(split[2], threshold));
             break;
         case FILE:
-            file = parseFileName(line);
+            file = parseFileName(line, ctx);
             builder.addElement(new FileFilterDefinitionElement(file, threshold));
             break;
         case RECORDER:
-            file = parseFileName(line);
+            file = parseFileName(line, ctx);
             builder.addRecorder(new Recorder(file, threshold));
         }
     }
@@ -267,11 +289,13 @@ class DefinitionParser {
      * lookup and the line is not.
      *
      * @param line the definition line, already trimmed and non-empty
+     * @param ctx the context whose filter directory resolves a name with no path
+     *            data in it, or null to use the name as written
      * @return the file named
      * @throws InvalidDefinitionException if the line names no file
      * @since 0.9.72+
      */
-    private static File parseFileName(String line) throws InvalidDefinitionException {
+    private static File parseFileName(String line, I2PAppContext ctx) throws InvalidDefinitionException {
         int i = 0;
         int len = line.length();
         // Step over the threshold word and the rule word, then the path is the
@@ -288,7 +312,8 @@ class DefinitionParser {
             i++;
         if (i == len)
             throw new InvalidDefinitionException("invalid definition " + line);
-        return new File(line.substring(i).trim());
+        String name = line.substring(i).trim();
+        return ctx != null ? ctx.filterFile(name) : new File(name);
     }
 
     /**

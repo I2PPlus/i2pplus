@@ -58,20 +58,23 @@ public class CreateRouterInfoJob extends JobImpl {
     public static final String KEYS2_FILENAME = "router.keys.dat";
 
     /**
-     * The router's own key file. It is private key material, so it lives in the
-     * key directory; an install that still has it in the router directory, from
-     * before the key directory existed, keeps using it there.
+     * The router's own key file: the one file holding its identity keys, read at
+     * startup and rewritten whenever the identity is rebuilt. It stays in the router
+     * directory beside <code>router.info</code> - it is the only key file not kept
+     * under the key directory, because the router reads it before anything else is
+     * in place. An install where an earlier build moved it into the key directory
+     * keeps using it there.
      *
      * @param ctx the context whose directories are searched
      * @return the key file, whether or not it exists yet
      * @since 0.9.72+
      */
     public static File keysFile(I2PAppContext ctx) {
-        File keys = new File(ctx.getKeyDir(), KEYS2_FILENAME);
+        File keys = new File(ctx.getRouterDir(), KEYS2_FILENAME);
         if (keys.exists())
             return keys;
-        File old = new File(ctx.getRouterDir(), KEYS2_FILENAME);
-        return old.exists() ? old : keys;
+        File moved = new File(ctx.getKeyDir(), KEYS2_FILENAME);
+        return moved.exists() ? moved : keys;
     }
     /** Property for router signature type. */
     static final String PROP_ROUTER_SIGTYPE = "router.sigType";

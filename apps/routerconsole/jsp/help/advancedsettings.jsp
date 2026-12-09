@@ -86,6 +86,16 @@
 <tr class=config><th>routerconsole.unifiedSidebar={true|false} <span class=plus>I2P+</span></th></tr>
 <tr><td><%=intl._t("This setting, when set to true, will present the standard sidebar on the homepage, enabling configuration via <a href=/configsidebar>the sidebar configuration page</a>. [Default is false]")%></td></tr>
 
+<tr class=section><th>Directories</th></tr>
+
+<tr class=config><th id=dirlog>i2p.dir.log={/path}</th></tr>
+<tr><td><%=intl._t("Directory for the log files: the router's rotating logs, the event log shown on the <a href=/events>Event Log page</a>, the ban log, the addressbook log and the <code>wrapper.log</code> written by the service wrapper. Defaults to a <code>logs</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
+
+<tr class=config><th id=dirkeys>i2p.dir.keys={/path}</th></tr>
+<tr><td><%=intl._t("Directory for the private key files: the <code>.dat</code> file of each client and tunnel destination, the router's own mirrored keys in a <code>router-keys</code> subdirectory, and the backups of deleted destinations in a <code>backups</code> subdirectory. Defaults to a <code>PrivateKeys</code> directory under the router data directory. Requires a restart. [I2P+ 0.9.72]")%></td></tr>
+
+<tr><td class=infohelp><%=intl._t("Both directories are named by the settings above, so a value in a configuration file - <code>privKeyFile=</code> for a tunnel, <code>loggerFilenameOverride=</code> for the router log - is normally just a file name in that directory, and an absolute path is still used as given. On the first start after an upgrade, the key and log files that were loose in the data directory are moved into these two directories, and the new locations are reported in the router logs and on the <a href=/i2ptunnel>client tunnels page</a>. Set the properties before that start to choose other locations. [I2P+ 0.9.72]")%></td></tr>
+
 <tr class=section><th>Router</th></tr>
 
 <tr class=config><th>router.banlistIntroducers={true|false} <span class=plus>I2P+</span></th></tr>

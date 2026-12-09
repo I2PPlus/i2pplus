@@ -38,8 +38,6 @@ class SSLUtil {
     private static final String ASCII_KEYFILE_SUFFIX = ".local.crt";
     /** Property of the keystore file name. */
     private static final String PROP_KS_NAME = "sam.keystoreFile";
-    /** Directory holding the keystores. */
-    private static final String KS_DIR = "keystore";
     /** Prefix of the tunnel keystore names. */
     private static final String PREFIX = "sam-";
     /** Suffix of the keystore file names. */
@@ -66,11 +64,7 @@ class SSLUtil {
             ksname = PREFIX + name + KS_SUFFIX;
             opts.setProperty(PROP_KS_NAME, ksname);
         }
-        File ks = new File(ksname);
-        if (!ks.isAbsolute()) {
-            ks = new File(I2PAppContext.getGlobalContext().getConfigDir(), KS_DIR);
-            ks = new File(ks, ksname);
-        }
+        File ks = I2PAppContext.getGlobalContext().keystoreFile(ksname);
         if (ks.exists())
             return false;
         File dir = ks.getParentFile();
@@ -166,11 +160,7 @@ class SSLUtil {
             throw new IOException("No keystore, set " + PROP_KS_NAME + " in " +
                        (new File(I2PAppContext.getGlobalContext().getConfigDir(), SAMBridge.DEFAULT_SAM_CONFIGFILE)).getAbsolutePath());
         }
-        File ks = new File(ksname);
-        if (!ks.isAbsolute()) {
-            ks = new File(I2PAppContext.getGlobalContext().getConfigDir(), KS_DIR);
-            ks = new File(ks, ksname);
-        }
+        File ks = I2PAppContext.getGlobalContext().keystoreFile(ksname);
 
         InputStream fis = null;
         try {

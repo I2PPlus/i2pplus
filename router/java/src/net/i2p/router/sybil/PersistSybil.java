@@ -44,7 +44,7 @@ public class PersistSybil {
     /** Logger for this class. */
     private final Log _log;
 
-    /** Directory the analysis data is kept in. */
+    /** Directory the analysis data is kept in, under the log directory. */
     private static final String SDIR = "sybil-analysis";
     /** Subdirectory the result files are written to. */
     private static final String DIR = SDIR + "/results";
@@ -73,7 +73,7 @@ public class PersistSybil {
      * @throws IOException if an I/O error occurs
      */
     public synchronized void store(long date, Map<Hash, Points> entries) throws IOException {
-        File dir = new SecureDirectory(_context.getConfigDir(), DIR);
+        File dir = new SecureDirectory(_context.getLogDir(), DIR);
         if (!dir.exists())
             dir.mkdirs();
         File file = new File(dir, PFX + date + SFX);
@@ -99,7 +99,7 @@ public class PersistSybil {
      * @return non-null, sorted by updated date, newest first
      */
     public synchronized List<Long> load() {
-        File dir = new File(_context.getConfigDir(), DIR);
+        File dir = new File(_context.getLogDir(), DIR);
         List<Long> rv = new ArrayList<>();
         File[] files = dir.listFiles(new FileSuffixFilter(PFX, SFX));
         if (files == null)
@@ -123,7 +123,7 @@ public class PersistSybil {
      * @throws IOException if an I/O error occurs
      */
     public synchronized Map<Hash, Points> load(long date) throws IOException {
-        File dir = new File(_context.getConfigDir(), DIR);
+        File dir = new File(_context.getLogDir(), DIR);
         File file = new File(dir, PFX + date + SFX);
         Map<Hash, Points> rv = new HashMap<>();
         try (BufferedReader in = new BufferedReader(new InputStreamReader(new GZIPInputStream(new BufferedInputStream(new FileInputStream(file))), StandardCharsets.UTF_8))) {
@@ -160,7 +160,7 @@ public class PersistSybil {
      */
     public synchronized Map<Long, Points> load(Hash h) throws IOException {
         String bh = h.toBase64() + ':';
-        File dir = new File(_context.getConfigDir(), DIR);
+        File dir = new File(_context.getLogDir(), DIR);
         Map<Long, Points> rv = new HashMap<>();
         List<Long> dates = load();
         for (Long date : dates) {
@@ -207,7 +207,7 @@ public class PersistSybil {
         if (age < 60*1000)
             return;
         long cutoff = _context.clock().now() - age;
-        File dir = new File(_context.getConfigDir(), DIR);
+        File dir = new File(_context.getLogDir(), DIR);
         File[] files = dir.listFiles(new FileSuffixFilter(PFX, SFX));
         if (files == null)
             return;
@@ -236,7 +236,7 @@ public class PersistSybil {
      * @return true if the file was deleted
      */
     public synchronized boolean delete(long date) {
-        File dir = new File(_context.getConfigDir(), DIR);
+        File dir = new File(_context.getLogDir(), DIR);
         File file = new File(dir, PFX + date + SFX);
         return file.delete();
     }
@@ -248,7 +248,7 @@ public class PersistSybil {
      * @since 0.9.57
      */
     public File getBlocklistFile() {
-        File f = new File(_context.getConfigDir(), SDIR);
+        File f = new File(_context.getLogDir(), SDIR);
         return new File(f, BLOCKLIST_SYBIL_FILE);
     }
 
@@ -332,7 +332,7 @@ public class PersistSybil {
      * @since 0.9.50
      */
     synchronized void storeBlocklist(Set<String> blocks, long blockUntil) {
-        File dir = new SecureDirectory(_context.getConfigDir(), SDIR);
+        File dir = new SecureDirectory(_context.getLogDir(), SDIR);
         if (!dir.exists())
             dir.mkdirs();
         File blFile = new File(dir, BLOCKLIST_SYBIL_FILE);

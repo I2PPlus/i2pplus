@@ -50,6 +50,10 @@
 
 <p><%=intl._t("Note: The order of the declarations matters. The first threshold declaration for a given destination (whether explicit or listed in a referenced file) overrides any future thresholds for the same destination, whether explicit or listed in a file. Note: to apply a new filter file, the tunnel must be restarted after the location has been specified in the tunnel manager. Once configured, a definition file can be updated without requiring a restart of the target tunnel, although destinations that are blocked will persist until the tunnel is restarted.")%></p>
 
+<p><%=intl._t("Where filter files live: the definition file named in the tunnel manager, and every file a declaration names - a <i class=example>file</i> list or a <i class=example>record</i> log - is looked for in the <code>filter</code> directory under the router's log directory, <code>logs/filter/</code>. A bare name in a declaration is resolved there, so the examples below need no path.")%></p>
+
+<p><%=intl._t("An absolute path is used exactly as given, so a filter file may live anywhere. On the first start after an upgrade, a <code>filter</code> directory left in the data directory is moved to <code>logs/filter/</code>, and the paths named in the tunnel configs and in the definition files are rewritten to the new location.")%></p>
+
 <h3><%=intl._t("Thresholds")%></h3>
 
 <p><%=intl._t("A threshold is defined by the number of connection attempts a remote destination is permitted to perform over a specified number of seconds before a \"breach\" occurs.")%></p>

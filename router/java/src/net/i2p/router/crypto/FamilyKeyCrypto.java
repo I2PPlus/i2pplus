@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.i2p.I2PAppContext;
 import net.i2p.crypto.CertUtil;
 import net.i2p.crypto.KeyStoreUtil;
 import net.i2p.crypto.SigType;
@@ -86,8 +87,6 @@ public class FamilyKeyCrypto {
     private static final String DEFAULT_KEY_ALGORITHM = SigType.ECDSA_SHA256_P256.isAvailable() ? "EC" : "DSA";
     /** Default family key size, in bits. */
     private static final int DEFAULT_KEY_SIZE = SigType.ECDSA_SHA256_P256.isAvailable() ? 256 : 1024;
-    /** Directory holding the key stores. */
-    private static final String KS_DIR = "keystore";
     /** Directory holding the family certificates. */
     private static final String CERT_DIR = "certificates/family";
     /** Directory holding the revocation lists. */
@@ -153,8 +152,7 @@ public class FamilyKeyCrypto {
      * @throws GeneralSecurityException if the key store cannot be opened or the key is missing
      */
     private SigningPrivateKey initialize() throws GeneralSecurityException {
-        File dir = new SecureDirectory(_context.getConfigDir(), KS_DIR);
-        File keyStore = new File(dir, KEYSTORE_PREFIX + _fname + KEYSTORE_SUFFIX);
+        File keyStore = _context.keystoreFile(KEYSTORE_PREFIX + _fname + KEYSTORE_SUFFIX);
         verifyKeyStore(keyStore);
         return getPrivKey(keyStore);
     }
@@ -743,8 +741,10 @@ public class FamilyKeyCrypto {
             KeyStoreUtil.createKeysAndCRL(ks, KeyStoreUtil.DEFAULT_KEYSTORE_PASSWORD, fname, cname, "family",
                                           DEFAULT_KEY_VALID_DAYS, DEFAULT_KEY_ALGORITHM,
                                           DEFAULT_KEY_SIZE, keyPassword);
+            String ksDir = I2PAppContext.KEYS_DIR_NAME + '/' + I2PAppContext.KEYSTORE_DIR_NAME;
             System.out.println("Family keys generated and saved in " + ks + '\n' +
-                               "Copy to " + KS_DIR + '/' + KEYSTORE_PREFIX + fname + KEYSTORE_SUFFIX + " in the i2p configuration directory\n" +
+                               "Copy to " + ksDir + '/' + KEYSTORE_PREFIX + fname + KEYSTORE_SUFFIX +
+                               " in the i2p data directory\n" +
                                "Family key configuration for router.config:\n" +
                                PROP_FAMILY_NAME + '=' +  fname + '\n' +
                                PROP_KEYSTORE_PASSWORD + '=' + KeyStoreUtil.DEFAULT_KEYSTORE_PASSWORD + '\n' +

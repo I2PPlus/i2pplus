@@ -26,7 +26,9 @@ public class FilterFactory {
 
     /**
      * Creates an instance of IncomingConnectionFilter based on the definition
-     * contained in the given file.
+     * contained in the given file. A file a definition line names - a list or a
+     * recorder - is resolved by {@link I2PAppContext#filterFile(String)}, so a bare
+     * name is a file in the filter directory under the log directory.
      *
      * @param context the app context whose service references the created filter consults
      * @param definition file containing the filter definition
@@ -48,7 +50,7 @@ public class FilterFactory {
             }
         }
 
-        FilterDefinition parsedDefinition = DefinitionParser.parse(linesList.toArray(new String[0]));
+        FilterDefinition parsedDefinition = DefinitionParser.parse(linesList.toArray(new String[0]), context);
         return new AccessFilter(context, parsedDefinition);
     }
 }

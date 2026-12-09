@@ -201,12 +201,23 @@ public class DataDirMigrationTest {
         File keyBackup = _tmp.newFolder("keyBackup");
         writeBytes(new File(keyBackup, "privateEncryption.key"), "key");
         _tmp.newFolder("i2ptunnel-keyBackup");
+        File keystore = _tmp.newFolder("keystore");
+        writeBytes(new File(keystore, "console.ks"), "ks");
+        writeBytes(new File(data, "router.keys.dat"), "router keys");
         write("eventlog.txt", "1234 STARTED 0.9.71");
         _tmp.newFolder("sessionbans");
+        File filter = _tmp.newFolder("filter");
+        writeBytes(new File(filter, "webserver.txt"), "180/60 default",
+                   "1/60 record " + data + "/accesslogs/visitors.txt",
+                   "deny file " + data + "/filter/enemies.txt");
+        File accesslogs = _tmp.newFolder("accesslogs");
+        writeBytes(new File(accesslogs, "visitors.txt"), "someb32.b32.i2p");
+        _tmp.newFolder("sybil-analysis");
         File ab = _tmp.newFolder("addressbook");
         write("addressbook/log.txt", "addressbook log line");
         File abConfig = write("addressbook/config.txt", "log=log.txt", "sub=1");
-        File tunnel = write("i2ptunnel.config", "name=harry.i2p", "privKeyFile=" + data + "/harry.dat");
+        File tunnel = write("i2ptunnel.config", "name=harry.i2p", "privKeyFile=" + data + "/harry.dat",
+                            "filterDefinition=" + data + "/filter/webserver.txt");
 
         assertTrue(DataDirMigration.migrate(ctx));
 
@@ -214,20 +225,69 @@ public class DataDirMigrationTest {
                    new File(ctx.getKeyDir(), "harry.dat").isFile());
         assertFalse("the key directory must not keep a second copy", new File(data, "harry.dat").exists());
         assertTrue("a file that is not key material must stay put", notKeys.isFile());
-        assertTrue("the router key mirror must move under the key directory",
-                   new File(new File(ctx.getKeyDir(), "router-keys"), "privateEncryption.key").isFile());
+        assertFalse("the redundant router key mirror must be removed", keyBackup.exists());
         assertTrue("the destination-key backups must move under the key directory",
                    new File(ctx.getKeyDir(), "backups").isDirectory());
+        assertTrue("the keystores must move under the key directory",
+                   new File(ctx.getKeyDir(), "keystore/console.ks").isFile());
+        assertTrue("the router's own key file must stay in the data directory",
+                   new File(data, "router.keys.dat").isFile());
+        assertFalse("and must not be copied into the key directory",
+                    new File(ctx.getKeyDir(), "router.keys.dat").exists());
         assertTrue("the event log must be in the log directory",
                    new File(ctx.getLogDir(), "eventlog.txt").isFile());
         assertTrue("the ban log must be in the log directory",
                    new File(ctx.getLogDir(), "sessionbans").isDirectory());
+        assertTrue("the tunnel filters must be in the log directory",
+                   new File(ctx.getLogDir(), "filter").isDirectory());
+        assertTrue("the destinations the filters recorded must be in the log directory",
+                   new File(ctx.getLogDir(), "accesslogs").isDirectory());
+        assertTrue("the sybil analysis output must be in the log directory",
+                   new File(ctx.getLogDir(), "sybil-analysis").isDirectory());
         assertTrue("the addressbook log must be in the log directory",
                    new File(ctx.getLogDir(), "addressbook.log").isFile());
         assertEquals("the addressbook config must name the log by its new name",
                      Arrays.asList("log=addressbook.log", "sub=1"), read(abConfig));
         assertEquals("the tunnel config must name the key file by name, not by old path",
-                     Arrays.asList("name=harry.i2p", "privKeyFile=harry.dat"), read(tunnel));
+                     Arrays.asList("name=harry.i2p", "privKeyFile=harry.dat",
+                                   "filterDefinition=" + new File(new File(ctx.getLogDir(), "filter"),
+                                                                  "webserver.txt").getPath()),
+                     read(tunnel));
+        assertEquals("the definition file must name the files where they now live",
+                     Arrays.asList("180/60 default",
+                                   "1/60 record " + new File(new File(ctx.getLogDir(), "accesslogs"),
+                                                             "visitors.txt").getPath(),
+                                   "deny file " + new File(new File(ctx.getLogDir(), "filter"),
+                                                           "enemies.txt").getPath()),
+                     read(new File(new File(ctx.getLogDir(), "filter"), "webserver.txt")));
+    }
+
+    /**
+     * A path that points outside this data directory is a file the operator put
+     * somewhere else: it is not rewritten, and neither is the value that names it.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void pathsOutsideTheDataDirStayPut() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        File filter = _tmp.newFolder("filter");
+        File definition = new File(filter, "webserver.txt");
+        writeBytes(definition, "deny file /opt/i2p/filter/enemies.txt",
+                   "1/60 record /home/other/.i2p/accesslogs/visitors.txt");
+        File tunnel = write("i2ptunnel.config", "filterDefinition=" + data + "/filter/webserver.txt");
+
+        assertTrue(DataDirMigration.migrate(ctx));
+
+        assertEquals("paths into other directories must be left alone",
+                     Arrays.asList("deny file /opt/i2p/filter/enemies.txt",
+                                   "1/60 record /home/other/.i2p/accesslogs/visitors.txt"),
+                     read(new File(new File(ctx.getLogDir(), "filter"), "webserver.txt")));
+        assertEquals("the config must follow the definition file it names",
+                     Arrays.asList("filterDefinition=" +
+                                   new File(new File(ctx.getLogDir(), "filter"), "webserver.txt").getPath()),
+                     read(tunnel));
     }
 
     /**
@@ -305,6 +365,49 @@ public class DataDirMigrationTest {
         try (OutputStream out = new FileOutputStream(f)) {
             out.write(buf.toString().getBytes(StandardCharsets.UTF_8));
         }
+    }
+
+    /**
+     * A build between the key directory's introduction and this one moved the
+     * router's own key file into it. The pass puts it back, because the router reads
+     * it before the key directory is open.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void aMovedRouterKeyFileGoesBack() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        File moved = new File(ctx.getKeyDir(), "router.keys.dat");
+        moved.getParentFile().mkdirs();
+        writeBytes(moved, "router keys");
+
+        assertTrue(DataDirMigration.migrate(ctx));
+
+        assertTrue("the key file must be back in the data directory",
+                   new File(data, "router.keys.dat").isFile());
+        assertFalse("and must not be left in the key directory", moved.exists());
+    }
+
+    /**
+     * The old key mirror is removed only when it holds what the router wrote there.
+     * A directory of that name holding anything else belongs to the operator and
+     * stays.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void aKeyMirrorHoldingOtherFilesStays() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        File mirror = _tmp.newFolder("keyBackup");
+        writeBytes(new File(mirror, "privateEncryption.key"), "key");
+        writeBytes(new File(mirror, "notes.txt"), "written by hand");
+
+        DataDirMigration.migrate(ctx);
+
+        assertTrue("a directory the router did not write must stay", mirror.isDirectory());
+        assertTrue("with its files", new File(mirror, "notes.txt").isFile());
     }
 
     /**

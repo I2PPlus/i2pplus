@@ -48,6 +48,7 @@ import net.i2p.router.networkdb.PublishLocalRouterInfoJob;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.startup.CreateRouterInfoJob;
 import net.i2p.router.startup.DataDirMigration;
+import net.i2p.router.startup.KeyDirReadme;
 import net.i2p.router.startup.PortableWorkingDir;
 import net.i2p.router.startup.StartupJob;
 import net.i2p.router.startup.WorkingDir;
@@ -73,6 +74,7 @@ import net.i2p.util.NativeBigInteger;
 import net.i2p.util.OrderedProperties;
 import net.i2p.util.ReusableGZIPInputStream;
 import net.i2p.util.ReusableGZIPOutputStream;
+import net.i2p.util.SecureDirectory;
 import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SimpleByteCache;
 import net.i2p.util.SystemVersion;
@@ -434,6 +436,9 @@ public class Router implements RouterClock.ClockShiftListener {
         if (DataDirMigration.migrate(_context)) {
             saveConfig(DataDirMigration.PROP_LAYOUT, Integer.toString(DataDirMigration.LAYOUT_VERSION));
         }
+
+        // Say what is in the key directory, for the first start that has no readme there.
+        KeyDirReadme.ensure(_context);
 
         _eventLog = new EventLog(_context, eventLogFile(_context));
 
@@ -1571,20 +1576,66 @@ public class Router implements RouterClock.ClockShiftListener {
         File legacy = new File(ctx.getRouterDir(), CreateRouterInfoJob.KEYS2_FILENAME);
         if (!legacy.equals(keys))
             rv.add(legacy);
-        File mirror = KeyManager.keyMirrorDir(ctx);
-        rv.add(new File(mirror, KeyManager.KEYFILE_PRIVATE_ENC));
-        rv.add(new File(mirror, KeyManager.KEYFILE_PUBLIC_ENC));
-        rv.add(new File(mirror, KeyManager.KEYFILE_PRIVATE_SIGNING));
-        rv.add(new File(mirror, KeyManager.KEYFILE_PUBLIC_SIGNING));
         return rv;
+    }
+
+    /**
+     * Keep the identity this router is about to replace, so a rebuild can be put
+     * back. The backup directory is cleared first - a replaced identity is of value
+     * once, and a router that rekeys on every restart would otherwise pile up hashes
+     * no peer knows any more - and then the two files that make an identity are
+     * copied in, stamped with the time of the rebuild.
+     * <p>
+     * A failure to copy is logged and does not stop the rebuild: the identity is
+     * being discarded anyway.
+     *
+     * @param ctx the context whose key directory holds the backup
+     * @param files the identity files about to be deleted
+     * @since 0.9.72+
+     */
+    static void backupIdentity(I2PAppContext ctx, List<File> files) {
+        Log log = ctx.logManager().getLog(Router.class);
+        File dir = new SecureDirectory(ctx.getKeyDir(), I2PAppContext.IDENTITY_BACKUP_DIR_NAME);
+        File[] previous = dir.listFiles();
+        if (previous != null) {
+            for (File f : previous) {
+                if (!f.delete() && log.shouldWarn())
+                    log.warn("Could not remove the previous identity backup -> " +
+                             "The new one is written beside it" +
+                             "\n* File: " + f.getName());
+            }
+        }
+        if (!dir.exists() && !dir.mkdirs()) {
+            log.warn("Router identity backup could not be written -> " +
+                     "The old identity is deleted without a copy" +
+                     "\n* Directory: " + dir.getPath());
+            return;
+        }
+        long stamp = System.currentTimeMillis();
+        for (File f : files) {
+            String name = f.getName();
+            if (!CreateRouterInfoJob.KEYS2_FILENAME.equals(name) && !CreateRouterInfoJob.INFO_FILENAME.equals(name)) {continue;}
+            if (!f.isFile()) {continue;}
+            File to = new File(dir, name + '-' + stamp);
+            if (FileUtil.copy(f, to, false, true)) {
+                if (log.shouldInfo())
+                    log.info("Saved the router identity being replaced -> Copied to " + to.getPath());
+            } else if (log.shouldWarn()) {
+                log.warn("Router identity backup failed -> " +
+                         "The old identity is deleted without a copy" +
+                         "\n* File: " + f.getPath());
+            }
+        }
     }
 
     /**
      * Not for external use.
      */
     public void killKeys() {
+        List<File> files = rebuildFiles(_context);
+        backupIdentity(_context, files);
         StringBuilder sb = new StringBuilder();
-        for (File f : rebuildFiles(_context)) {
+        for (File f : files) {
             if (f.exists()) {
                 boolean removed = f.delete();
                 sb.setLength(0);

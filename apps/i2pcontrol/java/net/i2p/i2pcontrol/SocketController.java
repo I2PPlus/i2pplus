@@ -84,7 +84,7 @@ public class SocketController implements RouterApp {
         _context = ctx;
         _mgr = mgr;
         _log = _context.logManager().getLog(SocketController.class);
-        File pluginDir = new File(_context.getConfigDir(), "keystore/I2PControl");
+        File pluginDir = new File(_context.getKeystoreDir(), "I2PControl");
         _pluginDir = pluginDir.getAbsolutePath();
         _conf = new ConfigurationManager(_context, pluginDir, true);
         _ksp = new KeyStoreProvider(_pluginDir);
