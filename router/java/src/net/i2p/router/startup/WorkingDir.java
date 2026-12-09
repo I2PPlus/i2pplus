@@ -251,6 +251,8 @@ public class WorkingDir {
         setupSystemOut(dirf.getAbsolutePath());
         System.err.println("Setting up new user directory " + rv); // NOSONAR S106 setup tool output
         boolean success = migrate(MIGRATE_BASE, oldDirf, dirf);
+        // the default address book goes in the addressbook directory, not here
+        success &= migrateAddressbook(oldDirf, dirf);
         // this one must be after MIGRATE_BASE
         File oldEep = new File(oldDirf, "eepsite");
         File newEep = new File(dirf, "eepsite");
@@ -260,8 +262,8 @@ public class WorkingDir {
         success &= migrateJettyXml(oldEep, newEep, "contexts/base-context.xml", "./eepsite/", newPath);
         success &= migrateJettyXml(oldEep, newEep, "contexts/cgi-context.xml", "./eepsite/", newPath);
         success &= migrateClientsConfig(oldDirf, dirf);
-        // for later news.xml updates (we don't copy initialNews.xml over anymore)
-        success &= (new SecureDirectory(dirf, "docs")).mkdir();
+        // no docs/ in the data directory: the news fetcher creates feed/ when it
+        // first fetches, and the real docs are in the installation directory
         // prevent correlation of eepsite timestamps with router first-seen time
         touchRecursive(new File(dirf, "eepsite/docroot"), EEPSITE_TIMESTAMP);
 
@@ -373,8 +375,30 @@ public class WorkingDir {
         // We don't currently have a default router.config, logger.config, susimail.config, or webapps.config in the base distribution,
         // but distros might put one in
         // blocklist.txt now accessed in base dir, user can add another in config dir if desired
-        "hosts.txt,i2psnark.config,i2ptunnel.config,jetty-i2psnark.xml," +
+        // The default address book is not listed here: it goes in the addressbook
+        // directory, see ADDRESSBOOK_BOOK.
+        "i2psnark.config,i2ptunnel.config,jetty-i2psnark.xml," +
         "logger.config,router.config,susimail.config,systray.config,webapps.config";
+
+    /**
+     * The base install's default address book, copied into the addressbook directory
+     * instead of loose in the data directory - that is where the naming service and
+     * the addressbook app read their books from.
+     */
+    private static final String ADDRESSBOOK_BOOK = "hosts.txt";
+
+    /**
+     * Copies the base install's default address book into the addressbook directory
+     * of the new data directory.
+     *
+     * @param olddir the directory holding the unmodified copy
+     * @param todir the data directory to copy into
+     * @return true if copied, or if the file was not there to begin with; false on failure
+     */
+    private static boolean migrateAddressbook(File olddir, File todir) {
+        return copy(new File(olddir, ADDRESSBOOK_BOOK),
+                    new File(todir, I2PAppContext.ADDRESSBOOK_DIR_NAME));
+    }
 
     /**
      * Moves the listed files to the new directory.

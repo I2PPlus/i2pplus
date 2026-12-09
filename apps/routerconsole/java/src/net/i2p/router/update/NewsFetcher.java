@@ -53,6 +53,7 @@ import net.i2p.util.PortMapper;
 import net.i2p.util.RFC822Date;
 import net.i2p.util.ReusableGZIPInputStream;
 import net.i2p.util.SSLEepGet;
+import net.i2p.util.SecureDirectory;
 import net.i2p.util.SecureFile;
 import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
@@ -93,9 +94,11 @@ class NewsFetcher extends UpdateRunner {
     private static final String TEMP_NEWS_FILE = "news.xml.temp";
     /** Property: current blocklist version. */
     static final String PROP_BLOCKLIST_TIME = "router.blocklistVersion";
-    /** Docs subdirectory holding the blocklist. */
-    private static final String BLOCKLIST_DIR = "docs/feed/blocklist";
-    /** Name of the blocklist file. */
+    /**
+     * Name of the blocklist file, in the feed directory - the same file
+     * {@code net.i2p.router.Blocklist} reads, so the fetched list and the enforced
+     * list are one file.
+     */
     private static final String BLOCKLIST_FILE = "blocklist.txt";
     /** Default fetch timeout, in ms. */
     private static final long DEFAULT_TIMEOUT = (long) 60*1000;
@@ -122,7 +125,7 @@ class NewsFetcher extends UpdateRunner {
      */
     public NewsFetcher(RouterContext ctx, ConsoleUpdateManager mgr, List<URI> uris, long timeout) {
         super(ctx, mgr, NEWS, uris);
-        _newsFile = new File(ctx.getRouterDir(), NewsHelper.NEWS_FILE);
+        _newsFile = NewsHelper.newsFile(ctx);
         _tempFile = new File(ctx.getTempDir(), "tmp-" + ctx.random().nextLong() + TEMP_NEWS_FILE);
         _timeout = timeout;
         _showStatus = timeout < DEFAULT_TIMEOUT;
@@ -784,9 +787,10 @@ class NewsFetcher extends UpdateRunner {
             }
         }
         // Save the blocks. We do not save the unblocks.
-        File f = new SecureFile(_context.getConfigDir(), BLOCKLIST_DIR);
-        f.mkdirs();
-        f = new File(f, BLOCKLIST_FILE);
+        File f = _context.feedFile(BLOCKLIST_FILE);
+        File dir = f.getParentFile();
+        if (dir != null && !dir.isDirectory())
+            new SecureDirectory(dir.getPath()).mkdirs();
         boolean fail = false;
         BufferedWriter out = null;
         try {

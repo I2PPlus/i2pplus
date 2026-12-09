@@ -57,8 +57,14 @@ public class BlocklistManager {
 
     /** Logger for this class. */
     private final Log _log;
-    /** Directory the blocklist file is read from. */
+    /** Directory the operator's own URL blocklist is read from. */
     private final File _configDir;
+    /**
+     * The list of destinations this router blocked itself, in the cache directory -
+     * it is written from what the router saw, so losing it costs the throttle
+     * history, not a setting.
+     */
+    private final File _clientBlocklistFile;
     /**
      * Compiled URL pattern together with the file mtime it was built from, as
      * one immutable holder swapped in a single volatile write — connection
@@ -83,7 +89,9 @@ public class BlocklistManager {
      */
     public BlocklistManager(Log log, int clientLimit) {
         _log = log;
-        _configDir = I2PAppContext.getGlobalContext().getConfigDir();
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        _configDir = ctx.getConfigDir();
+        _clientBlocklistFile = ctx.cacheFile(HTTP_BLOCKLIST_CLIENTS);
         _clientLimit = clientLimit > 0 ? clientLimit : DEFAULT_CLIENT_LIMIT;
     }
 
@@ -210,7 +218,7 @@ public class BlocklistManager {
      * @throws IOException if an I/O error occurs
      */
     public synchronized void logBlockedDestination(String destination) throws IOException {
-        File blocklistClients = new File(_configDir, HTTP_BLOCKLIST_CLIENTS);
+        File blocklistClients = _clientBlocklistFile;
 
         if (!blocklistClients.exists()) {
             try {
@@ -311,7 +319,7 @@ public class BlocklistManager {
      * @throws IOException if an I/O error occurs
      */
     public synchronized boolean existsInClientBlocklist(String destination) throws IOException {
-        File blocklistClients = new File(_configDir, HTTP_BLOCKLIST_CLIENTS);
+        File blocklistClients = _clientBlocklistFile;
         if (!blocklistClients.exists()) {return false;}
 
         refreshClientBlocklist(blocklistClients);

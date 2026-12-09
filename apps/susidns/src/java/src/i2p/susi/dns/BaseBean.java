@@ -37,8 +37,8 @@ public class BaseBean {
     private long configLastLoaded;
     /** Config key of the private address book. */
     private static final String PRIVATE_BOOK = "private_addressbook";
-    /** Default path of the private address book. */
-    private static final String DEFAULT_PRIVATE_BOOK = "../privatehosts.txt";
+    /** Default name of the private address book, in the addressbook directory. */
+    private static final String DEFAULT_PRIVATE_BOOK = "privatehosts.txt";
     /** Router console key of the theme name. */
     private static final String RC_PROP_THEME_NAME = "routerconsole.theme";
     /** Addressbook key of the theme name. */
@@ -51,8 +51,6 @@ public class BaseBean {
     public static final String PROP_PW_ENABLE = "routerconsole.auth.enable";
     /** Config key enabling the Sora font. */
     private static final String RC_PROP_ENABLE_SORA_FONT = "routerconsole.displayFontSora";
-    /** Directory holding the addressbook files. */
-    private static final String ADDRESSBOOK_DIR = "addressbook";
     /** Name of the addressbook config file. */
     private static final String CONFIG_FILE = "config.txt";
 
@@ -67,9 +65,9 @@ public class BaseBean {
     /**
      * Returns the addressbook directory.
      * @return the addressbook directory
-     * @since 0.9.13 moved from {@link ConfigBean}.addressbookPrefix
+     * @since 0.9.13 moved from <code>ConfigBean</code>.addressbookPrefix
      */
-    protected File addressbookDir() {return new File(_context.getRouterDir(), ADDRESSBOOK_DIR);}
+    protected File addressbookDir() {return _context.getAddressbookDir();}
 
     /**
      * The addressbook configuration file.

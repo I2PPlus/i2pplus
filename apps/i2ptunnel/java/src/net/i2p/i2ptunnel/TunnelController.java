@@ -101,16 +101,16 @@ public class TunnelController implements Logging {
 
     /**
      * The directory destination-key backups are copied into -
-     * {@link I2PAppContext#KEY_BACKUP_DIR_NAME} under the key directory. Public so
-     * the console's tunnel page writes where the controller writes, instead of
-     * rebuilding the path from its own idea of where key files live.
+     * {@link I2PAppContext#DESTINATION_BACKUP_DIR_NAME} under the key directory.
+     * Public so the console's tunnel page writes where the controller writes,
+     * instead of rebuilding the path from its own idea of where key files live.
      *
      * @param ctx the context whose key directory holds the backups
      * @return the backup directory, which may not exist yet
      * @since 0.9.72+
      */
     public static File keyBackupDir(I2PAppContext ctx) {
-        return new File(ctx.getKeyDir(), I2PAppContext.KEY_BACKUP_DIR_NAME);
+        return new File(ctx.getKeyDir(), I2PAppContext.DESTINATION_BACKUP_DIR_NAME);
     }
 
     /** Human-readable description, shown in the tunnel list. */

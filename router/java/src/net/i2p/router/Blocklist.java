@@ -135,8 +135,11 @@ public class Blocklist {
      * Tor exit nodes blocklist filename.
      */
     public static final String BLOCKLIST_FILE_TOR_EXITS = "blocklist_tor.txt";
-    /** Feed blocklist file path. */
-    private static final String BLOCKLIST_FEED_FILE = "docs/feed/blocklist/blocklist.txt";
+    /**
+     * Name of the blocklist the news feed carries, in the feed directory - the file
+     * {@code net.i2p.router.update.NewsFetcher} writes.
+     */
+    private static final String BLOCKLIST_FEED_FILE = "blocklist.txt";
     /**
      * Entries read from the feed blocklist file. The writer of that file caps
      * what a news signer may put in it at the same number, so more entries than
@@ -198,7 +201,7 @@ public class Blocklist {
         _log = context.logManager().getLog(Blocklist.class);
         _banLogger = new BanLogger();
         _banLogger.initialize(context);
-        _blocklistFeedFile = new File(context.getConfigDir(), BLOCKLIST_FEED_FILE);
+        _blocklistFeedFile = context.feedFile(BLOCKLIST_FEED_FILE);
         _haveIPv6 = TransportUtil.getIPv6Config(_context, "SSU") != TransportUtil.IPv6Config.IPV6_DISABLED &&
                     Addresses.isConnectedIPv6();
         _singleIPv6Blocklist = _haveIPv6 ? new LHMCache<>(MAX_IPV6_SINGLES) : null;
@@ -314,7 +317,7 @@ public class Blocklist {
      * $I2P/blocklist.txt
      * $I2P/blocklist_tor.txt
      * ~/.i2p/blocklist.txt
-     * ~/.i2p/docs/feed/blocklist/blocklist.txt
+     * ~/.i2p/feed/blocklist.txt
      * ~/.i2p/blocklist-countries.txt
      * File if specified with {@code router.blocklist.file}.
      */

@@ -155,13 +155,25 @@ public class I2PAppContext {
     public static final String KEYS_DIR_NAME = "PrivateKeys";
 
     /**
-     * Name of the directory under the key directory holding a copy of the key file
-     * of every destination that was deleted - one copy per destination, never
-     * pruned, so an old destination can be recovered.
+     * Name of the directory under the key directory holding the key file of every
+     * destination this router runs - one <code>.dat</code> file per tunnel and
+     * client destination, named by the tunnel's <code>privKeyFile</code> option. A
+     * key file named by a config value is a name in this directory, not a path.
      *
      * @since 0.9.72+
      */
-    public static final String KEY_BACKUP_DIR_NAME = "backups";
+    public static final String DESTINATIONS_DIR_NAME = "destinations";
+
+    /**
+     * Name of the directory under the key directory holding a copy of the key file
+     * of every destination that was deleted - one copy per destination, never
+     * pruned, so an old destination can be recovered. It is kept apart from
+     * {@link #DESTINATIONS_DIR_NAME} so the live keys stay readable at a glance in a
+     * directory that only ever holds what is running now.
+     *
+     * @since 0.9.72+
+     */
+    public static final String DESTINATION_BACKUP_DIR_NAME = "destinations-backup";
 
     /**
      * Name of the directory under the key directory holding the router identities
@@ -193,14 +205,50 @@ public class I2PAppContext {
     public static final String FILTER_DIR_NAME = "filter";
 
     /**
+     * Name of the directory holding the addressbook's own files: its config, its
+     * subscriptions, the black and category lists, the host-check status, the
+     * addressbook database and the address books themselves. An address book named
+     * by a config value is a name in this directory, not a path.
+     *
+     * @since 0.9.72+
+     */
+    public static final String ADDRESSBOOK_DIR_NAME = "addressbook";
+
+    /**
+     * Name of the directory holding the router's regenerable caches: the reverse DNS
+     * lookup cache, the blinded build cache, the client blocklist the router writes
+     * for itself, the round-robin database the graphs are drawn from, and the
+     * archive of news entries the console has fetched. None of it is configuration
+     * and none of it is worth backing up - a cache directory loses nothing but work
+     * if it goes. A cache file named by the code is a name in this directory, not a
+     * path.
+     *
+     * @since 0.9.72+
+     */
+    public static final String CACHE_DIR_NAME = "cache";
+
+    /**
+     * Name of the directory holding what the console's news fetcher leaves behind:
+     * the news feed the console renders, and the router blocklist the same signed
+     * feed carries. That blocklist is enforced by {@code net.i2p.router.Blocklist},
+     * so neither file is a cache, and the directory is kept apart from
+     * {@link #CACHE_DIR_NAME} for that reason. A feed file named by the code is a
+     * name in this directory, not a path.
+     *
+     * @since 0.9.72+
+     */
+    public static final String FEED_DIR_NAME = "feed";
+
+    /**
      * Config property naming the installation directory - <code>webapps/</code>,
      * <code>docs/</code>, <code>geoip/</code>, the jars' own home. Defaults to the
      * JVM's working directory.
      */
     public static final String PROP_BASE_DIR = "i2p.dir.base";
     /**
-     * Config property naming the data directory - the <code>*.config</code> files,
-     * <code>hosts.txt</code>, <code>addressbook/</code>. Defaults to the base
+     * Config property naming the data directory - the <code>*.config</code> files
+     * and the directories of the files that go with them: <code>logs/</code>,
+     * <code>PrivateKeys/</code>, <code>addressbook/</code>. Defaults to the base
      * directory, and the router, pid, app and key directories default to it in turn.
      */
     public static final String PROP_CONFIG_DIR = "i2p.dir.config";
@@ -226,14 +274,43 @@ public class I2PAppContext {
     public static final String PROP_LOG_DIR = "i2p.dir.log";
     /**
      * Config property naming the directory the private key files live in - the
-     * tunnel and client destinations' <code>.dat</code> files, the router's
-     * mirrored keys, and the backups of both. A key filename is a name in this
+     * tunnel and client destinations' <code>.dat</code> files and the backups of
+     * them. A key filename is a name in this
      * directory, not a path. Defaults to a {@link #KEYS_DIR_NAME} directory under
      * the router directory.
      *
      * @since 0.9.72+
      */
     public static final String PROP_KEYS_DIR = "i2p.dir.keys";
+    /**
+     * Config property naming the directory the addressbook's files live in - its
+     * config and subscriptions, the address books, and the database the naming
+     * service writes. An address book named by a config value is a name in this
+     * directory, not a path. Defaults to an {@link #ADDRESSBOOK_DIR_NAME} directory
+     * under the router directory.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_ADDRESSBOOK_DIR = "i2p.dir.addressbook";
+    /**
+     * Config property naming the directory the router's regenerable caches live in -
+     * the reverse DNS cache, the blinded build cache, the client blocklist, the
+     * graphs' round-robin database and the fetched news archive. A cache file is a
+     * name in this directory, not a path. Defaults to a {@link #CACHE_DIR_NAME}
+     * directory under the router directory.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_CACHE_DIR = "i2p.dir.cache";
+    /**
+     * Config property naming the directory the console's news fetcher leaves its
+     * results in - the news feed the console renders and the router blocklist the
+     * same signed feed carries. A feed file is a name in this directory, not a path.
+     * Defaults to a {@link #FEED_DIR_NAME} directory under the router directory.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_FEED_DIR = "i2p.dir.feed";
     /**
      * Config property naming the directory applications may store data in -
      * <code>eepsite/</code>. Defaults to the router directory.
@@ -263,6 +340,8 @@ public class I2PAppContext {
     private final File _logDir;
     /** Directory holding the private key files and their backups. */
     private final File _keyDir;
+    /** Directory holding the key file of every destination this router runs. */
+    private final File _destinationsDir;
     /**
      * Directory holding the tunnel access filters, under the log directory. Created
      * on first use, not at construction - only a router running filtered server
@@ -274,6 +353,22 @@ public class I2PAppContext {
      * first use, not at construction - only a router with a TLS endpoint needs it.
      */
     private volatile File _keystoreDir;
+    /**
+     * Directory holding the addressbook's files. Created on first use, not at
+     * construction - only a router running the addressbook app needs it.
+     */
+    private volatile File _addressbookDir;
+    /**
+     * Directory holding the router's regenerable caches. Created on first use, not
+     * at construction - only a router drawing graphs, doing reverse lookups or
+     * blocking HTTP clients needs it.
+     */
+    private volatile File _cacheDir;
+    /**
+     * Directory the console's news fetcher writes into. Created on first use, not at
+     * construction - only a router that fetches news needs it.
+     */
+    private volatile File _feedDir;
     /** Directory of the running application. */
     private final File _appDir;
     /**
@@ -448,7 +543,7 @@ public class I2PAppContext {
     * Base	i2p.dir.base	getBaseDir()	webapps/, docs/, geoip/, licenses/, ...
     * Lib 	i2p.dir.lib 	getLibDir()	*.jar, libwrapper*.so
     * Temp	i2p.dir.temp	getTempDir()	Temporary files
-    * Config	i2p.dir.config	getConfigDir()	*.config, hosts.txt, addressbook/, ...
+    * Config	i2p.dir.config	getConfigDir()	*.config, logs/, PrivateKeys/, addressbook/, ...
     *
     * (the following all default to the same as Config, except where noted)
     *
@@ -456,10 +551,16 @@ public class I2PAppContext {
     * Router	i2p.dir.router	getRouterDir()	netDb/, peerProfiles/, router.*, ...
     * Log	i2p.dir.log	getLogDir()	logs/ - defaults to a logs/ under Router
     * Keys	i2p.dir.keys	getKeyDir()	PrivateKeys/ - defaults to a PrivateKeys/ under Router
+    * Addressbook	i2p.dir.addressbook	getAddressbookDir()	addressbook/ - defaults under Router
+    * Cache	i2p.dir.cache	getCacheDir()	cache/ - defaults under Router
+    * Feed	i2p.dir.feed	getFeedDir()	feed/ - defaults under Router
     * App	i2p.dir.app	getAppDir()	eepsite/, ...
     *
     * A log filename is a name, not a path: LogManager.setBaseLogfilename()
     * drops the directory a configured value carries and the log dir supplies it.
+    * A key, filter, keystore, address book, cache or feed filename is a name the
+    * same way - see keyFile(), filterFile(), keystoreFile(), addressbookFile(),
+    * cacheFile() and feedFile().
     *
     * Note that we can't control where the wrapper puts its files.
     *
@@ -545,6 +646,11 @@ public class I2PAppContext {
                 if (!_keyDir.exists())
                     _keyDir.mkdir();
             }
+
+        // destination keys go in a destinations/ directory under the key directory
+            _destinationsDir = new SecureDirectory(_keyDir, DESTINATIONS_DIR_NAME);
+            if (!_destinationsDir.exists())
+                _destinationsDir.mkdir();
 
             s = getProperty(PROP_APP_DIR);
             if (s != null) {
@@ -653,16 +759,28 @@ public class I2PAppContext {
     public File getKeyDir() { return _keyDir; }
 
     /**
-     * The private key file a config value names. A value is a name in the key
-     * directory, not a path, so this context's key directory decides where it
-     * lives. An install that still has the file where it used to sit - loose in
-     * the data directory, from before the key directory existed - keeps using it,
-     * so a name resolves in the key directory first and in the data directory only
-     * when that is where the file actually is. A value that is an absolute path is
-     * used as given, which is how a key file kept outside the data directory
+     * Where the key file of each destination this router runs lives - a
+     * {@link #DESTINATIONS_DIR_NAME} directory under the key directory. The router's
+     * own key file is the exception: it stays in the router directory, where it is
+     * read before this directory exists.
+     *
+     * @return the destination key directory, created if it did not exist
+     * @since 0.9.72+
+     */
+    public File getDestinationsDir() { return _destinationsDir; }
+
+    /**
+     * The private key file a config value names. A value is a name in the
+     * destination key directory, not a path, so this context's key directory decides
+     * where it lives. An install that still has the file where it used to sit -
+     * loose in the data directory, or in the key directory itself, from before the
+     * destination directory existed - keeps using it, so a name resolves in the
+     * destination directory first, then in the key directory, then in the data
+     * directory, and only where the file actually is. A value that is an absolute
+     * path is used as given, which is how a key file kept outside the data directory
      * altogether stays put.
      *
-     * @param name name in the key directory, or an absolute path, may be null
+     * @param name name in the destination key directory, or an absolute path, may be null
      * @return the file to read or write, or null if there is no name
      * @since 0.9.72+
      */
@@ -675,11 +793,14 @@ public class I2PAppContext {
         File rv = new File(name);
         if (rv.isAbsolute())
             return rv;
+        File cur = new File(_destinationsDir, name);
+        if (cur.exists())
+            return cur;
         File keys = new File(_keyDir, name);
         if (keys.exists())
             return keys;
         File data = new File(_configDir, name);
-        return data.exists() ? data : keys;
+        return data.exists() ? data : cur;
     }
 
     /**
@@ -778,6 +899,153 @@ public class I2PAppContext {
             return cur;
         File old = new File(_configDir, KEYSTORE_DIR_NAME + File.separator + name);
         return old.exists() ? old : cur;
+    }
+
+    /**
+     * The directory the addressbook's files live in: an {@link #ADDRESSBOOK_DIR_NAME}
+     * directory under the router directory, created on first call. Only a router
+     * running the addressbook app needs it, so it is not created at construction.
+     *
+     * @return the addressbook directory, which may not exist if it could not be created
+     * @since 0.9.72+
+     */
+    public File getAddressbookDir() {
+        File dir = _addressbookDir;
+        if (dir == null) {
+            dir = dirProperty(PROP_ADDRESSBOOK_DIR, ADDRESSBOOK_DIR_NAME);
+            _addressbookDir = dir;
+        }
+        return dir;
+    }
+
+    /**
+     * The directory one of the directory properties names, or a directory of the
+     * given name under the router directory when nothing is configured, created if it
+     * did not exist. Used by the directories nothing needs until something asks for
+     * them; the key and log directories are chosen at construction instead, because
+     * the router reads them before anything else runs.
+     *
+     * @param prop the config property naming the directory, may be unset
+     * @param name the directory's name under the router directory, if unset
+     * @return the directory, created if it could be created
+     */
+    private File dirProperty(String prop, String name) {
+        String s = getProperty(prop);
+        File dir = s != null ? new SecureDirectory(s) : new SecureDirectory(_routerDir, name);
+        if (!dir.exists())
+            dir.mkdir();
+        return dir;
+    }
+
+    /**
+     * The addressbook file a config value names - the addressbook database or one of
+     * the address books. A name with no path data in it is a file in the addressbook
+     * directory; an install that still has it loose in the data directory keeps
+     * using it there, so a name resolves in the addressbook directory first and in
+     * the data directory only where the file actually is. A value with path data in
+     * it is used as given, which is how a book kept outside the data directory stays
+     * where its owner put it - the published book in the eepsite docroot, for
+     * example.
+     *
+     * @param name name in the addressbook directory, or a path, may be null
+     * @return the file to read or write, or null if there is no name
+     * @since 0.9.72+
+     */
+    public File addressbookFile(String name) {
+        if (name == null)
+            return null;
+        name = name.trim();
+        if (name.isEmpty())
+            return null;
+        File rv = new File(name);
+        if (rv.isAbsolute())
+            return rv;
+        File cur = new File(getAddressbookDir(), name);
+        if (cur.exists())
+            return cur;
+        File old = new File(_configDir, name);
+        return old.exists() ? old : cur;
+    }
+
+    /**
+     * The directory the router's regenerable caches live in: a
+     * {@link #CACHE_DIR_NAME} directory under the router directory, created on first
+     * call. Nothing outside it reads these files, and losing them costs work, not
+     * state, so it is not created at construction.
+     *
+     * @return the cache directory, which may not exist if it could not be created
+     * @since 0.9.72+
+     */
+    public File getCacheDir() {
+        File dir = _cacheDir;
+        if (dir == null) {
+            dir = dirProperty(PROP_CACHE_DIR, CACHE_DIR_NAME);
+            _cacheDir = dir;
+        }
+        return dir;
+    }
+
+    /**
+     * The cache file the code names. A name with no path data in it is a file in the
+     * cache directory; an install that still has it loose in the data directory
+     * keeps using it there, so a name resolves in the cache directory first and in
+     * the data directory only where the file actually is. A value with path data in
+     * it is used as given.
+     *
+     * @param name name in the cache directory, or a path, may be null
+     * @return the file to read or write, or null if there is no name
+     * @since 0.9.72+
+     */
+    public File cacheFile(String name) {
+        if (name == null)
+            return null;
+        name = name.trim();
+        if (name.isEmpty())
+            return null;
+        File rv = new File(name);
+        if (rv.isAbsolute())
+            return rv;
+        File cur = new File(getCacheDir(), name);
+        if (cur.exists())
+            return cur;
+        File old = new File(_configDir, name);
+        return old.exists() ? old : cur;
+    }
+
+    /**
+     * The directory the console's news fetcher leaves its results in: a
+     * {@link #FEED_DIR_NAME} directory under the router directory, created on first
+     * call. A router that never fetches news has no use for it, so it is not created
+     * at construction.
+     *
+     * @return the feed directory, which may not exist if it could not be created
+     * @since 0.9.72+
+     */
+    public File getFeedDir() {
+        File dir = _feedDir;
+        if (dir == null) {
+            dir = dirProperty(PROP_FEED_DIR, FEED_DIR_NAME);
+            _feedDir = dir;
+        }
+        return dir;
+    }
+
+    /**
+     * The feed file the code names, in the feed directory. A name with path data in
+     * it is used as given.
+     *
+     * @param name name in the feed directory, or a path, may be null
+     * @return the file to read or write, or null if there is no name
+     * @since 0.9.72+
+     */
+    public File feedFile(String name) {
+        if (name == null)
+            return null;
+        name = name.trim();
+        if (name.isEmpty())
+            return null;
+        File rv = new File(name);
+        return rv.isAbsolute() ? rv : new File(getFeedDir(), name);
     }
 
     /**

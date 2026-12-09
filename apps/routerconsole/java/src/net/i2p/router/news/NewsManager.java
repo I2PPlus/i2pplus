@@ -16,6 +16,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.app.ClientApp;
 import net.i2p.app.ClientAppManager;
 import net.i2p.app.ClientAppState;
+import net.i2p.router.web.NewsHelper;
 import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
@@ -63,8 +64,8 @@ public class NewsManager implements ClientApp {
      *
      * @param ctx the application context supplying the log manager and config
      * @param listener the client app manager to notify when a new news bundle arrives
-     * @param args unused; the only caller passes null, since news is read from
-     *             docs/news.xml rather than supplied as an argument
+     * @param args unused; the only caller passes null, since news is read from the
+     *             news file in the feed directory rather than supplied as an argument
      */
     public NewsManager(I2PAppContext ctx, ClientAppManager listener, String[] args) {
         _context = ctx;
@@ -191,7 +192,7 @@ public class NewsManager implements ClientApp {
      * @return the saved entries
      */
     private List<NewsEntry> parseOldNews() {
-        File file = new File(_context.getConfigDir(), "docs/news.xml");
+        File file = NewsHelper.newsFile(_context);
         String newsContent = FileUtil.readTextFile(file.toString(), -1, true);
         if (newsContent == null || newsContent.isEmpty()) {return Collections.emptyList();}
         return parseNews(newsContent, false);

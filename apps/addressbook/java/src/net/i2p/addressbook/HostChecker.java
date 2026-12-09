@@ -586,15 +586,9 @@ public class HostChecker {
                      (_useLeaseSetCheck ? "enabled" : "disabled"));
         }
 
-        // Use config directory/addressbook for hosts_check.txt
-        File configDir = _context.getConfigDir();
-        if (!configDir.exists()) {
-            configDir.mkdirs();
-        }
-        File addressbookDir = new File(configDir, "addressbook");
-        if (!addressbookDir.exists()) {
-            addressbookDir.mkdirs();
-        }
+        // The checker's state files live in the addressbook directory, with the
+        // rest of the addressbook's files.
+        File addressbookDir = _context.getAddressbookDir();
         _hostsCheckFile = new File(addressbookDir, "hosts_check.txt");
         _categoriesFile = new File(addressbookDir, "categories.txt");
         _blacklistFile = new File(addressbookDir, "blacklist.txt");

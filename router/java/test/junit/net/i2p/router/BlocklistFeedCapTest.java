@@ -32,8 +32,8 @@ import org.junit.Test;
  */
 public class BlocklistFeedCapTest {
 
-    /** Where the feed file sits under the config dir, as Blocklist names it. */
-    private static final String FEED_PATH = "docs/feed/blocklist/blocklist.txt";
+    /** The feed file's name, as Blocklist names it in the feed directory. */
+    private static final String FEED_NAME = "blocklist.txt";
 
     /** Context the blocklist and its config dir come from. */
     private static RouterContext _ctx;
@@ -102,9 +102,11 @@ public class BlocklistFeedCapTest {
      * @throws IOException if the file cannot be written
      */
     private static File writeFeed(int entries) throws IOException {
-        File dir = new File(_ctx.getConfigDir(), "docs/feed/blocklist");
+        // resolved the way Blocklist resolves it, so the fixture sits where the
+        // reader actually looks
+        File feed = _ctx.feedFile(FEED_NAME);
+        File dir = feed.getParentFile();
         dir.mkdirs();
-        File feed = new File(dir, "blocklist.txt");
         try (FileWriter w = new FileWriter(feed)) {
             w.write("# 2026-01-01T00:00:00Z\n");
             for (int i = 0; i < entries; i++) {
@@ -122,8 +124,8 @@ public class BlocklistFeedCapTest {
     /**
      * Names one blocklist file the way Blocklist does internally.
      *
-     * @param f the file
-     * @param id the feed identifier
+     * @param f the feed file to name
+     * @param id the identifier the blocklist records for that file
      * @return the BLFile instance
      */
     private static Object blocklistFile(File f, String id) {

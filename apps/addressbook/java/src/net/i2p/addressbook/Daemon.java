@@ -38,8 +38,13 @@ public class Daemon {
     private volatile boolean _running;
     /** Checks the hosts the service will answer for. */
     private static HostChecker hostChecker;
-    /** Logger writing to the addressbook's own log file. */
-    private final Log _log = new Log(logFile(I2PAppContext.getGlobalContext(), DEFAULT_LOG_FILE));
+    /**
+     * The router's log for the daemon's own failures. The host checker's lifecycle
+     * used to be written to a file of its own beside the data directory; the
+     * checker logs through the log manager, so that file was only ever a second copy
+     * of what the router log already holds.
+     */
+    private final net.i2p.util.Log _log = I2PAppContext.getGlobalContext().logManager().getLog(Daemon.class);
 
     /** Config key naming the addressbook's log file. */
     public static final String LOG_FILE_PROP = "log";
@@ -891,8 +896,8 @@ public class Daemon {
         Map<String, String> defaultSettings = new HashMap<>();
         defaultSettings.put("proxy_host", "127.0.0.1");
         defaultSettings.put("proxy_port", "4444");
-        defaultSettings.put("master_addressbook", "../userhosts.txt");
-        defaultSettings.put("router_addressbook", "../hosts.txt");
+        defaultSettings.put("master_addressbook", "userhosts.txt");
+        defaultSettings.put("router_addressbook", "hosts.txt");
         defaultSettings.put("published_addressbook", "../eepsite/docroot/hosts.txt");
         defaultSettings.put("should_publish", "false");
         defaultSettings.put(LOG_FILE_PROP, DEFAULT_LOG_FILE);
@@ -906,9 +911,9 @@ public class Daemon {
 
         if (!homeFile.exists()) {
             boolean created = homeFile.mkdirs();
-            if (!created) {
-                _log.append("ERROR: Addressbook directory " + homeFile.getAbsolutePath() + " could not be created");
-            }
+            if (!created && _log.shouldWarn())
+                _log.warn("Addressbook directory could not be created -> Using the default settings" +
+                          "\n* Directory: " + homeFile.getAbsolutePath());
         }
 
         File settingsFile = new File(homeFile, settingsLocation);
@@ -916,20 +921,14 @@ public class Daemon {
         Map<String, String> settings = ConfigParser.parse(settingsFile, defaultSettings);
         // Initialize HostChecker for address book monitoring
         try {
-            _log.append("Initializing HostChecker for address book monitoring...");
             hostChecker = new HostChecker();
-            _log.append("HostChecker created: " + (hostChecker != null ? "success" : "null"));
-
             // Set the instance in HostCheckerBridge to avoid duplicate instances
             HostCheckerBridge.setInstance(hostChecker);
-            _log.append("HostChecker instance set in bridge");
-
             hostChecker.start();
-            _log.append("HostChecker started, periodic check " +
-                        (hostChecker.isEnabled() ? "enabled" : "disabled"));
         } catch (Exception e) {
-            _log.append("Failed to initialize HostChecker: " + e.getMessage());
-            e.printStackTrace();
+            // The daemon keeps running without it: the subscriptions are still
+            // fetched, only the expiry checks are missing.
+            _log.warn("HostChecker could not be started -> Hosts are not checked for expiry", e);
         }
 
         // wait
@@ -952,8 +951,8 @@ public class Daemon {
                 // One subscription's response must not end the daemon. With
                 // this thread gone, nothing is fetched again until the router
                 // restarts, and the failure was one host's HTTP response.
-                _log.append("ERROR: Addressbook update failed: " + re);
-                re.printStackTrace();
+                if (_log.shouldWarn())
+                    _log.warn("Addressbook update failed -> The loop runs the next cycle as planned", re);
             }
             try {
                 synchronized (this) {wait(delay * 60 * 60 * 1000);}
@@ -981,10 +980,10 @@ public class Daemon {
         }
         if (hostChecker != null) {
             try {
-                _log.append("Stopping HostChecker");
                 hostChecker.stop();
             } catch (Exception e) {
-                _log.append("Error stopping HostChecker: " + e.getMessage());
+                if (_log.shouldWarn())
+                    _log.warn("HostChecker could not be stopped", e);
             }
         }
     }

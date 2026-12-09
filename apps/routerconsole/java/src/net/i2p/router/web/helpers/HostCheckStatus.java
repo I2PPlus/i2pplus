@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Properties;
 
+import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 /**
@@ -52,7 +53,7 @@ public class HostCheckStatus {
     public HostCheckStatus() {}
 
     /** Directory under the router dir holding the addressbook's own state. */
-    static final String STATUS_DIR = "addressbook";
+    static final String STATUS_DIR = I2PAppContext.ADDRESSBOOK_DIR_NAME;
 
     /** The probe results, written by the addressbook host checker. */
     static final String STATUS_FILE = "hosts_check.txt";

@@ -9,7 +9,6 @@ import net.i2p.stat.Rate;
 import net.i2p.stat.RateStat;
 import net.i2p.stat.RateSummaryListener;
 import net.i2p.util.Log;
-import net.i2p.util.SecureFile;
 import net.i2p.util.SecureFileOutputStream;
 import org.rrd4j.ConsolFun;
 import org.rrd4j.DsType;
@@ -39,6 +38,10 @@ public class GraphListener implements RateSummaryListener {
      */
     public static final String PROP_PERSISTENT = "routerconsole.graphPersistent";
     /** Note that .jrb files are NOT compatible with .rrd files. */
+    /**
+     * Directory under the cache directory holding the round-robin databases the
+     * graphs are drawn from.
+     */
     static final String RRD_DIR = "rrd";
     /** Prefix for RRD file names. */
     static final String RRD_PREFIX = "rrd-";
@@ -710,7 +713,7 @@ public class GraphListener implements RateSummaryListener {
             String rrdDefName;
             if (_isPersistent) {
                 // generate full path for persistent RRD files
-                File rrdDir = new SecureFile(_context.getRouterDir(), RRD_DIR);
+                File rrdDir = new File(_context.getCacheDir(), RRD_DIR);
                 rrdFile = new File(rrdDir, RRD_PREFIX + _name + RRD_SUFFIX);
                 rrdDefName = rrdFile.getAbsolutePath();
                 if (rrdFile.exists()) {

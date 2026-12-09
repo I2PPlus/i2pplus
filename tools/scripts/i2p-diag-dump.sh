@@ -383,7 +383,8 @@ if [ -n "$ROUTERDIR" ] && [ -d "$ROUTERDIR" ]; then
         echo "# df"; df -h "$ROUTERDIR" 2>/dev/null
         echo; echo "# du top level"; du -sh "$ROUTERDIR"/* 2>/dev/null | sort -h | tail -25
         echo; echo "# rrd dir"
-        du -sh "$ROUTERDIR"/rrd 2>/dev/null
+        du -sh "$ROUTERDIR"/cache/rrd "$ROUTERDIR"/rrd 2>/dev/null
+        ls -lS "$ROUTERDIR"/cache/rrd 2>/dev/null | head -20
         ls -lS "$ROUTERDIR"/rrd 2>/dev/null | head -20
         echo; echo "# largest files anywhere under the router dir"
         find "$ROUTERDIR" -type f -size +10M -printf '%s\t%p\n' 2>/dev/null | sort -rn | head -25

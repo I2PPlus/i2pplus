@@ -76,7 +76,7 @@ public class SingleFileNamingService extends NamingService {
     public SingleFileNamingService(I2PAppContext context, String filename) {
         super(context);
         File file = new File(filename);
-        if (!file.isAbsolute()) file = new File(context.getRouterDir(), filename);
+        if (!file.isAbsolute()) file = context.addressbookFile(filename);
         _file = file;
         _fileLock = new ReentrantReadWriteLock(true);
     }

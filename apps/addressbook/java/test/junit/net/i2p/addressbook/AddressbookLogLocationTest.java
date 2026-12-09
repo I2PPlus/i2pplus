@@ -2,8 +2,11 @@ package net.i2p.addressbook;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Properties;
 
 import org.junit.Rule;
@@ -13,11 +16,13 @@ import org.junit.rules.TemporaryFolder;
 import net.i2p.I2PAppContext;
 
 /**
- * Where the addressbook's log goes. It used to be written into the addressbook
+ * Where the addressbook's files go. Its log used to be written into the addressbook
  * directory, among the host files, while the daemon's own logger wrote beside the
- * router's data files - two files, and the console page read the first of them.
- * Both now name one file in the log directory, and the configured value is a name,
- * not a path, so the log directory decides where it lives.
+ * router's data files - two files, and the console page read the first of them. The
+ * log now goes in the log directory under one name, the lifecycle lines the daemon
+ * wrote are gone (the host checker logs through the router's log manager), and the
+ * database and the address books go in the addressbook directory. Every one of those
+ * is named by a name, not a path, so the directory decides where it lives.
  *
  * <p>All fixtures are built under the JVM's scratch directory, never the source
  * tree.
@@ -81,5 +86,52 @@ public class AddressbookLogLocationTest {
         assertEquals(new File(_tmp.getRoot(), "logs/log.txt"), Daemon.logFile(ctx, "log.txt"));
         assertEquals(new File(_tmp.getRoot(), "logs/log.txt"),
                      Daemon.logFile(ctx, "addressbook/log.txt"));
+    }
+
+    /**
+     * The addressbook directory is a directory of its own under the data directory,
+     * and it is created when something first asks for it - the addressbook app, or a
+     * client reading a book.
+     */
+    @Test
+    public void addressbookDirIsCreatedOnDemand() {
+        I2PAppContext ctx = context();
+        File dir = new File(_tmp.getRoot(), "addressbook");
+        assertFalse("the directory must not exist until it is asked for", dir.exists());
+        assertEquals(dir, ctx.getAddressbookDir());
+        assertTrue("asking for it must create it", dir.isDirectory());
+    }
+
+    /**
+     * A bare book name - the database or one of the address books - resolves in the
+     * addressbook directory, which is where they live now.
+     */
+    @Test
+    public void booksResolveInTheAddressbookDir() {
+        I2PAppContext ctx = context();
+        assertEquals(new File(_tmp.getRoot(), "addressbook/hostsdb.blockfile"),
+                     ctx.addressbookFile("hostsdb.blockfile"));
+        assertEquals(new File(_tmp.getRoot(), "addressbook/privatehosts.txt"),
+                     ctx.addressbookFile("privatehosts.txt"));
+    }
+
+    /**
+     * A book still loose in the data directory - an install the layout pass has not
+     * run on - keeps resolving where it is, and a value that carries a path of its
+     * own is used as given, which is how the published book in the eepsite docroot
+     * stays put.
+     *
+     * @throws IOException if a fixture file cannot be created
+     */
+    @Test
+    public void aLooseBookIsFoundWhereItIs() throws IOException {
+        I2PAppContext ctx = context();
+        File loose = new File(_tmp.getRoot(), "hosts.txt");
+        assertTrue("the fixture must create the loose book", loose.createNewFile());
+        assertEquals(loose, ctx.addressbookFile("hosts.txt"));
+        assertEquals(new File("/srv/published/hosts.txt"),
+                     ctx.addressbookFile("/srv/published/hosts.txt"));
+        assertNull(ctx.addressbookFile(null));
+        assertNull(ctx.addressbookFile("  "));
     }
 }

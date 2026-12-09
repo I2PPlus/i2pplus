@@ -6,6 +6,7 @@ import java.io.File;
 
 import javax.servlet.http.HttpSession;
 
+import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 import net.i2p.router.RouterContext;
 import net.i2p.router.update.ConsoleUpdateManager;
@@ -61,9 +62,22 @@ public class NewsHelper extends ContentHelper {
      */
     public static final String PROP_TRANSLATE = "routerconsole.newsTranslate";
     /**
-     * Bundled news XML the console fetches and parses.
+     * News XML the console fetches and parses, by its name in the feed directory.
      */
-    public static final String NEWS_FILE = "docs/news.xml";
+    public static final String NEWS_FILE = "news.xml";
+
+    /**
+     * The news file of one context - {@link #NEWS_FILE} in the feed directory.
+     * Public so the pages that render the news bar resolve the name the same way the
+     * fetcher that writes it does.
+     *
+     * @param ctx the context whose feed directory holds the file
+     * @return the file, which may not exist
+     * @since 0.9.72+
+     */
+    public static File newsFile(I2PAppContext ctx) {
+        return ctx.feedFile(NEWS_FILE);
+    }
 
     /**
      * If ANY update is in progress.
@@ -472,7 +486,7 @@ public class NewsHelper extends ContentHelper {
         if (ctx.getProperty(PROP_LAST_UPDATED) != null) {
             return ctx.getProperty(PROP_LAST_UPDATED, 0L);
         }
-        File newsFile = new File(ctx.getRouterDir(), NEWS_FILE);
+        File newsFile = newsFile(ctx);
         long rv = newsFile.lastModified();
         ctx.router().saveConfig(PROP_LAST_UPDATED, Long.toString(rv));
         return rv;

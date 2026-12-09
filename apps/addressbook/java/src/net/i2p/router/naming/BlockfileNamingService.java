@@ -192,7 +192,7 @@ public class BlockfileNamingService extends DummyNamingService {
         BlockFile bf = null;
         RAIFile raf = null;
         boolean readOnly = false;
-        File f = new File(_context.getRouterDir(), HOSTS_DB);
+        File f = _context.addressbookFile(HOSTS_DB);
         if (f.exists()) {
             try {
                 // closing a BlockFile does not close the underlying file,
@@ -219,7 +219,7 @@ public class BlockfileNamingService extends DummyNamingService {
                 if (raf != null) {
                     try { raf.close(); } catch (IOException e) { /* ignored */ }
                 }
-                File corrupt = new File(_context.getRouterDir(), HOSTS_DB + '.' + System.currentTimeMillis() + ".corrupt");
+                File corrupt = new File(f.getParentFile(), HOSTS_DB + '.' + System.currentTimeMillis() + ".corrupt");
                 _log.log(Log.CRIT, "Corrupt, unsupported version, or unreadable database " +
                                    f + ", moving to " + corrupt +
                                    " and creating new database", ioe);

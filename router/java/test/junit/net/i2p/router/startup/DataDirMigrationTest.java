@@ -213,21 +213,39 @@ public class DataDirMigrationTest {
         File accesslogs = _tmp.newFolder("accesslogs");
         writeBytes(new File(accesslogs, "visitors.txt"), "someb32.b32.i2p");
         _tmp.newFolder("sybil-analysis");
+        write("rdnscache.txt", "1.2.3.4=host.example");
+        write("router.blindcache.dat", "blind build records");
+        write("http_blocklist_clients.txt", "someb32.b32.i2p");
+        File rrd = _tmp.newFolder("rrd");
+        writeBytes(new File(rrd, "router.graph.rrd"), "rrd");
+        _tmp.newFolder("docs", "feed", "news");
+        _tmp.newFolder("docs", "feed", "blocklist");
+        write("docs/news.xml", "<rss/>");
+        write("docs/feed/news/news-abc.xml.gz", "a fetched entry");
+        write("docs/feed/blocklist/blocklist.txt", "# 2026-01-01T00:00:00Z");
         File ab = _tmp.newFolder("addressbook");
         write("addressbook/log.txt", "addressbook log line");
-        File abConfig = write("addressbook/config.txt", "log=log.txt", "sub=1");
+        File abConfig = write("addressbook/config.txt", "log=log.txt", "sub=1",
+                              "router_addressbook=../hosts.txt", "master_addressbook=../userhosts.txt",
+                              "private_addressbook=../privatehosts.txt",
+                              "published_addressbook=../eepsite/docroot/hosts.txt");
+        write("addressbook.log", "lifecycle lines an older build wrote");
+        write("hosts.txt", "harry.i2p=dest");
+        write("userhosts.txt", "user.i2p=dest");
+        write("privatehosts.txt", "private.i2p=dest");
+        write("hostsdb.blockfile", "blockfile");
         File tunnel = write("i2ptunnel.config", "name=harry.i2p", "privKeyFile=" + data + "/harry.dat",
                             "filterDefinition=" + data + "/filter/webserver.txt");
 
         assertTrue(DataDirMigration.migrate(ctx));
 
-        assertTrue("the key file must be in the key directory",
-                   new File(ctx.getKeyDir(), "harry.dat").isFile());
-        assertFalse("the key directory must not keep a second copy", new File(data, "harry.dat").exists());
+        assertTrue("the key file must be in the destination key directory",
+                   new File(ctx.getDestinationsDir(), "harry.dat").isFile());
+        assertFalse("the data directory must not keep a second copy", new File(data, "harry.dat").exists());
         assertTrue("a file that is not key material must stay put", notKeys.isFile());
         assertFalse("the redundant router key mirror must be removed", keyBackup.exists());
         assertTrue("the destination-key backups must move under the key directory",
-                   new File(ctx.getKeyDir(), "backups").isDirectory());
+                   new File(ctx.getKeyDir(), "destinations-backup").isDirectory());
         assertTrue("the keystores must move under the key directory",
                    new File(ctx.getKeyDir(), "keystore/console.ks").isFile());
         assertTrue("the router's own key file must stay in the data directory",
@@ -246,8 +264,36 @@ public class DataDirMigrationTest {
                    new File(ctx.getLogDir(), "sybil-analysis").isDirectory());
         assertTrue("the addressbook log must be in the log directory",
                    new File(ctx.getLogDir(), "addressbook.log").isFile());
-        assertEquals("the addressbook config must name the log by its new name",
-                     Arrays.asList("log=addressbook.log", "sub=1"), read(abConfig));
+        assertFalse("the older build's lifecycle log must not be left loose",
+                    new File(data, "addressbook.log").exists());
+        assertEquals("the addressbook config must name its log and its books by name",
+                     Arrays.asList("log=addressbook.log", "sub=1", "router_addressbook=hosts.txt",
+                                   "master_addressbook=userhosts.txt",
+                                   "private_addressbook=privatehosts.txt",
+                                   "published_addressbook=../eepsite/docroot/hosts.txt"),
+                     read(abConfig));
+        for (String name : DataDirMigration.ADDRESSBOOK_FILES) {
+            assertTrue("the addressbook file must be in the addressbook directory: " + name,
+                       new File(ab, name).isFile());
+            assertFalse("and must not stay loose in the data directory: " + name,
+                        new File(data, name).exists());
+        }
+        for (String name : DataDirMigration.CACHE_FILES) {
+            assertTrue("the cache file must be in the cache directory: " + name,
+                       new File(ctx.getCacheDir(), name).isFile());
+            assertFalse("and must not stay loose in the data directory: " + name,
+                        new File(data, name).exists());
+        }
+        assertTrue("the graphs' databases must be in the cache directory",
+                   new File(ctx.getCacheDir(), "rrd/router.graph.rrd").isFile());
+        assertTrue("the news feed must be in the feed directory",
+                   new File(ctx.getFeedDir(), "news.xml").isFile());
+        assertTrue("the fetched blocklist must be in the feed directory",
+                   new File(ctx.getFeedDir(), "blocklist.txt").isFile());
+        assertTrue("the fetched news entries must be under the cache directory",
+                   new File(ctx.getCacheDir(), "news/news-abc.xml.gz").isFile());
+        assertFalse("the data directory must not keep a docs/ it no longer uses",
+                    new File(data, "docs").exists());
         assertEquals("the tunnel config must name the key file by name, not by old path",
                      Arrays.asList("name=harry.i2p", "privKeyFile=harry.dat",
                                    "filterDefinition=" + new File(new File(ctx.getLogDir(), "filter"),
@@ -291,6 +337,63 @@ public class DataDirMigrationTest {
     }
 
     /**
+     * A cache or feed path written into a config file follows the file it names, so a
+     * value that pointed at the data directory points at the directory the file is in
+     * now.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void pathsIntoTheCacheAndFeedMoveToo() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        write("rdnscache.txt", "1.2.3.4=host.example");
+        _tmp.newFolder("rrd");
+        _tmp.newFolder("docs", "feed", "news");
+        write("docs/news.xml", "<rss/>");
+        write("docs/feed/news/news-abc.xml.gz", "a fetched entry");
+        File config = write("i2psnark.config", "graphfile=" + data + "/rrd/router.graph.rrd",
+                            "cachefile=" + data + "/rdnscache.txt",
+                            "newsfile=" + data + "/docs/news.xml",
+                            "archive=" + data + "/docs/feed/news/news-abc.xml.gz");
+
+        assertTrue(DataDirMigration.migrate(ctx));
+
+        assertEquals("every path must follow the file it names",
+                     Arrays.asList("graphfile=" + new File(ctx.getCacheDir(), "rrd/router.graph.rrd").getPath(),
+                                   "cachefile=" + new File(ctx.getCacheDir(), "rdnscache.txt").getPath(),
+                                   "newsfile=" + new File(ctx.getFeedDir(), "news.xml").getPath(),
+                                   "archive=" + new File(ctx.getCacheDir(), "news/news-abc.xml.gz").getPath()),
+                     read(config));
+    }
+
+    /**
+     * The <code>docs/</code> directory the feed files came out of is removed only when
+     * it is empty - an operator's own file under it keeps the directory it sits in.
+     *
+     * @throws Exception if a fixture cannot be created
+     */
+    @Test
+    public void aDocsDirectoryHoldingOtherFilesStays() throws Exception {
+        File data = _tmp.getRoot();
+        I2PAppContext ctx = context(data);
+        _tmp.newFolder("docs", "feed", "blocklist");
+        write("docs/news.xml", "<rss/>");
+        write("docs/feed/blocklist/blocklist.txt", "# 2026-01-01T00:00:00Z");
+        write("docs/notes.txt", "an operator's own file");
+
+        assertTrue(DataDirMigration.migrate(ctx));
+
+        assertTrue("the news feed must still move", new File(ctx.getFeedDir(), "news.xml").isFile());
+        assertTrue("the fetched blocklist must still move",
+                   new File(ctx.getFeedDir(), "blocklist.txt").isFile());
+        assertTrue("the operator's own file must keep its directory",
+                   new File(data, "docs/notes.txt").isFile());
+        assertFalse("the feed subdirectories left empty must go",
+                    new File(data, "docs/feed").exists());
+    }
+
+    /**
      * The pass runs once: once the layout version is recorded - the caller writes
      * it to the router config after the pass returns - a second call does nothing,
      * so the data directory is not rescanned on every startup.
@@ -302,7 +405,7 @@ public class DataDirMigrationTest {
         I2PAppContext ctx = context(_tmp.getRoot());
         keyFile();
         assertTrue(DataDirMigration.migrate(ctx));
-        File moved = new File(ctx.getKeyDir(), "harry.dat");
+        File moved = new File(ctx.getDestinationsDir(), "harry.dat");
         assertTrue(moved.isFile());
         Properties recorded = new Properties();
         recorded.setProperty(DataDirMigration.PROP_LAYOUT, Integer.toString(DataDirMigration.LAYOUT_VERSION));

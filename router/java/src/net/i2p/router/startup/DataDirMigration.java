@@ -34,10 +34,12 @@ import net.i2p.util.SecureFileOutputStream;
 /**
  * The one-time pass that puts the data directory's files into directories of
  * their own: the private key files under <code>PrivateKeys/</code>, the log files
- * under <code>logs/</code>. A long-running installation has both loose in the
- * data directory, mixed in with the config files and the netDb, and the router
- * now reads and writes them in the new places, so an upgraded router would come
- * up with no keys and no log history until this pass moves them.
+ * under <code>logs/</code>, the address books and the naming-service database under
+ * <code>addressbook/</code>, and the regenerable caches under
+ * <code>cache/</code>. A long-running installation has all of them loose in the
+ * data directory, mixed in with the config files and the netDb, and the router now
+ * reads and writes them in the new places, so an upgraded router would come up with
+ * no keys, no log history and an empty cache until this pass moves them.
  *
  * <p>It runs once per installation, gated by the {@link #PROP_LAYOUT} property it
  * writes, and it runs before the event log is opened and before the client
@@ -94,11 +96,16 @@ public class DataDirMigration {
 
     /**
      * Log files that used to sit in the data directory, and what they are called
-     * in the log directory.
+     * in the log directory. The wrapper's own rotations go with the log they are
+     * rotations of - the wrapper writes its rotations beside the file it rotates,
+     * and that file is now in the log directory.
      */
     static final String[][] LOG_FILES = {
         {"eventlog.txt", "eventlog.txt"},
         {"wrapper.log", "wrapper.log"},
+        {"wrapper.log.1", "wrapper.log.1"},
+        {"wrapper.log.2", "wrapper.log.2"},
+        {"wrapper.log.3", "wrapper.log.3"},
     };
 
     /**
@@ -129,13 +136,71 @@ public class DataDirMigration {
      * The addressbook's log: the file used to sit in the addressbook directory and
      * the config key that named it.
      */
-    static final String ADDRESSBOOK_DIR = "addressbook";
+    static final String ADDRESSBOOK_DIR = I2PAppContext.ADDRESSBOOK_DIR_NAME;
     /** Config key in the addressbook config naming its log file. */
     static final String ADDRESSBOOK_LOG_PROP = "log";
     /** The addressbook log's old name, in the addressbook directory. */
     static final String ADDRESSBOOK_OLD_LOG = "log.txt";
     /** The addressbook log's name in the log directory. */
     static final String ADDRESSBOOK_NEW_LOG = "addressbook.log";
+
+    /**
+     * The addressbook's own files that used to sit loose in the data directory: the
+     * database the naming service writes, and the three address books the config
+     * reached with a <code>../</code>.
+     */
+    static final String[] ADDRESSBOOK_FILES = {
+        "hostsdb.blockfile", "hosts.txt", "userhosts.txt", "privatehosts.txt",
+    };
+
+    /**
+     * The addressbook config keys that named those books, with the name each one
+     * uses now that the books sit in the addressbook directory itself.
+     */
+    static final String[][] ADDRESSBOOK_BOOK_PROPS = {
+        {"router_addressbook", "hosts.txt"},
+        {"master_addressbook", "userhosts.txt"},
+        {"private_addressbook", "privatehosts.txt"},
+    };
+
+    /**
+     * The router's own regenerable caches that used to sit loose in the data
+     * directory: the reverse DNS cache, the blinded build cache and the client list
+     * the HTTP blocklist accumulates. Named here as the writers name them - the
+     * writers live in modules this one does not link against.
+     */
+    static final String[] CACHE_FILES = {
+        "rdnscache.txt", "router.blindcache.dat", "http_blocklist_clients.txt",
+    };
+
+    /**
+     * The graphs' round-robin database directory, moved whole under the cache
+     * directory.
+     */
+    static final String RRD_DIR = "rrd";
+
+    /**
+     * The console's news feed, and the router blocklist the same signed feed carries,
+     * moved out of the data directory's <code>docs/</code> - which held nothing but
+     * fetched feed files - into the feed directory by the names the fetcher and
+     * {@code net.i2p.router.Blocklist} now use.
+     */
+    static final String[][] FEED_FILES = {
+        {"docs/news.xml", "news.xml"},
+        {"docs/feed/blocklist/blocklist.txt", "blocklist.txt"},
+    };
+
+    /** The fetched news archive's old directory, and its name under the cache directory. */
+    static final String NEWS_ARCHIVE_OLD_DIR = "docs/feed/news";
+    /** The fetched news archive's name under the cache directory. */
+    static final String NEWS_ARCHIVE_NEW_DIR = "news";
+
+    /**
+     * The directories the feed moves leave behind, deepest first. Only an empty one
+     * is removed, so an operator's own file under <code>docs/</code> keeps the
+     * directory it sits in.
+     */
+    static final String[] DOCS_DIRS = {"docs/feed/blocklist", "docs/feed", "docs"};
 
     private final I2PAppContext _ctx;
     private final Log _log;
@@ -145,16 +210,30 @@ public class DataDirMigration {
     private final File _routerDir;
     /** Where the key files go. */
     private final File _keyDir;
+    /** Where the key file of each running destination goes. */
+    private final File _destDir;
     /** Where the log files go. */
     private final File _logDir;
+    /** Where the regenerable cache files go. */
+    private final File _cacheDir;
+    /** Where the fetched feed files go. */
+    private final File _feedDir;
     /** Names of the key files moved, in the order they were moved. */
     private final List<String> _movedKeys = new ArrayList<>(16);
     /** Names of the log files moved. */
     private final List<String> _movedLogs = new ArrayList<>(8);
+    /** Number of addressbook files moved into the addressbook directory. */
+    private int _movedBooks;
+    /** Number of cache files moved into the cache directory. */
+    private int _movedCache;
+    /** Number of feed files moved into the feed directory. */
+    private int _movedFeed;
     /** Number of directories moved whole. */
     private int _movedDirs;
     /** Number of directories removed as redundant. */
     private int _removedDirs;
+    /** Number of stale log files removed. */
+    private int _removedLogs;
     /** Number of config files whose key-file value was rewritten. */
     private int _rewritten;
     /** Number of files whose absolute path references were rewritten. */
@@ -171,7 +250,10 @@ public class DataDirMigration {
         _dataDir = ctx.getConfigDir();
         _routerDir = ctx.getRouterDir();
         _keyDir = ctx.getKeyDir();
+        _destDir = ctx.getDestinationsDir();
         _logDir = ctx.getLogDir();
+        _cacheDir = ctx.getCacheDir();
+        _feedDir = ctx.getFeedDir();
     }
 
     /**
@@ -209,8 +291,11 @@ public class DataDirMigration {
         moveKeyBackupDir();
         moveKeystoreDir();
         moveLogFiles();
+        moveCacheFiles();
+        moveFeedFiles();
         rewritePathRefs();
         moveAddressbookLog();
+        moveAddressbookFiles();
         report();
     }
 
@@ -233,11 +318,12 @@ public class DataDirMigration {
     }
 
     /**
-     * Move every private key file loose in the data directory into the key
-     * directory. A file is a key file only if it parses as one, which keeps a
+     * Move every private key file loose in the data directory into the destination
+     * key directory. A file is a key file only if it parses as one, which keeps a
      * <code>.dat</code> file in some other format - the transient session keys, for
-     * example - where it is. A file the key directory already holds is left alone,
-     * so a half-finished pass does not overwrite what it moved on an earlier run.
+     * example - where it is. A file the destination directory already holds is left
+     * alone, so a half-finished pass does not overwrite what it moved on an earlier
+     * run.
      * The router's own key file is the exception: it stays in the router directory,
      * where the router reads it before the key directory is open.
      */
@@ -250,7 +336,7 @@ public class DataDirMigration {
             if (CreateRouterInfoJob.KEYS2_FILENAME.equals(name)) {continue;}
             if (!name.toLowerCase(Locale.US).endsWith(".dat") || !f.isFile()) {continue;}
             if (!isKeyFile(f, client)) {continue;}
-            if (move(f, new File(_keyDir, name))) {_movedKeys.add(name);}
+            if (move(f, new File(_destDir, name))) {_movedKeys.add(name);}
         }
     }
 
@@ -310,12 +396,12 @@ public class DataDirMigration {
 
     /**
      * Move the deleted-destination key backups under the key directory, keeping
-     * their contents.
+     * their contents, and away from the keys of the destinations still running.
      */
     private void moveKeyBackupDir() {
         File from = new File(_dataDir, KEY_BACKUP_OLD_DIR);
         if (!from.isDirectory()) {return;}
-        if (move(from, new File(_keyDir, I2PAppContext.KEY_BACKUP_DIR_NAME))) {_movedDirs++;}
+        if (move(from, new File(_keyDir, I2PAppContext.DESTINATION_BACKUP_DIR_NAME))) {_movedDirs++;}
     }
 
     /**
@@ -347,6 +433,50 @@ public class DataDirMigration {
     }
 
     /**
+     * Move the router's regenerable caches into the cache directory: the reverse DNS
+     * cache, the blinded build cache, the client list the HTTP blocklist accumulates,
+     * and the round-robin databases the graphs are drawn from. None of it is
+     * configuration - a cache directory loses nothing but work if it goes - so it
+     * belongs apart from the config files it used to sit among. Every writer
+     * resolves the name through {@link I2PAppContext#cacheFile(String)}.
+     */
+    private void moveCacheFiles() {
+        for (String name : CACHE_FILES) {
+            File from = new File(_dataDir, name);
+            if (!from.isFile()) {continue;}
+            if (move(from, new File(_cacheDir, name))) {_movedCache++;}
+        }
+        File from = new File(_dataDir, RRD_DIR);
+        if (from.isDirectory() && move(from, new File(_cacheDir, RRD_DIR))) {_movedDirs++;}
+    }
+
+    /**
+     * Move the fetched feed files out of the data directory's <code>docs/</code>: the
+     * news feed the console renders and the blocklist the same signed feed carries go
+     * into the feed directory, and the archive of fetched entries goes under the
+     * cache directory. The directory they came out of is not documentation at all -
+     * the real docs are in the installation directory - so the pass removes it once
+     * it is empty.
+     */
+    private void moveFeedFiles() {
+        for (String[] pair : FEED_FILES) {
+            File from = new File(_dataDir, pair[0]);
+            if (!from.isFile()) {continue;}
+            if (move(from, new File(_feedDir, pair[1]))) {_movedFeed++;}
+        }
+        File archive = new File(_dataDir, NEWS_ARCHIVE_OLD_DIR);
+        if (archive.isDirectory() && move(archive, new File(_cacheDir, NEWS_ARCHIVE_NEW_DIR))) {
+            _movedDirs++;
+        }
+        for (String name : DOCS_DIRS) {
+            File dir = new File(_dataDir, name);
+            if (!dir.isDirectory()) {continue;}
+            String[] children = dir.list();
+            if (children != null && children.length == 0 && dir.delete()) {_removedDirs++;}
+        }
+    }
+
+    /**
      * Rewrite the absolute paths that named a file under one of the moved
      * directories, so a tunnel config that pointed at
      * <code>/data/filter/webserver.txt</code> points at the new place, a definition
@@ -368,6 +498,23 @@ public class DataDirMigration {
         String ksOld = new File(_dataDir, I2PAppContext.KEYSTORE_DIR_NAME).getPath() + File.separator;
         String ksNew = new File(_keyDir, I2PAppContext.KEYSTORE_DIR_NAME).getPath() + File.separator;
         prefixes.add(new String[] {ksOld, ksNew});
+        File abDir = new File(_dataDir, ADDRESSBOOK_DIR);
+        for (String name : ADDRESSBOOK_FILES) {
+            prefixes.add(new String[] {new File(_dataDir, name).getPath(),
+                                       new File(abDir, name).getPath()});
+        }
+        for (String name : CACHE_FILES) {
+            prefixes.add(new String[] {new File(_dataDir, name).getPath(),
+                                       new File(_cacheDir, name).getPath()});
+        }
+        prefixes.add(new String[] {new File(_dataDir, RRD_DIR).getPath() + File.separator,
+                                   new File(_cacheDir, RRD_DIR).getPath() + File.separator});
+        for (String[] pair : FEED_FILES) {
+            prefixes.add(new String[] {new File(_dataDir, pair[0]).getPath(),
+                                       new File(_feedDir, pair[1]).getPath()});
+        }
+        prefixes.add(new String[] {new File(_dataDir, NEWS_ARCHIVE_OLD_DIR).getPath() + File.separator,
+                                   new File(_cacheDir, NEWS_ARCHIVE_NEW_DIR).getPath() + File.separator});
         List<File> files = new ArrayList<>(configFiles(_dataDir));
         File[] defs = new File(_logDir, I2PAppContext.FILTER_DIR_NAME).listFiles();
         if (defs != null) {
@@ -384,17 +531,44 @@ public class DataDirMigration {
      * Move the addressbook's log into the log directory and rewrite the config
      * value that named it, so the page that reads the log and the daemon that
      * writes it both find it in the one place.
+     * <p>
+     * A file of the same name loose in the data directory is not that log: it is the
+     * host checker's lifecycle log an older build wrote there, and nothing reads it
+     * any more - the checker logs through the router's log manager. It is removed
+     * rather than moved, so the data directory does not keep a file no writer opens.
      */
     private void moveAddressbookLog() {
         File dir = new File(_dataDir, ADDRESSBOOK_DIR);
         File old = new File(dir, ADDRESSBOOK_OLD_LOG);
         File to = new File(_logDir, ADDRESSBOOK_NEW_LOG);
-        if (old.isFile() && move(old, to)) {_movedLogs.add(ADDRESSBOOK_NEW_LOG);}
         File loose = new File(_dataDir, ADDRESSBOOK_NEW_LOG);
-        if (loose.isFile() && move(loose, to)) {_movedLogs.add(ADDRESSBOOK_NEW_LOG);}
+        if (loose.isFile() && !loose.equals(to) && loose.delete()) {_removedLogs++;}
+        if (old.isFile() && move(old, to)) {_movedLogs.add(ADDRESSBOOK_NEW_LOG);}
         if (rewriteValue(new File(dir, "config.txt"), ADDRESSBOOK_LOG_PROP, ADDRESSBOOK_OLD_LOG,
                          ADDRESSBOOK_NEW_LOG)) {
             _rewritten++;
+        }
+    }
+
+    /**
+     * Move the addressbook's database and its three address books into the
+     * addressbook directory, and rewrite the config values that reached them from
+     * the data directory with a <code>../</code>. Every reader resolves a bare book
+     * name through {@link I2PAppContext#addressbookFile(String)}, so the books and
+     * the database move together with the config that names them. A value naming a
+     * book somewhere else - the published book in the eepsite docroot - keeps its
+     * path, and a file that is not there is not moved.
+     */
+    private void moveAddressbookFiles() {
+        File dir = new File(_dataDir, ADDRESSBOOK_DIR);
+        for (String name : ADDRESSBOOK_FILES) {
+            File from = new File(_dataDir, name);
+            if (!from.isFile()) {continue;}
+            if (move(from, new File(dir, name))) {_movedBooks++;}
+        }
+        File config = new File(dir, "config.txt");
+        for (String[] pair : ADDRESSBOOK_BOOK_PROPS) {
+            if (rewriteValue(config, pair[0], "../" + pair[1], pair[1])) {_rewritten++;}
         }
     }
 
@@ -406,20 +580,25 @@ public class DataDirMigration {
     private void report() {
         int keys = _movedKeys.size();
         int logs = _movedLogs.size();
-        boolean nothing = keys == 0 && logs == 0 && _movedDirs == 0 &&
-                          _removedDirs == 0 && _rewritten == 0 && _rewrittenPaths == 0;
+        boolean nothing = keys == 0 && logs == 0 && _movedBooks == 0 && _movedCache == 0 &&
+                          _movedFeed == 0 && _movedDirs == 0 && _removedDirs == 0 &&
+                          _removedLogs == 0 && _rewritten == 0 && _rewrittenPaths == 0;
         if (nothing) {return;}
         StringBuilder buf = new StringBuilder(128);
         buf.append("Data directory layout updated -> Files moved into directories of their own")
            .append("\n* Key files: ").append(keys)
            .append(" * Log files: ").append(logs)
-           .append(" * Directories moved: ").append(_movedDirs)
+           .append(" * Addressbook files: ").append(_movedBooks)
+           .append(" * Cache files: ").append(_movedCache)
+           .append(" * Feed files: ").append(_movedFeed)
+           .append("\n* Directories moved: ").append(_movedDirs)
            .append(" * Directories removed: ").append(_removedDirs)
+           .append(" * Log files removed: ").append(_removedLogs)
            .append("\n* Config files rewritten: ").append(_rewritten)
            .append(" * Files with paths rewritten: ").append(_rewrittenPaths);
         _log.warn(buf.toString());
 
-        String dir = I2PAppContext.KEYS_DIR_NAME + '/';
+        String dir = I2PAppContext.KEYS_DIR_NAME + '/' + I2PAppContext.DESTINATIONS_DIR_NAME + '/';
         for (String name : _movedKeys) {
             MigrationNotices.add("▲ Private key moved to " + dir + name);
         }

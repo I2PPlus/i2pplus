@@ -54,7 +54,10 @@ class BlindCache {
     /** True when the cache awaits a save. */
     private boolean _changed;
 
-    /** File the cache is persisted to. */
+    /**
+     * Name of the file the cache is persisted to, in the cache directory - a
+     * decaying record of build attempts, not state worth backing up.
+     */
     private static final String PERSIST_FILE = "router.blindcache.dat";
     /** Most entries kept in the cache. */
     private static final int MAX_CACHE_SIZE = 32;
@@ -380,7 +383,7 @@ class BlindCache {
      * if negative, it's a negative expiration date.
      */
     private synchronized void load() {
-        File file = new File(_context.getConfigDir(), PERSIST_FILE);
+        File file = _context.cacheFile(PERSIST_FILE);
         if (!file.exists())
             return;
         Log log = _context.logManager().getLog(BlindCache.class);
@@ -425,7 +428,7 @@ class BlindCache {
             return;
         Log log = _context.logManager().getLog(BlindCache.class);
         int count = 0;
-        File file = new File(_context.getConfigDir(), PERSIST_FILE);
+        File file = _context.cacheFile(PERSIST_FILE);
         try (PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(new SecureFileOutputStream(file), StandardCharsets.ISO_8859_1)))) {
             out.println("# Blinding cache entries. Format is: sigtype,bsigtype,authtype,time,key,[secret],[privkey],[dest]");
             for (BlindData bd : _cache.values()) {

@@ -13,21 +13,70 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Properties;
 
+/**
+ * The single-file naming service - one hosts file, read and written by name. The name
+ * resolves against the context's addressbook directory, so the fixtures give the
+ * context a scratch data directory instead of letting it write in the source tree.
+ *
+ * @since 0.9.72+
+ */
 public class SingleFileNamingServiceTest extends TestCase {
+
+    /**
+     * Runs one naming-service case; each case gets its own scratch data directory
+     * from setUp().
+     */
+    public SingleFileNamingServiceTest() {}
+
+    /** The context the service resolves a relative file name against. */
     private I2PAppContext _context;
+    /** The scratch directory standing in for the data directory. */
+    private File _dataDir;
 
     @Override
     public void setUp() {
-        _context = new I2PAppContext();
+        // The service writes its file under the context's data directory, so give it
+        // one under the JVM's scratch directory rather than the source tree.
+        _dataDir = new File(System.getProperty("java.io.tmpdir"),
+                            "i2p-naming-test-" + System.nanoTime());
+        assertTrue(_dataDir.mkdirs());
+        Properties props = new Properties();
+        props.setProperty("i2p.dir.config", _dataDir.getAbsolutePath());
+        props.setProperty("loggerConfigLocation", new File(_dataDir, "no-logger.config").getPath());
+        _context = new I2PAppContext(props);
     }
 
     @Override
     public void tearDown() {
-        // The service resolves a relative name against the context's router dir,
-        // not the cwd, so delete what it actually wrote - wherever that is.
-        new File(_context.getRouterDir(), "testhosts.txt").delete();
+        // The service resolves a relative name against the context's addressbook
+        // directory, not the cwd, so delete what it actually wrote - wherever that is.
+        _context.addressbookFile("testhosts.txt").delete();
+        deleteTree(_dataDir);
     }
 
+    /**
+     * Removes the scratch directory and the directories the context created in it.
+     *
+     * @param dir the directory to remove
+     */
+    private static void deleteTree(File dir) {
+        File[] files = dir.listFiles();
+        if (files != null) {
+            for (File f : files) {
+                if (f.isDirectory()) {deleteTree(f);}
+                else {f.delete();}
+            }
+        }
+        dir.delete();
+    }
+
+    /**
+     * A name is added, replaced and removed, and the forward and reverse lookups
+     * follow the file: an empty file reads as no entries and no name, and a replaced
+     * name leaves the destination it no longer points at unresolvable.
+     *
+     * @throws Exception if a destination cannot be parsed or the file written
+     */
     public void testAddRemoveLookup() throws Exception {
         String testB64 = "-KR6qyfPWXoN~F3UzzYSMIsaRy4quickbrownfoxXSzUQXQdi2Af1TV2UMH3PpPuNu-GwrqihwmLSkPFg4fv4yQQY3E10VeQVuI67dn5vlan3NGMsjqxoXTSHHt7C3nX3szXK90JSoO~tRMDl1xyqtKm94-RpIyNcLXofd0H6b02683CQIjb-7JiCpDD0zharm6SU54rhdisIUVXpi1xYgg2pKVpssL~KCp7RAGzpt2rSgz~RHFsecqGBeFwJdiko-6CYW~tcBcigM8ea57LK7JjCFVhOoYTqgk95AG04-hfehnmBtuAFHWklFyFh88x6mS9sbVPvi-am4La0G0jvUJw9a3wQ67jMr6KWQ~w~bFe~FDqoZqVXl8t88qHPIvXelvWw2Y8EMSF5PJhWw~AZfoWOA5VQVYvcmGzZIEKtFGE7bgQf3rFtJ2FAtig9XXBsoLisHbJgeVb29Ew5E7bkwxvEe9NYkIqvrKvUAt1i55we0Nkt6xlEdhBqg6xXOyIAAAA";
         Destination testDest = new Destination();
@@ -75,6 +124,13 @@ public class SingleFileNamingServiceTest extends TestCase {
         assertThat(ns.size(), is(equalTo(0)));
     }
 
+    /**
+     * A limit, a skip and a startsWith filter page through the five names of a book,
+     * each applied in the order the service applies them, and with none of them the
+     * whole book comes back.
+     *
+     * @throws Exception if a destination cannot be parsed or the file written
+     */
     public void testGetEntriesSkipLimit() throws Exception {
         String testB64 = "-KR6qyfPWXoN~F3UzzYSMIsaRy4quickbrownfoxXSzUQXQdi2Af1TV2UMH3PpPuNu-GwrqihwmLSkPFg4fv4yQQY3E10VeQVuI67dn5vlan3NGMsjqxoXTSHHt7C3nX3szXK90JSoO~tRMDl1xyqtKm94-RpIyNcLXofd0H6b02683CQIjb-7JiCpDD0zharm6SU54rhdisIUVXpi1xYgg2pKVpssL~KCp7RAGzpt2rSgz~RHFsecqGBeFwJdiko-6CYW~tcBcigM8ea57LK7JjCFVhOoYTqgk95AG04-hfehnmBtuAFHWklFyFh88x6mS9sbVPvi-am4La0G0jvUJw9a3wQ67jMr6KWQ~w~bFe~FDqoZqVXl8t88qHPIvXelvWw2Y8EMSF5PJhWw~AZfoWOA5VQVYvcmGzZIEKtFGE7bgQf3rFtJ2FAtig9XXBsoLisHbJgeVb29Ew5E7bkwxvEe9NYkIqvrKvUAt1i55we0Nkt6xlEdhBqg6xXOyIAAAA";
         Destination testDest = new Destination();

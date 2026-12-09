@@ -72,9 +72,15 @@ public class ReverseDnsLookup {
     /** Property that enables reverse lookups; the single source of truth. */
     static final String PROP_ENABLE_REVERSE_LOOKUPS = "routerconsole.enableReverseLookups";
 
-    /** File caching the reverse DNS results. */
-    private static final String RDNS_CACHE_FILE = I2PAppContext.getGlobalContext().getConfigDir() +
-                                                  File.separator + "rdnscache.txt";
+    /** Name of the file caching the reverse DNS results. */
+    private static final String RDNS_CACHE_NAME = "rdnscache.txt";
+    /**
+     * The cache file, in the cache directory. An install that still has it loose in
+     * the data directory keeps using it there, so a router that has not run the
+     * layout pass does not start its lookups from an empty cache.
+     */
+    private static final File RDNS_CACHE_FILE =
+            I2PAppContext.getGlobalContext().cacheFile(RDNS_CACHE_NAME);
     /** Interval between cache file writes. */
     private static final int RDNS_WRITE_INTERVAL = 15 * 60 * 1000 + 30;
     /** True if the JVM has at least 512 MB. */
@@ -314,8 +320,19 @@ public class ReverseDnsLookup {
      * @since 0.9.71
      */
     public static String rdnsCacheSize() {
-        File cache = new File(RDNS_CACHE_FILE);
+        File cache = RDNS_CACHE_FILE;
         return String.valueOf(cache.length() / 1024) + "KB";
+    }
+
+    /**
+     * The path of the rDNS cache file, in the cache directory. Public so the console
+     * names the file the lookups actually read and write, not the one it assumes.
+     *
+     * @return the absolute path
+     * @since 0.9.72+
+     */
+    public static String rdnsCacheFile() {
+        return RDNS_CACHE_FILE.getPath();
     }
 
     /**
@@ -584,7 +601,7 @@ public class ReverseDnsLookup {
      * @since 0.9.71
      */
     static void readRDNSCacheFromFile() {
-        File fCache = new File(RDNS_CACHE_FILE);
+        File fCache = RDNS_CACHE_FILE;
         long now = System.currentTimeMillis();
         if (!fCache.exists()) {
             createRdnsCacheFile();
@@ -663,7 +680,7 @@ public class ReverseDnsLookup {
 
     /** Writes the reverse DNS cache to disk. */
     private static synchronized void createRdnsCacheFile() {
-        File cacheFile = new File(RDNS_CACHE_FILE);
+        File cacheFile = RDNS_CACHE_FILE;
         if (!cacheFile.exists()) {
             try {
                 cacheFile.createNewFile();
@@ -691,7 +708,7 @@ public class ReverseDnsLookup {
         public void run() {
             cleanupRDNSCache();
             Map<String, CacheEntry> liveCacheSnapshot = new HashMap<>(rdnsCache);
-            File cacheFile = new File(RDNS_CACHE_FILE);
+            File cacheFile = RDNS_CACHE_FILE;
             try (BufferedOutputStream fos = new BufferedOutputStream(new FileOutputStream(cacheFile))) {
                 for (CacheEntry cacheEntry : liveCacheSnapshot.values()) {
                     String line = rdnsEntryToString(cacheEntry) + '\n';

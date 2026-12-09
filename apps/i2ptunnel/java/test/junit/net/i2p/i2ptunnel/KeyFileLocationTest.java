@@ -54,13 +54,13 @@ public class KeyFileLocationTest {
     }
 
     /**
-     * A name with no file on disk yet resolves into the key directory, which is
-     * where a newly created tunnel's key file is written.
+     * A name with no file on disk yet resolves into the destination key directory,
+     * which is where a newly created tunnel's key file is written.
      */
     @Test
     public void newKeyFileGoesToTheKeyDir() {
         I2PAppContext ctx = context();
-        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/harry.dat"),
+        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/destinations/harry.dat"),
                      TunnelController.filenameToFile(ctx, "harry.dat"));
     }
 
@@ -119,12 +119,13 @@ public class KeyFileLocationTest {
 
     /**
      * The destination-key backups live under the key directory, in one directory
-     * the console and the controller both use.
+     * the console and the controller both use, and apart from the keys of the
+     * destinations still running.
      */
     @Test
     public void backupsAreUnderTheKeyDir() {
         I2PAppContext ctx = context();
-        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/backups"),
+        assertEquals(new File(_tmp.getRoot(), "PrivateKeys/destinations-backup"),
                      TunnelController.keyBackupDir(ctx));
     }
 }

@@ -43,8 +43,11 @@ class PersistNews {
      */
     PersistNews() {}
 
-    /** Directory the saved news items live in. */
-    private static final String DIR = "docs/feed/news";
+    /**
+     * Name of the directory under the cache directory the saved news items live in -
+     * copies of what the feed published, so they are cache, not state.
+     */
+    private static final String DIR = "news";
     /** Start of a saved news item's name. */
     private static final String PFX = "news-";
     /** End of a saved news item's name. */
@@ -62,7 +65,7 @@ class PersistNews {
      */
     public static boolean store(I2PAppContext ctx, List<Node> entries) {
         Log log = ctx.logManager().getLog(PersistNews.class);
-        File dir = new SecureDirectory(ctx.getConfigDir(), DIR);
+        File dir = new SecureDirectory(ctx.getCacheDir(), DIR);
         if (!dir.exists())
             dir.mkdirs();
         StringBuilder buf = new StringBuilder();
@@ -111,7 +114,7 @@ class PersistNews {
      */
     public static List<NewsEntry> load(I2PAppContext ctx) {
         Log log = ctx.logManager().getLog(PersistNews.class);
-        File dir = new File(ctx.getConfigDir(), DIR);
+        File dir = new File(ctx.getCacheDir(), DIR);
         List<NewsEntry> rv = new ArrayList<>();
         File[] files = dir.listFiles(new FileSuffixFilter(PFX, SFX));
         if (files == null)
@@ -233,7 +236,7 @@ class PersistNews {
         if (id == null)
             return false;
         String name = idToName(ctx, id);
-        File dir = new File(ctx.getConfigDir(), DIR);
+        File dir = new File(ctx.getCacheDir(), DIR);
         File file = new File(dir, name);
         return file.delete();
     }

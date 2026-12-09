@@ -14,6 +14,7 @@ import net.i2p.data.router.RouterAddress;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.transport.CommSystemFacadeImpl;
 import net.i2p.router.transport.GeoIP;
+import net.i2p.router.transport.ReverseDnsLookup;
 import net.i2p.router.transport.Transport;
 import net.i2p.router.transport.udp.UDPTransport;
 import net.i2p.router.transport.udp.UDPSender;
@@ -339,9 +340,10 @@ public class InfoHelper extends HelperBase {
         if (rdnsEnabled) {
             int rdnsCacheSize = CommSystemFacadeImpl.countRdnsCacheEntries();
             String rdnsFileSize = (_context.router().getUptime() > 5 * 1000 ? CommSystemFacadeImpl.rdnsCacheSize() : _t("initializing") + "&hellip;");
+            String rdnsCacheFile = ReverseDnsLookup.rdnsCacheFile();
             buf.append("<tr><td><b>RDNS Cache:</b></td><td class=ajax>").append(rdnsCacheSize).append(" / ")
                .append(CommSystemFacadeImpl.getMaxRdnsCacheSize()).append(" ").append(_t("entries")).append("&ensp;<b>")
-               .append(_t("Cache file")).append(":</b> ").append(configDir).append("rdnscache.txt (").append(rdnsFileSize).append(")</td></tr>\n");
+               .append(_t("Cache file")).append(":</b> ").append(rdnsCacheFile).append(" (").append(rdnsFileSize).append(")</td></tr>\n");
         }
         if (firstInstalled() != null && firstVersion() != null && lastUpdated() != null) {
             buf.append("<tr><td><b>").append(_t("Installed")).append(":</b></td><td>").append(installDate).append(" (")
