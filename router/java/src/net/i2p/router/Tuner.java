@@ -4345,6 +4345,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * Pure decision: the value to revert to when the code default may not fit
+         * inside the range.
+         * <p>A range is not fixed. It is recomputed from live conditions - the
+         * bandwidth share a throttle is sized against, the ceiling another
+         * parameter tuned to - so a default that sat inside the band when the
+         * parameter was written can fall outside it later. On a measured live
+         * router {@code i2p.streaming.maxRTO} carried a default of 8,000ms against
+         * a range of 1,000-2,511, because the resend-delay parameter it is bounded
+         * by had tuned itself down to 2,511. Writing the default anyway puts a value
+         * the range forbids into the subsystem, and the next cycle's clamp pulls it
+         * back: the revert and the clamp then fight on every cycle health stays
+         * degraded, and the value oscillates instead of settling.
+         *
+         * @param factoryDefault the code-level default to revert to
+         * @param min the range floor
+         * @param max the range ceiling
+         * @return the default when the range holds it, otherwise the bound nearest it
+         * @since 0.9.72+
+         */
+        static int revertTarget(int factoryDefault, int min, int max) {
+            return Math.max(min, Math.min(max, factoryDefault));
+        }
+
+        /**
          * Pure decision: has this parameter spent enough of its recent cycles against
          * one end of its range to count as settled there?
          * <p>A window, not a streak. A param at a bound does not sit motionless - it
@@ -4423,13 +4447,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private boolean autoRevertToDefault() {
             if (_health != null && _health.getScore() < DEGRADED_THRESHOLD) {
                 int current = getRuntimeValue();
-                if (current != _factoryDefault && !_reverted) {
-                    if (_log.shouldInfo())
-                        _log.info("Auto-reverting " + _name + " from " + current +
-                                  " to factory default " + _factoryDefault +
-                                  " (health: " + _health.getScore() + ")");
-                    applyValue(_factoryDefault);
-                    persistValue(_ctx, _factoryDefault);
+                int target = revertTarget(_factoryDefault, _min, _max);
+                if (current != target && !_reverted) {
+                    if (_log.shouldInfo()) {
+                        if (target != _factoryDefault) {
+                            _log.info("Auto-reverting " + _name + " from " + current + " to " + target +
+                                      " -> Factory default outside the range" +
+                                      "\n* Default: " + _factoryDefault +
+                                      " * Bounds: " + _min + " to " + _max +
+                                      " * Health: " + _health.getScore());
+                        } else {
+                            _log.info("Auto-reverting " + _name + " from " + current +
+                                      " to factory default " + _factoryDefault +
+                                      " (health: " + _health.getScore() + ")");
+                        }
+                    }
+                    applyValue(target);
+                    persistValue(_ctx, target);
                     _reverted = true;
                 }
                 return true;
@@ -4452,13 +4486,22 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         void resetToFactoryDefault(String why) {
             int current = getRuntimeValue();
-            if (current == _factoryDefault)
+            int target = revertTarget(_factoryDefault, _min, _max);
+            if (current == target)
                 return;
-            if (_log.shouldWarn())
-                _log.warn("Reset " + _name + " from " + current + " to factory default " +
-                          _factoryDefault + " -> " + why);
-            applyValue(_factoryDefault);
-            persistValue(_ctx, _factoryDefault);
+            if (_log.shouldWarn()) {
+                if (target != _factoryDefault) {
+                    _log.warn("Reset " + _name + " from " + current + " to " + target + " -> " + why +
+                              "\n* Factory default outside the range" +
+                              " * Default: " + _factoryDefault +
+                              " * Bounds: " + _min + " to " + _max);
+                } else {
+                    _log.warn("Reset " + _name + " from " + current + " to factory default " +
+                              _factoryDefault + " -> " + why);
+                }
+            }
+            applyValue(target);
+            persistValue(_ctx, target);
             _reverted = false;
             _lastAppliedTarget = 0;
             _noEffectReported = false;
