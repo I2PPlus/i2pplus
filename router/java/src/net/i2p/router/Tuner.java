@@ -4257,10 +4257,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * but recorded no events, and the cycle stops there. The parameter keeps
          * the value it started with, keeps reporting itself as tuned, and never
          * moves again. Measured on a live router, six parameters were tuned on
-         * {@code jobQueue.loadRecoveryTime} while that stat recorded no events for
-         * the whole session, and one was tuned on
-         * {@code i2ptunnel.serverIO.stallEvents}, which no code in this tree
-         * writes.
+         * {@code jobQueue.loadRecoveryTime} while that stat recorded no events in
+         * the current window - all six sat at a range bound - and four more read
+         * {@code tunnel.throttleParticipatingReject}, a stat with three emit
+         * sites that has recorded nothing since startup.
          */
         private int _evidenceCycles;
 
@@ -16024,6 +16024,9 @@ protected int computeTarget(double observed) {
 
         /** Creates the parameter that tunes the I2PTunnel I/O stall timeout in ms. */
         I2PTunnelServerIOStallTimeoutParam() {
+            // The stat name is emitted by I2PTunnelHTTPServer.noteStallEvent();
+            // the decision signal is the live counter, read below, because the
+            // Tuner acts on this cycle rather than on a closed stat window.
             super("i2ptunnel.serverIO.stallTimeoutMs", "I2PTunnel I/O stall timeout (ms)",
                   SUB_TUNNEL,
                    STALL_TIMEOUT_FLOOR_MS, 300_000, STALL_TIMEOUT_FLOOR_MS, "i2ptunnel.serverIO.stallEvents", _context);

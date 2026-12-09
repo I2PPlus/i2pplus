@@ -26,8 +26,9 @@ import net.i2p.util.LogManager;
  * action - moving a value on no evidence at all is worse than leaving it - but it
  * was also invisible. Measured on a live router 25 min after a restart, six
  * parameters were tuned on {@code jobQueue.loadRecoveryTime} while that stat
- * recorded no events for the whole session, and one was tuned on
- * {@code i2ptunnel.serverIO.stallEvents}, a name no code in this tree writes.
+ * recorded no events in the current window, all six at a range bound, and four
+ * more read {@code tunnel.throttleParticipatingReject}, a stat with three emit
+ * sites that has recorded nothing since startup.
  * Each held whatever a previous session had written and reported itself as tuned.
  * <p>These tests pin the facts the blind-signal report is built from: a cycle
  * with no number is counted as no evidence, a cycle with a number is counted, a

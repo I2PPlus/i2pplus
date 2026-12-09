@@ -305,6 +305,17 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     static final AtomicLong _stallEventCount = new AtomicLong();
 
     /**
+     * Stat holding one event per transfer stopped by the stall timeout. The
+     * Tuner declares this name as the signal for
+     * {@code i2ptunnel.serverIO.stallTimeoutMs}; the Tuner reads the live
+     * counter above for its decision and this stat is the operator's history of
+     * the same quantity, so the two must stay the same name.
+     *
+     * @since 0.9.72+
+     */
+    static final String STALL_EVENT_STAT = "i2ptunnel.serverIO.stallEvents";
+
+    /**
      * Bodies aborted because the I/O pool was saturated. A response aborted
      * here reaches the client as a truncated body, which is otherwise
      * indistinguishable from a socket close or a read timeout, so the counter
@@ -749,6 +760,29 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * @since 0.9.71+
      */
     public static long getStallEventCount() { return _stallEventCount.get(); }
+
+    /**
+     * Records one Server→Client transfer stopped by the stall timeout, in both
+     * places a stall needs to show up.
+     * <p>The counter is what the Tuner reads each cycle to decide whether the
+     * timeout is cutting transfers off. The stat is what the operator sees: the
+     * Tuner names {@code i2ptunnel.serverIO.stallEvents} as this parameter's
+     * signal, and until now no code wrote it, so a timeout could be loosened all
+     * day by a stream of stalls and neither /stats nor the graphs page held a
+     * single event to show for it. Writing both keeps the declared signal real.
+     *
+     * @since 0.9.72+
+     */
+    static void noteStallEvent() {
+        _stallEventCount.incrementAndGet();
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        if (ctx != null) {
+            ctx.statManager().createRequiredRateStat(STALL_EVENT_STAT,
+                    "Server to Client transfers stopped by the stall timeout", "I2PTunnel",
+                    IO_TRANSFER_RATES);
+            ctx.statManager().addRateData(STALL_EVENT_STAT, 1);
+        }
+    }
 
     /**
      * Publish a pool's load for the operator-facing view on /stats and the graphs
@@ -3098,7 +3132,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                     long stallMs = computeStallWindowMs(baseStallMs, s.getBytesTransferred());
                     if (idleMs >= stallMs) {
                         f.cancel(true); // interrupts the Sender thread
-                        _stallEventCount.incrementAndGet();
+                        noteStallEvent();
                         throw new IOException("[HTTPServer] I/O transfer stalled (no data for " +
                                               idleMs + "ms): " + desc);
                     }
@@ -3512,7 +3546,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 schedule(POLL_MS);
                 return;
             }
-            _stallEventCount.incrementAndGet();
+            noteStallEvent();
             if (_log != null && _log.shouldWarn()) {
                 // Name the side that actually stopped moving, and say so plainly
                 // when the stamps cannot tell the two apart. See
@@ -3791,7 +3825,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                     // by runOnIO via getLastReadNanos(); the inter-read break below
                     // only fires when successive reads themselves were far apart.
                     if (stallNs > computeStallWindowMs(ioStallTimeoutMs, _bytesTransferred) * 1_000_000L) {
-                        _stallEventCount.incrementAndGet();
+                        noteStallEvent();
                         if (_log != null) {
                             _log.warnThrottled("httpserver-sender-stall",
                                                "[HTTPServer] No data from the sender -> Stopped the transfer" +
