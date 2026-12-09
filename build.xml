@@ -1483,7 +1483,7 @@
     <minVersion>1.8.0</minVersion>
     <requires64Bit>true</requires64Bit>
     <maxHeapSize>512</maxHeapSize>
-    <args>-Djava.library.path=.;lib -DloggerFilenameOverride=logs/log-router-@.txt -Dorg.mortbay.http.Version.paranoid=true -Dorg.mortbay.util.FileResource.checkAliases=false</args>
+    <args>-Djava.library.path=.;lib -DloggerFilenameOverride=log-router-@.txt -Dorg.mortbay.http.Version.paranoid=true -Dorg.mortbay.util.FileResource.checkAliases=false</args>
   </jre>
 </launch4jConfig>]]></echo>
     <launch4j configFile="${build.root}build/launchi2p.xml"/>

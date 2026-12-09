@@ -321,12 +321,15 @@ public class I2PAppContext {
     * Temp	i2p.dir.temp	getTempDir()	Temporary files
     * Config	i2p.dir.config	getConfigDir()	*.config, hosts.txt, addressbook/, ...
     *
-    * (the following all default to the same as Config)
+    * (the following all default to the same as Config, except where noted)
     *
     * PID	i2p.dir.pid	getPIDDir()	router.ping
     * Router	i2p.dir.router	getRouterDir()	netDb/, peerProfiles/, router.*, keyBackup/, ...
-    * Log	i2p.dir.log	getLogDir()	logs/
+    * Log	i2p.dir.log	getLogDir()	logs/ - defaults to a logs/ under Router
     * App	i2p.dir.app	getAppDir()	eepsite/, ...
+    *
+    * A log filename is a name, not a path: LogManager.setBaseLogfilename()
+    * drops the directory a configured value carries and the log dir supplies it.
     *
     * Note that we can't control where the wrapper puts its files.
     *
@@ -389,14 +392,16 @@ public class I2PAppContext {
                 _pidDir = _routerDir;
             }
 
-        // these all default to router
+        // log defaults to a logs/ directory under the router directory
             s = getProperty("i2p.dir.log");
             if (s != null) {
                 _logDir = new SecureDirectory(s);
                 if (!_logDir.exists())
                     _logDir.mkdir();
             } else {
-                _logDir = _routerDir;
+                _logDir = new SecureDirectory(_routerDir, "logs");
+                if (!_logDir.exists())
+                    _logDir.mkdir();
             }
 
             s = getProperty("i2p.dir.app");

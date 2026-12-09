@@ -519,7 +519,7 @@ public class RouterConsoleRunner implements RouterApp {
         if (log != null) {
             File logFile = new File(log);
             if (!logFile.isAbsolute())
-                logFile = new File(_context.getLogDir(), "logs/" + log);
+                logFile = new File(_context.getLogDir(), logFile.getName());
             try {
                 RequestLogHandler rhl = new RequestLogHandler();
                 rhl.setRequestLog(new NCSARequestLog(logFile.getAbsolutePath()));

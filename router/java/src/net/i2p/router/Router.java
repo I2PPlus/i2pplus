@@ -405,7 +405,7 @@ public class Router implements RouterClock.ClockShiftListener {
         // The important thing that happens here is the directory paths are set and created
         // i2p.dir.router defaults to i2p.dir.config
         // i2p.dir.app defaults to i2p.dir.router
-        // i2p.dir.log defaults to i2p.dir.router
+        // i2p.dir.log defaults to a logs/ directory under i2p.dir.router
         // i2p.dir.pid defaults to i2p.dir.router
         // i2p.dir.base defaults to user.dir == $CWD
         _context = new RouterContext(this, envProps, false);

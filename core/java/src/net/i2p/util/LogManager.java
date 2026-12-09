@@ -181,9 +181,10 @@ public class LogManager implements Flushable {
     public static final String DEFAULT_DATEFORMAT = "yyyy/MM/dd HH:mm:ss.SSS";
 
     /**
-     * Default log file name pattern.
+     * Default log file name pattern - a name in the log dir, with no directory
+     * part. The log dir is the directory of logs; the pattern names the file.
      */
-    public static final String DEFAULT_FILENAME = "logs/log-@.txt";
+    public static final String DEFAULT_FILENAME = "log-@.txt";
     /**
      * Default log file size limit as a string.
      */
@@ -633,9 +634,13 @@ public class LogManager implements Flushable {
         // prior to 0.9.5, override prop trumped config file
         // as of 0.9.5, override prop trumps config file only if config file is set to default,
         // so it may be set in the UI.
+        // "set to default" is about the name, not the path: an install configured
+        // before the log dir was a directory of its own has the old
+        // "logs/log-@.txt" spelling stored in logger.config, and that is the default.
         String filename = config.getProperty(PROP_FILENAME, DEFAULT_FILENAME);
         String filenameOverride = _context.getProperty(FILENAME_OVERRIDE_PROP);
-        if (filenameOverride != null && filename.equals(DEFAULT_FILENAME)) setBaseLogfilename(filenameOverride);
+        if (filenameOverride != null && logFileName(filename).equals(logFileName(DEFAULT_FILENAME)))
+            setBaseLogfilename(filenameOverride);
         else setBaseLogfilename(filename);
 
         _fileSize = Math.max(MIN_FILESIZE_LIMIT, getFileSize(config.getProperty(PROP_FILESIZE, DEFAULT_FILESIZE)));
@@ -921,11 +926,30 @@ public class LogManager implements Flushable {
     /**
      * Configure the base log filename pattern.
      *
-     * @param filenamePattern the base log filename pattern
+     * @param filenamePattern the base log filename pattern, a name in the log dir
+     *                        or an absolute path
      */
     public void setBaseLogfilename(String filenamePattern) {
         // '#' is a comment character in loadProps/storeProps
-        _baseLogfilename = filenamePattern.replace('#', '@');
+        _baseLogfilename = logFileName(filenamePattern.replace('#', '@'));
+    }
+
+    /**
+     * The file a configured log filename pattern names. A relative pattern carries
+     * no directory of its own - the log dir supplies it - so any directory in the
+     * value is dropped. That matters because the shipped default and the shipped
+     * override both used to spell the path out as <code>logs/log-router-@.txt</code>
+     * from the time before the log dir was a directory of its own, and honouring
+     * that segment would bury the logs in <code>&lt;logdir&gt;/logs/</code>.
+     * An absolute pattern does name a directory, and is returned unchanged.
+     *
+     * @param pattern the configured pattern
+     * @return the pattern with a relative directory part removed
+     * @since 0.9.72+
+     */
+    static String logFileName(String pattern) {
+        File f = new File(pattern);
+        return f.isAbsolute() ? pattern : f.getName();
     }
 
     /**

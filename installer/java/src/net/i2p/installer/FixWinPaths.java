@@ -81,7 +81,7 @@ public class FixWinPaths{
                 // literal substring substitutions over the whole line, in this
                 // order. They are deliberately narrow: a line containing one of
                 // these strings anywhere would have it rewritten, so anything
-                // added to wrapper.config must avoid all four.
+                // added to wrapper.config must avoid all three.
                 //   "\i2p/" -> "\i2p\"  separator directly after a directory
                 //                          component named "i2p", as in an
                 //                          install path ending in \i2p
@@ -90,15 +90,12 @@ public class FixWinPaths{
                 //                          path already ends in a backslash; runs
                 //                          last so it collapses what the two
                 //                          above leave behind
-                //   "logs/log-router" -> "logs\log-router"  loggerFilenameOverride
                 if (line.contains("\\i2p/"))
                     line = line.replace("\\i2p/", "\\i2p\\");
                 if (line.contains("lib/"))
                     line = line.replace("lib/", "lib\\");
                 if (line.contains("\\/"))
                     line = line.replace("\\/", "\\");
-                if (line.contains("logs/log-router"))
-                    line = line.replace("logs/log-router", "logs\\log-router");
                 bw.write(line);
                 bw.newLine();
             }

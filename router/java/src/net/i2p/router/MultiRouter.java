@@ -23,7 +23,7 @@ import net.i2p.data.router.RouterInfo;
  * <p>
  * Each routerContext specified is used to boot up a single router. It is HIGHLY
  * recommended that those context files contain a few base env properties: <ul>
- * <li>loggerFilenameOverride=rN/logs/log-router-#.txt</li>
+ * <li>loggerFilenameOverride=log-router-#.txt</li>
  * <li>{@code router.configLocation}=rN/router.config</li>
  * </ul>
  * (where "rN" is an instance number, such as r0 or r9).
@@ -210,7 +210,7 @@ public class MultiRouter {
          */
         //props.setProperty("i2p.dir.base", getBaseDir(id));
         props.setProperty("i2p.dir.config", getBaseDir(id));
-        props.setProperty("i2p.dir.log", getBaseDir(id));
+        props.setProperty("i2p.dir.log", getBaseDir(id) + "/logs");
         props.setProperty("i2p.dir.router", getBaseDir(id));
         props.setProperty("i2p.dir.pid", getBaseDir(id));
         //props.setProperty("i2p.vmCommSystem", "true");

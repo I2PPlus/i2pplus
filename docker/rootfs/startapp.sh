@@ -173,7 +173,7 @@ if [ -f /.dockerenv ] || [ -f /run/.containerenv ]; then
 fi
 
 # Set required Java options
-JAVA_OPTS="-Djava.net.preferIPv4Stack=false -Djava.library.path=${I2P}:${I2P}/lib -Di2p.dir.base=${I2P} -Di2p.dir.config=${HOME}/.i2p -DloggerFilenameOverride=logs/log-router-@.txt -Xmx${JVM_XMX}"
+JAVA_OPTS="-Djava.net.preferIPv4Stack=false -Djava.library.path=${I2P}:${I2P}/lib -Di2p.dir.base=${I2P} -Di2p.dir.config=${HOME}/.i2p -DloggerFilenameOverride=log-router-@.txt -Xmx${JVM_XMX}"
 
 # Append JAVA17OPTS if defined
 if [ -n "${JAVA17OPTS:-}" ]; then
