@@ -1302,8 +1302,19 @@ installUpstart() {
 }
 
 installsystemd() {
-    if [ -d "/etc/systemd/system/" ]; then
-        cat << EOF >> "$SYSTEMD_SERVICE"
+    if [ ! -d "/etc/systemd/system/" ]; then
+        return
+    fi
+    if [ -f "$SYSTEMD_SERVICE" ]; then
+        # A unit predating the run directory names a pid file nothing writes, so
+        # systemd never adopts the daemon and restarts it on every start timeout.
+        if grep -q '^PIDFile=' "$SYSTEMD_SERVICE" &&
+           ! grep -q "^PIDFile=$PIDDIR/$APP_NAME.pid$" "$SYSTEMD_SERVICE"; then
+            sed -i "s|^PIDFile=.*|PIDFile=$PIDDIR/$APP_NAME.pid|" "$SYSTEMD_SERVICE"
+            echo " Updated $SYSTEMD_SERVICE to name $PIDDIR/$APP_NAME.pid"
+        fi
+    else
+        cat << EOF > "$SYSTEMD_SERVICE"
 [Unit]
 Description=$APP_LONG_NAME
 After= local-fs.target network.target time-sync.target
@@ -1318,8 +1329,8 @@ PIDFile=$PIDDIR/$APP_NAME.pid
 [Install]
 WantedBy=multi-user.target
 EOF
-    systemctl --system daemon-reload > /dev/null 2>&1
     fi
+    systemctl --system daemon-reload > /dev/null 2>&1
 }
 
 installdaemon() {
@@ -1428,9 +1439,7 @@ installdaemon() {
                                 rm -f /etc/rc.d/${APP_NAME}
                             fi
                         fi
-                        if [ ! -f "${SYSTEMD_SERVICE}" ]; then
-                            installsystemd
-                        fi
+                        installsystemd
                 fi
             elif [ -f /etc/SuSE-release ] ; then
                 echo 'Detected SuSE or SLES:'
@@ -1448,9 +1457,7 @@ installdaemon() {
                             rm -f "/etc/init.d/$APP_NAME"
                         fi
                     fi
-                    if [ ! -f "${SYSTEMD_SERVICE}" ]; then
-                        installsystemd
-                    fi
+                    installsystemd
                 fi
             elif [ -f /etc/lsb-release -o -f /etc/debian_version ] ; then
                 echo 'Detected Debian-based distribution:'
