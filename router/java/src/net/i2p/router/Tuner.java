@@ -2120,10 +2120,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * registered signal that recorded nothing may simply be an event this router
      * has not had yet - a stall counter on a router that has not stalled. The
      * first is written as part of the same row and is the one to chase.
-     * <p>Nothing is done to the parameters themselves. A blind parameter is held
-     * at its starting value by the NaN check in {@link BaseParam#update()}, and
-     * moving it to something arbitrary because a stat is missing would be a change
-     * made on no evidence at all.
+     * <p>A blind parameter keeps the value it started with, held there by the
+     * NaN check in {@link BaseParam#update()} - moving it to something arbitrary
+     * because a stat is missing would be a change made on no evidence at all.
+     * A value parked against an end of its range is the exception: that bound is
+     * a measurement this session cannot see, so the parameter goes back to its
+     * code default, while a value inside the band is left alone.
      *
      * @see #BLIND_GRACE_MS
      * @see BaseParam#hasRegisteredSignal()
@@ -4330,8 +4332,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
             if (!_autoTuning)
                 return;
-            if (Double.isNaN(observed) && !_cpuDriven)
+            if (Double.isNaN(observed) && !_cpuDriven) {
+                unwindBlindEdge();
                 return;
+            }
             // Auto-revert to factory default when system is severely degraded
             if (autoRevertToDefault())
                 return;
@@ -4441,6 +4445,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * Pure decision: the value to leave a parameter with no signal at when it
+         * sits against an end of its range.
+         * <p>A bound is a measurement, and a session that read nothing all uptime
+         * can neither confirm it nor give it up, so a bound stays in force long
+         * after the conditions that earned it are gone. The code default is the
+         * one value for which no measurement is needed - it is what the subsystem
+         * was built to run on - so a blind parameter parked at a bound goes back
+         * to it, clamped by {@link #revertTarget} when the range cannot hold it.
+         * A blind parameter inside the band is left where it is: nothing here
+         * argues against a value the band accepts.
+         *
+         * @param current the runtime value
+         * @param factoryDefault the code-level default
+         * @param min the range floor
+         * @param max the range ceiling
+         * @return the default clamped into the range, or current when it is not at
+         *         a bound
+         * @since 0.9.72+
+         */
+        static int blindEdgeTarget(int current, int factoryDefault, int min, int max) {
+            return boundAt(current, min, max) == 0 ? current : revertTarget(factoryDefault, min, max);
+        }
+
+        /**
          * Pure decision: the value to revert to when the code default may not fit
          * inside the range.
          * <p>A range is not fixed. It is recomputed from live conditions - the
@@ -4546,6 +4574,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         int getPinnedBound() {
             return dominantBound(_atMinHistory, _atMaxHistory);
+        }
+
+        /**
+         * Release a parameter that has had no signal at all and is parked
+         * against an end of its range.
+         * <p>The NaN check in {@link #update()} holds such a parameter still,
+         * which is right for a value the last session earned and wrong for a
+         * range bound: the bound was earned by measurements this session cannot
+         * see, and nothing here can confirm or release it, so it stays in force
+         * for the whole uptime. Going back to {@link #_factoryDefault} ends it,
+         * and the value is persisted so the next start does not re-park it.
+         */
+        private void unwindBlindEdge() {
+            if (_evidenceCycles > 0 || _reverted || _override >= 0)
+                return;
+            Router r = _ctx.router();
+            if (r == null || !blindScanDue(r.getUptime(), BLIND_GRACE_MS))
+                return;
+            int current = getRuntimeValue();
+            int target = blindEdgeTarget(current, _factoryDefault, _min, _max);
+            if (target == current)
+                return;
+            applyValue(target);
+            persistValue(_ctx, target);
+            if (_log.shouldInfo())
+                _log.info("Releasing " + _name + " from its range bound -> No signal since startup" +
+                          "\n* Bound: " + current + " * Applied: " + target +
+                          " * Default: " + _factoryDefault +
+                          " * Range: " + _min + " to " + _max);
         }
 
         /**
