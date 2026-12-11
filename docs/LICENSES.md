@@ -54,6 +54,33 @@ GPLv2/GPLv3. Tanuki Software Wrapper. Community Software License Agreement v1.3.
 - **JNI code** — Public Domain
 - **GMP 6.3.0** — LGPL 3.0 or GPL 2.0 (dual licensed)
 
+## LAUNCH4J (installer/lib/launch4j/)
+
+Windows EXE wrapper, vendored at 3.50. BSD 3-Clause for the tool and its Ant task, MIT for the
+EXE stubs it links in from `head/` — the pair Homebrew records as `BSD-3-Clause AND MIT`.
+Copyright © 2005-2022 Grzegorz Kowal. https://launch4j.sourceforge.io/
+
+- **XStream** (`lib/xstream.jar`, 1.4.21) — BSD 3-Clause, per the jar's own `Bundle-License`.
+  Reads the build's config XML. https://x-stream.github.io
+- **GNU Binutils** (`bin/ld`, `bin/windres`, 2.26) — GPLv2+. Run at build time only; none of
+  them is linked into a shipped file.
+- **MinGW** (`w32api/` — `crt2.o` and the import stubs) — linked into the generated EXE, free
+  to link and distribute under the MinGW licensing FAQ. https://www.mingw.org/
+
+## IZPACK INSTALLER (installer/lib/izpack/)
+
+Apache License 2.0. The installer compiler, and the runtime it compiles into the installer
+jar we ship. https://izpack.org/
+
+- **IzPack 4** (`4/standalone-compiler.jar`, vendored) — run at build time. Its own
+  `META-INF/LICENSE.txt` and `META-INF/NOTICE.txt` carry the Apache text and the notices for
+  the Ant, W3C and SAX code it bundles.
+- **IzPack 5** (5.2.7, fetched into `5/izpack/` by `5/download-izpack5.sh`, not vendored) —
+  build time only. The `legal/` directory in that tree carries its license plus the terms of
+  the LookFeels it can draw on (Kunststoff, LiquidLnF, Looks, Metouia).
+- The compiled `dist/install.jar` embeds the IzPack runtime and panels under `com/izforge/`,
+  so those parts of the shipped installer carry the same Apache terms.
+
 ## SOURCE CODE
 
 Source code available at https://github.com/I2PPlus/i2pplus
