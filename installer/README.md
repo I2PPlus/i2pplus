@@ -14,6 +14,11 @@ Builds the I2P+ installer JAR and Windows EXE packages using IzPack (v4 and v5).
 | `java/`         | Installer Java source                               |
 | `tools/`        | Build-time utilities                                |
 
+Two files sit at this level rather than under `lib/`, because launch4j resolves every
+path in a config relative to the config file's own directory: `i2pinstaller.xml` wraps
+the installer jar, and `launcher-classpath.properties` lists the payload jars the
+`i2p.exe` launcher starts — both build systems read that one file.
+
 ## Installer Builds
 
 ```bash

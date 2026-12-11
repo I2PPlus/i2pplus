@@ -9,9 +9,13 @@ Contains the IzPack installer compiler and all resources needed to build I2P+ in
 | `4/`               | IzPack 4 standalone compiler and patches (bundled in git)             |
 | `5/`               | IzPack 5 installation descriptor and language pack patches            |
 | `resources/`       | Shared installer resources (images, panel text, flags, welcome pages) |
-| `install.xml`      | IzPack 4 installation descriptor                                      |
-| `install5.xml`     | IzPack 5 installation descriptor                                      |
-| `i2pinstaller.xml` | Launch4j config for wrapping the installer JAR as a Windows EXE       |
+| `4/install.xml`    | IzPack 4 installation descriptor                                      |
+| `5/install5.xml`   | IzPack 5 installation descriptor                                      |
+
+The launch4j config is not here: it is `installer/i2pinstaller.xml`, one level up.
+launch4j resolves every path in a config relative to the config file's own directory, so
+keeping it at the `installer/` root is what lets `../dist/install.jar` and
+`resources/platform-specific/windows/console.ico` both resolve (`7fe073c044`).
 
 ## Language Toolkit
 
