@@ -421,6 +421,7 @@ h3:hover .toggleSection{display:inline-block;z-index:999}
 .main{margin:-1px 5px 5px 226px;padding:0 10px 1px 10px;width:auto;min-width:665px;position:relative;z-index:10;text-align:left;font-size:9pt;border-radius:0 0 3px 3px;box-shadow:var(--highlight),0 1px 5px #000;background:var(--mainbg);contain:layout paint}
 div[id^="config_"].main{padding-bottom:14px}
 #home.main{padding-bottom:0}
+#javadoc.main{padding:0}
 #netdb{padding-bottom:1px}
 
 /* news */

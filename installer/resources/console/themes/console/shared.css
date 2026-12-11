@@ -226,6 +226,7 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 #ssuadv{margin:0 0 0 4px;padding:1px 10px;display:inline-block;vertical-align:text-top;line-height:1.4;font-size:85%;border-radius:12px;box-shadow:var(--bevel);background:var(--badge)}
 #streamstats .truncB32{width:48px;float:none;font-weight:600}
 #streamstats,#samstats{margin:8px auto;padding:16px 4px;width:100%;;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+#javadoc.main{padding:0}
 #totaljobstats a{float:right}
 #tuning .delta{font-style:italic;opacity:.6}
 #tuning .section td:first-child{padding:8px;text-align:left;letter-spacing:0.08em;font-size:130%;font-weight:700;text-transform:uppercase;background:var(--th)}

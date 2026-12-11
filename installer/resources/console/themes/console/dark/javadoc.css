@@ -1,0 +1,100 @@
+/* Javadoc palette for the Camo console theme.
+ *
+ * Colours only - the documentation supplies its own layout and typography, and this
+ * file supplies the shades. It is loaded by a documentation page when the console is
+ * themed Camo, after the documentation's own stylesheet, so setting the primitives
+ * on :root is enough to recolour every surface, rule, tab and glyph.
+ *
+ * Every value comes from this theme's own palette in global.css: the near-black greens of --nav (#002900), --h1 (#020) and --title for surfaces, --ink #ee9 for text and headings, --a #494 for links, --ink_bright #aa3 for the sub-nav, and --hover #f60 / --active #f90 as the accent. The
+ * gradients, tiles and noise of the console are deliberately left out - the
+ * documentation reads better with the same hues held at flat shades.
+ *
+ * The selector matches the root whether or not the page has picked a scheme of its
+ * own, and carries a pseudo-class either way, so it outranks the documentation's
+ * :root and :root[data-theme="..."] blocks: loaded last at equal specificity is what
+ * makes it win.
+ */
+:root[data-theme],
+:root:not([data-theme]) {
+  color-scheme: dark;
+  /* The console's own settings page picks the theme, so the documentation's
+     theme button would only contradict it. The stylesheet reads this flag. */
+  --theme-switch: none;
+  --nav-list-margin: 2px;
+  --p-accent: #002900;
+  --p-accent-active: #224422;
+  --p-accent-border: #224422;
+  --p-bg: #010401;
+  --p-bg-alt: #041004;
+  --p-border: #224422;
+  --p-border-hover: #ff6600;
+  --p-border-kbd: #225522;
+  --p-border-nav: #000000;
+  --p-box: #0a1a0a;
+  --p-code: #041004;
+  --p-diagram-accent: #ff6600;
+  --p-diagram-accent-fill: #1a1206;
+  --p-diagram-fill: #041004;
+  --p-diagram-fill-alt: #0a1a0a;
+  --p-diagram-ink: #eeee99;
+  --p-diagram-link: #5fae5f;
+  --p-diagram-muted: #8a9a7a;
+  --p-diagram-paper: #010401;
+  --p-diagram-rule: #225522;
+  --p-frame: #123312;
+  --p-frame-link: #eeee99;
+  --p-frame-ink: #eeee99;
+  --p-hr: #224422;
+  --p-ring: #5fae5f55;
+  --p-focus: #ff6600;
+  --p-focus-wash: #ff660038;
+  --p-overlay: #00000073;
+  --p-bevel: #ffffff12;
+  --p-shadow-ctl: #00000040;
+  --p-shadow-title: #00000060;
+  --p-watermark: #9fd09f;
+  --p-ink: #eeee99;
+  --p-ink-nav: #eeee99;
+  --p-ink-title: #eeee99;
+  --p-kbd: #0a1a0a;
+  --p-kbd-ink: #eeee99;
+  --p-art-hue: none;
+  --p-link: #5fae5f;
+  --p-link-active: #eeee55;
+  --p-link-desc: #5fae5f;
+  --p-link-subnav: #eeee99;
+  --p-mark: #102010;
+  --p-nav-hover: #eeee55;
+  --p-nav-item: #001a00;
+  --p-pre: #041004;
+  --p-row-even: #041004;
+  --p-row-hover: #12200f;
+  --p-accent-active-ink: #eeee99;
+  --p-scroll: #224422;
+  --p-row-odd: #010401;
+  --p-search: #001400;
+  --p-search-hover: #0a2410;
+  --p-search-ph: #6f8f6f;
+  --p-sel: #14301a;
+  --p-sel-mark: #00bb00;
+  --p-sel-ink: #000000;
+  --p-snippet: #020a02;
+  --p-gutter: #0a1a0a;
+  --p-zebra: #06120a;
+  --p-snippet-hi: #225522;
+  --p-subnav: #001800;
+  --p-tab: #0a140a;
+  --p-tab-active: #224422;
+  --p-tab-active-ink: #eeee99;
+  --p-tab-ink: #999955;
+  --p-tag: #225522;
+  --p-tag-ink: #eeee99;
+  --p-thick: #225522;
+  --p-toc: #000a00;
+  --p-toc-hi: #16260f;
+  --p-tok-anno: #aadd33;
+  --p-tok-com: #5f8f5f;
+  --p-tok-key: #ff9900;
+  --p-tok-num: #ff6600;
+  --p-tok-str: #88cc88;
+}

@@ -1,0 +1,100 @@
+/* Javadoc palette for the Light console theme.
+ *
+ * Colours only - the documentation supplies its own layout and typography, and this
+ * file supplies the shades. It is loaded by a documentation page when the console is
+ * themed Light, after the documentation's own stylesheet, so setting the primitives
+ * on :root is enough to recolour every surface, rule, tab and glyph.
+ *
+ * Every value comes from this theme's own palette in global.css: the lavender-whites of --bg2, --bg3 and --bg4 for surfaces, --ink #5b5b71 for text, --a #4d5f80 for links, and --hover #f60 / --active #f30 as the accent. The
+ * gradients, tiles and noise of the console are deliberately left out - the
+ * documentation reads better with the same hues held at flat shades.
+ *
+ * The selector matches the root whether or not the page has picked a scheme of its
+ * own, and carries a pseudo-class either way, so it outranks the documentation's
+ * :root and :root[data-theme="..."] blocks: loaded last at equal specificity is what
+ * makes it win.
+ */
+:root[data-theme],
+:root:not([data-theme]) {
+  color-scheme: light;
+  /* The console's own settings page picks the theme, so the documentation's
+     theme button would only contradict it. The stylesheet reads this flag. */
+  --theme-switch: none;
+  --nav-list-margin: 2px;
+  --p-accent: #4d5f80;
+  --p-accent-active: #cc2200;
+  --p-accent-border: #ff6600;
+  --p-bg: #fcfcff;
+  --p-bg-alt: #f4f4ff;
+  --p-border: #b6b6c9;
+  --p-border-hover: #ff6600;
+  --p-border-kbd: #9898b3;
+  --p-border-nav: #3a4763;
+  --p-box: #e8e8ff;
+  --p-code: #f0f0ff;
+  --p-diagram-accent: #cc5500;
+  --p-diagram-accent-fill: #ffeede;
+  --p-diagram-fill: #f4f4ff;
+  --p-diagram-fill-alt: #e8e8ff;
+  --p-diagram-ink: #393947;
+  --p-diagram-link: #4d5f80;
+  --p-diagram-muted: #71718e;
+  --p-diagram-paper: #ffffff;
+  --p-diagram-rule: #9898b3;
+  --p-frame: #dfe0f5;
+  --p-frame-link: #33476b;
+  --p-frame-ink: #393947;
+  --p-hr: #c9c9dd;
+  --p-ring: #00000022;
+  --p-focus: #ff6600;
+  --p-focus-wash: #ff660033;
+  --p-overlay: #99a9b74c;
+  --p-bevel: #ffffffe6;
+  --p-shadow-ctl: #00000024;
+  --p-shadow-title: #00000044;
+  --p-watermark: #4d5f80;
+  --p-ink: #4f4f66;
+  --p-ink-nav: #ffffff;
+  --p-ink-title: #393947;
+  --p-kbd: #f0f0ff;
+  --p-kbd-ink: #393947;
+  --p-art-hue: none;
+  --p-link: #4d5f80;
+  --p-link-active: #cc2200;
+  --p-link-desc: #4d5f80;
+  --p-link-subnav: #33476b;
+  --p-mark: #f4f4ff;
+  --p-nav-hover: #cc2200;
+  --p-nav-item: #00000026;
+  --p-pre: #f4f4ff;
+  --p-row-even: #fcfcff;
+  --p-row-hover: #ffffdd;
+  --p-accent-active-ink: #ffffff;
+  --p-scroll: #9898b3;
+  --p-row-odd: #f0f0ff;
+  --p-search: #ffffff;
+  --p-search-hover: #f0f0ff;
+  --p-search-ph: #71718e;
+  --p-sel: #c9d3f0;
+  --p-sel-mark: #27377f;
+  --p-sel-ink: #ffffff;
+  --p-snippet: #f6f6ff;
+  --p-gutter: #e2e4f0;
+  --p-zebra: #f4f4ff;
+  --p-snippet-hi: #ffeeaa;
+  --p-subnav: #e8e8ff;
+  --p-tab: #f0f0ff;
+  --p-tab-active: #cc2200;
+  --p-tab-active-ink: #ffffff;
+  --p-tab-ink: #666a78;
+  --p-tag: #ffeeaa;
+  --p-tag-ink: #393947;
+  --p-thick: #9898b3;
+  --p-toc: #f0f0ff;
+  --p-toc-hi: #dfe0f5;
+  --p-tok-anno: #1f389c;
+  --p-tok-com: #667085;
+  --p-tok-key: #a11a6f;
+  --p-tok-num: #9a4a00;
+  --p-tok-str: #1f6b3a;
+}

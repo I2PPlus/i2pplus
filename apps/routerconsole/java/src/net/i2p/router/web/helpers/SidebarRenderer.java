@@ -628,6 +628,7 @@ class SidebarRenderer {
     public String renderAdvancedHTML() {
         StringBuilder buf = new StringBuilder(512);
         toggleId = "toggle_sb_advanced";
+        boolean embedApps = _context.getBooleanProperty(CSSHelper.PROP_EMBED_APPS);
 
         buf.append("<h3 id=advanced><a title=\"")
            .append(_t("Advanced Configuration"))
@@ -644,11 +645,18 @@ class SidebarRenderer {
         File javadoc = new File(_context.getBaseDir(), "docs/javadoc/index.html");
         if (javadoc.exists()) {
             String tx = _t("API");
-            rbuf.append("<a title=\"")
+            // With embedApps the docs open in /javadoc.jsp, the console page that
+            // frames them, so the sidebar stays put and the docs fill the main area;
+            // without it they open raw, in their own tab, as they always did.
+            String link = embedApps ? "href=/javadoc.jsp target=_top" :
+                          "href=/javadoc/index.html target=_blank";
+            rbuf.append("<a ").append(link)
+                .append(" title=\"")
                 .append(_t("Documentation for the I2P API"))
-                .append("\" href=/javadoc/index.html target=_blank>")
+                .append("\">")
                 .append(nbsp(tx))
-                .append("</a>\n<a class=sb_icon target=_blank href=/javadoc/index.html title=\"")
+                .append("</a>\n<a class=sb_icon ").append(link)
+                .append(" title=\"")
                 .append(tx)
                 .append("\" hidden><span><img src=/themes/console/images/help.svg></span></a>\n");
             svcs.put(tx, rbuf.toString());
