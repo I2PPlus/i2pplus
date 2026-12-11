@@ -7716,23 +7716,24 @@ synchronized boolean checkRetransmitStall() {
                                         DataHelper.formatDuration(now - createdOn)));
                     return true;
                 }
-                // The peer is still answering, so the session is not dead and this
-                // stream is left to retransmit. The row is what makes the hold
-                // countable: without it a stall that used to be a disconnect row
-                // leaves no trace at all. The head packet's send count says how
-                // deep the hole is, which is the one number that separates a hole
-                // that closes from one that does not.
+                // The peer answered inside the inactivity window, so the session is
+                // not dead yet and this stream is left to retransmit. The row is what
+                // makes the hold countable: without it a stall that used to be a
+                // disconnect row leaves no trace at all. The head packet's send count
+                // says how deep the hole is, which is the one number that separates a
+                // hole that closes from one that does not.
                 _log.warnThrottled("connStallHeld",
-                                   "Oldest unacked packet stalled -> Holding the stream, the peer is still sending" +
+                                   "Oldest unacked packet stalled -> Holding the stream, silence under the inactivity window" +
                                    "\n* Stalled on this path: " + DataHelper.formatDuration(now - anchor) +
                                    " * Last received: " + DataHelper.formatDuration(now - _lastReceivedOn) +
                                    " * Resends: " + first.getValue().getNumSends());
             }
             if (remoteSilentTooLong(_lastReceivedOn, (int) inactivityWindow, now)) {
                 _log.warnThrottled("connPeerSilent",
-                                   "Peer silent (" + (now - _lastReceivedOn) + "ms > " +
-                                   inactivityWindow + "ms) -> Forcing disconnect for " +
-                                   getRemotePeerString());
+                                   "Peer silent for the full inactivity window -> Forcing disconnect for " +
+                                   getRemotePeerString() +
+                                   "\n* Silent for: " + DataHelper.formatDuration(now - _lastReceivedOn) +
+                                   " * Window: " + DataHelper.formatDuration(inactivityWindow));
                 return true;
             }
             return false;
