@@ -483,7 +483,10 @@ public class TuningHelper extends HelperBase {
 
             for (ParamSnapshot s : params) {
                 String prefix = TuningFormHandler.getFormPrefix(s.name);
-                String sparkSvg = renderSparkline(s.valueHistory, s.defaultValue);
+                // The delta and the chart are measured against the default the
+                // band can hold, not the shipped one - see reachableDefault().
+                int bandDefault = reachableDefault(s.defaultValue, s.min, s.max);
+                String sparkSvg = renderSparkline(s.valueHistory, bandDefault);
 
                 buf.append("<tr");
                 if (prefix != null)
@@ -498,9 +501,9 @@ public class TuningHelper extends HelperBase {
 
                 // col2: value (with parenthesized delta when different from default)
                 buf.append("<td class=value>").append(s.currentValue);
-                if (s.currentValue != s.defaultValue) {
-                    buf.append("<br><span class=delta>").append(s.currentValue - s.defaultValue >= 0 ? "+" : "")
-                       .append(s.currentValue - s.defaultValue).append("</span>");
+                if (s.currentValue != bandDefault) {
+                    buf.append("<br><span class=delta>").append(s.currentValue - bandDefault >= 0 ? "+" : "")
+                       .append(s.currentValue - bandDefault).append("</span>");
                 }
                 buf.append("</td>");
 
@@ -551,6 +554,25 @@ public class TuningHelper extends HelperBase {
         String display = DISPLAY_NAMES.get(name);
         if (display == null) return name;
         return _t(display);
+    }
+
+    /**
+     * The untuned value this parameter can actually hold.
+     * <p>A range ceiling is sometimes derived from another parameter - the
+     * resend-delay cap bounds the retransmit backoff ceiling - so a shipped
+     * default can end up above the ceiling the derived band allows. Measuring
+     * the tuned value against that default reports a change of seconds the Tuner
+     * never made, and it flattens the history chart, whose scale comes from the
+     * deviation from the same number.
+     *
+     * @param defaultValue the shipped default
+     * @param min the range floor
+     * @param max the range ceiling
+     * @return the default, moved into the range
+     * @since 0.9.72+
+     */
+    static int reachableDefault(int defaultValue, int min, int max) {
+        return Math.max(min, Math.min(max, defaultValue));
     }
 
     /**
