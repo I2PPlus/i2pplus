@@ -11,9 +11,6 @@
 package org.minidns.util;
 
 /**
- * <p>Exposes a CharSequence whose string form is safe to hand out.
- */
-/**
  * <p>A CharSequence whose toString() output is guaranteed safe to expose.
  * Subclasses may override {@link #toSafeString()} if toString() is not safe.
  */

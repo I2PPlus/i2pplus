@@ -41,9 +41,6 @@ import java.util.*;
  * the <CODE>msgfmt</CODE> program can be used.
  *
  */
-/**
- * <p>GettextResource Extends ResourceBundle.
- */
 public abstract class GettextResource extends ResourceBundle {
     /**
      * <p>Constructor for ResourceBundle subclasses that hold translated strings.
@@ -72,18 +69,12 @@ public abstract class GettextResource extends ResourceBundle {
         }
     }
 
-  /**
-   * <p>Returns the translation of <VAR>msgid</VAR>.
-   * @param catalog the ResourceBundle holding the translated message catalogs
-   * @param msgid the key string to be translated, an ASCII string
-   * @return the translation of <VAR>msgid</VAR>, or <VAR>msgid</VAR> if
-   *         none is found
-   */
     /**
-     * <p>Look up a translated string.
+     * <p>Returns the translation of <VAR>msgid</VAR>.
      * @param catalog the ResourceBundle holding the translated message catalogs
-     * @param msgid the untranslated key, echoed back when no translation exists
-     * @return the translation of msgid, or msgid itself when none exists
+     * @param msgid the key string to be translated, an ASCII string
+     * @return the translation of <VAR>msgid</VAR>, or <VAR>msgid</VAR> if
+     *         none is found
      */
     public static String gettext (ResourceBundle catalog, String msgid) {
         String result = gettextnull(catalog,msgid);

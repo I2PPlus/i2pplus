@@ -6,9 +6,6 @@ package freenet.support.CPUInformation;
 /**
  * <p>Exception for unknown CPU types.
  */
-/**
- * <p>UnknownCPUException Extends RuntimeException.
- */
 public class UnknownCPUException extends RuntimeException {
     /**
      * <p>Serial Version UID.

@@ -116,13 +116,11 @@ public class NSEC3 extends Data {
     /**
      * <p>The salt appended to the next owner name before hashing.
      */
-    /** <p>the salt */
     private final byte[] salt;
 
     /**
      * <p>The next hashed owner name in hash order.
      */
-    /** <p>the next hashed name */
     private final byte[] nextHashed;
 
     /** <p>the type bitmap */

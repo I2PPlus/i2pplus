@@ -59,10 +59,8 @@ public final class UNKNOWN extends Data {
     }
 
     /**
-     * <p>Read the payload of a record whose type this library does not support.
-     */
-    /**
-     * <p>Parse an unknown record from a stream.
+     * <p>Parse an unknown record from a stream - one whose type this library
+     * does not support.
      *
      * @param dis the stream positioned at the first byte of the record payload
      * @param payloadLength the payload size in bytes, read and retained verbatim
