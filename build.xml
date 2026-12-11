@@ -240,8 +240,10 @@
     <echo message="  tarball                                      Create tar archive for clean install &#10140; ./dist/i2p.tar.bz2"/>
     <echo message=""/>
     <echo message=" === Documentation ==="/>
-    <echo message="  javadoc                                      Create javadocs for project &#10140; ./dist/javadoc"/>
-    <echo message="  javadoc-java8                                Generate javadoc with Java 8 using custom theme and javascript &#10140; ./dist/javadoc"/>
+    <echo message="  javadoc                                      Standalone javadocs, stock javadoc if no python or &lt; Java17 &#10140; ./dist/javadoc"/>
+    <echo message="  javadoc-console                              Javadocs themed for the console &#10140; ./dist/javadoc"/>
+    <echo message="  javadocWithSource                            Standalone javadocs with class source embedded &#10140; ./dist/javadoc"/>
+    <echo message="  javadoc-stock                                Vanilla javadocs - what javadoc targets fall back to &#10140; ./dist/javadoc"/>
     <echo message="  javadoc-test                                 Javadocs for unit test classes &#10140; ${build.dir}/javadoc-test"/>
     <echo message="  javadoc-zip                                  Create javadocs zip for project &#10140; ./dist/javadoc.zip"/>
     <echo message="  devdocs                                      Build consolidated developer documentation (READMEs + package.html) &#10140; ./dist/devdocs/"/>
@@ -1873,7 +1875,12 @@
     <echo>${tx.mo.summary}</echo>
   </target>
 
-  <target name="javadoc" depends="getReleaseNumber, getBuildNumber">
+  <!-- The stock generator, carrying javadoc's own themes. This is the fallback for
+       the target above, and it is deliberately unthemed: the palette contract, the
+       console's per-theme palettes and the frame plumbing are emitted by the forked
+       generator alone, so a fallback that linked our stylesheet would ship a palette
+       nothing sets and a page no console theme could restyle. -->
+  <target name="javadoc-stock" depends="getReleaseNumber, getBuildNumber">
     <ant dir="apps/jetty" target="ensureJettylib">
       <property name="core.java.build.dir" location="${build.root}core/java/build"/>
       </ant>
@@ -1882,12 +1889,6 @@
     <copy quiet="true" verbose="false" file="./installer/resources/eepsite/docroot/favicon.ico" tofile="${build.dir}/javadoc/favicon.ico"/>
     <!-- Set if unset -->
     <property name="javac.version" value="1.8"/>
-    <!-- Stylesheet for the generated javadoc; -Djavadoc.css=<path> overrides it. -->
-    <available file="tools/javadoc/assets/css/javadoc.css" property="javadoc.css.assets"/>
-    <condition property="javadoc.css" value="${basedir}/tools/javadoc/assets/css/javadoc.css">
-      <isset property="javadoc.css.assets"/>
-    </condition>
-    <property name="javadoc.css" location="${basedir}/tools/javadoc/jdk8/javadoc.css"/>
     <!--
        test.junit.* in excludepackagenames below is not a package we ship. I2PControl
        keeps its JUnit sources under its own source root (apps/i2pcontrol/java/test/
@@ -1898,6 +1899,12 @@
        not found" warnings - for a file with no defect in it. Exclude the derived
        package rather than put a test library in the API docs.
     -->
+    <!-- The package docs carry inline SVG diagrams. The fork's doclint Checker
+         treats everything below an svg root as foreign content; this generator's
+         does not, and reports every svg, rect, text and path element as an unknown
+         tag (100 errors over the tree today) before exiting non-zero. Turn off the
+         html group alone: the reference, syntax and missing-doc groups keep
+         linting, and javadoc-fork.py passes the same flag when it falls back. -->
     <javadoc access="package"
       source="${javac.version}"
       destdir="${build.dir}/javadoc"
@@ -1905,7 +1912,7 @@
       failonerror="false"
       charset="utf-8"
       author="no"
-      additionalparam="-notimestamp -stylesheetFile ${javadoc.css} -quiet -Xmaxwarns 100000 -nodeprecated -nosince"
+      additionalparam="-notimestamp -quiet -Xmaxwarns 100000 -nodeprecated -nosince -Xdoclint:-html"
       doctitle="I2P+ Javadocs [${release.number}-${i2p.build.number}${build.extra}]"
       windowtitle="Javadocs [I2P+ ${release.number}+] - API Version ${api.version}+"
       excludepackagenames="com.mpatric.mp3agic,test.junit.*">
@@ -1971,7 +1978,6 @@
         <pathelement location="apps/jetty/jettylib/jetty-webapp.jar"/>
         <pathelement location="apps/jetty/jettylib/jetty-xml.jar"/>
         <pathelement location="apps/jetty/jettylib/org.mortbay.jetty.jar"/>
-        <pathelement location="apps/jetty/jettylib/tomcat-api.jar"/>
         <pathelement location="installer/lib/wrapper/all/wrapper.jar"/>
       </classpath>
       <!--
@@ -1988,6 +1994,26 @@
         <include name="**/*"/>
       </fileset>
     </move>
+    <!-- JDK 8's javadoc emits the old frames layout: navigation as javascript:show(N)
+         hrefs, a script.js only those frames understand, and an inline tmpTargetPage
+         block in index.html. A machine with no JDK 17+ has no forked generator, so
+         JDK 8 is exactly the case this fallback runs in, and the fixups that make its
+         output usable belong with it rather than in a target one has to remember to
+         call. This is the old javadoc-java8 target, now a condition on the host. -->
+    <if>
+      <or>
+        <equals arg1="${ant.java.version}" arg2="1.8"/>
+        <matches pattern="^1\.8" string="${java.version}"/>
+      </or>
+      <then>
+        <copy quiet="true" verbose="false" file="tools/javadoc/jdk8/navigation-jav8.js" tofile="./dist/javadoc/navigation.js" overwrite="true"/>
+        <delete quiet="true" file="./dist/javadoc/script.js"/>
+        <exec executable="sh" failonerror="false">
+          <arg value="-c"/>
+          <arg value="sh tools/javadoc/jdk8/javadoc-postprocess.sh"/>
+        </exec>
+      </then>
+    </if>
     <if>
       <isset property="htmlmin.present"/>
       <then>
@@ -2000,8 +2026,6 @@
     <delete dir="${build.dir}/javadoc" quiet="true"/>
     <echo message="javadoc creation complete, saved to dist/javadoc (${ant.project.name} ${release.number}-${i2p.build.number}${build.extra})"/>
   </target>
-
-  <!-- Also see javadoc-java8 target below -->
 
   <target name="javadoc-zip" depends="javadoc">
     <zip destfile="dist/javadoc.zip" basedir="dist" level="9" includes="javadoc\**"/>
@@ -2025,36 +2049,6 @@
 
   <target name="devdocs-zip" depends="devdocs" description="Package dev docs as zip &#10140; ./dist/devdocs.zip">
     <zip destfile="dist/devdocs.zip" basedir="dist" level="9" includes="devdocs\**"/>
-  </target>
-
-  <!-- Also see javadoc-java8 target below -->
-
-  <target name="javadoc-java8" depends="javadoc" description="Post-process javadoc for Java 8 compatibility - replaces javascript:show(N) with event delegation, strips inline tmpTargetPage script from index.html">
-    <fail message="javadoc-java8 requires Java 8 (ant.java.version=${ant.java.version})">
-      <condition>
-        <not>
-          <or>
-            <equals arg1="${ant.java.version}" arg2="1.8"/>
-            <matches pattern="^1\.8" string="${java.version}"/>
-          </or>
-        </not>
-      </condition>
-    </fail>
-    <copy quiet="true" verbose="false" file="tools/javadoc/jdk8/navigation-jav8.js" tofile="./dist/javadoc/navigation.js" overwrite="true"/>
-    <delete quiet="true" file="./dist/javadoc/script.js"/>
-    <exec executable="sh" failonerror="false">
-      <arg value="-c"/>
-      <arg value="sh tools/javadoc/jdk8/javadoc-postprocess.sh"/>
-    </exec>
-    <if>
-      <isset property="htmlmin.present"/>
-      <then>
-        <exec executable="sh" failonerror="false">
-          <arg value="-c"/>
-          <arg value="minify -q -r dist/javadoc -o dist"/>
-        </exec>
-      </then>
-    </if>
   </target>
 
   <target name="javadoc-test" depends="buildRouter, javadoc">
@@ -3382,7 +3376,137 @@
     <zip destfile="dist/themes.zip" level="9" basedir="${pkg.temp.dir}" excludes="README.md" whenempty="fail"/>
   </target>
 
-  <target name="copyJavadoc" depends="javadoc">
+  <!-- The console links its API documentation from /api, a page that frames the
+       docs, so the tree the updater ships has to be the console's own variant: the
+       palette-contract stylesheet, the palette of whichever console theme the reader
+       is on, and the console's frame-sizing scripts and height marker. No theme name
+       is baked in - every page asks the console that framed it which of the four
+       palettes to load, so one build serves all four and a theme change needs no
+       rebuild.
+
+       Only the forked generator emits those, and it is the preferred generator for
+       every javadoc target here except javadoc-stock, which is the stock task itself
+       and the fallback. `javadoc` runs the fork for a tree that stands on its own,
+       `javadoc-console` runs it in the console variant for the tree the console
+       frames, and
+       `javadoc-zip`, `javadoc-test`, `dist` and `copyJavadoc` - the last is what every
+       WithJavadoc updater ships - depend on one or the other, so nothing that builds
+       documentation picks the stock generator by accident. The fork reads this file
+       for the package groups, source path and classpath (the <javadoc> task in
+       javadoc-stock) rather than restating them, and writes the same dist/javadoc tree.
+
+       Where there is no fork to run - no python, no host JDK 17+, or the fork itself
+       failing partway - the stock generator builds the documentation instead, with
+       javadoc's own themes and nothing else: the palette contract is a fork feature,
+       so a fallback that linked our stylesheet would ship colours nothing sets. The
+       fork publishes only on success, so the fallback never sees a half-built tree.
+       Which generator ran is visible in the output, the fork printing its own timing
+       and status summary.
+
+       The palettes the console build links are packaged by prepthemeupdates, which
+       copies the whole theme directory, and that target is already in the closure of
+       every updater that carries javadocs. -->
+  <property name="javadoc.python" value="python3"/>
+
+  <!-- One fork run, in either variant: the console flag off for a tree that stands on
+       its own, on for the tree the console frames, and the source flag on for the tree
+       that carries each class's own source. The flags and the names the run records its
+       result under are both macro attributes, because Ant properties are immutable and
+       exec sets its result property only when the name is unset: one invocation that
+       builds two trees would otherwise read the first run's exit code as the second's,
+       and its probe result as the second's. The fallback is the same for every variant:
+       the stock target has no palette contract and no embedded-source view to turn on. -->
+  <macrodef name="javadoc-fork-run">
+    <attribute name="variant"/>
+    <attribute name="extra-args" default=""/>
+    <sequential>
+      <!-- Whether the python the fork runs under is on PATH. Ant's own available task
+           reads only the last entry of a filepath list, so it cannot search PATH;
+           this is the same probe ensurePython3 makes. A host with no /bin/sh - Windows,
+           for one - has no fork to run either, so the probe is skipped and the stock
+           documentation is built. -->
+      <if>
+        <available file="/bin/sh"/>
+        <then>
+          <exec executable="/bin/sh" outputproperty="javadoc.python.path.@{variant}" failonerror="false">
+            <arg value="-c"/>
+            <arg value="command -v &quot;${javadoc.python}&quot; || true"/>
+          </exec>
+        </then>
+      </if>
+      <!-- Only a default, set after the probe so it cannot shadow what the probe
+           found: an unset property would compare as its own name, not as empty. -->
+      <property name="javadoc.python.path.@{variant}" value=""/>
+      <if>
+        <and>
+          <available file="tools/javadoc/scripts/javadoc-fork.py"/>
+          <not><equals arg1="${javadoc.python.path.@{variant}}" arg2=""/></not>
+        </and>
+        <then>
+          <exec executable="${javadoc.python}" dir="${basedir}" failonerror="false" resultproperty="javadoc.fork.rc.@{variant}">
+            <arg value="tools/javadoc/scripts/javadoc-fork.py"/>
+            <arg line="--private --minify @{extra-args}"/>
+          </exec>
+        </then>
+        <else>
+          <property name="javadoc.fork.rc.@{variant}" value="1"/>
+        </else>
+      </if>
+      <!-- The driver carries its own fallback: when the fork cannot be compiled or
+           the generator exits non-zero, it re-runs the host JDK's javadoc with the
+           same arguments and says so. A non-zero exit here is therefore either the
+           fallback being spent (exit 3: the host javadoc ran and failed too, so
+           running it again would repeat a command that just failed) or there being
+           nothing to run at all. Say which: a machine with no python3 is not the
+           same finding as a run that failed. And say what the reader is getting
+           instead, because the stock tree is not the tree this target asked for -
+           no palette contract, no sidebar, no embedded source. -->
+      <condition property="javadoc.fork.fellback.@{variant}">
+        <equals arg1="${javadoc.fork.rc.@{variant}}" arg2="3"/>
+      </condition>
+      <fail message="javadoc: the forked generator and the host javadoc both failed - see their output above">
+        <condition>
+          <isset property="javadoc.fork.fellback.@{variant}"/>
+        </condition>
+      </fail>
+      <if>
+        <not><equals arg1="${javadoc.fork.rc.@{variant}}" arg2="0"/></not>
+        <then>
+          <if>
+            <or>
+              <equals arg1="${javadoc.python.path.@{variant}}" arg2=""/>
+              <not><available file="tools/javadoc/scripts/javadoc-fork.py"/></not>
+            </or>
+            <then>
+              <echo level="warning">javadoc: no forked generator to run here - ${javadoc.python} or tools/javadoc/scripts/javadoc-fork.py is missing</echo>
+            </then>
+            <else>
+              <echo level="warning">javadoc: the forked generator failed (exit ${javadoc.fork.rc.@{variant}}) - see its output above for the reason</echo>
+            </else>
+          </if>
+          <echo level="warning">javadoc: falling back to vanilla javadoc, which carries its own themes and none of the fork's - no console palette, no sidebar, no embedded source</echo>
+          <antcall target="javadoc-stock"/>
+        </then>
+      </if>
+    </sequential>
+  </macrodef>
+
+  <target name="javadoc"
+          description="Standalone javadocs by the local fork, stock javadoc if it is unavailable &#10140; ./dist/javadoc">
+    <javadoc-fork-run variant="standalone"/>
+  </target>
+
+  <target name="javadoc-console"
+          description="Javadocs for the console to frame, palette contract and frame plumbing included, by the local fork &#10140; ./dist/javadoc">
+    <javadoc-fork-run variant="console" extra-args="--console"/>
+  </target>
+
+  <target name="javadocWithSource"
+          description="Standalone javadocs with each class&#8217;s own source embedded, by the local fork &#10140; ./dist/javadoc">
+    <javadoc-fork-run variant="source" extra-args="--include-source"/>
+  </target>
+
+  <target name="copyJavadoc" depends="javadoc-console">
     <copy quiet="true" verbose="false" todir="${pkg.temp.dir}/docs/javadoc">
       <fileset dir="dist/javadoc/"/>
     </copy>
