@@ -256,4 +256,47 @@ public class TunerPinnedParamTest {
         assertFalse(Tuner.BaseParam.pinnedWithoutSignal(null, 0));
         assertFalse(Tuner.BaseParam.pinnedWithoutSignal("", 0));
     }
+
+    /**
+     * A pin counts when it has settled and sits at an end the shipped default
+     * would not sit on. Measured live, the streaming receive pool was held at 2
+     * threads of a 2-8 band with a default of 8 - the band, not the measurement,
+     * was holding it.
+     */
+    @Test
+    public void aSettledPinAwayFromTheDefaultCounts() {
+        assertTrue(Tuner.pinnedReportSettled(Tuner.PINNED_REPORT_CYCLES, -1, 8, 2, 8));
+        assertTrue(Tuner.pinnedReportSettled(64, 1, 50, 10, 100));
+    }
+
+    /**
+     * A value still walking its range is not a pin. It spends cycles at an end on
+     * the way across, and a tally that counted those would report every parameter
+     * that moves.
+     */
+    @Test
+    public void aWalkStillInProgressDoesNotCount() {
+        assertFalse(Tuner.pinnedReportSettled(Tuner.PINNED_REPORT_CYCLES - 1, -1, 8, 2, 8));
+        assertFalse(Tuner.pinnedReportSettled(0, 1, 100, 10, 100));
+    }
+
+    /**
+     * A parameter parked at the end its default already sits on is holding the
+     * value it ships with, not one the band stopped it from leaving.
+     */
+    @Test
+    public void aPinTheDefaultAlreadySitsOnDoesNotCount() {
+        assertFalse(Tuner.pinnedReportSettled(64, 1, 64, 1, 64));
+        assertFalse(Tuner.pinnedReportSettled(64, -1, 10, 10, 100));
+    }
+
+    /**
+     * A default outside the band is a finding of its own, reported separately, so
+     * a pin at the end it falls to is not counted twice.
+     */
+    @Test
+    public void aDefaultOutsideTheBandIsNotCountedAsAPin() {
+        assertFalse(Tuner.pinnedReportSettled(64, -1, 500, 1000, 2000));
+        assertTrue(Tuner.pinnedReportSettled(64, 1, 500, 1000, 2000));
+    }
 }

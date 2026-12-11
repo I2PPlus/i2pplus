@@ -2024,6 +2024,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * at the punishing ends of their bands. The count is a stat every cycle; the
      * row is rate-limited, because a pinned set that has not changed needs
      * saying once.
+     *
+     * <p>Parameters tuned on the 5s cycle are counted in their own segment. Their
+     * window of {@link #PINNED_WINDOW_CYCLES} cycles is five minutes, not
+     * sixteen, so a pin there is a much shorter hold than a pin in the headline
+     * count, and folding the two together would report one number that means two
+     * things.
      */
     private void reportPinnedParams() {
         int atMin = 0;
@@ -2034,13 +2040,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int defaultOutside = 0;
         int atDefault = 0;
         int deadLever = 0;
+        int fastPinned = 0;
+        int fastTotal = 0;
         String longestName = null;
         int longestCycles = 0;
         for (TunableParam param : _params) {
-            if (!(param instanceof BaseParam) || _fastParams.contains(param))
+            if (!(param instanceof BaseParam))
                 continue;
-            total++;
             BaseParam bp = (BaseParam) param;
+            // A fast-cycle param's 64-cycle window is five minutes, not sixteen, so
+            // its pins are counted beside the slow ones rather than inside the same
+            // tally - they are a different measurement of a different hold time.
+            if (_fastParams.contains(param)) {
+                fastTotal++;
+                if (pinnedReportSettled(bp.getPinnedCycles(), bp.getPinnedBound(),
+                                        bp._factoryDefault, bp._min, bp._max))
+                    fastPinned++;
+                continue;
+            }
+            total++;
             int cycles = bp.getPinnedCycles();
             if (cycles < PINNED_REPORT_CYCLES)
                 continue;
@@ -2094,6 +2112,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _lastWindowReuseAtRow = reuseTotal;
         if (_log.shouldWarn()) {
             _log.warn("Parameters pinned at a range bound -> " + pinned + " of " + total +
+                      " (" + PINNED_REPORT_CYCLES + " of " + PINNED_WINDOW_CYCLES + " cycles)" +
                       "\n* At minimum: " + atMin + " params * At maximum: " + atMax + " params" +
                       (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
                       (defaultOutside > 0 ?
@@ -2102,6 +2121,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                        "\n* Signal unmoved by its own moves: " + deadLever + " params" : "") +
                       (atDefault > 0 ?
                        "\n* Held at the default, not counted above: " + atDefault + " params" : "") +
+                      (fastPinned > 0 ?
+                       "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal : "") +
                       (reuseSinceRow > 0 ?
                        "\n* Steps on an already-read window: " + reuseSinceRow : "") +
                       "\n* Most pinned: " + longestName +
@@ -2138,6 +2159,27 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static boolean pinnedAtDefault(int pinnedBound, int factoryDefault, int min, int max) {
         return BaseParam.revertTarget(factoryDefault, min, max) ==
                (pinnedBound < 0 ? min : max);
+    }
+
+    /**
+     * Pure decision: does this parameter's pin belong in the tally?
+     * <p>Both conditions have to hold: enough of the window spent at one end that
+     * the range, not a walk still in progress, is what holds the value, and an end
+     * the shipped default would not sit on by itself.
+     *
+     * @param pinnedCycles cycles at one end within the last
+     *                     {@link #PINNED_WINDOW_CYCLES} cycles
+     * @param pinnedBound which end, negative for the floor, positive for the ceiling
+     * @param factoryDefault the shipped default
+     * @param min the band floor
+     * @param max the band ceiling
+     * @return true when the pin is a settled tuning result
+     * @since 0.9.72+
+     */
+    static boolean pinnedReportSettled(int pinnedCycles, int pinnedBound, int factoryDefault,
+                                       int min, int max) {
+        return pinnedCycles >= PINNED_REPORT_CYCLES &&
+               !pinnedAtDefault(pinnedBound, factoryDefault, min, max);
     }
 
     /**
@@ -2235,7 +2277,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * fixed, one whose factory default falls outside its range needs the range
      * widened, one whose moves never moved its signal needs the rule rewritten,
      * and one with none of those markers is a ladder the range really is holding -
-     * the only kind a range change answers.
+     * the only kind a range change answers. A name the 5s cycle tunes is marked as
+     * one, because its pin has been held for minutes, not the sixteen the headline
+     * count measures.
      *
      * @return the names with the bound each is held at and the reason, capped at a
      *         screenful
@@ -2245,9 +2289,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int shown = 0;
         int pinned = 0;
         for (TunableParam param : _params) {
-            if (!(param instanceof BaseParam) || _fastParams.contains(param))
+            if (!(param instanceof BaseParam))
                 continue;
             BaseParam bp = (BaseParam) param;
+            boolean fast = _fastParams.contains(param);
             if (bp.getPinnedCycles() < PINNED_REPORT_CYCLES)
                 continue;
             if (pinnedAtDefault(bp.getPinnedBound(), bp._factoryDefault, bp._min, bp._max))
@@ -2259,6 +2304,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (buf.length() > 0)
                 buf.append(" * ");
             buf.append(param.getName()).append(bp.getPinnedBound() < 0 ? " at minimum" : " at maximum");
+            if (fast)
+                buf.append(" fast cycle");
             if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
                 buf.append(" no signal");
             else if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max))
@@ -2316,7 +2363,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         StringBuilder unregistered = new StringBuilder(128);
         StringBuilder silent = new StringBuilder(128);
         for (TunableParam param : _params) {
-            if (!(param instanceof BaseParam) || _fastParams.contains(param))
+            if (!(param instanceof BaseParam))
                 continue;
             BaseParam bp = (BaseParam) param;
             // A parameter with no signal of its own, one the operator pinned, and
