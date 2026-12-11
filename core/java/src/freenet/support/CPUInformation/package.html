@@ -10,19 +10,54 @@
 </p>
 
 <h2>Architecture</h2>
-<pre>
-    CPUInfo (interface)
-        ├── IntelCPUInfo (interface)
-        │       └── IntelInfoImpl (implementation)
-        ├── AMDCPUInfo (interface)
-        │       └── AMDInfoImpl (implementation)
-        └── VIACPUInfo (interface)
-                └── VIAInfoImpl (implementation)
-
-    CPUIDCPUInfo — base class implementing CPUInfo feature-flag methods
-    CPUID — static JNI bridge to native CPUID calls + brand string helpers
-    UnknownCPUException — thrown when the CPU cannot be identified
-</pre>
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 300" role="img" aria-labelledby="cpuidarch-title cpuidarch-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="cpuidarch-title">The CPUID class hierarchy</title>
+<desc id="cpuidarch-desc">CPUInfo is the interface every vendor implementation shares; Intel, AMD and VIA each contribute an interface extending it and an implementation of that interface, while CPUIDCPUInfo supplies the feature-flag methods they share and CPUID is the JNI bridge to the native instruction.</desc>
+<defs>
+<marker id="cpuidarch-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">CPU identification via CPUID</text>
+<g class="dgm-arrow">
+<line x1="224" y1="90" x2="276" y2="90" marker-end="url(#cpuidarch-head)"/>
+<line x1="224" y1="150" x2="276" y2="150" marker-end="url(#cpuidarch-head)"/>
+<line x1="224" y1="210" x2="276" y2="210" marker-end="url(#cpuidarch-head)"/>
+<line x1="474" y1="90" x2="526" y2="90" marker-end="url(#cpuidarch-head)"/>
+<line x1="474" y1="150" x2="526" y2="150" marker-end="url(#cpuidarch-head)"/>
+<line x1="474" y1="210" x2="526" y2="210" marker-end="url(#cpuidarch-head)"/>
+</g>
+<rect class="dgm-focal" x="24" y="60" width="200" height="60" rx="6"/>
+<text class="dgm-name" x="124" y="86" text-anchor="middle">CPUInfo</text>
+<text class="dgm-sub" x="124" y="104" text-anchor="middle">interface</text>
+<rect class="dgm-node" x="280" y="60" width="194" height="60" rx="6"/>
+<text class="dgm-name" x="377" y="86" text-anchor="middle">IntelCPUInfo</text>
+<text class="dgm-sub" x="377" y="104" text-anchor="middle">interface</text>
+<rect class="dgm-node" x="280" y="120" width="194" height="60" rx="6"/>
+<text class="dgm-name" x="377" y="146" text-anchor="middle">AMDCPUInfo</text>
+<text class="dgm-sub" x="377" y="164" text-anchor="middle">interface</text>
+<rect class="dgm-node" x="280" y="180" width="194" height="60" rx="6"/>
+<text class="dgm-name" x="377" y="206" text-anchor="middle">VIACPUInfo</text>
+<text class="dgm-sub" x="377" y="224" text-anchor="middle">interface</text>
+<rect class="dgm-store" x="530" y="60" width="220" height="60" rx="6"/>
+<text class="dgm-name" x="640" y="86" text-anchor="middle">IntelInfoImpl</text>
+<text class="dgm-sub" x="640" y="104" text-anchor="middle">implementation</text>
+<rect class="dgm-store" x="530" y="120" width="220" height="60" rx="6"/>
+<text class="dgm-name" x="640" y="146" text-anchor="middle">AMDInfoImpl</text>
+<text class="dgm-sub" x="640" y="164" text-anchor="middle">implementation</text>
+<rect class="dgm-store" x="530" y="180" width="220" height="60" rx="6"/>
+<text class="dgm-name" x="640" y="206" text-anchor="middle">VIAInfoImpl</text>
+<text class="dgm-sub" x="640" y="224" text-anchor="middle">implementation</text>
+<rect class="dgm-node" x="24" y="252" width="330" height="44" rx="6"/>
+<text class="dgm-name" x="189" y="270" text-anchor="middle">CPUIDCPUInfo</text>
+<text class="dgm-sub" x="189" y="286" text-anchor="middle">base class, the feature-flag methods</text>
+<rect class="dgm-node" x="370" y="252" width="330" height="44" rx="6"/>
+<text class="dgm-name" x="535" y="270" text-anchor="middle">CPUID</text>
+<text class="dgm-sub" x="535" y="286" text-anchor="middle">static JNI bridge, native calls</text>
+<rect class="dgm-node dgm-optional" x="716" y="252" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="816" y="270" text-anchor="middle">UnknownCPUException</text>
+<text class="dgm-sub" x="816" y="286" text-anchor="middle">CPU not identified</text>
+</svg>
+</figure>
 
 <h2>Identification Strategy</h2>
 <p>
