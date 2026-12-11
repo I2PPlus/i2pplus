@@ -594,13 +594,15 @@ class ClientPeerSelector extends TunnelPeerSelector {
         long sharedCooldownCutoff = nowCooldown - PEER_SELECTION_COOLDOWN_MS;
         int peerCooldownExcluded;
         Set<Hash> firstHopCooldowns = null;
-        if (shouldRelaxCooldownToFirstHop(pool != null ? pool.getUsableTunnelCount() : -1, length)) {
-            // Near-collapsed pool: keep shared cooldowns out of the base
-            // exclude set — with usable <= 1, cooled peers can fill every
-            // middle/last slot, and freezing all hops on one checkTunnel
-            // cooldown starves selection outright. The cooled peers are
-            // filtered at first-hop selection instead, where the build
-            // actually talks to them.
+        if (shouldRelaxCooldownToFirstHop(pool != null ? pool.getUsableTunnelCount() : -1,
+                                          pool != null ? pool.getEffectiveTarget() : -1,
+                                          length)) {
+            // Short pool: keep shared cooldowns out of the base
+            // exclude set — a pool that cannot fill half its target has cooled
+            // peers able to fill every middle/last slot, and freezing all hops
+            // on one checkTunnel cooldown starves selection outright.
+            // The cooled peers are filtered at first-hop selection instead, where
+            // the build actually talks to them.
             firstHopCooldowns = new HashSet<Hash>(8);
             peerCooldownExcluded = addFreshCooldownExclusions(_peerCooldowns, sharedCooldownCutoff, firstHopCooldowns);
         } else {
@@ -659,21 +661,24 @@ class ClientPeerSelector extends TunnelPeerSelector {
 
     /**
      * Whether shared peer cooldowns should be relaxed to a first-hop-only
-     * filter: with at most one usable tunnel the pool is near-collapsed,
-     * and excluding checkTunnel-cooled peers from every hop can leave no
-     * selectable path at all.  The cooled peers stay filtered at first-hop
-     * selection (where the build actually contacts them). Middle and last
-     * hops may use them.  Single-hop tunnels (no multi-hop quality loop)
-     * and unknown pools (negative count) never relax.
+     * filter: when the pool cannot fill half its target, excluding
+     * checkTunnel-cooled peers from every hop can leave no selectable path at
+     * all.  The cooled peers stay filtered at first-hop selection
+     * (where the build actually contacts them). Middle and last hops may use
+     * them. Single-hop tunnels (no multi-hop quality loop) and unknown pools
+     * (negative count) never relax. The half-target test is the same short-pool
+     * threshold the pool itself uses to widen its build cap.
      *
      * @param usableTunnels usable tunnels in this pool, or -1 when the pool
      *                      is unknown
+     * @param target the pool's tunnel target, or -1 when unknown
      * @param length tunnel length being selected for
      * @return true when cooldowns should apply to the first hop only
      * @since 0.9.71+
      */
-    static boolean shouldRelaxCooldownToFirstHop(int usableTunnels, int length) {
-        return length > 1 && usableTunnels >= 0 && usableTunnels <= 1;
+    static boolean shouldRelaxCooldownToFirstHop(int usableTunnels, int target, int length) {
+        return length > 1 && usableTunnels >= 0 &&
+               (usableTunnels <= 1 || (target > 0 && usableTunnels < target / 2));
     }
 
     /**

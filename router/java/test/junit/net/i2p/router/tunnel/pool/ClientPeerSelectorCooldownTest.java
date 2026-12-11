@@ -42,8 +42,19 @@ public class ClientPeerSelectorCooldownTest {
     private File _tmpDir;
     private Hash _self;
 
+    /**
+     * JUnit creates one instance per test method; the fixture is rebuilt in
+     * {@link #setUp()} so nothing is carried between tests.
+     */
+    public ClientPeerSelectorCooldownTest() {
+    }
+
+    /**
+     * Builds a context with a fixed clock, a throwaway config dir and empty
+     * shared cooldowns, so each test starts from a known selection state.
+     */
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         _tmpDir = new File(System.getProperty("java.io.tmpdir"), "i2p-cpscool-test-" + System.nanoTime());
         assertTrue(_tmpDir.mkdirs());
 
@@ -80,6 +91,10 @@ public class ClientPeerSelectorCooldownTest {
         _selector = new ClientPeerSelector(_ctx);
     }
 
+    /**
+     * Drops the shared cooldown map the selector writes into a static field, and
+     * removes the throwaway config dir.
+     */
     @After
     public void tearDown() {
         TunnelPeerSelector._peerCooldowns.clear();
@@ -90,6 +105,12 @@ public class ClientPeerSelectorCooldownTest {
         _tmpDir.delete();
     }
 
+    /**
+     * A distinct peer hash for test fixtures, differing in the first two bytes.
+     *
+     * @param b the first byte of the hash
+     * @return a hash no other fixture in the same test shares
+     */
     private static Hash hash(int b) {
         byte[] data = new byte[Hash.HASH_LENGTH];
         data[0] = (byte) b;
@@ -97,6 +118,10 @@ public class ClientPeerSelectorCooldownTest {
         return Hash.create(data);
     }
 
+    /**
+     * An inbound build that cannot connect cools the IBGW only - the middle hop
+     * is innocent and the selection fails as an empty list.
+     */
     @Test
     public void testInboundFailureCooldownsOnlyAdjacentPeer() {
         Hash ibgw = hash(1), middle = hash(2);
@@ -108,6 +133,10 @@ public class ClientPeerSelectorCooldownTest {
         assertEquals(Collections.singleton(ibgw), TunnelPeerSelector._peerCooldowns.keySet());
     }
 
+    /**
+     * An outbound build that cannot connect cools the OBEP only, the mirror of
+     * the inbound case.
+     */
     @Test
     public void testOutboundFailureCooldownsOnlyAdjacentPeer() {
         Hash obep = hash(1), middle = hash(2);
@@ -121,27 +150,66 @@ public class ClientPeerSelectorCooldownTest {
 
     // ---------- shouldRelaxCooldownToFirstHop ----------
 
+    /**
+     * A pool with one usable tunnel or none relaxes on a multi-hop build.
+     */
     @Test
     public void testRelaxWhenNearCollapsedMultiHop() {
-        assertTrue(ClientPeerSelector.shouldRelaxCooldownToFirstHop(0, 3));
-        assertTrue(ClientPeerSelector.shouldRelaxCooldownToFirstHop(1, 3));
+        assertTrue(ClientPeerSelector.shouldRelaxCooldownToFirstHop(0, 3, 3));
+        assertTrue(ClientPeerSelector.shouldRelaxCooldownToFirstHop(1, 3, 3));
     }
 
+    /**
+     * A pool below half its target relaxes as well. Measured on a live router:
+     * a client pool held 2 usable tunnels of a target of 8 while 183 shared
+     * cooldowns and 29 first-hop failures left one selectable peer for a 2-hop
+     * build, 320 times in four minutes.
+     */
+    @Test
+    public void testRelaxWhenBelowHalfTarget() {
+        assertTrue(ClientPeerSelector.shouldRelaxCooldownToFirstHop(2, 8, 2));
+        assertTrue(ClientPeerSelector.shouldRelaxCooldownToFirstHop(3, 8, 3));
+    }
+
+    /**
+     * A pool at or above half its target keeps cooldowns on every hop.
+     */
     @Test
     public void testNoRelaxWithUsableCapacity() {
-        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(2, 3));
-        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(4, 3));
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(2, 3, 3));
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(4, 3, 3));
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(4, 8, 2));
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(5, 8, 2));
     }
 
+    /**
+     * A single-hop tunnel has no middle or last hop to relax onto, so it never
+     * relaxes however thin the pool is.
+     */
     @Test
     public void testNoRelaxForSingleHopTunnels() {
         // single-hop has no multi-hop quality loop: cooldowns stay in the base exclude set
-        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(0, 1));
-        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(1, 1));
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(0, 3, 1));
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(1, 8, 1));
     }
 
+    /**
+     * A pool the selector could not resolve reports -1 usable tunnels, and an
+     * unknown pool never relaxes.
+     */
     @Test
     public void testNoRelaxWhenPoolUnknown() {
-        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(-1, 3));
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(-1, 3, 3));
+    }
+
+    /**
+     * An unknown target leaves only the near-collapse test in force, so a
+     * partially-known pool cannot relax on a target that was never read.
+     */
+    @Test
+    public void testNoRelaxWhenTargetUnknown() {
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(2, -1, 3));
+        assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(2, 0, 3));
+        assertTrue(ClientPeerSelector.shouldRelaxCooldownToFirstHop(1, 0, 3));
     }
 }
