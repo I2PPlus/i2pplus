@@ -78,7 +78,6 @@ class MessageReceiver {
         int qsize = Math.max(64, Math.min(512, (int)(maxMemory / (32 * 1024 * 1024L))));
         _completeMessages = new CoDelBlockingQueue<>(ctx, "UDP-MessageReceiver", qsize);
         _context.statManager().createRequiredRateStat("udp.inboundExpired", "Number of inbound messages expired before receipt", "Transport [UDP]", UDPTransport.RATES);
-        _context.statManager().createRequiredRateStat("udp.msgRx.queueSize", "UDP message receiver queue depth", "Transport [UDP]", UDPTransport.RATES);
         _context.statManager().createRequiredRateStat("codel.UDP-MessageReceiver.delay",
             CoDelPriorityBlockingQueue.delayDescription("UDP-MessageReceiver"),
             "Transport [UDP]", UDPTransport.RATES);
@@ -221,20 +220,6 @@ class MessageReceiver {
             } else {
                 current = _activeRunners.get();
             }
-        }
-    }
-
-    /**
-     * This queues the message for processing.
-     * Processing will call state.releaseResources(), do not access state after calling this.
-     * BLOCKING if queue is full.
-     * @param state the parsed message state; ownership passes to the receiving thread
-     */
-    public void receiveMessage(InboundMessageState state) {
-        if (_alive) {
-            try {_completeMessages.put(state);}
-            catch (InterruptedException ie) { Thread.currentThread().interrupt(); _alive = false; }
-            _context.statManager().addRateData("udp.msgRx.queueSize", _completeMessages.size());
         }
     }
 

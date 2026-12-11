@@ -9708,7 +9708,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         private int packetHandlerDemandTarget(double observed, int current) {
             // observed = udp.pushTime (avg time to push packet to handler, ms)
-            // Cross-refs: transit InBps, jobLag (CPU), memory, msgRx.queueSize (downstream),
+            // Cross-refs: transit InBps, jobLag (CPU), memory,
             //             udp.outboundQueueDepth (outbound pressure)
             // CPU saturation trigger: handlers pegging >= 75% of a core, growing
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
@@ -9720,19 +9720,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 return Math.min(cap, current + growth);
             double transitBps = getAdditionalStat(_context, "tunnel.participating InBps");
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double msgRxQueue = getAdditionalStat(_context, "udp.msgRx.queueSize");
             double queueDepth = getAdditionalStat(_context, "udp.outboundQueueDepth");
             boolean highLoad = !headroom;
             double memPressure = getMemoryPressure();
 
             boolean heavyTransit = !Double.isNaN(transitBps) && transitBps > getHeavyTransitThreshold(_context);
             boolean systemBusy = !Double.isNaN(jobLag) && jobLag > 100;
-            boolean downstreamBackedUp = !Double.isNaN(msgRxQueue) && msgRxQueue > 50;
             boolean deepQueue = !Double.isNaN(queueDepth) && queueDepth > 2000;
 
             // Utilization: ratio of handlers actively processing vs max
             double utilization = getPacketHandlerUtilization(_context);
-            boolean highUtilization = !Double.isNaN(utilization) && utilization > 0.8;
             boolean lowUtilization = !Double.isNaN(utilization) && utilization < 0.2;
 
             // Idle: shrink first — handlers keeping up fine means threads are wasted.
@@ -9740,7 +9737,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // Use utilization (not push-time) as the demand signal so parked
             // threads are reclaimed whenever handler load is genuinely low, even
             // if a small steady trickle keeps push-time above zero.
-            if (!downstreamBackedUp && lowUtilization && current > _min)
+            if (lowUtilization && current > _min)
                 return Math.max(_min, current - 1);
 
             // Deep outbound queue = add threads (process acks faster to drain)
@@ -9755,14 +9752,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (heavyTransit && !systemBusy && !highLoad && memPressure < 0.7)
                 return Math.min(cap, current + 1);
 
-            // High utilization + downstream pressure = add threads
-            if (highUtilization && downstreamBackedUp && !systemBusy)
-                return Math.min(cap, current + 1);
-
-            // Downstream backed up = add threads to drain faster
-            if (downstreamBackedUp && !systemBusy && !highLoad)
-                return Math.min(cap, current + 1);
-
+            // No downstream-queue term: SSU2 reassembles and delivers inside the
+            // peer state, so nothing is ever handed to the message-receiver queue
+            // these rules used to read, and a depth taken from it is always zero.
             return current;
         }
     }
@@ -9772,6 +9764,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Higher thread count = more parallel message assembly = fewer expired messages.
      * Primary signal: {@code codel.UDP-Receiver.delay} (upstream queue sojourn time).
      * Cross-refs: {@code udp.inboundExpired} (messages dropped), {@code codel.UDP-MessageReceiver.delay} (sojourn).
+     * There is no receiver-queue-depth cross-ref: SSU2 reassembles and delivers
+     * inside the peer state, so the queue a depth would be taken from holds
+     * nothing.
      *
      * @since 0.9.70+
      */
@@ -9827,11 +9822,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
             // observed = codel.UDP-Receiver.delay (upstream queue sojourn time, ms)
-            // Cross-refs: udp.inboundExpired, udp.msgRx.queueSize, codel.UDP-MessageReceiver.delay,
+            // Cross-refs: udp.inboundExpired, codel.UDP-MessageReceiver.delay,
             //             jobLag (CPU), udp.pushTime (downstream handler pressure),
             //             udp.outboundQueueDepth (outbound pressure — process acks faster)
             double expired = getAdditionalStat(_context, "udp.inboundExpired");
-            double queueSize = getAdditionalStat(_context, "udp.msgRx.queueSize");
             double sojournTime = getAdditionalStat(_context, "codel.UDP-MessageReceiver.delay");
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
             double pushTime = getAdditionalStat(_context, "udp.pushTime");
@@ -9841,7 +9835,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
             boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
             boolean upstreamBackpressure = !Double.isNaN(observed) && observed > 5;
-            boolean queueBackedUp = !Double.isNaN(queueSize) && queueSize > 50;
             boolean messagesExpiring = !Double.isNaN(expired) && expired > 0;
             boolean longSojourn = !Double.isNaN(sojournTime) && sojournTime > 2;
             boolean downstreamSlow = !Double.isNaN(pushTime) && pushTime > 10;
@@ -9860,14 +9853,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (upstreamBackpressure && !cpuPressure && !highLoad)
                 return Math.min(cap, current + 1);
 
-            // High utilization + queue backed up = add threads
-            if (highUtilization && queueBackedUp && !cpuPressure)
-                return Math.min(cap, current + 1);
-
-            // Queue backed up + no CPU = add threads
-            if (queueBackedUp && !cpuPressure && !highLoad)
-                return Math.min(cap, current + 1);
-
             // Messages expiring + no CPU = add threads (loss = urgency)
             if (messagesExpiring && !cpuPressure && !highLoad)
                 return Math.min(cap, current + 1);
@@ -9883,10 +9868,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // Idle + no work = shrink (threads doing nothing useful)
             // Drive shrink off utilization rather than a near-zero queue so a
             // steady low trickle doesn't keep parked threads alive.
-            if (!upstreamBackpressure && !queueBackedUp && !messagesExpiring
+            if (!upstreamBackpressure && !messagesExpiring
                 && !longSojourn && !downstreamSlow && lowUtilization && current > _min)
                 return Math.max(_min, current - 1);
 
+            // No queue-depth term: SSU2 reassembles and delivers inside the peer
+            // state, so the receiver queue these rules used to read holds nothing
+            // and its published depth is always zero.
             return current;
         }
     }
