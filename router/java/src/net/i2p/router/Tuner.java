@@ -14885,7 +14885,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("udp.peer.initRTO", "Initial UDP RTO (ms)",
                   SUB_TRANSPORT,
 
-                  500, 2000, 50, "udp.sendConfirmTime", _context);
+                  // Ceiling from PeerState's own clamp, so the band cannot drift
+                  // under the value the setter accepts.
+                  500, PeerState.INIT_RTO_CEILING, 50, "udp.sendConfirmTime", _context);
         }
 
         protected void applyValue(int value) {
@@ -14945,7 +14947,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("udp.peer.minRTO", "Min UDP RTO (ms)",
                   SUB_TRANSPORT,
 
-                  100, 500, 50, "udp.sendConfirmTime", _context);
+                  // The bounds PeerState clamps to, so the shipped default
+                  // (1,000ms) is inside the band and the Tuner can hold a peer
+                  // at the value the transport itself starts from.
+                  PeerState.MIN_RTO_FLOOR, PeerState.MIN_RTO_CEILING, 50,
+                  "udp.sendConfirmTime", _context);
         }
 
         protected void applyValue(int value) {
@@ -15013,6 +15019,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * the ladder's floor of 3s retransmits to those peers before their ACKs
      * return. {@link #rttFloor} therefore also holds the value at the slowest
      * peer's own estimate.
+     * <p>That floor is capped at the parameter's own ceiling, so the band is
+     * {@link PeerState}'s clamp, not a narrower range: a band under the
+     * transport's 60,000ms default cut the floor as well as the default, and the
+     * rule spent its cycles clamping a value it could not apply.
      *
      * @since 0.9.70+
      */
@@ -15023,7 +15033,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("udp.peer.maxRTO", "Max UDP RTO (ms)",
                   SUB_TRANSPORT,
 
-                  3000, 30000, 1000, "udp.sendConfirmTime", _context);
+                  // The bounds PeerState clamps to. The band has to hold the
+                  // 60,000ms default the transport ships and the slow-peer
+                  // estimate rttFloor() asks for, both of which sat above the
+                  // 30,000ms this rule used to stop at.
+                  PeerState.MAX_RTO_FLOOR, PeerState.MAX_RTO_CEILING, 1000,
+                  "udp.sendConfirmTime", _context);
         }
 
         protected void applyValue(int value) {
@@ -15054,7 +15069,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         @Override
         protected int rttFloor(RouterContext ctx) {
             return rtoCeilingFloorMs(getAdditionalStat(ctx, _statName),
-                                     getAdditionalStat(ctx, "udp.worstRTOEstimate"));
+                                     getAdditionalStat(ctx, PeerState.STAT_WORST_RTO_ESTIMATE));
         }
 
         protected int computeTarget(double observed) {

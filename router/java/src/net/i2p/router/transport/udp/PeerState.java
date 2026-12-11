@@ -291,12 +291,12 @@ public class PeerState {
         MAX_SEND_WINDOW_BYTES = Math.max(32*1024, Math.min(MAX_SEND_WINDOW_CEILING, maxSendWindow));
 
         // RTO parameters
-        MIN_RTO = Math.max(100, Math.min(2000,
-                   ctx.getProperty("i2p.transport.udp.minRTO", 1000)));
-        INIT_RTO = Math.max(250, Math.min(2000,
-                    ctx.getProperty("i2p.transport.udp.initRTO", 1000)));
-        MAX_RTO = Math.max(3000, Math.min(120000,
-                   ctx.getProperty("i2p.transport.udp.maxRTO", 60*1000)));
+        MIN_RTO = Math.max(MIN_RTO_FLOOR, Math.min(MIN_RTO_CEILING,
+                   ctx.getProperty("i2p.transport.udp.minRTO", DEFAULT_MIN_RTO)));
+        INIT_RTO = Math.max(INIT_RTO_FLOOR, Math.min(INIT_RTO_CEILING,
+                    ctx.getProperty("i2p.transport.udp.initRTO", DEFAULT_INIT_RTO)));
+        MAX_RTO = Math.max(MAX_RTO_FLOOR, Math.min(MAX_RTO_CEILING,
+                   ctx.getProperty("i2p.transport.udp.maxRTO", DEFAULT_MAX_RTO)));
 
         // Concurrent message parameters
         MIN_CONCURRENT_MSGS = Math.max(8, Math.min(128,
@@ -312,6 +312,28 @@ public class PeerState {
         RTT_DECREASE_FACTOR = Math.max(2, Math.min(8,
                              ctx.getProperty("i2p.transport.udp.rttDecreaseFactor", 4)));
     }
+
+    /**
+     * Stat carrying index 4 of {@link #getAggregateStats(Collection)} — the
+     * highest RFC 2988 retransmit estimate anywhere in the peer set, before the
+     * global ceiling. Named here so the emitter in
+     * {@link OutboundMessageFragments} and the reader in the Tuner's
+     * {@code udp.peer.maxRTO} rule cannot drift apart: a
+     * {@link net.i2p.stat.StatManager} call for a name nobody registered is
+     * dropped in silence, which is how this stat was written but never reported.
+     *
+     * @since 0.9.72+
+     */
+    public static final String STAT_WORST_RTO_ESTIMATE = "udp.worstRTOEstimate";
+
+    /**
+     * Stat carrying index 5 of {@link #getAggregateStats(Collection)} — how many
+     * peers the retransmit ceiling is holding under their own estimate, so the
+     * ceiling's own rule can see whether it bites.
+     *
+     * @since 0.9.72+
+     */
+    public static final String STAT_RTO_CLAMPED_PEERS = "udp.rtoClamped";
 
     /**
      * Compute aggregate transport stats across all peers for tuner visibility.
@@ -490,16 +512,101 @@ public class PeerState {
     private static final int MTU_STEP = 64;
 
     /**
-     * Minimum retransmission timeout in milliseconds, configurable via
-     * "{@code i2p.transport.udp.minRTO}" and clamped to [100, 2000].
+     * Lower bound {@link #setMinRTO(int)} and {@link #loadConfig(RouterContext)}
+     * allow for the retransmit-timeout floor — low enough that the Tuner's
+     * death-spiral cut has somewhere to cut to. The Tuner's tuning band for
+     * {@code udp.peer.minRTO} is built from these two bounds, so a band can never
+     * be narrower than the clamp that accepts it.
+     *
+     * @since 0.9.72+
      */
-    private static volatile int MIN_RTO = 1000;
-    /** Initial RTO before first RTT sample — configurable via {@code i2p.transport.udp.initRTO}. */
-    private static volatile int INIT_RTO = 1000;
+    public static final int MIN_RTO_FLOOR = 100;
+
+    /**
+     * Upper bound for the retransmit-timeout floor, above which a peer with no
+     * RTT sample would sit un-retransmitted for longer than the floor is worth.
+     *
+     * @since 0.9.72+
+     */
+    public static final int MIN_RTO_CEILING = 2000;
+
+    /**
+     * Lower bound for the RTO a peer gets before its first RTT sample.
+     *
+     * @since 0.9.72+
+     */
+    public static final int INIT_RTO_FLOOR = 250;
+
+    /**
+     * Upper bound for the pre-measurement RTO, above which a new peer's first
+     * loss would go undetected for an unreasonable time.
+     *
+     * @since 0.9.72+
+     */
+    public static final int INIT_RTO_CEILING = 2000;
+
+    /**
+     * Lower bound for the retransmit-timeout ceiling — low enough that the
+     * Tuner's death-spiral cut is effective.
+     *
+     * @since 0.9.72+
+     */
+    public static final int MAX_RTO_FLOOR = 3000;
+
+    /**
+     * Upper bound for the retransmit-timeout ceiling. The Tuner's tuning band for
+     * {@code udp.peer.maxRTO} is built from it, and its slow-peer floor is capped
+     * at the band ceiling, so a ceiling below the slowest peer's own RFC 2988
+     * estimate cannot be honoured at all.
+     *
+     * @since 0.9.72+
+     */
+    public static final int MAX_RTO_CEILING = 120 * 1000;
+
+    /**
+     * Retransmit-timeout floor used when "{@code i2p.transport.udp.minRTO}" is
+     * not configured.
+     *
+     * @since 0.9.72+
+     */
+    public static final int DEFAULT_MIN_RTO = 1000;
+
+    /**
+     * Pre-measurement RTO used when "{@code i2p.transport.udp.initRTO}" is not
+     * configured.
+     *
+     * @since 0.9.72+
+     */
+    public static final int DEFAULT_INIT_RTO = 1000;
+
+    /**
+     * Retransmit-timeout ceiling used when "{@code i2p.transport.udp.maxRTO}" is
+     * not configured — two minutes of tolerance for a high-latency peer.
+     *
+     * @since 0.9.72+
+     */
+    public static final int DEFAULT_MAX_RTO = 60 * 1000;
+
+    /**
+     * Minimum retransmission timeout in milliseconds, configurable via
+     * "{@code i2p.transport.udp.minRTO}" and clamped to
+     * [{@link #MIN_RTO_FLOOR}, {@link #MIN_RTO_CEILING}].
+     */
+    private static volatile int MIN_RTO = DEFAULT_MIN_RTO;
+    /**
+     * Initial RTO before first RTT sample — configurable via
+     * "{@code i2p.transport.udp.initRTO}" and clamped to
+     * [{@link #INIT_RTO_FLOOR}, {@link #INIT_RTO_CEILING}].
+     */
+    private static volatile int INIT_RTO = DEFAULT_INIT_RTO;
     /** Initial round trip time estimate. */
     private static final int INIT_RTT = 0;
-    /** Maximum retransmission timeout — configurable via {@code i2p.transport.udp.maxRTO}. */
-    private static volatile int MAX_RTO = 60*1000;
+    /**
+     * Maximum retransmission timeout — configurable via
+     * "{@code i2p.transport.udp.maxRTO}" and clamped to
+     * [{@link #MAX_RTO_FLOOR}, {@link #MAX_RTO_CEILING}].
+     */
+    private static volatile int MAX_RTO = DEFAULT_MAX_RTO;
     /**
      * Number of MTUs to restart the send window at after an RTO-timeout collapse.
      * 1 = RFC 5681 loss window (one packet, the conservative default). Higher
@@ -568,28 +675,34 @@ public class PeerState {
 
     /**
      * Initial RTO for new peers (called by Tuner).
-     * @param ms initial RTO in ms, clamped 250-2000
+     * @param ms initial RTO in ms, clamped [{@link #INIT_RTO_FLOOR},
+     *           {@link #INIT_RTO_CEILING}]
      * @since 0.9.70+
      */
-    public static void setInitRTO(int ms) { INIT_RTO = Math.max(250, Math.min(2000, ms)); }
+    public static void setInitRTO(int ms) { INIT_RTO = Math.max(INIT_RTO_FLOOR, Math.min(INIT_RTO_CEILING, ms)); }
 
     /**
      * Minimum RTO floor (called by Tuner).
-     * Floor is 100 so the Tuner's death-spiral cut is effective;
+     * Floor is {@link #MIN_RTO_FLOOR} so the Tuner's death-spiral cut is effective;
      * {@link #recalculateTimeouts} still uses max(MIN_RTO, RTT-based estimate).
-     * @param ms minimum RTO in ms, clamped 100-2000
+     * @param ms minimum RTO in ms, clamped [{@link #MIN_RTO_FLOOR},
+     *           {@link #MIN_RTO_CEILING}]
      * @since 0.9.70+
      */
-    public static void setMinRTO(int ms) { MIN_RTO = Math.max(100, Math.min(2000, ms)); }
+    public static void setMinRTO(int ms) { MIN_RTO = Math.max(MIN_RTO_FLOOR, Math.min(MIN_RTO_CEILING, ms)); }
 
     /**
      * Maximum RTO ceiling (called by Tuner).
-     * Floor is 3000 so the Tuner's death-spiral cut is effective;
-     * default remains 60s for high-RTT paths until autotune tightens it.
-     * @param ms maximum RTO in ms, clamped 3000-120000
+     * Floor is {@link #MAX_RTO_FLOOR} so the Tuner's death-spiral cut is effective;
+     * the ceiling is {@link #MAX_RTO_CEILING}, which is also the top of the Tuner's
+     * tuning band, so the band can hold both the shipped default
+     * ({@link #DEFAULT_MAX_RTO}) and the slow-peer estimate the band's own floor
+     * rule asks for.
+     * @param ms maximum RTO in ms, clamped [{@link #MAX_RTO_FLOOR},
+     *           {@link #MAX_RTO_CEILING}]
      * @since 0.9.70+
      */
-    public static void setMaxRTO(int ms) { MAX_RTO = Math.max(3000, Math.min(120000, ms)); }
+    public static void setMaxRTO(int ms) { MAX_RTO = Math.max(MAX_RTO_FLOOR, Math.min(MAX_RTO_CEILING, ms)); }
 
     /**
      * Max send window / CWIN (called by Tuner).

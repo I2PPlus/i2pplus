@@ -123,6 +123,19 @@ class OutboundMessageFragments {
         _context.statManager().createRequiredRateStat("udp.avgEffectiveRTO",
                 "Average effective retransmission timeout across peers, clamped to [MIN_RTO,MAX_RTO] (ms)",
                 "Transport [UDP]", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        // The slow-peer tail beside the average. Both are required for the same
+        // reason as udp.avgEffectiveRTO, and both were being written before they
+        // were registered: addRateData() drops the sample for a name nobody
+        // created, so the Tuner's udp.peer.maxRTO rule read a retransmit ceiling
+        // with no slow-peer half, and the ceiling sat at its band floor of
+        // 3,000ms while the same rule clamped a 57,000ms target down to its
+        // 30,000ms band.
+        _context.statManager().createRequiredRateStat(PeerState.STAT_WORST_RTO_ESTIMATE,
+                "Highest retransmit estimate across peers, before the ceiling (ms)",
+                "Transport [UDP]", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        _context.statManager().createRequiredRateStat(PeerState.STAT_RTO_CLAMPED_PEERS,
+                "Peers whose retransmit ceiling is below their own estimate",
+                "Transport [UDP]", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
         _context.statManager().createRequiredRateStat("udp.pathUnverified",
                 "Send window (CWIN bytes) when an unverified-path send freeze began",
                 "Transport [UDP]", UDPTransport.RATES);
@@ -632,8 +645,8 @@ class OutboundMessageFragments {
                         // turns their healthy sends into apparent losses. Record where
                         // the slowest peer's own estimate sits and how many peers the
                         // ceiling is holding under it.
-                        _context.statManager().addRateData("udp.worstRTOEstimate", agg[4]);
-                        _context.statManager().addRateData("udp.rtoClamped", agg[5]);
+                        _context.statManager().addRateData(PeerState.STAT_WORST_RTO_ESTIMATE, agg[4]);
+                        _context.statManager().addRateData(PeerState.STAT_RTO_CLAMPED_PEERS, agg[5]);
                     }
                 }
             }
