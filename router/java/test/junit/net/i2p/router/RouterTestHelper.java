@@ -20,6 +20,18 @@ import org.junit.Assume;
  */
 public class RouterTestHelper {
 
+    /**
+     * <p>Not called - every entry point of this helper is static.
+     */
+    public RouterTestHelper() {
+    }
+
+    /**
+     * <p>A context to run a test against: the running router's own context if this
+     * JVM has one, otherwise a freshly built lightweight one.
+     *
+     * @return the context, null if a new one could not be created
+     */
     public static RouterContext getContext() {
         List<RouterContext> ctxs = RouterContext.listContexts();
         if (!ctxs.isEmpty() && ctxs.get(0).isRouterContext()) {
@@ -57,12 +69,13 @@ public class RouterTestHelper {
             props.setProperty("i2p.dummyTunnelManager", "true");
             props.setProperty("i2p.vmCommSystem", "true");
             // Keep every data file the context writes (autotune.config,
-            // sessionbans/, netDb/, peerProfiles/, ...) out of the source
-            // tree. Defaults to the ant build.root; the junit target passes
-            // i2p.build.root explicitly.
+            // sessionbans/, netDb/, peerProfiles/, ...) out of the workspace -
+            // dataDir() is under the system temp directory.
             String dataDir = dataDir().getAbsolutePath();
+            props.setProperty("i2p.dir.base", dataDir);
             props.setProperty("i2p.dir.config", dataDir);
             props.setProperty("i2p.dir.router", dataDir);
+            props.setProperty("i2p.dir.keys", dataDir);
             props.setProperty("i2p.dir.log", dataDir);
             props.setProperty("i2p.dir.temp", dataDir);
             props.setProperty("i2p.dir.pid", dataDir);
@@ -76,19 +89,23 @@ public class RouterTestHelper {
     }
 
     /**
-     * <p>The directory test runs put their router data files in: ant's build
-     * root, which the junit target passes as {@code i2p.build.root}, falling
-     * back to the same location when a test is run from an IDE or a main
-     * method. Nothing a test writes may land in the source tree.
+     * <p>The directory test runs put their router data files in: the scratch I2P
+     * base the JVM was started with, {@code i2p.dir.base}, which the ant junit
+     * target points under the system temp directory, or the same location under
+     * the temp directory when a test is run from an IDE or a main method with no
+     * such property. Nothing a test writes may land in the workspace.
      *
      * @return an absolute directory, created if it does not exist
      */
     public static File dataDir() {
-        String buildRoot = System.getProperty("i2p.build.root",
-                                              System.getProperty("java.io.tmpdir") + File.separator + "build-i2p" + File.separator);
-        File dir = new File(buildRoot, "test-router");
+        String base = System.getProperty("i2p.dir.base");
+        if (base == null) {
+            base = System.getProperty("java.io.tmpdir") + File.separator + "test-i2p" +
+                   File.separator + "router" + File.separator + "base";
+        }
+        File dir = new File(base);
         dir.mkdirs();
-        return dir;
+        return dir.getAbsoluteFile();
     }
 
     /**
@@ -108,7 +125,8 @@ public class RouterTestHelper {
      * <p>A mocked Router that answers the router-state queries the
      * subsystems and tests rely on without a live router instance.
      *
-     * @return the mock
+     * @return a mock answering the uptime, router-hash and tunnel-share queries
+     *         with fixed values, never null
      */
     private static Router mockRouter() {
         Router router = mock(Router.class);
@@ -119,6 +137,10 @@ public class RouterTestHelper {
         return router;
     }
 
+    /**
+     * <p>Skips the calling test when no context can be created, so a test that
+     * needs one can start by calling this.
+     */
     static void assumeContext() {
         Assume.assumeTrue("No RouterContext available", getContext() != null);
     }

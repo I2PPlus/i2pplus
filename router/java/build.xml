@@ -460,12 +460,12 @@
     <junit printsummary="withOutAndErr" fork="yes" showoutput="yes" tempdir="${junit.tmp.dir}" timeout="15000">
       <sysproperty key="i2p.build.root" value="${build.root}"/>
       <sysproperty key="i2p.dir.base" value="${junit.test.base}"/>
-      <sysproperty key="i2p.dir.config" value="${build.root}test-router"/>
-      <sysproperty key="i2p.dir.router" value="${build.root}test-router"/>
-      <sysproperty key="i2p.dir.log" value="${build.root}test-router"/>
-      <sysproperty key="i2p.dir.temp" value="${build.root}test-router"/>
-      <sysproperty key="i2p.dir.pid" value="${build.root}test-router"/>
-      <sysproperty key="i2p.dir.app" value="${build.root}test-router"/>
+      <sysproperty key="i2p.dir.config" value="${junit.test.base}"/>
+      <sysproperty key="i2p.dir.router" value="${junit.test.base}"/>
+      <sysproperty key="i2p.dir.log" value="${junit.test.base}"/>
+      <sysproperty key="i2p.dir.temp" value="${junit.test.base}"/>
+      <sysproperty key="i2p.dir.pid" value="${junit.test.base}"/>
+      <sysproperty key="i2p.dir.app" value="${junit.test.base}"/>
       <classpath>
         <pathelement path="${javac.classpath}"/>
         <pathelement location="${hamcrest.home}/hamcrest-core.jar"/>
