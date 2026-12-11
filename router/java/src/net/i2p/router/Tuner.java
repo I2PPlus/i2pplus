@@ -64,7 +64,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * General-purpose adaptive tuner. Observes network and system stats,
+ * <p>General-purpose adaptive tuner. Observes network and system stats,
  * adjusts tunable parameters to optimize router performance.
  * <p>Runs every 5 seconds via {@link SimpleTimer2}. Each tick samples
  * transport worker-stage CPU and updates the transport thread pool params;
@@ -95,48 +95,48 @@ import net.i2p.util.SystemVersion;
  */
 public class Tuner extends SimpleTimer2.TimedEvent {
 
-    /** The router context supplying stats and config. */
+    /** <p>The router context supplying stats and config. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The tunable parameters, in registration order. */
+    /** <p>The tunable parameters, in registration order. */
     private final List<TunableParam> _params;
     /**
-     * The same parameters keyed by name, built once after registration, for the
+     * <p>The same parameters keyed by name, built once after registration, for the
      * cross-parameter invariant checks in {@link #enforceInvariants}.
      */
     private final Map<String, BaseParam> _paramsByName = new HashMap<String, BaseParam>();
-    /** Whether the unregistered-invariant-name warning has been emitted. */
+    /** <p>Whether the unregistered-invariant-name warning has been emitted. */
     private boolean _invariantGapWarned;
-    /** The autotune settings read from the config. */
+    /** <p>The autotune settings read from the config. */
     private final AutotuneConfig _autotune;
-    /** Transport worker thread params updated every 5s instead of the 15s cycle. */
+    /** <p>Transport worker thread params updated every 5s instead of the 15s cycle. */
     private final Set<TunableParam> _fastParams = new HashSet<TunableParam>();
-    /** Time of the last fast tuning pass. */
+    /** <p>Time of the last fast tuning pass. */
     private long _lastFastCycle;
-    /** Time of the last slow tuning pass. */
+    /** <p>Time of the last slow tuning pass. */
     private long _lastSlowCycle;
     /**
-     * The interval between full tuning passes, in ms. Named because the pinned
+     * <p>The interval between full tuning passes, in ms. Named because the pinned
      * report converts a cycle count into a duration with it.
      */
     static final int SLOW_CYCLE_MS = 15 * 1000;
-    /** Health from the most recent slow cycle, shared with fast-cycle params. */
+    /** <p>Health from the most recent slow cycle, shared with fast-cycle params. */
     private SystemHealth _lastHealth;
 
-    /** Period for short-term bandwidth stats. */
+    /** <p>Period for short-term bandwidth stats. */
     static final long STAT_PERIOD = RateConstants.ONE_MINUTE;
-    /** Period for long-term bandwidth stats. */
+    /** <p>Period for long-term bandwidth stats. */
     static final long STAT_PERIOD_LONG = RateConstants.TEN_MINUTES;
     /**
-     * Max history samples for sparklines. 120 samples at the 15s cycle is 30
+     * <p>Max history samples for sparklines. 120 samples at the 15s cycle is 30
      * minutes of history; the transport thread params sample every 5s, so the
      * same 120 samples cover 10 minutes.
      */
     static final int MAX_HISTORY = 120;
 
     /**
-     * Cross-parameter ordering invariants, as {lower, upper} param-name pairs.
+     * <p>Cross-parameter ordering invariants, as {lower, upper} param-name pairs.
      * <p>Each pair is tuned independently against its own feedback stat, so the
      * hill-climber can drive the "lower" member to its ceiling while the "upper"
      * member sits at its floor — a state no single param's range check can see.
@@ -173,7 +173,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     };
 
     /**
-     * Find the ordering invariants a set of parameter values violates.
+     * <p>Find the ordering invariants a set of parameter values violates.
      * <p>Pure helper so the pairing logic is unit-testable without a router.
      * A pair whose lower or upper member is not present in {@code values} is
      * skipped — a param that is not registered (or not yet readable) cannot be
@@ -198,7 +198,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The second name of a pair with the package prefix the two share removed, so
+     * <p>The second name of a pair with the package prefix the two share removed, so
      * the line states the shared prefix once. The cut is made at a dot, never
      * mid-word, and a pair that shares no prefix is printed in full both times.
      * <p>Pure helper so the layout is unit-testable.
@@ -217,7 +217,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Hold a target at or below a paired parameter's current value. A value of zero
+     * <p>Hold a target at or below a paired parameter's current value. A value of zero
      * or less means the partner has nothing readable to be a ceiling — the streaming
      * reflector returns 0 when the class is not loaded — so the target is left alone
      * rather than pinned at zero.
@@ -233,7 +233,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Hold a target at or above a paired parameter's current value. See
+     * <p>Hold a target at or above a paired parameter's current value. See
      * {@link #clampCeiling} for the unreadable-partner case.
      *
      * @param target the proposed target
@@ -246,7 +246,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Hold a value restored from autotune.config inside the range the parameter
+     * <p>Hold a value restored from autotune.config inside the range the parameter
      * has now.
      * <p>The persisted value is applied on the first pass, before any
      * measurement is read, and the range is code-level. Raising a parameter's
@@ -267,7 +267,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Scale an observed round-trip time into a tuning floor for a timeout that
+     * <p>Scale an observed round-trip time into a tuning floor for a timeout that
      * must stay above it.
      * <p>Pure helper so the no-data handling is unit-testable. A missing stat
      * (NaN) or a zero/negative average means "no evidence", not "zero RTT", so
@@ -286,7 +286,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Headroom a retransmit ceiling needs above the observed round-trip time, as a
+     * <p>Headroom a retransmit ceiling needs above the observed round-trip time, as a
      * multiple of it.
      * <p>A ceiling is where a backed-off timer lands, not where a healthy one
      * fires, so it has to sit above what the estimate can grow to. The estimate is
@@ -300,7 +300,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double RETRANSMIT_CEILING_RTT_MULTIPLIER = 4.0d;
 
     /**
-     * Floor for a streaming retransmit ceiling - the observed round-trip time with
+     * <p>Floor for a streaming retransmit ceiling - the observed round-trip time with
      * {@link #RETRANSMIT_CEILING_RTT_MULTIPLIER} of headroom above it.
      *
      * @param observedRtt the smoothed streaming RTT in ms, NaN when the stat has
@@ -313,7 +313,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Floor for a retransmit ceiling - the slowest peer's own retransmit estimate
+     * <p>Floor for a retransmit ceiling - the slowest peer's own retransmit estimate
      * and the router-average confirm RTT with headroom, whichever is higher. A
      * ceiling is global and peer latencies are not, so a value tuned to the
      * average parks under the slow tail: every send to those peers expires its
@@ -336,7 +336,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Stat windows a slow signal may be read from, longest first.
+     * <p>Stat windows a slow signal may be read from, longest first.
      * <p>A slow signal is read over a long window so a one-minute dip cannot move a
      * parameter. A window that has not closed yet holds no events, and stats do not
      * cross a restart, so for the first hour of every session the longest window is
@@ -349,7 +349,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     };
 
     /**
-     * Stat windows a trend is confirmed over, longest first.
+     * <p>Stat windows a trend is confirmed over, longest first.
      * <p>A trend read exists to look past a short-term spike, so the shortest
      * window - one minute - is deliberately not one of them. It is here so a
      * trend rule still has something to read before the hour has closed.
@@ -361,7 +361,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     };
 
     /**
-     * Pure decision: the average of the longest window that has closed.
+     * <p>Pure decision: the average of the longest window that has closed.
      * <p>Windows are given longest first, and a window with no closed events is
      * skipped rather than read as zero - an empty window is "nothing measured",
      * not "measured nothing".
@@ -383,11 +383,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return Double.NaN;
     }
 
-    /** Stat prefix for per-stage CPU usage (pct of one core, 100 = full core). */
+    /** <p>Stat prefix for per-stage CPU usage (pct of one core, 100 = full core). */
     static final String STAGE_STAT_PREFIX = "tuner.stageCpu.";
 
     /**
-     * Transport worker thread name prefixes tracked for CPU saturation. Each
+     * <p>Transport worker thread name prefixes tracked for CPU saturation. Each
      * entry is the stem the owning transport class gives its worker threads -
      * the same string that class passes to its thread factory - so a stage is
      * matched by the name the thread actually carries. Five entries once
@@ -408,35 +408,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         "UDPReceiver", "UDPSender", "UDPEstab", "UDPPktPusher", "NTCPPumper"
     };
 
-    /** Per-thread CPU time source; getThreadCpuTime() returns -1 on unsupported JVMs. */
+    /** <p>Per-thread CPU time source; getThreadCpuTime() returns -1 on unsupported JVMs. */
     private static final ThreadMXBean _threadMXBean = ManagementFactory.getThreadMXBean();
-    /** Per-stage CPU state, updated each cycle by {@link #sampleStageCpu}. */
+    /** <p>Per-stage CPU state, updated each cycle by {@link #sampleStageCpu}. */
     private final Map<String, StageCpu> _stageCpu = new HashMap<String, StageCpu>();
-    /** Per-thread stage and previous CPU time, keyed by thread id. */
+    /** <p>Per-thread stage and previous CPU time, keyed by thread id. */
     private final ThreadCpuTable _threadCpu = new ThreadCpuTable();
-    /** Wall clock of the previous CPU sample cycle. */
+    /** <p>Wall clock of the previous CPU sample cycle. */
     private long _lastCpuSampleMs;
 
-    /** CPU saturation state of one transport worker stage. */
+    /** <p>CPU saturation state of one transport worker stage. */
     private static class StageCpu {
-        /** Stage name, matches a {@link #CPU_STAGES} prefix. */
+        /** <p>Stage name, matches a {@link #CPU_STAGES} prefix. */
         final String name;
-        /** Per-cycle accumulator, flushed to {@link #coresPct} at cycle end. */
+        /** <p>Per-cycle accumulator, flushed to {@link #coresPct} at cycle end. */
         double sum;
-        /** Total cores consumed last cycle (1.0 = one full core). */
+        /** <p>Total cores consumed last cycle (1.0 = one full core). */
         double coresPct;
-        /** Consecutive cycles at or above 75% of a core. */
+        /** <p>Consecutive cycles at or above 75% of a core. */
         int streak;
 
         /**
-         * Creates the CPU record for one named stage.
+         * <p>Creates the CPU record for one named stage.
          *
          * @param name the stage name
          */
         StageCpu(String name) { this.name = name; }
     }
 
-    /** Sample per-thread CPU time per stage, once per fast tune cycle (5s). */
+    /** <p>Sample per-thread CPU time per stage, once per fast tune cycle (5s). */
     private void sampleStageCpu() {
         long now = System.currentTimeMillis();
         if (_lastCpuSampleMs > 0) {
@@ -499,7 +499,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Stage a thread belongs to, by name.  First match in {@link #CPU_STAGES}
+     * <p>Stage a thread belongs to, by name.  First match in {@link #CPU_STAGES}
      * order wins, and it is the prefix, not the full name, that names the stat
      * and the {@code StageCpu} entry.
      *
@@ -516,7 +516,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Read the names of threads this cycle has not classified yet.
+     * <p>Read the names of threads this cycle has not classified yet.
      * <p>Caching a thread id's stage is sound because a running thread is never
      * renamed: every {@code setName} call in the router sits inside a thread
      * factory, before the thread starts.  An id whose CPU counter ran backwards
@@ -549,7 +549,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The thread ids whose stage is not known yet, as one exact-length batch for
+     * <p>The thread ids whose stage is not known yet, as one exact-length batch for
      * {@link ThreadMXBean#getThreadInfo(long[], int)}.
      * <p>The batch is allocated here rather than filled into a reused field,
      * because a tune cycle is not single-threaded with respect to itself:
@@ -583,7 +583,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Thread-id keyed sample state for {@link #sampleStageCpu}: per live
+     * <p>Thread-id keyed sample state for {@link #sampleStageCpu}: per live
      * thread, which {@link #CPU_STAGES} entry its name matched and the CPU
      * nanoseconds recorded at the previous sample.
      * <p>Open addressed with linear probing.  Entries are never deleted one by
@@ -591,38 +591,38 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * it in, so a dead thread's stage and baseline leave together.
      */
     static final class ThreadCpuTable {
-        /** Name read, and it matches no {@link #CPU_STAGES} prefix. */
+        /** <p>Name read, and it matches no {@link #CPU_STAGES} prefix. */
         static final int NO_STAGE = -1;
-        /** Name not read yet; needs a {@link ThreadInfo} lookup next cycle. */
+        /** <p>Name not read yet; needs a {@link ThreadInfo} lookup next cycle. */
         static final int UNRESOLVED = -2;
-        /** No CPU baseline recorded for this id yet. */
+        /** <p>No CPU baseline recorded for this id yet. */
         static final long NO_CPU = -1L;
-        /** Empty slot marker; no live thread is reported with id 0. */
+        /** <p>Empty slot marker; no live thread is reported with id 0. */
         private static final long EMPTY = 0L;
 
-        /** Live generation of the table. */
+        /** <p>Live generation of the table. */
         private Slots _live = new Slots(64);
-        /** Scratch the next cycle fills before it becomes the live generation. */
+        /** <p>Scratch the next cycle fills before it becomes the live generation. */
         private Slots _spare = new Slots(64);
 
         /**
-         * One generation of the table: parallel arrays probed by the same index,
+         * <p>One generation of the table: parallel arrays probed by the same index,
          * keyed by thread id so no id is ever boxed.
          */
         private static final class Slots {
-            /** Thread id per slot, {@link ThreadCpuTable#EMPTY} when free. */
+            /** <p>Thread id per slot, {@link ThreadCpuTable#EMPTY} when free. */
             long[] ids;
-            /** CPU ns at the previous sample, {@link ThreadCpuTable#NO_CPU} when none. */
+            /** <p>CPU ns at the previous sample, {@link ThreadCpuTable#NO_CPU} when none. */
             long[] cpu;
-            /** {@link #CPU_STAGES} index, {@link ThreadCpuTable#UNRESOLVED} when unknown. */
+            /** <p>{@link #CPU_STAGES} index, {@link ThreadCpuTable#UNRESOLVED} when unknown. */
             byte[] stage;
-            /** Capacity minus one, so a probe wraps with a mask instead of a modulo. */
+            /** <p>Capacity minus one, so a probe wraps with a mask instead of a modulo. */
             int mask;
-            /** Entries in use. */
+            /** <p>Entries in use. */
             int size;
 
             /**
-             * Creates an open-addressed id table of the given capacity.
+             * <p>Creates an open-addressed id table of the given capacity.
              *
              * @param capacity minimum number of ids it must hold
              */
@@ -636,7 +636,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 size = 0;
             }
 
-            /** Empties the table. */
+            /** <p>Empties the table. */
             void clear() {
                 Arrays.fill(ids, EMPTY);
                 Arrays.fill(cpu, NO_CPU);
@@ -645,7 +645,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
 
             /**
-             * Finds the slot holding the id in the open addressed table.
+             * <p>Finds the slot holding the id in the open addressed table.
              *
              * @param id the id to look up
              * @return the slot holding it, -1 when it is absent
@@ -660,7 +660,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
 
             /**
-             * Records a build id with its stage and CPU time.
+             * <p>Records a build id with its stage and CPU time.
              *
              * @param id the build id to record
              * @param stageVal the stage index
@@ -679,7 +679,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 return idx;
             }
 
-            /** Doubles the table and reinserts every record. */
+            /** <p>Doubles the table and reinserts every record. */
             private void rehash() {
                 long[] oldIds = ids;
                 byte[] oldStage = stage;
@@ -698,13 +698,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Empty table; threads are admitted by the first
+         * <p>Empty table; threads are admitted by the first
          * {@link #beginCycle(long[], int)}.
          */
         ThreadCpuTable() {}
 
         /**
-         * Start a sample cycle: carry stage and CPU baseline forward for the
+         * <p>Start a sample cycle: carry stage and CPU baseline forward for the
          * given live thread ids and make them the table's contents.
          * <p>An id the previous generation did not hold enters
          * {@link #UNRESOLVED} with {@link #NO_CPU}; an id no longer reported
@@ -731,7 +731,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Stage recorded for a thread id.
+         * <p>Stage recorded for a thread id.
          *
          * @param id 1-based MXBean thread id from the current sample
          * @return index into {@link #CPU_STAGES}, or {@link #NO_STAGE} /
@@ -743,7 +743,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Record the stage a thread id belongs to.
+         * <p>Record the stage a thread id belongs to.
          *
          * @param id    1-based MXBean thread id from the current sample
          * @param stage {@link #CPU_STAGES} index, {@link #NO_STAGE} or
@@ -759,7 +759,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * CPU nanoseconds recorded at the previous sample.
+         * <p>CPU nanoseconds recorded at the previous sample.
          *
          * @param id 1-based MXBean thread id from the current sample
          * @return the baseline, or {@link #NO_CPU} when there is none
@@ -770,7 +770,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Record the CPU nanoseconds for this sample.
+         * <p>Record the CPU nanoseconds for this sample.
          *
          * @param id  1-based MXBean thread id from the current sample
          * @param cpu nanoseconds, as returned by the MXBean
@@ -782,14 +782,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Number of live threads currently tracked.
+         * <p>Number of live threads currently tracked.
          *
          * @return count of occupied slots in the live generation
          */
         int size() { return _live.size; }
 
         /**
-         * Mixes an id into a table slot index.
+         * <p>Mixes an id into a table slot index.
          *
          * @param id the build id
          * @return the slot index
@@ -802,7 +802,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Thread growth step for a CPU-saturated stage: +1 at &gt;= 75% of a core
+     * <p>Thread growth step for a CPU-saturated stage: +1 at &gt;= 75% of a core
      * sustained over two cycles, +2 at &gt;= 150%, +3 at &gt;= 300%.  Severe
      * saturation (&gt;= 200% total) triggers immediately after a single cycle.
      *
@@ -825,7 +825,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Whether the JVM has CPU headroom to add worker threads.
+     * <p>Whether the JVM has CPU headroom to add worker threads.
      * Gated on 60s-smoothed process load: growth is allowed while at least one
      * full core of capacity remains unused, so 1-core machines never grow.
      *
@@ -836,7 +836,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Cap pool size by active transport connections: one extra thread above the
+     * <p>Cap pool size by active transport connections: one extra thread above the
      * minimum per {@code divisor} connections. Bounds worst-case thread count
      * without creating threads on its own — demand signals drive actual growth.
      *
@@ -854,7 +854,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * UDP transport, or null if not available.
+     * <p>UDP transport, or null if not available.
      *
      * @return the UDP transport or null
      */
@@ -864,7 +864,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * NTCP transport, or null if not available.
+     * <p>NTCP transport, or null if not available.
      *
      * @return the NTCP transport or null
      */
@@ -873,11 +873,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return t instanceof NTCPTransport ? (NTCPTransport) t : null;
     }
 
-    /** I2CP internal queue size — static so ClientManager can read it without circular dep. */
+    /** <p>I2CP internal queue size — static so ClientManager can read it without circular dep. */
     private static volatile int internalQueueSize = SystemVersion.isSlow() ? 256 : 512;
 
     /**
-     * Untested tunnel cap multiplier, tuned in-memory only.
+     * <p>Untested tunnel cap multiplier, tuned in-memory only.
      * No subsystem consumer reads {@code i2p.tunnel.untestedMultiplier}, so the value
      * lives in this static (not {@code router.config}) purely to track the last
      * autotuned setting across applyValue/getRuntimeValue calls.
@@ -886,11 +886,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private static volatile int untestedMultiplier = -1;
 
-    /** Max time (ms) a message may sit in the outbound dispatch queue before being dropped. */
+    /** <p>Max time (ms) a message may sit in the outbound dispatch queue before being dropped. */
     private static volatile int maxDispatchAgeMs = 3000;
 
     /**
-     * The last autotuned CoDel target and interval, in ms. The queues carry the
+     * <p>The last autotuned CoDel target and interval, in ms. The queues carry the
      * value per instance and offer no reading, and the tuning path never writes the
      * {@code router.codelTarget} / {@code router.codelInterval} config properties,
      * so reading those back reported a value that never moved after an apply.
@@ -899,11 +899,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.72+
      */
     private static volatile int codelTargetMs = -1;
-    /** Cached CoDel interval in ms, -1 until first set. */
+    /** <p>Cached CoDel interval in ms, -1 until first set. */
     private static volatile int codelIntervalMs = -1;
 
     /**
-     * The value a param last applied, or the config-or-default reading when nothing
+     * <p>The value a param last applied, or the config-or-default reading when nothing
      * has been applied yet.
      *
      * <p>Some params push a value into a component that offers no reading back - the
@@ -923,7 +923,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Records the tuned dispatch age. The startup tunables, the auto-tuner's apply
+     * <p>Records the tuned dispatch age. The startup tunables, the auto-tuner's apply
      * and the console override all write it here, so the verify and the transport's
      * GetBidsJob read one value.
      *
@@ -934,11 +934,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         maxDispatchAgeMs = value;
     }
 
-    /** Priority for I/O handler threads — boosted under load, reduced when idle. */
+    /** <p>Priority for I/O handler threads — boosted under load, reduced when idle. */
     private static volatile int handlerThreadPriority = Thread.NORM_PRIORITY;
 
     /**
-     * Records the tuned I/O handler thread priority, so the verify and
+     * <p>Records the tuned I/O handler thread priority, so the verify and
      * {@link #getHandlerThreadPriority()} read one value.
      *
      * @param priority the thread priority to apply, in {@link Thread} scale
@@ -949,27 +949,27 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Per-pool test budget for client tunnels — high enough to never throttle.
+     * <p>Per-pool test budget for client tunnels — high enough to never throttle.
      * Global caps (maxQueuedTests, hardLimit) protect the job queue instead.
      */
 
     private static volatile int testClientBudget = 256;
 
     /**
-     * Retest delay backoff multiplier (percent, 100 = 1x).
+     * <p>Retest delay backoff multiplier (percent, 100 = 1x).
      * Increases under job queue pressure to free test capacity for UNTESTED tunnels.
      * Range 100 (no backoff) to 800 (8x).
      */
     private static volatile int testRetestBackoff = 100;
 
     /**
-     * Extra tunnels to build beyond target per pool when build failure rate is high.
+     * <p>Extra tunnels to build beyond target per pool when build failure rate is high.
      * Computed from build success rate. Range 0-10.
      */
     private static volatile int buildFailureBuffer = 0;
 
     /**
-     * Minimum INITIAL_RTO target (ms) in the Tuner's {@code computeTarget(double)}.
+     * <p>Minimum INITIAL_RTO target (ms) in the Tuner's {@code computeTarget(double)}.
      * Prevents the Tuner from setting RTO too low, which causes
      * spurious retransmits and wasted bandwidth.
      * Default 6000ms — accommodates typical I2P RTT up to ~3s without
@@ -980,14 +980,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private static volatile int initialRtoFloor = 6000;
 
     /**
-     * The handler thread priority.
+     * <p>The handler thread priority.
      * @return the target priority for I/O handler threads
      * @since 0.9.70+
      */
     public static int getHandlerThreadPriority() { return handlerThreadPriority; }
 
     /**
-     * Adjust the current thread's priority to the target handler priority.
+     * <p>Adjust the current thread's priority to the target handler priority.
      * Call this from handler thread main loops — lightweight volatile read.
      * Critical threads (watchdog, event pumper, job queue) should NOT call this.
      *
@@ -1003,37 +1003,37 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The max dispatch age in ms.
+     * <p>The max dispatch age in ms.
      * @return the age, in ms
      * @since 0.9.70+
      */
     public static int getMaxDispatchAgeMs() { return maxDispatchAgeMs; }
 
     /**
-     * The I2CP internal queue size.
+     * <p>The I2CP internal queue size.
      * @return the current I2CP internal queue size
      * @since 0.9.70+
      */
     public static int getInternalQueueSize() { return internalQueueSize; }
 
     /**
-     * The test client budget.
+     * <p>The test client budget.
      * @return tunnels tested concurrently per client pool (default 256)
      */
     public static int getTestClientBudget() { return testClientBudget; }
     /**
-     * The test retest backoff.
+     * <p>The test retest backoff.
      * @return retest delay multiplier as a percent, 100 = no backoff, up to 800
      */
     public static int getTestRetestBackoff() { return testRetestBackoff; }
     /**
-     * The build failure buffer.
+     * <p>The build failure buffer.
      * @return extra tunnels built beyond target per pool, 0-10
      */
     public static int getBuildFailureBuffer() { return buildFailureBuffer; }
 
     /**
-     * The I2CP internal queue size, clamped to a sane range (called by Tuner).
+     * <p>The I2CP internal queue size, clamped to a sane range (called by Tuner).
      *
      * @param size the queue size
      * @since 0.9.70+
@@ -1044,7 +1044,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The smallest queue size {@link #setInternalQueueSize} accepts.
+     * <p>The smallest queue size {@link #setInternalQueueSize} accepts.
      *
      * @return half the platform default, in messages
      * @since 0.9.72+
@@ -1054,7 +1054,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The largest queue size {@link #setInternalQueueSize} accepts.
+     * <p>The largest queue size {@link #setInternalQueueSize} accepts.
      *
      * @return four times the platform default, in messages
      * @since 0.9.72+
@@ -1063,40 +1063,40 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return (SystemVersion.isSlow() ? 256 : 512) * 4;
     }
 
-    /** Subsystem labels for grouping in the UI. */
+    /** <p>Subsystem labels for grouping in the UI. */
     public static final String SUB_TRANSPORT = "Transport";
-    /** Tunnel subsystem identifier. */
+    /** <p>Tunnel subsystem identifier. */
     public static final String SUB_TUNNEL = "Tunnel";
-    /** Streaming subsystem identifier. */
+    /** <p>Streaming subsystem identifier. */
     public static final String SUB_STREAMING = "Streaming";
-    /** I2CP subsystem identifier. */
+    /** <p>I2CP subsystem identifier. */
     public static final String SUB_I2CP = "I2CP";
-    /** Congestion subsystem identifier. */
+    /** <p>Congestion subsystem identifier. */
     public static final String SUB_CONGESTION = "Congestion";
-    /** Crypto subsystem identifier. */
+    /** <p>Crypto subsystem identifier. */
     public static final String SUB_CRYPTO = "Crypto";
-    /** Router subsystem identifier. */
+    /** <p>Router subsystem identifier. */
     public static final String SUB_ROUTER = "Router";
-    /** NetDB subsystem identifier. */
+    /** <p>NetDB subsystem identifier. */
     public static final String SUB_NETDB = "NetDB";
-    /** Peers subsystem identifier. */
+    /** <p>Peers subsystem identifier. */
     public static final String SUB_PEER = "Peers";
-    /** Transit subsystem identifier. */
+    /** <p>Transit subsystem identifier. */
     public static final String SUB_TRANSIT = "Transit";
 
-    /** Maximum heap available, in bytes. */
+    /** <p>Maximum heap available, in bytes. */
     private static final long MAX_MEMORY = SystemVersion.getMaxMemory();
-    /** CPU cores available. */
+    /** <p>CPU cores available. */
     private static final int CORES = SystemVersion.getCores();
-    /** True on a machine too slow for the default budgets. */
+    /** <p>True on a machine too slow for the default budgets. */
     private static final boolean IS_SLOW = SystemVersion.isSlow();
-    /** Memory scale factor, one per 256 MB of heap, at least 1. */
+    /** <p>Memory scale factor, one per 256 MB of heap, at least 1. */
     private static final int MEM_FACTOR = Math.max(1, (int)(MAX_MEMORY / (256L * 1024 * 1024)));
-    /** Core count for scaling, at least 1. */
+    /** <p>Core count for scaling, at least 1. */
     private static final int CORE_FACTOR = Math.max(1, CORES);
 
     /**
-     * Memory-derived ceiling for per-peer initial concurrent messages:
+     * <p>Memory-derived ceiling for per-peer initial concurrent messages:
      * ~1 message per 8MB of max heap, clamped to a sane band. Mirrors the
      * scaling used by {@link MaxConcurrentMessagesParam} so the initial value
      * can never exceed what the JVM can reasonably hold.
@@ -1109,7 +1109,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The ceiling the tuner may propose for udp.peer.initConcurrentMsgs.
+     * <p>The ceiling the tuner may propose for udp.peer.initConcurrentMsgs.
      *
      * <p>Capped by what {@link net.i2p.router.transport.udp.PeerState#setInitConcurrentMsgs}
      * itself accepts: a target above that is rewritten back to the current value and
@@ -1123,7 +1123,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The floor the tuner may propose for {@code MAX_RI_LOOKUP_TIME}.
+     * <p>The floor the tuner may propose for {@code MAX_RI_LOOKUP_TIME}.
      *
      * <p>{@link IterativeSearchJob#setMaxRouterInfoLookupTime} floors its argument at
      * 5s. The parameter declared 3s as its minimum, so every target in 3000-4999 was
@@ -1138,7 +1138,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The ceiling the tuner may propose for {@code MAX_LS_LOOKUP_TIME}.
+     * <p>The ceiling the tuner may propose for {@code MAX_LS_LOOKUP_TIME}.
      *
      * <p>{@link IterativeSearchJob#setMaxLeaseSetLookupTime} clamps to the total
      * search-time cap, which the operator controls through
@@ -1153,7 +1153,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return (int) IterativeSearchJob.getMaxSearchTime();
     }
     /**
-     * Memory-derived ceiling for the I2PTunnel client worker pool and its admission
+     * <p>Memory-derived ceiling for the I2PTunnel client worker pool and its admission
      * gate. A thread-per-connection {@link java.util.concurrent.SynchronousQueue} pool
      * holds one OS thread (JVM stack + framing) per admitted connection, so the pool
      * (and the gate that floors it) must never be allowed past a thread count the max
@@ -1168,7 +1168,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return Math.max(256, Math.min(16384, (int) (SystemVersion.getMaxMemory() / (2 * 1024 * 1024))));
     }
     /**
-     * Ceiling for one server tunnel's private handler pool, given the summed
+     * <p>Ceiling for one server tunnel's private handler pool, given the summed
      * handler-thread budget every server tunnel shares.
      * <p>The per-tunnel ceiling and the summed budget used to be derived the same
      * way, both from {@link #memoryDerivedClientThreadMax()}, so on a 4 GiB heap
@@ -1192,15 +1192,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int cap = pools > 1 ? budget / pools : budget;
         return Math.max(min, Math.min(hardMax, cap));
     }
-    /** ML-KEM precalc min/max — each pair ~3.5KB, scale with cores and memory. */
+    /** <p>ML-KEM precalc min/max — each pair ~3.5KB, scale with cores and memory. */
     private static final int MLKEM_FACTOR = Math.max(MEM_FACTOR, CORE_FACTOR);
-    /** Smallest ML-KEM precomputation pool allowed. */
+    /** <p>Smallest ML-KEM precomputation pool allowed. */
     private static final int MLKEM_PRECALC_MIN = Math.max(512, 8 * MLKEM_FACTOR);
-    /** Largest ML-KEM precomputation pool allowed. */
+    /** <p>Largest ML-KEM precomputation pool allowed. */
     private static final int MLKEM_PRECALC_MAX = Math.max(16384, 64 * MLKEM_FACTOR);
 
     /**
-     * The ceiling the tuner may propose for crypto.mlkem.precalcMin.
+     * <p>The ceiling the tuner may propose for crypto.mlkem.precalcMin.
      *
      * <p>The factory caps the pool at its byte budget rather than at its hard cap, so
      * a floor above that is rewritten back on the way in and the param looks stuck.
@@ -1211,19 +1211,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static int mlkemPreCalcMax() {
         return Math.min(MLKEM_PRECALC_MAX, net.i2p.router.crypto.pqc.MLKEMKeyFactory.getByteCap());
     }
-    /** X25519/EDH precalc — each pair ~64 bytes, scale with cores and memory. */
+    /** <p>X25519/EDH precalc — each pair ~64 bytes, scale with cores and memory. */
     private static final int XDH_FACTOR = Math.max(MEM_FACTOR, CORE_FACTOR);
-    /** Smallest X25519 precomputation pool allowed. */
+    /** <p>Smallest X25519 precomputation pool allowed. */
     private static final int XDH_PRECALC_MIN = Math.max(256, 128 * XDH_FACTOR);
-    /** Largest X25519 precomputation pool allowed. */
+    /** <p>Largest X25519 precomputation pool allowed. */
     private static final int XDH_PRECALC_MAX = Math.max(32768, 2048 * XDH_FACTOR);
-    /** Smallest EDH precomputation pool allowed. */
+    /** <p>Smallest EDH precomputation pool allowed. */
     private static final int EDH_PRECALC_MIN = Math.max(128, 64 * XDH_FACTOR);
-    /** Largest EDH precomputation pool allowed. */
+    /** <p>Largest EDH precomputation pool allowed. */
     private static final int EDH_PRECALC_MAX = Math.max(16384, 1024 * XDH_FACTOR);
 
     /**
-     * Compute a system-scaled value: base * factor, bounded by min and max.
+     * <p>Compute a system-scaled value: base * factor, bounded by min and max.
      * Factor is max(memFactor, coreFactor), halved for slow systems.
      *
      * @param base unscaled value for the detected hardware
@@ -1238,7 +1238,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Returns current heap memory pressure as a ratio from 0.0 (no pressure)
+     * <p>Returns current heap memory pressure as a ratio from 0.0 (no pressure)
      * to 1.0 (heap full). Used to scale cache sizes and buffer pools.
      * <p>Public because it is the router-wide reading for this signal, and
      * tunables outside this class size themselves against it too.
@@ -1255,7 +1255,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Manages the autotune.config file — separate from {@code router.config}.
+     * <p>Manages the autotune.config file — separate from {@code router.config}.
      * <p>Stores tuner metadata (value, default, min, max, step) for each
      * param, and is the only file the tuner persists to. Each param's
      * {@code applyValue()} sets the runtime value in the live subsystem
@@ -1273,23 +1273,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.70+
      */
     public static class AutotuneConfig {
-        /** File the tuned values are saved to. */
+        /** <p>File the tuned values are saved to. */
         private static final String FILENAME = "autotune.config";
-        /** Shortest time between saves of the tuned values. */
+        /** <p>Shortest time between saves of the tuned values. */
         private static final long SAVE_INTERVAL_MS = 5 * 60 * 1000L;
-        /** The autotune.config file. */
+        /** <p>The autotune.config file. */
         private final File _file;
-        /** The tuned values read from or written to the file. */
+        /** <p>The tuned values read from or written to the file. */
         private final Properties _props;
-        /** Logger for this class. */
+        /** <p>Logger for this class. */
         private final Log _log;
-        /** True since a tuned value changed without a save. */
+        /** <p>True since a tuned value changed without a save. */
         private volatile boolean _dirty;
-        /** Time of the last save of the tuned values. */
+        /** <p>Time of the last save of the tuned values. */
         private volatile long _lastSaveMs;
 
         /**
-         * Load the autotune config for the given context.
+         * <p>Load the autotune config for the given context.
          *
          * @param ctx the router context
          */
@@ -1300,7 +1300,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             load();
         }
 
-        /** Reads the saved tuned values from the file. */
+        /** <p>Reads the saved tuned values from the file. */
         private void load() {
             if (!_file.exists()) return;
             FileInputStream fis = null;
@@ -1314,7 +1314,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
         }
 
-        /** Write to disk only if dirty and ≥5min since last write. */
+        /** <p>Write to disk only if dirty and ≥5min since last write. */
         public void save() {
             if (!_dirty) return;
             long now = System.currentTimeMillis();
@@ -1322,13 +1322,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             write();
         }
 
-        /** Unconditional write — used on shutdown and form saves. */
+        /** <p>Unconditional write — used on shutdown and form saves. */
         public void forceSave() {
             if (!_dirty) return;
             write();
         }
 
-        /** Writes the tuned values to the file. */
+        /** <p>Writes the tuned values to the file. */
         private void write() {
             FileOutputStream fos = null;
             try {
@@ -1344,7 +1344,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Read a property value.
+         * <p>Read a property value.
          *
          * @param key property key
          * @return the stored value, or null if the key is unset
@@ -1354,7 +1354,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Read an integer property value.
+         * <p>Read an integer property value.
          *
          * @param key property key
          * @param defaultVal value to return when the key is unset or unparseable
@@ -1370,7 +1370,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Property to set in the tuner config.
+         * <p>Property to set in the tuner config.
          *
          * @param key the property key
          * @param value the property value
@@ -1381,7 +1381,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Property to drop from the tuner config, so a cleared manual override
+         * <p>Property to drop from the tuner config, so a cleared manual override
          * does not linger as a key the next restart reads back as a pin.
          *
          * @param key the property key to drop
@@ -1394,7 +1394,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Autotune config file.
+         * <p>Autotune config file.
          *
          * @return the backing file, which need not exist until the first save
          */
@@ -1402,7 +1402,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The tuner with all tunable parameters.
+     * <p>The tuner with all tunable parameters.
      *
      * @param ctx the router context
      */
@@ -1662,7 +1662,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Apply the configured values at startup, clamped to the tunable ranges
+     * <p>Apply the configured values at startup, clamped to the tunable ranges
      * enforced by MaxDispatchAgeParam / HandlerThreadPriorityParam. These
      * fields feed {@link #adjustHandlerPriority()} and GetBidsJob before the tunable
      * machinery takes over; an out-of-range priority would make setPriority()
@@ -1683,7 +1683,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Remove old tuner.* properties from {@code router.config} that were written there
+     * <p>Remove old tuner.* properties from {@code router.config} that were written there
      * before autotune.config was introduced. Only purges keys we know about
      * ({@code tuner.PARAM.value}/default/min/max/step), leaves user-configured props alone.
      *
@@ -1707,7 +1707,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         ctx.router().saveConfig(markerKey, "true");
     }
 
-    /** Expire entries and reschedule the next check. */
+    /** <p>Expire entries and reschedule the next check. */
     public void timeReached() {
         schedule(5*1000L);
         long now = _context.clock().now();
@@ -1718,7 +1718,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Fast 5s cycle: transport worker thread pools react to CPU saturation.
+     * <p>Fast 5s cycle: transport worker thread pools react to CPU saturation.
      *
      * @param now current time in ms, compared with the last fast cycle
      */
@@ -1742,7 +1742,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Slow 15s cycle: system health, param updates, crypto pools and derived values.
+     * <p>Slow 15s cycle: system health, param updates, crypto pools and derived values.
      *
      * @param now current time in ms, compared with the last slow cycle
      */
@@ -1776,7 +1776,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Update all non-fast params on the 15s cycle.
+     * <p>Update all non-fast params on the 15s cycle.
      *
      * @param health the system health snapshot computed for this cycle and handed
      *               to each param
@@ -1800,7 +1800,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Give every parameter named in {@link #ORDER_INVARIANTS} the paired members
+     * <p>Give every parameter named in {@link #ORDER_INVARIANTS} the paired members
      * it must stay ordered against, so {@code clampTarget()} cannot propose a
      * value that inverts the pair in the first place.
      * <p>Without this the two members are hill-climbed independently and the
@@ -1826,7 +1826,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Reset the members of any ordering invariant the tuning has inverted.
+     * <p>Reset the members of any ordering invariant the tuning has inverted.
      * <p>Each parameter hill-climbs independently against its own stat, so a
      * pair like {@code minResendDelay} / {@code maxResendDelay} can end up with
      * the floor above the ceiling — both values legal for their own range, the
@@ -1878,7 +1878,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Read one parameter's current runtime value into the invariant snapshot.
+     * <p>Read one parameter's current runtime value into the invariant snapshot.
      * <p>A parameter whose subsystem is still starting up throws out of
      * {@code getRuntimeValue()}; leaving its key absent is what tells
      * {@link #findInversions} to skip the pairs it belongs to, rather than
@@ -1906,7 +1906,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Record that a param's tuning cycle threw.
+     * <p>Record that a param's tuning cycle threw.
      * <p>A throwing param is invisible: the cycle handler swallows it, the
      * param never updates, and nothing anywhere shows it as dead. That is how
      * {@code i2p.tunnel.build.requestTimeout} sat permanently inert — it threw
@@ -1941,21 +1941,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
     }
 
-    /** Params whose update failure has already been logged at least once. */
+    /** <p>Params whose update failure has already been logged at least once. */
     private final Set<String> _paramFailureLogged = new HashSet<>();
-    /** Last failure-log time per param name, for the rate limit. */
+    /** <p>Last failure-log time per param name, for the rate limit. */
     private final Map<String, Long> _lastParamFailureLog = new HashMap<>();
-    /** Minimum gap between repeated failure logs for the same param, ms. */
+    /** <p>Minimum gap between repeated failure logs for the same param, ms. */
     private static final long PARAM_FAILURE_LOG_INTERVAL_MS = 5L * 60 * 1000;
     /**
-     * Counts params that threw during a tuning cycle.
+     * <p>Counts params that threw during a tuning cycle.
      *
      * @see #noteParamUpdateFailure
      */
     static final String PARAM_UPDATE_FAILED_STAT = "tuner.paramUpdateFailed";
 
     /**
-     * Counts parameters sitting against one end of their range, per tuning
+     * <p>Counts parameters sitting against one end of their range, per tuning
      * cycle. A hill-climber that has reached a bound has stopped optimizing:
      * the bound, not the measurement, is what holds the value, and nothing else
      * in the Tuner says so.
@@ -1965,7 +1965,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final String PARAM_PINNED_STAT = "tuner.paramPinned";
 
     /**
-     * Cycles at one bound, within the last {@link #PINNED_WINDOW_CYCLES}, before a pin
+     * <p>Cycles at one bound, within the last {@link #PINNED_WINDOW_CYCLES}, before a pin
      * counts as settled rather than as a walk still in progress. Twenty of sixty-four
      * slow cycles is five pinned cycles out of every sixteen minutes - enough that a
      * value crossing its range under real load, which spends its cycles inside the
@@ -1978,7 +1978,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int PINNED_REPORT_CYCLES = 20;
 
     /**
-     * How many cycles a pin is judged over. A long holds one bit per cycle, so the
+     * <p>How many cycles a pin is judged over. A long holds one bit per cycle, so the
      * window is exact and costs two longs per parameter with no allocation, and at the
      * 15s slow cycle it covers sixteen minutes - long enough to outlast a tuning
      * change and short enough to report inside a console session.
@@ -1987,16 +1987,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static final int PINNED_WINDOW_CYCLES = Long.SIZE;
 
-    /** Minimum gap between the pinned-parameter tally rows. */
+    /** <p>Minimum gap between the pinned-parameter tally rows. */
     private static final long PINNED_REPORT_INTERVAL_MS = 30L * 60 * 1000;
 
-    /** When the pinned-parameter tally was last written. */
+    /** <p>When the pinned-parameter tally was last written. */
     private long _lastPinnedReportMs;
-    /** The count the last tally row carried, -1 before the first row. */
+    /** <p>The count the last tally row carried, -1 before the first row. */
     private int _lastPinnedCount = -1;
 
     /**
-     * Counts parameters whose signal has never produced a number, per tuning
+     * <p>Counts parameters whose signal has never produced a number, per tuning
      * cycle. A parameter tuned on a stat that does not exist, or that exists and
      * records nothing, is not adapting to anything: the cycle reads NaN, returns,
      * and the value stays wherever it started with nothing in the Tuner saying
@@ -2008,7 +2008,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final String PARAM_BLIND_STAT = "tuner.paramBlind";
 
     /**
-     * Counts steps the Tuner has taken on a stat window it had already acted on.
+     * <p>Counts steps the Tuner has taken on a stat window it had already acted on.
      * The cycle is 15s and the shortest bucket a rule reads is a minute, so this
      * is the 4x amplification that drives a short range to its bound inside a
      * minute: the count is the measurement a pacing decision needs, and nothing
@@ -2019,7 +2019,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final String PARAM_WINDOW_REUSE_STAT = "tuner.paramWindowReuse";
 
     /**
-     * How long a parameter runs before a signal that has never fired is reported.
+     * <p>How long a parameter runs before a signal that has never fired is reported.
      * Every signal is read through a {@code RateStat} bucket, and the slowest rules
      * read the one-hour bucket, so a bucket that empty is what a freshly started
      * router looks like for the first hour no matter what the network is doing.
@@ -2031,27 +2031,27 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final long BLIND_GRACE_MS = 60L * 60 * 1000;
 
     /**
-     * Minimum gap between rows about the same set of blind parameters. A signal
+     * <p>Minimum gap between rows about the same set of blind parameters. A signal
      * that does not fire stays that way for the whole session, so the row is worth
      * writing once and then only often enough to confirm it is still true.
      */
     private static final long BLIND_REPORT_INTERVAL_MS = 6L * 60 * 60 * 1000;
 
-    /** How many blind parameters a row names before tallying the rest. */
+    /** <p>How many blind parameters a row names before tallying the rest. */
     private static final int BLIND_LIST_LIMIT = 8;
 
-    /** When the blind-parameter tally was last written. */
+    /** <p>When the blind-parameter tally was last written. */
     private long _lastBlindReportMs;
-    /** The count the last blind tally row carried, -1 before the first row. */
+    /** <p>The count the last blind tally row carried, -1 before the first row. */
     private int _lastBlindCount = -1;
 
-    /** Window-reuse steps counted up to the previous tuning cycle. */
+    /** <p>Window-reuse steps counted up to the previous tuning cycle. */
     private long _lastWindowReuseTotal;
-    /** Window-reuse steps counted up to the last pinned row. */
+    /** <p>Window-reuse steps counted up to the last pinned row. */
     private long _lastWindowReuseAtRow;
 
     /**
-     * Tally the parameters that have spent {@link #PINNED_REPORT_CYCLES} of the last
+     * <p>Tally the parameters that have spent {@link #PINNED_REPORT_CYCLES} of the last
      * {@link #PINNED_WINDOW_CYCLES} cycles against one end of their range, and write
      * one row about the set.
      *
@@ -2173,7 +2173,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pure decision: is the bound a parameter sits on the bound its untuned value
+     * <p>Pure decision: is the bound a parameter sits on the bound its untuned value
      * would sit on too?
      * <p>A pinned count is meant to find a ladder the band is stopping. A
      * parameter whose shipped default already lies on that same end of its band
@@ -2202,7 +2202,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pure decision: does this parameter's pin belong in the tally?
+     * <p>Pure decision: does this parameter's pin belong in the tally?
      * <p>Both conditions have to hold: enough of the window spent at one end that
      * the range, not a walk still in progress, is what holds the value, and an end
      * the shipped default would not sit on by itself.
@@ -2223,19 +2223,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Relative change a stat reading has to show, between the cycle before a move
+     * <p>Relative change a stat reading has to show, between the cycle before a move
      * and the cycle the move landed, to count as a reaction at all.
      */
     static final double STAT_MOVE_DEADBAND = 0.02;
 
     /**
-     * Consecutive moves that left the stat unmoved before the parameter's lever is
+     * <p>Consecutive moves that left the stat unmoved before the parameter's lever is
      * reported as disconnected from its signal.
      */
     static final int DEAD_LEVER_MOVES = 3;
 
     /**
-     * Pure decision: did a stat reading move between two tuning cycles?
+     * <p>Pure decision: did a stat reading move between two tuning cycles?
      * <p>The band is relative because the readings span six orders of magnitude -
      * a build rate near 50 and a handshake timeout near 5,000ms - and a fixed
      * epsilon would call one of them frozen. A reading that is missing is counted
@@ -2253,7 +2253,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pure decision: how many of a parameter's most recent moves left the stat it
+     * <p>Pure decision: how many of a parameter's most recent moves left the stat it
      * reads exactly where it was?
      * <p>A hill-climb inside a band has no way to tell a lever that helps from a
      * lever that does nothing. Both walk to an end of the band and stay there, and
@@ -2288,7 +2288,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Whether a tally row is due: the set has to have changed since the last row,
+     * <p>Whether a tally row is due: the set has to have changed since the last row,
      * or enough time has passed to say it is still the same set. Shared by the
      * pinned and the blind-signal tallies, whose sets both stay put for a whole
      * session once they form.
@@ -2310,7 +2310,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The pinned parameters by name, one DEBUG row, so a tally of 92 can be read
+     * <p>The pinned parameters by name, one DEBUG row, so a tally of 92 can be read
      * without opening autotune.config.
      * <p>Each name carries why the Tuner thinks it is pinned, because the reasons
      * get opposite fixes: a parameter that never read its signal needs the signal
@@ -2358,11 +2358,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return buf.toString();
     }
 
-    /** How many pinned parameters the DEBUG row names before tallying the rest. */
+    /** <p>How many pinned parameters the DEBUG row names before tallying the rest. */
     private static final int PINNED_LIST_LIMIT = 12;
 
     /**
-     * Pure decision: is the router up long enough for a signal that has never
+     * <p>Pure decision: is the router up long enough for a signal that has never
      * fired to count as dead rather than as a stat window still filling?
      *
      * @param uptimeMs how long this router has been running
@@ -2375,7 +2375,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Report the parameters whose signal has never produced a number, so a value
+     * <p>Report the parameters whose signal has never produced a number, so a value
      * that has not moved for an hour can be read as "the rule cannot see" instead
      * of "the network is calm".
      * <p>Two findings, kept apart because they get different fixes: a signal name
@@ -2448,7 +2448,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
 
-    /** Refresh XDH, EDH and MLKEM precomputation pool sizes. */
+    /** <p>Refresh XDH, EDH and MLKEM precomputation pool sizes. */
     private void refreshCryptoPoolSizes() {
         // Refresh XDH pool sizes based on current system conditions
         X25519KeyFactory xdh = X25519KeyFactory.getInstance();
@@ -2482,7 +2482,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Compute derived tuning values from subsystem scores and job queue stats.
+     * <p>Compute derived tuning values from subsystem scores and job queue stats.
      * Updates static volatile fields read by {@link TestJob} and TunnelPool.
      * Called once per tune cycle from {@link #timeReached}.
      */
@@ -2513,7 +2513,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Build success rate from hourly stats, as a fraction 0.0-1.0.
+     * <p>Build success rate from hourly stats, as a fraction 0.0-1.0.
      * <p>{@code tunnel.buildSuccessRate} is emitted as a percentage -
      * {@code BuildExecutor} records {@code (successes * 100) / count} - and this
      * averages the success, failure and timeout markers and divides out the
@@ -2534,7 +2534,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Build success, as a fraction 0.0-1.0, below which builds are failing badly
+     * <p>Build success, as a fraction 0.0-1.0, below which builds are failing badly
      * enough to shrink a peer tier or a pool.
      *
      * @since 0.9.72+
@@ -2542,7 +2542,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double BUILD_SUCCESS_POOR = 0.4d;
 
     /**
-     * Build success at which enough tunnels still get built for a param to leave
+     * <p>Build success at which enough tunnels still get built for a param to leave
      * its build-path timings alone. Deliberately below
      * {@link #BUILD_SUCCESS_HEALTHY}: this is the bar for "not broken", the one a
      * first-hop cooldown or a stale-build threshold asks, not the one that
@@ -2560,7 +2560,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double BUILD_SUCCESS_USABLE = 0.5d;
 
     /**
-     * Build success above which the network is healthy enough for a param to
+     * <p>Build success above which the network is healthy enough for a param to
      * grow a pool, a peer tier or a concurrency limit.
      *
      * @since 0.9.72+
@@ -2568,7 +2568,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double BUILD_SUCCESS_HEALTHY = 0.7d;
 
     /**
-     * Build success above which builds are going cleanly, the bar for shortening
+     * <p>Build success above which builds are going cleanly, the bar for shortening
      * a cooldown, a rebuild backoff or a pool spare buffer.
      *
      * @since 0.9.72+
@@ -2576,7 +2576,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double BUILD_SUCCESS_STRONG = 0.9d;
 
     /**
-     * Puts {@code tunnel.buildSuccessRate} on the fraction scale every threshold
+     * <p>Puts {@code tunnel.buildSuccessRate} on the fraction scale every threshold
      * in this file uses.
      * <p>The stat is emitted as a percentage - {@code BuildExecutor} records
      * {@code (successes * 100) / count} - and a param that reads it through
@@ -2595,7 +2595,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Are builds failing badly enough to shrink a peer tier or a pool?
+     * <p>Are builds failing badly enough to shrink a peer tier or a pool?
      *
      * @param buildSuccess build success as a fraction 0.0-1.0, NaN for no data
      * @return true below {@link #BUILD_SUCCESS_POOR}; false when there is no data
@@ -2606,7 +2606,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Are enough tunnels getting built for the build-path timings to be left
+     * <p>Are enough tunnels getting built for the build-path timings to be left
      * alone?
      *
      * @param buildSuccess build success as a fraction 0.0-1.0, NaN for no data
@@ -2619,7 +2619,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pure decision: where to move the concurrency restore threshold, the timeout
+     * <p>Pure decision: where to move the concurrency restore threshold, the timeout
      * rate below which the build ceiling climbs back and a dispatch pass drains its
      * queued builds instead of rationing them.
      * <p>Three rules, in order:
@@ -2665,7 +2665,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Are builds failing badly enough that a build-path timing should move? The
+     * <p>Are builds failing badly enough that a build-path timing should move? The
      * opposite of {@link #buildsUsable}, named so a caller does not have to
      * negate it and read no data as a finding.
      *
@@ -2679,7 +2679,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Is build success below the bar for growing anything?
+     * <p>Is build success below the bar for growing anything?
      *
      * @param buildSuccess build success as a fraction 0.0-1.0, NaN for no data
      * @return true below {@link #BUILD_SUCCESS_HEALTHY}; false when there is no
@@ -2691,7 +2691,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Is build success above the bar for growing a pool, a peer tier or a
+     * <p>Is build success above the bar for growing a pool, a peer tier or a
      * concurrency limit?
      *
      * @param buildSuccess build success as a fraction 0.0-1.0, NaN for no data
@@ -2704,7 +2704,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Is build success below the bar for shortening a cooldown or a backoff?
+     * <p>Is build success below the bar for shortening a cooldown or a backoff?
      *
      * @param buildSuccess build success as a fraction 0.0-1.0, NaN for no data
      * @return true below {@link #BUILD_SUCCESS_STRONG}; false when there is no
@@ -2716,7 +2716,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Are builds going cleanly enough to shorten a cooldown, a rebuild backoff or
+     * <p>Are builds going cleanly enough to shorten a cooldown, a rebuild backoff or
      * a pool spare buffer?
      *
      * @param buildSuccess build success as a fraction 0.0-1.0, NaN for no data
@@ -2729,7 +2729,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * May the build reply budget step down without dropping below the time a
+     * <p>May the build reply budget step down without dropping below the time a
      * build that did succeed demonstrably took?
      * <p>The budget is not only a deadline: {@code BuildExecutor} caps its
      * latency-derived adaptive deadline at this value plus
@@ -2754,7 +2754,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * How many times the average successful build the budget floor sits above it.
+     * <p>How many times the average successful build the budget floor sits above it.
      * <p>An average leaves half of the builds it describes on the wrong side of it,
      * and a build answered after the deadline is a tunnel thrown away: measured
      * here, {@code Handled reply in 11804ms} on an inbound client tunnel whose build
@@ -2767,7 +2767,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double BUILD_BUDGET_FLOOR_MULTIPLIER = 2.0;
 
     /**
-     * The lowest build reply budget the current measurements support.
+     * <p>The lowest build reply budget the current measurements support.
      * <p>{@link #mayLowerBuildBudget(int, int, double)} only stops the walk from
      * going under the <em>average</em> successful build, and an average is not a
      * bound: measured over 30 minutes the budget sat at its 5000 ms floor while
@@ -2840,7 +2840,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Share of the builds this router gave up on that the network answered anyway.
+     * <p>Share of the builds this router gave up on that the network answered anyway.
      * <p>A late answer is also an expired build - {@code tunnel.buildClientLate} is
      * written when a reply arrives after the build it belongs to has already expired -
      * so the denominator is the expired count, not the two added together.
@@ -2855,7 +2855,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Share of expired builds that came back answered, at which the late-answer term
+     * <p>Share of expired builds that came back answered, at which the late-answer term
      * of {@link #buildBudgetFloorMs} starts being worth holding slots for.
      * <p>An order of magnitude above the 0.74% measured over 8h45m. At 5% one expired
      * build in twenty is answered, which is a deadline cutting answers off; at
@@ -2868,7 +2868,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double LATE_ANSWER_SHARE_MIN = 0.05d;
 
     /**
-     * Is the tunnel build success rate good enough for a param to act on it?
+     * <p>Is the tunnel build success rate good enough for a param to act on it?
      * <p>No data counts as healthy rather than failing: a param that stopped
      * growing whenever the stats were empty would sit wherever startup left it,
      * and empty stats are the ordinary state of a router that has not built
@@ -2885,7 +2885,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * How many cycles in a row a move opposite to the last one has to be asked
+     * <p>How many cycles in a row a move opposite to the last one has to be asked
      * for before it is applied.
      *
      * <p>Two, because one cycle of a stat is noise: the Tuner runs every five
@@ -2900,7 +2900,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int REVERSAL_CONFIRM_CYCLES = 2;
 
     /**
-     * Decide whether this cycle's target may be applied, or whether the param
+     * <p>Decide whether this cycle's target may be applied, or whether the param
      * is held where it is because the move reverses the last one and has not
      * been asked for often enough to be believed.
      * <p>A move in the direction the param already moved, and a rollback toward
@@ -2932,7 +2932,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Job queue pressure score (0.0 = idle, 1.0 = severe).
+     * <p>Job queue pressure score (0.0 = idle, 1.0 = severe).
      * Combines jobLag, readyJobs, and droppedJobs into a single metric.
      * @return the job queue pressure
      */
@@ -2957,7 +2957,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * 60s rolling average of the named stat, or NaN if unavailable.
+     * <p>60s rolling average of the named stat, or NaN if unavailable.
      *
      * @param name the statManager rate name to read
      * @return 60s rolling average of a stat, or NaN if unavailable
@@ -2971,7 +2971,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Hourly rolling average of the named stat, or NaN if unavailable.
+     * <p>Hourly rolling average of the named stat, or NaN if unavailable.
      *
      * @param name the rate whose hourly average is wanted
      * @return hourly rolling average of a stat, or NaN if unavailable
@@ -2985,7 +2985,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Event count in the last 60s for the named stat, or NaN if unavailable.
+     * <p>Event count in the last 60s for the named stat, or NaN if unavailable.
      *
      * @param name the rate whose event count is wanted
      * @return event count in the last 60s for a stat, or NaN if unavailable
@@ -2998,14 +2998,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return rate.getLastEventCount();
     }
 
-    /** Flush on shutdown — unconditional write if dirty. */
+    /** <p>Flush on shutdown — unconditional write if dirty. */
     public void shutdown() {
         _autotune.forceSave();
         cancel();
     }
 
     /**
-     * Snapshots of all tunable params.
+     * <p>Snapshots of all tunable params.
      * @return list of param snapshots
      */
     public List<ParamSnapshot> getSnapshots() {
@@ -3017,7 +3017,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Latest system health score (0.0 = worst, 1.0 = perfect).
+     * <p>Latest system health score (0.0 = worst, 1.0 = perfect).
      * Returns NaN if health hasn't been computed yet.
      * @return the health score
      */
@@ -3025,29 +3025,29 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return _lastHealthScore;
     }
 
-    /** Overall health score from the last computation, NaN before the first. */
+    /** <p>Overall health score from the last computation, NaN before the first. */
     private volatile double _lastHealthScore = Double.NaN;
-    /** Per-subsystem scores from the last computation. */
+    /** <p>Per-subsystem scores from the last computation. */
     private volatile Map<String, double[]> _lastSubsystemScores = Collections.emptyMap();
 
     /**
-     * Per-subsystem health scores. Each entry: {score, ...detail values}.
+     * <p>Per-subsystem health scores. Each entry: {score, ...detail values}.
      * Score is 0.0-1.0. Updated once per tuning cycle alongside the overall health score.
      *
      * @since 0.9.70+
      */
     public static class SubsystemScore {
-        /** Subsystem identifier. */
+        /** <p>Subsystem identifier. */
         public final String name;
-        /** Human-readable label. */
+        /** <p>Human-readable label. */
         public final String label;
-        /** Health score 0.0-1.0. */
+        /** <p>Health score 0.0-1.0. */
         public double score;
-        /** Detailed metric labels. */
+        /** <p>Detailed metric labels. */
         public final String[] details;
 
         /**
-         * A snapshot of one subsystem's health for display.
+         * <p>A snapshot of one subsystem's health for display.
          *
          * @param name subsystem key from {@link #SUB_ROUTER} and its siblings
          * @param label human-readable subsystem label
@@ -3063,7 +3063,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Per-subsystem health scores computed during the last tuning cycle.
+     * <p>Per-subsystem health scores computed during the last tuning cycle.
      * Returns a list of SubsystemScore sorted by the SUBSYSTEM_ORDER used on the tuning page.
      * @return list of subsystem scores
      * @since 0.9.70+
@@ -3100,7 +3100,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Shared AutotuneConfig instance.
+     * <p>Shared AutotuneConfig instance.
      * Form handlers should use this (not new AutotuneConfig()) so writes
      * go to the same in-memory instance the Tuner reads from.
      * @return the autotune config
@@ -3111,7 +3111,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunable param by name.
+     * <p>Tunable param by name.
      * @param name the param name
      * @return the param or null
      */
@@ -3124,7 +3124,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * An override value for a param.
+     * <p>An override value for a param.
      * @param name the param name
      * @param value the override value
      */
@@ -3134,7 +3134,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             p.setOverride(value);
     }
 
-    /** Restore all params to factory defaults (code-level, not persisted). */
+    /** <p>Restore all params to factory defaults (code-level, not persisted). */
     public void restoreDefaults() {
         for (TunableParam param : _params) {
             if (param instanceof BaseParam) {
@@ -3185,124 +3185,124 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * A tunable parameter with name, description, bounds, and default value.
+     * <p>A tunable parameter with name, description, bounds, and default value.
      */
     public interface TunableParam {
         /**
-         * The unique name of this parameter.
+         * <p>The unique name of this parameter.
          * @return the name, as used in the config
          */
         String getName();
         /**
-         * The param description.
+         * <p>The param description.
          * @return one-line human-readable explanation of the param
          */
         String getDescription();
         /**
-         * The subsystem name.
+         * <p>The subsystem name.
          * @return name of the subsystem this param belongs to
          */
         String getSubsystem();
         /**
-         * The current value.
+         * <p>The current value.
          * @return the value in effect now
          */
         int getCurrentValue();
         /**
-         * The minimum value.
+         * <p>The minimum value.
          * @return the lowest value the tuner will apply
          */
         int getMin();
         /**
-         * The maximum value.
+         * <p>The maximum value.
          * @return the highest value the tuner will apply
          */
         int getMax();
         /**
-         * The step size.
+         * <p>The step size.
          * @return the increment used when adjusting this param
          */
         int getStep();
         /**
-         * Whether auto-tuning is enabled.
+         * <p>Whether auto-tuning is enabled.
          * @return true if auto-tuning is enabled
          */
         boolean isAutoTuning();
-        /** Update the runtime value. */
+        /** <p>Update the runtime value. */
         void update();
         /**
-         * An override value.
+         * <p>An override value.
          * @param value the override value
          */
         void setOverride(int value);
         /**
-         * Snapshot of this param.
+         * <p>Snapshot of this param.
          * @return the snapshot for display
          */
         ParamSnapshot snapshot();
         /**
-         * Sparkline value history.
+         * <p>Sparkline value history.
          * @return recent value history for sparkline (newest last)
          */
         int[] getValueHistory();
         /**
-         * Sparkline stat history.
+         * <p>Sparkline stat history.
          * @return recent observed stat history for sparkline (newest last)
          */
         double[] getStatHistory();
     }
 
     /**
-     * Snapshot of a subsystem's tunable parameter values at a point in time.
+     * <p>Snapshot of a subsystem's tunable parameter values at a point in time.
      */
     public static class ParamSnapshot {
-        /** Subsystem identifier. */
+        /** <p>Subsystem identifier. */
         public final String name;
-        /** Human-readable description. */
+        /** <p>Human-readable description. */
         public final String description;
-        /** Subsystem identifier. */
+        /** <p>Subsystem identifier. */
         public final String subsystem;
         /**
-         * Current value.
+         * <p>Current value.
          */
         public final int currentValue;
         /**
-         * Default value.
+         * <p>Default value.
          */
         public final int defaultValue;
         /**
-         * Lowest value this param may be tuned to.
+         * <p>Lowest value this param may be tuned to.
          */
         public final int min;
         /**
-         * Highest value this param may be tuned to.
+         * <p>Highest value this param may be tuned to.
          */
         public final int max;
-        /** Adjustment step size. */
+        /** <p>Adjustment step size. */
         public final int step;
         /**
-         * Auto-tuning enabled.
+         * <p>Auto-tuning enabled.
          */
         public final boolean autoTuning;
         /**
-         * Observed stat key.
+         * <p>Observed stat key.
          */
         public final String observedStat;
         /**
-         * Observed stat value.
+         * <p>Observed stat value.
          */
         public final double observedStatValue;
         /**
-         * Value history.
+         * <p>Value history.
          */
         public final int[] valueHistory;
         /**
-         * Stat history.
+         * <p>Stat history.
          */
         public final double[] statHistory;
 
         /**
-         * A tunable parameter with the given name, description and subsystem.
+         * <p>A tunable parameter with the given name, description and subsystem.
          *
          * @param name the param name
          * @param description the param description
@@ -3339,13 +3339,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Property prefix for tuner ranges.
+     * <p>Property prefix for tuner ranges.
      * Format: tuner.{paramName}.min, tuner.{paramName}.max, tuner.{paramName}.step.
      */
     static final String PROP_PREFIX = "tuner.";
 
     /**
-     * Base class for tunable params with history tracking and auto-revert.
+     * <p>Base class for tunable params with history tracking and auto-revert.
      * <p>Each param wraps a single router configuration value. The tuning
      * loop reads an observed stat, computes a target, and applies it:
      * <pre>
@@ -3367,30 +3367,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.70+
      */
     abstract static class BaseParam implements TunableParam {
-        /** Shared instance — set once in Tuner constructor, used by all BaseParams. */
+        /** <p>Shared instance — set once in Tuner constructor, used by all BaseParams. */
         static volatile AutotuneConfig sharedAutotune;
-        /** Internal config property key (e.g. "{@code i2p.tunnel.socketConnectTimeout}"). */
+        /** <p>Internal config property key (e.g. "{@code i2p.tunnel.socketConnectTimeout}"). */
         protected final String _name;
-        /** Human-readable label for display in the Tuner UI. */
+        /** <p>Human-readable label for display in the Tuner UI. */
         protected final String _description;
-        /** Subsystem identifier this parameter belongs to. */
+        /** <p>Subsystem identifier this parameter belongs to. */
         protected final String _subsystem;
-        /** Config key prefix for property lookups. */
+        /** <p>Config key prefix for property lookups. */
         protected final String _propPrefix;
         /**
-         * Autotune.config keys for this param's range and persisted state.
+         * <p>Autotune.config keys for this param's range and persisted state.
          * Built once because the name is final while the range refresh runs
          * every cycle.
          *
          * @since 0.9.71+
          */
         private final String _keyMin;
-        /** Config key the tuned maximum is stored under. */
+        /** <p>Config key the tuned maximum is stored under. */
         private final String _keyMax;
-        /** Config key the tuned step is stored under. */
+        /** <p>Config key the tuned step is stored under. */
         private final String _keyStep;
         /**
-         * Config key recording the code range the stored min/max/step were
+         * <p>Config key recording the code range the stored min/max/step were
          * written under.
          * <p>A range change in code is otherwise invisible to a running router:
          * {@code netdb.searchLimit} went from 8-24 to 16-40, and every router
@@ -3403,10 +3403,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         private final String _keyRange;
-        /** Config key the tuned value is stored under. */
+        /** <p>Config key the tuned value is stored under. */
         private final String _keyValue;
         /**
-         * Config key a manual override is stored under, on its own. The shared
+         * <p>Config key a manual override is stored under, on its own. The shared
          * {@code .value} key carries whatever auto-tuning last wrote as well, so
          * it cannot tell a value the operator pinned from one the tuner settled
          * on - and the params that refuse to restore a peer-driven value at boot
@@ -3415,53 +3415,47 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         private final String _keyOverride;
-        /** Config key the original default is remembered under. */
+        /** <p>Config key the original default is remembered under. */
         private final String _keyDefault;
-        /** Default minimum value from code or config. */
+        /** <p>Default minimum value from code or config. */
         protected final int _defaultMin;
-        /** Default maximum value from code or config. */
+        /** <p>Default maximum value from code or config. */
         protected final int _defaultMax;
-        /** Default step/increment size for adjustments. */
+        /** <p>Default step/increment size for adjustments. */
         protected final int _defaultStep;
-        /** Current minimum value (may differ from default after tuning). */
+        /** <p>Current minimum value (may differ from default after tuning). */
         protected int _min;
-        /** Current maximum value (may differ from default after tuning). */
+        /** <p>Current maximum value (may differ from default after tuning). */
         protected int _max;
-        /** Effective ceiling = min(_max, memory-derived bound); never exceeds _max. */
+        /** <p>Effective ceiling = min(_max, memory-derived bound); never exceeds _max. */
         protected int _effMax;
-        /** Current step/increment size (may differ from default). */
+        /** <p>Current step/increment size (may differ from default). */
         protected int _step;
-        /** Router stat name for observed value feedback. */
+        /** <p>Router stat name for observed value feedback. */
         protected final String _statName;
-        /** Factory default: value before any tuning. Persisted on first run for auto-revert. */
+        /** <p>Factory default: value before any tuning. Persisted on first run for auto-revert. */
         protected int _defaultValue;
-        /** Code-level default captured at construction time. Used by {@link #restoreDefaults()}. */
+        /** <p>Code-level default captured at construction time. Used by {@link #restoreDefaults()}. */
         protected final int _factoryDefault;
-        /** Last known value (from persistence or runtime default). Used as tuning baseline. */
+        /** <p>Last known value (from persistence or runtime default). Used as tuning baseline. */
         protected final int _initialValue;
-        /** True until first {@link #update()} call — applies persisted value from autotune.config. */
+        /** <p>True until first {@link #update()} call — applies persisted value from autotune.config. */
         protected boolean _firstTick = true;
         /**
-         * True once a stale persisted default has been reported, so the
+         * <p>True once a stale persisted default has been reported, so the
          * permanent condition is logged at DEBUG exactly once per param
          * instead of on every tuning cycle.
          * @since 0.9.71+
          */
         private boolean _staleDefaultLogged;
-        /** User-set override value, or -1 when there is none. */
+        /** <p>User-set override value, or -1 when there is none. */
         protected volatile int _override;
-        /** Whether autotuning is active for this parameter. */
+        /** <p>Whether autotuning is active for this parameter. */
         protected volatile boolean _autoTuning;
-        /** Health score and subsystem for autotune decisions. */
+        /** <p>Health score and subsystem for autotune decisions. */
         protected SystemHealth _health;
         /**
-         * Whether this param reacts to CPU saturation and idle-drain even when
-         * its observed stat is quiet (no events in the window).  Transport
-         * worker thread pools must shed parked threads and grow on CPU signals
-         * without waiting for latency events.
-         */
-        /**
-         * The target most recently applied, or 0 when the last take effect. Used to
+         * <p>The target most recently applied, or 0 when the last take effect. Used to
          * tell a param that is genuinely moving from one that is stuck retrying the
          * same value.
          *
@@ -3470,7 +3464,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private int _lastAppliedTarget;
 
         /**
-         * Whether an ineffective apply has already been reported for this param, so
+         * <p>Whether an ineffective apply has already been reported for this param, so
          * it is logged once instead of on every tuning cycle.
          *
          * @since 0.9.71+
@@ -3478,7 +3472,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private boolean _noEffectReported;
 
         /**
-         * Direction of the last move this param applied: 1 up, -1 down, 0 when it
+         * <p>Direction of the last move this param applied: 1 up, -1 down, 0 when it
          * has not moved, or moved back to the value it started the cycle on.
          * Together with {@link #_reversalCycles} it is what makes a reversal have
          * to be asked for more than once.
@@ -3488,7 +3482,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private int _lastMoveDir;
 
         /**
-         * How many cycles in a row this param has been asked to move the opposite
+         * <p>How many cycles in a row this param has been asked to move the opposite
          * way from its last move, and has been held at instead. Reset on a
          * converged cycle, on an applied move, and whenever the ask matches the
          * direction it last moved.
@@ -3498,7 +3492,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private int _reversalCycles;
 
         /**
-         * The stat window this parameter last acted on, as that window's close
+         * <p>The stat window this parameter last acted on, as that window's close
          * time. {@code NaN} until the first move.
          *
          * @since 0.9.72+
@@ -3506,30 +3500,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private double _lastMoveStamp = Double.NaN;
 
         /**
-         * How many steps this parameter has taken on a stat window it had already
+         * <p>How many steps this parameter has taken on a stat window it had already
          * acted on.
          *
          * @since 0.9.72+
          */
         private int _windowReuse;
 
-        /** Whether this param's value is being driven by CPU load rather than its own stat. */
+        /**
+         * <p>Whether this param reacts to CPU saturation and idle-drain even when
+         * its observed stat is quiet (no events in the window). Transport worker
+         * thread pools must shed parked threads and grow on CPU signals without
+         * waiting for latency events.
+         */
         protected boolean _cpuDriven;
-        /** Rolling window of recent tunable values for trend analysis. */
+        /** <p>Rolling window of recent tunable values for trend analysis. */
         protected final int[] _valueHistory;
-        /** Rolling window of recent stat values for trend analysis. */
+        /** <p>Rolling window of recent stat values for trend analysis. */
         protected final double[] _statHistory;
-        /** Number of valid entries in _valueHistory / _statHistory. */
+        /** <p>Number of valid entries in _valueHistory / _statHistory. */
         protected int _historyCount;
-        /** Class logger. */
+        /** <p>Class logger. */
         protected final Log _log;
-        /** Router context. */
+        /** <p>Router context. */
         protected final RouterContext _ctx;
-        /** Autotune profile for this tunable parameter. */
+        /** <p>Autotune profile for this tunable parameter. */
         protected final AutotuneConfig _autotune;
 
 /**
- * A tunable parameter with the given name, description and subsystem.
+ * <p>A tunable parameter with the given name, description and subsystem.
  *
  * @param name internal property key (e.g. "{@code i2p.tunnel.socketConnectTimeout}")
  * @param description human-readable label shown in Tuner UI (e.g. "Socket connect timeout (ms)")
@@ -3548,7 +3547,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * A tunable parameter with the given name, description and subsystem.
+         * <p>A tunable parameter with the given name, description and subsystem.
          *
          * @param name internal property key
          * @param description human-readable label shown in Tuner UI
@@ -3568,7 +3567,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * A tunable parameter with the given name, description and subsystem.
+         * <p>A tunable parameter with the given name, description and subsystem.
          * <p>The {@code defaultValue} is the code-level default for this
          * parameter. It is captured as {@link #_factoryDefault} and used
          * as the authoritative source of truth for auto-revert decisions,
@@ -3725,50 +3724,50 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Param name.
+         * <p>Param name.
          * @return the internal property key this param is registered under,
          *         which also forms the prefix of its min, max, step, value, and
          *         default properties
          */
         public String getName() { return _name; }
         /**
-         * Param description.
+         * <p>Param description.
          * @return the label the tuning page renders for this param
          */
         public String getDescription() { return _description; }
         /**
-         * Subsystem name.
+         * <p>Subsystem name.
          * @return the {@code SUB_*} group this param is scored under
          */
         public String getSubsystem() { return _subsystem; }
         /**
-         * Minimum value.
+         * <p>Minimum value.
          * @return the live lower bound, after autotune.config overrides
          */
         public int getMin() { return _min; }
         /**
-         * Maximum value.
+         * <p>Maximum value.
          * @return the live upper bound, after autotune.config overrides
          */
         public int getMax() { return _max; }
         /**
-         * Step size.
+         * <p>Step size.
          * @return the live increment, after autotune.config overrides
          */
         public int getStep() { return _step; }
         /**
-         * Default value.
+         * <p>Default value.
          * @return the value before any tuning
          */
         public int getDefaultValue() { return _defaultValue; }
         /**
-         * Whether auto-tuning is enabled.
+         * <p>Whether auto-tuning is enabled.
          * @return true if auto-tuning is enabled
          */
         public boolean isAutoTuning() { return _autoTuning; }
 
         /**
-         * Current share bandwidth in bytes per second.
+         * <p>Current share bandwidth in bytes per second.
          * Useful for params whose ranges should scale with bandwidth.
          *
          * @param ctx router context supplying the configured share bandwidth
@@ -3780,7 +3779,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Effective default min — override for bandwidth-scaled params.
+         * <p>Effective default min — override for bandwidth-scaled params.
          * Called by {@link #refreshRanges} instead of _defaultMin.
          *
          * @param ctx router context passed by refreshRanges, for bandwidth-scaled
@@ -3791,7 +3790,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int getDefaultMin(RouterContext ctx) { return _defaultMin; }
 
         /**
-         * Effective default max — override for bandwidth-scaled params.
+         * <p>Effective default max — override for bandwidth-scaled params.
          * Called by refreshRanges() instead of _defaultMax.
          *
          * @param ctx router context passed by refreshRanges, for bandwidth-scaled
@@ -3802,7 +3801,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int getDefaultMax(RouterContext ctx) { return _defaultMax; }
 
         /**
-         * Transit bandwidth threshold for "heavy" — 80% of configured share bandwidth.
+         * <p>Transit bandwidth threshold for "heavy" — 80% of configured share bandwidth.
          * Replaces the old hardcoded 50 KB/s which was far too low for any real router.
          * @param ctx router context supplying the configured share bandwidth
          * @return the heavy transit threshold
@@ -3813,7 +3812,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Transit bandwidth threshold for "sustained heavy" — 50% of configured share.
+         * <p>Transit bandwidth threshold for "sustained heavy" — 50% of configured share.
          * @param ctx router context supplying the configured share bandwidth
          * @return the sustained heavy transit threshold
          * @since 0.9.70+
@@ -3823,7 +3822,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Effective default step — override for bandwidth-scaled params.
+         * <p>Effective default step — override for bandwidth-scaled params.
          * Called by refreshRanges() instead of _defaultStep.
          *
          * @param ctx router context passed by refreshRanges, for bandwidth-scaled
@@ -3834,7 +3833,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int getDefaultStep(RouterContext ctx) { return _defaultStep; }
 
         /**
-         * The stamp stored beside a param's range: the code range those stored
+         * <p>The stamp stored beside a param's range: the code range those stored
          * min, max and step were written under.
          * <p>Kept as one string so a comparison is a comparison, and so the
          * stored value in autotune.config reads as the range it describes.
@@ -3850,7 +3849,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Re-read min/max/step from autotune.config — live update, no restart.
+         * <p>Re-read min/max/step from autotune.config — live update, no restart.
          * <p>Called once per tuning cycle before computeTarget(). Clamps
          * loaded ranges to constructor limits to prevent stale config
          * values from exceeding actual setter limits. Also clamps the
@@ -3920,7 +3919,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Re-read the default value from autotune.config for live updates.
+         * <p>Re-read the default value from autotune.config for live updates.
          * <p>Called once per tuning cycle. When a user saves a new default
          * via the console form, this method picks it up and uses it as the
          * auto-revert target. If the persisted default differs from the
@@ -3959,7 +3958,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Persist a tuned value to autotune.config.
+         * <p>Persist a tuned value to autotune.config.
          * <p>Writes are throttled: the value is marked dirty and flushed
          * to disk at most once per 5 minutes by {@link AutotuneConfig#save}.
          * This avoids excessive I/O from params that change every cycle.
@@ -3973,7 +3972,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * A manual override value. Disables auto-tuning until cleared.
+         * <p>A manual override value. Disables auto-tuning until cleared.
          * <p>Called from the console form handler when a user manually
          * sets a param value. Setting value &lt; 0 re-enables auto-tuning.
          * The override is applied immediately via {@link #applyValue} and
@@ -4006,26 +4005,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * The current system health score for this update cycle.
+         * <p>The current system health score for this update cycle.
          *
          * @param health health snapshot computed by the tuner
          */
         void setHealth(SystemHealth health) { _health = health; }
 
         /**
-         * Rolling window of recent tunable values.
+         * <p>Rolling window of recent tunable values.
          *
          * @return the values, oldest first
          */
         public int[] getValueHistory() { return _valueHistory; }
         /**
-         * Rolling window of recent stat values.
+         * <p>Rolling window of recent stat values.
          *
          * @return the stat values, oldest first
          */
         public double[] getStatHistory() { return _statHistory; }
 
-        /** Capture snapshot of current tunable state for display. */
+        /** <p>Capture snapshot of current tunable state for display. */
         public ParamSnapshot snapshot() {
             int[] vh = new int[_historyCount];
             double[] sh = new double[_historyCount];
@@ -4043,19 +4042,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Apply the tunable value to the router configuration.
+         * <p>Apply the tunable value to the router configuration.
          *
          * @param value the tunable value to apply to router configuration
          */
         protected abstract void applyValue(int value);
         /**
-         * Current runtime value read from the router configuration.
+         * <p>Current runtime value read from the router configuration.
          *
          * @return current runtime value read from router config
          */
         protected abstract int getRuntimeValue();
         /**
-         * Observed stat value used for autotuning.
+         * <p>Observed stat value used for autotuning.
          * <p>{@code ctx} is always this param's own context: {@link Tuner} takes a
          * single {@code RouterContext}, hands the same instance to every
          * {@code BaseParam} constructor, and both call sites pass {@link #_ctx}.
@@ -4071,7 +4070,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         protected abstract double getObservedStat(RouterContext ctx);
         /**
-         * Target tunable value computed from the observed stat.
+         * <p>Target tunable value computed from the observed stat.
          *
          * @param observed current stat value
          * @return target tunable value
@@ -4079,7 +4078,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected abstract int computeTarget(double observed);
 
         /**
-         * Fetch an additional stat value for cross-reference decisions.
+         * <p>Fetch an additional stat value for cross-reference decisions.
          * <p>Cross-reference stats are used alongside the primary stat to
          * make more informed tuning decisions. For example, a streaming
          * param might use {@code transport.sendProcessingTime} as its
@@ -4100,7 +4099,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch an additional stat value using the 1-hour average.
+         * <p>Fetch an additional stat value using the 1-hour average.
          * <p>Useful for less time-sensitive decisions where we want to
          * confirm a trend rather than react to a short-term spike.
          * For example, build success rate should be checked over an
@@ -4132,7 +4131,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch an additional stat value from the longest window that has closed.
+         * <p>Fetch an additional stat value from the longest window that has closed.
          * <p>A long window keeps a brief glitch from moving a parameter, but a
          * window that has not closed holds no events, and stats do not cross a
          * restart - so for the first hour of every session an hourly-only read
@@ -4165,7 +4164,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch how many events a stat recorded over one period, for the decisions
+         * <p>Fetch how many events a stat recorded over one period, for the decisions
          * where the share of a population matters and its average does not. An average
          * of 117 samples says the tail is long; the count beside it says whether the
          * tail is 0.74% of the expired builds or a third of them.
@@ -4184,7 +4183,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch an additional stat value using the 10-minute average.
+         * <p>Fetch an additional stat value using the 10-minute average.
          * <p>The 10-minute period is a medium-term signal. Slower to react than
          * the 60s period but less prone to gaps from brief idle windows. Use this
          * as the first fallback when the 60s stat has no recent events, since most
@@ -4204,7 +4203,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch the event count for an additional stat using the 60s period.
+         * <p>Fetch the event count for an additional stat using the 60s period.
          * <p>For event-count stats where {@code addRateData(name, 1)} is called,
          * {@link #getAdditionalStat} returns {@code getAverageValue()} which is
          * always 1.0 when events exist. This method returns the raw event count
@@ -4224,7 +4223,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * When the window behind a stat's event count last completed, in ms, or
+         * <p>When the window behind a stat's event count last completed, in ms, or
          * NaN when it cannot be determined.
          *
          * <p>A coalesced {@link Rate} stamps the wall clock of every coalesce, and
@@ -4250,7 +4249,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Whether a signal reading is from a window that closed since the stored
+         * <p>Whether a signal reading is from a window that closed since the stored
          * stamp. Pure, so the gate can be pinned without a router.
          *
          * @param periodStamp the current window's close time, or NaN
@@ -4266,7 +4265,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch an additional stat value using the 5-minute average.
+         * <p>Fetch an additional stat value using the 5-minute average.
          * <p>Useful for medium-term decisions that need more signal than
          * a 60s spike but faster reaction than a 1-hour trend. For example,
          * retransmit ratio over 5 minutes filters out transient bursts
@@ -4286,7 +4285,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch the event count for an additional stat using the 1-hour period.
+         * <p>Fetch the event count for an additional stat using the 1-hour period.
          *
          * @param ctx      the router context
          * @param statName the stat to query
@@ -4302,7 +4301,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Recent streaming retransmission rate for this tuning cycle.
+         * <p>Recent streaming retransmission rate for this tuning cycle.
          * <p>One place to compute the rate so every streaming param asks the
          * same question with the same units, instead of each one re-inventing
          * a threshold against {@code sendDuplicateSize}, a mean message size
@@ -4325,7 +4324,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Compute actual tunnel build success rate from event counts.
+         * <p>Compute actual tunnel build success rate from event counts.
          * <p>The build success/failure/timeout stats are event-count markers
          * ({@code addRateData(name, 100, 0)}), so {@link #getAdditionalStat}
          * <p>BuildExecutor emits these stats as 0-100 integer percentages with
@@ -4358,7 +4357,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Reclaim parked threads from a thread pool that is massively
+         * <p>Reclaim parked threads from a thread pool that is massively
          * under-utilized. Returns the new (shrunk) thread count when the pool
          * utilization is below {@code idleThreshold} and more than {@code min}
          * threads are allocated, otherwise {@code -1} (no change).
@@ -4384,11 +4383,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return Math.max(min, current - shrinkBy);
         }
 
-        /** Idle samples in a row required before a reclaim sheds a thread. */
+        /** <p>Idle samples in a row required before a reclaim sheds a thread. */
         static final int IDLE_SAMPLES_TO_SHED = 2;
 
         /**
-         * Pure decision: whether an idle sample is enough to shed a thread.
+         * <p>Pure decision: whether an idle sample is enough to shed a thread.
          * <p>Pool utilization is a point-in-time occupancy reading - the number
          * of threads inside the loop when the pass happened to look. A pool that
          * clears a burst every few seconds reads zero at most samples, so one
@@ -4404,11 +4403,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return priorIdleSamples >= IDLE_SAMPLES_TO_SHED - 1;
         }
 
-        /** Idle samples seen in a row by this parameter, for the reclaim window. */
+        /** <p>Idle samples seen in a row by this parameter, for the reclaim window. */
         private int _idleSamples;
 
         /**
-         * {@link #reclaimIfIdle} held over a two-sample window, so a single
+         * <p>{@link #reclaimIfIdle} held over a two-sample window, so a single
          * idle reading cannot shed a thread. A non-idle reading clears the
          * window.
          *
@@ -4434,7 +4433,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Combines an idle-reclaim suggestion with what the demand signals ask
+         * <p>Combines an idle-reclaim suggestion with what the demand signals ask
          * for. Demand outranks a reclaim, so a pool sampled between two work
          * items can still grow; two independent idle signals shed further than
          * either one alone.
@@ -4452,13 +4451,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Build timeout rate, percent of attempts, above which extra build
+         * <p>Build timeout rate, percent of attempts, above which extra build
          * demand deepens the loss instead of covering it.
          */
         static final double DEMAND_TIMEOUT_RATE_PCT = 20;
 
         /**
-         * Pure decision: what a demand-side build parameter does while the
+         * <p>Pure decision: what a demand-side build parameter does while the
          * builds it asks for are timing out.
          * <p>A low build success rate reads as "not enough tunnels are being
          * built", so every demand knob - spare buffer, untested cap - walks up.
@@ -4488,7 +4487,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch the total CoDel drop event count across all priority levels.
+         * <p>Fetch the total CoDel drop event count across all priority levels.
          * <p>CoDelPriorityBlockingQueue emits per-priority stats with names like
          * {@code codel.UDP-Sender.drop.0}, {@code codel.UDP-Sender.drop.100}, etc.
          * This method sums the event counts across all priorities.
@@ -4515,7 +4514,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Fetch observed RTT, falling back to {@code udp.sendConfirmTime}
+         * <p>Fetch observed RTT, falling back to {@code udp.sendConfirmTime}
          * when the primary stat has no events (lightly loaded router).
          * <p>The primary stat is typically a streaming-specific metric
          * (e.g. {@code stream.lifetimeRTT}) which only fires when active
@@ -4539,7 +4538,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * NTCP reader pool utilization (0.0-1.0).
+         * <p>NTCP reader pool utilization (0.0-1.0).
          * @param ctx router context supplying the NTCP transport to read
          * @return the reader utilization
          * @since 0.9.70+
@@ -4550,7 +4549,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * NTCP writer pool utilization (0.0-1.0).
+         * <p>NTCP writer pool utilization (0.0-1.0).
          * @param ctx router context supplying the NTCP transport to read
          * @return the writer utilization
          * @since 0.9.70+
@@ -4561,7 +4560,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * NTCP send finisher pool utilization (0.0-1.0).
+         * <p>NTCP send finisher pool utilization (0.0-1.0).
          * @param ctx router context supplying the NTCP transport to read
          * @return the send finisher utilization
          * @since 0.9.70+
@@ -4572,7 +4571,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * UDP packet handler pool utilization (0.0-1.0).
+         * <p>UDP packet handler pool utilization (0.0-1.0).
          * @param ctx router context supplying the UDP transport to read
          * @return the packet handler utilization
          * @since 0.9.70+
@@ -4583,7 +4582,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Tunnel pumper pool utilization (0.0-1.0).
+         * <p>Tunnel pumper pool utilization (0.0-1.0).
          * @param ctx router context, unused here; the pumper pool is read statically
          * @return the pumper utilization
          * @since 0.9.70+
@@ -4593,13 +4592,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * The value in effect right now.
+         * <p>The value in effect right now.
          * @return the runtime value
          */
         public int getCurrentValue() { return getRuntimeValue(); }
 
         /**
-         * Record history.
+         * <p>Record history.
          *
          * @param observed the stat reading this value was judged against
          */
@@ -4616,13 +4615,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
         }
 
-        /** Health score below which the tuner reverts its changes. */
+        /** <p>Health score below which the tuner reverts its changes. */
         private static final double DEGRADED_THRESHOLD = 0.3;
-        /** True once the tuner has reverted to defaults. */
+        /** <p>True once the tuner has reverted to defaults. */
         private boolean _reverted;
 
         /**
-         * Whether the value left in autotune.config is applied on the first
+         * <p>Whether the value left in autotune.config is applied on the first
          * tuning pass after a restart.
          * <p>
          * True for everything this router's own load drives: whatever it settled
@@ -4643,7 +4642,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Main tuning loop for this param. Called each tune cycle: every 5s
+         * <p>Main tuning loop for this param. Called each tune cycle: every 5s
          * for transport thread pool params, every 15s for all others.
          * <p>Sequence:
          * <ol>
@@ -4734,7 +4733,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * How many tuning cycles this parameter has read a real number from its
+         * <p>How many tuning cycles this parameter has read a real number from its
          * signal.
          * <p>Absence of data is not the same as a calm network, and the Tuner
          * cannot tell the two apart from one cycle: {@link #getObservedStat}
@@ -4750,7 +4749,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private int _evidenceCycles;
 
         /**
-         * Counts a cycle in which the signal produced a number.
+         * <p>Counts a cycle in which the signal produced a number.
          *
          * @param observed the value read from the signal, NaN when the stat is not
          *                 registered or recorded no events in its window
@@ -4761,7 +4760,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * How many cycles this parameter has had a number to tune on.
+         * <p>How many cycles this parameter has had a number to tune on.
          *
          * @return cycles with a real signal value; 0 means the signal has never
          *         fired since this router started
@@ -4771,7 +4770,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Whether StatManager knows the signal this parameter is tuned on. A name
+         * <p>Whether StatManager knows the signal this parameter is tuned on. A name
          * that was never handed to {@code createRequiredRateStat} is a typo, or a
          * stat deleted while the rule that reads it stayed, and every read of it
          * is NaN forever - which is a different finding from a stat that exists
@@ -4785,16 +4784,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Which end of its range the runtime value sat at, one bit per cycle for the
+         * <p>Which end of its range the runtime value sat at, one bit per cycle for the
          * last {@link Tuner#PINNED_WINDOW_CYCLES} cycles - bit 0 is the oldest cycle
          * still in the window. Zero means no cycle in the window was at that end.
          */
         private long _atMinHistory;
-        /** As {@link #_atMinHistory}, for cycles at the range ceiling. */
+        /** <p>As {@link #_atMinHistory}, for cycles at the range ceiling. */
         private long _atMaxHistory;
 
         /**
-         * Count the cycles this parameter's runtime value has sat against one end
+         * <p>Count the cycles this parameter's runtime value has sat against one end
          * of its range.
          * <p>A hill-climber at a bound looks healthy from the outside: it keeps
          * evaluating its stat and keeps proposing a value, and only the range
@@ -4814,7 +4813,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Which end of a range a value sits against.
+         * <p>Which end of a range a value sits against.
          *
          * @param value the value to test
          * @param min the range floor
@@ -4830,7 +4829,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Pure decision: the value to leave a parameter with no signal at when it
+         * <p>Pure decision: the value to leave a parameter with no signal at when it
          * sits against an end of its range.
          * <p>A bound is a measurement, and a session that read nothing all uptime
          * can neither confirm it nor give it up, so a bound stays in force long
@@ -4854,7 +4853,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Pure decision: the value to revert to when the code default may not fit
+         * <p>Pure decision: the value to revert to when the code default may not fit
          * inside the range.
          * <p>A range is not fixed. It is recomputed from live conditions - the
          * bandwidth share a throttle is sized against, the ceiling another
@@ -4878,7 +4877,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Pure decision: is a parameter pinned with nothing to tune on?
+         * <p>Pure decision: is a parameter pinned with nothing to tune on?
          * <p>A pin is only a tuning result if the parameter was reading something.
          * A parameter whose signal never produced a number is held by the NaN
          * check in {@link #update()}, not by its measurement, and widening its
@@ -4897,7 +4896,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Pure decision: has this parameter spent enough of its recent cycles against
+         * <p>Pure decision: has this parameter spent enough of its recent cycles against
          * one end of its range to count as settled there?
          * <p>A window, not a streak. A param at a bound does not sit motionless - it
          * keeps proposing a value past the bound and the clamp puts it back - but a
@@ -4919,7 +4918,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Pure decision: which end of the range the window is mostly spent at. A param
+         * <p>Pure decision: which end of the range the window is mostly spent at. A param
          * that visits both ends is reported at whichever it visits more, because the
          * report's whole purpose is to say which bound to widen.
          *
@@ -4940,7 +4939,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * How many of its recent cycles this parameter spent against one end of its
+         * <p>How many of its recent cycles this parameter spent against one end of its
          * range.
          *
          * @return the pinned cycle count within the last
@@ -4952,7 +4951,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Which bound {@link #getPinnedCycles()} is counting - whichever end of the
+         * <p>Which bound {@link #getPinnedCycles()} is counting - whichever end of the
          * range the window is mostly spent at.
          *
          * @return -1 at the range floor, 1 at the range ceiling, 0 inside the range
@@ -4962,7 +4961,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Release a parameter that has had no signal at all and is parked
+         * <p>Release a parameter that has had no signal at all and is parked
          * against an end of its range.
          * <p>The NaN check in {@link #update()} holds such a parameter still,
          * which is right for a value the last session earned and wrong for a
@@ -4991,7 +4990,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Auto-revert to the factory default when system health is severely degraded.
+         * <p>Auto-revert to the factory default when system health is severely degraded.
          * <p>Uses {@link #_factoryDefault}, the code-level default captured at
          * construction time, rather than {@link #_defaultValue} which may have
          * been overwritten by stale persisted values from {@link #refreshDefault}.
@@ -5029,7 +5028,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Reset this param to its factory default and persist it, regardless of
+         * <p>Reset this param to its factory default and persist it, regardless of
          * the current system health.
          * <p>Used by the cross-parameter invariant check: an inverted pair is a
          * defect in the tuning state itself, not a symptom of a degraded router,
@@ -5065,7 +5064,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Dampen the computed target: reduce step size when system is degraded.
+         * <p>Dampen the computed target: reduce step size when system is degraded.
          *
          * @param target the target proposed by the param's feedback logic
          * @return the target moved toward current by the fraction the health score
@@ -5082,11 +5081,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return dampened;
         }
 
-        /** Whether the clamp warning was already emitted for this target. */
+        /** <p>Whether the clamp warning was already emitted for this target. */
         private boolean _clampWarned;
 
         /**
-         * Lower bound on this param's target derived from an observed round-trip
+         * <p>Lower bound on this param's target derived from an observed round-trip
          * time, for params that configure a timeout which must stay above the RTT
          * it is guarding.
          * <p>A param's own {@code [min, max]} range says nothing about the RTT of
@@ -5107,7 +5106,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Hard clamp the target to [min, max] before comparison.
+         * <p>Hard clamp the target to [min, max] before comparison.
          *
          * @param target the proposed target, possibly outside the param's range
          * @return the target limited to [_min, _max], raised to {@link #rttFloor},
@@ -5153,14 +5152,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return clampPairs(target);
         }
 
-        /** Params this one may not exceed, from {@link #ORDER_INVARIANTS}. */
+        /** <p>Params this one may not exceed, from {@link #ORDER_INVARIANTS}. */
         private List<BaseParam> _ceilings;
 
-        /** Params this one may not fall below, from {@link #ORDER_INVARIANTS}. */
+        /** <p>Params this one may not fall below, from {@link #ORDER_INVARIANTS}. */
         private List<BaseParam> _floors;
 
         /**
-         * Pair this param against a member it must stay at or below.
+         * <p>Pair this param against a member it must stay at or below.
          *
          * @param upper the paired param, whose runtime value is the ceiling
          * @since 0.9.72+
@@ -5172,7 +5171,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Pair this param against a member it must stay at or above.
+         * <p>Pair this param against a member it must stay at or above.
          *
          * @param lower the paired param, whose runtime value is the floor
          * @since 0.9.72+
@@ -5184,7 +5183,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Keep a target on the correct side of every paired param.
+         * <p>Keep a target on the correct side of every paired param.
          * <p>The partner's runtime value is already range-clamped and RTT-floored
          * by its own cycle, so ordering against it cannot push this param below
          * the RTT it guards — in the streaming trio the ceiling's RTT floor is
@@ -5208,7 +5207,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Why the current target was chosen, for the change line. Optional.
+         * <p>Why the current target was chosen, for the change line. Optional.
          *
          * <p>Returned as a short clause appended after an arrow, so the line reads as
          * event then cause. It is asked only on a cycle that actually moves the value,
@@ -5223,7 +5222,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Apply the target value, accelerating rollback when diverged from default.
+         * <p>Apply the target value, accelerating rollback when diverged from default.
          *
          * @param target the value to move the param to, already clamped to its range
          */
@@ -5300,7 +5299,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Counts a step taken on a stat window this parameter had already acted
+         * <p>Counts a step taken on a stat window this parameter had already acted
          * on.
          * <p>The tuning cycle runs every {@link Tuner#SLOW_CYCLE_MS} while the
          * shortest bucket a rule reads is a minute, so one closed window is what a
@@ -5319,7 +5318,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * How many steps this parameter has taken on a window it had already read.
+         * <p>How many steps this parameter has taken on a window it had already read.
          *
          * @return the reuse count since this router started, 0 while every step has
          *         followed a closed window
@@ -5329,7 +5328,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * How many of this parameter's most recent moves left its own stat where
+         * <p>How many of this parameter's most recent moves left its own stat where
          * it was - the count behind the dead-lever tally in the pinned row.
          *
          * @return the unanswered moves, 0 when the last move was answered
@@ -5340,7 +5339,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Move from current toward target, but at most one step per cycle.
+         * <p>Move from current toward target, but at most one step per cycle.
          * Used by computeTarget() implementations to prevent large jumps.
          *
          * @param current the current runtime value
@@ -5360,12 +5359,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
     }
 
-    /** Methods whose reflective call has already been reported, keyed class#name. */
+    /** <p>Methods whose reflective call has already been reported, keyed class#name. */
     private static final Set<String> _reflectorFailures =
         new java.util.concurrent.ConcurrentHashMap<String, Boolean>().keySet(true);
 
     /**
-     * Find a static method reflectively and make it callable.
+     * <p>Find a static method reflectively and make it callable.
      *
      * <p>Two properties of the targets break the obvious lookup, and both fail
      * quietly. The member may be package-private, which {@link Class#getMethod}
@@ -5409,7 +5408,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Report a reflective failure once per method.
+     * <p>Report a reflective failure once per method.
      *
      * <p>A getter returning its sentinel is indistinguishable from "unknown" at the
      * call site, where it becomes a plausible-looking fallback, so a swallowed
@@ -5439,7 +5438,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The identity a reflective failure is deduplicated by.
+     * <p>The identity a reflective failure is deduplicated by.
      *
      * @param c the class the call was made against, null when it is not loaded
      * @param name the static method that failed
@@ -5451,7 +5450,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Whether a reflective failure has not been reported yet, claiming the one
+     * <p>Whether a reflective failure has not been reported yet, claiming the one
      * report it is owed.
      *
      * <p>Every method the tuner calls through reflection is reported the first time
@@ -5469,7 +5468,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Invoke a static int getter, or return {@code fallback} if it cannot be reached.
+     * <p>Invoke a static int getter, or return {@code fallback} if it cannot be reached.
      *
      * @param c the class to call, null when it is not loaded yet
      * @param name the static method name
@@ -5489,7 +5488,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Invoke a static int setter, reporting a call that cannot be made.
+     * <p>Invoke a static int setter, reporting a call that cannot be made.
      *
      * @param c the class to call, null when it is not loaded yet
      * @param name the static method name
@@ -5506,7 +5505,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Invoke a static double getter, or return {@code fallback} if it cannot be reached.
+     * <p>Invoke a static double getter, or return {@code fallback} if it cannot be reached.
      *
      * @param c the class to call, null when it is not loaded yet
      * @param name the static method name
@@ -5526,7 +5525,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Invoke a static long getter, or return {@code fallback} if it cannot be reached.
+     * <p>Invoke a static long getter, or return {@code fallback} if it cannot be reached.
      *
      * @param c the class to call, null when it is not loaded yet
      * @param name the static method name
@@ -5546,7 +5545,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Invoke a static long setter, reporting a call that cannot be made.
+     * <p>Invoke a static long setter, reporting a call that cannot be made.
      *
      * @param c the class to call, null when it is not loaded yet
      * @param name the static method name
@@ -5563,7 +5562,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The class each reflectively-tuned static is declared on, keyed by method name.
+     * <p>The class each reflectively-tuned static is declared on, keyed by method name.
      *
      * <p>Streaming and i2ptunnel are not on the router's compile classpath, so the
      * tuner reaches their statics by name. Choosing the class at the call site is
@@ -5578,7 +5577,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private static final Map<String, String> _reflectorTargets = new HashMap<String, String>(96);
 
     /**
-     * Record the class that declares a group of reflectively-called statics.
+     * <p>Record the class that declares a group of reflectively-called statics.
      *
      * @param cls the declaring class, by name, so no module need be on the classpath
      * @param names the static method names the tuner calls on it
@@ -5639,7 +5638,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The target table, for the test that pins it against the compiled classes.
+     * <p>The target table, for the test that pins it against the compiled classes.
      *
      * @return an unmodifiable view of method name to declaring class name
      * @since 0.9.72+
@@ -5648,12 +5647,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return Collections.unmodifiableMap(_reflectorTargets);
     }
 
-    /** Classes named by {@link #_reflectorTargets}, loaded on first use. */
+    /** <p>Classes named by {@link #_reflectorTargets}, loaded on first use. */
     private static final Map<String, Class<?>> _reflectorClasses =
         new java.util.concurrent.ConcurrentHashMap<String, Class<?>>(8);
 
     /**
-     * The class a reflectively-called static is declared on, loaded on demand.
+     * <p>The class a reflectively-called static is declared on, loaded on demand.
      *
      * <p>A name missing from {@link #_reflectorTargets} is reported the way a failed
      * lookup is, because the call site cannot tell it apart from a module that is
@@ -5688,7 +5687,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The piggyback-ACK wait the streaming module ships, in ms, and the value the
+     * <p>The piggyback-ACK wait the streaming module ships, in ms, and the value the
      * Tuner treats as this parameter's factory default. The framework heals the
      * persisted default to it and force-applies it on the first tick, so a literal
      * here that disagrees with the module replaces a delay the module chose
@@ -5705,7 +5704,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The Nagle flush delay the streaming module ships, in ms, and the value the
+     * <p>The Nagle flush delay the streaming module ships, in ms, and the value the
      * Tuner treats as this parameter's factory default. Machine-scaled, so a slow
      * box batches longer than a fast one.
      *
@@ -5718,7 +5717,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The window-ceiling floor the streaming module ships, in messages, and the
+     * <p>The window-ceiling floor the streaming module ships, in messages, and the
      * value the Tuner treats as this parameter's factory default. Machine-scaled,
      * and it is also the recovery floor's anchor - computeStreamingMaxWindowTarget()
      * will not shrink a ceiling below half this number - so the pair of values is
@@ -5739,7 +5738,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Lowest initial congestion window the Tuner will set, in messages.
+     * <p>Lowest initial congestion window the Tuner will set, in messages.
      * <p>Declared here and used as the parameter's floor so a test can hold it
      * against the value streaming ships and the band its setter accepts: a floor
      * above the shipped default means the hill-climber can never travel down to
@@ -5755,7 +5754,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Lowest window ceiling the Tuner will set, in messages.
+     * <p>Lowest window ceiling the Tuner will set, in messages.
      *
      * @return the floor in messages, 64 - eight times the measured bandwidth-delay
      *         product, and the only value at which a shrink is reachable at all
@@ -5766,7 +5765,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Reflection helper for the streaming module's tuned statics.
+     * <p>Reflection helper for the streaming module's tuned statics.
      * <p>Streaming depends on router, not vice versa, so the calls are reflective.
      * Which streaming class declares a name comes from {@link #_reflectorTargets},
      * not from the call site, and the lookup goes through findStaticMethod() because
@@ -5777,10 +5776,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private static class StreamingReflector {
 
-        /** Mirrors the streaming parameters into the running context. */
+        /** <p>Mirrors the streaming parameters into the running context. */
         private StreamingReflector() {}
         /**
-         * Calls a static int getter via reflection.
+         * <p>Calls a static int getter via reflection.
          *
          * @param methodName the getter to call
          * @return the value, -1 if it cannot be resolved
@@ -5790,7 +5789,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Calls a static int setter via reflection.
+         * <p>Calls a static int setter via reflection.
          *
          * @param methodName the setter to call
          * @param value the value to set
@@ -5801,7 +5800,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Reflection helper for accessing TunnelControllerGroup across module boundaries.
+     * <p>Reflection helper for accessing TunnelControllerGroup across module boundaries.
      * i2ptunnel is not compiled into the router module, so we reflect; the class
      * behind each name comes from {@link #_reflectorTargets}.
      *
@@ -5809,10 +5808,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private static class I2PTunnelReflector {
 
-        /** Mirrors the tunnel parameters into the running context. */
+        /** <p>Mirrors the tunnel parameters into the running context. */
         private I2PTunnelReflector() {}
         /**
-         * Calls a static int getter via reflection.
+         * <p>Calls a static int getter via reflection.
          *
          * @param methodName the getter to call
          * @return the value, -1 if it cannot be resolved
@@ -5822,7 +5821,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Calls a static double getter via reflection.
+         * <p>Calls a static double getter via reflection.
          * Returns {@code -1.0d} when the class or method cannot be resolved —
          * a sentinel the caller must treat as "no data", not as a measurement.
          *
@@ -5834,7 +5833,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Calls a static int setter via reflection.
+         * <p>Calls a static int setter via reflection.
          *
          * @param methodName the setter to call
          * @param value the value to set
@@ -5844,7 +5843,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Calls a static long getter via reflection.
+         * <p>Calls a static long getter via reflection.
          *
          * @param methodName the getter to call
          * @return the value, -1 if it cannot be resolved
@@ -5854,7 +5853,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Calls a static long setter via reflection.
+         * <p>Calls a static long setter via reflection.
          *
          * @param methodName the setter to call
          * @param value the value to set
@@ -5865,7 +5864,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * A parameter whose value describes a condition in force when it was written -
+     * <p>A parameter whose value describes a condition in force when it was written -
      * a path, a load of transit, a load spike - rather than the machine it runs on.
      * <p>{@link BaseParam} restores last session's value from autotune.config on its
      * first pass. That is right for a queue sized by this router's own load and wrong
@@ -5887,7 +5886,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     abstract static class ConditionDrivenParam extends BaseParam {
 
         /**
-         * Creates a parameter that starts each session from its code default.
+         * <p>Creates a parameter that starts each session from its code default.
          *
          * @param name internal property key
          * @param description human-readable label shown in Tuner UI
@@ -5905,7 +5904,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Creates a parameter that starts each session from its code default.
+         * <p>Creates a parameter that starts each session from its code default.
          *
          * @param name internal property key
          * @param description human-readable label shown in Tuner UI
@@ -5925,7 +5924,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Creates a parameter that starts each session from its code default.
+         * <p>Creates a parameter that starts each session from its code default.
          *
          * @param name internal property key
          * @param description human-readable label shown in Tuner UI
@@ -5947,7 +5946,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * A condition in force last session is not in force at boot, so the value it
+         * <p>A condition in force last session is not in force at boot, so the value it
          * produced is not a starting point: the measurements raise it again if the
          * condition is back.
          *
@@ -5961,18 +5960,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // ==================== Transport Params ====================
 
     /**
-     * Tunes ACK_FREQUENCY based on network round-trip time.
+     * <p>Tunes ACK_FREQUENCY based on network round-trip time.
      * Lower frequency = more ACKs, less loss. Higher = fewer ACKs, less overhead.
      * Target: decrease frequency (more ACKs) when RTT is high,
      * increase (fewer ACKs) when RTT is low and no loss.
      */
     private class AckFrequencyParam extends ConditionDrivenParam {
-        /** Observed RTT below which the ACK interval is lowered, in ms. */
+        /** <p>Observed RTT below which the ACK interval is lowered, in ms. */
         private static final double LOW_THRESHOLD = 200;
-        /** Observed RTT above which the ACK interval is raised, in ms. */
+        /** <p>Observed RTT above which the ACK interval is raised, in ms. */
         private static final double HIGH_THRESHOLD = 500;
 
-        /** Creates the parameter that tunes the ACK interval in packets. */
+        /** <p>Creates the parameter that tunes the ACK interval in packets. */
         AckFrequencyParam() {
             super("ACK_FREQUENCY", "ACK interval (packets)",
                   SUB_TRANSPORT, 50, 300, 10, "udp.sendConfirmTime", _context);
@@ -6028,7 +6027,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // ==================== Tunnel Params ====================
 
         /**
-         * Tunes the tunnel IV filter size.
+         * <p>Tunes the tunnel IV filter size.
          * <p>The filter rejects repeated tunnel IVs, so an undersized filter
          * shows up as legitimate tunnel data being dropped, which costs
          * throughput and adds latency. The exponent is therefore driven by the
@@ -6039,7 +6038,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * {@code wip/decaying-filter-adaptive-sizing-20260928.md}.
          */
         private class TunnelIVFilterMParam extends BaseParam {
-            /** Creates the parameter that tunes the tunnel IV filter size as a bits exponent. */
+            /** <p>Creates the parameter that tunes the tunnel IV filter size as a bits exponent. */
             TunnelIVFilterMParam() {
                 super("i2p.tunnel.ivFilterM", "Tunnel IV filter size (bits exponent)",
                       SUB_TUNNEL,
@@ -6049,7 +6048,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
 
             /**
-             * Gives the sizer this parameter drives.
+             * <p>Gives the sizer this parameter drives.
              *
              * @return the IV filter sizer
              */
@@ -6075,7 +6074,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 return s.getValidator().getFilterM();
             }
 
-            /** Entries in the last completed decay window, from the filter itself. */
+            /** <p>Entries in the last completed decay window, from the filter itself. */
             protected double getObservedStat(RouterContext ctx) {
                 BloomFilterIVValidator.IVFilterSizer s = sizer();
                 if (s == null)
@@ -6084,7 +6083,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
 
             /**
-             * Observed is the number of entries in the last decay window.
+             * <p>Observed is the number of entries in the last decay window.
              * Cross-refs: the live false positive rate and the heap pressure the
              *              sizer reads for itself.
              */
@@ -6100,7 +6099,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
     /**
-     * Tunes DATA_MESSAGE_TIMEOUT based on observed send confirm time
+     * <p>Tunes DATA_MESSAGE_TIMEOUT based on observed send confirm time
      * and LeaseSet lookup performance. Data messages must survive long
      * enough for the router to find the destination's LeaseSet before
      * the transport even begins sending; LeaseSet lookups can take
@@ -6108,7 +6107,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class DataMessageTimeoutParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the streaming data timeout in ms. */
+        /** <p>Creates the parameter that tunes the streaming data timeout in ms. */
         DataMessageTimeoutParam() {
             super("DATA_MESSAGE_TIMEOUT", "Streaming data timeout (ms)",
                   SUB_TRANSPORT, 15000, 120000, 2000, "udp.sendConfirmTime", _context);
@@ -6196,11 +6195,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes MAX_OB_ESTABLISH_TIME based on outbound establish time stat.
-     * Target: ~4x observed average outbound establish time with floor.
-     */
-    /**
-     * Lowest value either establish-timeout param may be tuned to.
+     * <p>Lowest value either establish-timeout param may be tuned to.
      * <p>Measured on a live router: at 2250 the outbound path abandoned roughly 117
      * session establishments per minute, every one expiring on the deadline rather than
      * on an observed peer failure, and 99.6% of them inside the SSU2 token exchange,
@@ -6217,7 +6212,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     public static final int ESTABLISH_TIMEOUT_MIN = 4000;
 
     /**
-     * Target establish timeout for an observed mean handshake duration.
+     * <p>Target establish timeout for an observed mean handshake duration.
      * <p>Four times the observed mean, floored by the param's own minimum. The floor must
      * come from {@code min} rather than a literal: a hardcoded floor here can sit far
      * below the value the setter enforces, and {@link BaseParam#clamp} walks the stored
@@ -6237,10 +6232,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return Math.max(min, (int) (observed * 4));
     }
 
-    /** Tunes the outbound SSU2 handshake timeout. */
+    /** <p>Tunes the outbound SSU2 handshake timeout. */
     private class ObEstablishTimeParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the outbound establish timeout in ms. */
+        /** <p>Creates the parameter that tunes the outbound establish timeout in ms. */
         ObEstablishTimeParam() {
             super("MAX_OB_ESTABLISH_TIME", "Outbound establish timeout (ms)",
                   SUB_TRANSPORT,
@@ -6294,12 +6289,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes MAX_IB_ESTABLISH_TIME based on inbound establish time stat.
+     * <p>Tunes MAX_IB_ESTABLISH_TIME based on inbound establish time stat.
      * Target: ~4x observed average inbound establish time with floor.
      */
     private class IbEstablishTimeParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the inbound establish timeout in ms. */
+        /** <p>Creates the parameter that tunes the inbound establish timeout in ms. */
         IbEstablishTimeParam() {
             super("MAX_IB_ESTABLISH_TIME", "Inbound establish timeout (ms)",
                   SUB_TRANSPORT,
@@ -6353,7 +6348,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes NTCP ESTABLISH_TIMEOUT based on outbound establish time stat.
+     * <p>Tunes NTCP ESTABLISH_TIMEOUT based on outbound establish time stat.
      * Single shared timeout for both inbound and outbound NTCP2 handshakes.
      * Primary signal: {@code ntcp.outboundEstablishTime}.
      * When establish failures are present and no success data is available,
@@ -6364,7 +6359,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class NtcpEstablishTimeParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the NTCP handshake timeout in ms. */
+        /** <p>Creates the parameter that tunes the NTCP handshake timeout in ms. */
         NtcpEstablishTimeParam() {
             super("NTCP_ESTABLISH_TIMEOUT", "NTCP establish timeout (ms)",
                   SUB_TRANSPORT,
@@ -6434,7 +6429,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes rDNS executor core pool size based on queue depth.
+     * <p>Tunes rDNS executor core pool size based on queue depth.
      * Only active when {@link net.i2p.router.CommSystemFacade#enableReverseLookups} is true.
      * Primary signal: {@code rdns.executor.queueSize}.
      *
@@ -6442,7 +6437,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class RdnsPoolSizeParam extends BaseParam {
 
-        /** Creates the parameter that tunes the rDNS executor thread count. */
+        /** <p>Creates the parameter that tunes the rDNS executor thread count. */
         RdnsPoolSizeParam() {
             super("rdns.corePoolSize", "rDNS executor threads",
                   SUB_TRANSPORT,
@@ -6491,7 +6486,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The value the max-dispatch-age loop rests at when nothing is measurably
+     * <p>The value the max-dispatch-age loop rests at when nothing is measurably
      * wrong. The band is the point: the old loop raised on a healthy delivery
      * ratio and lowered on a high average lifetime of expired messages, and on a
      * busy router both are true at once, so the two branches traded the value
@@ -6504,7 +6499,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     public static final int DISPATCH_AGE_BAND_MS = 2500;
 
     /**
-     * Outbound messages queued across all peers at which the queue counts as
+     * <p>Outbound messages queued across all peers at which the queue counts as
      * backlogged, so holding messages longer starts costing slots.
      *
      * @since 0.9.72+
@@ -6512,14 +6507,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int DEEP_QUEUE_MESSAGES = 2000;
 
     /**
-     * Job-lag under which the router counts as having CPU to spare.
+     * <p>Job-lag under which the router counts as having CPU to spare.
      *
      * @since 0.9.72+
      */
     static final int CPU_FREE_LAG_MS = 20;
 
     /**
-     * Messages per minute the age cap must be dropping for the cap to count as
+     * <p>Messages per minute the age cap must be dropping for the cap to count as
      * the binding constraint. Below this the cap is not what is costing sends,
      * so there is nothing for raising it to buy.
      *
@@ -6528,7 +6523,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int CAP_DROP_EVENTS_PER_MIN = 100;
 
     /**
-     * Expiration share of completed sends at which expirations are a volume
+     * <p>Expiration share of completed sends at which expirations are a volume
      * problem worth reacting to, paired with {@link #HEAVY_EXPIRATION_EVENTS_PER_MIN}
      * so a busy router's small share of a huge count stays quiet.
      *
@@ -6537,7 +6532,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double HEAVY_EXPIRATION_SHARE = 0.2;
 
     /**
-     * Expirations per minute at which expirations are a volume problem worth
+     * <p>Expirations per minute at which expirations are a volume problem worth
      * reacting to, paired with {@link #HEAVY_EXPIRATION_SHARE}.
      *
      * @since 0.9.72+
@@ -6545,7 +6540,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int HEAVY_EXPIRATION_EVENTS_PER_MIN = 100;
 
     /**
-     * Expiration share of completed sends at which delivery has collapsed: most
+     * <p>Expiration share of completed sends at which delivery has collapsed: most
      * of what the outbound path finishes is expiring, not being sent.
      *
      * @since 0.9.72+
@@ -6553,7 +6548,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double COLLAPSE_EXPIRATION_SHARE = 0.7;
 
     /**
-     * Share of completed sends that expired while queued.
+     * <p>Share of completed sends that expired while queued.
      * <p>The volume of expirations has to be measured against the volume of
      * successful sends. The stat the old loop used for this - the average
      * <em>lifetime</em> of expired messages - carries no count at all: a router
@@ -6575,7 +6570,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Are queue expirations a volume problem: at least
+     * <p>Are queue expirations a volume problem: at least
      * {@link #HEAVY_EXPIRATION_EVENTS_PER_MIN} per minute <em>and</em> at least
      * {@link #HEAVY_EXPIRATION_SHARE} of completed sends.
      * <p>Both halves are needed. A raw count of 500 expirations a minute is noise
@@ -6594,7 +6589,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Target max dispatch age from the measured pressure on the outbound path.
+     * <p>Target max dispatch age from the measured pressure on the outbound path.
      * <p>
      * The cap is the thing being tuned, so the loop is driven by what the cap
      * does: {@code transport.dispatchExpired} counts the messages the cap itself
@@ -6661,7 +6656,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes max message dispatch age — messages older than this are dropped
+     * <p>Tunes max message dispatch age — messages older than this are dropped
      * instead of cycling through bid/send/fail/requeue until expiry.
      * <p>Primary signal: {@code transport.dispatchExpired}, the drops the cap
      * itself causes. Cross-refs: {@code udp.outboundQueueDepth},
@@ -6672,7 +6667,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MaxDispatchAgeParam extends BaseParam {
 
-        /** Creates the parameter that tunes the maximum message queue age in ms. */
+        /** <p>Creates the parameter that tunes the maximum message queue age in ms. */
         MaxDispatchAgeParam() {
             super("i2p.router.maxDispatchAge", "Max message queue age (ms)",
                   SUB_TRANSPORT,
@@ -6685,7 +6680,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Read the live static, not the config property. applyValue writes the static
+         * <p>Read the live static, not the config property. applyValue writes the static
          * and {@link net.i2p.router.transport.GetBidsJob} reads it, so reading the
          * property here reported a value that never moved even after a successful
          * apply, and the param looked stuck while it was tuning fine.
@@ -6695,7 +6690,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Sets the runtime value for this parameter.
+         * <p>Sets the runtime value for this parameter.
          *
          * @param value the value to apply
          */
@@ -6726,7 +6721,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes I/O handler thread priority based on dispatch latency and queue backlogs.
+     * <p>Tunes I/O handler thread priority based on dispatch latency and queue backlogs.
      * Higher priority under load helps handler threads抢占 CPU from idle work.
      * Lower priority when idle lets other work run.
      * <p>Primary signal: {@code transport.sendProcessingTime}.
@@ -6737,7 +6732,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class HandlerThreadPriorityParam extends BaseParam {
 
-        /** Creates the parameter that tunes the I/O thread priority. */
+        /** <p>Creates the parameter that tunes the I/O thread priority. */
         HandlerThreadPriorityParam() {
             super("i2p.router.handlerThreadPriority", "I/O thread priority",
                   SUB_TRANSPORT,
@@ -6751,7 +6746,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Read the live static, not the config property. applyValue writes the static
+         * <p>Read the live static, not the config property. applyValue writes the static
          * and {@link #getHandlerThreadPriority()} is what the I/O threads read, so
          * reading the property here reported a value that never moved even after a
          * successful apply, and the param looked stuck while it was tuning fine.
@@ -6812,14 +6807,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // ==================== Tunnel Params ====================
 
     /**
-     * Tunes TunnelGatewayPumper REQUEUE_TIME based on pumper queue depth.
+     * <p>Tunes TunnelGatewayPumper REQUEUE_TIME based on pumper queue depth.
      * Lower requeue time = faster retry = lower latency under load.
      * Target: increase requeue time when queue depth is high (reduce CPU thrash),
      * decrease when queue depth is low (reduce latency).
      */
     private class RequeueTimeParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the tunnel pumper requeue delay in ms. */
+        /** <p>Creates the parameter that tunes the tunnel pumper requeue delay in ms. */
         RequeueTimeParam() {
             super("REQUEUE_TIME", "Tunnel pumper requeue delay (ms)",
                   SUB_TUNNEL,
@@ -6883,7 +6878,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes TunnelGatewayPumper queue capacity based on gateway queue depth.
+     * <p>Tunes TunnelGatewayPumper queue capacity based on gateway queue depth.
      * Larger queue = more buffering before drops under burst load.
      * Primary signal: {@code tunnel.pumperQueueDepth} (pumper queue usage).
      * Cross-refs: {@code tunnel.pumperQueueFull} (drop events), {@code tunnel.ibgw}/obgw.queueSize.
@@ -6892,7 +6887,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class PumperQueueCapacityParam extends BaseParam {
 
-        /** Creates the parameter that tunes the tunnel pumper queue capacity. */
+        /** <p>Creates the parameter that tunes the tunnel pumper queue capacity. */
         PumperQueueCapacityParam() {
             super("tunnel.pumper.queueCapacity", "Tunnel pumper queue capacity",
                   SUB_TUNNEL,
@@ -6952,7 +6947,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes TunnelGatewayPumper thread count based on pumper backlog.
+     * <p>Tunes TunnelGatewayPumper thread count based on pumper backlog.
      * More threads = more parallel gateway pumping = lower latency.
      * Primary signal: {@code tunnel.pumperQueueDepth} (pumper queue usage).
      * Cross-refs: {@code tunnel.ibgw}/obgw.queueSize, {@code jobQueue.jobLag} (CPU).
@@ -6961,7 +6956,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class PumperThreadsParam extends BaseParam {
 
-        /** Creates the parameter that tunes the tunnel pumper thread count. */
+        /** <p>Creates the parameter that tunes the tunnel pumper thread count. */
         PumperThreadsParam() {
             super("tunnel.pumper.threads", "Tunnel pumper threads",
                   SUB_TUNNEL,
@@ -6993,7 +6988,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Demand ladder for gateway pumper threads - queue, latency and CPU signals.
+         * <p>Demand ladder for gateway pumper threads - queue, latency and CPU signals.
          *
          * @param observed the primary signal, NaN when it recorded no events
          * @param current the runtime thread count
@@ -7035,14 +7030,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes FIFOBandwidthRefiller REPLENISH_FREQUENCY based on bandwidth utilization.
+     * <p>Tunes FIFOBandwidthRefiller REPLENISH_FREQUENCY based on bandwidth utilization.
      * More frequent refill = smoother bandwidth = lower latency.
      * Target: decrease frequency (faster refill) when bandwidth is high,
      * increase (save CPU) when bandwidth is low.
      */
     private class ReplenishFrequencyParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the bandwidth token refill interval in ms. */
+        /** <p>Creates the parameter that tunes the bandwidth token refill interval in ms. */
         ReplenishFrequencyParam() {
             super("REPLENISH_FREQUENCY", "Bandwidth token refill interval (ms)",
                   SUB_TUNNEL,
@@ -7093,7 +7088,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes the EventPumper max idle loop rate ({@code ntcp.pumper.maxIdleLps}) against
+     * <p>Tunes the EventPumper max idle loop rate ({@code ntcp.pumper.maxIdleLps}) against
      * the observed NTCP loop rate. This is the real CPU governor for idle
      * busy-spin: the pumper enforces a minimum idle iteration time, so lowering
      * the rate curbs busy-spin even when selector wakeups defeat the select()
@@ -7103,7 +7098,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class PumperIdleLpsParam extends BaseParam {
 
-        /** Creates the parameter that caps the NTCP pumper idle loops per second. */
+        /** <p>Creates the parameter that caps the NTCP pumper idle loops per second. */
         PumperIdleLpsParam() {
             super("ntcp.pumper.maxIdleLps", "NTCP pumper max idle loops/s",
                   SUB_TRANSPORT,
@@ -7150,14 +7145,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes EventPumper SELECTOR_LOOP_DELAY based on NTCP loop rate.
+     * <p>Tunes EventPumper SELECTOR_LOOP_DELAY based on NTCP loop rate.
      * Lower delay = more responsive I/O = lower latency.
      * Target: decrease delay (more responsive) when loop rate is moderate,
      * increase (save CPU) when loop rate is very high.
      */
     private class SelectorLoopDelayParam extends BaseParam {
 
-        /** Creates the parameter that tunes the NTCP selector sleep in ms. */
+        /** <p>Creates the parameter that tunes the NTCP selector sleep in ms. */
         SelectorLoopDelayParam() {
             super("SELECTOR_LOOP_DELAY", "NTCP selector sleep (ms)",
                   SUB_TRANSPORT,
@@ -7234,14 +7229,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes PumpedTunnelGateway MAX_OB_MSGS_PER_PUMP based on gateway queue depth.
+     * <p>Tunes PumpedTunnelGateway MAX_OB_MSGS_PER_PUMP based on gateway queue depth.
      * Higher batch = more throughput per pump, but higher latency per message.
      * Target: decrease batch when queue is filling (reduce latency),
      * increase when queue is empty and no pressure (maximize throughput).
      */
     private class ObMsgsPerPumpParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the outbound gateway batch size. */
+        /** <p>Creates the parameter that tunes the outbound gateway batch size. */
         ObMsgsPerPumpParam() {
             super("MAX_OB_MSGS_PER_PUMP", "Outbound gateway batch size",
                   SUB_TUNNEL,
@@ -7304,14 +7299,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes PumpedTunnelGateway MAX_IB_MSGS_PER_PUMP based on gateway queue depth.
+     * <p>Tunes PumpedTunnelGateway MAX_IB_MSGS_PER_PUMP based on gateway queue depth.
      * Higher batch = more throughput per pump, but higher latency per message.
      * Target: decrease batch when queue is filling (reduce latency),
      * increase when queue is empty and no pressure (maximize throughput).
      */
     private class IbMsgsPerPumpParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the inbound gateway batch size. */
+        /** <p>Creates the parameter that tunes the inbound gateway batch size. */
         IbMsgsPerPumpParam() {
             super("MAX_IB_MSGS_PER_PUMP", "Inbound gateway batch size",
                   SUB_TUNNEL,
@@ -7380,13 +7375,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // ==================== Streaming Params ====================
 
     /**
-     * Tunes streaming INITIAL_WINDOW_SIZE based on observed RTT.
+     * <p>Tunes streaming INITIAL_WINDOW_SIZE based on observed RTT.
      * Higher initial window = faster ramp-up for new connections.
      * Target: increase when RTT is low (fast pipe), decrease when dropping (congestion).
      */
     private class InitialWindowSizeParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the initial congestion window. */
+        /** <p>Creates the parameter that tunes the initial congestion window. */
         InitialWindowSizeParam() {
             super("INITIAL_WINDOW_SIZE", "Initial congestion window",
                   SUB_STREAMING,
@@ -7505,13 +7500,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes streaming INITIAL_RTO based on observed RTT and congestion signals.
+     * <p>Tunes streaming INITIAL_RTO based on observed RTT and congestion signals.
      * Higher RTO = more tolerant of latency spikes, lower = faster loss detection.
      * Target: 2x RTT as baseline, adjust based on congestion and network health.
      */
     private class InitialRTOParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the first retransmit timeout in ms. */
+        /** <p>Creates the parameter that tunes the first retransmit timeout in ms. */
         InitialRTOParam() {
             super("INITIAL_RTO", "First retransmit timeout (ms)",
                     SUB_STREAMING,
@@ -7617,7 +7612,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes the count of inbound packet receive worker shards, the
+     * <p>Tunes the count of inbound packet receive worker shards, the
      * {@code i2p.streaming.receiveWorkerThreads} setting. Grows the
      * per-destination dispatch pool while producers are blocked on a full receive
      * shard queue - throughput, since a slow connection then no longer stalls the
@@ -7632,7 +7627,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class StreamingReceiveWorkersParam extends BaseParam {
 
-        /** Creates the parameter that tunes the streaming receive worker threads. */
+        /** <p>Creates the parameter that tunes the streaming receive worker threads. */
         StreamingReceiveWorkersParam() {
             super("i2p.streaming.receiveWorkerThreads", "Receive worker threads",
                   SUB_STREAMING,
@@ -7640,12 +7635,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   2, 8, 1, "stream.receiveBacklogged", _context);
         }
 
-        /** Apply the tunable value to the worker default and every live dispatcher. */
+        /** <p>Apply the tunable value to the worker default and every live dispatcher. */
         protected void applyValue(int value) {
             StreamingReflector.invokeSetInt("resizeReceiveWorkers", value);
         }
 
-        /** Current live worker default; falls back to the core-derived count. */
+        /** <p>Current live worker default; falls back to the core-derived count. */
         protected int getRuntimeValue() {
             int v = StreamingReflector.invokeGetInt("getReceiveWorkerThreads");
             // SystemVersion.getCores(), not availableProcessors(): the former is
@@ -7655,7 +7650,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Read the observed stat (receiveBacklogged avg per period). Returns NaN only
+         * <p>Read the observed stat (receiveBacklogged avg per period). Returns NaN only
          * when there is no inbound packet traffic at all, so a healthy router with
          * light traffic still reaches the reclaim decision: with no backlog events but
          * live queue-depth observations, the cycle runs with observed == 0, letting
@@ -7691,7 +7686,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes connect timeout multiplier based on observed RTT.
+     * <p>Tunes connect timeout multiplier based on observed RTT.
      * Scales each client's desired connect timeout so low-latency paths fail fast
      * and high-latency paths have enough time for SYN retransmits.
      * Multiplier range: 30-200 (0.3x-2.0x), centered on 100 (1.0x).
@@ -7702,30 +7697,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class ConnectTimeoutMultiplierParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that scales the connect timeout, 30 to 200 percent. */
+        /** <p>Creates the parameter that scales the connect timeout, 30 to 200 percent. */
         ConnectTimeoutMultiplierParam() {
             super("CONNECT_TIMEOUT_MULTIPLIER", "Connect timeout multiplier (30-200%)",
                   SUB_STREAMING,
                   30, 200, 10, "stream.rtt", _context);
         }
 
-        /** Apply to Connection's static multiplier, clamped to [30,200]. */
+        /** <p>Apply to Connection's static multiplier, clamped to [30,200]. */
         protected void applyValue(int value) {
             StreamingReflector.invokeSetInt("setConnectTimeoutMultiplier", value);
         }
 
-        /** Read current multiplier from Connection. */
+        /** <p>Read current multiplier from Connection. */
         protected int getRuntimeValue() {
             int v = StreamingReflector.invokeGetInt("getConnectTimeoutMultiplier");
             return v >= 0 ? v : 100;
         }
 
-        /** Read RTT stat as the basis for multiplier computation. */
+        /** <p>Read RTT stat as the basis for multiplier computation. */
         protected double getObservedStat(RouterContext ctx) {
             return getObservedRTT(_context, _statName);
         }
 
-        /** Compute multiplier: proportional to current RTO with a floor/ceiling. */
+        /** <p>Compute multiplier: proportional to current RTO with a floor/ceiling. */
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             int rto = StreamingReflector.invokeGetInt("getInitialRTO");
@@ -7742,7 +7737,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Per-connection inbound buffer cap (bytes).
+     * <p>Per-connection inbound buffer cap (bytes).
      * Raise when choke pressure is high (receiver can't keep up) or retransmissions are
      * frequent (more in-flight capacity needed). Lower when memory pressure is high.
      *
@@ -7750,7 +7745,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MaxInboundBufferParam extends BaseParam {
 
-        /** Creates the parameter that tunes the streaming inbound buffer cap in bytes. */
+        /** <p>Creates the parameter that tunes the streaming inbound buffer cap in bytes. */
         MaxInboundBufferParam() {
             super("i2p.streaming.maxInboundBuffer", "Max inbound buffer (bytes)",
                     SUB_STREAMING,
@@ -7767,23 +7762,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     "stream.chokeSizeBegin", _context, null, 8388608);
         }
 
-        /** Apply the cap via I2PSocketManagerFull. */
+        /** <p>Apply the cap via I2PSocketManagerFull. */
         protected void applyValue(int value) {
             StreamingReflector.invokeSetInt("setMaxInboundBuffer", value);
         }
 
-        /** Read current cap from I2PSocketManagerFull. */
+        /** <p>Read current cap from I2PSocketManagerFull. */
         protected int getRuntimeValue() {
             int v = StreamingReflector.invokeGetInt("getMaxInboundBuffer");
             return v > 0 ? v : 8 * 1024 * 1024;
         }
 
-        /** Observed stat: choke activations per 60s window. */
+        /** <p>Observed stat: choke activations per 60s window. */
         protected double getObservedStat(RouterContext ctx) {
             return getAdditionalEventCount(_context, _statName);
         }
 
-        /** Compute target based on choke pressure, retransmissions, and memory pressure. */
+        /** <p>Compute target based on choke pressure, retransmissions, and memory pressure. */
         protected int computeTarget(double observed) {
             // observed = stream.chokeSizeBegin events per 60s (streams that began
             //            choking); its average value is the queue depth at the time
@@ -7797,7 +7792,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Outstanding messages at or above which a choke counts as real pressure on
+     * <p>Outstanding messages at or above which a choke counts as real pressure on
      * the inbound buffer.
      * <p>{@code stream.chokeSizeBegin} records the outbound queue depth at the
      * moment a stream began choking. Live here its average is 1 message while its
@@ -7812,14 +7807,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int CHOKE_PRESSURE_MESSAGES = 32;
 
     /**
-     * Heap pressure above which the inbound buffer must stop growing.
+     * <p>Heap pressure above which the inbound buffer must stop growing.
      *
      * @since 0.9.72+
      */
     private static final double MEMORY_TIGHT_RATIO = 0.75d;
 
     /**
-     * Pure inbound-buffer cap decision, extracted from
+     * <p>Pure inbound-buffer cap decision, extracted from
      * {@code MaxInboundBufferParam.computeTarget}.
      * <p>Grows when streams are choking with a deep queue, or when the streaming
      * path is losing enough that more in-flight capacity is wanted - but not while
@@ -7868,13 +7863,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes streaming INITIAL_ACK_DELAY based on sends-before-ACK stat.
+     * <p>Tunes streaming INITIAL_ACK_DELAY based on sends-before-ACK stat.
      * Lower delay = more responsive ACKs, higher = more piggybacking.
      * Target: decrease when sends are backing up, increase when stable.
      */
     private class InitialAckDelayParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the piggyback ACK wait in ms. */
+        /** <p>Creates the parameter that tunes the piggyback ACK wait in ms. */
         InitialAckDelayParam() {
             super("INITIAL_ACK_DELAY", "Piggyback ACK wait (ms)",
                     SUB_STREAMING,
@@ -7938,13 +7933,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes streaming PASSIVE_FLUSH_DELAY based on message send size stat.
+     * <p>Tunes streaming PASSIVE_FLUSH_DELAY based on message send size stat.
      * Lower delay = lower latency, higher = better batching.
      * Target: decrease under load (low latency), increase when idle (batch efficiency).
      */
     private class PassiveFlushDelayParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the Nagle flush delay in ms. */
+        /** <p>Creates the parameter that tunes the Nagle flush delay in ms. */
         PassiveFlushDelayParam() {
             super("PASSIVE_FLUSH_DELAY", "Nagle flush delay (ms)",
                     SUB_STREAMING,
@@ -8010,13 +8005,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes streaming max slow start window.
+     * <p>Tunes streaming max slow start window.
      * Controls how large a stream's congestion window can grow during slow start.
      * Higher = more aggressive ramp-up, lower = gentler.
      */
     private class MaxSlowStartWindowParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps the streaming slow start window. */
+        /** <p>Creates the parameter that caps the streaming slow start window. */
         MaxSlowStartWindowParam() {
             super("i2p.streaming.maxSlowStartWindow", "Streaming slow start cap",
                     SUB_STREAMING,
@@ -8049,7 +8044,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Streaming retransmission rate at or above which a path counts as lossy:
+     * <p>Streaming retransmission rate at or above which a path counts as lossy:
      * send-window growth is held and windows start backing off. Package-visible
      * so the ceiling's dead-band can be derived from it in tests rather than
      * re-declared as a second literal that could drift from it.
@@ -8065,7 +8060,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double STREAM_LOSSY_RATE = 0.20d;
 
     /**
-     * Streaming retransmission rate at or above which loss is severe enough
+     * <p>Streaming retransmission rate at or above which loss is severe enough
      * to take the doubled shrink step instead of the ordinary one.
      * <p>Split from {@link #STREAM_LOSSY_RATE} so a mildly lossy path still
      * backs off (single step) but is not torn down at full aggression every
@@ -8078,7 +8073,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private static final double STREAM_SEVERE_LOSS_RATE = 0.60d;
 
     /**
-     * Compute the recent streaming retransmission rate.
+     * <p>Compute the recent streaming retransmission rate.
      * <p>The 60-second send/duplicate event counts are the freshest signal
      * and are always available while traffic flows: {@code PacketQueue}
      * samples both counters once per 16 events, so the ratio of their event
@@ -8108,7 +8103,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The retransmission rate, preferring the volume-weighted view.
+     * <p>The retransmission rate, preferring the volume-weighted view.
      * <p>The primary path counts observed events. The fallback that replaced it
      * matters when no events were observed in the window but connections did
      * close: the per-mille message ratio is computed per connection as
@@ -8160,7 +8155,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Is the streaming path losing enough that windows should stop growing?
+     * <p>Is the streaming path losing enough that windows should stop growing?
      *
      * @param lossRate rate from {@link #streamingLossRate}, possibly NaN
      * @return true when the rate is at or above {@link #STREAM_LOSSY_RATE}
@@ -8171,7 +8166,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Fraction of the streaming RTT clamp at or above which a measurement counts
+     * <p>Fraction of the streaming RTT clamp at or above which a measurement counts
      * as pinned to it. The smoother is an EWMA, so a stream whose samples are all
      * clamped settles below the clamp rather than exactly on it, and a reading
      * this close to the clamp is the clamp being too low.
@@ -8183,7 +8178,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double RTT_CLAMP_PRESSURE = 0.85d;
 
     /**
-     * The streaming default for {@code i2p.streaming.maxRtt}, used when the
+     * <p>The streaming default for {@code i2p.streaming.maxRtt}, used when the
      * reflector cannot read the live value.
      *
      * @since 0.9.72+
@@ -8191,7 +8186,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private static final int DEFAULT_RTT_CLAMP_MS = 10000;
 
     /**
-     * Is the measured streaming RTT pinned against the clamp its samples pass
+     * <p>Is the measured streaming RTT pinned against the clamp its samples pass
      * through?
      * <p>{@code ConnectionOptions.clampRttSample()} reins every sample to
      * {@code i2p.streaming.maxRtt} before it enters the smoother, and
@@ -8216,7 +8211,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The live {@code i2p.streaming.maxRtt} that the streaming RTT smoother
+     * <p>The live {@code i2p.streaming.maxRtt} that the streaming RTT smoother
      * clamps its samples to.
      *
      * @return the clamp in ms, {@link #DEFAULT_RTT_CLAMP_MS} when the reflector
@@ -8229,7 +8224,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Is the streaming path losing enough to justify the aggressive shrink?
+     * <p>Is the streaming path losing enough to justify the aggressive shrink?
      *
      * @param lossRate rate from {@link #streamingLossRate}, possibly NaN
      * @return true when the rate is at or above {@link #STREAM_SEVERE_LOSS_RATE}
@@ -8240,7 +8235,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Clean-path climb for a window-sized parameter: {@code max(step, current / 4)}.
+     * <p>Clean-path climb for a window-sized parameter: {@code max(step, current / 4)}.
      * <p>Near the bottom of the range this degenerates to the plain linear
      * {@code step} so a parameter parked at {@code min} cannot take a
      * disproportionate jump, but once it has room the growth is geometric.
@@ -8257,7 +8252,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Compute the streaming congestion-window target from the bandwidth-delay product.
+     * <p>Compute the streaming congestion-window target from the bandwidth-delay product.
      * <p>How big the pipe can be depends on the real streaming message size: the
      * congestion window counts messages, and each message carries up to
      * {@code messageSize} payload bytes (default 1730, two tunnel messages).  Using
@@ -8284,7 +8279,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Compute the streaming max-window ceiling target for one tuning cycle.
+     * <p>Compute the streaming max-window ceiling target for one tuning cycle.
      * <p>The ceiling bounds in-flight messages per connection. It is an upper
      * bound, not a reservation — in-flight data still tracks the ACK-driven
      * congestion window — so a high ceiling never loads a slow path; it only
@@ -8362,7 +8357,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Say why the streaming ceiling took the value it did. Pure, so the wording and
+     * <p>Say why the streaming ceiling took the value it did. Pure, so the wording and
      * the branch it names can be pinned by tests.
      *
      * <p>The ceiling's direction is decided by three gated signals and the branch
@@ -8457,7 +8452,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Assemble the ceiling's decision reason from its signals, with the two loss
+     * <p>Assemble the ceiling's decision reason from its signals, with the two loss
      * rates named so the slot assignment cannot be transposed.
      *
      * <p>This seam exists because {@link #maxWindowDecision} takes seven positional
@@ -8488,7 +8483,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The gateway send-failure lifetime above which the ceiling treats the path as
+     * <p>The gateway send-failure lifetime above which the ceiling treats the path as
      * congested.
      *
      * @since 0.9.71+
@@ -8496,7 +8491,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private static final long CONGESTION_GATE_MS = 8000L;
 
     /**
-     * Fraction of the lossy threshold below which the ceiling may climb again.
+     * <p>Fraction of the lossy threshold below which the ceiling may climb again.
      *
      * <p>The same threshold would otherwise serve both directions, so a signal
      * sitting on it crosses it repeatedly and the ceiling bangs between the floor
@@ -8508,7 +8503,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private static final double CEILING_CLIMB_FRACTION = 0.5;
 
     /**
-     * Windows the signal must hold one direction before the ceiling moves in it.
+     * <p>Windows the signal must hold one direction before the ceiling moves in it.
      *
      * <p>A single reading is one period of a small-sample ratio, which crosses a
      * threshold on its own. Two consecutive periods in the same direction is the
@@ -8519,15 +8514,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static final int CEILING_CONFIRM_WINDOWS = 2;
 
-    /** The ceiling should shrink. */
+    /** <p>The ceiling should shrink. */
     static final int CEILING_SHRINK = 1;
-    /** The ceiling should climb. */
+    /** <p>The ceiling should climb. */
     static final int CEILING_CLIMB = -1;
-    /** The ceiling should hold where it is. */
+    /** <p>The ceiling should hold where it is. */
     static final int CEILING_HOLD = 0;
 
     /**
-     * Which way the ceiling wants to move, with a dead-band between the two
+     * <p>Which way the ceiling wants to move, with a dead-band between the two
      * directions. Pure, so the band and the confirm count can be pinned without a
      * router.
      *
@@ -8562,7 +8557,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * A value already expressed in percent, as a whole-percent string.
+     * <p>A value already expressed in percent, as a whole-percent string.
      *
      * @param percent the value on a 0-100 scale
      * @return the rounded percent with a % sign, or "no signal" for NaN
@@ -8573,7 +8568,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * A fraction as a whole-percent string; NaN becomes "no signal".
+     * <p>A fraction as a whole-percent string; NaN becomes "no signal".
      *
      * @param rate the fraction on a 0-1 scale
      * @return the rate as a whole percent with a % sign
@@ -8584,7 +8579,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * A millisecond duration as a seconds string with one decimal.
+     * <p>A millisecond duration as a seconds string with one decimal.
      *
      * @param ms the duration in milliseconds
      * @return the duration in seconds with one decimal, or "no signal" for NaN
@@ -8595,13 +8590,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Heap % below which the streaming ceiling takes the full four-step jump.
+     * <p>Heap % below which the streaming ceiling takes the full four-step jump.
      * @since 0.9.71+
      */
 
     private static final double STRONG_CLEAN_MEM_PCT = 40.0;
     /**
-     * Heap % below which a clean path may take a two-step climb; holds at or
+     * <p>Heap % below which a clean path may take a two-step climb; holds at or
      * above this until memory frees.
      *
      * @since 0.9.71+
@@ -8609,14 +8604,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     private static final double CLIMB_HEADROOM_MEM_PCT = 50.0;
     /**
-     * Heap % above which the streaming ceiling shrinks half a step.
+     * <p>Heap % above which the streaming ceiling shrinks half a step.
      * @since 0.9.71+
      */
 
     private static final double SHRINK_MEM_PCT = 60.0;
 
     /**
-     * Tunes the global max window size ceiling for all streaming connections.
+     * <p>Tunes the global max window size ceiling for all streaming connections.
      * Higher = more in-flight data, higher peak throughput, but more memory
      * and worse loss recovery when congestion hits.  Adjusted based on loss,
      * congestion, and memory pressure so the cap lifts off clean paths, letting
@@ -8629,7 +8624,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class TimerThreadsParam extends BaseParam {
 
-        /** Creates the parameter that tunes the timer thread count. */
+        /** <p>Creates the parameter that tunes the timer thread count. */
         TimerThreadsParam() {
             // No observed stat: the timer reports its own backlog directly rather
             // than through a RateStat, so the reading is exact and costs nothing.
@@ -8639,7 +8634,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * How far behind the timer is running, in ms. Zero when nothing is late.
+         * <p>How far behind the timer is running, in ms. Zero when nothing is late.
          * <p>This rather than an occupancy or queue-depth reading because an executor
          * whose events run back-to-back looks idle between them: the queue is often
          * empty at any instant while every event is late. The delay is what the router
@@ -8677,15 +8672,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
     }
 
-    /** Backlog at or above which the timer gains a worker, in ms. */
+    /** <p>Backlog at or above which the timer gains a worker, in ms. */
     private static final int TIMER_GROW_MS = 5_000;
-    /** Backlog at or below which the timer releases a worker, in ms. */
+    /** <p>Backlog at or below which the timer releases a worker, in ms. */
     private static final int TIMER_SHRINK_MS = 1_000;
 
-    /** Tunes the streaming maximum congestion window, scaled to available memory. */
+    /** <p>Tunes the streaming maximum congestion window, scaled to available memory. */
     private class MaxWindowSizeParam extends BaseParam {
 
-        /** Creates the parameter that tunes the streaming max window size. */
+        /** <p>Creates the parameter that tunes the streaming max window size. */
         MaxWindowSizeParam() {
             super("i2p.streaming.maxWindowSize", "Streaming max window size",
                     SUB_STREAMING,
@@ -8724,13 +8719,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return getObservedRTT(_context, _statName);
         }
 
-        /** Close time of the loss window this decision was last taken on. */
+        /** <p>Close time of the loss window this decision was last taken on. */
         private double _lastLossStamp = Double.NaN;
 
-        /** Consecutive windows in the shrink direction. */
+        /** <p>Consecutive windows in the shrink direction. */
         private int _riseShrink;
 
-        /** Consecutive windows in the climb direction. */
+        /** <p>Consecutive windows in the climb direction. */
         private int _riseClimb;
 
         protected int computeTarget(double observed) {
@@ -8778,7 +8773,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Name the gate that decided the ceiling's direction.
+         * <p>Name the gate that decided the ceiling's direction.
          * <p>Reads the same three signals {@link #computeTarget} decides from. Asked
          * only on a cycle that moves the value, so the extra reads cost nothing.
          */
@@ -8800,7 +8795,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Mean size in bytes of a retransmitted message, or NaN when unread.
+         * <p>Mean size in bytes of a retransmitted message, or NaN when unread.
          *
          * <p>The discriminator the two loss ratios cannot supply. The event-count
          * ratio counts every resend alike and the byte ratio weights by bytes, so
@@ -8832,7 +8827,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * The true byte-weighted retransmission rate: total bytes resent divided by
+         * <p>The true byte-weighted retransmission rate: total bytes resent divided by
          * total bytes sent over the window.
          *
          * <p>Unlike {@code stream.rtxRatioBytes} this is not a mean of
@@ -8869,14 +8864,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // ==================== I2CP Params ====================
 
     /**
-     * Tunes I2CP CLIENT_WRITER_QUEUE_SIZE based on network load.
+     * <p>Tunes I2CP CLIENT_WRITER_QUEUE_SIZE based on network load.
      * Higher queue = more buffer for slow clients, lower = less memory per client.
      * Target: increase when network is slow (clients back up),
      * decrease when fast and no overflow pressure.
      */
     private class WriterQueueSizeParam extends BaseParam {
 
-        /** Creates the parameter that tunes the I2CP write queue in messages. */
+        /** <p>Creates the parameter that tunes the I2CP write queue in messages. */
         WriterQueueSizeParam() {
             super("CLIENT_WRITER_QUEUE_SIZE", "I2CP write queue (messages)",
                   SUB_I2CP,
@@ -8946,14 +8941,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // ==================== CoDel Params ====================
 
     /**
-     * Tunes CoDel target delay based on observed queue latency.
+     * <p>Tunes CoDel target delay based on observed queue latency.
      * Lower target = more aggressive dropping, less bufferbloat.
      * Higher target = less dropping, more latency.
      * Uses codel.*.delay as the observed stat.
      */
     private class CodelTargetParam extends BaseParam {
 
-        /** Creates the parameter that tunes the CoDel queuing target. */
+        /** <p>Creates the parameter that tunes the CoDel queuing target. */
         CodelTargetParam() {
             super("CODEL_TARGET",
                   "CoDel drop target",
@@ -9018,13 +9013,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes CoDel interval based on observed queue sojourn time.
+     * <p>Tunes CoDel interval based on observed queue sojourn time.
      * Shorter interval = faster reaction to congestion.
      * Longer interval = smoother behavior when delay is low.
      */
     private class CodelIntervalParam extends BaseParam {
 
-        /** Creates the parameter that tunes the CoDel sliding interval. */
+        /** <p>Creates the parameter that tunes the CoDel sliding interval. */
         CodelIntervalParam() {
             super("CODEL_INTERVAL",
                   "CoDel measurement window",
@@ -9084,14 +9079,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // ==================== Westwood Params ====================
 
     /**
-     * Tunes Westwood+ EWMA decay factor based on bandwidth stability.
+     * <p>Tunes Westwood+ EWMA decay factor based on bandwidth stability.
      * Lower factor = faster adaptation to bandwidth changes.
      * Higher factor = smoother estimates, less jitter.
      * Uses {@code transport.sendProcessingTime} as the observed stat (proxy for RTT stability).
      */
     private class WestwoodDecayFactorParam extends BaseParam {
 
-        /** Creates the parameter that tunes the Westwood window decay factor. */
+        /** <p>Creates the parameter that tunes the Westwood window decay factor. */
         WestwoodDecayFactorParam() {
             super("WESTWOOD_DECAY_FACTOR",
                   "Westwood EWMA smoothing",
@@ -9142,13 +9137,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * SyntheticREDQueue minimum queue threshold (bytes).
+     * <p>SyntheticREDQueue minimum queue threshold (bytes).
      * Below this queue size, no packets are dropped.
      * Increase when healthy to reduce unnecessary drops; decrease under heavy congestion.
      */
     private class REDMinThresholdParam extends BaseParam {
 
-        /** Creates the parameter that tunes the RED drop floor. */
+        /** <p>Creates the parameter that tunes the RED drop floor. */
         REDMinThresholdParam() {
             super("RED_MIN_THRESHOLD",
                   "RED min queue threshold",
@@ -9157,7 +9152,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Scale min/max/step with share bandwidth.
+         * <p>Scale min/max/step with share bandwidth.
          * Default = bwBps / 4; range = [bwBps/16 .. bwBps].
          * Min is clamped to half the 256KB max cap so the range stays
          * non-inverted at high share bandwidth.
@@ -9219,13 +9214,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * SyntheticREDQueue maximum queue threshold (bytes).
+     * <p>SyntheticREDQueue maximum queue threshold (bytes).
      * Above this, ALL packets are dropped (100% drop probability).
      * Should scale with bandwidth and available memory.
      */
     private class REDMaxThresholdParam extends BaseParam {
 
-        /** Creates the parameter that tunes the RED drop ceiling. */
+        /** <p>Creates the parameter that tunes the RED drop ceiling. */
         REDMaxThresholdParam() {
             super("RED_MAX_THRESHOLD",
                   "RED max queue threshold",
@@ -9234,7 +9229,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Scale min/max/step with share bandwidth.
+         * <p>Scale min/max/step with share bandwidth.
          * Default = bwBps / 2; range = [bwBps/8 .. bwBps*2].
          * Min is clamped to half the 512KB max cap so the range stays
          * non-inverted at high share bandwidth.
@@ -9303,13 +9298,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * SyntheticREDQueue maximum drop probability.
+     * <p>SyntheticREDQueue maximum drop probability.
      * Controls how aggressively RED drops when queue is between min and max thresholds.
      * Higher = more aggressive drops under congestion; lower = gentler, buffer-heavy.
      */
     private class REDMaxDropProbParam extends BaseParam {
 
-        /** Creates the parameter that caps the RED drop probability. */
+        /** <p>Creates the parameter that caps the RED drop probability. */
         REDMaxDropProbParam() {
             // Convert float probability to integer micro-units for BaseParam (long integer type)
             // 0.005f = 5000 micro-units, min 100 (0.01%), max 50000 (5%), step 1000
@@ -9374,12 +9369,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // =====================================================================
 
     /**
-     * X25519 key precalculation minimum pool size.
+     * <p>X25519 key precalculation minimum pool size.
      * Scales up when usage is high, scales down when idle.
      */
     private class XDHPreCalcMinParam extends BaseParam {
 
-        /** Creates the parameter that tunes the minimum precomputed X25519 key pairs. */
+        /** <p>Creates the parameter that tunes the minimum precomputed X25519 key pairs. */
         XDHPreCalcMinParam() {
             super("crypto.x25519.precalcMin", "Min precomputed X25519 key pairs",
                   SUB_CRYPTO,
@@ -9438,12 +9433,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * EDH (Elligator2) key precalculation minimum pool size.
+     * <p>EDH (Elligator2) key precalculation minimum pool size.
      * Scales up only when pool is emptying, scales down when idle.
      */
     private class EDHPreCalcMinParam extends BaseParam {
 
-        /** Creates the parameter that tunes the minimum precomputed EDH key pairs. */
+        /** <p>Creates the parameter that tunes the minimum precomputed EDH key pairs. */
         EDHPreCalcMinParam() {
             super("crypto.edh.precalcMin", "Min precomputed EDH key pairs",
                   SUB_CRYPTO,
@@ -9497,11 +9492,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * ML-KEM key precalculation minimum pool size.
+     * <p>ML-KEM key precalculation minimum pool size.
      */
     private class MLKEMPreCalcMinParam extends BaseParam {
 
-        /** Creates the parameter that tunes the minimum precomputed ML-KEM key pairs. */
+        /** <p>Creates the parameter that tunes the minimum precomputed ML-KEM key pairs. */
         MLKEMPreCalcMinParam() {
             super("crypto.mlkem.precalcMin", "Min precomputed ML-KEM key pairs",
                   SUB_CRYPTO,
@@ -9567,7 +9562,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * NTCP send finisher queue capacity. Scales with send path load.
+     * <p>NTCP send finisher queue capacity. Scales with send path load.
      * <p>Primary signal: {@code ntcp.sendTime} (ms). Cross-refs:
      * {@code ntcp.writeQueueFull}, {@code ntcp.sendQueueSize},
      * {@code jobQueue.jobLag}.
@@ -9578,7 +9573,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class NTCPQueueCapacityParam extends BaseParam {
 
-        /** Creates the parameter that tunes the NTCP send queue capacity. */
+        /** <p>Creates the parameter that tunes the NTCP send queue capacity. */
         NTCPQueueCapacityParam() {
             super("ntcp.sendFinisher.queueCapacity", "NTCP send queue capacity",
                   SUB_TRANSPORT,
@@ -9639,7 +9634,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * UDP packet handler thread count. Dynamically adjusts based on
+     * <p>UDP packet handler thread count. Dynamically adjusts based on
      * packet processing latency and transit load.
      * <p>Primary signal: {@code udp.pushTime}, the milliseconds to push a packet
      * to a handler. Cross-refs: {@code tunnel.participating InBps},
@@ -9653,7 +9648,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class UDPHandlerThreadsParam extends BaseParam {
 
-        /** Creates the parameter that caps the UDP packet handler threads. */
+        /** <p>Creates the parameter that caps the UDP packet handler threads. */
         UDPHandlerThreadsParam() {
             super("udp.packetHandler.maxThreads", "Max UDP packet handler threads",
                   SUB_TRANSPORT,
@@ -9687,7 +9682,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Demand ladder for UDP packet handler threads - queue, latency and CPU signals.
+         * <p>Demand ladder for UDP packet handler threads - queue, latency and CPU signals.
          *
          * @param observed the primary signal, NaN when it recorded no events
          * @param current the runtime thread count
@@ -9747,12 +9742,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * SSU2 sent-messages cleanup interval. Lower = more aggressive cleanup
+     * <p>SSU2 sent-messages cleanup interval. Lower = more aggressive cleanup
      * of unacked packet tracking, preventing _sentMessages backlog.
      */
     private class SentMessagesCleanTimeParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the SSU2 sent-message ACK sweep interval. */
+        /** <p>Creates the parameter that tunes the SSU2 sent-message ACK sweep interval. */
         SentMessagesCleanTimeParam() {
             super("udp.peer.sentMessagesCleanTime", "SSU2 sent-messages ACK sweep interval",
                   SUB_TRANSPORT,
@@ -9817,12 +9812,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Outbound message expiration timeout. Shorter = messages fail faster,
+     * <p>Outbound message expiration timeout. Shorter = messages fail faster,
      * preventing OutboundMessageState + OutNetMessage pileup behind stuck peers.
      */
     private class OutboundMsgExpirationParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the outbound message expiration timeout. */
+        /** <p>Creates the parameter that tunes the outbound message expiration timeout. */
         OutboundMsgExpirationParam() {
             super("udp.peer.outboundMsgExpiration", "Outbound message expiration timeout",
                   SUB_TRANSPORT,
@@ -9882,12 +9877,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Per-peer outbound message queue size.
+     * <p>Per-peer outbound message queue size.
      * Scales with peer count and network load.
      */
     private class PeerOutboundQueueParam extends BaseParam {
 
-        /** Creates the parameter that caps router outbound messages per peer. */
+        /** <p>Creates the parameter that caps router outbound messages per peer. */
         PeerOutboundQueueParam() {
             super("router.peerOutboundQueueSize", "Max router outbound messages (per peer)",
                   SUB_ROUTER,
@@ -9956,12 +9951,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // =====================================================================
 
     /**
-     * Transit message throttle factor.
+     * <p>Transit message throttle factor.
      * Controls how aggressively transit messages are dropped under bandwidth pressure.
      */
     private class TransitThrottleFactorParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes how aggressively transit load is throttled. */
+        /** <p>Creates the parameter that tunes how aggressively transit load is throttled. */
         TransitThrottleFactorParam() {
             super("router.transitThrottleFactor", "Transit throttle aggressiveness",
                   SUB_ROUTER,
@@ -10046,7 +10041,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Threshold for the message-processing-latency transit throttle
+     * <p>Threshold for the message-processing-latency transit throttle
      * ({@code router.defaultProcessingTimeThrottle}, read by RouterThrottleImpl). When
      * the 1-minute sendProcessingTime average stays above this for the sustain
      * window, tunnel requests are rejected as transient overload.
@@ -10059,7 +10054,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MessageProcessingThrottleParam extends BaseParam {
 
-        /** Creates the parameter that tunes the message processing time throttle in ms. */
+        /** <p>Creates the parameter that tunes the message processing time throttle in ms. */
         MessageProcessingThrottleParam() {
             super("router.defaultProcessingTimeThrottle", "Message processing throttle (ms)",
                   SUB_ROUTER,
@@ -10086,7 +10081,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * The raw target the formula produces, recorded as a rate stat.
+         * <p>The raw target the formula produces, recorded as a rate stat.
          *
          * <p>This exists because the units of the Tuner's raw integers were only
          * ever inferred: the logged clamp showed target 1500 against min 2000, and
@@ -10114,7 +10109,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunnel rejection curve steepness. Higher exponent = sharper transition
+     * <p>Tunnel rejection curve steepness. Higher exponent = sharper transition
      * from accepting to rejecting.
      * <p>Primary signal: {@code tunnel.buildSuccessRate}. Cross-refs:
      * {@code tunnel.concurrentBuilds}, {@code transport.sendMessageFailureLifetime}.
@@ -10125,7 +10120,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class ThrottleRejectExponentParam extends BaseParam {
 
-        /** Creates the parameter that tunes the steepness of the rejection curve. */
+        /** <p>Creates the parameter that tunes the steepness of the rejection curve. */
         ThrottleRejectExponentParam() {
             super("router.throttleRejectExponent", "Rejection curve steepness",
                   SUB_ROUTER,
@@ -10185,7 +10180,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Per-tunnel BWE divisor.
+     * <p>Per-tunnel BWE divisor.
      * Controls how much bandwidth each transit tunnel gets.
      * Lower divisor = more bandwidth per tunnel = more aggressive transit.
      * Higher divisor = less bandwidth per tunnel = conservative transit.
@@ -10193,7 +10188,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class PerTunnelBweDivisorParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that divides bandwidth estimates across tunnels. */
+        /** <p>Creates the parameter that divides bandwidth estimates across tunnels. */
         PerTunnelBweDivisorParam() {
             // Cap at 40 so even on high-bandwidth routers each tunnel gets ≥2.5% of share.
             // Higher values starve individual tunnels — the per-tunnel floor does not compensate.
@@ -10258,14 +10253,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunnel growth factor for probabilistic acceptance.
+     * <p>Tunnel growth factor for probabilistic acceptance.
      * Higher factor = more tunnels accepted before throttling kicks in.
      * Lower factor = throttle sooner when growing fast.
      * Relaxes when capacity is available.
      */
     private class TunnelGrowthFactorParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes how far tunnels may grow past their share. */
+        /** <p>Creates the parameter that tunes how far tunnels may grow past their share. */
         TunnelGrowthFactorParam() {
             super("router.tunnelGrowthFactor", "Tunnel growth tolerance",
                   SUB_TRANSIT,
@@ -10316,19 +10311,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Transit usage below this fraction of the cap means the cap is idle, and it
+     * <p>Transit usage below this fraction of the cap means the cap is idle, and it
      * walks back toward the configured value.
      */
     private static final double LOW_TRANSIT_UTILIZATION = 0.25;
-    /** Transit usage above this fraction of the cap is worth raising the cap for. */
+    /** <p>Transit usage above this fraction of the cap is worth raising the cap for. */
     private static final double CAPACITY_HEADROOM_FRACTION = 0.5;
-    /** Transit usage above this fraction of the cap raises it at twice the step. */
+    /** <p>Transit usage above this fraction of the cap raises it at twice the step. */
     private static final double CAPACITY_PRESSURE_FRACTION = 0.7;
-    /** Heap pressure above which the transit cap is reduced. */
+    /** <p>Heap pressure above which the transit cap is reduced. */
     private static final double MEMORY_PRESSURE_REDUCE = 0.9;
 
     /**
-     * One tuning pass for the cap on the tunnels this router offers for transit.
+     * <p>One tuning pass for the cap on the tunnels this router offers for transit.
      * <p>
      * The cap is raised when the tunnels actually in use approach it, which is a
      * peer-driven signal, and it used to be lowered only under heap pressure
@@ -10383,12 +10378,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Max participating tunnels.
+     * <p>Max participating tunnels.
      * Master knob for transit capacity.
      */
     private class MaxParticipatingTunnelsParam extends BaseParam {
 
-        /** Creates the parameter that caps the tunnels used for transit. */
+        /** <p>Creates the parameter that caps the tunnels used for transit. */
         MaxParticipatingTunnelsParam() {
             super("router.maxParticipatingTunnels", "Max transit tunnels",
                   SUB_ROUTER,
@@ -10397,7 +10392,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * The cap is raised by transit peers asking for tunnels, so a raised cap
+         * <p>The cap is raised by transit peers asking for tunnels, so a raised cap
          * in autotune.config records how much transit one session carried, not
          * what this router can carry. The next session starts from the configured
          * value and raises it again if the transit is really there.
@@ -10461,12 +10456,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Build handler max queue size.
+     * <p>Build handler max queue size.
      * Overflow drops tunnel build requests.
      */
     private class BuildHandlerMaxQueueParam extends BaseParam {
 
-        /** Creates the parameter that tunes the tunnel build handler queue size. */
+        /** <p>Creates the parameter that tunes the tunnel build handler queue size. */
         BuildHandlerMaxQueueParam() {
             super("router.buildHandlerMaxQueue", "Tunnel build handler queue",
                   SUB_ROUTER,
@@ -10529,12 +10524,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Good deficit throttle interval.
+     * <p>Good deficit throttle interval.
      * Minimum time between rebuilds when pools are healthy.
      */
     private class GoodDeficitThrottleParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that throttles rebuilds of good tunnels, in ms. */
+        /** <p>Creates the parameter that throttles rebuilds of good tunnels, in ms. */
         GoodDeficitThrottleParam() {
             super("i2p.tunnel.goodDeficitThrottle", "Rebuild throttle interval (ms)",
                   SUB_ROUTER,
@@ -10595,7 +10590,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // =====================================================================
 
     /**
-     * Max retransmission timeout. Caps the upper bound for streaming RTO.
+     * <p>Max retransmission timeout. Caps the upper bound for streaming RTO.
      * <p>Primary signal: {@code stream.rtt} with {@code udp.sendConfirmTime}
      * fallback for a lightly loaded router. Cross-refs:
      * {@code stream.con.sendDuplicateSize}, {@code stream.con.lifetimeRTT}.
@@ -10607,7 +10602,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MaxRTOParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps the streaming retransmit timeout in ms. */
+        /** <p>Creates the parameter that caps the streaming retransmit timeout in ms. */
         MaxRTOParam() {
             super("i2p.streaming.maxRTO", "Streaming max RTO (ms)",
                   SUB_STREAMING,
@@ -10616,7 +10611,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Ceiling the backoff can actually reach.
+         * <p>Ceiling the backoff can actually reach.
          * <p>The backoff ceiling is bounded by the resend-delay ceiling
          * {@code ConnectionOptions.effectiveMaxRTO()} applies, and that ceiling is
          * itself Tuner-driven — it sat at 2856ms on a measured live router.
@@ -10652,7 +10647,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Four streaming RTTs - the ceiling is where a backed-off timer lands, so
+         * <p>Four streaming RTTs - the ceiling is where a backed-off timer lands, so
          * it has to sit above what the retransmit estimate can grow to.
          *
          * @param ctx the router context to read the RTT stat from
@@ -10696,7 +10691,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * RTO backoff multiplier percentage (100 = 1.0x, 125 = 1.25x).
+     * <p>RTO backoff multiplier percentage (100 = 1.0x, 125 = 1.25x).
      * Controls how aggressively RTO grows on each retransmission timeout.
      * Lower = gentler backoff, more retries before hitting maxRTO.
      * Higher = faster to maxRTO, fewer retries.
@@ -10705,7 +10700,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class RTOMultiplierParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the RTO backoff multiplier in percent. */
+        /** <p>Creates the parameter that tunes the RTO backoff multiplier in percent. */
         RTOMultiplierParam() {
             super("i2p.streaming.rtoMultiplier", "RTO backoff multiplier (%)",
                   SUB_STREAMING,
@@ -10762,12 +10757,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Max delay between retransmissions.
+     * <p>Max delay between retransmissions.
      * Controls how long to wait before retrying a lost packet.
      */
     private class MaxResendDelayParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps the streaming resend delay in ms. */
+        /** <p>Creates the parameter that caps the streaming resend delay in ms. */
         MaxResendDelayParam() {
             super("i2p.streaming.maxResendDelay", "Streaming max resend delay (ms)",
                   SUB_STREAMING,
@@ -10793,7 +10788,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Four streaming RTTs - this is the ceiling the computed RTO is clamped
+         * <p>Four streaming RTTs - this is the ceiling the computed RTO is clamped
          * to, so a ceiling near one RTT leaves a backed-off timer nowhere to go.
          *
          * @param ctx the router context to read the RTT stat from
@@ -10842,12 +10837,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Max retransmissions before giving up.
+     * <p>Max retransmissions before giving up.
      * Controls how many times to retry a lost packet before abandoning the stream.
      */
     private class MaxRetransmissionsParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps the streaming retransmission count. */
+        /** <p>Creates the parameter that caps the streaming retransmission count. */
         MaxRetransmissionsParam() {
             super("i2p.streaming.maxRetransmissions", "Streaming max retransmissions",
                   SUB_STREAMING,
@@ -10908,14 +10903,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Min delay between retransmissions.
+     * <p>Min delay between retransmissions.
      * Targets 80% of observed RTT to avoid spurious retransmits on slow paths
      * while staying below RTT for fast loss detection. During congestion the
      * delay is raised above the RTT target to reduce retransmit volume.
      */
     private class MinResendDelayParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that floors the streaming resend delay in ms. */
+        /** <p>Creates the parameter that floors the streaming resend delay in ms. */
         MinResendDelayParam() {
             super("i2p.streaming.minResendDelay", "Streaming min resend delay (ms)",
                   SUB_STREAMING,
@@ -10973,7 +10968,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Congestion avoidance growth rate factor.
+     * <p>Congestion avoidance growth rate factor.
      * Higher Tuner value = faster window growth, since a higher value maps to a
      * lower code factor, meaning fewer ACKs per window increment. Range [1,4]
      * limits code factors 1-4 so growth is never slower than 1/4th per ACK,
@@ -10982,7 +10977,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class CongestionAvoidanceGrowthParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the streaming congestion-avoidance growth rate. */
+        /** <p>Creates the parameter that tunes the streaming congestion-avoidance growth rate. */
         CongestionAvoidanceGrowthParam() {
             super("i2p.streaming.congestionAvoidanceGrowthRateFactor", "Streaming CA growth rate",
                   SUB_STREAMING,
@@ -11040,7 +11035,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Compute the target for {@code CongestionAvoidanceGrowthParam}.
+     * <p>Compute the target for {@code CongestionAvoidanceGrowthParam}.
      * <p>Extracted as a static method for unit testing, matching
      * {@link #maxSlowStartWindow}.
      *
@@ -11138,7 +11133,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Whether the congestion window at recent congestion events was too small to
+     * <p>Whether the congestion window at recent congestion events was too small to
      * count as a real congestion signal — the shared "window collapsed" predicate
      * for both streaming growth-factor targets, so the two cannot drift apart.
      *
@@ -11151,7 +11146,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Slow start growth rate factor.
+     * <p>Slow start growth rate factor.
      * Higher Tuner value = faster ramp-up (maps to lower code factor).
      * Range [1,4] limits code factors 1-4 so initial window growth is
      * never slower than 1/4th per ACK. Dead zone: hold at default unless
@@ -11160,7 +11155,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class SlowStartGrowthParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the streaming slow-start growth rate. */
+        /** <p>Creates the parameter that tunes the streaming slow-start growth rate. */
         SlowStartGrowthParam() {
             super("i2p.streaming.slowStartGrowthRateFactor", "Streaming SS growth rate",
                   SUB_STREAMING,
@@ -11210,7 +11205,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Compute the target for {@code SlowStartGrowthParam}.
+     * <p>Compute the target for {@code SlowStartGrowthParam}.
      * <p>Extracted as a static method for unit testing, matching
      * {@link #congestionAvoidanceGrowthTarget}.
      *
@@ -11306,7 +11301,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes the minimum pacing rate for streaming connections.
+     * <p>Tunes the minimum pacing rate for streaming connections.
      * Pacing smooths packet transmission to avoid burst loss.
      * Higher = allows pacing on slower connections (more smoothing),
      * lower = only pace on fast connections.
@@ -11317,7 +11312,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MinPacingRateParam extends BaseParam {
 
-        /** Creates the parameter that floors the pacing rate in KB/s. */
+        /** <p>Creates the parameter that floors the pacing rate in KB/s. */
         MinPacingRateParam() {
             super("i2p.streaming.minPacingRate", "Min pacing rate (KB/s)",
                   SUB_STREAMING,
@@ -11356,7 +11351,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Shipped streaming floor for the pacing rate, in KB/s. The Tuner converges
+     * <p>Shipped streaming floor for the pacing rate, in KB/s. The Tuner converges
      * back to this rather than to its own 1 KB/s bracket floor: below it the
      * parameter stops rescuing the streams it exists for, and nothing observed
      * argues for going further.
@@ -11370,7 +11365,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int DEFAULT_MIN_PACING_KBPS = 16;
 
     /**
-     * Send bandwidth, in KB/s, at which the router is moving enough data that the
+     * <p>Send bandwidth, in KB/s, at which the router is moving enough data that the
      * congestion window, not the floor, sets the pace of every stream.
      *
      * @since 0.9.72+
@@ -11378,7 +11373,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double PACING_HIGH_BANDWIDTH_KBPS = 100;
 
     /**
-     * Send bandwidth, in KB/s, below which streams are running at paces where the
+     * <p>Send bandwidth, in KB/s, below which streams are running at paces where the
      * floor is the only thing keeping them moving.
      *
      * @since 0.9.72+
@@ -11386,7 +11381,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double PACING_LOW_BANDWIDTH_KBPS = 25;
 
     /**
-     * Highest the Tuner will take the pacing floor, whatever its bracket and the
+     * <p>Highest the Tuner will take the pacing floor, whatever its bracket and the
      * setter allow.
      * <p>{@code Connection.effectivePacingRate} lets the floor outrun the
      * congestion window only when the window's own pace would space packets more
@@ -11399,7 +11394,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int PACING_RATE_TUNER_MAX_KBPS = 64;
 
     /**
-     * Next streaming pacing floor for one tuning cycle.
+     * <p>Next streaming pacing floor for one tuning cycle.
      * <p>The old policy raised the floor whenever the router was both busy and
      * lossy, which is exactly the state a bulk download creates: live it reached
      * 192 KB/s against a 16 KB/s default, and because the pacing rate was
@@ -11443,14 +11438,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Caps the RTT estimate to prevent pathological values from breaking RTO.
+     * <p>Caps the RTT estimate to prevent pathological values from breaking RTO.
      * I2P typically has 2-10s RTT. Lower cap = tighter RTO bounds.
      * Min of 5000 keeps the cap at or above normal I2P RTT so genuine
      * measurements are not clamped.
      */
     private class MaxRttParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps the streaming RTT estimate in ms. */
+        /** <p>Creates the parameter that caps the streaming RTT estimate in ms. */
         MaxRttParam() {
             super("i2p.streaming.maxRtt", "Streaming RTT cap (ms)",
                   SUB_STREAMING,
@@ -11504,12 +11499,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Delay before the first retransmission of an unACKed packet.
+     * <p>Delay before the first retransmission of an unACKed packet.
      * Lower = faster loss detection, higher = avoid spurious retransmits on slow pipes.
      */
     private class InitialResendDelayParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the first streaming resend delay in ms. */
+        /** <p>Creates the parameter that tunes the first streaming resend delay in ms. */
         InitialResendDelayParam() {
             super("i2p.streaming.initialResendDelay", "Streaming initial resend delay (ms)",
                   SUB_STREAMING,
@@ -11531,7 +11526,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * One streaming RTT — the first retransmit timer must not fire before the
+         * <p>One streaming RTT — the first retransmit timer must not fire before the
          * first ACK of a healthy path can come back, or every connection looks
          * lossy.
          *
@@ -11572,12 +11567,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Delay before sending an ACK for a duplicate or out-of-order packet.
+     * <p>Delay before sending an ACK for a duplicate or out-of-order packet.
      * Lower = faster sender feedback, higher = allow piggybacking on data.
      */
     private class ImmediateAckDelayParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the duplicate ACK delay in ms. */
+        /** <p>Creates the parameter that tunes the duplicate ACK delay in ms. */
         ImmediateAckDelayParam() {
             super("i2p.streaming.immediateAckDelay", "Streaming dup ACK delay (ms)",
                   SUB_STREAMING,
@@ -11633,7 +11628,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Inactivity timeout for streaming connections.
+     * <p>Inactivity timeout for streaming connections.
      * Higher values keep slow transfers alive; lower values free resources faster.
      * Primary signal: {@code stream.con.lifetimeRTT} (completed stream RTT).
      * Cross-ref: {@code stream.con.sendDuplicateSize} (retransmit pressure).
@@ -11645,7 +11640,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class InactivityTimeoutParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the streaming inactivity timeout in ms. */
+        /** <p>Creates the parameter that tunes the streaming inactivity timeout in ms. */
         InactivityTimeoutParam() {
             super("i2p.streaming.inactivityTimeout", "Streaming inactivity timeout (ms)",
                   SUB_STREAMING,
@@ -11663,7 +11658,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * The completed-stream RTT, with no transport fallback.
+         * <p>The completed-stream RTT, with no transport fallback.
          * {@link BaseParam#getObservedRTT} falls back to
          * {@code udp.sendConfirmTime} when no stream has completed, and that
          * fallback is the defect: a transport send-confirm time says nothing about
@@ -11686,7 +11681,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Round trips of silence the streaming inactivity timeout must cover before
+     * <p>Round trips of silence the streaming inactivity timeout must cover before
      * silence looks like a dead stream rather than a slow one. The shipped
      * bracket implies the multiple: the 120s floor is 100 round trips at 1.2s, the
      * 300s default at 3s, and the 600s ceiling at 6s — the range of stream RTTs
@@ -11697,7 +11692,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int INACTIVITY_RTT_ROUNDS = 100;
 
     /**
-     * Next streaming inactivity timeout for one tuning cycle: one step toward the
+     * <p>Next streaming inactivity timeout for one tuning cycle: one step toward the
      * target the completed-stream RTT implies.
      * <p>The old policy was a pair of thresholds on the transport RTT, and because
      * the transport RTT is always far below them it only ever had one direction —
@@ -11735,7 +11730,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * The streaming-side default the SYN send allowance converges back to when the
+     * <p>The streaming-side default the SYN send allowance converges back to when the
      * path is healthy — the initial value of {@code Connection.maxSynResends}. Kept
      * in step with it: converging to anything else silently re-picks the default
      * under the streaming stack, and the SYN send budget moves with it.
@@ -11745,7 +11740,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int DEFAULT_MAX_SYN_SENDS = 12;
 
     /**
-     * Time to failure (ms) at which a handshake is already patient enough, so
+     * <p>Time to failure (ms) at which a handshake is already patient enough, so
      * raising the SYN allowance only lengthens a wait that is not paying off.
      * Measured on a live router on 2026-12-11: {@code stream.connectFailed}
      * averaged 13,388ms while {@code stream.synUnackedSends} averaged 8.0 - every
@@ -11757,7 +11752,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double SYN_PATIENCE_CEILING_MS = 45 * 1000D;
 
     /**
-     * Decide the next SYN send allowance from the handshake's own measurements.
+     * <p>Decide the next SYN send allowance from the handshake's own measurements.
      * <p>The allowance only helps a peer that is silent through every probe it is
      * already allowed, and only while the wait for that verdict is short enough to
      * be worth lengthening. Both signals come from the handshake: the transport's
@@ -11808,7 +11803,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Maximum SYN sends before giving up on a handshake.
+     * <p>Maximum SYN sends before giving up on a handshake.
      * SYN retransmission uses a fixed interval - there is no congestion to manage
      * before the connection establishes - so the allowance sets how many probes a
      * silent peer gets, and on a short-window connect it also sets the spacing:
@@ -11825,7 +11820,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MaxSynResendsParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps streaming SYN retransmissions. */
+        /** <p>Creates the parameter that caps streaming SYN retransmissions. */
         MaxSynResendsParam() {
             // _min is set to 3, the floor setMaxSynResends() applies. Offering 2
             // only produced a target the setter rewrote back to 3, so the Tuner
@@ -11862,7 +11857,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Elastic, demand-following cap on concurrent streams shared by the streaming
+     * <p>Elastic, demand-following cap on concurrent streams shared by the streaming
      * subsystem. Normally the streaming jar uses the user-configured
      * {@code i2p.streaming.maxConcurrentStreams}, captured at init; this param
      * pushes the override UP as legitimate demand or cap-refusals appear, so
@@ -11877,7 +11872,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MaxStreamsParam extends BaseParam {
 
-        /** Creates the parameter that caps concurrent streams. */
+        /** <p>Creates the parameter that caps concurrent streams. */
         MaxStreamsParam() {
             super("MAX_STREAMS", "Concurrent stream cap (streams)",
                   SUB_STREAMING,
@@ -11886,7 +11881,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Ceiling the setter will actually accept, read live.
+         * <p>Ceiling the setter will actually accept, read live.
          * <p>{@code setMaxConcurrentStreamsOverride()} clamps to
          * {@code ConnectionOptions.getMaxMaxConcurrentStreams()}, the operator's
          * {@code i2p.streaming.maxMaxConcurrentStreams}. The constructor captures
@@ -11905,13 +11900,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return ceil > 0 ? ceil : _defaultMax;
         }
 
-        /** Apply the tunable value to the streaming override. */
+        /** <p>Apply the tunable value to the streaming override. */
         protected void applyValue(int value) {
             StreamingReflector.invokeSetInt("setMaxStreamsOverride", value);
         }
 
         /**
-         * Read the current effective override the Tuner believes is in force.
+         * <p>Read the current effective override the Tuner believes is in force.
          * <p>An override of 0 means the Tuner has never armed, so the user's
          * configured per-host maxConcurrent ceiling governs. The framework derives
          * the persisted default from this value and force-applies it on the first
@@ -11938,7 +11933,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Compute the elastic, demand-following stream ceiling.
+         * <p>Compute the elastic, demand-following stream ceiling.
          * <p>The cap is a headroom knob, not a DoS throttle: abuse is already shed at
          * the refusal layer by the SYN-rate gate and the 24h auto-ban, so the ceiling's
          * job is to keep legitimate streams flowing on locally hosted services and the
@@ -11985,7 +11980,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pure decision logic for the stream ceiling.
+     * <p>Pure decision logic for the stream ceiling.
      * <p>Demand-following elasticity: raise the ceiling as legitimate demand or
      * cap-refusals appear so locally hosted services and the HTTP proxy keep
      * flowing; only genuine router starvation ({@code distress}) pulls it down, and
@@ -12032,7 +12027,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // =====================================================================
 
     /**
-     * Completed outgoing NetDb searches that must have finished before a failure
+     * <p>Completed outgoing NetDb searches that must have finished before a failure
      * ratio is trusted. Below this the ratio is noise: one failed lookup on a
      * quiet router would otherwise re-arm every search budget in the group.
      *
@@ -12041,7 +12036,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int MIN_SEARCH_SAMPLES = 4;
 
     /**
-     * Outgoing-search failure ratio above which no NetDb search budget may be
+     * <p>Outgoing-search failure ratio above which no NetDb search budget may be
      * tightened, and above which the budgets grow instead.
      *
      * @since 0.9.72+
@@ -12049,7 +12044,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double SEARCH_FAIL_RATIO = 0.25;
 
     /**
-     * Failure ratio of this router's own outgoing NetDb searches.
+     * <p>Failure ratio of this router's own outgoing NetDb searches.
      * <p>Use the per-search outcome stats: {@code netDb.successTime} and
      * {@code netDb.failedTime} each fire once per completed iterative search in
      * {@link net.i2p.router.networkdb.kademlia.IterativeSearchJob}, so their
@@ -12071,7 +12066,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Failure ratio from per-attempt outcome event counts.
+     * <p>Failure ratio from per-attempt outcome event counts.
      * <p>Both arguments are event counts of stats that fire once per completed
      * attempt, one on the success path and one on the failure path. A NaN side is
      * read as zero events, so a stat with no traffic in the window does not skew
@@ -12092,7 +12087,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Per-peer reply budget implied by a completed successful search.
+     * <p>Per-peer reply budget implied by a completed successful search.
      * <p>{@code netDb.successTime} is the whole multi-round search and
      * {@code netDb.successRetries} is (peers queried - 1), so the quotient is the
      * mean cost of one round; doubling it leaves headroom for a slow round
@@ -12110,13 +12105,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * NetDB search limit (max peers per iterative search).
+     * <p>NetDB search limit (max peers per iterative search).
      * Grows while our own searches are failing or a failed search burns the whole
      * candidate budget, and only shrinks when searches converge well inside it.
      */
     private class NetDBSearchLimitParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the NetDB search candidate limit. */
+        /** <p>Creates the parameter that tunes the NetDB search candidate limit. */
         NetDBSearchLimitParam() {
             // 16..40 brackets the untuned values (32 normally, 24 on a floodfill);
             // the old 8..24 range sat entirely below stock, so the tuner could only
@@ -12177,7 +12172,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * NetDB total search time cap (ms) — the hard deadline each iterative search
+     * <p>NetDB total search time cap (ms) — the hard deadline each iterative search
      * works within, bounding the LS deadline cap and the per-hop message window.
      * Tracks how long our own failed searches actually run: when they die at the
      * cap, the cap and not the network ended them, so the cap grows. It relaxes
@@ -12185,7 +12180,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class NetDBMaxSearchTimeParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the total NetDB search time budget in ms. */
+        /** <p>Creates the parameter that tunes the total NetDB search time budget in ms. */
         NetDBMaxSearchTimeParam() {
             // Floor is the untuned default (15s). The old 10s floor let the tuner
             // cut the cap below stock, which is where live routers were pinning it
@@ -12244,7 +12239,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Idle target for the NetDB max concurrent searches param.
+     * <p>Idle target for the NetDB max concurrent searches param.
      * <p>Mirrors the untuned default in
      * {@link net.i2p.router.networkdb.kademlia.IterativeSearchJob}: 16, or 4 on
      * a slow router. A quiet router settles here rather than at the hard
@@ -12256,14 +12251,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int MAX_CONCURRENT_IDLE_TARGET = 16;
 
     /**
-     * NetDB max concurrent searches - how many peers one iterative search may
+     * <p>NetDB max concurrent searches - how many peers one iterative search may
      * have asking at a time. Bounded by demand: it grows while searches are held
      * at the cap with peers still queued to be asked, and settles back to
      * {@link #MAX_CONCURRENT_IDLE_TARGET} when nothing is held.
      */
     private class NetDBMaxConcurrentParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps concurrent NetDB searches. */
+        /** <p>Creates the parameter that caps concurrent NetDB searches. */
         NetDBMaxConcurrentParam() {
             super("netdb.maxConcurrent", "NetDB max concurrent searches",
                   SUB_NETDB,
@@ -12280,7 +12275,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Cap-bound searches this cycle, counted as events. The stat's value is
+         * <p>Cap-bound searches this cycle, counted as events. The stat's value is
          * how many queries were outstanding when the cap closed the search, so
          * the mean says how deep the fan-out was, not how often the cap bound.
          */
@@ -12322,7 +12317,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * NetDB single search time (per-peer reply budget, ms).
+     * <p>NetDB single search time (per-peer reply budget, ms).
      * Derived from how long our own successful searches take divided by the rounds
      * they needed. While searches are failing this only ever grows: a peer that
      * misses the window is written off as a dead peer, so tightening the window
@@ -12330,7 +12325,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class NetDBSingleSearchTimeParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes one NetDB search round in ms. */
+        /** <p>Creates the parameter that tunes one NetDB search round in ms. */
         NetDBSingleSearchTimeParam() {
             // 2500..8000 brackets the untuned SINGLE_SEARCH_TIME of 6s. The old
             // 1000ms floor was a sixth of stock, and live routers were pinned there
@@ -12398,7 +12393,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * LeaseSet lookup deadline cap, in ms.
+     * <p>LeaseSet lookup deadline cap, in ms.
      * Adaptive: targets ~4x the observed client.leaseSetFoundRemoteTime so client
      * connects don't stall behind a doomed LeaseSet search, which streaming
      * retransmits paper over. RouterInfo lookups are unaffected.
@@ -12408,7 +12403,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class LsLookupTimeoutParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the LeaseSet lookup timeout in ms. */
+        /** <p>Creates the parameter that tunes the LeaseSet lookup timeout in ms. */
         LsLookupTimeoutParam() {
             super("MAX_LS_LOOKUP_TIME", "LeaseSet lookup timeout (ms)",
                   SUB_NETDB,
@@ -12417,7 +12412,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Ceiling the setter will actually accept.
+         * <p>Ceiling the setter will actually accept.
          * <p>{@link IterativeSearchJob#setMaxLeaseSetLookupTime} clamps to
          * {@code getMaxSearchTime()}, which the operator controls through
          * {@code netdb.maxSearchTime} (floor 10s). With the constructor's fixed 15s
@@ -12504,7 +12499,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * RouterInfo lookup deadline cap, in ms. One value, two consumers: the
+     * <p>RouterInfo lookup deadline cap, in ms. One value, two consumers: the
      * iterative search itself ({@code IterativeSearchJob.setMaxRouterInfoLookupTime()})
      * and the time a transit build is left waiting for its next hop
      * ({@code BuildHandler.setNextHopLookupTimeout()}).
@@ -12522,7 +12517,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class RiLookupTimeoutParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the RouterInfo lookup timeout in ms. */
+        /** <p>Creates the parameter that tunes the RouterInfo lookup timeout in ms. */
         RiLookupTimeoutParam() {
             // Primary signal is netDb.successTime: "Time for successful NetDb lookup"
             // (RouterInfo AND LeaseSet), which fires on every successful iterative
@@ -12547,7 +12542,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Floor the setter honours, so the parameter's own minimum is reachable.
+         * <p>Floor the setter honours, so the parameter's own minimum is reachable.
          *
          * @param ctx router context, unused
          * @return {@link #riLookupFloorMs()}
@@ -12644,7 +12639,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // =====================================================================
 
     /**
-     * Lease republish message window (ms) — how long the store sent to heal
+     * <p>Lease republish message window (ms) — how long the store sent to heal
      * the network after a successful search may live. A too-short window drops
      * the multi-hop store messages on a loaded network, so lease copies never
      * reach the closest floodfills. Scales with network latency and grows when
@@ -12652,7 +12647,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class ResendTimeoutParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the NetDB republish window in ms. */
+        /** <p>Creates the parameter that tunes the NetDB republish window in ms. */
         ResendTimeoutParam() {
             // Floor 15s: the untuned value is 30s and a 5s window was measured to
             // drop the heal stores outright, so the tuner may relax only this far.
@@ -12708,7 +12703,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Max peers a lease is republished to after a successful search, on top of
+     * <p>Max peers a lease is republished to after a successful search, on top of
      * the peers that already answered. More copies = healthier lease storage,
      * but each copy is a real store message. AIMD on the republish volume:
      * grow the fanout when republished stores stay missing, shrink it when the
@@ -12716,7 +12711,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class LeaseResendCountParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the lease republish fanout. */
+        /** <p>Creates the parameter that tunes the lease republish fanout. */
         LeaseResendCountParam() {
             super("netdb.leaseResendCount", "Lease republish fanout",
                   SUB_NETDB,
@@ -12764,7 +12759,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Breadth (concurrent exploratory searches) of the exploratory search
+     * <p>Breadth (concurrent exploratory searches) of the exploratory search
      * cycle. Scaffolds the network while there are few routers known; raising
      * it warms more neighbors at the cost of more query traffic. Config value
      * is read by {@link ExploreJob} at each job construction.
@@ -12776,7 +12771,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class ExploreBredthParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the exploratory search breadth. */
+        /** <p>Creates the parameter that tunes the exploratory search breadth. */
         ExploreBredthParam() {
             super("router.exploreBredth", "Exploratory search breadth",
                   SUB_NETDB,
@@ -12798,7 +12793,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return rv;
         }
 
-        /** Read the observed stat for autotuning decisions. */
+        /** <p>Read the observed stat for autotuning decisions. */
         protected double getObservedStat(RouterContext ctx) {
             RateStat rs = _context.statManager().getRate(_statName);
             if (rs == null) return Double.NaN;
@@ -12821,7 +12816,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pure decision: how many exploratory searches to run concurrently.
+     * <p>Pure decision: how many exploratory searches to run concurrently.
      * <p>A search costs one outbound message per breadth, so the ceiling is a
      * traffic question, not a correctness one. What makes it worth spending is
      * demand for peers: a network database still being built, or a fast-tier
@@ -12862,7 +12857,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Network-database size below which the router is still learning the network
+     * <p>Network-database size below which the router is still learning the network
      * and a wider search pays for itself.
      *
      * @since 0.9.72+
@@ -12874,11 +12869,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // =====================================================================
 
     /**
-     * Max concurrent SSU session establishment.
+     * <p>Max concurrent SSU session establishment.
      */
     private class MaxConcurrentEstablishParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps concurrent I2NP handshakes. */
+        /** <p>Creates the parameter that caps concurrent I2NP handshakes. */
         MaxConcurrentEstablishParam() {
             super("i2np.udp.maxConcurrentEstablish", "I2NP max concurrent handshakes",
                   SUB_TRANSPORT,
@@ -12955,11 +12950,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // =====================================================================
 
     /**
-     * Max peer profiles in memory.
+     * <p>Max peer profiles in memory.
      */
     private class MaxProfilesParam extends BaseParam {
 
-        /** Creates the parameter that caps the peer profiles kept in RAM. */
+        /** <p>Creates the parameter that caps the peer profiles kept in RAM. */
         MaxProfilesParam() {
             super("profileOrganizer.maxProfiles", "Max peer profiles in RAM",
                   SUB_PEER,
@@ -12987,7 +12982,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Compute the target value from memory headroom.
+         * <p>Compute the target value from memory headroom.
          * <p>This parameter bounds a memory store, so memory is the only input it
          * needs. It previously took {@code peer.fastPeerCount} and an hourly
          * profile-count trend instead, which made it a memory cap governed by peer
@@ -13030,11 +13025,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Minimum fast-tier peers.
+     * <p>Minimum fast-tier peers.
      */
     private class MinFastPeersParam extends BaseParam {
 
-        /** Creates the parameter that floors the fast-tier peer count. */
+        /** <p>Creates the parameter that floors the fast-tier peer count. */
         MinFastPeersParam() {
             super("profileOrganizer.minFastPeers", "Min fast-tier peers",
                   SUB_PEER,
@@ -13101,7 +13096,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Lossy peer demotion threshold.
+     * <p>Lossy peer demotion threshold.
      * <p>
      * Dynamic version of {@link ProfileOrganizer#PROP_LOSSY_THRESHOLD}: the demotion
      * bar is set from the average loss ratio measured across all peers with fresh
@@ -13114,10 +13109,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class LossyThresholdParam extends ConditionDrivenParam {
 
-        /** Config property for the multiplier over the average peer loss ratio. */
+        /** <p>Config property for the multiplier over the average peer loss ratio. */
         private static final String PROP_LOSSY_FACTOR = "profileOrganizer.lossyFactor";
 
-        /** Creates the parameter that sets the lossy-peer demotion threshold in percent. */
+        /** <p>Creates the parameter that sets the lossy-peer demotion threshold in percent. */
         LossyThresholdParam() {
             super("profileOrganizer.lossyThreshold", "Lossy peer demotion threshold (%)",
                   SUB_PEER,
@@ -13147,11 +13142,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Maximum fast-tier peers.
+     * <p>Maximum fast-tier peers.
      */
     private class MaxFastPeersParam extends BaseParam {
 
-        /** Creates the parameter that caps the fast-tier peer count. */
+        /** <p>Creates the parameter that caps the fast-tier peer count. */
         MaxFastPeersParam() {
             super("profileOrganizer.maxFastPeers", "Max fast-tier peers",
                   SUB_PEER,
@@ -13206,12 +13201,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Floor on the high-capacity peer tier, in peers - the size
+     * <p>Floor on the high-capacity peer tier, in peers - the size
      * {@code ProfileOrganizer} refills that tier toward.
      */
     private class MinHighCapPeersParam extends BaseParam {
 
-        /** Creates the parameter that floors the high-capacity peer count. */
+        /** <p>Creates the parameter that floors the high-capacity peer count. */
         MinHighCapPeersParam() {
             super("profileOrganizer.minHighCapacityPeers", "Min high-capacity peers",
                   SUB_PEER,
@@ -13272,14 +13267,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Ceiling on the high-capacity peer tier, in peers.
+     * <p>Ceiling on the high-capacity peer tier, in peers.
      * {@code ProfileOrganizer} never grows the tier past it, however large the
      * NetDb gets, and {@link MinHighCapPeersParam} holds the floor it may not
      * fall below.
      */
     private class MaxHighCapPeersParam extends BaseParam {
 
-        /** Creates the parameter that caps the high-capacity peer count. */
+        /** <p>Creates the parameter that caps the high-capacity peer count. */
         MaxHighCapPeersParam() {
             super("profileOrganizer.maxHighCapacityPeers", "Max high-capacity peers",
                   SUB_PEER,
@@ -13338,7 +13333,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     // =====================================================================
 
     /**
-     * Build request reply timeout.
+     * <p>Build request reply timeout.
      * <p>Primary signal: {@code tunnel.buildTimeoutRate}, a 1-minute average
      * timeout percentage from 0 to 100.  The ratio is volume-independent — 5
      * timeouts in 10 builds, 50%, correctly triggers a ramp, while 5 timeouts in
@@ -13367,7 +13362,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class BuildRequestTimeoutParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the build request reply timeout in ms. */
+        /** <p>Creates the parameter that tunes the build request reply timeout in ms. */
         BuildRequestTimeoutParam() {
             super("i2p.tunnel.build.requestTimeout", "Build request reply timeout (ms)",
                   SUB_ROUTER,
@@ -13538,13 +13533,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Build first-hop delivery timeout.
+     * <p>Build first-hop delivery timeout.
      * Primary signal: {@code tunnel.buildFailFirstHop} (direct first-hop failures).
      */
     private class BuildFirstHopTimeoutParam extends ConditionDrivenParam {
 
         /**
-         * Creates the parameter that tunes the build first-hop delivery
+         * <p>Creates the parameter that tunes the build first-hop delivery
          * timeout in ms. Its bounds are the band {@link BuildRequestor}
          * enforces, not a range of its own: tuning outside it buys a value no
          * dispatch will ever use.
@@ -13626,7 +13621,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Floor for {@code MaxConcurrentBuildsParam}. A build reply arrives in
+     * <p>Floor for {@code MaxConcurrentBuildsParam}. A build reply arrives in
      * milliseconds on a healthy path, so at these rates the cap is not
      * protecting anything - it is the queue in front of every replacement
      * build. On a live router carrying 1,498 tunnels the ladder had walked the
@@ -13638,7 +13633,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int MAX_CONCURRENT_BUILDS_FLOOR = 64;
 
     /**
-     * Ceiling for {@code MaxConcurrentBuildsParam} - twice the floor, so the
+     * <p>Ceiling for {@code MaxConcurrentBuildsParam} - twice the floor, so the
      * ladder still has room to widen the queue on a router with more pools than
      * the floor covers, while staying below the limit {@code BuildExecutor}
      * would clamp to anyway.
@@ -13648,7 +13643,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int MAX_CONCURRENT_BUILDS_CEILING = 2 * MAX_CONCURRENT_BUILDS_FLOOR;
 
     /**
-     * Tunes maximum concurrent tunnel builds based on success rate and backlog.
+     * <p>Tunes maximum concurrent tunnel builds based on success rate and backlog.
      * <p>Primary signal: {@code tunnel.buildSuccessRate} (0.0-1.0).
      * Cross-refs: {@code tunnel.concurrentBuilds}, {@code tunnel.buildClientExpire},
      * {@code tunnel.dropLoadBacklog}, {@code tunnel.testSuccessTime},
@@ -13666,7 +13661,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MaxConcurrentBuildsParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps concurrent tunnel builds. */
+        /** <p>Creates the parameter that caps concurrent tunnel builds. */
         MaxConcurrentBuildsParam() {
             super("tunnel.build.maxConcurrent", "Tunnel max concurrent builds",
                   SUB_TUNNEL,
@@ -13794,7 +13789,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Consecutive cycles with ample peer supply required before the activity
+     * <p>Consecutive cycles with ample peer supply required before the activity
      * window tightens again. A single ample reading must not withdraw relief
      * from pools that are still refilling, so the window holds for this many
      * cycles rather than snapping to the floor immediately.
@@ -13803,7 +13798,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private static final int HEALTHY_CYCLES_TO_TIGHTEN = 3;
 
     /**
-     * Next window multiplier for a tuning cycle, keyed on peer supply.
+     * <p>Next window multiplier for a tuning cycle, keyed on peer supply.
      * <p>Pure so the policy is testable without a router. The multiplier is the
      * ceiling {@link net.i2p.router.tunnel.pool.TunnelPeerSelector#windowMultiplierFor}
      * allows for the current fast-peer count, and widening applies in one step
@@ -13828,7 +13823,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * As above, with the scarcity threshold derived from the router's fast-tier
+     * <p>As above, with the scarcity threshold derived from the router's fast-tier
      * minimum.
      *
      * @param fastPeers    peers currently classified fast
@@ -13853,7 +13848,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes the peer-selection activity-window multiplier to the recency window
+     * <p>Tunes the peer-selection activity-window multiplier to the recency window
      * that peer supply actually warrants.
      * <p>The window exists to trade recency for pool thickness when, and only
      * when, the router is short of the peers selection would otherwise use. An
@@ -13877,7 +13872,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class ActivityWindowParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that multiplies the peer selection activity window. */
+        /** <p>Creates the parameter that multiplies the peer selection activity window. */
         ActivityWindowParam() {
             super("tunnel.peerSelection.activityWindowMultiplier",
                   "Peer activity window multiplier",
@@ -13894,7 +13889,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Consecutive cycles observed with ample peer supply, counting toward
+         * <p>Consecutive cycles observed with ample peer supply, counting toward
          * {@link #HEALTHY_CYCLES_TO_TIGHTEN}. Reset whenever supply is scarce
          * or the router is in its startup grace period, so relief is withdrawn
          * only after sustained evidence that it is no longer needed.
@@ -13903,7 +13898,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private int _healthyCycles;
 
         /**
-         * Observed stat, retained for the base-class contract and the console
+         * <p>Observed stat, retained for the base-class contract and the console
          * cross-reference only. This param no longer gates on it: build success
          * is an outcome, not a measure of peer supply, so widening the recency
          * window in response to it fed back on itself. See the class javadoc.
@@ -13920,7 +13915,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Compute the target multiplier from peer supply, ignoring the observed
+         * <p>Compute the target multiplier from peer supply, ignoring the observed
          * build success rate. Ample fast peers pin the window at its floor no
          * matter how degraded builds look. Scarcity, or the startup grace
          * period, is the only thing that widens it.
@@ -13942,7 +13937,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes the maximum concurrent next-hop RouterInfo lookups.
+     * <p>Tunes the maximum concurrent next-hop RouterInfo lookups.
      * <p>Primary signal: {@code tunnel.dropLookupThrottle} (dropped builds from lookup limit).
      * Cross-refs: {@code tunnel.pendingLookupQueue} (pending lookup queue depth),
      *             {@code tunnel.buildClientExpire} (timed-out builds).
@@ -13951,7 +13946,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class LookupLimitParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps concurrent RouterInfo lookups for builds. */
+        /** <p>Creates the parameter that caps concurrent RouterInfo lookups for builds. */
         LookupLimitParam() {
             super("i2p.tunnel.build.maxLookupLimit", "Tunnel max concurrent RI lookups",
                   SUB_TUNNEL,
@@ -13999,7 +13994,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes the percentage of participating tunnels used to throttle
+     * <p>Tunes the percentage of participating tunnels used to throttle
      * concurrent next-hop RI lookups for incoming tunnel build requests.
      * <p>Controls how aggressively concurrent lookups scale with tunnel count.
      * The effective limit is:
@@ -14018,7 +14013,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class PercentLookupLimitParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the next-hop lookup share in percent. */
+        /** <p>Creates the parameter that tunes the next-hop lookup share in percent. */
         PercentLookupLimitParam() {
             super("i2p.tunnel.build.percentLookupLimit", "Tunnel next-hop lookup %",
                   SUB_TUNNEL,
@@ -14063,7 +14058,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pure starvation-first decision for next-hop lookup concurrency
+     * <p>Pure starvation-first decision for next-hop lookup concurrency
      * (see PercentLookupLimitParam):
      * <ul>
      *    <li>queue full or overflowing while lookups succeed in time →
@@ -14102,7 +14097,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes NTCP reader thread count from the inbound connection backlog.
+     * <p>Tunes NTCP reader thread count from the inbound connection backlog.
      * <p>Primary signal: {@code ntcp.readQueueSize}, the average number of
      * connections waiting for a reader. Cross-refs: {@code ntcp.readError} for
      * failed reads, {@code jobQueue.jobLag} for CPU pressure, and the share of
@@ -14116,7 +14111,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class NtcpReaderThreadsParam extends BaseParam {
 
-        /** Creates the parameter that tunes the NTCP reader threads. */
+        /** <p>Creates the parameter that tunes the NTCP reader threads. */
         NtcpReaderThreadsParam() {
             super("ntcp.reader.threads", "NTCP reader threads",
                   SUB_TRANSPORT,
@@ -14148,7 +14143,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Demand ladder for NTCP reader threads - queue, latency and CPU signals.
+         * <p>Demand ladder for NTCP reader threads - queue, latency and CPU signals.
          *
          * @param observed the primary signal, NaN when it recorded no events
          * @param current the runtime thread count
@@ -14219,7 +14214,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes NTCP writer thread count based on send path latency.
+     * <p>Tunes NTCP writer thread count based on send path latency.
      * <p>Primary signal: {@code ntcp.sendTime} (ms, message send latency).
      * Cross-refs: {@code ntcp.writeQueueFull}, {@code ntcp.sendBacklogTime},
      * {@code jobQueue.jobLag}.
@@ -14232,7 +14227,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class NtcpWriterThreadsParam extends BaseParam {
 
-        /** Creates the parameter that tunes the NTCP writer threads. */
+        /** <p>Creates the parameter that tunes the NTCP writer threads. */
         NtcpWriterThreadsParam() {
             super("ntcp.writer.threads", "NTCP writer threads",
                   SUB_TRANSPORT,
@@ -14264,7 +14259,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Demand ladder for NTCP writer threads - queue, latency and CPU signals.
+         * <p>Demand ladder for NTCP writer threads - queue, latency and CPU signals.
          *
          * @param observed the primary signal, NaN when it recorded no events
          * @param current the runtime thread count
@@ -14339,7 +14334,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Connection count above which the failsafe sweep is numerous enough to be
+     * <p>Connection count above which the failsafe sweep is numerous enough to be
      * worth spacing out - only when the sweep is measurably costing something
      * (see {@link #failsafeFreqTarget}).
      *
@@ -14348,7 +14343,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int FAILSAFE_HIGH_CONNECTIONS = 500;
 
     /**
-     * Iteration time in ms above which a failsafe pass counts as slow, so
+     * <p>Iteration time in ms above which a failsafe pass counts as slow, so
      * spacing the passes out is a saving.
      *
      * @since 0.9.72+
@@ -14356,7 +14351,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int FAILSAFE_SLOW_ITERATION_MS = 50;
 
     /**
-     * Iteration time in ms below which a failsafe pass counts as cheap, so a
+     * <p>Iteration time in ms below which a failsafe pass counts as cheap, so a
      * long interval is buying nothing. The gap between this and
      * {@link #FAILSAFE_SLOW_ITERATION_MS} is the dead band that keeps the two
      * directions from trading the value every cycle.
@@ -14366,7 +14361,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int FAILSAFE_CHEAP_ITERATION_MS = 10;
 
     /**
-     * Job lag in ms above which the router counts as CPU-contended, so the
+     * <p>Job lag in ms above which the router counts as CPU-contended, so the
      * sweep's cost matters even when the sweep itself measures fast.
      *
      * @since 0.9.72+
@@ -14374,7 +14369,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int FAILSAFE_CPU_PRESSURE_LAG_MS = 50;
 
     /**
-     * Target failsafe iteration interval from the measured cost of the sweep.
+     * <p>Target failsafe iteration interval from the measured cost of the sweep.
      * <p>
      * The interval is sized against the cost of iterating the connections, so
      * that cost is what moves it: raise when a pass is slow, or when the sweep is
@@ -14424,7 +14419,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes NTCP failsafe iteration frequency based on connection count.
+     * <p>Tunes NTCP failsafe iteration frequency based on connection count.
      * <p>Primary signal: {@code ntcp.failsafeIterationTime} (ms, iteration duration).
      * Cross-refs: {@code ntcp.pumperKeySetSize} (connection count), {@code jobQueue.jobLag} (CPU).
      * <p>Increases interval when a pass is slow, or the sweep is large under CPU
@@ -14435,7 +14430,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class NtcpFailsafeFreqParam extends BaseParam {
 
-        /** Creates the parameter that tunes the NTCP pumper failsafe interval in ms. */
+        /** <p>Creates the parameter that tunes the NTCP pumper failsafe interval in ms. */
         NtcpFailsafeFreqParam() {
             super("ntcp.failsafe.iterationFreq", "NTCP pumper failsafe interval (ms)",
                   SUB_TRANSPORT,
@@ -14470,7 +14465,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes NTCP send finisher thread count based on send pool utilization
+     * <p>Tunes NTCP send finisher thread count based on send pool utilization
      * and send finisher queue depth. More threads when the pool is saturated
      * or the finisher queue is backing up.
      * Primary signal: {@code ntcp.sendPool.utilization}.
@@ -14480,7 +14475,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class NtcpSendFinisherThreadsParam extends BaseParam {
 
-        /** Creates the parameter that tunes the NTCP send finisher threads. */
+        /** <p>Creates the parameter that tunes the NTCP send finisher threads. */
         NtcpSendFinisherThreadsParam() {
             super("ntcp.sendFinisher.threads", "NTCP send finisher threads",
                   SUB_TRANSPORT,
@@ -14515,7 +14510,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Demand ladder for NTCP send finisher threads - queue, latency and CPU signals.
+         * <p>Demand ladder for NTCP send finisher threads - queue, latency and CPU signals.
          *
          * @param observed the primary signal, NaN when it recorded no events
          * @param current the runtime thread count
@@ -14563,7 +14558,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes max concurrent outbound messages per peer.
+     * <p>Tunes max concurrent outbound messages per peer.
      * Higher values allow more parallelism. Lower values reduce congestion.
      * Primary signal: {@code udp.rejectConcurrentActive} (rejection rate).
      * Cross-refs: {@code udp.sendConfirmTime} (RTT), {@code tunnel.participating} InBps (bandwidth).
@@ -14572,7 +14567,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MaxConcurrentMessagesParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps concurrent UDP messages per peer. */
+        /** <p>Creates the parameter that caps concurrent UDP messages per peer. */
         MaxConcurrentMessagesParam() {
             super("udp.peer.concurrentMaxMessages", "Max UDP concurrent messages",
                   SUB_TRANSPORT,
@@ -14677,7 +14672,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Initial concurrent messages per peer — starting point for new connections.
+     * <p>Initial concurrent messages per peer — starting point for new connections.
      * Lower = conservative start, higher = aggressive start.
      * Primary signal: {@code udp.sendConfirmTime} (RTT).
      *
@@ -14686,7 +14681,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private class InitConcurrentMsgsParam extends ConditionDrivenParam {
 
         /**
-         * Memory-derived ceiling: ~1 concurrent init message per 8MB of max
+         * <p>Memory-derived ceiling: ~1 concurrent init message per 8MB of max
          * heap, clamped to a sane band. Mirrors the scaling used by
          * {@link MaxConcurrentMessagesParam} so the initial value can never
          * exceed what the JVM can reasonably hold.
@@ -14717,7 +14712,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Dynamic ceiling based on current free heap, so we never push the
+         * <p>Dynamic ceiling based on current free heap, so we never push the
          * initial concurrency higher than the JVM can currently sustain even
          * if the constructor ceiling was computed against a larger max heap.
          *
@@ -14755,14 +14750,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Minimum concurrent messages per peer — floor below which we never drop.
+     * <p>Minimum concurrent messages per peer — floor below which we never drop.
      * Scales down under memory/CPU pressure, up when idle headroom available.
      *
      * @since 0.9.70+
      */
     private class MinConcurrentMsgsParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that floors the concurrent UDP messages per peer. */
+        /** <p>Creates the parameter that floors the concurrent UDP messages per peer. */
         MinConcurrentMsgsParam() {
             super("udp.peer.minConcurrentMsgs", "Min UDP concurrent messages",
                   SUB_TRANSPORT,
@@ -14798,7 +14793,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Initial RTO for new UDP peers — starting point before RTT estimation kicks in.
+     * <p>Initial RTO for new UDP peers — starting point before RTT estimation kicks in.
      * Lower = faster retransmit on lossy links, higher = avoids spurious retransmits on high-latency links.
      * Primary signal: {@code udp.sendConfirmTime} (measured RTT).
      * Cross-refs: {@code peer.testOK} (peer test time), {@code peer.testTimeout} (timeout frequency).
@@ -14807,7 +14802,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class InitRTOParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the initial UDP retransmit timeout in ms. */
+        /** <p>Creates the parameter that tunes the initial UDP retransmit timeout in ms. */
         InitRTOParam() {
             super("udp.peer.initRTO", "Initial UDP RTO (ms)",
                   SUB_TRANSPORT,
@@ -14859,7 +14854,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Minimum RTO — floor for retransmission timeout.
+     * <p>Minimum RTO — floor for retransmission timeout.
      * Lower = more aggressive retransmit, higher = avoids retransmit storms.
      * Primary signal: {@code udp.sendConfirmTime} (RTT) and {@code udp.retransmitEvents} (retransmit count).
      * Cross-refs: {@code udp.avgSendWindow} (CWIN), {@code udp.congestionOccurred} (congestion events),
@@ -14869,7 +14864,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MinRTOParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that floors the UDP retransmit timeout in ms. */
+        /** <p>Creates the parameter that floors the UDP retransmit timeout in ms. */
         MinRTOParam() {
             super("udp.peer.minRTO", "Min UDP RTO (ms)",
                   SUB_TRANSPORT,
@@ -14934,7 +14929,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Maximum RTO — ceiling for retransmission timeout.
+     * <p>Maximum RTO — ceiling for retransmission timeout.
      * Lower = fail peers faster, higher = tolerates longer outages.
      * Primary signal: {@code udp.sendConfirmTime} (RTT) and {@code udp.sendExpired} (timeout failures).
      * Cross-refs: {@code udp.avgSendWindow} (CWIN), {@code udp.congestionOccurred} (congestion events),
@@ -14955,7 +14950,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class UdpMaxRtoParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps the UDP retransmit timeout in ms. */
+        /** <p>Creates the parameter that caps the UDP retransmit timeout in ms. */
         UdpMaxRtoParam() {
             super("udp.peer.maxRTO", "Max UDP RTO (ms)",
                   SUB_TRANSPORT,
@@ -14985,7 +14980,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * One and a half peer-confirm RTTs, or the slowest peer's own retransmit
+         * <p>One and a half peer-confirm RTTs, or the slowest peer's own retransmit
          * estimate if that is higher — a peer whose confirmations take {@code n} ms
          * cannot have its retransmit ceiling parked below {@code n}, and neither can
          * a peer whose latency samples already produce an estimate of {@code n}.
@@ -15043,7 +15038,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Max send window (CWIN) — bytes in flight per peer.
+     * <p>Max send window (CWIN) — bytes in flight per peer.
      * Higher = more aggressive sending, lower = less buffering.
      * Primary signal: {@code udp.avgSendWindow} (current usage across peers).
      * Cross-refs: {@code udp.retransmitEvents} (retransmits), {@code udp.congestionOccurred} (congestion events),
@@ -15053,7 +15048,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class MaxSendWindowParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps the UDP send window in bytes. */
+        /** <p>Creates the parameter that caps the UDP send window in bytes. */
         MaxSendWindowParam() {
             super("udp.peer.maxSendWindow", "Max UDP send window (bytes)",
                   SUB_TRANSPORT,
@@ -15066,12 +15061,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   512 * 1024, "udp.avgSendWindow", _context);
         }
 
-        /** Apply the tunable value to the in-memory CWIN. */
+        /** <p>Apply the tunable value to the in-memory CWIN. */
         protected void applyValue(int value) {
             PeerState.setMaxSendWindow(value);
         }
 
-        /** Read the current runtime value of this tunable. */
+        /** <p>Read the current runtime value of this tunable. */
         protected int getRuntimeValue() {
             return PeerState.getMaxSendWindow();
         }
@@ -15101,7 +15096,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Congestion-window size, in bytes, at or below which a congestion event
+     * <p>Congestion-window size, in bytes, at or below which a congestion event
      * means the peer's window has actually shut down rather than merely lost a
      * packet. It is the RFC 5681 initial window ({@code 3 * MTU}) that
      * {@code PeerState} gives a fresh peer, at the default MTU.
@@ -15113,7 +15108,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int CONGESTED_CWIN_BYTES = 3 * PeerState.DEFAULT_MTU;
 
     /**
-     * Is the UDP transport congested, as opposed to simply retransmitting on a
+     * <p>Is the UDP transport congested, as opposed to simply retransmitting on a
      * healthy path?
      * <p>{@code udp.congestionOccurred} records the peer's send window in bytes
      * at the moment of the event ({@code PeerState.messageRetransmitted}), so its
@@ -15137,7 +15132,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Pure CWIN growth/shrink decision for the max send window, extracted from
+     * <p>Pure CWIN growth/shrink decision for the max send window, extracted from
      * {@code MaxSendWindowParam#computeTarget} so the branches are unit-testable
      * without a Tuner context.
      * <p>Priority: memory-critical shrink, death-spiral growth, failsafe/MTU
@@ -15235,7 +15230,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Compute the target value for {@code MaxSlowStartWindowParam}.
+     * <p>Compute the target value for {@code MaxSlowStartWindowParam}.
      * <p>This is extracted to a static method for unit testing,
      * matching the pattern of {@link #sendWindowTarget}.
      * <p>Clean-path increases are exponential: a cycle adds
@@ -15303,7 +15298,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Post-RTO window restart size, in MTUs.
+     * <p>Post-RTO window restart size, in MTUs.
      * After an RTO-timeout collapse the send window restarts at this many MTUs
      * (1 = RFC 5681 loss window). Raising it speeds slow-start recovery for bulk
      * peers; the trade-off is more in-flight bytes immediately after loss, which
@@ -15316,7 +15311,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class PostRTOWindowParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the post-RTO restart window in MTUs. */
+        /** <p>Creates the parameter that tunes the post-RTO restart window in MTUs. */
         PostRTOWindowParam() {
             super("udp.peer.postRTOWindowMTUs", "Post-RTO window restart (MTUs)",
                   SUB_CONGESTION,
@@ -15369,7 +15364,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes NTCP send pool capacity based on peer count, latency, backlog, and eviction rate.
+     * <p>Tunes NTCP send pool capacity based on peer count, latency, backlog, and eviction rate.
      * <p>The send pool is the shared handoff buffer between producer threads
      * (I2CP handlers, tunnel gateways) and the EventPumper dispatch path.
      * With priority eviction, lower-priority transit messages are evicted to
@@ -15386,7 +15381,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class SendPoolCapacityParam extends BaseParam {
 
-/** Creates the parameter that tunes the NTCP send pool capacity. */
+/** <p>Creates the parameter that tunes the NTCP send pool capacity. */
 SendPoolCapacityParam() {
             super("ntcp.sendPool.capacity", "NTCP send pool capacity",
                   SUB_TRANSPORT,
@@ -15445,7 +15440,7 @@ SendPoolCapacityParam() {
             return rate.getAverageValue();
         }
 
-/** Compute target value based on observed stat and configured limits. */
+/** <p>Compute target value based on observed stat and configured limits. */
 protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             int activePeers = _context.commSystem().countActivePeers();
@@ -15520,7 +15515,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes I2CP internal client queue size.
+     * <p>Tunes I2CP internal client queue size.
      * Sweet spot: large enough to prevent client drops, small enough to avoid buffering latency.
      * Primary signal: {@code udp.sendConfirmTime} (actual network RTT).
      * Cross-refs: client.writerQueueFull (overflow events), jobLag (CPU), {@code transport.sendProcessingTime}.
@@ -15529,7 +15524,7 @@ protected int computeTarget(double observed) {
      */
     private class InternalQueueSizeParam extends BaseParam {
 
-        /** Creates the parameter that tunes the I2CP internal queue in messages. */
+        /** <p>Creates the parameter that tunes the I2CP internal queue in messages. */
         InternalQueueSizeParam() {
             super("i2cp.internalQueueSize", "I2CP internal queue (messages)",
                   SUB_I2CP,
@@ -15595,7 +15590,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes max queued outbound SSU connections.
+     * <p>Tunes max queued outbound SSU connections.
      * Sweet spot: large enough to prevent connection drops, small enough to avoid stale connections.
      * Primary signal: {@code udp.sendConfirmTime} (ms, handshake round trip).
      * Cross-refs: {@code udp.establishBadIP} (failed attempts),
@@ -15605,7 +15600,7 @@ protected int computeTarget(double observed) {
      */
     private class MaxQueuedOutboundParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps pending UDP handshakes. */
+        /** <p>Creates the parameter that caps pending UDP handshakes. */
         MaxQueuedOutboundParam() {
             super("udp.establish.maxQueuedOutbound", "Max pending UDP handshakes",
                   SUB_TRANSPORT,
@@ -15659,7 +15654,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes max write buffers per NTCP connection.
+     * <p>Tunes max write buffers per NTCP connection.
      * Sweet spot: large enough to prevent write stalls, small enough to avoid memory waste.
      * Queue-thread coupling: must scale with {@code ntcp.writer.threads}.
      * Primary signal: {@code ntcp.writeBufs.size} (avg write buffer count).
@@ -15669,7 +15664,7 @@ protected int computeTarget(double observed) {
      */
     private class MaxWriteBufsParam extends BaseParam {
 
-        /** Creates the parameter that caps NTCP write buffers per connection. */
+        /** <p>Creates the parameter that caps NTCP write buffers per connection. */
         MaxWriteBufsParam() {
             super("ntcp.maxWriteBufs", "NTCP max write buffers per connection",
                   SUB_TRANSPORT,
@@ -15730,21 +15725,21 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Completed tunnel test rounds needed before a failure ratio is trusted.
+     * <p>Completed tunnel test rounds needed before a failure ratio is trusted.
      *
      * @since 0.9.72+
      */
     static final int MIN_TEST_SAMPLES = 4;
 
     /**
-     * Tunnel-test failure ratio above which the test schedule may not be relaxed.
+     * <p>Tunnel-test failure ratio above which the test schedule may not be relaxed.
      *
      * @since 0.9.72+
      */
     static final double TEST_FAIL_RATIO = 0.25;
 
     /**
-     * Tunes max concurrent test jobs.
+     * <p>Tunes max concurrent test jobs.
      * Grows while test batches are turned away for want of a slot, and while tests
      * are failing — the pool needs detection and replacement of dead tunnels most
      * at that moment, so shedding test concurrency then is self-harm.
@@ -15761,7 +15756,7 @@ protected int computeTarget(double observed) {
      */
     private class TestJobMaxQueuedParam extends BaseParam {
 
-        /** Creates the parameter that caps concurrent tunnel test jobs. */
+        /** <p>Creates the parameter that caps concurrent tunnel test jobs. */
         TestJobMaxQueuedParam() {
             super("tunnel.testJob.maxQueued", "Tunnel max concurrent test jobs",
                   SUB_TUNNEL,
@@ -15778,7 +15773,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Denial events this cycle, not the stat's mean value — the stat is a
+         * <p>Denial events this cycle, not the stat's mean value — the stat is a
          * counter, so its average is a constant 1 whenever anything was denied.
          */
         protected double getObservedStat(RouterContext ctx) {
@@ -15815,7 +15810,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes minimum delay between tests per tunnel.
+     * <p>Tunes minimum delay between tests per tunnel.
      * Shortens while tests are failing, so a dying tunnel is retested and replaced
      * inside the failure window; lengthens only when tests pass and the transport
      * is slow to confirm them.
@@ -15825,7 +15820,7 @@ protected int computeTarget(double observed) {
      */
     private class TestJobMinDelayParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that floors the tunnel test delay in ms. */
+        /** <p>Creates the parameter that floors the tunnel test delay in ms. */
         TestJobMinDelayParam() {
             super("tunnel.testJob.minTestDelay", "Tunnel min test delay (ms)",
                   SUB_TUNNEL,
@@ -15885,7 +15880,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes maximum delay between tests per tunnel.
+     * <p>Tunes maximum delay between tests per tunnel.
      * Works with min delay — max caps the backoff for healthy tunnels. Pulls the
      * ceiling in while tests are failing, and only widens the backoff while the
      * periods actually in use are running up against it.
@@ -15895,7 +15890,7 @@ protected int computeTarget(double observed) {
      */
     private class TestJobMaxDelayParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that caps the tunnel test delay in ms. */
+        /** <p>Creates the parameter that caps the tunnel test delay in ms. */
         TestJobMaxDelayParam() {
             super("tunnel.testJob.maxTestDelay", "Tunnel max test delay (ms)",
                   SUB_TUNNEL,
@@ -15950,7 +15945,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Next ceiling for the tunnel test failure window
+     * <p>Next ceiling for the tunnel test failure window
      * ({@code i2p.tunnel.testJob.maxTestPeriod}).
      * <p>Pure, so the survivor-bias rule is testable without a router. The
      * observed successful-test RTT only contains rounds that finished
@@ -15998,7 +15993,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Next value for the tunnel test failure window floor
+     * <p>Next value for the tunnel test failure window floor
      * ({@code i2p.tunnel.testJob.minTestPeriod}).
      * <p>Pure. The floor is anchored at 1x the measured late-reply latency —
      * the rounds that answered just after the window closed — because those are
@@ -16036,7 +16031,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Lowest the auto-tuner may push the tunnel test failure window floor
+     * <p>Lowest the auto-tuner may push the tunnel test failure window floor
      * ({@code i2p.tunnel.testJob.minTestPeriod}).
      * <p>Equal to the shipped default of {@code minTestPeriod}, because this
      * parameter's job is to raise the floor when the network is slow, not to
@@ -16049,7 +16044,7 @@ protected int computeTarget(double observed) {
     static final int TEST_WINDOW_FLOOR_MIN = 3000;
 
     /**
-     * Tunes the maximum tunnel test failure window ({@code i2p.tunnel.testJob.maxTestPeriod}).
+     * <p>Tunes the maximum tunnel test failure window ({@code i2p.tunnel.testJob.maxTestPeriod}).
      * The window is how long a tunnel test may take before the tunnel is declared
      * failed. Target is 2x the measured successful-test RTT ({@code tunnel.testSuccessTime}):
      * a test answered in ~2.3s is almost certainly dead if it needs more than ~4.6s.
@@ -16061,7 +16056,7 @@ protected int computeTarget(double observed) {
      */
     private class TestJobMaxPeriodParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that tunes the tunnel test failure window in ms. */
+        /** <p>Creates the parameter that tunes the tunnel test failure window in ms. */
         TestJobMaxPeriodParam() {
             super("i2p.tunnel.testJob.maxTestPeriod", "Tunnel test failure window (ms)",
                   SUB_TUNNEL,
@@ -16096,7 +16091,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the minimum tunnel test failure window floor
+     * <p>Tunes the minimum tunnel test failure window floor
      * ({@code i2p.tunnel.testJob.minTestPeriod}). Anchored at 1x the measured
      * late-reply latency ({@code tunnel.testFailedLateReplyTime}) — the rounds
      * that answered after the window closed — so the floor sits at the latency
@@ -16109,7 +16104,7 @@ protected int computeTarget(double observed) {
      */
     private class TestJobMinPeriodParam extends ConditionDrivenParam {
 
-        /** Creates the parameter that floors the tunnel test failure window in ms. */
+        /** <p>Creates the parameter that floors the tunnel test failure window in ms. */
         TestJobMinPeriodParam() {
             super("i2p.tunnel.testJob.minTestPeriod", "Tunnel test failure window floor (ms)",
                   SUB_TUNNEL,
@@ -16142,14 +16137,14 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the I2PTunnel server handler thread pool size.
+     * <p>Tunes the I2PTunnel server handler thread pool size.
      * Primary signal: serverHandler.queueDepth (tasks waiting for a handler thread).
      * Cross-refs: {@code jobQueue.jobLag} (CPU pressure), serverHandler.blockingHandleTime.
      *
      * @since 0.9.70+
      */
     private class I2PTunnelServerHandlerThreadsParam extends BaseParam {
-        /** Creates the parameter that tunes the shared I2PTunnel server handler threads. */
+        /** <p>Creates the parameter that tunes the shared I2PTunnel server handler threads. */
         I2PTunnelServerHandlerThreadsParam() {
 
             super("i2ptunnel.serverHandler.threads", "I2PTunnel server threads",
@@ -16172,7 +16167,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Read the live aggregate queue depth across all server tunnel pools.
+         * <p>Read the live aggregate queue depth across all server tunnel pools.
          * Bypasses the 60s Rate average for instant saturation detection.
          */
         protected double getObservedStat(RouterContext ctx) {
@@ -16191,7 +16186,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Pure decision logic for the I2PTunnel server handler pool size.
+     * <p>Pure decision logic for the I2PTunnel server handler pool size.
      * Extracted (package-visible, static) so unit tests can exercise the policy
      * without a live {@link RouterContext}.
      * <p>Signals:
@@ -16298,14 +16293,14 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Average entries waiting per receive shard that says the dispatcher is
+     * <p>Average entries waiting per receive shard that says the dispatcher is
      * falling behind - eight times the {@code 0.25} quiet threshold, and short
      * of the full queue the refusal event waits for.
      */
     static final double RECEIVE_QUEUE_BUILD_DEPTH = 2;
 
     /**
-     * Pure decision logic for the Tuner-managed inbound receive-worker default
+     * <p>Pure decision logic for the Tuner-managed inbound receive-worker default
      * {@code i2p.streaming.receiveWorkerThreads}. Extracted as package-visible
      * static methods so unit tests can exercise the policy without a live
      * {@link RouterContext}.
@@ -16380,7 +16375,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Pure decision logic for the Tuner-managed default client concurrent-connection
+     * <p>Pure decision logic for the Tuner-managed default client concurrent-connection
      * cap ({@code i2ptunnel.maxConnections} default). Extracted (package-visible, static) so
      * unit tests can exercise the policy without a live {@link RouterContext}.
      * <p>Signals:
@@ -16454,7 +16449,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the Tuner-managed default per-tunnel cap on server handler threads.
+     * <p>Tunes the Tuner-managed default per-tunnel cap on server handler threads.
      * Primary signal: serverHandler.queueDepth (tasks waiting for a handler thread).
      * Cross-refs: {@code jobQueue.jobLag} (CPU pressure), serverHandler.blockingHandleTime.
      * <p>Each server tunnel owns a private handler pool sized at most this cap,
@@ -16470,7 +16465,7 @@ protected int computeTarget(double observed) {
      * @since 0.9.71+
      */
     private class I2PTunnelServerThreadsParam extends BaseParam {
-        /** Creates the parameter that tunes the default per-tunnel I2PTunnel server threads. */
+        /** <p>Creates the parameter that tunes the default per-tunnel I2PTunnel server threads. */
         I2PTunnelServerThreadsParam() {
             super("i2ptunnel.server.threads", "I2PTunnel server threads per tunnel (default)",
                   SUB_TUNNEL,
@@ -16514,7 +16509,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the number of inbound connections that may wait in the I2PTunnel
+     * <p>Tunes the number of inbound connections that may wait in the I2PTunnel
      * server handler bounded queue before overflow rejection. A larger buffer
      * absorbs bursts without closing connections, at the cost of holding an
      * I2PSocket per queued task; too small a buffer rejects connections under
@@ -16527,7 +16522,7 @@ protected int computeTarget(double observed) {
      */
     private class I2PTunnelServerBacklogParam extends BaseParam {
 
-        /** Creates the parameter that tunes the I2PTunnel server queue capacity. */
+        /** <p>Creates the parameter that tunes the I2PTunnel server queue capacity. */
         I2PTunnelServerBacklogParam() {
             super("i2ptunnel.serverHandler.queueCapacity", "I2PTunnel server queue capacity",
                   SUB_TUNNEL,
@@ -16543,7 +16538,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Read the live aggregate queue depth across all server tunnel pools.
+         * <p>Read the live aggregate queue depth across all server tunnel pools.
          * Bypasses the 60s Rate average for instant saturation detection.
          */
         protected double getObservedStat(RouterContext ctx) {
@@ -16558,7 +16553,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tuner param for the global Server→Client I/O transfer thread budget.
+     * <p>Tuner param for the global Server→Client I/O transfer thread budget.
      * Ceiling set by max heap (scales with available memory).
      *
      * <p>The budget is a cap on what the per-tunnel pools may commit to, not an
@@ -16573,7 +16568,7 @@ protected int computeTarget(double observed) {
      */
     private class I2PTunnelServerIOTransferParam extends BaseParam {
 
-        /** Creates the parameter that tunes the I2PTunnel server I/O transfer budget. */
+        /** <p>Creates the parameter that tunes the I2PTunnel server I/O transfer budget. */
         I2PTunnelServerIOTransferParam() {
             // Ceiling from available heap, matching the I/O pool's own derived
             // maximum. The two must agree: a Tuner max above the pool's ceiling
@@ -16610,7 +16605,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Reflector name of the signal the I/O transfer budget tunes from: absolute
+     * <p>Reflector name of the signal the I/O transfer budget tunes from: absolute
      * transfers running plus queued across every per-tunnel pool. Named at the
      * class level so the test can pin the signal without reaching into the
      * private param that reads it.
@@ -16620,7 +16615,7 @@ protected int computeTarget(double observed) {
     static final String IO_DEMAND_SIGNAL = "getIOTransferActiveCount";
 
     /**
-     * Pure growth policy for the global Server→Client I/O budget.
+     * <p>Pure growth policy for the global Server→Client I/O budget.
      * Extracted (package-visible, static) so unit tests can exercise the
      * policy without a live RouterContext.
      * <p>Observed is absolute demand — transfers running plus transfers queued
@@ -16668,21 +16663,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tuner param for the I/O stall timeout (ms). When no data arrives for
-     * this long on a Server→Client transfer, the Sender is interrupted and
-     * the handler thread continues to cleanup. Lower values free threads
-     * faster when peers are unresponsive; higher values tolerate legitimate
-     * slow transfers without premature cancellation.
-     * <p>
-     * Signal: delta stall events per tuning cycle. A high stall rate means
-     * the current timeout is too aggressive (legitimate transfers being killed);
-     * tightening further would make it worse. A low stall rate means we can
-     * safely loosen the timeout to tolerate slower peers.
-     *
-     * @since 0.9.71+
-     */
-    /**
-     * Floor and default for the I/O stall window, ms. Sized for a bulk
+     * <p>Floor and default for the I/O stall window, ms. Sized for a bulk
      * transfer: a large download over a congested path routinely pauses longer
      * than a few seconds between copy steps, and a window shorter than that
      * aborts healthy transfers rather than freeing threads.
@@ -16692,7 +16673,7 @@ protected int computeTarget(double observed) {
     static final int STALL_TIMEOUT_FLOOR_MS = 60_000;
 
     /**
-     * Next I/O stall window for an observed per-cycle stall delta.
+     * <p>Next I/O stall window for an observed per-cycle stall delta.
      * <p>Pure, so the policy is testable without a router.
      * <p>The window only <b>loosens above the floor</b> when transfers are
      * being cut off, and relaxes back to the floor when they are not. It never
@@ -16725,12 +16706,22 @@ protected int computeTarget(double observed) {
         return Math.max(floor, Math.min(maxMs, target));
     }
 
-    /** Tunes the timeout after which a stalled I2PTunnel server connection is closed. */
+    /**
+     * <p>Tunes the timeout after which a stalled I2PTunnel server connection is
+     * closed. When no data arrives for this long on a server-to-client transfer,
+     * the Sender is interrupted and the handler thread continues to cleanup.
+     * Lower values free threads faster when peers are unresponsive; higher
+     * values tolerate legitimate slow transfers without premature cancellation.
+     * <p>Signal: delta stall events per tuning cycle. A high stall rate means the
+     * current timeout is too aggressive and is cutting off legitimate transfers,
+     * so tightening further would make it worse; a low stall rate means the
+     * timeout can be loosened to tolerate slower peers.
+     */
     private class I2PTunnelServerIOStallTimeoutParam extends BaseParam {
-        /** Stall count at the last check, to spot new stalls. */
+        /** <p>Stall count at the last check, to spot new stalls. */
         private long _prevStallCount;
 
-        /** Creates the parameter that tunes the I2PTunnel I/O stall timeout in ms. */
+        /** <p>Creates the parameter that tunes the I2PTunnel I/O stall timeout in ms. */
         I2PTunnelServerIOStallTimeoutParam() {
             // The stat name is emitted by I2PTunnelHTTPServer.noteStallEvent();
             // the decision signal is the live counter, read below, because the
@@ -16750,7 +16741,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Observe the delta stall events since last tuning cycle.
+         * <p>Observe the delta stall events since last tuning cycle.
          * A monotonically increasing counter; we return the per-cycle delta
          * so the Tuner sees a rate, not an accumulator.
          */
@@ -16762,7 +16753,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Adjust timeout based on stall rate:
+         * <p>Adjust timeout based on stall rate:
          * - High stall rate (>2 per cycle): the timeout is too tight, loosen it
          * - Zero stalls: timeout may be too conservative, tighten slightly
          * - Low stall rate (1 per cycle): no change.
@@ -16773,7 +16764,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Idle autotune target for the I2PTunnel server handler queue capacity.
+     * <p>Idle autotune target for the I2PTunnel server handler queue capacity.
      * A quiet server settles here rather than at the hard {@code min}, so a healthily
      * sized burst buffer is always retained: the live value can never collapse to the
      * 16-hard-floor under a merely-quiet (60s-avg {@code queueDepth}) monitoring window.
@@ -16781,7 +16772,7 @@ protected int computeTarget(double observed) {
     static final int SERVER_BACKLOG_IDLE_FLOOR = 256;
 
     /**
-     * Pure decision logic for the I2PTunnel server handler queue capacity.
+     * <p>Pure decision logic for the I2PTunnel server handler queue capacity.
      * Extracted (package-visible, static) so unit tests can exercise the policy
      * without a live {@link RouterContext}.
      * <p>The queue is the admission buffer between the accept loop and the
@@ -16832,7 +16823,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * The floor the tuner may propose for i2ptunnel.clientRunner.max.
+     * <p>The floor the tuner may propose for i2ptunnel.clientRunner.max.
      *
      * <p>{@code TunnelControllerGroup.setClientRunnerMax} floors the pool at the
      * tunnel's admission gate, {@code clientDefaultMaxConnections}, whose own floor
@@ -16849,7 +16840,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes I2PTunnel client runner max pool size.
+     * <p>Tunes I2PTunnel client runner max pool size.
      * Pool is cached-style (core=0, SynchronousQueue), so threads are created on demand
      * and time out after 2 min idle. Grow fast on a shed so every burst connection gets
      * a thread; decay slowly so a quiet spell does not discard burst headroom. The lower
@@ -16857,7 +16848,7 @@ protected int computeTarget(double observed) {
      */
     private class I2PTunnelClientRunnerMaxParam extends BaseParam {
 
-        /** Creates the parameter that caps the I2PTunnel client runner threads. */
+        /** <p>Creates the parameter that caps the I2PTunnel client runner threads. */
         I2PTunnelClientRunnerMaxParam() {
             // TunnelControllerGroup.setClientRunnerMax floors the value at the tunnel's
             // admission gate, so a lower target was rewritten back every cycle.
@@ -16917,7 +16908,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the Tuner-managed default client concurrent-connection cap
+     * <p>Tunes the Tuner-managed default client concurrent-connection cap
      * ({@code i2ptunnel.maxConnections} default). Primary signal:
      * {@code i2ptunnel.clientConnectionShed}. A non-zero rate means excess inbounds are
      * closed empty (an HTTP proxy browser reads that as an empty response), so the
@@ -16925,7 +16916,7 @@ protected int computeTarget(double observed) {
      */
     private class I2PTunnelClientMaxConnectionsParam extends BaseParam {
 
-        /** Creates the parameter that tunes the default I2PTunnel client connection cap. */
+        /** <p>Creates the parameter that tunes the default I2PTunnel client connection cap. */
         I2PTunnelClientMaxConnectionsParam() {
             super("i2ptunnel.maxConnections", "I2PTunnel client connection cap (default)",
                   SUB_TUNNEL,
@@ -16970,7 +16961,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the TCP connect timeout for I2PTunnel server socket connections.
+     * <p>Tunes the TCP connect timeout for I2PTunnel server socket connections.
      * When socket connect times are high (target server unreachable), this keeps
      * handler threads from blocking for OS-default timeouts (75s+). Lower timeout
      * means faster failover; higher allows slow-but-reachable servers.
@@ -16978,7 +16969,7 @@ protected int computeTarget(double observed) {
      */
     private class SocketConnectTimeoutParam extends BaseParam {
 
-        /** Creates the parameter that tunes the server socket connect timeout in ms. */
+        /** <p>Creates the parameter that tunes the server socket connect timeout in ms. */
         SocketConnectTimeoutParam() {
             super("i2p.tunnel.socketConnectTimeout", "Server socket connect timeout (ms)",
                   SUB_TUNNEL,
@@ -17032,13 +17023,13 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes BuildHandler thread count based on inbound build request backlog.
+     * <p>Tunes BuildHandler thread count based on inbound build request backlog.
      * BuildHandler processes incoming tunnel build requests. More threads reduce
      * backlog when under load; fewer threads save resources when idle.
      */
     private class BuildHandlerThreadsParam extends BaseParam {
 
-        /** Creates the parameter that tunes the tunnel build handler threads. */
+        /** <p>Creates the parameter that tunes the tunnel build handler threads. */
         BuildHandlerThreadsParam() {
             super("router.buildHandlerThreads", "Tunnel build handler threads",
                   SUB_ROUTER,
@@ -17128,16 +17119,16 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Minimum uptime (ms) before system health scoring begins.
+     * <p>Minimum uptime (ms) before system health scoring begins.
      * During this window, getScore() returns NaN (UI shows "not yet available")
      * and subsystem rings show gray "collecting" per their own min-event checks.
      */
     private static final long STARTUP_GRACE_MS = 5 * 60 * 1000L;
 
-    /** Tracks overall router health score for adaptive tuning decisions. */
+    /** <p>Tracks overall router health score for adaptive tuning decisions. */
     static class SystemHealth {
         /**
-         * Floor applied to each factor before the composite is computed.
+         * <p>Floor applied to each factor before the composite is computed.
          * <p>The composite is a weighted geometric mean, so its factors
          * multiply: one factor that saturates at 0.0 drives the product — and
          * therefore the health shown on the tuning page — to exactly 0% no
@@ -17153,15 +17144,15 @@ protected int computeTarget(double observed) {
          */
         static final double MIN_FACTOR_SCORE = 0.05;
 
-        /** The router being scored. */
+        /** <p>The router being scored. */
         private final RouterContext _ctx;
-        /** The computed health score, NaN before the first computation. */
+        /** <p>The computed health score, NaN before the first computation. */
         private double _score = Double.NaN;
-        /** Router uptime when this score was created. */
+        /** <p>Router uptime when this score was created. */
         private final long _uptime;
 
         /**
-         * System health.
+         * <p>System health.
          *
          * @param ctx router context supplying uptime and the stats the score reads
          */
@@ -17172,14 +17163,14 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Computed score.
+         * <p>Computed score.
          *
          * @return the health score, where 1.0 is healthy and lower is worse
          */
         double getScore() { return _score; }
 
         /**
-         * Weighted geometric mean of the available factors.
+         * <p>Weighted geometric mean of the available factors.
          * <p>NaN factors mean "insufficient data" and are skipped along with
          * their weights, so the remaining weights are renormalized to 1.0.
          * Every participating factor is floored at {@link #MIN_FACTOR_SCORE}
@@ -17207,7 +17198,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Per-factor weights for the composite in {@link #compute()}, in the same
+         * <p>Per-factor weights for the composite in {@link #compute()}, in the same
          * order as the factors there: job lag, build success, send failure, build
          * storms, latency, ghost peers, streaming. They must sum to 1.0 — the
          * composite renormalizes over the weights that have data, so a table that
@@ -17217,7 +17208,7 @@ protected int computeTarget(double observed) {
          */
         static final double[] HEALTH_WEIGHTS = { 0.15, 0.15, 0.10, 0.10, 0.25, 0.10, 0.15 };
 
-        /** Scores every subsystem and combines them into the health score. */
+        /** <p>Scores every subsystem and combines them into the health score. */
         private void compute() {
             // Defer assessment during startup — too few events = unreliable
             if (_uptime < STARTUP_GRACE_MS) {
@@ -17233,7 +17224,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Job queue lag: 0ms = 1.0, &gt;50ms = degraded, &gt;200ms = 0.0
+         * <p>Job queue lag: 0ms = 1.0, &gt;50ms = degraded, &gt;200ms = 0.0
          * Also considers jobRunSlow (jobs &gt;1s) as sustained overload signal.
          *
          * @return the job-lag health factor in [0,1], or NaN if the period holds
@@ -17263,7 +17254,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Ready (queued) jobs as a fraction of pool capacity.
+         * <p>Ready (queued) jobs as a fraction of pool capacity.
          * &gt;50% of pool capacity queued = overload indicator.
          *
          * @return the ready-jobs health factor in [0,1], or NaN if the period holds
@@ -17283,7 +17274,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Dropped jobs per interval — any dropped job is a severe overload signal.
+         * <p>Dropped jobs per interval — any dropped job is a severe overload signal.
          *
          * @return the dropped-jobs health factor in [0,1], 1.0 when nothing was
          *         dropped, or NaN if the stat is unavailable
@@ -17299,7 +17290,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * How long jobs wait in the queue before execution.
+         * <p>How long jobs wait in the queue before execution.
          * 0ms→1.0, 500ms→0.5, 2000ms→0.0.
          *
          * @return the job-wait health factor in [0,1], or NaN if the period holds
@@ -17316,7 +17307,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Build success rate from 60-second event counts.
+         * <p>Build success rate from 60-second event counts.
          * More responsive than SystemVersion's 10-minute window and
          * avoids NaN when that window hasn't accumulated events yet.
          * Requires 10+ total events (exploratory + client) for stability.
@@ -17344,7 +17335,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Fraction of registered tunnel pools that are alive.
+         * <p>Fraction of registered tunnel pools that are alive.
          * 1.0 = all alive, 0.0 = half or more dead.
          *
          * @return the pool-alive health factor in [0,1], or NaN when no tunnel pools
@@ -17366,7 +17357,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Fraction of alive pools meeting their target tunnel count.
+         * <p>Fraction of alive pools meeting their target tunnel count.
          * 1.0 = all pools meet target, 0.0 = none do.
          * Linear ramp: 0%→0.0, 70%→1.0. Pools still building at startup
          * won't penalize until sufficient time has passed to meet targets.
@@ -17395,7 +17386,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * True if any transport reports firewalled status.
+         * <p>True if any transport reports firewalled status.
          *
          * @return true if a transport is firewalled
          */
@@ -17406,7 +17397,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Fetch the event count for a stat using the given period (ms).
+         * <p>Fetch the event count for a stat using the given period (ms).
          *
          * @param statName the statManager rate name to read
          * @param period the rate period in ms, e.g. {@code RateConstants.ONE_HOUR}
@@ -17421,7 +17412,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Fetch the event count for a stat using the 60s period.
+         * <p>Fetch the event count for a stat using the 60s period.
          *
          * @param statName the statManager rate name to read
          * @return the event count in the 60s period, 0 if the stat has no data
@@ -17431,7 +17422,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Return lifetime event count for a stat.
+         * <p>Return lifetime event count for a stat.
          * Use for low-frequency stats where 60s window is too narrow.
          *
          * @param statName the statManager rate name to read
@@ -17447,7 +17438,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Build storms: 0 concurrent = 1.0, linear decay to 0 at 100.
+         * <p>Build storms: 0 concurrent = 1.0, linear decay to 0 at 100.
          * Startup bursts (30-50 concurrent) are normal; only penalize
          * sustained high concurrency.
          *
@@ -17466,7 +17457,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Transport send failure rate: failed sends vs total sends.
+         * <p>Transport send failure rate: failed sends vs total sends.
          * Uses event counts (each send = 1 event, each failure = 1 event).
          * Requires 500+ sends to skip noisy startup window.
          * &lt;1% = 1.0, &gt;10% = 0.0.
@@ -17484,7 +17475,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Message send latency: how long an outbound message waits in the
+         * <p>Message send latency: how long an outbound message waits in the
          * transport send queue ({@code transport.sendProcessingTime}).
          * ≤1s → 1.0, 4s → 0.5, ≥10s → 0.0.
          * <p>Anchored on what the router itself treats as normal versus
@@ -17512,16 +17503,16 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Share of the fast or high-capacity tier that ghost exclusions may consume
+         * <p>Share of the fast or high-capacity tier that ghost exclusions may consume
          * before the factor starts to bite, and the share at which it bottoms out.
          */
 
         static final double GHOST_TIER_FREE = 0.10;
-        /** Share of the tier at which the ghost-exclusion factor bottoms out at 0.0. */
+        /** <p>Share of the tier at which the ghost-exclusion factor bottoms out at 0.0. */
         static final double GHOST_TIER_ZERO = 0.25;
 
         /**
-         * Ghost exclusions as a fraction of the fast or high-capacity tier — the
+         * <p>Ghost exclusions as a fraction of the fast or high-capacity tier — the
          * pool tunnel builds actually draw from.  Up to
          * {@link #GHOST_TIER_FREE} of the tier excluded is free; the factor then
          * ramps to 0.0 at {@link #GHOST_TIER_ZERO}.
@@ -17551,7 +17542,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Streaming health: multi-signal score combining connection success rate,
+         * <p>Streaming health: multi-signal score combining connection success rate,
          * RTT at close, retransmission overhead, and inbound reset rate.
          * Connection success rate dominates for client-heavy routers.
          *
@@ -17608,7 +17599,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Limits a score to the valid range.
+         * <p>Limits a score to the valid range.
          *
          * @param v the raw score
          * @return the score, clamped to 0 to 1
@@ -17618,7 +17609,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Compute per-subsystem health scores for the ring chart dashboard.
+         * <p>Compute per-subsystem health scores for the ring chart dashboard.
          * Each subsystem gets a score based on its most relevant stat(s).
          *
          * @return map of subsystem key → {score, ...detail}
@@ -17703,7 +17694,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Scores transit capacity against the tunnels offered.
+         * <p>Scores transit capacity against the tunnels offered.
          *
          * @return the score, 0 to 1
          */
@@ -17735,7 +17726,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Scores the tunnel build handler queue depth.
+         * <p>Scores the tunnel build handler queue depth.
          *
          * @return the score, 0 to 1
          */
@@ -17746,7 +17737,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Scores how often peers are banned on contact.
+         * <p>Scores how often peers are banned on contact.
          *
          * @return the score, 0 to 1
          */
@@ -17759,7 +17750,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Scores the UDP send pool saturation.
+         * <p>Scores the UDP send pool saturation.
          *
          * @return the score, 0 to 1
          */
@@ -17771,7 +17762,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Scores the average UDP retransmit timeout.
+         * <p>Scores the average UDP retransmit timeout.
          *
          * @return the score, 0 to 1
          */
@@ -17783,7 +17774,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Scores network database lookup success and speed.
+         * <p>Scores network database lookup success and speed.
          *
          * @return the score, 0 to 1
          */
@@ -17808,7 +17799,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Scores I2CP client session health.
+         * <p>Scores I2CP client session health.
          *
          * @return the score, 0 to 1
          */
@@ -17833,7 +17824,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Scores peer connectivity and profile quality.
+         * <p>Scores peer connectivity and profile quality.
          *
          * @return the score, 0 to 1
          */
@@ -17868,7 +17859,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Congestion: fraction of message send outcomes that triggered a
+         * <p>Congestion: fraction of message send outcomes that triggered a
          * window-reduction (congestion) event.
          * <p>The denominator is {@code udp.sendConfirmTime}, which fires once per
          * ACKed message, so this is a true per-message congestion rate rather than
@@ -17905,7 +17896,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Crypto: DH queue empty events vs used events.
+         * <p>Crypto: DH queue empty events vs used events.
          * Frequent empty queue = key generation bottleneck.
          * Only evaluates pools with actual activity; returns NaN when no crypto ops.
          *
@@ -17936,7 +17927,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Read a stat's average value using the given period (ms).
+         * <p>Read a stat's average value using the given period (ms).
          * Returns NaN if stat unavailable.
          *
          * @param statName the statManager rate name to read
@@ -17952,7 +17943,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * Read a stat's average value using the 60s period.
+         * <p>Read a stat's average value using the 60s period.
          * Returns NaN if stat unavailable.
          *
          * @param statName the statManager rate name to read
@@ -17964,7 +17955,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * How far a raise justified only by what peers ask us to carry may take a
+     * <p>How far a raise justified only by what peers ask us to carry may take a
      * transit limit above the configured value.
      *
      * @see #peerDrivenCeiling(int, int)
@@ -17972,7 +17963,7 @@ protected int computeTarget(double observed) {
     private static final int PEER_RAISE_CEILING_FACTOR = 2;
 
     /**
-     * The highest value a peer-driven raise may reach on one of the transit
+     * <p>The highest value a peer-driven raise may reach on one of the transit
      * limits.
      * <p>
      * The throttle's accept, reject and drop counts are generated by the peers
@@ -17995,7 +17986,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Whether the transit throttle is rejecting most of what it is asked to
+     * <p>Whether the transit throttle is rejecting most of what it is asked to
      * accept — the peer-driven signal behind a raise.
      * <p>
      * The three counts are event counts, not averages, so they are read with
@@ -18014,11 +18005,11 @@ protected int computeTarget(double observed) {
         return total > 0 && accept / total < TIGHT_ACCEPT_RATIO;
     }
 
-    /** Accept ratio below which the transit throttle counts as tight. */
+    /** <p>Accept ratio below which the transit throttle counts as tight. */
     private static final double TIGHT_ACCEPT_RATIO = 0.3;
 
     /**
-     * One tuning pass for a per-participant transit limit.
+     * <p>One tuning pass for a per-participant transit limit.
      * <p>
      * Stress is tested first and it wins. A router that is failing builds,
      * lagging its job queue or queueing transit bandwidth has nothing to give,
@@ -18049,7 +18040,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Shared tuning for the three per-participant transit limits in
+     * <p>Shared tuning for the three per-participant transit limits in
      * {@link ParticipatingThrottler} — the minimum, the maximum and the target
      * percentage. All three are tuned from the same measurements and move
      * together, so they share the read and the decision, and each supplies only
@@ -18059,19 +18050,19 @@ protected int computeTarget(double observed) {
      */
     private abstract static class ParticipatingThrottleParam extends BaseParam {
 
-        /** The build success rate all three limits are tuned against. */
+        /** <p>The build success rate all three limits are tuned against. */
         private static final String THROTTLE_STAT = "tunnel.buildSuccessRate";
-        /** Transit bandwidth queued, in bytes, that counts as pressure. */
+        /** <p>Transit bandwidth queued, in bytes, that counts as pressure. */
         private static final double BW_QUEUE_PRESSURE = 50000;
-        /** Job queue lag, in ms, that counts as CPU pressure. */
+        /** <p>Job queue lag, in ms, that counts as CPU pressure. */
         private static final double JOB_LAG_PRESSURE = 100;
-        /** Build success percentage above which there is capacity to spare. */
+        /** <p>Build success percentage above which there is capacity to spare. */
         private static final double CAPACITY_BUILD_SUCCESS = 90;
-        /** Build success percentage below which the router is stressed. */
+        /** <p>Build success percentage below which the router is stressed. */
         private static final double STRESS_BUILD_SUCCESS = 70;
 
         /**
-         * One of the three transit limits, tuned against the shared build-success
+         * <p>One of the three transit limits, tuned against the shared build-success
          * stat and filed under the transit section of the Tuner page.
          *
          * @param name the config key the limit is stored under
@@ -18087,7 +18078,7 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * A limit a peer drove up in autotune.config is not carried into the next
+         * <p>A limit a peer drove up in autotune.config is not carried into the next
          * session: the throttle starts from the configured value and the
          * measurements raise it again if the transit load is really there.
          *
@@ -18130,11 +18121,11 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the minimum per-participant transit tunnel limit in {@link ParticipatingThrottler}.
+     * <p>Tunes the minimum per-participant transit tunnel limit in {@link ParticipatingThrottler}.
      * Raises when we have capacity (high build success, low CPU), lowers under stress.
      */
     private class ParticipatingThrottleMinParam extends ParticipatingThrottleParam {
-        /** Creates the parameter that floors the transit tunnel throttle, in tunnels. */
+        /** <p>Creates the parameter that floors the transit tunnel throttle, in tunnels. */
         ParticipatingThrottleMinParam() {
             super("i2p.tunnel.participatingThrottle.minLimit", "Transit throttle min (tunnels)",
                   20, 500, 4, _context);
@@ -18144,10 +18135,10 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the maximum per-participant transit tunnel limit in ParticipatingThrottler.
+     * <p>Tunes the maximum per-participant transit tunnel limit in ParticipatingThrottler.
      */
     private class ParticipatingThrottleMaxParam extends ParticipatingThrottleParam {
-        /** Creates the parameter that caps the transit tunnel throttle, in tunnels. */
+        /** <p>Creates the parameter that caps the transit tunnel throttle, in tunnels. */
         ParticipatingThrottleMaxParam() {
             super("i2p.tunnel.participatingThrottle.maxLimit", "Transit throttle max (tunnels)",
                   50, 1000, 8, _context);
@@ -18157,10 +18148,10 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the percentage-based transit tunnel limit in ParticipatingThrottler.
+     * <p>Tunes the percentage-based transit tunnel limit in ParticipatingThrottler.
      */
     private class ParticipatingThrottlePctParam extends ParticipatingThrottleParam {
-        /** Creates the parameter that tunes the transit throttle target in percent. */
+        /** <p>Creates the parameter that tunes the transit throttle target in percent. */
         ParticipatingThrottlePctParam() {
             super("i2p.tunnel.participatingThrottle.percentLimit", "Transit throttle target (%)",
                   5, 100, 1, _context);
@@ -18170,11 +18161,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
+     * <p>
      * Tunes the transit rejection threshold (%) — start rejecting at count/limit ratio this high.
      * Lower = more aggressive (reject earlier). Modulated by load score at runtime.
      */
     private class TransitRejectThresholdParam extends ConditionDrivenParam {
-        /** Creates the parameter that sets the transit rejection threshold in percent. */
+        /** <p>Creates the parameter that sets the transit rejection threshold in percent. */
         TransitRejectThresholdParam() {
             super("i2p.tunnel.participatingThrottle.rejectThreshold", "Transit reject threshold (%)",
                   SUB_TRANSIT, 30, 100, 2, "jobQueue.loadRecoveryTime", _context);
@@ -18198,11 +18190,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
+     * <p>
      * Tunes the transit rejection steepness — 100=linear, 200=quadratic (faster ramp at high ratios).
      * Higher values escalate rejection probability more quickly past the threshold.
      */
     private class TransitRejectSteepnessParam extends ConditionDrivenParam {
-        /** Creates the parameter that tunes the transit rejection curve steepness. */
+        /** <p>Creates the parameter that tunes the transit rejection curve steepness. */
         TransitRejectSteepnessParam() {
             super("i2p.tunnel.participatingThrottle.rejectSteepness", "Transit reject steepness",
                   SUB_TRANSIT, 100, 500, 10, "jobQueue.loadRecoveryTime", _context);
@@ -18226,11 +18219,11 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes how much system load inflates the effective count/limit ratio.
+     * <p>Tunes how much system load inflates the effective count/limit ratio.
      * 0 = no load sensitivity, 100 = 2x at full load, 300 = 4x at full load.
      */
     private class TransitLoadWeightParam extends ConditionDrivenParam {
-        /** Creates the parameter that weights transit load in percent. */
+        /** <p>Creates the parameter that weights transit load in percent. */
         TransitLoadWeightParam() {
             super("i2p.tunnel.participatingThrottle.loadWeight", "Transit load weight (%)",
                   SUB_TRANSIT, 0, 300, 10, "jobQueue.loadRecoveryTime", _context);
@@ -18254,10 +18247,10 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the minimum per-peer request throttle limit.
+     * <p>Tunes the minimum per-peer request throttle limit.
      */
     private class RequestThrottleMinParam extends ConditionDrivenParam {
-        /** Creates the parameter that floors the build request throttle in ms. */
+        /** <p>Creates the parameter that floors the build request throttle in ms. */
         RequestThrottleMinParam() {
             super("i2p.tunnel.requestThrottle.minLimit", "Build request throttle min (ms)",
                   SUB_TRANSIT, 1, 100, 2, "tunnel.throttleParticipatingReject", _context);
@@ -18288,10 +18281,10 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the maximum per-peer request throttle limit.
+     * <p>Tunes the maximum per-peer request throttle limit.
      */
     private class RequestThrottleMaxParam extends ConditionDrivenParam {
-        /** Creates the parameter that caps the build request throttle in ms. */
+        /** <p>Creates the parameter that caps the build request throttle in ms. */
         RequestThrottleMaxParam() {
             super("i2p.tunnel.requestThrottle.maxLimit", "Build request throttle max (ms)",
                   SUB_TRANSIT, 10, 1000, 8, "tunnel.throttleParticipatingReject", _context);
@@ -18323,12 +18316,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the percentage-based request throttle limit.
+     * <p>Tunes the percentage-based request throttle limit.
      * When utilization is low, raise faster to ensure limits keep pace
      * with the capacity factor in RequestThrottle.
      */
     private class RequestThrottlePctParam extends ConditionDrivenParam {
-        /** Creates the parameter that tunes the build request throttle target in percent. */
+        /** <p>Creates the parameter that tunes the build request throttle target in percent. */
         RequestThrottlePctParam() {
             super("i2p.tunnel.requestThrottle.percentLimit", "Build request throttle target (%)",
                   SUB_TRANSIT, 1, 100, 1, "tunnel.throttleParticipatingReject", _context);
@@ -18359,12 +18352,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the 1-second burst detection threshold in {@link RequestThrottler}.
+     * <p>Tunes the 1-second burst detection threshold in {@link RequestThrottler}.
      * Higher = less sensitive (fewer false positives). Lower = more aggressive (more bans).
      * Relax when healthy, tighten under stress.
      */
     private class RequestThrottleBurstParam extends ConditionDrivenParam {
-        /** Creates the parameter that sets the one-second build request burst threshold. */
+        /** <p>Creates the parameter that sets the one-second build request burst threshold. */
         RequestThrottleBurstParam() {
             super("i2p.tunnel.requestThrottle.burst1sThreshold", "Build request burst threshold",
                   SUB_TRANSIT, 5, 20, 1, "tunnel.throttleParticipatingReject", _context);
@@ -18395,11 +18388,11 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the request rejection threshold (%) — start rejecting requests at count/limit ratio
+     * <p>Tunes the request rejection threshold (%) — start rejecting requests at count/limit ratio
      * this high. Lower = more aggressive. Modulated by load score at runtime.
      */
     private class RequestRejectThresholdParam extends ConditionDrivenParam {
-        /** Creates the parameter that sets the build request rejection threshold in percent. */
+        /** <p>Creates the parameter that sets the build request rejection threshold in percent. */
         RequestRejectThresholdParam() {
             super("i2p.tunnel.requestThrottle.rejectThreshold", "Request reject threshold (%)",
                   SUB_TRANSIT, 30, 100, 2, "jobQueue.loadRecoveryTime", _context);
@@ -18423,11 +18416,11 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the request rejection steepness — 100=linear, 200=quadratic.
+     * <p>Tunes the request rejection steepness — 100=linear, 200=quadratic.
      * Higher values escalate rejection probability more quickly past the threshold.
      */
     private class RequestRejectSteepnessParam extends ConditionDrivenParam {
-        /** Creates the parameter that tunes the request rejection curve steepness. */
+        /** <p>Creates the parameter that tunes the request rejection curve steepness. */
         RequestRejectSteepnessParam() {
             super("i2p.tunnel.requestThrottle.rejectSteepness", "Request reject steepness",
                   SUB_TRANSIT, 100, 500, 10, "jobQueue.loadRecoveryTime", _context);
@@ -18451,11 +18444,11 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes how much system load inflates the effective request count/limit ratio.
+     * <p>Tunes how much system load inflates the effective request count/limit ratio.
      * 0 = no load sensitivity, 100 = 2x at full load, 300 = 4x at full load.
      */
     private class RequestLoadWeightParam extends ConditionDrivenParam {
-        /** Creates the parameter that weights request load in percent. */
+        /** <p>Creates the parameter that weights request load in percent. */
         RequestLoadWeightParam() {
             super("i2p.tunnel.requestThrottle.loadWeight", "Request load weight (%)",
                   SUB_TRANSIT, 0, 300, 10, "jobQueue.loadRecoveryTime", _context);
@@ -18479,7 +18472,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the high-load job lag threshold in RequestThrottler.
+     * <p>Tunes the high-load job lag threshold in RequestThrottler.
      * Higher = more tolerant (only rejects under severe lag).
      * Lower = more sensitive (rejects sooner under moderate lag).
      * <p>Hysteresis dead-band: tighten (decrease threshold) when avg jobLag &gt; 200ms,
@@ -18490,7 +18483,7 @@ protected int computeTarget(double observed) {
      * @since 0.9.70+
      */
     private class RequestHighLoadLagParam extends BaseParam {
-        /** Creates the parameter that sets the high-load job lag threshold in ms. */
+        /** <p>Creates the parameter that sets the high-load job lag threshold in ms. */
         RequestHighLoadLagParam() {
             super("i2p.tunnel.requestThrottle.highLoadLagMs", "High-load lag threshold (ms)",
                   SUB_TRANSIT, 200, 5000, 100, "jobQueue.jobLag", _context);
@@ -18505,8 +18498,8 @@ protected int computeTarget(double observed) {
             return rate.getAverageValue();
         }
         /**
-         * Target for the high-load lag threshold, tightened or loosened by lag hysteresis.
-         * <p> observed &gt; 200ms → tighten (decrease threshold);
+         * <p>Target for the high-load lag threshold, tightened or loosened by lag hysteresis.
+         * <p>observed &gt; 200ms → tighten (decrease threshold);
          * observed &lt; 50ms → loosen (increase threshold).  The 150ms
          * dead-band (50–200) prevents oscillation near the boundary.
          *
@@ -18524,7 +18517,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the high-load CPU threshold in RequestThrottler.
+     * <p>Tunes the high-load CPU threshold in RequestThrottler.
      * <p>Intentionally static — the CPU threshold depends on core count and
      * hardware and is not load-reactive.  Autotuning is present for
      * UI consistency with other params.
@@ -18532,7 +18525,7 @@ protected int computeTarget(double observed) {
      * @since 0.9.70+
      */
     private class RequestHighLoadCpuParam extends BaseParam {
-        /** Creates the parameter that sets the high-load CPU threshold in percent. */
+        /** <p>Creates the parameter that sets the high-load CPU threshold in percent. */
         RequestHighLoadCpuParam() {
             super("i2p.tunnel.requestThrottle.highLoadCpuPct", "High-load CPU threshold (%)",
                   SUB_TRANSIT, 50, 100, 1, "jobQueue.jobLag", _context);
@@ -18553,7 +18546,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the moderate-load job lag threshold in RequestThrottler.
+     * <p>Tunes the moderate-load job lag threshold in RequestThrottler.
      * Controls when low-share peers start being disconnected.
      * <p>Independently tunes based on observed jobLag, not derived from
      * {@link RequestThrottler#getHighLoadLagMs}, to avoid lockstep
@@ -18572,7 +18565,7 @@ protected int computeTarget(double observed) {
      * @since 0.9.70+
      */
     private class RequestModerateLoadLagParam extends BaseParam {
-        /** Creates the parameter that sets the moderate-load job lag threshold in ms. */
+        /** <p>Creates the parameter that sets the moderate-load job lag threshold in ms. */
         RequestModerateLoadLagParam() {
             super("i2p.tunnel.requestThrottle.moderateLoadLagMs", "Moderate-load lag threshold (ms)",
                   SUB_TRANSIT, 100, 3000, 50, "jobQueue.jobLag", _context);
@@ -18587,7 +18580,7 @@ protected int computeTarget(double observed) {
             return rate.getAverageValue();
         }
         /**
-         * Target for the moderate-load lag threshold, decoupled from the high-load param.
+         * <p>Target for the moderate-load lag threshold, decoupled from the high-load param.
          * <p>Uses independent thresholds on the primary signal (jobLag) and
          * a secondary signal (readyJobs) to decouple from the high-load param.
          * Tighten when lag &gt; 100ms or queue depth &gt; 20. Loosen only when
@@ -18618,12 +18611,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the moderate-load CPU threshold in RequestThrottler.
+     * <p>Tunes the moderate-load CPU threshold in RequestThrottler.
      *
      * @since 0.9.70+
      */
     private class RequestModerateLoadCpuParam extends BaseParam {
-        /** Creates the parameter that sets the moderate-load CPU threshold in percent. */
+        /** <p>Creates the parameter that sets the moderate-load CPU threshold in percent. */
         RequestModerateLoadCpuParam() {
             super("i2p.tunnel.requestThrottle.moderateLoadCpuPct", "Moderate-load CPU threshold (%)",
                   SUB_TRANSIT, 40, 100, 1, "jobQueue.jobLag", _context);
@@ -18643,12 +18636,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes how long moderate load must persist before disconnecting low-share peers.
+     * <p>Tunes how long moderate load must persist before disconnecting low-share peers.
      *
      * @since 0.9.70+
      */
     private class RequestSustainedModerateLoadParam extends BaseParam {
-        /** Creates the parameter that sets the sustained moderate-load window in ms. */
+        /** <p>Creates the parameter that sets the sustained moderate-load window in ms. */
         RequestSustainedModerateLoadParam() {
             super("i2p.tunnel.requestThrottle.sustainedModerateLoadMs", "Sustained moderate-load window (ms)",
                   SUB_TRANSIT, 10_000, 300_000, 5000, "jobQueue.jobLag", _context);
@@ -18668,7 +18661,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Floor for {@code PoolFailureThresholdParam} - the shipped default, and the
+     * <p>Floor for {@code PoolFailureThresholdParam} - the shipped default, and the
      * least tolerance a pool may be given before a run of failed builds parks it.
      *
      * @since 0.9.72+
@@ -18676,14 +18669,14 @@ protected int computeTarget(double observed) {
     static final int POOL_FAILURE_THRESHOLD_FLOOR = 5;
 
     /**
-     * Ceiling for {@code PoolFailureThresholdParam}.
+     * <p>Ceiling for {@code PoolFailureThresholdParam}.
      *
      * @since 0.9.72+
      */
     static final int POOL_FAILURE_THRESHOLD_CEILING = 20;
 
     /**
-     * Ceiling for {@code PoolBackoffMsParam} - one build round. Cooling a pool for
+     * <p>Ceiling for {@code PoolBackoffMsParam} - one build round. Cooling a pool for
      * longer than it takes to dispatch a build, reach the first hop and get a
      * reply removes it from the race rather than protecting anything.
      *
@@ -18692,7 +18685,7 @@ protected int computeTarget(double observed) {
     static final int POOL_BACKOFF_CEILING_MS = 15_000;
 
     /**
-     * Pure decision: are the two halves of the pool recovery pair sitting at the
+     * <p>Pure decision: are the two halves of the pool recovery pair sitting at the
      * corner neither of them is meant to reach alone?
      * <p>{@code PoolFailureThresholdParam} lowers its count when builds look weak
      * and {@code PoolBackoffMsParam} lengthens the cool when builds look weak.
@@ -18721,7 +18714,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the consecutive failure threshold for pool backoff.
+     * <p>Tunes the consecutive failure threshold for pool backoff.
      * Higher = more tolerant (pools keep building through failures).
      * Lower = more sensitive (backoff kicks in sooner).
      * <p>The floor is the shipped default, not below it. The ladder walks this
@@ -18734,7 +18727,7 @@ protected int computeTarget(double observed) {
      * exactly the pools it is meant to protect.
      */
     private class PoolFailureThresholdParam extends ConditionDrivenParam {
-        /** Creates the parameter that sets the pool failure count threshold. */
+        /** <p>Creates the parameter that sets the pool failure count threshold. */
         PoolFailureThresholdParam() {
             super("tunnel.pool.failureThreshold", "Pool failure threshold (count)",
                   SUB_TUNNEL, POOL_FAILURE_THRESHOLD_FLOOR, POOL_FAILURE_THRESHOLD_CEILING, 1,
@@ -18769,7 +18762,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the pool backoff duration.
+     * <p>Tunes the pool backoff duration.
      * Shorter = faster recovery after failures. Longer = more cooling during storms.
      * <p>The ceiling is 15s, half the old one. A build round - dispatch, first
      * hop, reply - is measured in seconds here, so a pool parked for 30s skips
@@ -18779,7 +18772,7 @@ protected int computeTarget(double observed) {
      * the pool from the race.
      */
     private class PoolBackoffMsParam extends ConditionDrivenParam {
-        /** Creates the parameter that tunes the pool rebuild backoff in ms. */
+        /** <p>Creates the parameter that tunes the pool rebuild backoff in ms. */
         PoolBackoffMsParam() {
             super("tunnel.pool.backoffMs", "Pool rebuild backoff (ms)",
                   SUB_TUNNEL, 1000, POOL_BACKOFF_CEILING_MS, 2000,
@@ -18820,13 +18813,13 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the spare tunnel buffer above target for each pool.
+     * <p>Tunes the spare tunnel buffer above target for each pool.
      * Increases when build success is low or pools have deficit
      * (builds extra spares to prevent collapse). Decreases toward
      * zero when pools are healthy and at target (saves bandwidth).
      */
     private class TunnelTargetBufferParam extends ConditionDrivenParam {
-        /** Creates the parameter that tunes the spare tunnel buffer per pool. */
+        /** <p>Creates the parameter that tunes the spare tunnel buffer per pool. */
         TunnelTargetBufferParam() {
             super("i2p.tunnel.targetBuffer", "Pool spare tunnel buffer",
                   SUB_TUNNEL, 2, 8, 1, "tunnel.buildSuccessRate", _context);
@@ -18896,14 +18889,14 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the untested tunnel cap multiplier for each pool.
+     * <p>Tunes the untested tunnel cap multiplier for each pool.
      * Base cap is effectiveTarget * multiplier.
      * Increases when build success is low or tests are failing
      * (allows more untested accumulation during testing stalls).
      * Decreases toward default when healthy (prevents wasteful backlog).
      */
     private class UntestedMultiplierParam extends ConditionDrivenParam {
-        /** Creates the parameter that multiplies the cap on untested tunnels. */
+        /** <p>Creates the parameter that multiplies the cap on untested tunnels. */
         UntestedMultiplierParam() {
             super("i2p.tunnel.untestedMultiplier", "Untested tunnel cap multiplier",
                   SUB_TUNNEL, 1, 8, 1, "tunnel.buildSuccessRate", _context);
@@ -18970,13 +18963,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes how long a peer is skipped after accumulating first-hop failures.
-     * Longer cooldown keeps flaky peers out longer; shorter cooldown is more
+     * <p>Tunes the cooldown applied after repeated first-hop build failures.
+     * A longer cooldown keeps a flaky peer out longer; a shorter one is more
      * forgiving of transient issues.
      */
-    /** Tunes the cooldown applied after repeated first-hop build failures. */
     private class FirstHopFailureCooldownParam extends ConditionDrivenParam {
-        /** Creates the parameter that tunes the first-hop failure cooldown. */
+        /** <p>Creates the parameter that tunes the first-hop failure cooldown. */
         FirstHopFailureCooldownParam() {
             super("tunnel.build.firstHopCooldown",
                     // Ceiling lowered from 600_000. A ten-minute skip on a first-hop
@@ -19023,12 +19015,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes how many first-hop failures within the cooldown window are
+     * <p>Tunes how many first-hop failures within the cooldown window are
      * required before a peer is skipped.  Higher values are more tolerant;
      * lower values skip peers after fewer failures.
      */
     private class FirstHopFailureThresholdParam extends ConditionDrivenParam {
-        /** Creates the parameter that sets the first-hop failure count threshold. */
+        /** <p>Creates the parameter that sets the first-hop failure count threshold. */
         FirstHopFailureThresholdParam() {
             super("tunnel.build.firstHopThreshold",
                   "First-hop threshold",
@@ -19062,13 +19054,13 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the stale-build pruning threshold percentage.  Builds whose
+     * <p>Tunes the stale-build pruning threshold percentage.  Builds whose
      * queue-wait has consumed this fraction of the adaptive timeout budget
      * are pruned before dispatch.  Higher values let older builds through
      * (more tolerant). Lower values prune sooner (more aggressive).
      */
     private class StaleBuildThresholdParam extends ConditionDrivenParam {
-        /** Creates the parameter that sets the age at which builds are pruned. */
+        /** <p>Creates the parameter that sets the age at which builds are pruned. */
         StaleBuildThresholdParam() {
             super("tunnel.build.staleThreshold",
                   "Stale build pruning threshold",
@@ -19102,12 +19094,12 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the timeout-rate threshold at which concurrent builds are
+     * <p>Tunes the timeout-rate threshold at which concurrent builds are
      * throttled.  Lower values throttle earlier (more conservative);
      * higher values allow more timeouts before throttling.
      */
     private class ConcurrencyThrottleThresholdParam extends ConditionDrivenParam {
-        /** Creates the parameter that sets the concurrency throttle threshold. */
+        /** <p>Creates the parameter that sets the concurrency throttle threshold. */
         ConcurrencyThrottleThresholdParam() {
             super("tunnel.build.concurrencyThrottle",
                   "Concurrency throttle threshold",
@@ -19141,7 +19133,7 @@ protected int computeTarget(double observed) {
     }
 
     /**
-     * Tunes the timeout-rate threshold at which the concurrent-build ceiling climbs
+     * <p>Tunes the timeout-rate threshold at which the concurrent-build ceiling climbs
      * back, and with it the point at which a dispatch pass drains its queued builds
      * instead of rationing them.
      * <p>Its sibling {@link ConcurrencyThrottleThresholdParam} has Tuned the other
@@ -19151,7 +19143,7 @@ protected int computeTarget(double observed) {
      * cap at 8.0 against 248.7 starved builds a pass.
      */
     private class ConcurrencyRestoreThresholdParam extends ConditionDrivenParam {
-        /** Creates the parameter that sets the concurrency restore threshold. */
+        /** <p>Creates the parameter that sets the concurrency restore threshold. */
         ConcurrencyRestoreThresholdParam() {
             super("tunnel.build.concurrencyRestore",
                   "Concurrency restore threshold",
@@ -19172,7 +19164,7 @@ protected int computeTarget(double observed) {
             return buildSuccessFraction(rate.getAverageValue());
         }
         /**
-         * Reads the timeout rate over the tuning window rather than the hour bucket:
+         * <p>Reads the timeout rate over the tuning window rather than the hour bucket:
          * {@link #getAdditionalStatHourly} reports NaN whenever the current clock-hour
          * bucket holds no events, which for a build signal means the first bucket after
          * every restart and every hour boundary.
