@@ -52,7 +52,13 @@ jobs:
           # that no longer exists on any mirror.
           sudo apt update
           sudo apt install -y gettext ant ant-optional junit4 ant-contrib parallel uglifyjs python3 libfuse2 squashfs-tools appstream openjdk-17-jdk-headless ca-certificates-java
-          sudo npm install -g minify
+          # terser, esbuild and svgo: the three optional minifiers javadoc-fork.py
+          # finds on PATH - JavaScript, stylesheets and the SVG diagrams in the
+          # package docs. All optional by design, like every other optional tool
+          # here: with none of them installed the docs ship unminified. The svgo copy
+          # vendored under tools/javadoc/svgo is gitignored, so a clean clone finds
+          # only this one.
+          sudo npm install -g minify terser esbuild svgo
 
       - uses: actions/checkout@v7
 
@@ -99,12 +105,35 @@ jobs:
       - name: Build AppImage
         run: ant buildAppImage
 
-      # Documentation is a bonus artifact, not a gate. javadoc-java8 post-processes
-      # the javadoc for the JDK this job runs on, so it precedes javadoc-zip, and
-      # ant runs the javadoc they both depend on once.
+      # The doclet fork under tools/javadoc is written against a modern jdk.javadoc:
+      # its module-info requires jdk.internal.md, the Markdown API the doclet parses
+      # comment text with, which does not exist before JDK 23, so the fork compiles
+      # and runs on JDK 24+. This is the only step that moves off Java 8. The
+      # updater, the installer, every jar and the AppImage's bundled runtime still
+      # build on the Temurin 8 above - the fork's JDK is never exported, because
+      # javadoc-fork.py finds it by scanning /usr/lib/jvm (its JDK_ROOTS) and does not
+      # read JAVA_HOME at all.
+      # --build-only compiles the fork and prints the JDK it picked: proof the
+      # toolchain is really there before the javadoc step, and it warms the classes
+      # cache that step reuses. Not a gate: with no such JDK the fork is skipped and
+      # the javadoc step falls back to vanilla javadoc on JDK 8, so the artifact
+      # ships unthemed rather than not at all.
+      - name: Set up the JDK the doclet fork builds on
+        continue-on-error: true
+        run: |
+          sudo apt install -y openjdk-25-jdk-headless || sudo apt install -y openjdk-24-jdk-headless
+          python3 tools/javadoc/scripts/javadoc-fork.py --build-only
+
+      # Documentation is a bonus artifact, not a gate. The driver carries its own
+      # fallback to the host JDK's javadoc, so this step goes red only when both
+      # generators fail. javadoc-zip is the standalone tree as dist/javadoc.zip;
+      # javadocWithSource-zip depends on javadocWithSource, so the with-source tree
+      # is generated once and archived as dist/javadoc-with-source.zip. Only the
+      # standalone variants are published: the console variant reaches a router
+      # through the updater targets, which stage it into the install.
       - name: Build javadoc
         continue-on-error: true
-        run: ant javadoc-java8 javadoc-zip
+        run: ant javadoc-zip javadocWithSource-zip
 
       - name: Create source archive
         run: |
@@ -168,6 +197,7 @@ jobs:
             dist/i2pinstall.exe
             dist/i2psnark-standalone.zip
             dist/javadoc.zip
+            dist/javadoc-with-source.zip
             dist/jsdoc.zip
             dist/devdocs.zip
             dist/i2p-src-*.zip
@@ -186,6 +216,7 @@ jobs:
             dist/i2pinstall.exe
             dist/i2psnark-standalone.zip
             dist/javadoc.zip
+            dist/javadoc-with-source.zip
             dist/jsdoc.zip
             dist/devdocs.zip
             dist/i2p-src-*.zip
