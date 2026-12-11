@@ -229,15 +229,6 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 #javadoc.main{padding:0}
 #totaljobstats a{float:right}
 #tuning .delta{font-style:italic;opacity:.6}
-#tuning .section td:first-child{padding:8px;text-align:left;letter-spacing:0.08em;font-size:130%;font-weight:700;text-transform:uppercase;background:var(--th)}
-#tuning .section th{text-align:left}
-#tuning .section.toggle td:last-child::after{width:12px;display:inline-block;height:12px;position:absolute;right:10px;top:calc(50% - 6px);background:var(--dropdown);content:"";transform:rotate(-90deg)}
-#tuning .section.toggle td:last-child{position:relative}
-#tuning .section.toggle:hover td:last-child::after{background:var(--dropdown_hover);content:"";transform:rotate(-90deg)}
-#tuning .section.toggle:hover{color:var(--hover)}
-#tuning .section.toggle.expanded td:last-child::after{background:var(--dropdown);content:"";transform:none}
-#tuning .section.toggle.expanded:hover td:last-child::after{background:var(--dropdown_hover);content:"";transform:none}
-#tuning .section.toggle{cursor:pointer}
 #tuning input[type=number]{margin:5px 0;text-align:right}
 #tuning input{margin:0}
 #tuning table{margin:10px auto}
@@ -250,6 +241,16 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 #tuning th,#tuning td:not(.optionsave):not(.parameter){text-align:center}
 #tuning th.auto,#tuning td.auto{padding:0 12px;width:1%}
 #tuning th{font-size:80%}
+#tuning .section td:first-child{padding:8px;text-align:left;letter-spacing:0.08em;font-size:130%;font-weight:700;text-transform:uppercase;background:var(--th)}
+#tuning .section th{text-align:left}
+#tuning .section th:first-child{text-align:left}
+#tuning .section.toggle td:last-child::after{width:12px;display:inline-block;height:12px;position:absolute;right:10px;top:calc(50% - 6px);background:var(--dropdown);content:"";transform:rotate(-90deg)}
+#tuning .section.toggle td:last-child{position:relative}
+#tuning .section.toggle:hover td:last-child::after{background:var(--dropdown_hover);content:"";transform:rotate(-90deg)}
+#tuning .section.toggle:hover{color:var(--hover)}
+#tuning .section.toggle.expanded td:last-child::after{background:var(--dropdown);content:"";transform:none}
+#tuning .section.toggle.expanded:hover td:last-child::after{background:var(--dropdown_hover);content:"";transform:none}
+#tuning .section.toggle{cursor:pointer}
 #tunnelconfig .tunnelName{margin-right:6px;min-width:240px;display:inline-block}
 #tunnels td.role{font-size:0}
 .widescroll{overflow:auto}

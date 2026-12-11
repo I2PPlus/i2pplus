@@ -1078,12 +1078,12 @@ html:not(.js) .script {
 .sumTable .colSecond > a[class*="kind-"]::before,
 .sumTable .colSecond > code > a[class*="kind-"]::before {
   content: "";
-  margin: 0 4px 0 -4px;
-  width: 18px;
-  height: 18px;
+  margin: -3px 2px 0 4px;
+  width: 16px;
+  height: 16px;
   display: inline-block;
   vertical-align: middle;
-  background: var(--art-kind, var(--art-class)) no-repeat left center / 18px;
+  background: var(--art-kind, var(--art-class)) no-repeat left center / 16px;
   filter: var(--p-art-hue, none);
 }
 .sumTable .colFirst > a.kind-enum::before {
@@ -1615,7 +1615,7 @@ section[class$="-details"] .detail > div {
   padding-left: var(--indent);
 }
 .inheritedList {
-  margin: 18px 0;
+  margin: 6px 0 0;
   background: none;
 }
 .inheritedList h3 > button {
