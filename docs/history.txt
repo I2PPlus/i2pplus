@@ -1,3 +1,43 @@
+2026-12-11 dr|z3d
+  * Javadoc:
+    - Fork the standard doclet under tools/javadoc, 166 files, driven by
+      javadoc-fork.py with 24 gate scripts beside it - the ant targets run the
+      fork, stock javadoc as fallback, with-source variants as archives
+    - Hold the fork to JDK 27 and have CI install that JDK beside the Java 8
+      build - the fork is written against a later release than the installer
+      targets, so a CI run on the build JDK silently built stock javadoc
+    - Ship the documentation's own stylesheets, scripts and artwork, and give
+      each console theme its javadoc palette - 8,307 lines
+  * Build:
+    - Add the gradle javadoc tasks in the nine ant sections they mirror, and
+      gradle updaters that carry the console javadocs - 196 lines, 18 more
+  * Router:
+    - Let a demand signal outrank an idle-thread reclaim, and reclaim only
+      after two idle samples - six thread pools sat at their floor of 2 on a
+      24-core box at 1-2% CPU, on a queue occupancy read between two items
+    - Hold build demand at its default while builds time out, and claim one
+      pre-emergency burst per pool pass - spare buffer and untested cap at 8
+      against a default of 2, with 40.5% of builds timing out
+    - Relax client cooldowns below half target, cap them at half the fast
+      peer tier, and count an expired build as the timeout it is - 3,012
+      no-first-hop rows in 2h from one pool, tunnel.buildTimeout at zero
+    - Return a blind param to its default at a range bound, stop counting a
+      param parked on its own default as pinned, and count one whose moves
+      never move its signal - 91 of 131 at a bound, the row unable to say
+      which bands were too narrow
+  * Streaming:
+    - Grow the receive workers once a shard queue holds two entries, not when
+      it fills - the backlog stat that drives the count fires after the damage
+  * Console:
+    - Measure a tuned value against the default its band can hold - the tuning
+      page showed -6,677ms on a backoff pinned at a ceiling it had itself tuned
+
+2026-12-10 dr|z3d
+  * Installer:
+    - Repair a stale systemd unit's pid file path on upgrade, and reload the
+      unit whether or not the file was written - a unit naming a pid file
+      nothing writes never adopts the daemon and restarts on every timeout
+
 2026-12-09 dr|z3d
   * Router:
     - Call a published lease short only when nothing is building behind it, and
@@ -25,12 +65,39 @@
   * Console:
     - Label the build concurrency restore edge the Tuner now moves - the row
       showed the old hard-coded 15% beside a value that had moved
+    - Sweep the graph databases in the directory that holds them - the writer
+      moved them under cache/ while both sweeps still looked under the router
+      dir, so neither ever found a file
+    - Document the addressbook, cache, feed, run, httpblock and identity
+      directories on the advanced settings page, and correct the key-directory
+      row whose three subdirectories had all been renamed
+  * Core:
+    - Give destination keys, address books, caches, feed files, HTTP blocklists,
+      process files and the router's own identity directories of their own, a
+      bare name resolving there and a path outside the data dir as given - 40
+      keys, 4 books, 3 caches, 2 feeds, 2 blocklists, 7 process, 2 identity
+    - Move them once at startup, rewrite the paths that named them, reconcile
+      the process files on every start without moving a live wrapper's pid
+      file, and write a readme where a directory was just made - 55 files, 8
+      directories and 4 configs moved, 5 files rewritten in 190ms, 8 more in
+      143ms
   * I2PTunnel:
     - Emit the stall stat the Tuner declares as the signal for the server IO
       stall timeout - the counter was in the servlet, never in /stats
+  * Installer:
+    - Point the launcher's pid, status and anchor files, the systemd PIDFile
+      and the wrapper pidfiles at the run directory, creating it before the
+      wrapper writes, and name the service account from the install owner
+    - Point an older launcher script at the run and logs directories and fill
+      in its service account, rewriting only the lines the shipped script
+      writes - never a directory or an account an operator chose
   * Javadoc:
     - Draw the subsystems the package docs only named, as SVG the fork lets
       doclint through - 15 figures in 15 pages, 263 package docs all link-clean
+    - Run the stock-javadoc fallback in the driver, so ant and gradle both get
+      it - the fork-only options come out, the html doclint group goes off for
+      the SVG stock rejects (100 errors), and the console palette replaces the
+      sheet the fallback writes
 
 2026-12-08 dr|z3d
   * Router:
