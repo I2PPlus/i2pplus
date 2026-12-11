@@ -600,19 +600,27 @@ class ClientPeerSelector extends TunnelPeerSelector {
         long sharedCooldownCutoff = nowCooldown - PEER_SELECTION_COOLDOWN_MS;
         int peerCooldownExcluded;
         Set<Hash> firstHopCooldowns = null;
-        if (shouldRelaxCooldownToFirstHop(pool != null ? pool.getUsableTunnelCount() : -1,
-                                          pool != null ? pool.getEffectiveTarget() : -1,
-                                          length)) {
-            // Short pool: keep shared cooldowns out of the base
-            // exclude set — a pool that cannot fill half its target has cooled
-            // peers able to fill every middle/last slot, and freezing all hops
-            // on one checkTunnel cooldown starves selection outright.
-            // The cooled peers are filtered at first-hop selection instead, where
-            // the build actually talks to them.
-            firstHopCooldowns = new HashSet<Hash>(8);
-            peerCooldownExcluded = addFreshCooldownExclusions(_peerCooldowns, sharedCooldownCutoff, firstHopCooldowns);
-        } else {
-            peerCooldownExcluded = addFreshCooldownExclusions(_peerCooldowns, sharedCooldownCutoff, exclude);
+        // The map is shared across every pool, so collect the fresh entries once
+        // and then decide where they apply: another pool's failed tunnel tests
+        // can cool enough peers to empty this pool's candidate tier.
+        Set<Hash> cooledPeers = new HashSet<Hash>(8);
+        peerCooldownExcluded = addFreshCooldownExclusions(_peerCooldowns, sharedCooldownCutoff, cooledPeers);
+        int fastCount = ctx.profileOrganizer().getFastPeerCount();
+        if (peerCooldownExcluded > 0) {
+            if (shouldRelaxCooldownToFirstHop(pool != null ? pool.getUsableTunnelCount() : -1,
+                                              pool != null ? pool.getEffectiveTarget() : -1,
+                                              length) ||
+                exclusionConsumesTier(peerCooldownExcluded, fastCount)) {
+                // Short pool: keep shared cooldowns out of the base
+                // exclude set — a pool that cannot fill half its target has cooled
+                // peers able to fill every middle/last slot, and freezing all hops
+                // on one checkTunnel cooldown starves selection outright.
+                // The cooled peers are filtered at first-hop selection instead, where
+                // the build actually talks to them.
+                firstHopCooldowns = cooledPeers;
+            } else {
+                exclude.addAll(cooledPeers);
+            }
         }
         // firstHopFails entries expire lazily in isFirstHopFailing() /
         // hasRecoveredFromFailure() and are bulk-pruned by prunePeerMaps();
@@ -649,11 +657,10 @@ class ClientPeerSelector extends TunnelPeerSelector {
         // Also skip when cross-pool exclusion would consume most of the fast
         // tier: natural pool-local diversity already provides variability when
         // most fast peers are in active tunnels.
-        int fastCount = ctx.profileOrganizer().getFastPeerCount();
         if (fastCount > CROSS_POOL_DIVERSITY_THRESHOLD
             && buildSuccess >= CROSS_POOL_BUILD_SUCCESS_MIN) {
             Set<Hash> allActive = getPeersInAllPools(ctx);
-            if (allActive.size() < fastCount * CROSS_POOL_EXCLUSION_RATIO) {
+            if (!exclusionConsumesTier(allActive.size(), fastCount)) {
                 exclude.addAll(allActive);
             } else if (log.shouldDebug()) {
                 log.debug("Cross-pool exclusion skipped: " + allActive.size() + " of " + fastCount +
@@ -663,6 +670,25 @@ class ClientPeerSelector extends TunnelPeerSelector {
         return new SelectionExclusions(excluder, exclude,
                                        peerCooldownExcluded, firstHopFailCount, firstPeerExclusions,
                                        firstHopCooldowns, busyFirstHops);
+    }
+
+    /**
+     * Whether an exclusion set takes too much of a peer tier to be worth applying.
+     * <p>The exclusions are built from state shared across every pool: one pool's
+     * failed tunnel test cools a peer for all of them, and every pool's active
+     * tunnels are candidates for a diversity exclusion. A set that removes half
+     * the tier leaves the quality ladder choosing from the remainder, and a
+     * first hop drawn from a fraction of a tier is how a healthy network starts
+     * reporting no first hop at all.
+     *
+     * @param count peers the exclusion would remove
+     * @param tierSize peers the tier holds
+     * @return true when the exclusion takes {@link #CROSS_POOL_EXCLUSION_RATIO}
+     *         or more of the tier
+     * @since 0.9.72+
+     */
+    static boolean exclusionConsumesTier(int count, int tierSize) {
+        return tierSize > 0 && count >= tierSize * CROSS_POOL_EXCLUSION_RATIO;
     }
 
     /**

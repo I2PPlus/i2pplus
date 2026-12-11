@@ -212,4 +212,54 @@ public class ClientPeerSelectorCooldownTest {
         assertFalse(ClientPeerSelector.shouldRelaxCooldownToFirstHop(2, 0, 3));
         assertTrue(ClientPeerSelector.shouldRelaxCooldownToFirstHop(1, 0, 3));
     }
+
+    // ---------- exclusionConsumesTier ----------
+
+    /**
+     * A cooldown set below half the fast tier is a normal result of tunnel tests
+     * failing across several pools, and the ladder still has half a tier to
+     * choose from.
+     */
+    @Test
+    public void testSmallCooldownSetMayExcludeEveryHop() {
+        assertFalse(ClientPeerSelector.exclusionConsumesTier(0, 955));
+        assertFalse(ClientPeerSelector.exclusionConsumesTier(100, 955));
+        assertFalse(ClientPeerSelector.exclusionConsumesTier(477, 955));
+    }
+
+    /**
+     * Half the tier is the budget the cross-pool diversity guard already
+     * enforces, and the boundary is inclusive: at half, the exclusions are what
+     * is left of the tier, and a first hop drawn from the remainder is where
+     * selection starts failing outright.
+     */
+    @Test
+    public void testHalfTheTierIsTheBudget() {
+        assertTrue(ClientPeerSelector.exclusionConsumesTier(478, 955));
+        assertTrue(ClientPeerSelector.exclusionConsumesTier(955, 955));
+        assertTrue(ClientPeerSelector.exclusionConsumesTier(2000, 955));
+    }
+
+    /**
+     * A tier the profile organizer has not populated yet cannot be consumed, and
+     * the rule must not divide by it - an empty tier is not a reason to drop the
+     * exclusions.
+     */
+    @Test
+    public void testEmptyTierIsNeverConsumed() {
+        assertFalse(ClientPeerSelector.exclusionConsumesTier(0, 0));
+        assertFalse(ClientPeerSelector.exclusionConsumesTier(12, 0));
+    }
+
+    /**
+     * A one-peer tier is consumed by that peer - the budget is a fraction of the
+     * tier, and rounding must not let the only candidate survive an exclusion
+     * that names it.
+     */
+    @Test
+    public void testTinyTierIsConsumedByOnePeer() {
+        assertTrue(ClientPeerSelector.exclusionConsumesTier(1, 1));
+        assertTrue(ClientPeerSelector.exclusionConsumesTier(1, 2));
+        assertFalse(ClientPeerSelector.exclusionConsumesTier(1, 3));
+    }
 }
