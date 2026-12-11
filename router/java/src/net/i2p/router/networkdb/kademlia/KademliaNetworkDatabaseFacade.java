@@ -463,6 +463,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         /* stats */
         context.statManager().createRateStat("netDb.exploreKeySet", "NetDb keys queued for exploration", "NetworkDatabase", RATES);
         context.statManager().createRequiredRateStat("netDb.lookupDeferred", "Deferred NetDb lookups", "NetworkDatabase", RATES);
+        // How often an iterative search had candidates left to ask but was held at
+        // its concurrent-query cap. This is the only measurement of that cap
+        // binding, and the Tuner sizes the cap from it.
+        context.statManager().createRequiredRateStat("netDb.searchFanoutCapped",
+            "Iterative searches held at the concurrent-query cap", "NetworkDatabase", RATES);
         context.statManager().createRateStat("netDb.negativeCache", "Aborted NetDb lookups (already cached)", "NetworkDatabase", RATES);
         // The line for a drop after a failed lookup is DEBUG — it fires tens of
         // times an hour on a healthy router — so the count is the visible half.

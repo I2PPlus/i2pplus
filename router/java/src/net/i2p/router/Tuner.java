@@ -12305,9 +12305,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int MAX_CONCURRENT_IDLE_TARGET = 16;
 
     /**
-     * NetDB max concurrent searches.
-     * Bounded by demand: it grows while searches queue for want of a free slot,
-     * and settles back to {@link #MAX_CONCURRENT_IDLE_TARGET} when nothing queues.
+     * NetDB max concurrent searches - how many peers one iterative search may
+     * have asking at a time. Bounded by demand: it grows while searches are held
+     * at the cap with peers still queued to be asked, and settles back to
+     * {@link #MAX_CONCURRENT_IDLE_TARGET} when nothing is held.
      */
     private class NetDBMaxConcurrentParam extends ConditionDrivenParam {
 
@@ -12316,7 +12317,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("netdb.maxConcurrent", "NetDB max concurrent searches",
                   SUB_NETDB,
 
-                  4, 64, 1, "netDb.lookupDeferred", _context);
+                  4, 64, 1, "netDb.searchFanoutCapped", _context);
         }
 
         protected void applyValue(int value) {
@@ -12328,9 +12329,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * Deferred-search events this cycle, not the stat's mean value — the stat
-         * records the deferred search's remaining lifetime as its value, so the
-         * mean says nothing about how often the cap actually bound.
+         * Cap-bound searches this cycle, counted as events. The stat's value is
+         * how many queries were outstanding when the cap closed the search, so
+         * the mean says how deep the fan-out was, not how often the cap bound.
          */
         protected double getObservedStat(RouterContext ctx) {
             return getAdditionalEventCount(ctx, _statName);
@@ -12338,8 +12339,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            // observed = netDb.lookupDeferred events: searches queued because no
-            // slot was free, which is this cap binding, measured directly.
+            // observed = netDb.searchFanoutCapped events: searches with peers left
+            // to ask that the cap stopped, which is this cap binding, measured
+            // where it happens.
             double searchCount = getAdditionalEventCount(_context, "netDb.searchCount");
             double lsDropped = getAdditionalStat(_context, "client.requestLeaseSetDropped");
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");

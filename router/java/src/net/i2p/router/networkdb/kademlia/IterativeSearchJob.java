@@ -299,6 +299,23 @@ public class IterativeSearchJob extends FloodSearchJob {
     }
 
     /**
+     * Pure decision: is the concurrent-query cap what stopped this search from
+     * asking another peer?
+     * <p>The cap binds only while peers remain to ask. A search that has run out
+     * of candidates is held by its candidate list, not by the cap, and counting
+     * that as a cap event sizes the cap from a queue that never existed.
+     *
+     * @param pending queries out with no reply yet
+     * @param maxConcurrent the concurrent-query cap in effect
+     * @param candidatesWaiting peers still queued to be asked
+     * @return true when the cap, not an empty candidate list, is the constraint
+     * @since 0.9.72+
+     */
+    static boolean fanoutCapped(int pending, int maxConcurrent, int candidatesWaiting) {
+        return pending >= maxConcurrent && candidatesWaiting > 0;
+    }
+
+    /**
      * Upper bound on the keys one peer can contribute: the comm system's
      * address plus at most {@link #MAX_RI_ADDRESSES} netDb addresses. RouterInfo
      * rejects a longer parsed or assigned address list, so this is a hard cap.
@@ -798,7 +815,11 @@ public class IterativeSearchJob extends FloodSearchJob {
             synchronized (this) {
                 if (_dead) {return;}
                 pend = _unheardFrom.size();
-                if (pend >= _maxConcurrent) {return;}
+                if (pend >= _maxConcurrent) {
+                    if (fanoutCapped(pend, _maxConcurrent, _toTry.size()))
+                        getContext().statManager().addRateData("netDb.searchFanoutCapped", pend);
+                    return;
+                }
                 asked = _queriesSent.get();
             }
             // Only a lookup that actually left on a tunnel spends the budget.
