@@ -1283,6 +1283,19 @@ public class TunnelPool {
         stats.createRequiredRateStat(STAT_LEASESET_RECOVERY_MS,
                                      "Time advertising a short LeaseSet (ms)",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
+        // The exclusion tallies, beside the counts they are subtracted from.
+        // They sat in TunnelPoolManager's constructor, where the third of the
+        // three was left out - and a write to a name nobody created is dropped
+        // without a trace, so reconnecting zombies recorded nothing.
+        stats.createRequiredRateStat(ZOMBIE_STAT_HEALTHY,
+                                     "Zombie tunnels excluded from the healthy count",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(ZOMBIE_STAT_USABLE,
+                                     "Zombie tunnels excluded from the usable count",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(ZOMBIE_STAT_RECOVERING,
+                                     "Zombie tunnels kept in the health counts, inside the reconnect grace",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
     }
 
     /**

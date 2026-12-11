@@ -637,6 +637,18 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
+     * Stat counting a reply LeaseSet re-sent because the peer never acknowledged
+     * the copy already sent - the retry working, and the only count of how often
+     * it has to work. Named here so the write site and {@link #init(RouterContext)}
+     * cannot drift apart: a write to a name nobody created is dropped without a
+     * trace, which is how this counter reported nothing while the log line beside
+     * it said the count was visible in it.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_REPLY_LEASESET_RESEND = "client.replyLeaseSetResend";
+
+    /**
      * Called once at router startup.
      *
      * @param ctx router context whose stat manager receives the statistics
@@ -656,6 +668,12 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         ctx.statManager().createRateStat("client.leaseSetHoldRetry", "Send held for the LeaseSet lookup already running for this dest", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.leaseSetStaleReject", "Send failed (the LeaseSet held no live lease), how far past expiry",
                                          "ClientMessages", RATES);
+        // Required, not createRateStat(): the plain form is a no-op unless
+        // stat.full is set, and this is the only count of the unacknowledged
+        // reply LeaseSet retries once the log line beside it drops to debug.
+        ctx.statManager().createRequiredRateStat(STAT_REPLY_LEASESET_RESEND,
+                "Reply LeaseSet re-sent, the peer never acknowledged the last one",
+                "ClientMessages", RATES);
         ctx.statManager().createRequiredRateStat("client.sendAckTime", "Message round trip time (ms)", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.sendStallRotate", "Send moved to another outbound tunnel after a stream stalled", "ClientMessages", RATES);
         ctx.statManager().createRateStat("client.sendStallRotateNone", "Stall rotation found no alternative outbound tunnel", "ClientMessages", RATES);
@@ -1084,7 +1102,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 // a minute for each of ~20 destinations whose reply LeaseSet is
                 // never acknowledged. The count stays visible in the stat; the
                 // resend itself is not a finding, it is the retry working.
-                getContext().statManager().addRateData("client.replyLeaseSetResend", 1);
+                getContext().statManager().addRateData(STAT_REPLY_LEASESET_RESEND, 1);
                 _log.debugThrottled(debugKey(_toString, "leaseset-unacked-resend"),
                                     "Reply LeaseSet unacknowledged -> Sending again to " + _toString);
             }

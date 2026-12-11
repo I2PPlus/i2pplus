@@ -1639,6 +1639,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _context.statManager().createRequiredRateStat(PARAM_WINDOW_REUSE_STAT,
             "Tunable param steps taken on an already-read stat window", "Tuner",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
+        // The throttle target as the rule computed it. The units of the Tuner's
+        // raw integers had only ever been inferred from a logged clamp, and this
+        // gauge is what settles them from the next window - written every cycle
+        // since it was added, and never created, so it settled nothing.
+        _context.statManager().createRequiredRateStat(
+            MessageProcessingThrottleParam.THROTTLE_TARGET_STAT,
+            "Message processing throttle target as the rule computed it", "Tuner", cpuRates);
     }
 
     /**

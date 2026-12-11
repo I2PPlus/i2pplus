@@ -28,6 +28,11 @@ import net.i2p.stat.StatManager;
  * rebuild was declined for want of peers. The last of them is the one the
  * starvation investigation reads, and it had never recorded a single sample.
  *
+ * <p>Two more families were found the same way later: the zombie exclusion
+ * tallies, where two of the three were registered and the third - the tunnels
+ * kept inside the reconnect grace - was not; and the count of test failures
+ * excused because the tunnel pair carried the data, registered nowhere.
+ *
  * <p>Three of the five build their name from a suffix - the {@link TunnelPool.SessionLoss}
  * attribution, or the transport the local hop speaks. A suffixed family is only
  * fully registered if every value the suffix can take is registered too, so the
@@ -57,6 +62,14 @@ public class TunnelPoolStatRegistrationTest {
         TunnelPool.STAT_LOCAL_HOP_TRANSPORT + "unknown",
         TunnelPool.STAT_LOST_SESSION_DROPPED,
         TunnelPool.STAT_STARVATION_DECLINED,
+        TunnelPool.ZOMBIE_STAT_HEALTHY,
+        TunnelPool.ZOMBIE_STAT_USABLE,
+        TunnelPool.ZOMBIE_STAT_RECOVERING,
+    };
+
+    /** Every name a failed-test attribution write site uses. */
+    private static final String[] ATTRIBUTION_WRITTEN = {
+        TestJob.STAT_FAILED_PAIR_TRUST,
     };
 
     /**
@@ -67,13 +80,15 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
-     * A manager holding the pool counters as the registration leaves them.
+     * A manager holding the pool counters as the registrations leave them.
      *
-     * @return a manager with all five families created
+     * @return a manager with the pool families and the failure-attribution
+     *         counters created
      */
     private static StatManager registeredStats() {
         StatManager stats = new StatManager(I2PAppContext.getGlobalContext());
         TunnelPool.registerStats(stats);
+        TestJob.registerFailureAttributionStats(stats, RateConstants.SHORT_TERM_RATES);
         return stats;
     }
 
@@ -97,6 +112,18 @@ public class TunnelPoolStatRegistrationTest {
     }
 
     /**
+     * Every name a pool or a failed-test write site uses.
+     *
+     * @return the pool families and the failure-attribution counters together
+     */
+    private static String[] allWritten() {
+        String[] rv = new String[WRITTEN.length + ATTRIBUTION_WRITTEN.length];
+        System.arraycopy(WRITTEN, 0, rv, 0, WRITTEN.length);
+        System.arraycopy(ATTRIBUTION_WRITTEN, 0, rv, WRITTEN.length, ATTRIBUTION_WRITTEN.length);
+        return rv;
+    }
+
+    /**
      * Every name a write site uses is registered. This is the invariant the
      * silent drop breaks, and it is why the write sites and the registrations
      * share the same constants.
@@ -104,7 +131,7 @@ public class TunnelPoolStatRegistrationTest {
     @Test
     public void everyWrittenNameIsRegistered() {
         StatManager stats = registeredStats();
-        for (String name : WRITTEN)
+        for (String name : allWritten())
             assertNotNull(name + " must be registered, or addRateData() drops it silently",
                           stats.getRate(name));
     }
@@ -116,9 +143,9 @@ public class TunnelPoolStatRegistrationTest {
     @Test
     public void writesAreCountedOnceRegistered() {
         StatManager stats = registeredStats();
-        for (String name : WRITTEN)
+        for (String name : allWritten())
             stats.addRateData(name, 1);
-        for (String name : WRITTEN)
+        for (String name : allWritten())
             assertEquals(name + " must hold the sample written to it", 1,
                          stats.getRate(name).getLifetimeEventCount());
     }
@@ -130,7 +157,7 @@ public class TunnelPoolStatRegistrationTest {
     @Test
     public void countersSitWithTheirPoolSiblings() {
         StatManager stats = registeredStats();
-        for (String name : WRITTEN) {
+        for (String name : allWritten()) {
             RateStat rs = stats.getRate(name);
             assertEquals(name + " must sit with the other pool counters", "Tunnels",
                          rs.getGroupName());
@@ -149,7 +176,8 @@ public class TunnelPoolStatRegistrationTest {
     public void countersAreDeclaredAsRequired() {
         StatManager stats = mock(StatManager.class);
         TunnelPool.registerStats(stats);
-        for (String name : WRITTEN) {
+        TestJob.registerFailureAttributionStats(stats, RateConstants.SHORT_TERM_RATES);
+        for (String name : allWritten()) {
             verify(stats).createRequiredRateStat(eq(name), anyString(), anyString(),
                                                  any(long[].class));
             verify(stats, never()).createRateStat(eq(name), anyString(), anyString(),

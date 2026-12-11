@@ -5209,7 +5209,18 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Declare the two stats that separate what a failed round actually measured.
+     * Stat counting the test failures excused because the tunnel pair carried
+     * the data the failing round said it did not - the shield working, and the
+     * only count of how often it is used. Named here so the write site and
+     * {@link #registerFailureAttributionStats(StatManager, long[])} cannot drift
+     * apart: a write to a name nobody created is dropped without a trace.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_FAILED_PAIR_TRUST = "tunnel.testFailedPairTrust";
+
+    /**
+     * Declare the three stats that separate what a failed round actually measured.
      * <p>{@code tunnel.testFailedTime} holds two populations at once: rounds that
      * never answered, whose duration is the deadline they missed, and rounds
      * answered after the window closed, whose duration is a real round trip. Read
@@ -5229,6 +5240,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 "Tunnels", periods);
         stats.createRequiredRateStat("tunnel.testTimeoutDetectionLag",
                 "Delay between a tunnel test deadline and its timeout job running (ms)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(STAT_FAILED_PAIR_TRUST,
+                "Tunnel tests excused because the pair carried the data instead",
                 "Tunnels", periods);
     }
 
@@ -5421,7 +5435,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 if (recentExemptions >= 1 &&
                     _cfg.refillExemptionsFromPairTraffic(pairTrafficMs)) {
                     recentExemptions = 0;
-                    getContext().statManager().addRateData("tunnel.testFailedPairTrust", 1);
+                    getContext().statManager().addRateData(STAT_FAILED_PAIR_TRUST, 1);
                 }
                 if (recentExemptions < 1) {
                     _cfg.incrementRecentTestExemptions();

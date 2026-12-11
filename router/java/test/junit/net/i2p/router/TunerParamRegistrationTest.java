@@ -65,6 +65,14 @@ public class TunerParamRegistrationTest {
     private static final String LATE_REPLY_STAT =
             "tunnel.testFailedLateReplyTime";
 
+    /**
+     * The gauge one throttle parameter writes with the target it computed, so
+     * the units of its integers are measured rather than inferred. Named by
+     * literal because the parameter that writes it is private.
+     */
+    private static final String THROTTLE_TARGET_STAT =
+            "router.defaultProcessingTimeThrottleTarget";
+
     /** The tuner under test, built once against an isolated context. */
     private static Tuner _tuner;
 
@@ -274,9 +282,17 @@ public class TunerParamRegistrationTest {
     public void everyTunerCounterIsRegistered() {
         String pinned = Tuner.PARAM_PINNED_STAT;
         String failed = Tuner.PARAM_UPDATE_FAILED_STAT;
+        String blind = Tuner.PARAM_BLIND_STAT;
+        String reused = Tuner.PARAM_WINDOW_REUSE_STAT;
         assertNotNull(pinned + " is written but never created",
                       _stats.getRate(pinned));
         assertNotNull(failed + " is written but never created",
                       _stats.getRate(failed));
+        assertNotNull(blind + " is written but never created",
+                      _stats.getRate(blind));
+        assertNotNull(reused + " is written but never created",
+                      _stats.getRate(reused));
+        assertNotNull(THROTTLE_TARGET_STAT + " is written but never created",
+                      _stats.getRate(THROTTLE_TARGET_STAT));
     }
 }
