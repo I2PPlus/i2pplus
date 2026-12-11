@@ -155,4 +155,57 @@ public class FirstHopRejectionLineTest {
         assertEquals("one entry per reason", 2, times.size());
         assertEquals("the write time is the last write", Long.valueOf(now + 2 * interval), times.get(REASONS[0]));
     }
+
+    // ---------- shouldLogWithinInterval ----------
+
+    /**
+     * The limiter takes its interval: the same key at a 10s interval writes
+     * again 10s later, not 60s later.
+     */
+    @Test
+    public void theIntervalIsNotBakedIntoTheLimiter() {
+        Map<String, Long> times = new HashMap<>();
+        long now = 1_700_000_000_000L;
+        assertTrue(ClientPeerSelector.shouldLogWithinInterval(times, "k", now, 10_000));
+        assertFalse(ClientPeerSelector.shouldLogWithinInterval(times, "k", now + 9_000, 10_000));
+        assertTrue(ClientPeerSelector.shouldLogWithinInterval(times, "k", now + 10_000, 10_000));
+    }
+
+    // ---------- shouldWarnNoFirstHop ----------
+
+    /**
+     * Nothing is written during the startup silence, and the silence does not
+     * consume the slot - the first line after it is written at once.
+     */
+    @Test
+    public void nothingWrittenDuringStartupSilence() {
+        Map<String, Long> times = new HashMap<>();
+        long now = 1_700_000_000_000L;
+        long silence = ClientPeerSelector.NO_FIRST_HOP_WARN_SILENCE_MS;
+        assertFalse(ClientPeerSelector.shouldWarnNoFirstHop(silence, times, "pool", now));
+        assertEquals("the silence does not stamp the pool", 0, times.size());
+        assertTrue(ClientPeerSelector.shouldWarnNoFirstHop(silence + 1, times, "pool", now));
+    }
+
+    /**
+     * One line per pool per interval, and a second pool is limited on its own -
+     * the measured 24,000 lines in two hours came from nine pools each writing
+     * on every selection.
+     */
+    @Test
+    public void oneLinePerPoolPerInterval() {
+        Map<String, Long> times = new HashMap<>();
+        long now = 1_700_000_000_000L;
+        long uptime = ClientPeerSelector.NO_FIRST_HOP_WARN_SILENCE_MS + 1;
+        long interval = ClientPeerSelector.NO_FIRST_HOP_WARN_INTERVAL_MS;
+        assertTrue(ClientPeerSelector.shouldWarnNoFirstHop(uptime, times, "zzzot inbound", now));
+        assertFalse(ClientPeerSelector.shouldWarnNoFirstHop(uptime, times, "zzzot inbound", now + 1000));
+        // A second pool is limited on its own, and so is the other direction.
+        assertTrue(ClientPeerSelector.shouldWarnNoFirstHop(uptime, times, "zzzot outbound", now));
+        assertFalse(ClientPeerSelector.shouldWarnNoFirstHop(uptime, times, "zzzot outbound",
+                                                            now + interval - 1));
+        assertTrue(ClientPeerSelector.shouldWarnNoFirstHop(uptime, times, "zzzot outbound", now + interval));
+        assertTrue(ClientPeerSelector.shouldWarnNoFirstHop(uptime, times, "snark inbound", now));
+        assertEquals("one entry per pool and direction", 3, times.size());
+    }
 }

@@ -131,6 +131,12 @@ class ClientPeerSelector extends TunnelPeerSelector {
     static final long FIRST_HOP_LOG_INTERVAL_MS = 60L * 1000;
     /** Last info write time per first-hop rejection reason, for rate limiting. @since 0.9.72+. */
     private final Map<String, Long> _firstHopLogTime = new ConcurrentHashMap<>(4);
+    /** How often one pool may warn that its first hop came from the fallback. @since 0.9.72+. */
+    static final long NO_FIRST_HOP_WARN_INTERVAL_MS = 60L * 1000;
+    /** Silent in the first 3 minutes: peers are still being discovered. @since 0.9.72+. */
+    static final long NO_FIRST_HOP_WARN_SILENCE_MS = 3L * 60 * 1000;
+    /** Last WARN time per pool for the no-first-hop line, for rate limiting. @since 0.9.72+. */
+    private final Map<String, Long> _noFirstHopWarnTime = new ConcurrentHashMap<>(4);
     /** Pre-connect cooldown: peers connected within this window don't need pre-connect again. */
     private static final long PRECONNECT_COOLDOWN_MS = 5 * 60 * 1000L;
     /**
@@ -786,7 +792,12 @@ class ClientPeerSelector extends TunnelPeerSelector {
         if (!matches.isEmpty()) {
             ex.firstHop = matches.get(0);
             rv.addAll(matches);
-        } else if (log.shouldWarn()) {
+        } else if (log.shouldWarn() &&
+                   shouldWarnNoFirstHop(ctx.router() != null ? ctx.router().getUptime() : 0L,
+                                        _noFirstHopWarnTime,
+                                        settings.getDestinationNickname() +
+                                        (params.isInbound ? " inbound" : " outbound"),
+                                        ctx.clock().now())) {
             log.warn("No first hop for the " + settings.getDestinationNickname() +
                      " client pool -> The shortfall fallback fills it (" +
                      (params.isInbound ? "Inbound" : "Outbound") + ", " + length + " hops)");
@@ -1696,14 +1707,56 @@ class ClientPeerSelector extends TunnelPeerSelector {
      * @since 0.9.72+
      */
     static boolean shouldLogFirstHopRejection(Map<String, Long> lastTimes, String reason, long now) {
+        return shouldLogWithinInterval(lastTimes, reason, now, FIRST_HOP_LOG_INTERVAL_MS);
+    }
+
+    /**
+     * Whether to write a rate-limited line for one key now, and when it was last
+     * written. Package-visible and map-taking so the limiter is testable without
+     * a selector, a pool or a router.
+     * <p>Uses {@code compute} rather than {@code replace(k, old, new)}:
+     * {@code replace} is a no-op returning false when the key is absent, so the
+     * first line would never be written and the key never inserted.
+     *
+     * @param lastTimes when each key was last written, updated in place
+     * @param key the limiter key
+     * @param now the router clock value to age the interval against
+     * @param intervalMs minimum gap between lines for one key
+     * @return true to write the line now
+     * @since 0.9.72+
+     */
+    static boolean shouldLogWithinInterval(Map<String, Long> lastTimes, String key, long now, long intervalMs) {
         long[] logged = new long[1];
-        lastTimes.compute(reason, (k, last) -> {
+        lastTimes.compute(key, (k, last) -> {
             long prev = last == null ? 0L : last;
-            if (now - prev < FIRST_HOP_LOG_INTERVAL_MS) {return prev;}
+            if (now - prev < intervalMs) {return prev;}
             logged[0] = 1L;
             return now;
         });
         return logged[0] == 1L;
+    }
+
+    /**
+     * Whether the no-first-hop WARN may be written for this pool now, and when
+     * it last was. Package-visible and map-taking so the limiter is testable
+     * without a selector, a pool or a router.
+     * <p>The line is written on every selection that falls back to the
+     * shortfall path, so a pool that is chronically short of first hops owns
+     * the log: 3,012 lines in two hours for one client pool, some 24,000 across
+     * the pools, about a tenth of the log ring. The shortfall is a pool-level
+     * condition, so one line per pool per interval carries it.
+     *
+     * @param uptime router uptime in ms, silent below
+     *               {@link #NO_FIRST_HOP_WARN_SILENCE_MS}
+     * @param lastTimes when each pool last wrote the line, updated in place
+     * @param poolKey the pool this selection belongs to
+     * @param now the router clock value to age the interval against
+     * @return true to write the line now
+     * @since 0.9.72+
+     */
+    static boolean shouldWarnNoFirstHop(long uptime, Map<String, Long> lastTimes, String poolKey, long now) {
+        return uptime > NO_FIRST_HOP_WARN_SILENCE_MS &&
+               shouldLogWithinInterval(lastTimes, poolKey, now, NO_FIRST_HOP_WARN_INTERVAL_MS);
     }
 
     /**
