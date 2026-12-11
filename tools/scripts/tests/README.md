@@ -28,6 +28,7 @@ An HTML report is generated at `dist/test-report.html` after each run. Report in
 
 ## Source checks
 
+- **`checkpackagelists.sh`** — Keep the offline javadoc link inventories under `installer/resources/package-lists/` in step with the doc URLs in `build.properties` and the `<link offline>` elements in the build files. Every link names a property and a list that exist, every list is named by some link, no list carries a blank, duplicate or malformed line, every package our sources import from a linked doc family is covered by some list, and the `junitdocs.url` pin matches the junit jar in `tools/test/junit/`. `--online` also fetches every entry at its href.
 - **`checkpo.sh`** — Run `msgfmt --check-format` on all `.po` translation files.
 
 - **`checkscripts.sh`** — Run `sh -n` syntax check on all project shell scripts. Optionally checks for bashisms with `checkbashisms`.

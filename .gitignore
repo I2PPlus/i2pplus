@@ -193,6 +193,9 @@ tools/scripts/*
 !tools/scripts/tests/
 tools/scripts/tests/*
 !tools/scripts/tests/checkdockerconfig.sh
+# The javadoc link-inventory checker gates build.properties, the build files and
+# the lists under installer/resources/package-lists, so it is tracked too.
+!tools/scripts/tests/checkpackagelists.sh
 # The JSP static checks run from the ant and gradle war targets, so they must be
 # tracked along with the build files that call them.
 !tools/scripts/checkjsps.py

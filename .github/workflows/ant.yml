@@ -144,6 +144,20 @@ jobs:
           JAVADOC_FORK_JDK: ${{ steps.doclet-jdk.outputs.path }}
         run: python3 tools/javadoc/scripts/javadoc-fork.py --build-only --verbose
 
+      # A list that no longer matches its doc site costs nothing at build time -
+      # javadoc simply stops linking those types - so the wiring between
+      # build.properties, the <link offline> elements and the lists under
+      # installer/resources/package-lists is gated here.
+      - name: Check the javadoc link inventories
+        run: bash tools/scripts/tests/checkpackagelists.sh
+
+      # The network half: every entry fetched at its configured href. Reported,
+      # not failed - a doc site that is briefly down is not our defect, and the
+      # annotation is what shows a site that moved for good.
+      - name: Fetch every javadoc link target
+        continue-on-error: true
+        run: bash tools/scripts/tests/checkpackagelists.sh --online
+
       # Documentation is a bonus artifact, not a gate. The driver carries its own
       # fallback to the host JDK's javadoc, so this step goes red only when both
       # generators fail. javadoc-zip is the standalone tree as dist/javadoc.zip;
