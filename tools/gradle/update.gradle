@@ -20,7 +20,7 @@ def historyHead = file('docs/history.txt').readLines().take(1500).join('\n') + '
                   '\n\n----------------\n\nEARLIER HISTORY IS AVAILABLE IN THE SOURCE PACKAGE'
 
 task prepUpdateRouter(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Assemble the router-only update payload (mirrors ant prepupdate-router).'
     includeEmptyDirs = false
     dependsOn ':core:jar', ':router:jar'
@@ -51,7 +51,7 @@ task prepUpdateRouter(type: Copy) {
 }
 
 task prepUpdateSmall(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Assemble the base update payload: core, router, streaming, console jars and wars (mirrors ant prepupdateSmall).'
     includeEmptyDirs = false
     dependsOn prepUpdateRouter
@@ -107,7 +107,7 @@ task prepUpdateSmall(type: Copy) {
 
 // Compile the router locale po files to gettext .mo, as the ant updater does
 task compileLocale(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.build
     description = 'Compile the locale po files to gettext .mo via tools/scripts/bundle-messages.sh (mirrors ant prep-script-translation).'
     workingDir rootDir
     commandLine 'sh', 'tools/scripts/bundle-messages.sh', '--dir', 'installer/resources/locale', '--build-dir', localeBuildDir
@@ -120,7 +120,7 @@ task compileLocale(type: Exec) {
 }
 
 task prepUpdate(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Assemble the full update payload into pkg-temp: all jars, wars, locale, certificates, docs (mirrors ant prepupdate).'
     includeEmptyDirs = false
     dependsOn prepUpdateSmall
@@ -314,7 +314,7 @@ class UpdateZip {
 }
 
 task updaterRouter {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Build the router-only update zip dist/i2pupdate.zip (mirrors ant updater-router).'
     dependsOn prepUpdateRouter
     doLast {
@@ -324,7 +324,7 @@ task updaterRouter {
 }
 
 task updaterSmall {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Build the compact update zip dist/i2pupdate.zip to verify all module compiles (mirrors ant updaterSmall).'
     dependsOn prepUpdateSmall
     doLast {
@@ -336,7 +336,7 @@ task updaterSmall {
 def rootDirAbs = rootDir.absolutePath
 
 task updater {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Build the full update zip dist/i2pupdate.zip for existing installs (mirrors ant updater).'
     dependsOn prepUpdate, prepUpdateSmall, prepUpdateRouter
     doLast {
@@ -357,7 +357,7 @@ task updater {
 // ---------------------------------------------------------------------------
 
 task prepUpdateCompact(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Assemble the compact update payload (mirrors ant prepupdatecompact).'
     dependsOn prepUpdateSmall
     // The base payload from prepUpdateSmall, in its own staging dir so the
@@ -384,7 +384,7 @@ task prepUpdateCompact(type: Copy) {
 // Not a Gradle Zip task: the payload needs the release number as the archive
 // comment, which the router enforces, and Gradle's Zip cannot write one.
 task updaterCompact {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Build the compact update zip dist/i2pupdate.zip (mirrors ant updaterCompact; add -PnoBundle to skip translation bundling).'
     dependsOn prepUpdateCompact
     doLast {
@@ -414,7 +414,7 @@ gradle.projectsEvaluated {
 }
 
 task prepUpdateCompact200(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Copy the compact payload aside for pack200 compression (ant compresses its one shared pkg-temp in place; gradle keeps the two zips apart).'
     dependsOn prepUpdateCompact
     includeEmptyDirs = false
@@ -426,7 +426,7 @@ task prepUpdateCompact200(type: Copy) {
 }
 
 task pack200Updater(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Pack200-compress the payload lib jars and webapps (mirrors ant pack200).'
     dependsOn prepUpdateCompact200
     dependsOn ':apps:pack200:jar'
@@ -446,7 +446,7 @@ task pack200Updater(type: Exec) {
 
 // Not a Gradle Zip task: see updaterCompact.
 task updater200Compact {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Build the pack200 compact update zip dist/i2pupdate200.zip (mirrors ant updater200Compact; add -PnoBundle to skip translation bundling).'
     dependsOn pack200Updater
     doLast {
@@ -465,7 +465,7 @@ task updater200Compact {
 // The full payload copied aside: pack200 rewrites every jar in place, so it
 // cannot share the directory the uncompressed i2pupdate.zip is zipped from.
 task prepUpdate200(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Copy the full update payload aside for pack200 compression (mirrors ant pack200 over the shared pkg-temp).'
     dependsOn prepUpdate
     includeEmptyDirs = false
@@ -480,7 +480,7 @@ task prepUpdate200(type: Copy) {
 // gradle invocation, and one shared marker would be read and deleted by whichever
 // zip finished first.
 task pack200FullUpdater(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Pack200-compress the full payload lib jars and webapps (mirrors ant pack200 for updater200).'
     dependsOn prepUpdate200
     dependsOn ':apps:pack200:jar'
@@ -498,7 +498,7 @@ task pack200FullUpdater(type: Exec) {
 
 // Not a Gradle Zip task: see updaterCompact.
 task updater200 {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Build the pack200 full update zip dist/i2pupdate200.zip (mirrors ant updater200).'
     dependsOn pack200FullUpdater
     doLast {
@@ -529,7 +529,7 @@ def wrapperIncludes = ['version.txt', 'all/wrapper.jar', 'linux64/**', 'linux64-
 def wrapperExcludes = ['**/*.nmake', '**/*.o', '**/Makefile*']
 
 task prepWrapperUpdate(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Stage the wrapper release and its install scripts on top of the full update payload (mirrors ant prepwrapperupdate).'
     dependsOn prepUpdate
     includeEmptyDirs = false
@@ -552,7 +552,7 @@ task prepWrapperUpdate(type: Copy) {
 }
 
 task updaterWithWrapper {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Build the update zip dist/i2pupdate.zip carrying a wrapper release (mirrors ant updaterWithWrapper).'
     dependsOn prepWrapperUpdate
     doLast {
@@ -569,7 +569,7 @@ task updaterWithWrapper {
 def pack200WrapperMarkerAbs = "${System.getProperty('java.io.tmpdir')}/build-i2p/.pack200-before-wrapper"
 
 task prepWrapperUpdate200(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Copy the wrapper payload aside for pack200 compression (ant compresses its one shared pkg-temp in place).'
     dependsOn prepWrapperUpdate
     includeEmptyDirs = false
@@ -581,7 +581,7 @@ task prepWrapperUpdate200(type: Copy) {
 }
 
 task pack200WrapperUpdater(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Pack200-compress the wrapper variant payload lib jars and webapps (mirrors ant pack200 for updater200).'
     dependsOn prepWrapperUpdate200
     dependsOn ':apps:pack200:jar'
@@ -598,7 +598,7 @@ task pack200WrapperUpdater(type: Exec) {
 }
 
 task updater200WithWrapper {
-    group = 'package'
+    group = rootProject.ext.antSection.updaters
     description = 'Build the pack200 update zip dist/i2pupdate200.zip carrying a wrapper release (mirrors ant updater200WithWrapper).'
     dependsOn pack200WrapperUpdater
     doLast {

@@ -66,7 +66,7 @@ def wrapperObjs = fileTree('installer/lib/wrapper/win64') { include '*.o'; inclu
 // ---------------------------------------------------------------------------
 
 task distclean(type: Delete) {
-    group = 'build'
+    group = rootProject.ext.antSection.utilities
     description = 'Remove all build outputs, dist artifacts, logs, and runtime leftovers (mirrors ant distclean).'
     dependsOn clean
     dependsOn subprojects.findAll { it.plugins.hasPlugin('java') }.collect { it.tasks.named('clean') }
@@ -113,13 +113,13 @@ task distclean(type: Delete) {
 // as pkgTempDir=<path>, so one parse serves either build. The value is captured at
 // configuration time, as everywhere in this file.
 task pkgTempDir {
-    group = 'package'
+    group = rootProject.ext.antSection.packaging
     description = 'Print the directory package payloads are staged in (mirrors ant pkgTempDir).'
     doLast { println "pkgTempDir=${pkgTempArg}" }
 }
 
 task buildDeb(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.packaging
     description = 'Build the self-contained Debian package (mirrors ant buildDeb).'
     dependsOn prepUpdate
     commandLine 'bash', '-c',
@@ -129,7 +129,7 @@ task buildDeb(type: Exec) {
 }
 
 task tarball(type: Tar) {
-    group = 'package'
+    group = rootProject.ext.antSection.packaging
     description = 'Build the source tarball dist/i2p.tar.bz2 from the package payload (mirrors ant tarball).'
     dependsOn prepUpdate
     archiveFileName.set('i2p.tar.bz2')
@@ -144,13 +144,13 @@ task tarball(type: Tar) {
 }
 
 task pkg {
-    group = 'package'
+    group = rootProject.ext.antSection.packaging
     description = 'Assemble the distribution set: update zip, Debian package, tarball, and the IzPack installer (mirrors ant pkg).'
     dependsOn 'distclean', 'updater', 'buildDeb', 'tarball', 'installer'
 }
 
 task pkg200 {
-    group = 'package'
+    group = rootProject.ext.antSection.packaging
     description = 'Assemble the pack200 distribution set: packed update zip and the IzPack installer (mirrors ant pkg200).'
     dependsOn 'distclean', 'updater200', 'installer'
 }
@@ -174,7 +174,7 @@ final def pkgCfg = [dAbs: workspaceDist, util: packageUtil]
 def makePlatformZipTask(String taskName, String stageTask, String jbigiTask, String stageDir,
                         String artifact, String taskDesc, Map cfg) {
     task(taskName, type: Exec) {
-        group = 'package'
+        group = rootProject.ext.antSection.installers
         description = taskDesc
         dependsOn stageTask, jbigiTask
         // cwd is the payload root, so the archive holds lib/, docs/, ... at its root
@@ -193,7 +193,7 @@ def makePlatformZipTask(String taskName, String stageTask, String jbigiTask, Str
 def makePlatform7zTask(String taskName, String stageTask, String jbigiTask, String stageDir,
                        String artifact, String taskDesc, Map cfg) {
     task(taskName, type: Exec) {
-        group = 'package'
+        group = rootProject.ext.antSection.installers
         description = taskDesc
         dependsOn stageTask, jbigiTask
         // cwd is the parent of the payload directory, so every entry is i2p/...
@@ -234,7 +234,7 @@ makePlatform7zTask('7zip-freebsd', 'preppkg-freebsd', 'jbigi-pkg-freebsd', "${pk
 // The ant target name starts with a digit, which a groovy task name cannot, so
 // the quoted form keeps the ant spelling greppable.
 task('7zip-multiplatform') {
-    group = 'package'
+    group = rootProject.ext.antSection.installers
     description = 'Build the 7z platform packages for FreeBSD, macOS, Linux and Windows (mirrors ant 7zip-multiplatform).'
     dependsOn '7zip-freebsd', '7zip-macos', '7zip-linux', '7zip-windows'
     doLast {
@@ -256,13 +256,13 @@ def appImageToolUpdate = providers.gradleProperty('appimagetool.update').getOrEl
 // script cannot assume it is there. The download script reports what it found
 // and what it installed, and ant shows that output; gradle inherits it.
 task appimageSetup(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.packaging
     description = 'Fetch or refresh the appimagetool buildAppImage packs with (mirrors ant appimage-setup).'
     commandLine 'bash', 'tools/appimage/download-appimagetool.sh', appImageToolUpdate
 }
 
 task buildAppImage(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.packaging
     description = 'Build the self-contained Linux AppImage dist/I2P+_<version>.appimage (mirrors ant buildAppImage).'
     dependsOn appimageSetup, 'preppkg-linux'
     // version, appimagetool update flag, payload directory, AppDir tree, JDK to bundle
@@ -307,7 +307,7 @@ def reseedClasspath = files(project(':installer').tasks.named('toolsJar').flatMa
                             project(':router').tasks.named('jar').flatMap { it.archiveFile })
 
 task prepRouterInfos(type: JavaExec) {
-    group = 'package'
+    group = rootProject.ext.antSection.utilities
     description = 'Bundle a selection of router infos for the reseed payload (mirrors ant prepRouterInfos).'
     classpath = reseedClasspath
     mainClass.set('net.i2p.router.networkdb.kademlia.BundleRouterInfos')
@@ -324,7 +324,7 @@ task prepRouterInfos(type: JavaExec) {
 }
 
 task seedsZip(type: Zip) {
-    group = 'package'
+    group = rootProject.ext.antSection.utilities
     description = 'Pack the bundled router infos into dist/i2pseeds.zip (the first half of ant i2pseeds).'
     dependsOn prepRouterInfos
     archiveFileName.set('i2pseeds.zip')
@@ -342,7 +342,7 @@ task seedsZip(type: Zip) {
 // SU3File sign, ant's su3sign macro: the keystore, the version (the epoch) and the
 // signer name are arguments; the key password goes to stdin, as ant's inputstring.
 task signSeeds(type: JavaExec) {
-    group = 'package'
+    group = rootProject.ext.antSection.utilities
     description = 'Sign dist/i2pseeds.zip into dist/i2pseeds.su3 (the second half of ant i2pseeds).'
     dependsOn seedsZip, ':core:jar'
     classpath = files(project(':core').tasks.named('jar').flatMap { it.archiveFile })
@@ -365,7 +365,7 @@ task signSeeds(type: JavaExec) {
 // The macro's two checks. -Di2p.dir.base=installer/resources is how ant points the
 // tool at the pubkey certificate that verifies a RESEED signature.
 task verifySeeds(type: JavaExec) {
-    group = 'package'
+    group = rootProject.ext.antSection.utilities
     description = 'Verify the reseed bundle signature (mirrors the verifysig step of ant su3sign).'
     dependsOn signSeeds
     classpath = files(project(':core').tasks.named('jar').flatMap { it.archiveFile })
@@ -375,7 +375,7 @@ task verifySeeds(type: JavaExec) {
 }
 
 task showSeedsVersion(type: JavaExec) {
-    group = 'package'
+    group = rootProject.ext.antSection.utilities
     description = 'Print the reseed bundle version (mirrors the showversion step of ant su3sign).'
     dependsOn verifySeeds
     classpath = files(project(':core').tasks.named('jar').flatMap { it.archiveFile })
@@ -385,7 +385,7 @@ task showSeedsVersion(type: JavaExec) {
 }
 
 task i2pseeds {
-    group = 'package'
+    group = rootProject.ext.antSection.utilities
     description = 'Build and sign the reseed bundle dist/i2pseeds.su3 (mirrors ant i2pseeds).'
     dependsOn showSeedsVersion
 }
@@ -424,7 +424,7 @@ def coreVersionFile = file('core/java/src/net/i2p/CoreVersion.java')
 def izpackVersionFiles = ['installer/lib/izpack/5/install5.xml', 'installer/lib/izpack/4/install.xml'].collect { file(it) }
 
 task bump {
-    group = 'release'
+    group = rootProject.ext.antSection.packaging
     description = 'Increment the router BUILD number in RouterVersion.java (mirrors ant bump).'
     doLast {
         def pat = ~/(public\s+static\s+final\s+long\s+BUILD\s+=\s+)([0-9]+);/
@@ -439,7 +439,7 @@ task bump {
 }
 
 task bumpMajorVersion {
-    group = 'release'
+    group = rootProject.ext.antSection.packaging
     description = 'Increment the release minor version, PUBLISHED_VERSION sub-version, and reset BUILD to 0 (mirrors ant bumpMajorVersion).'
     finalizedBy 'generateBadges'
     doLast {
@@ -479,7 +479,7 @@ final def badgesSupported = !System.getProperty('os.name').toLowerCase().contain
     file('tools/badges/generate-badges.sh').isFile()
 
 task generateBadges(type: Exec) {
-    group = 'release'
+    group = rootProject.ext.antSection.packaging
     description = 'Regenerate the tools/badges/ SVGs that are out of date (mirrors ant generateBadges).'
     onlyIf { badgesSupported }
     commandLine 'bash', 'tools/badges/generate-badges.sh'
@@ -503,14 +503,14 @@ task generateBadges(type: Exec) {
 // ---------------------------------------------------------------------------
 
 task "sonarqube-report-full"(type: Exec) {
-    group = 'verification'
+    group = rootProject.ext.antSection.analysis
     description = 'Run the SonarQube analysis with local rule docs (mirrors ant sonarqube-report-full).'
     dependsOn subprojects.findAll { it.plugins.hasPlugin('java') }.collect { it.tasks.named('classes') }
     commandLine 'bash', 'tools/sonarqube/run-sonar.sh', '--local-rules'
 }
 
 task "sonarqube-report-zip"(type: Zip) {
-    group = 'verification'
+    group = rootProject.ext.antSection.analysis
     description = 'Package the SonarQube report and rule docs into dist/sonarqube-report.zip (mirrors ant sonarqube-report-zip).'
     dependsOn tasks.named('sonarqube-report-full')
     from 'dist/sonarqube'
@@ -519,7 +519,7 @@ task "sonarqube-report-zip"(type: Zip) {
 }
 
 task poStatus(type: Exec) {
-    group = 'verification'
+    group = rootProject.ext.antSection.docs
     description = 'Show translation status across all bundles (mirrors ant po-status).'
     commandLine 'sh', 'tools/scripts/translation_status.sh', "${rootDir.absolutePath}"
 }
@@ -529,19 +529,19 @@ task poStatus(type: Exec) {
 // ---------------------------------------------------------------------------
 
 task testCore {
-    group = 'verification'
+    group = rootProject.ext.antSection.testing
     description = 'Run the core module tests (mirrors ant testCore).'
     dependsOn ':core:test'
 }
 
 task testRouter {
-    group = 'verification'
+    group = rootProject.ext.antSection.testing
     description = 'Run the router module tests (mirrors ant testRouter).'
     dependsOn ':router:test'
 }
 
 task testApps {
-    group = 'verification'
+    group = rootProject.ext.antSection.testing
     description = 'Run the application module tests (mirrors ant testApps).'
     dependsOn subprojects.findAll { it.path.startsWith(':apps') && it.plugins.hasPlugin('java') }.collect { it.tasks.named('test') }
 }
@@ -551,7 +551,7 @@ task testApps {
 // so this aggregate is for CI, where the root build asks those modules for their
 // jar only. A module with no python3 on PATH, or no script, skips itself.
 task checkJsps {
-    group = 'verification'
+    group = rootProject.ext.antSection.analysis
     description = 'Statically check the webapp JSPs (mirrors ant checkjsps).'
     dependsOn ':apps:i2ptunnel:checkJsps', ':apps:routerconsole:checkJsps', ':apps:susidns:checkJsps'
 }

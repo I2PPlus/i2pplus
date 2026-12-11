@@ -26,6 +26,8 @@ def documentedTasks = [
     'jbigi', 'jbigi-linux', 'jbigi-osx', 'jbigi-windows', 'jbigi-freebsd',
     'jbigi-nowindows',
     'buildexe', 'buildDeb', 'poStatus',
+    'javadoc', 'javadocStandalone', 'javadocConsole', 'javadocWithSource',
+    'javadocStock', 'javadocZip',
     'testCore', 'testRouter', 'testApps', 'checkJsps',
     'preppkg', 'preppkg-nowindows', 'preppkg-linux-only',
     'preppkg-freebsd-only', 'preppkg-osx-only', 'preppkg-windows-only',
@@ -58,7 +60,7 @@ gradle.projectsEvaluated {
 }
 
 task selftestNames {
-    group = 'verification'
+    group = rootProject.ext.antSection.testing
     description = 'Verify every documented task name still resolves.'
     doLast {
         def missing = documentedTasks.findAll { !allTaskNames.contains(it) }
@@ -76,7 +78,7 @@ selftestReal.each { taskName ->
 }
 
 task selftest {
-    group = 'verification'
+    group = rootProject.ext.antSection.testing
     description = "Run the documented-task inventory check, then ${selftestReal.join(', ')}."
     dependsOn selftestNames
     dependsOn selftestReal

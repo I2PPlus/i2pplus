@@ -286,7 +286,7 @@ def printSnarkSha = { File artifact ->
 }
 
 task i2psnark(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.snark
     description = 'Build the standalone I2PSnark zip in dist/ (ant i2psnark).'
     dependsOn standalonePrep, cleanSnarkZip
     workingDir standaloneDir.parentFile
@@ -303,7 +303,7 @@ task i2psnark(type: Exec) {
 }
 
 task i2psnark7zip(type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.snark
     description = 'Build the standalone I2PSnark 7z in dist/ (ant i2psnark7zip).'
     dependsOn standalonePrep, cleanSnark7z
     workingDir standaloneDir.parentFile
@@ -326,7 +326,7 @@ task cleanSnarkNozip(type: Delete) {
 }
 
 task i2psnark_nozip(type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.snark
     description = 'Assemble the standalone I2PSnark dir in dist/ (ant i2psnark_nozip).'
     dependsOn standalonePrep, cleanSnarkNozip
     destinationDir = new File(distDir, 'i2psnark_standalone')

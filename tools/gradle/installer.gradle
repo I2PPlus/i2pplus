@@ -250,7 +250,7 @@ class InstallerUtil {
 def makeStageTask(String taskName, String stageDir, String variant, String taskDesc, Map cfg,
                   boolean withWrapperJar = true) {
   task(taskName, type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.installers
     description = taskDesc
     dependsOn 'prepUpdate', ':installer:jar'
     if (variant == 'all' || variant == 'windows') {
@@ -548,7 +548,7 @@ def makeJbigiJarTask(String taskName, String stageDir, String variant, String ta
     throw new GradleException("No jbigi natives for installer variant ${variant} (patterns ${includePatterns.join(' ')})")
   }
   task(taskName, type: Jar) {
-    group = 'package'
+    group = rootProject.ext.antSection.build
     description = taskDesc
     dependsOn stageDep
     archiveFileName.set('jbigi.jar')
@@ -608,7 +608,7 @@ makeJbigiJarTask('jbigi-pkg-windows', "${stageRoot}/pkg-windows/i2p", 'windows',
 // this is per variant.
 def makePrepIzpackConfigs(String taskName, String variantKey, String stageDir, String workDir, String taskDesc) {
   task(taskName, type: Copy) {
-    group = 'package'
+    group = rootProject.ext.antSection.installers
     description = taskDesc
     // One directory per variant: the installer tasks build in parallel and would
     // otherwise overwrite each other's filtered descriptor between runs.
@@ -649,7 +649,7 @@ makePrepIzpackConfigs('prepIzpackConfigsWindows', 'windows', "${stageRoot}/windo
 final def flagsScript = file("${workspaceRootAbs}/installer/lib/izpack/gen-izpack-flags.sh")
 
 task izpackFlagGifs(type: Exec) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Generate any missing IzPack langpack flag GIFs from the console SVG flags (mirrors ant izpack-flag-gifs).'
   commandLine flagsScript.absolutePath, '--ensure'
   inputs.files(flagsScript)
@@ -669,7 +669,7 @@ task izpackFlagGifs(type: Exec) {
 // installer/lib/izpack/resources/flags, shared with the IzPack 5 build, and are folded
 // in here at the path IzPack 4 hardcodes - the same zipfileset ant uses.
 task izpackPatches(type: Jar) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build the IzPack 4 patches jar installer/lib/izpack/patches.jar (mirrors ant izpack-patches).'
   archiveFileName.set('patches.jar')
   destinationDirectory.set(file('installer/lib/izpack'))
@@ -712,7 +712,7 @@ def launchi2pXmlText = '''<launch4jConfig>
 </launch4jConfig>'''
 
 task launchi2pJar(type: Jar) {
-  group = 'package'
+  group = rootProject.ext.antSection.build
   description = 'Build the empty launchi2p.jar with the full launcher classpath manifest (mirrors ant buildexe).'
   archiveFileName.set('launchi2p.jar')
   destinationDirectory.set(launcherWork)
@@ -725,7 +725,7 @@ task launchi2pJar(type: Jar) {
 }
 
 task launchi2pXml {
-  group = 'package'
+  group = rootProject.ext.antSection.build
   description = 'Generate the launch4j config for the payload launcher (mirrors ant buildexe).'
   doLast {
     new File("${launcherWork}" as String).mkdirs()
@@ -734,7 +734,7 @@ task launchi2pXml {
 }
 
 task launch4jWrap(type: Exec) {
-  group = 'package'
+  group = rootProject.ext.antSection.build
   description = 'Wrap launchi2p.jar as i2p.exe via launch4j (mirrors ant buildexe).'
   dependsOn launchi2pJar, launchi2pXml
   onlyIf { launcherSupported }
@@ -743,7 +743,7 @@ task launch4jWrap(type: Exec) {
 }
 
 task buildexe {
-  group = 'package'
+  group = rootProject.ext.antSection.build
   description = 'Build the launchi2p.jar manifest and i2p.exe windows launcher via launch4j (mirrors ant buildexe).'
   dependsOn launch4jWrap
 }
@@ -752,7 +752,7 @@ task buildexe {
 def makeLaunch4jTask(String taskName, String configFile, String outExe, String taskDesc, String dep,
           String launch4jPath, boolean supported, InstallerUtil util) {
   task(taskName, type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.build
     description = taskDesc
     dependsOn dep
     onlyIf { supported }
@@ -777,7 +777,7 @@ def makeIzpack4Task(String taskName, String stageTask, String jbigiTask, String 
   final String descriptor = "${cfg.izWork}/${variant}/4/install.xml"
   final String prepCfg = "prepIzpackConfigs${variant.capitalize()}"
   task(taskName, type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.installers
     description = taskDesc
     dependsOn stageTask, jbigiTask, izpackPatches, prepCfg
     // CLI is positional: the xml file comes first, '-b' is the base path and '-k' the kind
@@ -811,7 +811,7 @@ makeIzpack4Task('installer-osx', 'preppkg-osx-only', 'jbigi-osx', "i2pinstall_${
 // full installer's install.jar / i2pinstall.exe when both build in parallel
 // (fixes ant's broken move from basedir/i2pinstall.exe)
 task installerW4Jar(type: Exec) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build the windows-only installer jar (mirrors ant installer-windows).'
   dependsOn 'preppkg-windows-only', 'jbigi-windows', izpackPatches, prepIzpackConfigsWindows
   commandLine 'java', '-cp', izPack4CompilerCp, izPack4CompilerMain, "${izpackWork}/windows/4/install.xml",
@@ -821,7 +821,7 @@ task installerW4Jar(type: Exec) {
 }
 
 task installerW4Exe(type: Exec) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Wrap the windows-only installer jar (mirrors ant installer-windows).'
   dependsOn installerW4Jar
   onlyIf { launcherSupported }
@@ -851,14 +851,14 @@ task installerW4Exe(type: Exec) {
 }
 
 task('installer-windows') {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build the windows-only installer exe dist/i2pinstall_<version>_windows.exe (mirrors ant installer-windows).'
   dependsOn installerW4Exe
 }
 
 // mac app bundle from the osx-only installer jar (ant installer2app)
 task installer2app {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build the mac installer app bundle and dist/i2pinstall_<version>_osx.tar.bz2 (mirrors ant installer2app).'
   dependsOn 'installer-osx'
   onlyIf { new File(izpack2appPy).isFile() }
@@ -886,7 +886,7 @@ task installer2app {
 // download-izpack5). Skipped when izpack5.home was set on the command line,
 // which mirrors ant's ensureIzpack5 leaving a preset home alone.
 tasks.register('downloadIzpack5', Exec) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Download or update the IzPack 5 distribution (mirrors ant download-izpack5).'
   onlyIf { !iz5homePreset }
   commandLine "${workspaceRootAbs}/installer/lib/izpack/5/download-izpack5.sh"
@@ -904,7 +904,7 @@ final def izpack5Missing = "Error - IzPack 5 must be present at ${iz5home} (lib/
 // Built under buildDir rather than in-tree at patches/java/build as ant does, so module
 // builds stay out of the source tree.
 task izpackPanelClasses(type: JavaCompile) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Compile the IzPack 5 panel patches against the IzPack distribution (mirrors ant izpack-panel-jar, compile half).'
   dependsOn downloadIzpack5
   source = fileTree(panelSrcDir) { include '**/*.java' }
@@ -922,7 +922,7 @@ task izpackPanelClasses(type: JavaCompile) {
 }
 
 task izpackPanelJar(type: Jar) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build the IzPack 5 panel jar the compiler loads <panel classname=...> from (mirrors ant izpack-panel-jar).'
   dependsOn izpackPanelClasses
   archiveFileName.set('izpack-i2p.jar')
@@ -938,7 +938,7 @@ final def panelTestDir = file("${workspaceRootAbs}/installer/lib/izpack/5/patche
 final def panelTestClassesDir = file("${buildDir}/izpack-panel/test-classes")
 
 task izpackPanelTestClasses(type: JavaCompile) {
-  group = 'verification'
+  group = rootProject.ext.antSection.testing
   description = 'Compile the IzPack 5 panel tests against the distribution and our panel jar.'
   dependsOn downloadIzpack5, izpackPanelJar
   source = fileTree(panelTestDir) { include '**/*.java' }
@@ -959,7 +959,7 @@ task izpackPanelTestClasses(type: JavaCompile) {
 // counterparts of LocalizedHTMLInfoPanel. Needs no built installer, so it can run
 // before installer5.
 task izpackPanelTest(type: JavaExec) {
-  group = 'verification'
+  group = rootProject.ext.antSection.testing
   description = 'Run LocalizedResourcesTest against the panel jar (needs no built installer).'
   dependsOn izpackPanelTestClasses
   mainClass = 'net.i2p.installer.LocalizedResourcesTest'
@@ -971,7 +971,7 @@ task izpackPanelTest(type: JavaExec) {
 // installer, so it reports the previous build's strings unless dist/install.jar is
 // current. Fails loudly rather than silently checking a jar that is not there.
 task izpackBrandingCheck(type: JavaExec) {
-  group = 'verification'
+  group = rootProject.ext.antSection.testing
   description = 'Run BrandingSuppressedTest against dist/install.jar (mirrors ant izpack-branding-check).'
   dependsOn izpackPanelTestClasses
   mainClass = 'net.i2p.installer.BrandingSuppressedTest'
@@ -993,7 +993,7 @@ def makeIzpack5Task(String taskName, String stageTask, String jbigiTask, String 
   final String descriptor = "${cfg.izWork}/${variant}/5/install5.xml"
   final String prepCfg = "prepIzpackConfigs${variant.capitalize()}"
   task(taskName, type: Exec) {
-    group = 'package'
+    group = rootProject.ext.antSection.installers
     description = taskDesc
     dependsOn stageTask, jbigiTask, prepCfg, downloadIzpack5, izpackFlagGifs, izpackPanelJar
     // The descriptor is POSITIONAL. CliAnalyzer accepts only -b/--base, -c/--compression,
@@ -1040,7 +1040,7 @@ makeIzpack5Task('installer5-osx', 'preppkg-osx-only', 'jbigi-osx', "i2pinstall_$
 // but its shebang says python, so the interpreter is passed explicitly; it writes
 // installer.7z and config.txt into the working directory, hence the scratch dir.
 task installer5exe(type: Exec) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build dist/i2pinstall.exe from dist/install.jar with IzPack5 izpack2exe.py (mirrors ant installer5exe).'
   dependsOn installer5
   onlyIf { launcherSupported }
@@ -1064,7 +1064,7 @@ task installer5exe(type: Exec) {
 
 // Windows-only izpack5 installer with the same dist/-path fixes as installer-windows
 task installer5WJar(type: Exec) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build the windows-only installer jar with IzPack 5 (mirrors ant installer5-windows).'
   dependsOn 'preppkg-windows-only', 'jbigi-windows', prepIzpackConfigsWindows, downloadIzpack5, izpackFlagGifs, izpackPanelJar
   commandLine 'java', '-cp', iz5CompilerCp, 'com.izforge.izpack.compiler.bootstrap.CompilerLauncher',
@@ -1081,7 +1081,7 @@ task installer5WJar(type: Exec) {
 }
 
 task installer5WExe(type: Exec) {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Wrap the izpack5 windows-only installer jar (mirrors ant installer5-windows).'
   dependsOn installer5WJar
   onlyIf { launcherSupported }
@@ -1105,13 +1105,13 @@ task installer5WExe(type: Exec) {
 }
 
 task('installer5-windows') {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build the windows-only installer exe with IzPack 5 (mirrors ant installer5-windows).'
   dependsOn installer5WExe
 }
 
 task('installer-all') {
-  group = 'package'
+  group = rootProject.ext.antSection.installers
   description = 'Build every platform installer (mirrors ant installer-all, minus its broken shared pkg-temp deletion).'
   dependsOn 'installer-freebsd', 'installer-linux', 'installer-osx', 'installer-windows',
       'installer-nowindows', installer, installer2app
