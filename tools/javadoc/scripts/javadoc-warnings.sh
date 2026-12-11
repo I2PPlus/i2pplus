@@ -3,8 +3,10 @@
 #
 # By default this scans only the packages that `ant javadoc` actually publishes,
 # so the warning list is exactly the debt that shows up in the released javadoc.
-# The scope is read from build.xml's <javadoc> target rather than hardcoded here,
-# so adding a group to that target widens this script with no change to it.
+# The scope is read from the <javadoc> task in build.xml rather than hardcoded
+# here, so adding a group to that task widens this script with no change to it.
+# The task, not the target named `javadoc` - that target runs the local fork, and
+# the ant task carrying the groups lives in `javadoc-stock`. See javadoc-scope.py.
 #
 # Pass --all to scan the whole tree instead. That finds more, including code the
 # javadoc target never documents (apps/pack200, for one), which is useful when
@@ -351,62 +353,8 @@ if [ "$ALL" = 0 ]; then
   fi
   BEFORE=${#SRCFILES[@]}
   printf '%s\n' "${SRCFILES[@]}" > "$OUT/candidates"
-  mapfile -t SRCFILES < <(python3 - "$BUILD_XML" "$OUT/candidates" <<'PY'
-import os, re, sys
-from concurrent.futures import ThreadPoolExecutor
-
-xml = open(sys.argv[1], encoding='utf-8').read()
-m = re.search(r'<target name="javadoc".*?</target>', xml, re.S)
-if not m:
-    sys.exit('no <target name="javadoc"> in build.xml')
-# One selector per token: "net.i2p" and "net.i2p.*" both mean the net.i2p prefix.
-pkgs = set()
-for g in re.findall(r'<group[^>]*packages="([^"]+)"', m.group(0)):
-    for p in g.split(':'):
-        p = p.strip()
-        if p:
-            pkgs.add(p[:-2] if p.endswith('.*') else p)
-# excludepackagenames is the one deliberate carve-out in the javadoc target.
-excl = set()
-for e in re.findall(r'excludepackagenames="([^"]+)"', m.group(0)):
-    excl.update(x.strip() for x in e.split(':') if x.strip())
-
-PREFIXES = tuple(sorted(pkgs))
-EXCLUDES = tuple(sorted(excl))
-
-def in_scope(pkg):
-    for e in EXCLUDES:
-        if pkg == e or pkg.startswith(e + '.'):
-            return False
-    for p in PREFIXES:
-        if pkg == p or pkg.startswith(p + '.'):
-            return True
-    return False
-
-PKG = re.compile(r'^\s*package\s+([\w.]+)\s*;', re.M)
-PATHS = [p.strip() for p in open(sys.argv[2], encoding='utf-8') if p.strip()]
-
-def read_pkg(path):
-    # Only the head of the file is needed; the package declaration cannot appear
-    # after the imports, so 4 KB is ample and keeps this cheap over ~2000 files.
-    try:
-        with open(path, encoding='utf-8', errors='replace') as fh:
-            m = PKG.search(fh.read(4096))
-        return m.group(1) if m else None
-    except OSError:
-        return None
-
-# Same knob the shell phases use, so --cores moves all of them together. The
-# old min(16, cpu*4) ceiling made the worker count a lottery on a big box:
-# capped at 16 whatever the machine could do, and 4x cpu elsewhere, which is
-# too many threads for what is a few thousand short file reads.
-workers = max(2, int(os.environ.get("CORES") or (os.cpu_count() or 4)))
-with ThreadPoolExecutor(max_workers=workers) as pool:
-    for path, pkg in zip(PATHS, pool.map(read_pkg, PATHS)):
-        if pkg and in_scope(pkg):
-            print(path)
-PY
-)
+  mapfile -t SRCFILES < <(python3 "$(dirname "$0")/javadoc-scope.py" \
+                            "$BUILD_XML" "$OUT/candidates")
   AFTER=${#SRCFILES[@]}
   if [ "$AFTER" -eq 0 ]; then
     echo "scope filter matched no files -- build.xml package list may have changed" >&2

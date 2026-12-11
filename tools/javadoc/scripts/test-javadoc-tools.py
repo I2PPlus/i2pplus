@@ -2391,6 +2391,206 @@ def test_qualify_links():
        mod.known(index, packages, 'java.util.Map.Entry'))
 
 
+# ------------------------------------- every description opens with <p>
+
+FIRSTP_JAVA = '''package x;
+/**
+ * Class description that wraps
+ * over two lines.
+ */
+public class FirstP {
+    /** One line field doc. */
+    private int a;
+    /** Inline opener with more text
+     * continued here.
+     */
+    void b() {}
+    /**
+     * <p>Already opens a paragraph.
+     */
+    void c() {}
+    /**
+     * @param x the x
+     */
+    void d(int x) {}
+    /**
+     * <pre>
+     * a diagram
+     * </pre>
+     */
+    void e() {}
+    /**
+     * <h2>Heading first</h2>
+     * body
+     */
+    void f() {}
+    /**
+     * {@inheritDoc}
+     */
+    void g() {}
+    /** */
+    void h() {}
+    private String s = "a /** not a javadoc opener */";
+    /**
+     * A body line already at the ceiling this tool keeps, so the tag has to take a line of its own instead of stretching this text further out.
+     */
+    void i() {}
+    // the overview file and doc-files/**/*.html files carry their own headings
+    /**
+     * A real block that follows a comment mentioning a glob.
+     */
+    void j() {}
+    /**
+     *  A block padded with two spaces after the star, which the tag has to
+     *  keep: the <p> goes on the first word, not after a space of its own.
+     */
+    void k() {}
+}
+'''
+
+
+def test_first_paragraph():
+    """firstp opens every main description with <p>, so the first paragraph is
+    a <p> element and gets the same .block p margins as every later one."""
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'FirstP.java')
+        open(p, 'w').write(FIRSTP_JAVA)
+        r = run('javadoc-paragraph.py', ['check', p])
+        hits = [l for l in r.stdout.split('\n') if 'opens without <p>' in l]
+        ok('check flags every bare description and nothing else',
+           r.returncode == 1 and len(hits) == 7, r.stdout)
+
+        r = run('javadoc-paragraph.py', ['firstp', p])
+        ok('firstp rewrites the seven bare descriptions',
+           r.stdout.strip().endswith(': 7'), r.stdout + r.stderr)
+        fixed = open(p).read()
+        ok('firstp opens a multi-line description inline',
+           ' * <p>Class description that wraps' in fixed, fixed[:400])
+        ok('firstp opens a single-line block inline',
+           '/** <p>One line field doc. */' in fixed, fixed)
+        ok('firstp opens an inline-opener block after the opener',
+           '/** <p>Inline opener with more text' in fixed, fixed)
+        ok('firstp opens an {@inheritDoc} block',
+           ' * <p>{@inheritDoc}' in fixed, fixed)
+        ok('firstp keeps the star column of an outdented block',
+           ' * <p>Class description' in fixed, fixed)
+        ok('firstp takes its own line past the ceiling',
+           '     * <p>\n     * A body line already at the ceiling' in fixed,
+           fixed)
+        ok('firstp leaves a string literal alone',
+           'private String s = "a /** not a javadoc opener */";' in fixed, fixed)
+        ok('firstp ignores a /** inside a line comment',
+           '    // the overview file and doc-files/**/*.html files carry'
+           in fixed, fixed)
+        ok('firstp still fixes the block after such a comment',
+           ' * <p>A real block that follows a comment mentioning a glob.'
+           in fixed, fixed)
+        ok('firstp leaves a tag-only block alone',
+           ' * @param x the x' in fixed and ' * <p>@param' not in fixed, fixed)
+        ok('firstp leaves a <pre>-opened block alone',
+           ' * <pre>' in fixed and ' * <p><pre>' not in fixed, fixed)
+        ok('firstp leaves a heading-opened block alone',
+           ' * <h2>Heading first</h2>' in fixed
+           and ' * <p><h2>' not in fixed, fixed)
+        ok('firstp does not double an existing <p>',
+           ' * <p>Already opens a paragraph.' in fixed
+           and '<p><p>' not in fixed, fixed)
+        ok('firstp leaves an empty block alone',
+           '    /** */' in fixed and '/** <p>*/' not in fixed, fixed)
+        ok('firstp leaves code identical',
+           _code_of(fixed) == _code_of(FIRSTP_JAVA))
+        r = run('javadoc-paragraph.py', ['firstp', p])
+        ok('firstp is idempotent', r.stdout.strip() == '', r.stdout)
+        r = run('javadoc-paragraph.py', ['check', p])
+        ok('check is clean after firstp',
+           r.returncode == 0 and 'opens without <p>' not in r.stdout, r.stdout)
+
+        # the sweep covers the vendored trees too, so --all has to reach them
+        v = os.path.join(d, 'org', 'example')
+        os.makedirs(v)
+        vp = os.path.join(v, 'FirstP.java')
+        open(vp, 'w').write(FIRSTP_JAVA)
+        run('javadoc-paragraph.py', ['firstp', vp])
+        ok('firstp skips the vendored trees without --all',
+           ' * Class description that wraps' in open(vp).read(), '')
+        run('javadoc-paragraph.py', ['firstp', '--all', vp])
+        ok('firstp --all reaches the vendored trees',
+           ' * <p>Class description that wraps' in open(vp).read(), '')
+
+        # a CRLF file must stay CRLF - a comment pass is not a whitespace pass
+        cp = os.path.join(d, 'Crlf.java')
+        open(cp, 'wb').write(FIRSTP_JAVA.replace('\n', '\r\n').encode('utf-8'))
+        run('javadoc-paragraph.py', ['firstp', cp])
+        raw = open(cp, 'rb').read()
+        ok('firstp keeps CRLF line endings',
+           b' * <p>Class description that wraps\r\n' in raw
+           and raw.count(b'\n') == raw.count(b'\r\n'), raw[:200])
+
+
+# ------------------------------------- which files `ant javadoc` publishes
+
+SCOPE_XML = '''<project>
+  <!-- the &lt;javadoc&gt; task in the stock target supplies the groups -->
+  <target name="javadoc"><javadoc-fork-run variant="standalone"/></target>
+  <target name="javadoc-stock">
+    <javadoc access="package" excludepackagenames="com.excluded">
+      <group title="Core" packages="net.i2p:net.i2p.*"/>
+      <sourcepath><pathelement location="src"/></sourcepath>
+    </javadoc>
+  </target>
+</project>
+'''
+
+
+def test_scope_reader():
+    """The published scope comes from the <javadoc> task, not the target named
+    javadoc. That target runs the fork; the ant task with the <group> selectors
+    lives in javadoc-stock, so reading the old name selects nothing and the
+    warnings script exits 2 instead of reporting a clean tree."""
+    with tempfile.TemporaryDirectory() as d:
+        xml = os.path.join(d, 'build.xml')
+        open(xml, 'w').write(SCOPE_XML)
+        srcs = {'src/net/i2p/Core.java': 'package net.i2p;\n',
+                'src/net/i2p/sub/Deep.java': 'package net.i2p.sub;\n',
+                'src/com/excluded/Gone.java': 'package com.excluded;\n',
+                'src/other/Out.java': 'package other;\n'}
+        for rel, body in srcs.items():
+            p = os.path.join(d, rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, 'w').write(body)
+        cands = os.path.join(d, 'candidates')
+        open(cands, 'w').write('\n'.join(os.path.join(d, r) for r in srcs) + '\n')
+        r = run('javadoc-scope.py', [xml, cands])
+        got = set(os.path.relpath(l, d) for l in r.stdout.split('\n') if l.strip())
+        ok('the scope follows the groups on the task, not the target name',
+           got == {'src/net/i2p/Core.java', 'src/net/i2p/sub/Deep.java'}, r.stdout)
+        ok('excludepackagenames still carves out',
+           'src/com/excluded/Gone.java' not in got, r.stdout)
+        ok('a <javadoc> mention in a comment is not a task',
+           run('javadoc-scope.py', [os.path.join(d, 'none.xml'), cands]).returncode != 0,
+           '')
+        open(os.path.join(d, 'none.xml'), 'w').write(
+            '<project><!-- the <javadoc> task -->'
+            '<target name="javadoc"><javadoc-fork-run/></target></project>')
+        r = run('javadoc-scope.py', [os.path.join(d, 'none.xml'), cands])
+        ok('no task at all is a tool failure, not an empty tree',
+           r.returncode != 0 and 'no <javadoc> task' in (r.stderr + r.stdout),
+           r.stderr)
+
+    # and the real build.xml has to yield files, which is the regression this
+    # reader exists for
+    with tempfile.TemporaryDirectory() as d:
+        cands = os.path.join(d, 'candidates')
+        repo = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+        out = subprocess.run(['git', 'ls-files', 'core/java/src/net/i2p/*.java'],
+                             capture_output=True, text=True, cwd=repo)
+        open(cands, 'w').write('\n'.join(os.path.join(repo, p)
+                                         for p in out.stdout.split()) + '\n')
+        r = run('javadoc-scope.py', [os.path.join(repo, 'build.xml'), cands])
+        ok('the real build.xml yields a non-empty published scope',
+           len(r.stdout.split('\n')) > 20, r.stdout[:300])
+
+
 def main():
     test_prose()
     test_firstsent()
@@ -2437,6 +2637,8 @@ def main():
     test_pkgs_split_target()
     test_qualify_links()
     test_align_anchor()
+    test_first_paragraph()
+    test_scope_reader()
     print('%d failure(s)' % len(FAILS))
     return 1 if FAILS else 0
 
