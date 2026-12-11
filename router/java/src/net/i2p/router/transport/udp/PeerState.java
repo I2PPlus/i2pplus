@@ -2292,13 +2292,6 @@ public class PeerState {
         return Math.min(maxRto, Math.max(minRto, rto));
     }
     /**
-     * <p>RTT deviation.
-     *
-     * @return the RTT deviation in ms
-     */
-    public int getRTTDeviation() {return _rttDeviation;}
-
-    /**
      * <p>I2NP messages sent - does not include duplicates.
      * As of 0.9.24, incremented when bandwidth is allocated just before sending, not when acked.
      *
@@ -2334,15 +2327,6 @@ public class PeerState {
      */
     public int getPacketsRetransmitted() {
         synchronized (_outboundLock) {return _packetsRetransmitted;}
-    }
-
-    /**
-     * <p>Packets received count.
-     *
-     * @return how many packets have arrived from this peer
-     */
-    public int getPacketsReceived() {
-        synchronized (_inboundLock) {return _packetsReceived;}
     }
 
     /**
@@ -2411,13 +2395,6 @@ public class PeerState {
      * <p>Same as setLastReceivedTime(now).
      */
     void dataReceived() {_lastReceiveTime = _context.clock().now();}
-
-    /**
-     * <p>When we last sent an ACK.
-     *
-     * @return the last ACK send time
-     */
-    public long getLastACKSend() {return _lastACKSend;}
 
     /**
      * <p>All acks have been sent - SSU 1 only, see override.

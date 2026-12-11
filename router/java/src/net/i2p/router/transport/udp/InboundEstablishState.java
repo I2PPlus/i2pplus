@@ -20,8 +20,6 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
     protected final RouterContext _context;
     /** <p>Logger. */
     protected final Log _log;
-    /** <p>SessionRequest message data from Alice. */
-    private byte[] _receivedX;
     /** <p>Our IP address as seen by Alice. */
     protected byte[] _bobIP;
     /** <p>Our port number as seen by Alice. */
@@ -32,10 +30,6 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
     protected final int _alicePort;
     /** <p>Relay tag we sent to Alice. */
     protected long _sentRelayTag;
-    /** <p>Signed-on time we sent to Alice. */
-    private long _sentSignedOnTime;
-    /** <p>SessionConfirmed message fragments from Alice (fragmentation theoretical only). */
-    private byte[][] _receivedIdentity;
     /** <p>Identity before signature verification. */
     protected RouterIdentity _receivedUnconfirmedIdentity;
     /** <p>Identity after successful signature verification. */
@@ -54,7 +48,7 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
     private final Queue<OutNetMessage> _queuedMessages;
     /** <p>Count of SessionCreated packets sent (for exponential backoff). */
     protected int _createdSentCount;
-    /** <p>Whether Alice requested introduction (default true for SSU 1, false for SSU 2). */
+    /** <p>Whether Alice asked us to introduce her to someone else. */
     protected boolean _introductionRequested;
     /** <p>Estimated round-trip time. */
     protected int _rtt;
@@ -164,7 +158,8 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
    }
 
     /**
-     * <p>Return the SSU protocol version for this state (always 1 for SSU1).
+     * <p>The SSU protocol version of this establishment. The SSU2 subclass
+     * overrides this with the version actually negotiated.
      *
      * @return the protocol version
      * @since 0.9.54
@@ -215,37 +210,6 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
     public OutNetMessage getNextQueuedMessage() {return _queuedMessages.poll();}
 
     /**
-     * <p>Whether the SessionRequest message has been received from Alice.
-     *
-     * @return true if the initial request has arrived
-     */
-    public synchronized boolean sessionRequestReceived() {return _receivedX != null;}
-
-    /**
-     * <p>The received X value from Alice's SessionRequest message.
-     *
-     * @return session request data or null
-     */
-    public synchronized byte[] getReceivedX() {return _receivedX;}
-
-    /**
-     * <p>Our IP address as reported by Alice in the SessionRequest.
-     *
-     * @return our IP bytes or null
-     */
-    public synchronized byte[] getReceivedOurIP() {return _bobIP;}
-
-    /**
-     * <p>Whether Alice requested an introduction.
-     * True by default if no extended options in session request,
-     * or the value of the introduction flag bit in the extended options.
-     *
-     * @return true if introduction was requested
-     * @since 0.9.24
-     */
-    public synchronized boolean isIntroductionRequested() {return _introductionRequested;}
-
-    /**
      * <p>Alice's apparent IP address.
      *
      * @return the IP address Alice appears to be connecting from
@@ -277,13 +241,6 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
      * @param tag the relay tag
      */
     public synchronized void setSentRelayTag(long tag) {_sentRelayTag = tag;}
-
-    /**
-     * <p>The signed-on time we sent to Alice.
-     *
-     * @return the signed-on timestamp
-     */
-    public synchronized long getSentSignedOnTime() {return _sentSignedOnTime;}
 
     /**
      * <p>Record that a SessionCreated packet was just sent, update backoff state.
@@ -318,13 +275,6 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
     public long getLifetime(long now) {return now - _establishBegin;}
 
     /**
-     * <p>The wall clock time when this establishment attempt began.
-     *
-     * @return the start timestamp
-     */
-    public long getEstablishBeginTime() {return _establishBegin;}
-
-    /**
      * <p>The next time at which we should send a packet for this establishment.
      * Returns the receive time after receiving a packet (including after constructor),
      * or the send time plus backoff delay after sending a packet.
@@ -346,21 +296,6 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
      * @return the remote host identifier
      */
     RemoteHostId getRemoteHostId() {return _remoteHostId;}
-
-    /**
-     * <p>Have we fully received the SessionConfirmed messages from Alice?
-     * Caller must synchronize on this.
-     *
-     * @return true if all fragments have been received
-     */
-    protected boolean confirmedFullyReceived() {
-        if (_receivedIdentity != null) {
-            for (int i = 0; i < _receivedIdentity.length; i++) {
-                if (_receivedIdentity[i] == null) {return false;}
-            }
-            return true;
-        } else {return false;}
-    }
 
     /**
      * <p>The confirmed identity of Alice (null if forged/unknown).

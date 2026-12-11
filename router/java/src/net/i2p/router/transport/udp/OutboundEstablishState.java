@@ -32,10 +32,6 @@ class OutboundEstablishState {
     protected int _alicePort;
     /** <p>Received relay tag. */
     protected long _receivedRelayTag;
-    /** <p>Received signed on time. */
-    private long _receivedSignedOnTime;
-    /** <p>Sent signed on time, from the SessionConfirmed message. */
-    private long _sentSignedOnTime;
     /** <p>Establish begin time. */
     protected final long _establishBegin;
     /** <p>Last send time. */
@@ -48,8 +44,6 @@ class OutboundEstablishState {
     private final RemoteHostId _claimedAddress;
     /** <p>Remote peer. */
     protected final RouterIdentity _remotePeer;
-    /** <p>Whether extended options are allowed. */
-    private final boolean _allowExtendedOptions;
     /** <p>Whether introduction is needed. */
     private final boolean _needIntroduction;
     /** <p>Introduction key. */
@@ -60,8 +54,6 @@ class OutboundEstablishState {
     protected OutboundState _currentState;
     /** <p>Introduction nonce. */
     private long _introductionNonce;
-    /** <p>Whether first message is our DSM. */
-    private boolean _isFirstMessageOurDSM;
     /** <p>Remote address. */
     private final UDPAddress _remoteAddress;
     /** <p>Whether establishment complete. */
@@ -209,7 +201,6 @@ class OutboundEstablishState {
         }
         _claimedAddress = claimedAddress;
         _remoteHostId = remoteHostId;
-        _allowExtendedOptions = false;
         _needIntroduction = needIntroduction;
         _remotePeer = remotePeer;
         _introKey = introKey;
@@ -228,7 +219,8 @@ class OutboundEstablishState {
     }
 
     /**
-     * <p>Version of the SSU protocol in use.
+     * <p>The SSU protocol version of this establishment. The SSU2 subclass
+     * overrides this with the version actually negotiated.
      *
      * @return the protocol version
      * @since 0.9.54
@@ -275,16 +267,7 @@ class OutboundEstablishState {
     public long getIntroNonce() { return _introductionNonce; }
 
     /**
-     * <p>Are we allowed to send extended options to this peer?
-     *
-     * @return true if allowed
-     * @since 0.9.24
-     */
-    public boolean isExtendedOptionsAllowed() { return _allowExtendedOptions; }
-
-    /**
      * <p>Should we ask this peer to be an introducer for us?
-     * Ignored unless allowExtendedOptions is true.
      *
      * @return true if introduction is needed
      * @since 0.9.24
@@ -308,29 +291,17 @@ class OutboundEstablishState {
             I2NPMessage m = msg.getMessage();
             if (m.getType() == DatabaseStoreMessage.MESSAGE_TYPE) {
                DatabaseStoreMessage dsm = (DatabaseStoreMessage) m;
-               if (dsm.getKey().equals(_context.routerHash())) {
-                   // version 2 sends our RI in handshake
-                   if (getVersion() > 1)
-                       return;
-                   _isFirstMessageOurDSM = true;
-               }
-           }
+               // our RouterInfo goes in the handshake, so our own
+               // DatabaseStoreMessage never needs queueing behind it
+               if (dsm.getKey().equals(_context.routerHash()))
+                   return;
+            }
         }
         // chance of a duplicate here in a race, that's ok
         if (!_queuedMessages.contains(msg))
             _queuedMessages.offer(msg);
         else if (_log.shouldDebug())
              _log.debug("Attempt to add duplicate message to queue -> Already queued (MsgID " + msg.getMessageId() + ')');
-    }
-
-    /**
-     * <p>Is the first message queued our own DatabaseStoreMessage?
-     *
-     * @return true if the first queued message is our DSM
-     * @since 0.9.12
-     */
-    public boolean isFirstMessageOurDSM() {
-        return _isFirstMessageOurDSM;
     }
 
     /**
@@ -392,7 +363,6 @@ class OutboundEstablishState {
     public synchronized void fail() {
         _aliceIP = null;
         _receivedRelayTag = 0;
-        _receivedSignedOnTime = -1;
         // sure, there's a chance the packet was corrupted, but in practice
         // this means that Bob doesn't know his external port, so give up.
         _currentState = OutboundState.OB_STATE_VALIDATION_FAILED;
@@ -406,18 +376,6 @@ class OutboundEstablishState {
      * @return the received relay tag
      */
     public synchronized long getReceivedRelayTag() { return _receivedRelayTag; }
-    /**
-     * <p>Time the signed-on packet was sent.
-     *
-     * @return the sent signed-on time
-     */
-    public synchronized long getSentSignedOnTime() { return _sentSignedOnTime; }
-    /**
-     * <p>Time the signed-on packet was received.
-     *
-     * @return the received signed-on time
-     */
-    public synchronized long getReceivedSignedOnTime() { return _receivedSignedOnTime; }
     /**
      * <p>IP address reported by the peer.
      *
@@ -542,15 +500,6 @@ class OutboundEstablishState {
     }
 
     /**
-     * <p>Record that the introduction failed.
-     */
-    public synchronized void introductionFailed() {
-        _nextSend = _context.clock().now();
-        // keep the state as OB_STATE_PENDING_INTRO, so next time the EstablishmentManager asks us
-        // whats up, it'll try a new random intro peer
-    }
-
-    /**
      * <p>This changes the remoteHostId from a hash-based one or possibly
      * incorrect IP/port to what the introducer told us.
      * All params are for the remote end (NOT the introducer) and must have been validated already.
@@ -609,13 +558,6 @@ class OutboundEstablishState {
      * @since 0.9.57
      */
     public long getLifetime(long now) { return now - _establishBegin; }
-
-    /**
-     * <p>Time the establish began.
-     *
-     * @return the establish begin time
-     */
-    public long getEstablishBeginTime() { return _establishBegin; }
 
     /**
      * <p>The next time a message should be sent.

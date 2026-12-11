@@ -37,10 +37,6 @@ class PeerTestState {
     private int _alicePortFromCharlie;
     /** <p>Alice's introduction key. */
     private SessionKey _aliceIntroKey;
-    /** <p>Alice's cipher key for the test. */
-    private SessionKey _aliceCipherKey;
-    /** <p>Alice's MAC key for the test. */
-    private SessionKey _aliceMACKey;
     /** <p>Charlie's introduction key. */
     private SessionKey _charlieIntroKey;
     /** <p>Alice's router hash, for SSU2 tests. */
@@ -108,12 +104,6 @@ class PeerTestState {
     public long getNonce() { return _testNonce; }
 
     /**
-     * <p>Return our role in the peer test.
-     * @return Alice, Bob, or Charlie
-     */
-    public Role getOurRole() { return _ourRole; }
-
-    /**
      * <p>Return Bob's PeerState.
      * @return Bob's PeerState, or null if we are Bob
      * @since 0.9.54
@@ -159,11 +149,6 @@ class PeerTestState {
         _alicePort = port;
         _aliceHash = hash;
     }
-    /**
-     * <p>Return Bob's IP address.
-     * @return Bob's remote IP
-     */
-    public InetAddress getBobIP() { return _bob.getRemoteIPAddress(); }
     /**
      * <p>Return Charlie's IP address.
      * @return Charlie's IP, or null if not set
@@ -218,21 +203,10 @@ class PeerTestState {
      */
     public int getAlicePort() { return _alicePort; }
     /**
-     * <p>Return Bob's port.
-     * @return Bob's remote port
-     */
-    public int getBobPort() { return _bob.getRemotePort(); }
-    /**
      * <p>Return Charlie's port.
      * @return Charlie's port, or 0 if not set
      */
     public int getCharliePort() { return _charliePort; }
-    /**
-     * <p>Charlie's port.
-     * @param charliePort Charlie's port number
-     */
-    public void setCharliePort(int charliePort) { _charliePort = charliePort; }
-
     /**
      * <p>Return Alice's port as reported by Charlie.
      * @return Alice's port from Charlie's perspective
@@ -254,31 +228,6 @@ class PeerTestState {
      * @param key Alice's intro key
      */
     public void setAliceIntroKey(SessionKey key) { _aliceIntroKey = key; }
-
-    /**
-     * <p>Return Alice's cipher key.
-     * @return the cipher key, or null if not set
-     * @since 0.9.52
-     */
-    public SessionKey getAliceCipherKey() { return _aliceCipherKey; }
-
-    /**
-     * <p>Return Alice's MAC key.
-     * @return the MAC key, or null if not set
-     * @since 0.9.52
-     */
-    public SessionKey getAliceMACKey() { return _aliceMACKey; }
-
-    /**
-     * <p>Alice's cipher and MAC keys.
-     * @param ck cipher key
-     * @param mk MAC key
-     * @since 0.9.52
-     */
-    public void setAliceKeys(SessionKey ck, SessionKey mk) {
-        _aliceCipherKey = ck;
-        _aliceMACKey = mk;
-    }
 
     /**
      * <p>Return Charlie's intro key.
