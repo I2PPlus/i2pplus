@@ -1969,6 +1969,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int total = 0;
         int blind = 0;
         int defaultOutside = 0;
+        int atDefault = 0;
         String longestName = null;
         int longestCycles = 0;
         for (TunableParam param : _params) {
@@ -1979,6 +1980,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             int cycles = bp.getPinnedCycles();
             if (cycles < PINNED_REPORT_CYCLES)
                 continue;
+            // Sitting on the end the shipped default already sits on is not a
+            // tuning result - see pinnedAtDefault().
+            if (pinnedAtDefault(bp.getPinnedBound(), bp._factoryDefault, bp._min, bp._max)) {
+                atDefault++;
+                continue;
+            }
             pinned++;
             if (bp.getPinnedBound() < 0) { atMin++; } else { atMax++; }
             if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
@@ -2025,6 +2032,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                       (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
                       (defaultOutside > 0 ?
                        "\n* Factory default outside the range: " + defaultOutside + " params" : "") +
+                      (atDefault > 0 ?
+                       "\n* Held at the default, not counted above: " + atDefault + " params" : "") +
                       (reuseSinceRow > 0 ?
                        "\n* Steps on an already-read window: " + reuseSinceRow : "") +
                       "\n* Most pinned: " + longestName +
@@ -2032,6 +2041,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
         if (_log.shouldDebug())
             _log.debug(listPinnedParams());
+    }
+
+    /**
+     * Pure decision: is the bound a parameter sits on the bound its untuned value
+     * would sit on too?
+     * <p>A pinned count is meant to find a ladder the band is stopping. A
+     * parameter whose shipped default already lies on that same end of its band
+     * is not stopped from anything - it is holding the value it ships with, and
+     * the ladder's own rule is what keeps it there. Measured on a live router,
+     * the row named {@code MAX_IB_ESTABLISH_TIME} as the most pinned parameter,
+     * 64 cycles of 64, for a parameter sitting at 5,000ms with a default of
+     * 5,000ms and a band of 4,000-5,000, held by its own "do not shorten a
+     * handshake timeout while handshakes are failing" rule. Counting it made the
+     * headline number - 91 of 131 - read as far more of the tuning stuck than it
+     * was.
+     * <p>The untuned value is clamped into the band first, because a default
+     * outside the band is a finding of its own, already reported separately.
+     *
+     * @param pinnedBound the end it has been sitting at, negative for the floor,
+     *                    positive for the ceiling
+     * @param factoryDefault the shipped default
+     * @param min the band floor
+     * @param max the band ceiling
+     * @return true when sitting at that end is the untuned state
+     * @since 0.9.72+
+     */
+    static boolean pinnedAtDefault(int pinnedBound, int factoryDefault, int min, int max) {
+        return BaseParam.revertTarget(factoryDefault, min, max) ==
+               (pinnedBound < 0 ? min : max);
     }
 
     /**
@@ -2077,6 +2115,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 continue;
             BaseParam bp = (BaseParam) param;
             if (bp.getPinnedCycles() < PINNED_REPORT_CYCLES)
+                continue;
+            if (pinnedAtDefault(bp.getPinnedBound(), bp._factoryDefault, bp._min, bp._max))
                 continue;
             pinned++;
             if (shown >= PINNED_LIST_LIMIT)
