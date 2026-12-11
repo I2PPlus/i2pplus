@@ -559,6 +559,17 @@ div.subNav {
   width: 100%;
   font-size: var(--size-nav);
   min-height: var(--subnav-h);
+  display: flex;
+}
+/* The row is the bar's only child, so it stretches to the bar's height and the
+   centering it does - crumbs and search box together - has the whole bar to center
+   in. Left at its content height it does not: the bar is min-height, not height, so
+   on a page with no crumbs the search box sits at the top of the bar while on a page
+   with crumbs it reads as centered, and the same control sits at two heights on two
+   pages. The row's own height:100% resolves to nothing against a min-height parent,
+   which is what defeats the stretch, so it is cleared here. */
+.subNav > .navContent {
+  height: auto;
 }
 ol.subNavList {
   flex: 1 1 auto;
@@ -664,7 +675,7 @@ body#classDeclaration .details h2,
 body#classUse h2 {
   font-style: italic;
   padding: 0;
-  margin: 15px 0;
+  margin: 15px 0 0;
   overflow-x: auto;
 }
 body#classUse h2 {
@@ -1413,11 +1424,8 @@ input#searchPageInput {
 }
 input#searchInput {
   width: 300px;
-  margin: 3px 0 0;
-  position: relative;
-}
-.searchForm input#searchInput {
   margin: 0;
+  position: relative;
 }
 input#searchInput::placeholder {
   font-size: .85em;
@@ -1442,7 +1450,10 @@ input#searchPageReset {
 input#searchReset {
   position: absolute;
   right: 7px;
-  top: 10px;
+  /* The X rides the middle of the box it sits in rather than a fixed offset down it:
+     the box's height is the input's, and the console's display font changes it. */
+  top: 50%;
+  transform: translateY(-50%);
 }
 input#searchPageReset {
   position: relative;
