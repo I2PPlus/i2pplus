@@ -45,8 +45,22 @@ tasks.named('javadoc') {
                         ['--private', '--minify']],
     javadocConsole   : ['API docs for the console to frame, palette contract included',
                         ['--private', '--minify', '--console']],
-    javadocWithSource: ['API docs with each class source embedded',
-                        ['--private', '--minify', '--include-source']],
+    // The four with-source variants mirror the four ant targets. Gradle lets the
+    // driver write the archive rather than depending from a zip task onto a plain
+    // one, so each task here is one driver run; --zip-out names the archive after
+    // the variant instead of after dist/javadoc, which is what the driver would
+    // default to and what the plain javadocZip already uses.
+    javadocWithSource          : ['API docs with each class source embedded',
+                                  ['--private', '--minify', '--include-source']],
+    javadocWithSourceZip       : ['API docs with source embedded, as dist/javadoc-with-source.zip',
+                                  ['--private', '--minify', '--include-source',
+                                   '--zip', '--zip-out', 'dist/javadoc-with-source.zip']],
+    javadocWithSourceConsole   : ['Console-framed API docs with each class source embedded',
+                                  ['--private', '--minify', '--include-source', '--console']],
+    javadocWithSourceConsoleZip: ['Console-framed API docs with source embedded, as ' +
+                                  'dist/javadoc-console-with-source.zip',
+                                  ['--private', '--minify', '--include-source', '--console',
+                                   '--zip', '--zip-out', 'dist/javadoc-console-with-source.zip']],
     // The fallback, asked for: the host JDK's javadoc, at package access and
     // unminified, which is what `ant javadoc-stock` builds.
     javadocStock     : ['API docs from the host JDK javadoc, without the fork',
