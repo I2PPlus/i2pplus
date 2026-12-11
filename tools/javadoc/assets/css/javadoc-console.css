@@ -366,7 +366,7 @@ pre {
   tab-size: 4;
 }
 .block pre {
-  padding: 0.5% 2.5% 2.25%;
+  padding: 1% 1.5%;
 }
 /* A pre holding one line is a sample a sentence names, not a block of code, and the
    padding above is a share of the block's width: on a single line it leaves more
