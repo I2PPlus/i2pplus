@@ -327,6 +327,42 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return Math.max(fromAverage, fromTail);
     }
 
+    /**
+     * Stat windows a slow signal may be read from, longest first.
+     * <p>A slow signal is read over a long window so a one-minute dip cannot move a
+     * parameter. A window that has not closed yet holds no events, and stats do not
+     * cross a restart, so for the first hour of every session the longest window is
+     * empty - the shorter ones are what a young router has instead.
+     *
+     * @since 0.9.72+
+     */
+    static final long[] STAT_WINDOWS = {
+        RateConstants.ONE_HOUR, RateConstants.FIVE_MINUTES, RateConstants.ONE_MINUTE
+    };
+
+    /**
+     * Pure decision: the average of the longest window that has closed.
+     * <p>Windows are given longest first, and a window with no closed events is
+     * skipped rather than read as zero - an empty window is "nothing measured",
+     * not "measured nothing".
+     *
+     * @param eventCounts events in each window's last closed period, same order as
+     *                    {@code averages}, 0 when the window has not closed
+     * @param averages    each window's average value, NaN when unreadable
+     * @return the average of the longest window with events, NaN when none has any
+     * @since 0.9.72+
+     */
+    static double firstClosedWindowAverage(long[] eventCounts, double[] averages) {
+        if (eventCounts == null || averages == null)
+            return Double.NaN;
+        int count = Math.min(eventCounts.length, averages.length);
+        for (int i = 0; i < count; i++) {
+            if (eventCounts[i] > 0)
+                return averages[i];
+        }
+        return Double.NaN;
+    }
+
     /** Stat prefix for per-stage CPU usage (pct of one core, 100 = full core). */
     static final String STAGE_STAT_PREFIX = "tuner.stageCpu.";
 
@@ -3997,6 +4033,39 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * Fetch an additional stat value from the longest window that has closed.
+         * <p>A long window keeps a brief glitch from moving a parameter, but a
+         * window that has not closed holds no events, and stats do not cross a
+         * restart - so for the first hour of every session an hourly-only read
+         * answers "no data" and the rules written to act on it do nothing at all.
+         * Measured live, the spare tunnel buffer and the untested build cap both
+         * walked to their ceilings of 8 against a default of 2 inside that first
+         * hour while 27.6% of builds were timing out.
+         * <p>Used for signals that say what the router is doing right now, such as
+         * the build rates. Bandwidth and other sizing signals stay hourly, where a
+         * one-minute average would classify a quiet router as a busy one.
+         *
+         * @param ctx      the router context
+         * @param statName the stat to query
+         * @return the average of the longest closed window, or NaN when no window
+         *         has events
+         * @since 0.9.72+
+         */
+        protected double getAdditionalStatClosedWindow(RouterContext ctx, String statName) {
+            RateStat rs = ctx.statManager().getRate(statName);
+            if (rs == null) return Double.NaN;
+            int count = STAT_WINDOWS.length;
+            long[] events = new long[count];
+            double[] averages = new double[count];
+            for (int i = 0; i < count; i++) {
+                Rate rate = rs.getRate(STAT_WINDOWS[i]);
+                events[i] = rate != null ? rate.getLastEventCount() : 0;
+                averages[i] = rate != null ? rate.getAverageValue() : Double.NaN;
+            }
+            return firstClosedWindowAverage(events, averages);
+        }
+
+        /**
          * Fetch how many events a stat recorded over one period, for the decisions
          * where the share of a population matters and its average does not. An average
          * of 117 samples says the tail is long; the count beside it says whether the
@@ -4173,17 +4242,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.70+
          */
         protected double getBuildSuccessRate(RouterContext ctx) {
-            // Use the hourly average, not the 60s one. A brief tunnel-build dip
+            // The longest closed window, not the 60s one. A brief tunnel-build dip
             // (e.g. the 1-2 min window after a LeaseSet republish drops a dead
             // tunnel and rebuilds) must not read as sustained network failure
-            // and shrink streaming windows globally. This is the contract of
-            // getAdditionalStatHourly(), which exists precisely for this signal.
-            double success = getAdditionalStatHourly(ctx, "tunnel.buildSuccessRate");
-            double failure = getAdditionalStatHourly(ctx, "tunnel.buildFailureRate");
-            double timeout = getAdditionalStatHourly(ctx, "tunnel.buildTimeoutRate");
-            double total = success + failure + timeout;
-            if (Double.isNaN(total) || total <= 0) return Double.NaN;
-            return buildSuccessFraction(success);
+            // and shrink streaming windows globally. The three build-rate stats
+            // are emitted in one call, so the success stat's own event count says
+            // whether any build was measured in that window.
+            RateStat rs = ctx.statManager().getRate("tunnel.buildSuccessRate");
+            if (rs == null) return Double.NaN;
+            for (long window : STAT_WINDOWS) {
+                Rate rate = rs.getRate(window);
+                if (rate == null || rate.getLastEventCount() == 0) continue;
+                return buildSuccessFraction(rate.getAverageValue());
+            }
+            return Double.NaN;
         }
 
         /**
@@ -13443,7 +13515,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double concurrentBuilds = getAdditionalStat(_context, "tunnel.concurrentBuilds");
             double testTime = getAdditionalStat(_context, "tunnel.testSuccessTime");
             double backlog = getAdditionalStat(_context, "tunnel.dropLoadBacklog");
-            double timeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            double timeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
 
             boolean buildStorm = !Double.isNaN(concurrentBuilds) && concurrentBuilds > 15;
             boolean tunnelSlow = !Double.isNaN(testTime) && testTime > 5000;
@@ -13580,7 +13652,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double banHits = getAdditionalEventCount(_context, "tunnel.buildBanHit");
             double testFails = getAdditionalStat(_context, "tunnel.testFailedTime");
             double buildRejects = getAdditionalEventCount(_context, "tunnel.buildClientReject");
-            double buildTimeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            double buildTimeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
             boolean timeoutsHigh = !Double.isNaN(buildTimeoutRate) && buildTimeoutRate > 20;
 
             boolean successHigh = buildsStrong(observed);
@@ -18647,7 +18719,7 @@ protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
             double memPressure = getMemoryPressure();
-            double buildTimeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            double buildTimeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
             boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
             boolean healthy = buildsStrong(observed) && !cpuPressure;
             boolean failing = buildsBelowStrong(observed)
@@ -18722,7 +18794,7 @@ protected int computeTarget(double observed) {
 
             // Demand and supply move together: while the builds are timing out,
             // extra demand deepens the loss instead of covering it.
-            double timeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            double timeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
             int coherent = demandTimeoutTarget(current, _factoryDefault, _step, timeoutRate);
             if (coherent >= 0)
                 return coherent;
@@ -18797,7 +18869,7 @@ protected int computeTarget(double observed) {
 
             // Demand and supply move together: while the builds are timing out,
             // a larger untested backlog adds attempts that will not answer.
-            double timeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            double timeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
             int coherent = demandTimeoutTarget(current, _factoryDefault, _step, timeoutRate);
             if (coherent >= 0)
                 return coherent;
@@ -18854,7 +18926,7 @@ protected int computeTarget(double observed) {
         }
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            double timeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            double timeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
             boolean timeoutsHigh = !Double.isNaN(timeoutRate) && timeoutRate > 25;
             boolean healthy = buildsUsable(observed);
             // Hysteresis: the walk must settle, not reverse every pass. Without this,
@@ -18978,7 +19050,7 @@ protected int computeTarget(double observed) {
         }
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            double timeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            double timeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
             boolean timeoutsHigh = !Double.isNaN(timeoutRate) && timeoutRate > 35;
             boolean healthy = buildsUsable(observed);
             if (timeoutsHigh && !healthy)
