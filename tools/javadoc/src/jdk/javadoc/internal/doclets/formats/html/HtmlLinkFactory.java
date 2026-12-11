@@ -29,6 +29,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import javax.lang.model.element.AnnotationMirror;
@@ -295,9 +296,17 @@ public class HtmlLinkFactory {
             if (configuration.isGeneratedDoc(typeElement) && !utils.isHidden(typeElement)) {
                 DocPath fileName = getPath(linkInfo);
                 if (linkInfo.linkToSelf() || typeElement != m_writer.getCurrentTypeElement()) {
-                        link.add(m_writer.links.createLink(
+                        HtmlTree anchor = m_writer.links.createLink(
                                 fileName.fragment(linkInfo.getFragment()),
-                                label, linkInfo.getStyle(), linkInfo.getTitle()));
+                                label, linkInfo.getStyle(), linkInfo.getTitle());
+                        if (isPageOrSummaryLink) {
+                            // The kind of type this link names, beside the link itself.
+                            // A listing that shows a type as its row marks the row with
+                            // this; it must not read the kind out of the tooltip, which
+                            // is a localized sentence.
+                            anchor.addStyle(typeKindStyle(typeElement));
+                        }
+                        link.add(anchor);
                         addSuperscript(link, flags, fileName, null, previewTarget, restrictedTarget);
                         return link;
                 }
@@ -316,6 +325,24 @@ public class HtmlLinkFactory {
         link.add(label);
         addSuperscript(link, flags, null, null, previewTarget, restrictedTarget);
         return link;
+    }
+
+    /**
+     * Returns the style naming the kind of a type, the same name the page declaring
+     * that type carries so that one stylesheet rule serves both: the glyph in front of
+     * a type in a listing and the glyph in its own page's title bar are the same artwork.
+     *
+     * @param typeElement the type the style names
+     * @return the style name, lowercase: {@code kind-class}, {@code kind-interface},
+     * {@code kind-enum}, {@code kind-record} or {@code kind-annotation}
+     */
+    static String typeKindStyle(TypeElement typeElement) {
+        return "kind-" + switch (typeElement.getKind()) {
+            // "annotation", not the kind's ANNOTATION_TYPE, so the class name the
+            // stylesheet feeds has no underscore.
+            case ANNOTATION_TYPE -> "annotation";
+            default -> typeElement.getKind().name().toLowerCase(Locale.US);
+        };
     }
 
     /**

@@ -28,7 +28,6 @@ package jdk.javadoc.internal.doclets.formats.html;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
@@ -517,7 +516,7 @@ public class ClassWriter extends SubWriterHolderWriter {
         // Names the kind this page declares so the stylesheet can put the matching
         // glyph in the title bar and the tree: one attribute here, rather than a
         // rule per writer or artwork carried in the markup.
-        body.addStyle("kind-" + kindName());
+        body.addStyle(HtmlLinkFactory.typeKindStyle(typeElement));
         var heading = HtmlTree.HEADING_TITLE(Headings.PAGE_TITLE_HEADING,
                 HtmlStyles.title, Text.of(header));
         heading.add(getTypeParameters());
@@ -525,18 +524,6 @@ public class ClassWriter extends SubWriterHolderWriter {
         bodyContents.setHeader(getHeader(PageMode.CLASS, typeElement, heading))
                 .addMainContent(MarkerComments.START_OF_CLASS_DATA);
         return body;
-    }
-
-    /**
-     * {@return the kind of this page's type, in the form the stylesheet uses to pick
-     * its glyph - lowercase, and {@code annotation} rather than the kind's
-     * {@code ANNOTATION_TYPE} so the class name it feeds has no underscore}
-     */
-    private String kindName() {
-        return switch (typeElement.getKind()) {
-            case ANNOTATION_TYPE -> "annotation";
-            default -> typeElement.getKind().name().toLowerCase(Locale.US);
-        };
     }
 
     // Renders type parameters for the class heading, creating id attributes
