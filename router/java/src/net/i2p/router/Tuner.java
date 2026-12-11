@@ -4073,6 +4073,55 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return Math.max(min, current - shrinkBy);
         }
 
+        /** Idle samples in a row required before a reclaim sheds a thread. */
+        static final int IDLE_SAMPLES_TO_SHED = 2;
+
+        /**
+         * Pure decision: whether an idle sample is enough to shed a thread.
+         * <p>Pool utilization is a point-in-time occupancy reading - the number
+         * of threads inside the loop when the pass happened to look. A pool that
+         * clears a burst every few seconds reads zero at most samples, so one
+         * idle sample cannot tell a parked pool from a busy one sampled between
+         * two items. The first idle sample is noted; only a second consecutive
+         * one sheds.
+         *
+         * @param priorIdleSamples idle samples already noted in a row
+         * @return true when this sample may shed
+         * @since 0.9.72+
+         */
+        static boolean idleShedDue(int priorIdleSamples) {
+            return priorIdleSamples >= IDLE_SAMPLES_TO_SHED - 1;
+        }
+
+        /** Idle samples seen in a row by this parameter, for the reclaim window. */
+        private int _idleSamples;
+
+        /**
+         * {@link #reclaimIfIdle} held over a two-sample window, so a single
+         * idle reading cannot shed a thread. A non-idle reading clears the
+         * window.
+         *
+         * @param utilization current pool utilization (0.0-1.0), or NaN
+         * @param current current thread count
+         * @param min minimum thread count (floor)
+         * @param idleThreshold utilization below which threads are reclaimed
+         * @return shrunk count, or -1 if no change this pass
+         * @since 0.9.72+
+         */
+        protected int reclaimIfIdleWindowed(double utilization, int current, int min, double idleThreshold) {
+            int reclaimed = reclaimIfIdle(utilization, current, min, idleThreshold);
+            if (reclaimed < 0) {
+                _idleSamples = 0;
+                return -1;
+            }
+            if (!idleShedDue(_idleSamples)) {
+                _idleSamples++;
+                return -1;
+            }
+            _idleSamples = 0;
+            return reclaimed;
+        }
+
         /**
          * Combines an idle-reclaim suggestion with what the demand signals ask
          * for. Demand outranks a reclaim, so a pool sampled between two work
@@ -6628,7 +6677,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            int reclaimed = reclaimIfIdle(getPumperUtilization(_context), current, _min, 0.05);
+            int reclaimed = reclaimIfIdleWindowed(getPumperUtilization(_context), current, _min, 0.05);
             return combineReclaim(reclaimed, pumperDemandTarget(observed, current), current);
         }
 
@@ -9323,7 +9372,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            int reclaimed = reclaimIfIdle(getPacketHandlerUtilization(_context), current, _min, 0.05);
+            int reclaimed = reclaimIfIdleWindowed(getPacketHandlerUtilization(_context), current, _min, 0.05);
             return combineReclaim(reclaimed, packetHandlerDemandTarget(observed, current), current);
         }
 
@@ -9434,7 +9483,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            int reclaimed = reclaimIfIdle(getMessageReceiverUtilization(_context), current, _min, 0.05);
+            int reclaimed = reclaimIfIdleWindowed(getMessageReceiverUtilization(_context), current, _min, 0.05);
             return combineReclaim(reclaimed, messageReceiverDemandTarget(observed, current), current);
         }
 
@@ -13806,7 +13855,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            int reclaimed = reclaimIfIdle(getReaderUtilization(_context), current, _min, 0.05);
+            int reclaimed = reclaimIfIdleWindowed(getReaderUtilization(_context), current, _min, 0.05);
             return combineReclaim(reclaimed, readerDemandTarget(observed, current), current);
         }
 
@@ -13922,7 +13971,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            int reclaimed = reclaimIfIdle(getWriterUtilization(_context), current, _min, 0.05);
+            int reclaimed = reclaimIfIdleWindowed(getWriterUtilization(_context), current, _min, 0.05);
             return combineReclaim(reclaimed, writerDemandTarget(observed, current), current);
         }
 
@@ -14173,7 +14222,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            int reclaimed = reclaimIfIdle(getSendFinisherUtilization(_context), current, _min, 0.05);
+            int reclaimed = reclaimIfIdleWindowed(getSendFinisherUtilization(_context), current, _min, 0.05);
             return combineReclaim(reclaimed, sendFinisherDemandTarget(observed, current), current);
         }
 
