@@ -108,7 +108,7 @@ public class LauncherPaths {
         String path = base.getAbsolutePath();
         if (!isQuotable(path) && _log.shouldWarn()) {
             _log.warn("Install path cannot be written into the shell launchers -> " +
-                      "It holds a character the shell would expand" +
+                      "A character would be expanded" +
                       "\n* Path: " + path);
         }
         if (isQuotable(path)) {
