@@ -11868,26 +11868,95 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * The streaming-side default the SYN send allowance converges back to when the
+     * path is healthy — the initial value of {@code Connection.maxSynResends}. Kept
+     * in step with it: converging to anything else silently re-picks the default
+     * under the streaming stack, and the SYN send budget moves with it.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEFAULT_MAX_SYN_SENDS = 12;
+
+    /**
+     * Time to failure (ms) at which a handshake is already patient enough, so
+     * raising the SYN allowance only lengthens a wait that is not paying off.
+     * Measured on a live router on 2026-12-11: {@code stream.connectFailed}
+     * averaged 13,388ms while {@code stream.synUnackedSends} averaged 8.0 - every
+     * give-up spent its probes in 16s, long before any caller's window, and the
+     * retries that succeeded opened in 2.6-4.8s.
+     *
+     * @since 0.9.72+
+     */
+    static final double SYN_PATIENCE_CEILING_MS = 45 * 1000D;
+
+    /**
+     * Decide the next SYN send allowance from the handshake's own measurements.
+     * <p>The allowance only helps a peer that is silent through every probe it is
+     * already allowed, and only while the wait for that verdict is short enough to
+     * be worth lengthening. Both signals come from the handshake: the transport's
+     * send-confirm and message-failure lifetimes describe the UDP path under it,
+     * and measured on a live router on 2026-12-11 they sat at 114ms and 587ms
+     * against gates of 7,000ms and 8,000ms while 78 connects in ten minutes ended
+     * unanswered - a rule gated on them never saw the SYN path at all.
+     *
+     * @param current the allowance in force now (sends)
+     * @param max the ceiling the streaming setter accepts (sends)
+     * @param step how far one tick may move the allowance (sends), positive
+     * @param connectFailures failed outbound connects in the sample window, or
+     *                        {@link Double#NaN} when the stat has no data
+     * @param probesSpent mean SYN probes spent per give-up (sends), or
+     *                    {@link Double#NaN} when no handshake gave up in the window
+     * @param failElapsedMs mean ms spent before a connect failed, or
+     *                      {@link Double#NaN} when the stat has no data
+     * @return the allowance to apply, never outside {@code [DEFAULT_MAX_SYN_SENDS, max]}
+     *         by a raise, and never below {@code DEFAULT_MAX_SYN_SENDS}
+     * @since 0.9.72+
+     */
+    static int computeSynResendsTarget(int current, int max, int step, double connectFailures,
+                                       double probesSpent, double failElapsedMs) {
+        boolean connectsFailing = !Double.isNaN(connectFailures) && connectFailures > 0;
+        // The peer was silent through every probe the allowance allows, so a
+        // larger allowance is the only lever left on this path.
+        boolean exhausted = !Double.isNaN(probesSpent) && probesSpent >= current;
+        // Already waiting long enough that more probes buy time, not results.
+        boolean patientEnough = !Double.isNaN(failElapsedMs) &&
+                                failElapsedMs >= SYN_PATIENCE_CEILING_MS;
+
+        if (connectsFailing && exhausted && !patientEnough)
+            return Math.min(max, current + step);
+
+        // The path never spends the allowance it is given - the probes spent are
+        // half of it or less - so hand the unused half back.
+        if (!Double.isNaN(probesSpent) && probesSpent <= current / 2)
+            return Math.max(DEFAULT_MAX_SYN_SENDS, current - step);
+
+        // No failures = converge toward the streaming default.
+        if (!connectsFailing) {
+            if (current > DEFAULT_MAX_SYN_SENDS)
+                return Math.max(DEFAULT_MAX_SYN_SENDS, current - step);
+            if (current < DEFAULT_MAX_SYN_SENDS)
+                return Math.min(DEFAULT_MAX_SYN_SENDS, current + step);
+        }
+        return current;
+    }
+
+    /**
      * Maximum SYN sends before giving up on a handshake.
-     * SYN retransmission uses a fixed RTO interval - there is no congestion to
-     * manage before the connection establishes - so the total SYN budget equals
-     * maxSynResends * the inter-SYN interval and should roughly fill the
-     * connect() timeout, 30s by default.
-     * Raise when connects are failing on slow/lossy paths.
+     * SYN retransmission uses a fixed interval - there is no congestion to manage
+     * before the connection establishes - so the allowance sets how many probes a
+     * silent peer gets, and on a short-window connect it also sets the spacing:
+     * the interval is fitted so the allowance fits the connect window. It is not
+     * the connect timeout: an unmeasured path caps the spacing at 2s and the
+     * handshake has its own wall-clock bound, so the allowance is spent well
+     * inside a long caller window.
+     * Raise while connects are failing and the probes actually spent have reached
+     * the allowance, so the extra sends go to a peer that was silent through
+     * every probe already allowed, and never past the point where the measured
+     * time to failure shows the handshake is already patient.
      *
      * @since 0.9.70+
      */
     private class MaxSynResendsParam extends ConditionDrivenParam {
-
-        /**
-         * The streaming-side default this param converges back to when the path is
-         * healthy — the initial value of {@code Connection.maxSynResends}. Kept in
-         * step with it: converging to anything else silently re-picks the default
-         * under the streaming stack, and the SYN send budget moves with it.
-         *
-         * @since 0.9.72+
-         */
-        private static final int DEFAULT_MAX_SYN_SENDS = 12;
 
         /** Creates the parameter that caps streaming SYN retransmissions. */
         MaxSynResendsParam() {
@@ -11918,33 +11987,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         protected int computeTarget(double observed) {
-            int current = getRuntimeValue();
             // observed = stream.connectFailed event count in last 60s
-            // Cross-refs: udp.sendConfirmTime (RTT basis),
-            //             transport.sendMessageFailureLifetime (congestion)
-            double confirmTime = getAdditionalStat(_context, "udp.sendConfirmTime");
-            double failLifetime = getAdditionalStat(_context, "transport.sendMessageFailureLifetime");
-
-            boolean congested = !Double.isNaN(failLifetime) && failLifetime > 8000;
-            boolean highRTT = !Double.isNaN(confirmTime) && confirmTime > 7000;
-            boolean connectsFailing = !Double.isNaN(observed) && observed > 0;
-
-            // Connects failing + high RTT = increase SYN patience
-            if (connectsFailing && highRTT)
-                return Math.min(_max, current + _step);
-
-            // Connects failing + congestion = increase (network is overloaded)
-            if (connectsFailing && congested)
-                return Math.min(_max, current + _step);
-
-            // No failures + healthy = converge toward default
-            if (!connectsFailing && !highRTT) {
-                if (current > DEFAULT_MAX_SYN_SENDS)
-                    return Math.max(DEFAULT_MAX_SYN_SENDS, current - _step);
-                if (current < DEFAULT_MAX_SYN_SENDS)
-                    return Math.min(DEFAULT_MAX_SYN_SENDS, current + _step);
-            }
-            return current;
+            return computeSynResendsTarget(getRuntimeValue(), _max, _step, observed,
+                                           getAdditionalStat(_context, "stream.synUnackedSends"),
+                                           getAdditionalStat(_context, "stream.connectFailed"));
         }
     }
 
