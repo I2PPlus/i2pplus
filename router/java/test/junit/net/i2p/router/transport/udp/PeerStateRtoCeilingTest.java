@@ -28,7 +28,7 @@ import org.junit.Test;
  * can return. That reads as loss, collapses the send window to one MTU, and
  * makes a healthy slow peer useless for transit. The average cannot see that
  * tail; the per-peer estimate and the clamp count added to
- * {@link PeerState#getAggregateStats} can, and {@link Tuner#rtoCeilingFloorMs}
+ * {@link PeerState#getAggregateStats} can, and {@code Tuner#rtoCeilingFloorMs}
  * holds the ceiling at it.
  *
  * @since 0.9.72+
