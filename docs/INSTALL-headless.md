@@ -56,18 +56,18 @@ I2P+ for the first time.
 
 ## Running I2P+
 
-| Platform            | Command                |
-| ------------------- | ---------------------- |
-| Linux, BSD, Mac     | `sh i2prouter start`   |
+| Platform            | Command                      |
+| ------------------- | ---------------------------- |
+| Linux, BSD, Mac     | `sh i2prouter start`         |
 | Windows             | `i2p.exe` or `i2prouter.bat` |
-| Without wrapper     | `sh runplain.sh`       |
+| Without wrapper     | `sh runplain.sh`             |
 
 ## Stopping I2P+
 
-| Method      | Command                                                       |
-| ----------- | ------------------------------------------------------------- |
+| Method      | Command                                                                       |
+| ----------- | ----------------------------------------------------------------------------- |
 | Graceful    | `sh i2prouter graceful` or the Router Console service page (`/configservice`) |
-| Immediate   | `sh i2prouter stop`                                           |
+| Immediate   | `sh i2prouter stop`                                                           |
 
 ## Uninstalling
 

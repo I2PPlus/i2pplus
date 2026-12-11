@@ -582,15 +582,15 @@ i2p-sessionban-nftables.py --reset
 
 ## FILES
 
-| Path                                           | Description                                  | Persistent?        |     |
-| ---------------------------------------------- | -------------------------------------------- | ------------------ | --- |
-| `/home/i2p/.i2p/logs/sessionbans/`             | Sessionban files directory                   | Yes (I2P data)     |     |
-| `/home/i2p/.i2p/logs/sessionbans/sessionbans.txt` | Current sessionban file                   | Yes                |     |
-| `/home/i2p/i2p-sessionbans.txt`                | Ban tracking file (IP                        | timestamp)         | Yes |
-| `/var/log/i2p-sessionban-iptables.log`         | Log file                                     | Depends on /var    |     |
-| `/var/run/i2p-sessionban.lock`                 | Lock file                                    | No (tmpfs OK)      |     |
-| `/etc/nftables/i2p-bans.nft`                   | Saved ruleset for boot persistence           | Yes                |     |
-| `/etc/nftables.conf`                           | Nftables boot config (auto-updated)          | Yes                |     |
+| Path                                              | Description                                  | Persistent?        |     |
+| ------------------------------------------------- | -------------------------------------------- | ------------------ | --- |
+| `/home/i2p/.i2p/logs/sessionbans/`                | Sessionban files directory                   | Yes (I2P data)     |     |
+| `/home/i2p/.i2p/logs/sessionbans/sessionbans.txt` | Current sessionban file                      | Yes                |     |
+| `/home/i2p/i2p-sessionbans.txt`                   | Ban tracking file (IP                        | timestamp)         | Yes |
+| `/var/log/i2p-sessionban-iptables.log`            | Log file                                     | Depends on /var    |     |
+| `/var/run/i2p-sessionban.lock`                    | Lock file                                    | No (tmpfs OK)      |     |
+| `/etc/nftables/i2p-bans.nft`                      | Saved ruleset for boot persistence           | Yes                |     |
+| `/etc/nftables.conf`                              | Nftables boot config (auto-updated)          | Yes                |     |
 
 All paths except `/etc/nftables.conf` can be overridden via CLI options.
 

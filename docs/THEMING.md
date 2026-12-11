@@ -317,8 +317,8 @@ member past that limit gets a graph of its own rather than being squeezed in or 
 
 | Mode                          | Drawn as                         |
 | ----------------------------- | -------------------------------- |
-| default, single stat          | a filled area                   |
-| line mode                     | a stroke                        |
+| default, single stat          | a filled area                    |
+| line mode                     | a stroke                         |
 | filled paths (`graphFill`)    | a filled area plus a thin stroke |
 
 So one plot needs a colour for its stroke *and* a colour for its fill, and with two that is
@@ -338,12 +338,12 @@ fails the build if any group exceeds the limit, so that has to be fixed before i
 
 ### Value syntax by kind
 
-| Kind | Variables | Accepted |
-| ---- | --------- | -------- |
-| Colour | everything below except the dash and length ones | any CSS colour, see below |
-| Dash pair | `--graph_plotDash`, `--graph_gridMinorDash`, `--graph_gridMajorDash` | `1`, `1 3`, `1,3`, `0` |
-| Length | `--graph_plotLineWidth`, `--graph_plotLineWidthWide`, `--graph_plotLineWidthCondensed`, `--graph_plotLineWidthFilled`, `--graph_plotLineWidthFilledWide`, `--graph_plotLineWidthFilledCondensed` | a bare number of pixels |
-| Colour list | `--graph_plotLine1/2`, `--graph_plotFill1/2` with 2+ colours | space-separated, see Gradients below |
+| Kind        | Variables                                                                                                                                                                                        | Accepted                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Colour      | everything below except the dash and length ones                                                                                                                                                 | any CSS colour, see below            |
+| Dash pair   | `--graph_plotDash`, `--graph_gridMinorDash`, `--graph_gridMajorDash`                                                                                                                             | `1`, `1 3`, `1,3`, `0`               |
+| Length      | `--graph_plotLineWidth`, `--graph_plotLineWidthWide`, `--graph_plotLineWidthCondensed`, `--graph_plotLineWidthFilled`, `--graph_plotLineWidthFilledWide`, `--graph_plotLineWidthFilledCondensed` | a bare number of pixels              |
+| Colour list | `--graph_plotLine1/2`, `--graph_plotFill1/2` with 2+ colours                                                                                                                                     | space-separated, see Gradients below |
 
 ### Colour syntax
 
@@ -448,19 +448,19 @@ it follows whatever `--graph_plotLine1`/`2` are set to. Its strength, width and 
 Six variables, in two families of three. The **plot line** family says how heavy a plotted
 series is drawn:
 
-| Variable | Applies when |
-| -------- | ------------ |
-| `--graph_plotLineWidth` | any plot line |
-| `--graph_plotLineWidthWide` | frame width past **800px** |
+| Variable                         | Applies when                                                |
+| -------------------------------- | ----------------------------------------------------------- |
+| `--graph_plotLineWidth`          | any plot line                                               |
+| `--graph_plotLineWidthWide`      | frame width past **800px**                                  |
 | `--graph_plotLineWidthCondensed` | frame width **400px or under**, and **180 or more** periods |
 
 The **filled** family says how heavy the edge drawn *over a filled area* is, and applies when
 `routerconsole.graphFill=true`:
 
-| Variable | Applies when |
-| -------- | ------------ |
-| `--graph_plotLineWidthFilled` | any filled plot |
-| `--graph_plotLineWidthFilledWide` | frame width past **800px** |
+| Variable                               | Applies when                                                |
+| -------------------------------------- | ----------------------------------------------------------- |
+| `--graph_plotLineWidthFilled`          | any filled plot                                             |
+| `--graph_plotLineWidthFilledWide`      | frame width past **800px**                                  |
 | `--graph_plotLineWidthFilledCondensed` | frame width **400px or under**, and **180 or more** periods |
 
 The 800px and 400px/180-period figures are layout constants, not theme choices — they live in
@@ -498,10 +498,10 @@ so a smoothed and a stepped plot of the same data are drawn at the same weight.
 
 Two cases are **not** the theme's, and override whatever you declare:
 
-| Case | Width | Why |
-| ---- | ----- | --- |
-| The sidebar sparkline | `3` | 250×50 and unlabelled, where a hairline nearly vanishes |
-| A tile carrying many periods | `1` | 480+ periods on a tile 600px or under, or 720+ on any tile — the plots are crowded and any weight merges them |
+| Case                         | Width | Why                                                                                                           |
+| ---------------------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
+| The sidebar sparkline        | `3`   | 250×50 and unlabelled, where a hairline nearly vanishes                                                       |
+| A tile carrying many periods | `1`   | 480+ periods on a tile 600px or under, or 720+ on any tile — the plots are crowded and any weight merges them |
 
 
 ### Fonts are not yours to set
@@ -596,7 +596,7 @@ rename touched three places, all of which must agree or the bars go unpainted:
 
 | Location                                                            | Role                                  |
 | ------------------------------------------------------------------- | ------------------------------------- |
-| `themes/console/shared.css`                                         | base value, `#292`, for every theme  |
+| `themes/console/shared.css`                                         | base value, `#292`, for every theme   |
 | `themes/console/dark/console.css`                                   | dark override, `#f60`                 |
 | `themes/console/light/console.css`                                  | light override, `#78a`                |
 | `helpers/TuningHelper.java` (`var(--tunerGraph)`)                   | the consumer                          |
@@ -626,13 +626,13 @@ A tile smaller still, the wide sidebar sparkline, is deliberately a neutral grey
 
 Only the fully transparent structural items and one deliberate neutral:
 
-| Item | Why not |
-| ---- | ------- |
-| Axis rules on a tile with no axes | hidden, so nothing to theme |
-| The plot frame | fully transparent on every theme |
-| The axis-break arrow | transparent; no theme draws it |
-| The minor grid on a too-small tile | replaced by `--graph_gridCompact` instead |
-| The sidebar sparkline fill | a neutral grey on purpose, so it does not read as a plot |
+| Item                               | Why not                                                  |
+| ---------------------------------- | -------------------------------------------------------- |
+| Axis rules on a tile with no axes  | hidden, so nothing to theme                              |
+| The plot frame                     | fully transparent on every theme                         |
+| The axis-break arrow               | transparent; no theme draws it                           |
+| The minor grid on a too-small tile | replaced by `--graph_gridCompact` instead                |
+| The sidebar sparkline fill         | a neutral grey on purpose, so it does not read as a plot |
 
 ## Theme Picker UI
 
