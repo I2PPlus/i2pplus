@@ -80,7 +80,7 @@ import org.klomp.snark.comments.CommentSet;
 import org.klomp.snark.dht.DHT;
 
 /**
- * Web interface servlet for I2PSnark torrent management: torrent listing and
+ * <p>Web interface servlet for I2PSnark torrent management: torrent listing and
  * status, adding torrents by file/URL/magnet, torrent creation, peer and
  * bandwidth management, DHT and tracker status, comments, file browsing and
  * download, configuration, and theme/locale support. Works with standard
@@ -89,93 +89,93 @@ import org.klomp.snark.dht.DHT;
  */
 public class I2PSnarkServlet extends BasicServlet {
 
-    /** Fixed serial version for the servlet. */
+    /** <p>Fixed serial version for the servlet. */
     private static final long serialVersionUID = 1L;
-    /** Context path, generally "/i2psnark"; set once in {@link #init()}. */
+    /** <p>Context path, generally "/i2psnark"; set once in {@link #init()}. */
     private String _contextPath;
-    /** Context display name, generally "i2psnark"; set once in init(). */
+    /** <p>Context display name, generally "i2psnark"; set once in init(). */
     private String _contextName;
-    /** The manager holding this webapp's torrents. */
+    /** <p>The manager holding this webapp's torrents. */
     private transient SnarkManager _manager;
-    /** Rotating CSRF nonce, rotates every 5 minutes. */
+    /** <p>Rotating CSRF nonce, rotates every 5 minutes. */
     private long _currentNonce;
-    /** The two nonces before the current one, still accepted for in-flight forms. */
+    /** <p>The two nonces before the current one, still accepted for in-flight forms. */
     private final long[] _recentNonces = new long[2];
-    /** When the current nonce was minted, ms since epoch; drives rotation. */
+    /** <p>When the current nonce was minted, ms since epoch; drives rotation. */
     private long _lastRotation;
-    /** Form nonces rotate every 5 minutes. */
+    /** <p>Form nonces rotate every 5 minutes. */
     private static final long NONCE_ROTATION_MS = 5 * (long) 60 * 1000; // 5 minutes
-    /** Version of the bundled I2PSnark Bridge XPI, read lazily from the war; null if unknown. */
+    /** <p>Version of the bundled I2PSnark Bridge XPI, read lazily from the war; null if unknown. */
     private static volatile String _bridgeVersion;
-    /** Set once when an outdated I2PSnark Bridge extension reported itself; one screen-log notice per webapp start. */
+    /** <p>Set once when an outdated I2PSnark Bridge extension reported itself; one screen-log notice per webapp start. */
     private static volatile boolean _bridgeUpdateLogged;
 
-    /** Splits a pasted info hash from a trailing parenthetical. */
+    /** <p>Splits a pasted info hash from a trailing parenthetical. */
     private static final Pattern INFOHASH_PAREN = Pattern.compile(" \\(");
-    /** Cumulative stats array indices: [downloaded, uploaded, download rate, upload rate, peers, total size]. */
+    /** <p>Cumulative stats array indices: [downloaded, uploaded, download rate, upload rate, peers, total size]. */
     private static final int STAT_DOWNLOADED = 0;
-    /** Sort key for the uploaded column. */
+    /** <p>Sort key for the uploaded column. */
     private static final int STAT_UPLOADED = 1;
-    /** Sort key for the download rate column. */
+    /** <p>Sort key for the download rate column. */
     private static final int STAT_DOWNLOAD_RATE = 2;
-    /** Sort key for the upload rate column. */
+    /** <p>Sort key for the upload rate column. */
     private static final int STAT_UPLOAD_RATE = 3;
-    /** Sort key for the peers column. */
+    /** <p>Sort key for the peers column. */
     private static final int STAT_PEERS = 4;
-    /** Sort key for the total size column. */
+    /** <p>Sort key for the total size column. */
     private static final int STAT_TOTAL_SIZE = 5;
-    /** Matches a hex info hash. */
+    /** <p>Matches a hex info hash. */
     private static final Pattern HEX_PATTERN = Pattern.compile("[a-fA-F0-9]+");
-    /** Matches a base32 name without the suffix. */
+    /** <p>Matches a base32 name without the suffix. */
     private static final Pattern BASE32_PATTERN = Pattern.compile("[a-zA-Z2-7]+");
 
     /**
-     * Web path of the active theme's resources; recomputed per request.
+     * <p>Web path of the active theme's resources; recomputed per request.
      * Volatile: request threads read it from the helpers that render the
      * page, and a non-volatile write has no happens-before with those reads.
      */
     private volatile String _themePath;
-    /** Web path of static resources; set once in init(), never mutated per request. */
+    /** <p>Web path of static resources; set once in init(), never mutated per request. */
     private String _resourcePath;
-    /** Icon image base path derived from {@link #_themePath}. Volatile, see above. */
+    /** <p>Icon image base path derived from {@link #_themePath}. Volatile, see above. */
     private volatile String _imgPath;
     /**
-     * Announce URL of the torrent being edited; preselects its tracker
+     * <p>Announce URL of the torrent being edited; preselects its tracker
      * radio button. Written by the create/edit POST, read by the form GET.
      */
     private volatile String _lastAnnounceURL;
 
-    /** Webapp name used in paths and config keys. */
+    /** <p>Webapp name used in paths and config keys. */
     private static final String DEFAULT_NAME = "i2psnark";
     /**
-     * Config file path property.
+     * <p>Config file path property.
      */
     public static final String PROP_CONFIG_FILE = "i2psnark.configFile";
     /**
-     * Webapp resource base path.
+     * <p>Webapp resource base path.
      */
     public static final String WARBASE = "/.res/";
-    /** Ellipsis character used to truncate long names. */
+    /** <p>Ellipsis character used to truncate long names. */
     static final char HELLIP = '\u2026';
-    /** Config key for the console's advanced mode. */
+    /** <p>Config key for the console's advanced mode. */
     private static final String PROP_ADVANCED = "routerconsole.advanced";
-    /** Config key for the console's Sora font option. */
+    /** <p>Config key for the console's Sora font option. */
     private static final String RC_PROP_ENABLE_SORA_FONT = "routerconsole.displayFontSora";
-    /** Per-thread date format for the torrent list. */
+    /** <p>Per-thread date format for the torrent list. */
     private static final ThreadLocal<DateFormat> _DATE_FMT1 = new ThreadLocal<DateFormat>() {
         @Override
         protected DateFormat initialValue() {
             return new SimpleDateFormat("HH:mm, EEE dd MMM yyyy", Locale.US);
         }
     };
-    /** Per-thread date format including the time. */
+    /** <p>Per-thread date format including the time. */
     private static final ThreadLocal<DateFormat> _DATE_FMT2 = new ThreadLocal<DateFormat>() {
         @Override
         protected DateFormat initialValue() {
             return new SimpleDateFormat("HH:mm, EEE dd MMMM yyyy", Locale.US);
         }
     };
-    /** Per-thread date format for file timestamps. */
+    /** <p>Per-thread date format for file timestamps. */
     private static final ThreadLocal<DateFormat> _DATE_FMT3 = new ThreadLocal<DateFormat>() {
         @Override
         protected DateFormat initialValue() {
@@ -184,12 +184,12 @@ public class I2PSnarkServlet extends BasicServlet {
     };
 
     /**
-     * Constructor called by the servlet container; all setup is deferred to init().
+     * <p>Constructor called by the servlet container; all setup is deferred to init().
      */
     public I2PSnarkServlet() {super();}
 
     /**
-     * Current CSRF nonce, rotating every 5 minutes.
+     * <p>Current CSRF nonce, rotating every 5 minutes.
      *
      * @return the current CSRF nonce, rotated every NONCE_ROTATION_MS
      * @since 0.9.70+
@@ -209,7 +209,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Validate nonce against current and recent nonces (backward compatibility).
+     * <p>Validate nonce against current and recent nonces (backward compatibility).
      * @param nonce the nonce to validate
      * @return true if valid
      * @since 0.9.70+
@@ -224,7 +224,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Read the two headers and the TLS flag out of the request and check them.
+     * <p>Read the two headers and the TLS flag out of the request and check them.
      *
      * @param request the HTTP request
      * @return true if the request is allowed
@@ -234,7 +234,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Validate the Origin header of a POST request. A same-origin browser POST
+     * <p>Validate the Origin header of a POST request. A same-origin browser POST
      * carries an Origin that matches the Host it was sent to; a cross-origin one
      * names the page that sent it, and is refused. A request with no Origin at all
      * is not a browser POST, since every browser sends one, so it is left to the
@@ -255,59 +255,59 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The torrent manager behind this servlet.
+     * <p>The torrent manager behind this servlet.
      *
      * @return the SnarkManager holding the torrents this servlet renders
      */
     SnarkManager manager() {return _manager;}
 
     /**
-     * The context path this servlet is mounted under.
+     * <p>The context path this servlet is mounted under.
      *
      * @return the context path, always starting with '/'
      */
     String contextPath() {return _contextPath;}
 
     /**
-     * The name identifying this instance in config and titles.
+     * <p>The name identifying this instance in config and titles.
      *
      * @return the context name, defaulting to "i2psnark"
      */
     String contextName() {return _contextName;}
 
     /**
-     * Prefix for links to resources bundled in the war.
+     * <p>Prefix for links to resources bundled in the war.
      *
      * @return the context path plus WARBASE
      */
     String resourcePath() {return _resourcePath;}
 
     /**
-     * War-relative prefix under which static resources are served.
+     * <p>War-relative prefix under which static resources are served.
      *
      * @return the resource prefix, "/.res/"
      */
     String warBase() {return WARBASE;}
 
     /**
-     * The I2P context this servlet runs in.
+     * <p>The I2P context this servlet runs in.
      *
      * @return the app context passed to init()
      */
     I2PAppContext context() {return _context;}
 
-    /** Settings form writer, which reads its settings back through this servlet's accessors. */
+    /** <p>Settings form writer, which reads its settings back through this servlet's accessors. */
     private final I2PSnarkConfigure configForms = new I2PSnarkConfigure(this);
 
     /**
-     * The settings form writer.
+     * <p>The settings form writer.
      *
      * @return the writer backing the /configure pages
      */
     I2PSnarkConfigure configForms() {return configForms;}
 
     /**
-     * Writes the download and torrent settings form.
+     * <p>Writes the download and torrent settings form.
      *
      * @param out where to write the form
      * @param req the request being served
@@ -316,7 +316,7 @@ public class I2PSnarkServlet extends BasicServlet {
     private void writeConfigForm(PrintWriter out, HttpServletRequest req) throws IOException {configForms().writeConfigForm(out, req);}
 
     /**
-     * Writes the torrent creation filter form.
+     * <p>Writes the torrent creation filter form.
      *
      * @param out where to write the form
      * @param req the request being served
@@ -325,7 +325,7 @@ public class I2PSnarkServlet extends BasicServlet {
     private void writeTorrentCreateFilterForm(PrintWriter out, HttpServletRequest req) throws IOException {configForms().writeTorrentCreateFilterForm(out, req);}
 
     /**
-     * Writes the tracker announce settings form.
+     * <p>Writes the tracker announce settings form.
      *
      * @param out where to write the form
      * @param req the request being served
@@ -334,7 +334,7 @@ public class I2PSnarkServlet extends BasicServlet {
     private void writeTrackerForm(PrintWriter out, HttpServletRequest req) throws IOException {configForms().writeTrackerForm(out, req);}
 
     /**
-     * Initialize the servlet.
+     * <p>Initialize the servlet.
      *
      * @param cfg the servlet config
      */
@@ -364,7 +364,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Destroy the servlet.
+     * <p>Destroy the servlet.
      */
     @Override
     public void destroy() {
@@ -375,7 +375,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
 /**
- * We override this to set the file relative to the storage directory
+ * <p>We override this to set the file relative to the storage directory
  * for the torrent.
  *
  * Deliberately unsynchronized: this runs for every snark request, and the
@@ -410,7 +410,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
 /**
- * The on-disk location of a path within a torrent. While an incomplete
+ * <p>The on-disk location of a path within a torrent. While an incomplete
  * download is staged in the temp dir, the data-directory tree may not exist
  * yet, so the path falls back to the staging tree, which mirrors the
  * data-directory layout.
@@ -431,7 +431,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handle what we can here, calling super.{@link #doGet} for the rest.
+     * <p>Handle what we can here, calling super.{@link #doGet} for the rest.
      * @since 0.8.3
      */
     @Override
@@ -440,7 +440,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handle what we can here, calling super.{@link #doPost} for the rest.
+     * <p>Handle what we can here, calling super.{@link #doPost} for the rest.
      */
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -448,14 +448,14 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Returns whether advanced mode is enabled in the router console.
+     * <p>Returns whether advanced mode is enabled in the router console.
      *
      * @return true if advanced mode is enabled
      */
     public boolean isAdvanced() {return _context.getBooleanProperty(PROP_ADVANCED);}
 
     /**
-     * Returns whether the Sora display font should be used.
+     * <p>Returns whether the Sora display font should be used.
      *
      * @return true if the Sora font is enabled or running in standalone mode
      */
@@ -464,7 +464,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
 /**
- * Handle what we can here, calling super.doGet() or super.doPost() for the rest.
+ * <p>Handle what we can here, calling super.doGet() or super.doPost() for the rest.
  *
  * Routing, in order: gatekeeping (Origin check on POST, CSP, static WARBASE);
  * {@link #handleAjaxRequest} for the XHR fragment endpoints; /_add; /magnet;
@@ -629,7 +629,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The two XHR fragment endpoints polled by the console JS.
+     * <p>The two XHR fragment endpoints polled by the console JS.
      *
      * @param path servlet path after the context, may be null
      * @return true if the path is one of the polled fragments
@@ -639,7 +639,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether path is the torrent list landing page.
+     * <p>Whether path is the torrent list landing page.
      *
      * @param path servlet path after the context, may be null
      * @return true for "", "/", or "index.jsp"
@@ -649,7 +649,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Paths that bypass normal page rendering and are answered by
+     * <p>Paths that bypass normal page rendering and are answered by
      * handleUnmanagedPath: everything outside the index page(s), the POST
      * target, and the configuration UI.
      *
@@ -664,7 +664,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Serves the XHR fragment endpoints; unknown paths are ignored so the
+     * <p>Serves the XHR fragment endpoints; unknown paths are ignored so the
      * caller's fall-through routing stays in charge.
      *
      * @param path servlet path after the context, may be null
@@ -703,7 +703,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
 /**
- * Answers everything outside the managed pages: torrent directory listings
+ * <p>Answers everything outside the managed pages: torrent directory listings
  * (with optional playlist export) under trailing-slash paths, and container
  * delegation for the rest.
  *
@@ -767,7 +767,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Dispatches a nonce-bearing form submission to its action and finishes
+     * <p>Dispatches a nonce-bearing form submission to its action and finishes
      * with the P-R-G redirect (or G-R-G to hide params from the address bar).
      *
      * @param req the submitted form request; its nonce parameter decides
@@ -800,7 +800,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
 /**
- * Renders the navbar: configure variant links back to the torrent list;
+ * <p>Renders the navbar: configure variant links back to the torrent list;
  * list variant adds tracker links from the sorted tracker list.
  *
  * @param buf destination for the navbar markup
@@ -854,7 +854,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the search form when multiple torrents exist; hidden until
+     * <p>Renders the search form when multiple torrents exist; hidden until
      * realtimeSearch.js activates it, functional without JS via GET submit.
      *
      * @param buf destination for the form markup; nothing is appended when
@@ -879,7 +879,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Configuration page panels below the messages area.
+     * <p>Configuration page panels below the messages area.
      *
      * @param out writer for the configuration page body
      * @param req the request passed through to the config, filter and
@@ -895,7 +895,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Torrent table plus the add/create forms of the lower section.
+     * <p>Torrent table plus the add/create forms of the lower section.
      *
      * @param out writer for the torrents page body
      * @param req the request passed through to the torrent table and the
@@ -926,7 +926,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Page scripts and footer, shared by index and configuration pages.
+     * <p>Page scripts and footer, shared by index and configuration pages.
      *
      * @param out writer positioned just before the footer
      * @param isConfigure true on the configuration page, which omits the
@@ -948,7 +948,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the full &lt;head&gt; section of the main HTML page.
+     * <p>Renders the full &lt;head&gt; section of the main HTML page.
      *
      * @param req the request being rendered; currently unused
      * @param isConfigure true for the configuration page, which skips the
@@ -1097,7 +1097,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles the standard HTTP headers for all HTML pages.
+     * <p>Handles the standard HTTP headers for all HTML pages.
      *
      * @param resp the HttpServletResponse object to which headers will be added
      * @param cspNonce the nonce value for Content Security Policy (CSP)
@@ -1135,7 +1135,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Cross-Origin Resource Sharing (CORS) and Content Security Policy (CSP) headers
+     * <p>Cross-Origin Resource Sharing (CORS) and Content Security Policy (CSP) headers
      * for XMLHttpRequest (XHR) responses.
      *
      * @param resp the HttpServletResponse object to which headers will be added
@@ -1152,7 +1152,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Cheap change-detection stamp for the screen log, emitted with every xhr1
+     * <p>Cheap change-detection stamp for the screen log, emitted with every xhr1
      * refresh payload so the client can skip the xhrscreenlog.html round trip
      * while the log is unchanged. Combines the last message id (which advances on
      * every add) with the list size (which moves on clears and cap-driven trims),
@@ -1168,7 +1168,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Emits the bandwidth graph element for xhr1 payloads. The client passes its
+     * <p>Emits the bandwidth graph element for xhr1 payloads. The client passes its
      * last seen sample version as the "gv" parameter; the full sample CSV travels
      * only when the client is behind, so steady-state ticks cost a few bytes.
      *
@@ -1193,7 +1193,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Writes the logging messages to the HTML screenlog.
+     * <p>Writes the logging messages to the HTML screenlog.
      *
      * @param out the PrintWriter to which the HTML output will be written
      * @param isConfigure a boolean indicating whether the current page is the configuration page
@@ -1260,7 +1260,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Writes the HTML representation of the torrents to the output stream.
+     * <p>Writes the HTML representation of the torrents to the output stream.
      * This method generates the HTML structure for displaying torrents, including
      * headers, sorting options, pagination controls, and the torrent list itself.
      * It also updates the statistics array with aggregated torrent data.
@@ -1423,7 +1423,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Builds the HTML table header row for the torrent list display, including sortable column
+     * <p>Builds the HTML table header row for the torrent list display, including sortable column
      * headers, peer toggling links, and activity indicators.
      *
      * <p>Dispatcher only: prepares request-derived inputs into a
@@ -1492,7 +1492,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The path a torrent-list link is built on: the context path with exactly one
+     * <p>The path a torrent-list link is built on: the context path with exactly one
      * trailing '/'. A root-mounted standalone build hands us "/", and "//" reads
      * to the browser as a protocol-relative URL rather than a path in this app.
      *
@@ -1505,23 +1505,23 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Request-derived inputs shared by every sortable torrent-list header
+     * <p>Request-derived inputs shared by every sortable torrent-list header
      * cell; replaces a thirteen-parameter signature. Package-visible for testing.
      *
      * @since 0.9.71+
      */
     static class SortHeaderContext {
-        /** The request the header links are built for. */
+        /** <p>The request the header links are built for. */
         final HttpServletRequest req;
-        /** Link path prefix: the context path with exactly one trailing '/'. */
+        /** <p>Link path prefix: the context path with exactly one trailing '/'. */
         final String pathPrefix;
-        /** Current sort key, may be null when unsorted. */
+        /** <p>Current sort key, may be null when unsorted. */
         final String currentSort;
-        /** More than one torrent is listed, so the columns are sortable. */
+        /** <p>More than one torrent is listed, so the columns are sortable. */
         final boolean showSort;
 
     /**
-     * Builds the context from the header's caller inputs, deriving
+     * <p>Builds the context from the header's caller inputs, deriving
      * pathPrefix from contextPath.
      *
      * @param req the request the header links are built for
@@ -1539,21 +1539,21 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Peer/rate activity flags scanned across one rendered page slice; drives
+     * <p>Peer/rate activity flags scanned across one rendered page slice; drives
      * which optional header cells render. Package-visible for testing.
      *
      * @since 0.9.71+
      */
     static class TorrentActivityScan {
-        /** Some torrent on the page has a connected peer. */
+        /** <p>Some torrent on the page has a connected peer. */
         final boolean hasPeers;
-        /** Some torrent on the page has a non-zero download rate. */
+        /** <p>Some torrent on the page has a non-zero download rate. */
         final boolean isDownloading;
-        /** Some torrent on the page has a non-zero upload rate. */
+        /** <p>Some torrent on the page has a non-zero upload rate. */
         final boolean isUploading;
 
         /**
-         * Records the flags the scan found.
+         * <p>Records the flags the scan found.
          *
          * @param hasPeers some torrent on the page has a connected peer
          * @param isDownloading some torrent on the page has a non-zero download rate
@@ -1567,7 +1567,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Scans the page slice for peer/rate activity, exiting early once every
+     * <p>Scans the page slice for peer/rate activity, exiting early once every
      * flag is set. Extracted from appendSnarkHeader; write-only counters that
      * were computed here previously are gone.
      *
@@ -1595,7 +1595,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Next value of the Status column sort cycle: toggles status asc/desc,
+     * <p>Next value of the Status column sort cycle: toggles status asc/desc,
      * and in multi-destination mode continues into status+pool asc/desc
      * before returning to status desc. Unknown keys restart at desc.
      *
@@ -1612,7 +1612,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Name/type ladder for the torrent column. Unlike the directory-page
+     * <p>Name/type ladder for the torrent column. Unlike the directory-page
      * cycle ({@link #nextNameTypeSort(String)}) the fallback after foreign
      * keys restarts at name ascending ("1"), not unsorted - both behaviors
      * are pinned by tests.
@@ -1629,7 +1629,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Next value of the RX column cycle: download total and rate alternate
+     * <p>Next value of the RX column cycle: download total and rate alternate
      * asc/desc across four states; unknown keys restart at "-5".
      *
      * @param currentSort current sort key, may be null
@@ -1645,7 +1645,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Next value of the TX column cycle: upload total and share ratio
+     * <p>Next value of the TX column cycle: upload total and share ratio
      * alternate asc/desc across four states; unknown keys restart at "-7".
      *
      * @param currentSort current sort key, may be null
@@ -1661,7 +1661,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Status column: sortable always; pool-aware via {@link #nextStatusSort}.
+     * <p>Status column: sortable always; pool-aware via {@link #nextStatusSort}.
      *
      * @param buf destination for the &lt;th&gt; markup
      * @param hc shared request-derived inputs: request, path, sort state
@@ -1680,7 +1680,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Peer-count column: renders the show/hide peers toggle when connected
+     * <p>Peer-count column: renders the show/hide peers toggle when connected
      * with peers present; empty cell otherwise.
      *
      * @param buf destination for the &lt;th&gt; markup
@@ -1717,7 +1717,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Torrent name/type column: cycles via {@link #nextTorrentNameTypeSort};
+     * <p>Torrent name/type column: cycles via {@link #nextTorrentNameTypeSort};
      * active-state detection mirrors the five name/type keys.
      *
      * @param buf destination for the &lt;th&gt; markup
@@ -1739,7 +1739,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * ETA column: sortable only while something on the page is downloading.
+     * <p>ETA column: sortable only while something on the page is downloading.
      *
      * @param buf destination for the &lt;th&gt; markup
      * @param hc shared request-derived inputs: request, path, sort state
@@ -1771,7 +1771,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * RX column: four-state cycle via {@link #nextRXSort} whenever the list
+     * <p>RX column: four-state cycle via {@link #nextRXSort} whenever the list
      * is sortable; empty cell otherwise.
      *
      * @param buf destination for the &lt;th&gt; markup
@@ -1793,7 +1793,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Download-rate column: sortable only while downloading; direction icon
+     * <p>Download-rate column: sortable only while downloading; direction icon
      * reflects the current key.
      *
      * @param buf destination for the &lt;th&gt; markup
@@ -1831,7 +1831,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * TX column: four-state cycle via {@link #nextTXSort} whenever the list
+     * <p>TX column: four-state cycle via {@link #nextTXSort} whenever the list
      * is sortable; empty cell otherwise.
      *
      * @param buf destination for the &lt;th&gt; markup
@@ -1852,7 +1852,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Upload-rate column: sortable only while uploading; ascending icon when
+     * <p>Upload-rate column: sortable only while uploading; ascending icon when
      * currently on "9" (note the inverted default versus rateDown).
      *
      * @param buf destination for the &lt;th&gt; markup
@@ -1887,7 +1887,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Action column: Stop All always when connected; Start All variants
+     * <p>Action column: Stop All always when connected; Start All variants
      * depending on whether any listed torrent is stopped.
      *
      * @param buf destination for the &lt;th&gt; markup
@@ -1927,7 +1927,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Appends a sortable table header cell including sort icons and links.
+     * <p>Appends a sortable table header cell including sort icons and links.
      * Shows ascending or descending icon only if this header matches current sorting.
      *
      * @param buf the StringBuilder used to append HTML content
@@ -1970,7 +1970,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether multi-destination mode is active: enabled in the config with
+     * <p>Whether multi-destination mode is active: enabled in the config with
      * at least one active destination. Gates everything pool-related -
      * the per-row destination badges, status+pool sorting, and the clamp
      * that keeps StatusPoolComparator out of single-dest requests.
@@ -1983,35 +1983,35 @@ public class I2PSnarkServlet extends BasicServlet {
 
 
     /**
-     * Aggregated footer state, replacing a twelve-parameter signature.
+     * <p>Aggregated footer state, replacing a twelve-parameter signature.
      * Package-visible for testing.
      * @since 0.9.71+
      */
     static class FooterContext {
-        /** Rate and transfer counters indexed by the STAT_* constants. */
+        /** <p>Rate and transfer counters indexed by the STAT_* constants. */
         final long[] stats;
-        /** Summed ETA of the listed torrents in seconds, 0 if not computable. */
+        /** <p>Summed ETA of the listed torrents in seconds, 0 if not computable. */
         final long totalETA;
-        /** Number of torrents on the page. */
+        /** <p>Number of torrents on the page. */
         final int total;
-        /** The router is connected to the I2P network. */
+        /** <p>The router is connected to the I2P network. */
         final boolean isConnected;
-        /** No torrents are loaded. */
+        /** <p>No torrents are loaded. */
         final boolean noSnarks;
-        /** At least one listed torrent has a connected peer. */
+        /** <p>At least one listed torrent has a connected peer. */
         final boolean hasPeers;
-        /** At least one listed torrent has a non-zero upload rate. */
+        /** <p>At least one listed torrent has a non-zero upload rate. */
         final boolean isUploading;
-        /** The DHT for the debug row, null when DHT is disabled. */
+        /** <p>The DHT for the debug row, null when DHT is disabled. */
         final DHT dht;
-        /** Running without a parent I2P router. */
+        /** <p>Running without a parent I2P router. */
         final boolean standalone;
-        /** The peer parameter controlling peer display, may be null. */
+        /** <p>The peer parameter controlling peer display, may be null. */
         final String peerParam;
-        /** The request being answered, for the view state the debug link carries. */
+        /** <p>The request being answered, for the view state the debug link carries. */
         final HttpServletRequest req;
         /**
-         * Collects the values the footer renders, so callers do not pass
+         * <p>Collects the values the footer renders, so callers do not pass
          * twelve arguments.
          *
          * @param stats rate and transfer counters indexed by the STAT_* constants
@@ -2036,7 +2036,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Appends the footer section for the torrent list table, displaying overall statistics,
+     * <p>Appends the footer section for the torrent list table, displaying overall statistics,
      * counters, and status indicators with associated icons.
      *
      * If the manager is in a connecting state, outputs a placeholder footer indicating initialization.
@@ -2213,7 +2213,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the DHT debug row as the second row of the snark footer, hidden unless
+     * <p>Renders the DHT debug row as the second row of the snark footer, hidden unless
      * debug mode (?p=2) is active. Kept inside the single #snarkFoot tfoot so browsers
      * lay it out below the totals row, as multiple tfoot elements render out of order.
      *
@@ -2233,7 +2233,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Composes a link URL from a path, a servlet-generated query string, and
+     * <p>Composes a link URL from a path, a servlet-generated query string, and
      * extra query text, choosing the '?'/'&amp;' separators by inspection
      * rather than by caller-supplied guesses about the raw request.
      *
@@ -2266,7 +2266,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The URL prefix every filter button's href is built on: the current view
+     * <p>The URL prefix every filter button's href is built on: the current view
      * state with the status filter left off, so the id appended to it names the
      * filter being asked for.
      * <p>{@link #getQueryString} owns the separators and the encoding. The
@@ -2289,7 +2289,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the torrent filter bar with links for filtering and searching torrents.
+     * <p>Renders the torrent filter bar with links for filtering and searching torrents.
      * Constructs URLs preserving existing query parameters except the current filter,
      * then appends updated filter criteria. Displays badges with counts for some filters.
      *
@@ -2345,7 +2345,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Builds an HTML filter link anchor element with an optional badge and visibility toggle.
+     * <p>Builds an HTML filter link anchor element with an optional badge and visibility toggle.
      *
      * @param baseUrl   the base URL to which the filter id is appended as a parameter
      * @param filterId  the id and filter name used in the link
@@ -2368,7 +2368,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Builds a simple HTML filter link anchor element with a badge but no visibility toggle.
+     * <p>Builds a simple HTML filter link anchor element with a badge but no visibility toggle.
      *
      * @param baseUrl  the base URL to which the filter id is appended as a parameter
      * @param filterId the id and filter name used in the link
@@ -2381,7 +2381,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Search torrents for matching terms.
+     * <p>Search torrents for matching terms.
      *
      * @param search non-null
      * @param snarks torrents to search; not modified
@@ -2414,7 +2414,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Hidden inputs for the nonce and parameters p, st, and sort.
+     * <p>Hidden inputs for the nonce and parameters p, st, and sort.
      *
      * @param out writes to it
      * @param req the HTTP request, read for the p, st, sort and search parameters
@@ -2428,7 +2428,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Hidden inputs for the nonce and the view-state parameters p, st, ps, sort
+     * <p>Hidden inputs for the nonce and the view-state parameters p, st, ps, sort
      * and filter. Emitted in a fixed order; absent request values are omitted.
      *
      * @param buf appends to it
@@ -2452,7 +2452,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Append one hidden input for a view-state parameter, only if the request
+     * <p>Append one hidden input for a view-state parameter, only if the request
      * carries a value that is valid for that name. This is the form-side twin of
      * {@link #appendQueryParam}: a form that posts back without the filter and
      * the page size lands on a different list than the one the button was
@@ -2471,7 +2471,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Append a single hidden form input.
+     * <p>Append a single hidden form input.
      *
      * @param buf destination for the input markup
      * @param name the form field name, written unquoted
@@ -2485,11 +2485,11 @@ public class I2PSnarkServlet extends BasicServlet {
            .append("\">");
     }
 
-    /** Language parameter shape: two or three-letter code plus optional country. */
+    /** <p>Language parameter shape: two or three-letter code plus optional country. */
     private static final Pattern _LANG_PATTERN = Pattern.compile("[a-z]{2,3}([-_][A-Za-z]{2})?");
 
     /**
-     * Validate the lang request parameter. The value is written into CSS
+     * <p>Validate the lang request parameter. The value is written into CSS
      * class names and query strings, so anything outside the code shape the
      * language selectors emit (two or three-letter ISO code, optional
      * underscore or hyphen country suffix) is dropped rather than escaped
@@ -2507,7 +2507,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Normalize a human-readable sort parameter to its legacy numeric form,
+     * <p>Normalize a human-readable sort parameter to its legacy numeric form,
      * e.g. "pool-desc" to "-13", so readable URLs survive header cycling,
      * hidden inputs and query-string rebuilds. Numeric and unrecognized
      * values pass through unchanged.
@@ -2565,7 +2565,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Query string carrying the torrent list's view state: which peers are shown,
+     * <p>Query string carrying the torrent list's view state: which peers are shown,
      * the sort, the page, the page size, the status filter and the search text.
      * <p>Every value is validated against its parameter name before it is emitted
      * and percent-encoded on the way out. The form this replaced accepted only
@@ -2598,7 +2598,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * As the seven-argument form of {@code getQueryString} with the status filter
+     * <p>As the seven-argument form of {@code getQueryString} with the status filter
      * and the page size inherited from the request.
      *
      * @param req the current request, for inherited values
@@ -2614,7 +2614,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Status-filter ids the filter bar offers. An id outside this set is not a
+     * <p>Status-filter ids the filter bar offers. An id outside this set is not a
      * filter, and emitting it would carry a made-up value through every link.
      *
      * @since 0.9.72+
@@ -2625,7 +2625,7 @@ public class I2PSnarkServlet extends BasicServlet {
                     "seeding", "complete", "incomplete", "stopped")));
 
     /**
-     * Longest search phrase carried into a link. The list is rebuilt per request,
+     * <p>Longest search phrase carried into a link. The list is rebuilt per request,
      * and one link is emitted per filter button, per sort column and per page
      * control, so an unbounded phrase is paid for many times over on one page.
      *
@@ -2634,7 +2634,7 @@ public class I2PSnarkServlet extends BasicServlet {
     static final int MAX_SEARCH_LENGTH = 200;
 
     /**
-     * Whether a value may be emitted for this parameter name.
+     * <p>Whether a value may be emitted for this parameter name.
      * <p>Integers for the paging, sort and page-size names; a known status-filter
      * id; a peer value that is either an integer or a 32-byte info hash in base64;
      * and search text of a bounded length. Anything else is dropped rather than
@@ -2655,7 +2655,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the value is a torrent info hash in base64 - the form {@code p}
+     * <p>Whether the value is a torrent info hash in base64 - the form {@code p}
      * takes when the peer display is limited to one torrent.
      *
      * @param value the candidate value, not null
@@ -2675,7 +2675,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Percent-encode one query value.
+     * <p>Percent-encode one query value.
      * <p>Integers are written as written. Everything else goes through the
      * URL encoder, which is what lets a search phrase holding a space, an
      * ampersand or a quote survive the round trip - and what keeps the '~' and
@@ -2697,7 +2697,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Append one query pair if the value for that name is emittable.
+     * <p>Append one query pair if the value for that name is emittable.
      *
      * A null override inherits the value from the request, normalizing a sort
      * key first; an empty override omits the parameter outright, which is how a
@@ -2726,7 +2726,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the page navigation controls with visibility handling.
+     * <p>Renders the page navigation controls with visibility handling.
      *
      * @param out the PrintWriter to write HTML output to
      * @param req the HttpServletRequest containing request parameters
@@ -2809,7 +2809,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Process HTTP request to handle torrent-related actions.
+     * <p>Process HTTP request to handle torrent-related actions.
      * Delegates to specific handlers based on the action parameter.
      *
      * @param req the request whose action parameter selects the handler
@@ -2854,7 +2854,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Extracts the action parameter from the request.
+     * <p>Extracts the action parameter from the request.
      * Checks "action" parameter and fallback to keys starting with "do_".
      *
      * @param req the HTTP request
@@ -2875,7 +2875,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles the "Add" action, processes file uploads or URLs to add torrents.
+     * <p>Handles the "Add" action, processes file uploads or URLs to add torrents.
      *
      * @param req the HTTP request
      */
@@ -2900,7 +2900,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Nonce-free browser API: adds a magnet link, torrent URL, info hash, or local
+     * <p>Nonce-free browser API: adds a magnet link, torrent URL, info hash, or local
      * torrent file path. POST only. Authorized when the browser API is enabled, the
      * request carries a same-origin Origin, and the client is loopback, in the
      * configured allowed hosts list, or presents a valid API key. The data
@@ -2966,7 +2966,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The page the browser opens when a magnet: link is handed to the I2PSnark
+     * <p>The page the browser opens when a magnet: link is handed to the I2PSnark
      * Bridge extension (registered via protocol_handlers in the extension
      * manifest). The page itself performs no server-side action. The external
      * script magnetHandler.js reads the magnet from the URL, POSTs it to the
@@ -3006,7 +3006,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The meta element advertising the base URL of the I2PSnark webapp that
+     * <p>The meta element advertising the base URL of the I2PSnark webapp that
      * served this page, so the I2PSnark Bridge extension's content script can
      * discover the exact origin + context path (host, port, https) and route
      * subsequent magnet: handoffs to it. This is authoritative even when the
@@ -3023,7 +3023,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the browser API request is authorized. Requires the API to be
+     * <p>Whether the browser API request is authorized. Requires the API to be
      * enabled and the client to be loopback, on the allowed hosts list, or to
      * present the configured API key.
      *
@@ -3039,7 +3039,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Pure decision function for browser API authorization (unit-testable):
+     * <p>Pure decision function for browser API authorization (unit-testable):
      * requires the API to be enabled and the client to be an allowed host or
      * to present the configured API key.
      *
@@ -3058,7 +3058,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether a requested data directory is the router's config directory or sits
+     * <p>Whether a requested data directory is the router's config directory or sits
      * inside it. The router reads its own configuration from there at every start,
      * and the add path creates a missing directory, so a download aimed at
      * {@code clients.config.d} leaves a file there that the router then loads.
@@ -3083,7 +3083,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether two files name the same location once symlinks are resolved.
+     * <p>Whether two files name the same location once symlinks are resolved.
      *
      * @param a a file, may be null
      * @param b a file, may be null
@@ -3100,7 +3100,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the add path must refuse a data directory: inside the router's config
+     * <p>Whether the add path must refuse a data directory: inside the router's config
      * directory, and a directory this request would have to create.
      * <p>
      * Only a directory created by the request can be left behind in the config tree,
@@ -3128,7 +3128,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Validate the browser API payload and extract a display name for the OK reply.
+     * <p>Validate the browser API payload and extract a display name for the OK reply.
      * Mirrors the formats accepted by {@link #handleAddURL(String, File, RequestWrapper, boolean)}.
      *
      * @param url the URL, magnet, info hash, or file path
@@ -3158,7 +3158,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles adding a torrent from an uploaded file.
+     * <p>Handles adding a torrent from an uploaded file.
      *
      * @param newFile filename from upload
      * @param torrentDir directory where uploaded .torrent files are kept
@@ -3248,7 +3248,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles adding a torrent from a URL or magnet link.
+     * <p>Handles adding a torrent from a URL or magnet link.
      *
      * @param newURL the URL or magnet link string
      * @param dataDir directory the new torrent's files are created under
@@ -3318,7 +3318,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Validates if a string is a valid 40-hex character info hash.
+     * <p>Validates if a string is a valid 40-hex character info hash.
      * @param s candidate v1 info hash: exactly 40 hex characters
      * @return whether valid hex info hash
      * @since 0.9.71+
@@ -3328,7 +3328,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Validates if a string is a valid 32-base32 character info hash.
+     * <p>Validates if a string is a valid 32-base32 character info hash.
      * @param s candidate v1 info hash: exactly 32 base32 characters
      * @return whether valid base32 info hash
      * @since 0.9.71+
@@ -3338,7 +3338,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Validates if string is version 2 hex multihash (68 characters starting with "1220").
+     * <p>Validates if string is version 2 hex multihash (68 characters starting with "1220").
      * @param s candidate v2 info hash: 68 hex characters starting with "1220"
      * @return whether valid v2 info hash
      * @since 0.9.71+
@@ -3348,7 +3348,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles adding a torrent from a file path.
+     * <p>Handles adding a torrent from a file path.
      *
      * @param newURL file path to .torrent file, file:// prefix tolerated
      * @param dataDir directory the torrent's storage is resolved against
@@ -3419,7 +3419,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Resolves a short action token to its torrent by unique-prefix match over
+     * <p>Resolves a short action token to its torrent by unique-prefix match over
      * the loaded torrents' base64 info-hash names. Ambiguous or unknown tokens
      * return null, making stale submissions a safe no-op.
      *
@@ -3440,7 +3440,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles the "Stop_" action to stop a torrent by action token.
+     * <p>Handles the "Stop_" action to stop a torrent by action token.
      *
      * @param action the tracker action to perform, as submitted by the form string starting with "Stop_"
      */
@@ -3451,7 +3451,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles the "Start_" action to start a torrent by action token.
+     * <p>Handles the "Start_" action to start a torrent by action token.
      *
      * @param action the tracker action to perform, as submitted by the form string starting with "Start_"
      */
@@ -3462,7 +3462,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles the "Remove_" action to remove a torrent by action token.
+     * <p>Handles the "Remove_" action to remove a torrent by action token.
      *
      * @param action the action string starting with "Remove_"
      */
@@ -3475,7 +3475,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Unlinks a torrent's .torrent file, reporting the outcome as user messages.
+     * <p>Unlinks a torrent's .torrent file, reporting the outcome as user messages.
      * Magnet torrents (no metainfo) are deleted outright, since for them the
      * .torrent file <em>is</em> the data.
      *
@@ -3519,7 +3519,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles the "Delete_" action to delete a torrent and its data by action token.
+     * <p>Handles the "Delete_" action to delete a torrent and its data by action token.
      *
      * @param action the action string starting with "Delete_"
      */
@@ -3577,7 +3577,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles saving configuration updates.
+     * <p>Handles saving configuration updates.
      *
      * @param req the HTTP request with config parameters
      * @param resp the response, used only when an extension install redirect
@@ -3601,7 +3601,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Installs the I2PSnark Bridge extension that forwards magnet links to the
+     * <p>Installs the I2PSnark Bridge extension that forwards magnet links to the
      * browser API endpoint. Called from the main config save when the install
      * button was used; enables the API if it is off.
      *
@@ -3629,7 +3629,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The version of the I2PSnark Bridge extension bundled in this war, read
+     * <p>The version of the I2PSnark Bridge extension bundled in this war, read
      * once from the XPI's manifest.json; null if it cannot be determined.
      *
      * @return the bundled extension version, "" if the XPI carries none
@@ -3652,7 +3652,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The console base URL for this request, e.g. http://127.0.0.1:7657/i2psnark
+     * <p>The console base URL for this request, e.g. http://127.0.0.1:7657/i2psnark
      * (no trailing slash), used as the default endpoint of the installed handler.
      *
      * @param req the request whose URL and scheme identify the console origin
@@ -3667,7 +3667,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles saving tracker form updates.
+     * <p>Handles saving tracker form updates.
      *
      * @param req the HTTP request
      */
@@ -3679,7 +3679,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles saving torrent creation filter form updates.
+     * <p>Handles saving torrent creation filter form updates.
      *
      * @param req the HTTP request
      */
@@ -3691,17 +3691,17 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Result of validating a base file for torrent creation.
+     * <p>Result of validating a base file for torrent creation.
      * Package-visible for testing.
      */
     static class BaseFileValidationResult {
-        /** The resolved absolute base file; null when validation failed. */
+        /** <p>The resolved absolute base file; null when validation failed. */
         final File baseFile;
-        /** Human-readable failure reason; null if valid. */
+        /** <p>Human-readable failure reason; null if valid. */
         final String errorMessage;
 
         /**
-         * Records the resolved base file, or why it was rejected.
+         * <p>Records the resolved base file, or why it was rejected.
          *
          * @param baseFile the resolved absolute base file, null when validation failed
          * @param errorMessage human-readable failure reason, null if valid
@@ -3712,7 +3712,7 @@ public class I2PSnarkServlet extends BasicServlet {
         }
 
         /**
-         * Tells whether the base file passed validation.
+         * <p>Tells whether the base file passed validation.
          *
          * @return true if no error message was recorded
          */
@@ -3720,7 +3720,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Validates the base file for torrent creation.
+     * <p>Validates the base file for torrent creation.
      * Checks: not empty, exists, not .torrent, not duplicate, not in I2P dirs, not nested.
      *
      * @param baseData the raw base file path from request
@@ -3767,17 +3767,17 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Parsed announce parameters from the create torrent form.
+     * <p>Parsed announce parameters from the create torrent form.
      * Package-visible for testing.
      */
     static class AnnounceParams {
-        /** The requested announce URL, null for "none" or an absent parameter. */
+        /** <p>The requested announce URL, null for "none" or an absent parameter. */
         final String primary;
-        /** Backup tracker URLs from the backup_* parameters, never null. */
+        /** <p>Backup tracker URLs from the backup_* parameters, never null. */
         final List<String> backupURLs;
 
         /**
-         * Captures the announce URL chosen on the create form plus its backup trackers.
+         * <p>Captures the announce URL chosen on the create form plus its backup trackers.
          *
          * @param primary the requested announce URL, null for "none" or an absent parameter
          * @param backupURLs the backup_* tracker URLs, never null
@@ -3789,7 +3789,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Parses announce URL and backup tracker URLs from the request.
+     * <p>Parses announce URL and backup tracker URLs from the request.
      * Recognized: "announceURL", "backup_*" parameters.
      *
      * @param req the HTTP request
@@ -3817,19 +3817,19 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Result of building the announce list.
+     * <p>Result of building the announce list.
      * Package-visible for testing.
      */
     static class CreateAnnounceListResult {
-        /** Tiers of announce URLs, null if the announce list could not be built. */
+        /** <p>Tiers of announce URLs, null if the announce list could not be built. */
         final List<List<String>> announceList;
-        /** The primary tracker is private rather than open. */
+        /** <p>The primary tracker is private rather than open. */
         final boolean isPrivate;
-        /** Human-readable failure reason; null if valid. */
+        /** <p>Human-readable failure reason; null if valid. */
         final String errorMessage;
 
         /**
-         * Records the tiered announce list, or why it could not be built.
+         * <p>Records the tiered announce list, or why it could not be built.
          *
          * @param announceList tiers of announce URLs, null if the list could not be built
          * @param isPrivate the primary tracker is private rather than open
@@ -3842,7 +3842,7 @@ public class I2PSnarkServlet extends BasicServlet {
         }
 
         /**
-         * Tells whether the announce list could be built.
+         * <p>Tells whether the announce list could be built.
          *
          * @return true if no error message was recorded
          */
@@ -3850,7 +3850,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Builds the tiered announce list from primary and backup URLs.
+     * <p>Builds the tiered announce list from primary and backup URLs.
      * Validates no mixing of private and public trackers.
      *
      * @param params parsed announce parameters
@@ -3889,7 +3889,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Parses the selected torrent creation filters from the request.
+     * <p>Parses the selected torrent creation filters from the request.
      *
      * @param req the HTTP request
      * @param filterMap the available filters from manager
@@ -3911,7 +3911,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles creating a new torrent from provided base file or directory.
+     * <p>Handles creating a new torrent from provided base file or directory.
      *
      * @param req the HTTP request
      */
@@ -3975,7 +3975,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles stopping all torrents or search-filtered torrents.
+     * <p>Handles stopping all torrents or search-filtered torrents.
      *
      * @param req the HTTP request with "search" parameter
      */
@@ -3994,7 +3994,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles starting all torrents or search-filtered torrents.
+     * <p>Handles starting all torrents or search-filtered torrents.
      *
      * @param req the HTTP request with "search" parameter
      */
@@ -4013,7 +4013,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Handles clearing messages by id.
+     * <p>Handles clearing messages by id.
      *
      * @param req the HTTP request with "id" parameter
      */
@@ -4028,7 +4028,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Redirect a POST to a GET (P-R-G), preserving the query string.
+     * <p>Redirect a POST to a GET (P-R-G), preserving the query string.
      * The query string must only contain the numeric params that
      * {@link #getQueryString} emits, so the redirect target can never
      * be an attacker-supplied URL.
@@ -4059,7 +4059,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Process tracker form submission.
+     * <p>Process tracker form submission.
      *
      * @param action the tracker action to perform, as submitted by the form
      * @param req the request carrying the submitted tracker parameters
@@ -4141,7 +4141,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Process torrent create filter form submission.
+     * <p>Process torrent create filter form submission.
      *
      * @param action the tracker action to perform, as submitted by the form
      * @param req the request carrying the submitted tracker parameters
@@ -4202,7 +4202,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The loaded torrents the console lists, honouring
+     * <p>The loaded torrents the console lists, honouring
      * {@code i2psnark.hideLookups}. A zzzot metadata lookup is a probe for a
      * torrent's name and size, not a download the user started, so when the
      * option is on it is left out of the list, the header counters, the search,
@@ -4225,7 +4225,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Returns the list of torrents sorted according to the current request's sort parameter.
+     * <p>Returns the list of torrents sorted according to the current request's sort parameter.
      * Hidden zzzot lookups are not included.
      *
      * @param req the HTTP request containing the "sort" parameter
@@ -4255,11 +4255,11 @@ public class I2PSnarkServlet extends BasicServlet {
         return rv;
     }
 
-    /** Longest file name shown before truncation. */
+    /** <p>Longest file name shown before truncation. */
     static final int MAX_DISPLAYED_FILENAME_LENGTH = 255;
 
     /**
-     * Checks whether a torrent matches the given filter based on its status string.
+     * <p>Checks whether a torrent matches the given filter based on its status string.
      *
      * <p>A zzzot metadata lookup matches nothing when {@code i2psnark.hideLookups}
      * is on: it is a probe for a torrent's name and size, so listing it under
@@ -4301,42 +4301,42 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Per-row and per-render inputs for {@link #displaySnark}, replacing an
+     * <p>Per-row and per-render inputs for {@link #displaySnark}, replacing an
      * eighteen-parameter signature. Immutable view over render-scope state.
      *
      * @since 0.9.71+
      */
     private static class RowContext {
-        /** The torrent whose row is being drawn. */
+        /** <p>The torrent whose row is being drawn. */
         final Snark snark;
-        /** Zero-based index within the current page; drives parity styling. */
+        /** <p>Zero-based index within the current page; drives parity styling. */
         final int index;
-        /** Whether the peer list is shown. */
+        /** <p>Whether the peer list is shown. */
         final boolean showPeers;
-        /** Render-scope accumulator; reference is shared, contents mutate. */
+        /** <p>Render-scope accumulator; reference is shared, contents mutate. */
         final long[] stats;
-        /** Whether thin spaces are omitted in numbers. */
+        /** <p>Whether thin spaces are omitted in numbers. */
         final boolean noThinsp;
-        /** Whether the user may change this torrent. */
+        /** <p>Whether the user may change this torrent. */
         final boolean canWrite;
-        /** Active filter value, "" for none; never null. */
+        /** <p>Active filter value, "" for none; never null. */
         final String filterParam;
-        /** Normalized sort parameter, or null. */
+        /** <p>Normalized sort parameter, or null. */
         final String sortParam;
         /**
-         * Per-render cache of badge lookups keyed by info hash, shared by
+         * <p>Per-render cache of badge lookups keyed by info hash, shared by
          * every RowContext of the current response; single-threaded.
          */
         final Map<ByteArray, BadgeInfo> badgeCache;
         /**
-         * Short unique action token stamped on this row's form controls,
+         * <p>Short unique action token stamped on this row's form controls,
          * resolved once by the caller from the render-scope map built by
          * {@link ActionTokens#mint}; falls back to the full b64 name.
          */
         final String token;
 
         /**
-         * Holds what one download row needs.
+         * <p>Holds what one download row needs.
          *
          * @param snark the download the row describes
          * @param index the number of the row
@@ -4366,20 +4366,20 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Cached per-torrent values used by the status-cell destination badge:
+     * <p>Cached per-torrent values used by the status-cell destination badge:
      * the four-character base64 destination prefix and the client identity
      * display name, if any.
      *
      * @since 0.9.71+
      */
     private static class BadgeInfo {
-        /** Base32 prefix of the peer's destination. */
+        /** <p>Base32 prefix of the peer's destination. */
         final String destPrefix;
-        /** The peer's client name from the badge service. */
+        /** <p>The peer's client name from the badge service. */
         final String clientName;
 
         /**
-         * Holds one peer's badge data.
+         * <p>Holds one peer's badge data.
          *
          * @param destPrefix base32 prefix of the destination
          * @param clientName the peer's client name
@@ -4391,7 +4391,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Look up (or compute) the badge values for a torrent. The base64
+     * <p>Look up (or compute) the badge values for a torrent. The base64
      * destination encoding is by far the most expensive part of building
      * the badge, and pool-sorted rows repeat the same destinations, so
      * results are cached per render in the context's cache.
@@ -4418,7 +4418,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Displays a single snark (torrent) as an HTML table row, including optional peer rows.
+     * <p>Displays a single snark (torrent) as an HTML table row, including optional peer rows.
      * Updates {@link RowContext#stats} with cumulative data (uploaded, downloaded, rates,
      * peer counts, and size). Filtering is applied here: rows not matching the active
      * filter contribute to stats but emit no HTML. Appends generated HTML to the provided
@@ -4666,7 +4666,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Injects the multi-dest pool badge into the status cell HTML. The badge
+     * <p>Injects the multi-dest pool badge into the status cell HTML. The badge
      * carries the sequential pool number (or D for dedicated) and the
      * destination prefix as tooltip, inserted before the closing &lt;/td&gt;.
      *
@@ -4694,7 +4694,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Append a Remove or Delete submit button for a torrent row. Both carry
+     * <p>Append a Remove or Delete submit button for a torrent row. Both carry
      * the JS-escaped torrent names consumed by the row's confirmation script.
      *
      * @param buf destination buffer for the row HTML
@@ -4714,43 +4714,43 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The mutually exclusive states a torrent row can display, in the
+     * <p>The mutually exclusive states a torrent row can display, in the
      * evaluation order of {@link #classifyStatus}. Package-visible so the
      * classifier can be unit-tested without a servlet.
      */
     enum StatusKind {
-        /** Checking or rechecking existing data. */
+        /** <p>Checking or rechecking existing data. */
         CHECKING,
-        /** Allocating disk space for the torrent. */
+        /** <p>Allocating disk space for the torrent. */
         ALLOCATING,
-        /** No tracker response for over an hour while otherwise idle. */
+        /** <p>No tracker response for over an hour while otherwise idle. */
         TRACKER_ERROR,
-        /** Start requested, tunnels not yet built. */
+        /** <p>Start requested, tunnels not yet built. */
         STARTING,
-        /** Complete, running, uploading to connected peers. */
+        /** <p>Complete, running, uploading to connected peers. */
         SEEDING_ACTIVE,
-        /** Complete, running, connected but not uploading. */
+        /** <p>Complete, running, connected but not uploading. */
         SEEDING_CONNECTED_IDLE,
-        /** Incomplete, connected, no transfer in either direction. */
+        /** <p>Incomplete, connected, no transfer in either direction. */
         STALLED_CONNECTED_IDLE,
-        /** Complete and running, but with no known peers. */
+        /** <p>Complete and running, but with no known peers. */
         SEEDING_IDLE,
-        /** Complete and stopped. */
+        /** <p>Complete and stopped. */
         COMPLETE_STOPPED,
-        /** Incomplete, connected, downloading. */
+        /** <p>Incomplete, connected, downloading. */
         DOWNLOADING,
-        /** Incomplete and connected, but neither downloading nor uploading. */
+        /** <p>Incomplete and connected, but neither downloading nor uploading. */
         STALLED_INCOMPLETE_CONNECTED,
-        /** Running with peers known but none connected. */
+        /** <p>Running with peers known but none connected. */
         NOPEERS_CONNECTED,
-        /** Running with no peers known at all. */
+        /** <p>Running with no peers known at all. */
         NOPEERS_UNKNOWN,
-        /** Fallback: stopped and incomplete. */
+        /** <p>Fallback: stopped and incomplete. */
         STOPPED_DEFAULT
     }
 
     /**
-     * Pure decision function mirroring the historical if/else cascade of
+     * <p>Pure decision function mirroring the historical if/else cascade of
      * {@link #buildStatusString}, extracted so state classification can be tested
      * without rendering. Branch order here is load-bearing: earlier states
      * win, exactly as in the original cascade.
@@ -4793,7 +4793,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Generates HTML status string and status code for a Snark based on its state and peer info.
+     * <p>Generates HTML status string and status code for a Snark based on its state and peer info.
      * Classification is delegated to {@link #classifyStatus}; this method only renders.
      * @param snark the torrent whose state and peers are being rendered
      * @param curPeers current connected peers
@@ -4912,7 +4912,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The peer-count cell shared by most status branches: current peers on the
+     * <p>The peer-count cell shared by most status branches: current peers on the
      * right, known peers in the swarm on the left.
      *
      * <p>Called from {@link #buildStatusString} per rendered row rather than
@@ -4932,16 +4932,16 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Encapsulates result of status building with HTML output and status keyword.
+     * <p>Encapsulates result of status building with HTML output and status keyword.
      */
     private static class StatusResult {
-        /** The status text as HTML. */
+        /** <p>The status text as HTML. */
         final String statusHtml;
-        /** The status text as plain text. */
+        /** <p>The status text as plain text. */
         final String snarkStatus;
 
         /**
-         * Holds one torrent's status in both forms.
+         * <p>Holds one torrent's status in both forms.
          *
          * @param statusHtml the status as HTML
          * @param snarkStatus the status as plain text
@@ -4953,21 +4953,21 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Immutable context for rendering a peer row.
+     * <p>Immutable context for rendering a peer row.
      * Package-visible for testing.
      *
      * @since 0.9.71+
      */
     static class PeerRowContext {
-        /** The torrent the peer belongs to. */
+        /** <p>The torrent the peer belongs to. */
         final Snark snark;
-        /** The torrent metadata, null for magnet links. */
+        /** <p>The torrent metadata, null for magnet links. */
         final MetaInfo meta;
-        /** Omit thin spaces, for narrow layouts. */
+        /** <p>Omit thin spaces, for narrow layouts. */
         final boolean noThinsp;
 
         /**
-         * Captures the torrent and metadata needed to render one peer row.
+         * <p>Captures the torrent and metadata needed to render one peer row.
          *
          * @param snark the torrent the peer belongs to
          * @param meta the torrent metadata, null for magnet links
@@ -4981,21 +4981,21 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Peer status classification result.
+     * <p>Peer status classification result.
      * Package-visible for testing.
      *
      * @since 0.9.71+
      */
     static class PeerStatus {
-        /** "active" or "inactive". */
+        /** <p>"active" or "inactive". */
         final String status;
-        /** Sending data to this peer. */
+        /** <p>Sending data to this peer. */
         final boolean isTx;
-        /** Receiving data from this peer. */
+        /** <p>Receiving data from this peer. */
         final boolean isRx;
 
         /**
-         * Records a peer's activity classification and the direction of its transfers.
+         * <p>Records a peer's activity classification and the direction of its transfers.
          *
          * @param status "active" or "inactive"
          * @param isTx sending data to this peer
@@ -5009,7 +5009,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Determines the peer status (active/inactive with TX/RX flags).
+     * <p>Determines the peer status (active/inactive with TX/RX flags).
      *
      * @param peer the peer to check
      * @return peer status with flags
@@ -5026,7 +5026,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Appends HTML for a single peer row to the given StringBuilder.
+     * <p>Appends HTML for a single peer row to the given StringBuilder.
      *
      * @param buf the StringBuilder to append to
      * @param peer the Peer object to render
@@ -5060,7 +5060,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the peer identity/client section.
+     * <p>Renders the peer identity/client section.
      *
      * @param buf the StringBuilder to append to
      * @param peer the peer to render
@@ -5086,7 +5086,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the peer inactivity bar if applicable.
+     * <p>Renders the peer inactivity bar if applicable.
      *
      * @param buf the StringBuilder to append to
      * @param inactiveTime the peer's inactive time in milliseconds
@@ -5101,7 +5101,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the peer progress bar or seed indicator.
+     * <p>Renders the peer progress bar or seed indicator.
      *
      * @param buf the StringBuilder to append to
      * @param peer the peer to render
@@ -5130,7 +5130,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the download rate cell.
+     * <p>Renders the download rate cell.
      *
      * @param buf the StringBuilder to append to
      * @param peer the peer to render
@@ -5170,7 +5170,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the upload rate cell.
+     * <p>Renders the upload rate cell.
      *
      * @param buf the StringBuilder to append to
      * @param peer the peer to render
@@ -5209,7 +5209,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Returns a human-readable name of the client associated with the given Peer.
+     * <p>Returns a human-readable name of the client associated with the given Peer.
      *
      * &lt;p&gt;Most BitTorrent clients identify themselves using a 4-character prefix in the PeerID,
      * often based on the client's identifier in the BitTorrent protocol handshake.
@@ -5254,7 +5254,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Formats a human-readable size string by wrapping unit characters (B, K, M, G, T)
+     * <p>Formats a human-readable size string by wrapping unit characters (B, K, M, G, T)
      * in HTML span tags with CSS classes for styling.
      * &lt;p&gt;
      * This method removes any "iB" substring and replaces each unit character with a
@@ -5278,7 +5278,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Escape a string for embedding in an HTML attribute value that page
+     * <p>Escape a string for embedding in an HTML attribute value that page
      * scripts read back into JavaScript strings, e.g. the data-name and
      * client attributes on the torrent action buttons. Delegates to
      * {@link Escapes#jsString}: the backslash is escaped first so the
@@ -5300,7 +5300,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Emit one <code>const name = "value";</code> declaration for the inline
+     * <p>Emit one <code>const name = "value";</code> declaration for the inline
      * script at the top of the page, with the value escaped for a JavaScript
      * string literal. The values here are translated messages, and the literal
      * is JS source: a quote, a backslash or a newline in any of the 41
@@ -5320,7 +5320,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Thin-space markup, disabled if requested.
+     * <p>Thin-space markup, disabled if requested.
      *
      * @param disable true to emit a plain " / " separator instead of the
      *                thin-space markup
@@ -5333,13 +5333,13 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Sort by completeness (seeds first), then by ID.
+     * <p>Sort by completeness (seeds first), then by ID.
      * @since 0.8.1
      */
     private static class PeerComparator implements Comparator<Peer>, Serializable {
-        /** Orders a torrent's peers for display. */
+        /** <p>Orders a torrent's peers for display. */
         private PeerComparator() {}
-        /** Fixed serial version for the renderer. */
+        /** <p>Fixed serial version for the renderer. */
         private static final long serialVersionUID = 1L;
 
         public int compare(Peer l, Peer r) {
@@ -5350,7 +5350,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Link to the details page if the tracker supports it.
+     * <p>Link to the details page if the tracker supports it.
      * Start of anchor only; caller must add anchor text or img and close the anchor.
      *
      * @param announce the tracker announce URL, may be null
@@ -5388,7 +5388,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Full link to the details page with an image.
+     * <p>Full link to the details page with an image.
      *
      * @param announce the tracker announce URL
      * @param infohash the 20-byte info hash, url-encoded into the link
@@ -5409,7 +5409,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Full anchor to the home page or details page with shortened hostname as anchor text.
+     * <p>Full anchor to the home page or details page with shortened hostname as anchor text.
      * The tags are always balanced: a tracker with no page to link to is plain
      * text, and a linked one is closed.
      *
@@ -5423,7 +5423,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * As above, with the transport named in the label or not. A pill that
+     * <p>As above, with the transport named in the label or not. A pill that
      * carries its own transport badge asks the label not to repeat it.
      *
      * @param announce the tracker announce URL, run through prettyAnnounce
@@ -5441,7 +5441,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The tracker label with the link it points at wrapped around it. The tags
+     * <p>The tracker label with the link it points at wrapped around it. The tags
      * balance by construction: the closer is written whenever an opener was,
      * which is what left every following tracker swallowed by the first
      * unlinked udp tracker's anchor.
@@ -5459,7 +5459,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * As above, with the transport named in the label or not.
+     * <p>As above, with the transport named in the label or not.
      *
      * @param announce the tracker announce URL, run through prettyAnnounce
      * @param openTag a whole {@code <a>} opening tag, e.g. from
@@ -5486,7 +5486,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The tracker host as the UI shows it: scheme, path and port removed, and
+     * <p>The tracker host as the UI shows it: scheme, path and port removed, and
      * the boilerplate an I2P tracker puts in front of its name removed too, so
      * the pill reads "postman" and not "tracker2.postman.i2p/announce.php". A
      * non-I2P host is left unshortened, so a clearnet tracker is visibly one.
@@ -5500,7 +5500,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * As above, with the transport named in the label or not. A pill that
+     * <p>As above, with the transport named in the label or not. A pill that
      * carries its own transport badge asks the label not to repeat it.
      *
      * @param announce the tracker announce URL, run through prettyAnnounce
@@ -5537,7 +5537,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The scheme of an announce URL, removed.
+     * <p>The scheme of an announce URL, removed.
      *
      * @param announce the tracker announce URL, not null
      * @return the host, port and path, null for a scheme that is not http,
@@ -5552,7 +5552,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The host an announce URL names, scheme, port and path removed, so the
+     * <p>The host an announce URL names, scheme, port and path removed, so the
      * two URLs a tracker that answers on both transports is listed as group
      * together. A URL whose scheme is not http, https or udp is keyed as
      * given, since there is no host to take out of it.
@@ -5573,7 +5573,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The URL of a host's group to render: the one for the transport we are
+     * <p>The URL of a host's group to render: the one for the transport we are
      * announcing to that host over, so the pill's link and its badge agree,
      * and the first of the group when none matches.
      *
@@ -5593,7 +5593,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The tracker pills of a torrent, one per tracker host, each labelled with
+     * <p>The tracker pills of a torrent, one per tracker host, each labelled with
      * the transport we are announcing to that host over. A torrent naming one
      * tracker twice, once per transport, gets one pill saying which of the two
      * is in use, not two pills that read as two trackers.
@@ -5631,7 +5631,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The tracker home page to link a label to, for an I2P host only. The
+     * <p>The tracker home page to link a label to, for an I2P host only. The
      * console must not hand the browser a clearnet url for a torrent that is
      * only announced to over I2P, so a non-I2P host gets no link.
      *
@@ -5653,7 +5653,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The home page of a udp tracker whose host is a full base-64 destination,
+     * <p>The home page of a udp tracker whose host is a full base-64 destination,
      * as a b32 address, because a browser will not follow a 516-character host.
      *
      * @param announce the tracker announce URL
@@ -5677,7 +5677,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The I2P trackers of an announce list, in tier order, with the duplicates
+     * <p>The I2P trackers of an announce list, in tier order, with the duplicates
      * a torrent that repeats a tracker across tiers collapsed to one.
      *
      * @param alist the announce list, tiers of announce URLs, may be null
@@ -5699,7 +5699,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * How many distinct non-I2P trackers an announce list names. They are not
+     * <p>How many distinct non-I2P trackers an announce list names. They are not
      * used and their addresses are not shown, so the count is all the page
      * carries about them.
      *
@@ -5722,7 +5722,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The URL the add-torrent form is prefilled with, taken from the query string
+     * <p>The URL the add-torrent form is prefilled with, taken from the query string
      * of a GET so a link can hand a magnet or a torrent URL to the console.
      * <p>
      * The nofilter_ name is the one that arrives intact: the XSS parameter filter
@@ -5747,7 +5747,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Writes the HTML form for adding new torrents via URL or file upload.
+     * <p>Writes the HTML form for adding new torrents via URL or file upload.
      * <p>
      * The prefilled URL is written into the value attribute HTML-escaped rather
      * than stripped: stripping '&lt;', '&gt;', '&quot;' and "'" to spaces turned an
@@ -5791,7 +5791,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Writes the HTML form for creating new torrents from local files.
+     * <p>Writes the HTML form for creating new torrents from local files.
      *
      * @param out the PrintWriter to write the HTML output
      * @param req the HTTP request containing query parameters
@@ -5872,7 +5872,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the given User-Agent header indicates a Firefox-family browser
+     * <p>Whether the given User-Agent header indicates a Firefox-family browser
      * (Firefox, LibreWolf, Waterfox, Pale Moon, Tor Browser), which can install
      * the I2PSnark Bridge extension. Unit-testable; other browsers get the
      * installer-script fallback instead.
@@ -5886,7 +5886,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the given User-Agent header indicates Windows, which gets the
+     * <p>Whether the given User-Agent header indicates Windows, which gets the
      * PowerShell installer script instead of the shell one.
      *
      * @param ua the User-Agent header, may be null
@@ -5898,7 +5898,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Add a torrent from a magnet URL.
+     * <p>Add a torrent from a magnet URL.
      *
      * @param url in base32 or hex
      * @param dataDir null to default to snark data directory
@@ -5921,7 +5921,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the message key
      * @return the translation in the current language, or the key itself if untranslated
@@ -5929,7 +5929,7 @@ public class I2PSnarkServlet extends BasicServlet {
     String _t(String s) {return _manager.util().getString(s);}
 
     /**
-     * Translate a string with one argument.
+     * <p>Translate a string with one argument.
      *
      * @param s the message key
      * @param o substituted for the {0} placeholder
@@ -5938,7 +5938,7 @@ public class I2PSnarkServlet extends BasicServlet {
     String _t(String s, Object o) {return _manager.util().getString(s, o);}
 
     /**
-     * Translate a string with two arguments.
+     * <p>Translate a string with two arguments.
      *
      * @param s the message key
      * @param o substituted for the {0} placeholder
@@ -5948,7 +5948,7 @@ public class I2PSnarkServlet extends BasicServlet {
     String _t(String s, Object o, Object o2) {return _manager.util().getString(s, o, o2);}
 
     /**
-     * Translate a pluralized string. @since 0.7.14.
+     * <p>Translate a pluralized string. @since 0.7.14.
      *
      * @param s the singular message key
      * @param p the plural message key
@@ -5958,7 +5958,7 @@ public class I2PSnarkServlet extends BasicServlet {
     String ngettext(String s, String p, int n) {return _manager.util().getString(n, s, p);}
 
     /**
-     * Format the file size.
+     * <p>Format the file size.
      *
      * @param bytes the size in bytes
      * @return the size with a binary unit suffix and a 'B'
@@ -5966,7 +5966,7 @@ public class I2PSnarkServlet extends BasicServlet {
     private static String formatSize(long bytes) {return DataHelper.formatSize2(bytes) + 'B';}
 
     /**
-     * This is for a full URL. For a path only, use encodePath().
+     * <p>This is for a full URL. For a path only, use encodePath().
      *
      * @param s the URL to wrap in an anchor
      * @return an anchor tag, truncated to 100 characters of display text
@@ -5975,7 +5975,7 @@ public class I2PSnarkServlet extends BasicServlet {
     static String urlify(String s) {return urlify(s, 100);}
 
     /**
-     * This is for a full URL. For a path only, use encodePath().
+     * <p>This is for a full URL. For a path only, use encodePath().
      *
      * @param s the URL to wrap in an anchor
      * @param max the display text is cut to this many characters and elided
@@ -5993,7 +5993,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * This is for a full URL. For a path only, use encodePath().
+     * <p>This is for a full URL. For a path only, use encodePath().
      * <p>
      * Every caller embeds the result inside a double-quoted href attribute, so a
      * literal quote would close the attribute and let the rest of the URL become
@@ -6012,7 +6012,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Percent/HTML-safe encoding for values written into HTML attribute
+     * <p>Percent/HTML-safe encoding for values written into HTML attribute
      * contexts, exposed for the configure page's tracker parameter names.
      *
      * @param s the raw string
@@ -6023,13 +6023,13 @@ public class I2PSnarkServlet extends BasicServlet {
         return urlEncode(s);
     }
 
-    /** Document type line opening every page. */
+    /** <p>Document type line opening every page. */
     private static final String DOCTYPE = "<!DOCTYPE HTML>\n";
-    /** Opening of the torrent list table. */
+    /** <p>Opening of the torrent list table. */
     private static final String TABLE_HEADER = "<table id=torrents width=100% border=0>\n" + "<thead id=snarkHead>";
 
     /**
-     * Generates a CSS link tag for the given filename.
+     * <p>Generates a CSS link tag for the given filename.
      * @param filename the CSS filename (e.g., "snark.css")
      * @param themePath the theme path
      * @param attributes optional additional attributes (e.g., "id=snarkTheme")
@@ -6047,7 +6047,7 @@ public class I2PSnarkServlet extends BasicServlet {
         return buf.toString();
     }
 
-    /** The html footer of the page, up to the snark-alert stylesheet. */
+    /** <p>The html footer of the page, up to the snark-alert stylesheet. */
     private static final String FOOTER_PREFIX = "</div>\n<span id=endOfPage data-iframe-height></span>\n" +
         "<script src=/js/iframeResizer/iframeResizer.contentWindow.js id=iframeResizer></script>\n" +
         "<script src=/js/iframeResizer/updatedEvent.js></script>\n" +
@@ -6055,14 +6055,14 @@ public class I2PSnarkServlet extends BasicServlet {
         "<script src=/js/detectPageZoom.js></script>\n" +
         "<script src=/js/autologout.js></script>\n";
 
-    /** The html footer of the standalone page, up to its zoom script. */
+    /** <p>The html footer of the standalone page, up to its zoom script. */
     private static final String FOOTER_STANDALONE_PREFIX = "</div>\n";
 
-    /** Closes every page. */
+    /** <p>Closes every page. */
     private static final String FOOTER_END = "</body>\n</html>";
 
     /**
-     * The page footer for the current mode. The snark-alert resources are
+     * <p>The page footer for the current mode. The snark-alert resources are
      * served under the deploy context's resource path, so the footer cannot
      * be a constant with a hardcoded /i2psnark prefix.
      *
@@ -6081,29 +6081,29 @@ public class I2PSnarkServlet extends BasicServlet {
                 + FOOTER_END;
     }
 
-    /** Hidden iframe that receives form posts. */
+    /** <p>Hidden iframe that receives form posts. */
     private static final String IFRAME_FORM = "<iframe name=processForm id=processForm hidden></iframe>\n";
 
     /**
-     * Minimum visible rows before a torrent-list page renders in streamed
+     * <p>Minimum visible rows before a torrent-list page renders in streamed
      * mode. Torrent rows are heavy (badges, progress bars, ~1-2 KB each), so
      * this gate sits lower than the file-table gate.
      */
     private static final int STREAM_MIN_TORRENT_ROWS = 32;
 
     /**
-     * Minimum visible rows before a directory file table renders in streamed
+     * <p>Minimum visible rows before a directory file table renders in streamed
      * mode. File rows are lighter than torrent rows, so buffering stays
      * worthwhile up to a higher count; below the gate a single buffered write
      * keeps Content-Length on the directory page.
      */
     private static final int STREAM_MIN_FILE_ROWS = 64;
 
-    /** Rows rendered per chunk in streamed mode; bounds the staging buffer near tens of KB. */
+    /** <p>Rows rendered per chunk in streamed mode; bounds the staging buffer near tens of KB. */
     private static final int STREAM_DRAIN_EVERY = 16;
 
     /**
-     * Whether a torrent list rendering visibleRows entries uses streamed
+     * <p>Whether a torrent list rendering visibleRows entries uses streamed
      * output.
      *
      * @param visibleRows entries on the rendered page after filtering, non-negative
@@ -6114,7 +6114,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether a directory file table rendering visibleRows entries uses
+     * <p>Whether a directory file table rendering visibleRows entries uses
      * streamed output.
      *
      * @param visibleRows entries actually rendered after filtering, non-negative
@@ -6125,7 +6125,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Pushes staged markup to the response writer and empties the buffer,
+     * <p>Pushes staged markup to the response writer and empties the buffer,
      * forcing bytes toward the client so large pages render progressively.
      * Called only in streamed mode; buffered mode never drains.
      *
@@ -6143,7 +6143,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Modded heavily from the Jetty version in Resource.java,
+     * <p>Modded heavily from the Jetty version in Resource.java,
      * pass Resource as 1st param
      * All the xxxResource constructors are package local so we can't extend them.
      *
@@ -6364,7 +6364,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Dispatch a POST on the torrent directory page to its action, validating
+     * <p>Dispatch a POST on the torrent directory page to its action, validating
      * the anti-CSRF nonce first. Never renders; the caller responds with a
      * redirect (P-R-G). A missing nonce is ignored silently; an invalid nonce
      * or an unrecognized command adds a console message instead.
@@ -6389,14 +6389,14 @@ public class I2PSnarkServlet extends BasicServlet {
         }
     }
 
-    /** Command keys accepted by {@link #executeDirectoryPostAction}, in precedence order. */
+    /** <p>Command keys accepted by {@link #executeDirectoryPostAction}, in precedence order. */
     private static final String[] DIRECTORY_POST_ACTIONS = {
         "savepri", "addComment", "deleteComments", "setCommentsEnabled",
         "stop", "start", "recheck", "editTorrent"
     };
 
     /**
-     * Returns the first matching command key from a directory-page POST, in
+     * <p>Returns the first matching command key from a directory-page POST, in
      * the fixed precedence order of {@link #DIRECTORY_POST_ACTIONS}.
      * Static and side-effect-free for testability.
      *
@@ -6412,7 +6412,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Performs the side effects of a validated directory-page POST command.
+     * <p>Performs the side effects of a validated directory-page POST command.
      *
      * @param snark non-null target torrent
      * @param postParams the full POST parameter map, needed by form handlers
@@ -6434,7 +6434,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the doctype, HTML head (theme and font CSS, CSP'd theme script,
+     * <p>Renders the doctype, HTML head (theme and font CSS, CSP'd theme script,
      * favicon) and the navbar. All inputs come from servlet state so page
      * assembly stays allocation-light; only the directory display name and
      * this response's CSP nonce are passed in. Extracted from getListHTML.
@@ -6499,7 +6499,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Appends the embedded player for a completed single-media torrent, and
+     * <p>Appends the embedded player for a completed single-media torrent, and
      * nothing at all for a torrent that is not complete, has no storage, or
      * whose type the browser cannot play. The check lives here so the caller
      * decides only where the player goes: it renders above the file table for
@@ -6526,7 +6526,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the HTML5 audio/video player section for a complete single-media
+     * <p>Renders the HTML5 audio/video player section for a complete single-media
      * torrent. Static: no servlet state required beyond the parameters.
      * Extracted from getListHTML.
      *
@@ -6568,7 +6568,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether a filesystem entry is a legacy padding directory that should be
+     * <p>Whether a filesystem entry is a legacy padding directory that should be
      * hidden in top-level listings. Old versions created ".pad"/"_pad"
      * directories. Storage no longer does, but they may still exist on disk.
      * Extracted from getListHTML for testability.
@@ -6584,7 +6584,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Wraps a raw directory listing in Sorters.FileAndIndex entries carrying
+     * <p>Wraps a raw directory listing in Sorters.FileAndIndex entries carrying
      * the precomputed per-file remaining/preview arrays, optionally hiding
      * legacy padding directories. Pure wrapping; sorting is the caller's job.
      * Extracted from getListHTML for testability.
@@ -6603,7 +6603,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Wrap a file listing, resolving storage indexes from a precomputed map.
+     * <p>Wrap a file listing, resolving storage indexes from a precomputed map.
      *
      * @param ls the raw listing, non-null
      * @param storage may be null (magnet/dummy); arrays must then be null too
@@ -6622,7 +6622,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Wrap a file listing, also resolving each file's declared length so an
+     * <p>Wrap a file listing, also resolving each file's declared length so an
      * unfinished file shows the size it is downloading to rather than the
      * bytes written so far.
      *
@@ -6649,7 +6649,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Next value of the name/file-type sort cycle used by the Directory
+     * <p>Next value of the name/file-type sort cycle used by the Directory
      * column header: unset/0/1 sorts name descending ("-1"), which offers the
      * type sort ("12"), whose reverse ("-12") restarts unsorted ("").
      * Must stay consistent with {@link #isTypeSortNext(String)}.
@@ -6667,7 +6667,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the Directory column's next sort target is the file type,
+     * <p>Whether the Directory column's next sort target is the file type,
      * i.e. the current key sits in the name half ("-1"/"12") of the cycle.
      * Drives only the link tooltip; must stay consistent with
      * {@link #nextNameTypeSort(String)}.
@@ -6681,7 +6681,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Appends an icon-only column-header link that toggles to nextSort on
+     * <p>Appends an icon-only column-header link that toggles to nextSort on
      * click. Shared by all sortable columns of the file table; dedupes four
      * identical link/icon sequences in getListHTML.
      *
@@ -6704,7 +6704,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the sortable column headers of the files table: Directory/
+     * <p>Renders the sortable column headers of the files table: Directory/
      * Name-type, Size, Download Status (only when priorities are shown) and
      * Download Priority (same condition). Non-sortable state falls back to
      * bare icons with descriptive tooltips. Extracted from getListHTML.
@@ -6766,7 +6766,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the dirNav row below the column headers: the parent-directory
+     * <p>Renders the dirNav row below the column headers: the parent-directory
      * link (subdirectories only) and the audio-playlist button when complete
      * audio exists at or below this point. The row itself is emitted only when
      * at least one of the two applies. The gate lives in getListHTML.
@@ -6810,7 +6810,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the collapsible comments/ratings section (opener div, toggle,
+     * <p>Renders the collapsible comments/ratings section (opener div, toggle,
      * tab label, body, close) when ratings or comments are enabled globally;
      * renders nothing otherwise. Shared by both return paths of getListHTML.
      * Previously the main path emitted stray markup outside the section and
@@ -6838,59 +6838,59 @@ public class I2PSnarkServlet extends BasicServlet {
         buf.append("</div>\n");
     }
 
-    /** Known postman tracker base64 announce, both old and new. */
+    /** <p>Known postman tracker base64 announce, both old and new. */
     private static final String POSTMAN_B64 =
             "lnQ6yoBTxQuQU8EQ1FlF395ITIQF-HGJxUeFvzETLFnoczNjQvKDbtSB7aHhn853zjVXrJBgwlB9sO57KakBDaJ50lUZgVPhjlI19TgJ-CxyHhHSCeKx5JzURdEW-ucdONMynr-b2zwhsx8VQCJwCEkARvt21YkOyQDaB9IdV8aTAmP~PUJQxRwceaTMn96FcVenwdXqleE16fI8CVFOV18jbJKrhTOYpTtcZKV4l1wNYBDwKgwPx5c0kcrRzFyw5~bjuAKO~GJ5dR7BQsL7AwBoQUS4k1lwoYrG1kOIBeDD3XF8BWb6K3GOOoyjc1umYKpur3G~FxBuqtHAsDRICkEbKUqJ9mPYQlTSujhNxiRIW-oLwMtvayCFci99oX8MvazPS7~97x0Gsm-onEK1Td9nBdmq30OqDxpRtXBimbzkLbR1IKObbg9HvrKs3L-kSyGwTUmHG9rSQSoZEvFMA-S0EXO~o4g21q1oikmxPMhkeVwQ22VHB0-LZJfmLr4SAAAA";
-    /** Base64 destination of the Postman tracker's new address. */
+    /** <p>Base64 destination of the Postman tracker's new address. */
     private static final String POSTMAN_B64_NEW =
             "lnQ6yoBTxQuQU8EQ1FlF395ITIQF-HGJxUeFvzETLFnoczNjQvKDbtSB7aHhn853zjVXrJBgwlB9sO57KakBDaJ50lUZgVPhjlI19TgJ-CxyHhHSCeKx5JzURdEW-ucdONMynr-b2zwhsx8VQCJwCEkARvt21YkOyQDaB9IdV8aTAmP~PUJQxRwceaTMn96FcVenwdXqleE16fI8CVFOV18jbJKrhTOYpTtcZKV4l1wNYBDwKgwPx5c0kcrRzFyw5~bjuAKO~GJ5dR7BQsL7AwBoQUS4k1lwoYrG1kOIBeDD3XF8BWb6K3GOOoyjc1umYKpur3G~FxBuqtHAsDRICrsRuil8qK~whOvj8uNTv~ohZnTZHxTLgi~sDyo98BwJ-4Y4NMSuF4GLzcgLypcR1D1WY2tDqMKRYFVyLE~MTPVjRRgXfcKolykQ666~Go~A~~CNV4qc~zlO6F4bsUhVZDU7WJ7mxCAwqaMiJsL-NgIkb~SMHNxIzaE~oy0agHJMBQAEAAcAAA==";
-    /** Known tracker base32 announces. */
+    /** <p>Known tracker base32 announces. */
     private static final String BT_B32 = "ev5dpxvcmshi6mil7gaon3b2wbplwylzraxs4wtz7dd5lzdsc2dq.b32.i2p";
-    /** Base32 address of the Chudo tracker. */
+    /** <p>Base32 address of the Chudo tracker. */
     private static final String CHUDO_B32 = "swhb5i7wcjcohmus3gbt3w6du6pmvl3isdvxvepuhdxxkfbzao6q.b32.i2p";
-    /** Base32 address of the Cryptopolis tracker. */
+    /** <p>Base32 address of the Cryptopolis tracker. */
     private static final String CRYPT_B32 = "ri5a27ioqd4vkik72fawbcryglkmwyy4726uu5j3eg6zqh2jswfq.b32.i2p";
-    /** Base32 address of the Freedom tracker. */
+    /** <p>Base32 address of the Freedom tracker. */
     private static final String FREEDOM_B32 = "nfrjvknwcw47itotkzmk6mdlxmxfxsxhbhlr5ozhlsuavcogv4hq.b32.i2p";
-    /** Base32 address of the ICU812 tracker. */
+    /** <p>Base32 address of the ICU812 tracker. */
     private static final String ICU812_B32 = "h77hk3pr622mx5c6qmybvbtrdo5la7pxo6my4kzr47x2mlpnvm2a.b32.i2p";
-    /** Base32 address of the Lodikon tracker. */
+    /** <p>Base32 address of the Lodikon tracker. */
     private static final String LODIKON_B32 = "q2a7tqlyddbyhxhtuia4bmtqpohpp266wsnrkm6cgoahdqrjo3ra.b32.i2p";
-    /** Base32 address of the Lyoko tracker. */
+    /** <p>Base32 address of the Lyoko tracker. */
     private static final String LYOKO_B32 = "afuuortfaqejkesne272krqvmafn65mhls6nvcwv3t7l2ic2p4kq.b32.i2p";
-    /** Base32 address of the Odift tracker. */
+    /** <p>Base32 address of the Odift tracker. */
     private static final String ODIFT_B32 = "bikpeyxci4zuyy36eau5ycw665dplun4yxamn7vmsastejdqtfoq.b32.i2p";
-    /** Base32 address of the Omirack tracker. */
+    /** <p>Base32 address of the Omirack tracker. */
     private static final String OMITRACK_B32 = "a5ruhsktpdhfk5w46i6yf6oqovgdlyzty7ku6t5yrrpf4qedznjq.b32.i2p";
-    /** Base32 address of the OnionTracker tracker. */
+    /** <p>Base32 address of the OnionTracker tracker. */
     private static final String OTDG_B32 = "w7tpbzncbcocrqtwwm3nezhnnsw4ozadvi2hmvzdhrqzfxfum7wa.b32.i2p";
-    /** Base32 address of the Postman tracker's new address. */
+    /** <p>Base32 address of the Postman tracker's new address. */
     private static final String POSTMAN_B32_NEW = "6a4kxkg5wp33p25qqhgwl6sj4yh4xuf5b3p3qldwgclebchm3eea.b32.i2p";
-    /** Base32 address of the R4SAS tracker. */
+    /** <p>Base32 address of the R4SAS tracker. */
     private static final String R4SAS_B32 = "punzipidirfqspstvzpj6gb4tkuykqp6quurj6e23bgxcxhdoe7q.b32.i2p";
-    /** Base32 address of the Skank tracker. */
+    /** <p>Base32 address of the Skank tracker. */
     private static final String SKANK_B32 = "by7luzwhx733fhc5ug2o75dcaunblq2ztlshzd7qvptaoa73nqua.b32.i2p";
-    /** Base32 address of the SIMP tracker. */
+    /** <p>Base32 address of the SIMP tracker. */
     private static final String SIMP_B32 = "wc4sciqgkceddn6twerzkfod6p2npm733p7z3zwsjfzhc4yulita.b32.i2p";
-    /** Base32 address of The Bland tracker. */
+    /** <p>Base32 address of The Bland tracker. */
     private static final String THEBLAND_B32 = "s5ikrdyjwbcgxmqetxb3nyheizftms7euacuub2hic7defkh3xhq.b32.i2p";
-    /** Base32 address of the Sigma tracker. */
+    /** <p>Base32 address of the Sigma tracker. */
     private static final String SIGMA_B32 = "qimlze77z7w32lx2ntnwkuqslrzlsqy7774v3urueuarafyqik5a.b32.i2p";
-    /** Base32 address of the Actix tracker. */
+    /** <p>Base32 address of the Actix tracker. */
     private static final String ACTIX_B32 = "cbrjdqygiogbtn4w5ngducnc3l3ipkt7e2muisfnuea4zek4bmhq.b32.i2p";
-    /** Base32 address of the FattyDove tracker. */
+    /** <p>Base32 address of the FattyDove tracker. */
     private static final String FATTYDOVE_B32 = "svece3bxv4vqlt2zuut5ww4ztkwunfcnab55pmnjjb6zfei3noha.b32.i2p";
-    /** Base32 address of the LocalCache tracker. */
+    /** <p>Base32 address of the LocalCache tracker. */
     private static final String LOCALCACHE_B32 = "trackfmu3by6nhkibnw5exyhibjrvxl6k3e4y54wmjy4bvqgs3ha.b32.i2p";
-    /** Base32 address of the Observations tracker. */
+    /** <p>Base32 address of the Observations tracker. */
     private static final String OBSERVATIONS_B32 = "7o3d4x4jpk3pvmmposhfqhc44zsy2dbtayfapuic3nuhh3r4grqq.b32.i2p";
-    /** Base32 address of the Public tracker. */
+    /** <p>Base32 address of the Public tracker. */
     private static final String PUBLIC_B32 = "vej4thpwphy6vit6v6abirqyvhporm7whrbyk74vvjhppfmd3plq.b32.i2p";
-    /** Base32 address of the YetAnother tracker. */
+    /** <p>Base32 address of the YetAnother tracker. */
     private static final String YETANOTHER_B32 = "ybi4axxg4bduwsenutmsynz2plfdb4jzr2vhapvprvzcxskx2foa.b32.i2p";
 
     /**
-     * Known tracker announce keys (base64 postman blobs and base32 hostnames)
+     * <p>Known tracker announce keys (base64 postman blobs and base32 hostnames)
      * mapped to their display names. Package-visible for testing.
      * Matched literally - entries are plain strings, not regexes.
      */
@@ -6922,17 +6922,11 @@ public class I2PSnarkServlet extends BasicServlet {
     };
 
     /**
-     * Rewrite known tracker b64 and b32 announces to their domain names for
-     * display. Literal matching only; no per-call regex compilation, and
-     * unmatched announces pass through allocation-free.
-     *
-     * @param announce the raw announce URL, non-null
-     * @return the rewritten URL
-     */
-    /**
-     * The announce URL as the UI shows it: html stripped, and a base-32 or
+     * <p>The announce URL as the UI shows it: html stripped, and a base-32 or
      * base-64 address of a tracker we know replaced by its readable hostname,
-     * so the page says "postman" and not a 52-character address.
+     * so the page says "postman" and not a 52-character address. Matching is
+     * literal, with no per-call regex compilation, so an unmatched announce
+     * passes through allocation-free.
      *
      * @param announce the tracker announce URL, may be null
      * @return the display form, null for a null URL
@@ -6947,7 +6941,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Appends detailed torrent information as HTML to the provided StringBuilder buffer.
+     * <p>Appends detailed torrent information as HTML to the provided StringBuilder buffer.
      * <p>
      * This includes torrent metadata such as torrent name, size, pieces, trackers,
      * web seeds, completion status, download speed, share ratio, and control buttons.
@@ -7254,7 +7248,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Appends the HTML markup for the file download priority options in torrent file listings.
+     * <p>Appends the HTML markup for the file download priority options in torrent file listings.
      *
      * This includes radio buttons for selecting high, normal, or skip priority,
      * conditioned on whether priority display is enabled, the file is not complete,
@@ -7299,7 +7293,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Builds an HTML progress bar with optional percentage text and a tooltip showing
+     * <p>Builds an HTML progress bar with optional percentage text and a tooltip showing
      * the remaining size and completion percentage.
      *
      * @param total total size in bytes
@@ -7348,7 +7342,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Extracts the torrent name and path-in-torrent from the given title.
+     * <p>Extracts the torrent name and path-in-torrent from the given title.
      *
      * @param title The full path/title string.
      * @return An array where index 0 is tName and index 1 is pathInTorrent.
@@ -7368,7 +7362,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether a torrent downloads a single file rather than a directory tree.
+     * <p>Whether a torrent downloads a single file rather than a directory tree.
      * {@link MetaInfo#getFiles()} is null exactly for the single-file form, so
      * this answers from the metainfo and not the filesystem: a download that
      * has not written anything yet has no file to test, and a missing path is
@@ -7383,7 +7377,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether a request's file listing is the one file of a single-file
+     * <p>Whether a request's file listing is the one file of a single-file
      * torrent. A directory listing that was already found wins, so a download
      * staged in the temp directory keeps listing the staged tree the caller
      * already produced; the single-file form is reached only when there is
@@ -7402,7 +7396,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The URL prefix a single-file torrent's row links under. The servlet
+     * <p>The URL prefix a single-file torrent's row links under. The servlet
      * serves that file at the torrent's own URL, so the listing's base ends
      * with the file name and a slash, and appending the name to the base asks
      * for it twice and 404s. Dropping the name leaves the directory the file
@@ -7419,7 +7413,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Basic checks only, not as comprehensive as what TrackerClient does.
+     * <p>Basic checks only, not as comprehensive as what TrackerClient does.
      * Just to hide non-i2p trackers from the details page.
      * @param url the tracker URL to classify
      * @param udpEnabled whether i2p udp trackers count as acceptable
@@ -7439,7 +7433,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Deprecated, use the two-argument variant for testability.
+     * <p>Deprecated, use the two-argument variant for testability.
      *
      * @param url the announce URL to check, may be null
      * @return true if the URL is an http or udp tracker on a .i2p host
@@ -7451,7 +7445,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the MIME type is audio.
+     * <p>Whether the MIME type is audio.
      *
      * @param mime non-null
      * @return true for browser-playable audio, excluding playlists
@@ -7465,7 +7459,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the MIME type is video.
+     * <p>Whether the MIME type is video.
      *
      * @param mime non-null
      * @return true for browser-playable video, excluding the excluded types
@@ -7477,7 +7471,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the file list offers a download to the browser as text, so a
+     * <p>Whether the file list offers a download to the browser as text, so a
      * click shows it instead of saving it. The MIME type the console detects
      * decides it, or one of the plain-text extensions the detector does not
      * know on its own.
@@ -7503,7 +7497,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * List the files in a directory and wrap each in a FileAndIndex with the given remaining
+     * <p>List the files in a directory and wrap each in a FileAndIndex with the given remaining
      * array.
      *
      * @param dir the directory to list
@@ -7526,7 +7520,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * First entry of names at or under prefix whose remaining byte count is
+     * <p>First entry of names at or under prefix whose remaining byte count is
      * zero and whose name satisfies match, or null. names must be
      * index-aligned with remaining ({@link org.klomp.snark.Storage#getFileNames} paired with
      * {@link org.klomp.snark.Storage#remaining2}). Prefix is '' at the torrent root or a directory
@@ -7550,7 +7544,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether any complete audio file exists at or below the browsed
+     * <p>Whether any complete audio file exists at or below the browsed
      * directory. Answered from Storage metadata instead of recursively
      * listing directories on every page view.
      *
@@ -7569,7 +7563,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The audio files in the resource list as an m3u playlist.
+     * <p>The audio files in the resource list as an m3u playlist.
      * https://en.wikipedia.org/wiki/M3U
      *
      * @param reqURL the encoded request URL for the browsed directory, with
@@ -7619,7 +7613,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Append playlist entries in m3u format to buf.
+     * <p>Append playlist entries in m3u format to buf.
      * Recursive.
      *
      * @param buf StringBuilder the m3u lines are appended to
@@ -7654,27 +7648,27 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Immutable parameters for rendering the comments/ratings section.
+     * <p>Immutable parameters for rendering the comments/ratings section.
      * Package-visible for testing.
      *
      * @since 0.9.71+
      */
     static class CommentsContext {
-        /** The torrent whose comments are being rendered. */
+        /** <p>The torrent whose comments are being rendered. */
         final Snark snark;
-        /** Ratings are enabled globally. */
+        /** <p>Ratings are enabled globally. */
         final boolean er;
-        /** Comments are enabled globally. */
+        /** <p>Comments are enabled globally. */
         final boolean ec;
-        /** Comments are enabled for this torrent. */
+        /** <p>Comments are enabled for this torrent. */
         final boolean esc;
-        /** Name to attribute new comments to, may be empty. */
+        /** <p>Name to attribute new comments to, may be empty. */
         final String authorName;
-        /** Comments are on for this torrent and an author name is set. */
+        /** <p>Comments are on for this torrent and an author name is set. */
         final boolean canRate;
 
         /**
-         * Captures the comment and rating settings in force for one torrent.
+         * <p>Captures the comment and rating settings in force for one torrent.
          *
          * @param snark the torrent whose comments are being rendered
          * @param er ratings are enabled globally
@@ -7695,24 +7689,24 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Snapshot read atomically from a torrent's comment set: the user's own
+     * <p>Snapshot read atomically from a torrent's comment set: the user's own
      * rating, community rating count and average, and an iterator over the
      * existing comments when any exist. Package-visible for testing.
      *
      * @since 0.9.71+
      */
     static class CommentsHeaderResult {
-        /** The user's own rating, 0 when unrated or ratings are disabled. */
+        /** <p>The user's own rating, 0 when unrated or ratings are disabled. */
         final int myRating;
-        /** Number of ratings cast by the community, 0 when ratings are disabled. */
+        /** <p>Number of ratings cast by the community, 0 when ratings are disabled. */
         final int ratingCount;
-        /** Community average rating, 0d when there are no ratings. */
+        /** <p>Community average rating, 0d when there are no ratings. */
         final double averageRating;
-        /** Iterator over the existing comments, null when none are saved. */
+        /** <p>Iterator over the existing comments, null when none are saved. */
         final Iterator<Comment> iter;
 
         /**
-         * Single-value result for the no-comment-set case.
+         * <p>Single-value result for the no-comment-set case.
          *
          * @param myRating the user's own rating (0 when none)
          */
@@ -7721,7 +7715,7 @@ public class I2PSnarkServlet extends BasicServlet {
         }
 
         /**
-         * Records the rating snapshot read from a torrent's comment set.
+         * <p>Records the rating snapshot read from a torrent's comment set.
          *
          * @param myRating the user's own rating, 0 when unrated or ratings are disabled
          * @param ratingCount number of ratings cast by the community
@@ -7738,7 +7732,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Display the ratings and comments section.
+     * <p>Display the ratings and comments section.
      *
      * @param snark the torrent whose ratings and comments are rendered
      * @param er ratings enabled globally
@@ -7855,7 +7849,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders the commentInfo table header: section title plus the
+     * <p>Renders the commentInfo table header: section title plus the
      * author-name span (the configured name, or a "configure" hint when
      * comments are on for the torrent but no author name is set).
      * Extracted from displayComments.
@@ -7885,7 +7879,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Reads the user's rating, community rating statistics, and the comment
+     * <p>Reads the user's rating, community rating statistics, and the comment
      * iterator from a torrent's comment set within a single lock scope, so
      * markup rendering happens outside synchronized blocks.
      * Extracted from displayComments.
@@ -7915,7 +7909,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Sort query string for torrent file-list links, where the value is a
+     * <p>Sort query string for torrent file-list links, where the value is a
      * servlet-generated numeric sort key. Distinct from the request-based
      * getQueryString() builders: no request context, and the value is
      * HTML-stripped unconditionally rather than validated per parameter name.
@@ -7930,7 +7924,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Pick an icon; try to catch the common types in an i2p environment.
+     * <p>Pick an icon; try to catch the common types in an i2p environment.
      *
      * @param item the file or directory to choose an icon for
      * @return file name not including ".png"
@@ -7942,7 +7936,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Icon name registered for a lower-cased path's file extension.
+     * <p>Icon name registered for a lower-cased path's file extension.
      *
      * <p>A single map lookup replaces a scan of every registered suffix. The two
      * forms agree because no key in {@code IconMaps.SUFFIX_ICON_MAP} is a suffix
@@ -7961,7 +7955,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Returns the icon name representing the file type or mime type of the given file path.
+     * <p>Returns the icon name representing the file type or mime type of the given file path.
      * Determines custom icons for certain special cases like i2p install executables.
      *
      * @param path the file path or file name to analyze
@@ -8004,17 +7998,17 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Holds immutable mappings from MIME types and file suffixes to icon names.
+     * <p>Holds immutable mappings from MIME types and file suffixes to icon names.
      *
      * <p>{@link #SUFFIX_ICON_MAP} is only safe to look up by suffix because no
      * key is a suffix of another - see {@link #suffixIcon}.
      */
     private static class IconMaps {
-        /** Holds the icon state for the torrent page. */
+        /** <p>Holds the icon state for the torrent page. */
         private IconMaps() {}
-        /** Icon file name for each MIME type. */
+        /** <p>Icon file name for each MIME type. */
         static final Map<String, String> MIME_ICON_MAP;
-        /** Icon file name for each file suffix. */
+        /** <p>Icon file name for each file suffix. */
         static final Map<String, String> SUFFIX_ICON_MAP;
 
         static {
@@ -8089,7 +8083,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Appends a {@code <img>} tag for an icon to the given StringBuilder.
+     * <p>Appends a {@code <img>} tag for an icon to the given StringBuilder.
      *
      * @param buf the StringBuilder to append to (must not be null)
      * @param name the icon name without file extension (e.g., "magnet", "folder")
@@ -8110,7 +8104,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Overloaded method that defaults addDimensions to false.
+     * <p>Overloaded method that defaults addDimensions to false.
      *
      * @param buf the StringBuilder to append to (must not be null)
      * @param name the icon name without file extension (e.g., "magnet", "folder")
@@ -8125,7 +8119,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Icon file (svg) in the .war. Always 16x16.
+     * <p>Icon file (svg) in the .war. Always 16x16.
      * Wrapped in a tooltip span.
      *
      * @param icon name without the ".svg"
@@ -8143,7 +8137,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Save file priority changes for a torrent.
+     * <p>Save file priority changes for a torrent.
      *
      * @param snark torrent the change applies to
      * @param postParams the form params
@@ -8171,7 +8165,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Save comment changes for a torrent.
+     * <p>Save comment changes for a torrent.
      *
      * @param snark torrent the change applies to
      * @param postParams the form params
@@ -8189,7 +8183,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Delete comments for a torrent.
+     * <p>Delete comments for a torrent.
      *
      * @param snark torrent the change applies to
      * @param postParams the form params
@@ -8212,7 +8206,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Save comment enabled setting for a torrent.
+     * <p>Save comment enabled setting for a torrent.
      *
      * @param snark torrent the change applies to
      * @param postParams the form params
@@ -8223,7 +8217,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Display the edit-torrent section.
+     * <p>Display the edit-torrent section.
      *
      * @param snark non-null
      * @param base the base path
@@ -8337,7 +8331,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Save edits from the torrent edit form.
+     * <p>Save edits from the torrent edit form.
      *
      * @param snark the stopped torrent being edited
      * @param postParams the edit form parameters, parsed by parseEditParams
@@ -8382,30 +8376,30 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Immutable context for rendering a single file row in the torrent file browser.
+     * <p>Immutable context for rendering a single file row in the torrent file browser.
      * Package-visible for testing.
      *
      * @since 0.9.71+
      */
     static class FileRowContext {
-        /** Decoded base URL of the directory being listed. */
+        /** <p>Decoded base URL of the directory being listed. */
         final String decodedBase;
         /**
-         * Decoded URL prefix the rows link under. The directory being listed,
+         * <p>Decoded URL prefix the rows link under. The directory being listed,
          * except at a single-file torrent's root: there the listed entry is
          * the torrent's own file, which the servlet serves at the torrent URL,
          * so appending the name to that URL asks for it twice and 404s.
          */
         final String linkBase;
-        /** The torrent's storage, null for magnet links. */
+        /** <p>The torrent's storage, null for magnet links. */
         final Storage storage;
-        /** Priority controls are shown for this directory. */
+        /** <p>Priority controls are shown for this directory. */
         final boolean showPriority;
-        /** Listing is at the torrent root, so no parent link is rendered. */
+        /** <p>Listing is at the torrent root, so no parent link is rendered. */
         final boolean isTopLevel;
 
         /**
-         * Captures the torrent state needed to render one file row.
+         * <p>Captures the torrent state needed to render one file row.
          *
          * @param decodedBase decoded base URL of the directory being listed
          * @param storage the torrent's storage, null for magnet links
@@ -8417,7 +8411,7 @@ public class I2PSnarkServlet extends BasicServlet {
         }
 
         /**
-         * Captures the torrent state needed to render one file row, with the
+         * <p>Captures the torrent state needed to render one file row, with the
          * rows linking under a prefix other than the directory being listed.
          *
          * @param decodedBase decoded base URL of the directory being listed
@@ -8439,42 +8433,42 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Mutable counters for file row rendering.
+     * <p>Mutable counters for file row rendering.
      * Package-visible for testing.
      *
      * @since 0.9.71+
      */
     static class FileRowCounters {
-        /** Complete video files seen, for the video preview script. */
+        /** <p>Complete video files seen, for the video preview script. */
         int videoCount = 0;
-        /** Thumbnailed images seen, for the image dimension script. */
+        /** <p>Thumbnailed images seen, for the image dimension script. */
         int imgCount = 0;
-        /** Text files seen, for the text viewer script. */
+        /** <p>Text files seen, for the text viewer script. */
         int txtCount = 0;
-        /** Any row offered a priority control, so the save button is rendered. */
+        /** <p>Any row offered a priority control, so the save button is rendered. */
         boolean showSaveButton = false;
 
-        /** Starts every counter at zero and the save button hidden. */
+        /** <p>Starts every counter at zero and the save button hidden. */
         FileRowCounters() {}
     }
 
     /**
-     * Parsed edit form parameters. Package-visible for testing.
+     * <p>Parsed edit form parameters. Package-visible for testing.
      */
     static class EditParams {
-        /** Hash codes of tracker URLs to add. */
+        /** <p>Hash codes of tracker URLs to add. */
         final List<Integer> toAdd;
-        /** Hash codes of tracker URLs to remove. */
+        /** <p>Hash codes of tracker URLs to remove. */
         final List<Integer> toDel;
-        /** Hash code of the announce URL to promote to primary, null if unchanged. */
+        /** <p>Hash code of the announce URL to promote to primary, null if unchanged. */
         final Integer primary;
-        /** Replacement torrent comment, empty if unchanged. */
+        /** <p>Replacement torrent comment, empty if unchanged. */
         final String newComment;
-        /** Replacement createdBy value, empty if unchanged. */
+        /** <p>Replacement createdBy value, empty if unchanged. */
         final String newCreatedBy;
 
         /**
-         * Captures the tracker and metadata changes submitted on the edit form.
+         * <p>Captures the tracker and metadata changes submitted on the edit form.
          *
          * @param toAdd hash codes of tracker URLs to add
          * @param toDel hash codes of tracker URLs to remove
@@ -8492,16 +8486,16 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Result of building the new announce list. Package-visible for testing.
+     * <p>Result of building the new announce list. Package-visible for testing.
      */
     static class AnnounceListResult {
-        /** The rebuilt announce tiers, null when no i2p trackers remain. */
+        /** <p>The rebuilt announce tiers, null when no i2p trackers remain. */
         final List<List<String>> newAnnList;
-        /** The announce URL marked primary, null if there is none. */
+        /** <p>The announce URL marked primary, null if there is none. */
         String thePrimary;
 
         /**
-         * Records the rebuilt announce tiers and the surviving primary.
+         * <p>Records the rebuilt announce tiers and the surviving primary.
          *
          * @param newAnnList the rebuilt announce tiers, null when no i2p trackers remain
          * @param thePrimary the announce URL marked primary, null if there is none
@@ -8513,7 +8507,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Parses the edit form POST parameters into an {@link EditParams} object.
+     * <p>Parses the edit form POST parameters into an {@link EditParams} object.
      * Recognized keys: "addTracker-{id}", "removeTracker-{id}", "primary",
      * "nofilter_newTorrentComment", "nofilter_newTorrentCreatedBy".
      *
@@ -8551,7 +8545,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Warn icon for missing/unrecognized files.
+     * <p>Warn icon for missing/unrecognized files.
      *
      * @param alt the img alt text
      * @param tooltip the hover title text
@@ -8564,7 +8558,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Tick icon for complete files.
+     * <p>Tick icon for complete files.
      *
      * @return the complete img element markup, localized alt and title
      */
@@ -8575,7 +8569,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Priority indicator icon (block/skip, clock/normal, red clock/high).
+     * <p>Priority indicator icon (block/skip, clock/normal, red clock/high).
      *
      * @param priority the file priority: negative is skipped, 0 is normal,
      *                 positive is high priority
@@ -8592,7 +8586,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * The byte count a file row shows as its size and uses as its progress
+     * <p>The byte count a file row shows as its size and uses as its progress
      * total: the length the torrent declares for the file when storage knows
      * one, otherwise the size on disk.
      * <p>The declared length is what {@link org.klomp.snark.Storage#remaining2}
@@ -8615,7 +8609,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether a file row is rendered as finished: nothing is left to download,
+     * <p>Whether a file row is rendered as finished: nothing is left to download,
      * or there is no positive total to show progress against.
      *
      * @param remaining bytes still needed, non-negative
@@ -8628,7 +8622,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Renders a single file row for the torrent file browser table.
+     * <p>Renders a single file row for the torrent file browser table.
      * Extracted from getListHTML for testability and UI responsiveness.
      *
      * @param buf the StringBuilder to append HTML to
@@ -8769,7 +8763,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Determines whether the edit parameters represent any actual change to
+     * <p>Determines whether the edit parameters represent any actual change to
      * the torrent's metadata. Avoids a save cycle when the form is submitted
      * without modifications.
      *
@@ -8792,7 +8786,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Builds the new announce list and primary tracker from the current
+     * <p>Builds the new announce list and primary tracker from the current
      * MetaInfo and edit parameters.
      *
      * @param meta current torrent MetaInfo
@@ -8853,7 +8847,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether the user agent cannot handle collapsible panels.
+     * <p>Whether the user agent cannot handle collapsible panels.
      *
      * @param req request whose user-agent header is inspected
      * @return true if panels should not be collapsed
@@ -8869,7 +8863,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether "a" equals "b", or "a" is a directory and a parent of
+     * <p>Whether "a" equals "b", or "a" is a directory and a parent of
      * file or directory "b", canonically speaking.
      *
      * @param a the parent directory candidate
@@ -8895,7 +8889,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Reject a torrent whose data directory lies inside another torrent's data
+     * <p>Reject a torrent whose data directory lies inside another torrent's data
      * directory, or (when checkContained) would contain another torrent's data
      * directory. Adds a message explaining the rejection.
      *
@@ -8924,7 +8918,7 @@ public class I2PSnarkServlet extends BasicServlet {
     }
 
     /**
-     * Whether we are running in standalone mode.
+     * <p>Whether we are running in standalone mode.
      *
      * @return true if there is no router context to connect through
      * @since 0.9.54+

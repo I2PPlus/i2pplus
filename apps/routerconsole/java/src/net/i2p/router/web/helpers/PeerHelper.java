@@ -33,46 +33,46 @@ import net.i2p.util.AddressType;
 import net.i2p.util.Addresses;
 
 /**
- * Helper for peer connections page rendering and form processing.
+ * <p>Helper for peer connections page rendering and form processing.
  * @since 0.9.33
  */
 public class PeerHelper extends HelperBase {
-    /** Flags selecting the peer list sort order. */
+    /** <p>Flags selecting the peer list sort order. */
     private int _sortFlags;
-    /** Base URL for the peer list page. */
+    /** <p>Base URL for the peer list page. */
     private String _urlBase;
-    /** Transport name being displayed. */
+    /** <p>Transport name being displayed. */
     private String _transport;
-    /** Emit a data-key (peer hash) per row for worker-side row diffing; fragment renders only, so full pages stay byte-for-byte identical. */
+    /** <p>Emit a data-key (peer hash) per row for worker-side row diffing; fragment renders only, so full pages stay byte-for-byte identical. */
     private boolean _fragmentKeys;
-    /** Length of the truncated base64 hash used as a per-row data-key in fragment mode. */
+    /** <p>Length of the truncated base64 hash used as a per-row data-key in fragment mode. */
     private static final int KEY_LEN = 16;
 
-    /** Column titles of the peer list. */
+    /** <p>Column titles of the peer list. */
     private static final String[] titles = {
                                             _x("Summary"),
                                              "NTCP",
                                              "SSU"
                                            };
 
-    /** Column link targets of the peer list. */
+    /** <p>Column link targets of the peer list. */
     private static final String[] links = {
                                              "",
                                              "?transport=ntcp",
                                              "?transport=ssu"
                                            };
 
-    /** Separator used in the peer list. */
+    /** <p>Separator used in the peer list. */
     private static final String THINSP = " / ";
 
     /**
-     * Default constructor for the console peer summary helper.
+     * <p>Default constructor for the console peer summary helper.
      */
     public PeerHelper() {
     // TODO
     }
     /**
-     * Parses the decimal sort order, falling back to 0 when absent or invalid.
+     * <p>Parses the decimal sort order, falling back to 0 when absent or invalid.
      * @param flags the decimal sort order requested by the console page; null or unparseable text falls back to 0, the default ordering
      */
     public void setSort(String flags) {
@@ -83,13 +83,13 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Stores the console URL prefix that rendered peer links are built from.
+     * <p>Stores the console URL prefix that rendered peer links are built from.
      * @param base the console URL prefix that the rendered links are built from, ending in a path separator
      */
     public void setUrlBase(String base) {_urlBase = base;}
 
     /**
-     * Restrict the peer listing to one transport, as chosen by the console's
+     * <p>Restrict the peer listing to one transport, as chosen by the console's
      * transport selector.
      *
      * @param t the transport name to list peers for, as passed in the query string, or null for all transports
@@ -98,7 +98,7 @@ public class PeerHelper extends HelperBase {
     public void setTransport(String t) {_transport = t;}
 
     /**
-     * Render the peer summary table into the page being built. The peer page is
+     * <p>Render the peer summary table into the page being built. The peer page is
      * written straight to the response, so there is no value to hand back.
      *
      * @return the empty string, as the page is written straight to the response
@@ -110,7 +110,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Render the whole peer page: nav bar, rings and transport summary, or the
+     * <p>Render the whole peer page: nav bar, rings and transport summary, or the
      * single transport table when a transport is selected. Blocking, and slow
      * with many peers.
      *
@@ -173,7 +173,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Return the currently selected tab index.
+     * <p>Return the currently selected tab index.
      *
      * @return the tab index matching the current transport
      * @since 0.9.38
@@ -186,7 +186,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Get the 1-minute average of a RateStat, or 0 if unavailable.
+     * <p>Get the 1-minute average of a RateStat, or 0 if unavailable.
      * @param name the rate stat's full dotted name, e.g. {@code router.activePeers}
      * @return the average value recorded in the last minute, 0 if the stat or
      *         its 1-minute rate is not registered
@@ -201,7 +201,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Get the 1-minute event count of a RateStat, preferring the current partial
+     * <p>Get the 1-minute event count of a RateStat, preferring the current partial
      * window. For count-type stats whose event value carries no information
      * (e.g. {@code peer.testTimeout} always records 1), this is the meaningful signal -
      * the average would read a constant 1.0.
@@ -220,7 +220,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Render peer-landscape ring dashboard above the transport summary table.
+     * <p>Render peer-landscape ring dashboard above the transport summary table.
      * Ten rings: Active, Fast, HighCap, Reliable, Floodfill, Known,
      * Profiles, Unreachable, Banned, Test Fail.
      * @param out where the ring dashboard markup is written
@@ -329,7 +329,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Render the peer connectivity summary section.
+     * <p>Render the peer connectivity summary section.
      *
      * @param out where the transport summary table is written
      * @throws IOException if the summary table cannot be written to the page
@@ -442,7 +442,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Sums peer counts and bandwidth for one transport.
+     * <p>Sums peer counts and bandwidth for one transport.
      *
      * @param transport the transport to measure
      * @param peerCounts out: peers per bandwidth tier
@@ -508,7 +508,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode.
+     * <p>Render a single named element for the contentonly fragment mode.
      * Renders nothing for ids the current transport view does not own.
      * <p>
      * The ring grid is the exception: it is rendered only on the summary view,
@@ -541,7 +541,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Render a named NTCP element in fragment mode: the count heading,
+     * <p>Render a named NTCP element in fragment mode: the count heading,
      * the tbody with data-key rows, or the totals tfoot.
      *
      * @param nt the NTCP transport whose peers are re-rendered
@@ -599,7 +599,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Render a named SSU element in fragment mode: the count heading,
+     * <p>Render a named SSU element in fragment mode: the count heading,
      * the tbody with data-key rows, or the totals tfoot.
      *
      * @param ut the SSU transport whose peers are re-rendered
@@ -653,7 +653,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Whether an NTCP connection is recent enough to render.
+     * <p>Whether an NTCP connection is recent enough to render.
      *
      * @param con the NTCP connection being considered for display
      * @param peerCount the number of established connections, which selects the idle cutoff
@@ -668,7 +668,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Whether an SSU peer is recent enough to render.
+     * <p>Whether an SSU peer is recent enough to render.
      *
      * @param peer the SSU peer state whose last receive time is tested
      * @param peerCount the total peer count, which selects the idle cutoff
@@ -683,7 +683,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Render the peer page navigation bar.
+     * <p>Render the peer page navigation bar.
      *
      * @param out where the tab bar markup is written
      * @throws IOException if the tab bar cannot be written to the page
@@ -713,7 +713,7 @@ public class PeerHelper extends HelperBase {
 
 
     /**
-     * Render the NTCP transport peer listing.
+     * <p>Render the NTCP transport peer listing.
      *
      * @param nt the NTCP transport whose established connections are listed
      * @param out where the peer table markup is written
@@ -765,7 +765,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Append the NTCP peer table header, including the IPv6 column when enabled.
+     * <p>Append the NTCP peer table header, including the IPv6 column when enabled.
      *
      * @param buf the buffer the header markup is appended to; the caller writes
      *            it out and resets it
@@ -837,7 +837,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Append the NTCP connections heading fragment containing the count.
+     * <p>Append the NTCP connections heading fragment containing the count.
      *
      * @param buf the buffer to append to
      * @param activePeers the established connection count
@@ -857,7 +857,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Append one NTCP peer row and accumulate its stats into totals.
+     * <p>Append one NTCP peer row and accumulate its stats into totals.
      *
      * @param buf the buffer the row markup is appended to
      * @param con an established NTCP connection to render as one row
@@ -968,7 +968,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Append the NTCP peer table footer with the accumulated totals.
+     * <p>Append the NTCP peer table footer with the accumulated totals.
      *
      * @param buf the buffer the footer markup is appended to
      * @param ipv6Enabled true widens the label cell to colspan 5 to cover the
@@ -1005,33 +1005,33 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Totals accumulated while rendering NTCP peer rows.
+     * <p>Totals accumulated while rendering NTCP peer rows.
      *
      * @since 0.9.70+
      */
     private static final class NTCPTotals {
-        /** Sums the NTCP connection counts. */
+        /** <p>Sums the NTCP connection counts. */
         private NTCPTotals() {}
-        /** Current send rate, in bytes per second. */
+        /** <p>Current send rate, in bytes per second. */
         float bpsSend;
-        /** Current receive rate, in bytes per second. */
+        /** <p>Current receive rate, in bytes per second. */
         float bpsRecv;
-        /** Total peer uptime, in ms. */
+        /** <p>Total peer uptime, in ms. */
         long totalUptime;
-        /** Summed clock offsets, in ms. */
+        /** <p>Summed clock offsets, in ms. */
         long offsetTotal;
-        /** Total bytes sent to peers. */
+        /** <p>Total bytes sent to peers. */
         long totalSend;
-        /** Total bytes received from peers. */
+        /** <p>Total bytes received from peers. */
         long totalRecv;
     }
 
-    /** Formatter for the rate display. */
+    /** <p>Formatter for the rate display. */
     private static final NumberFormat _rateFmt = new DecimalFormat("#,##0.00");
     static {_rateFmt.setRoundingMode(RoundingMode.HALF_UP);}
 
     /**
-     * Formats a rate for the peer list.
+     * <p>Formats a rate for the peer list.
      *
      * @param rate the rate, in bytes per second
      * @return the formatted text
@@ -1042,7 +1042,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Returns the comparator for the chosen sort.
+     * <p>Returns the comparator for the chosen sort.
      *
      * @param sortFlags the sort flags
      * @return the comparator to use
@@ -1053,28 +1053,29 @@ public class PeerHelper extends HelperBase {
         return rv;
     }
 
-    /** Sorts peers alphabetically. */
+    /** <p>Sorts peers alphabetically. */
     private static class AlphaComparator extends PeerComparator {
-        /** The shared alphabetical comparator. */
+        /** <p>The shared alphabetical comparator. */
         private static final AlphaComparator _instance = new AlphaComparator();
         /**
-         * Returns the shared comparator, ordering connections by remote peer hash.
+         * <p>Returns the shared comparator, ordering connections by remote peer hash.
          *
          * @return the shared instance
          */
         public static final AlphaComparator instance() {return _instance;}
 
-        /** Created once, as the shared instance below. */
+        /** <p>Created once, as the shared instance below. */
         private AlphaComparator() {}
     }
 
-    /** Sorts NTCP connections by a chosen field. */
+    /** <p>Sorts NTCP connections by a chosen field. */
     private static class PeerComparator implements Comparator<NTCPConnection>, Serializable {
-        /**
-         * Orders two connections by their remote peer's router hash.
-         */
-        /** Orders NTCP peers by connection time. */
+        /** <p>Orders NTCP peers by connection time. */
         private PeerComparator() {}
+
+        /**
+         * <p>Orders two connections by their remote peer's router hash.
+         */
         @Override
         public int compare(NTCPConnection l, NTCPConnection r) {
             if (l == null || r == null) {throw new IllegalArgumentException();}
@@ -1084,7 +1085,7 @@ public class PeerHelper extends HelperBase {
 
 
     /**
-     * Render the SSU/UDP transport peer listing.
+     * <p>Render the SSU/UDP transport peer listing.
      *
      * @param ut the SSU transport whose peer states are listed
      * @param out where the peer table markup is written
@@ -1123,7 +1124,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Append the SSU peer table header, including the sort links in debug mode.
+     * <p>Append the SSU peer table header, including the sort links in debug mode.
      *
      * @param buf the buffer the header markup is appended to
      * @param urlBase page path the sort links point at, without a query string
@@ -1270,7 +1271,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Append the UDP connections heading fragment containing the count.
+     * <p>Append the UDP connections heading fragment containing the count.
      *
      * @param buf the buffer to append to
      * @param activePeers the established connection count
@@ -1296,7 +1297,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Append one SSU peer row and accumulate its stats into totals.
+     * <p>Append one SSU peer row and accumulate its stats into totals.
      *
      * @param buf the buffer the row markup is appended to
      * @param peer the peer state to render as one row
@@ -1474,7 +1475,7 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Append the SSU peer table footer with the accumulated totals.
+     * <p>Append the SSU peer table footer with the accumulated totals.
      *
      * @param buf the buffer the footer markup is appended to
      * @param debugmode true widens the label cell to colspan 5 and adds the
@@ -1529,47 +1530,47 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
-     * Totals accumulated while rendering SSU peer rows.
+     * <p>Totals accumulated while rendering SSU peer rows.
      *
      * @since 0.9.70+
      */
     private static final class SSUTotals {
-        /** Sums the SSU connection counts. */
+        /** <p>Sums the SSU connection counts. */
         private SSUTotals() {}
-        /** Current inbound rate, in bytes per second. */
+        /** <p>Current inbound rate, in bytes per second. */
         int bpsIn;
-        /** Current outbound rate, in bytes per second. */
+        /** <p>Current outbound rate, in bytes per second. */
         int bpsOut;
-        /** Total SSU peer uptime, in ms. */
+        /** <p>Total SSU peer uptime, in ms. */
         long uptimeMsTotal;
-        /** Summed clock skews, in ms. */
+        /** <p>Summed clock skews, in ms. */
         long skewTotal;
-        /** Summed congestion windows, in bytes. */
+        /** <p>Summed congestion windows, in bytes. */
         long cwinTotal;
-        /** Summed round trip times, in ms. */
+        /** <p>Summed round trip times, in ms. */
         long rttTotal;
-        /** Summed retransmission timeouts, in ms. */
+        /** <p>Summed retransmission timeouts, in ms. */
         long rtoTotal;
-        /** Total bytes sent over SSU. */
+        /** <p>Total bytes sent over SSU. */
         long sendTotal;
-        /** Total bytes received over SSU. */
+        /** <p>Total bytes received over SSU. */
         long recvTotal;
-        /** Total bytes resent over SSU. */
+        /** <p>Total bytes resent over SSU. */
         long resentTotal;
-        /** Total duplicate bytes received over SSU. */
+        /** <p>Total duplicate bytes received over SSU. */
         long dupRecvTotal;
-        /** Number of SSU peers summed. */
+        /** <p>Number of SSU peers summed. */
         int numPeers;
-        /** SSU peers with a round trip time. */
+        /** <p>SSU peers with a round trip time. */
         int numRTTPeers;
     }
 
-    /** Formatter for the SSU stats display. */
+    /** <p>Formatter for the SSU stats display. */
     private static final DecimalFormat _fmt = new DecimalFormat("#,##0.00");
     static {_fmt.setRoundingMode(RoundingMode.HALF_UP);}
 
     /**
-     * Formats a byte rate for display.
+     * <p>Formats a byte rate for display.
      *
      * @param bps the rate, in bytes per second
      * @return the formatted text

@@ -33,7 +33,7 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * Shared NIO selector-based handler pool for SAM v3 control connections.
+ * <p>Shared NIO selector-based handler pool for SAM v3 control connections.
  * <p>
  * Replaces the thread-per-connection model for SAM v3 handlers with a single
  * selector thread reading all handler sockets and dispatching complete command
@@ -45,40 +45,40 @@ import net.i2p.util.ThreadNames;
  */
 class SAMHandlerPool {
 
-    /** Time to wait for a pong before disconnecting. */
+    /** <p>Time to wait for a pong before disconnecting. */
     private static final int PONG_TIMEOUT = 3 * 60 * 1000;
-    /** Time allowed for the first command line. */
+    /** <p>Time allowed for the first command line. */
     private static final int FIRST_READ_TIMEOUT = 60 * 1000;
-    /** Interval between idle connection checks. */
+    /** <p>Interval between idle connection checks. */
     private static final int IDLE_CHECK_INTERVAL = 30 * 1000;
 
-    /** Logger for the SAM handler pool. */
+    /** <p>Logger for the SAM handler pool. */
     private final Log _log;
-    /** Selector watching the client connections. */
+    /** <p>Selector watching the client connections. */
     private final Selector _selector;
-    /** Pool running the command handlers. */
+    /** <p>Pool running the command handlers. */
     private final ThreadPoolExecutor _workers;
-    /** Pool running the session opens. */
+    /** <p>Pool running the session opens. */
     private final ThreadPoolExecutor _connectors;
-    /** Pool running the session closes. */
+    /** <p>Pool running the session closes. */
     private final ThreadPoolExecutor _teardowns;
-    /** Connection state, by channel. */
+    /** <p>Connection state, by channel. */
     private final Map<SocketChannel, ConnContext> _contexts;
-    /** True while the pool is running. */
+    /** <p>True while the pool is running. */
     private volatile boolean _running;
-    /** The thread running the selector loop. */
+    /** <p>The thread running the selector loop. */
     private I2PAppThread _selectThread;
 
     /**
-     * Thread factory for worker threads with sequential numbering.
+     * <p>Thread factory for worker threads with sequential numbering.
      */
     private static class NamedThreadFactory implements java.util.concurrent.ThreadFactory {
-        /** Names the handler threads. */
+        /** <p>Names the handler threads. */
         private NamedThreadFactory() {}
-        /** Open client connections counted. */
+        /** <p>Open client connections counted. */
         private final AtomicInteger _count = new AtomicInteger();
         /**
-         * Starts a named daemon thread for the password-authentication worker.
+         * <p>Starts a named daemon thread for the password-authentication worker.
          */
         public Thread newThread(Runnable r) {
             Thread t = new Thread(r, "SAMPWkr" + ThreadNames.seq(_count.incrementAndGet()));
@@ -88,24 +88,24 @@ class SAMHandlerPool {
     }
 
     /**
-     * Per-connection context tracked by the pool.
+     * <p>Per-connection context tracked by the pool.
      */
     private static class ConnContext {
-        /** The handler serving this connection. */
+        /** <p>The handler serving this connection. */
         final SAMv3Handler handler;
-        /** Buffer accumulating a partial command line. */
+        /** <p>Buffer accumulating a partial command line. */
         final StringBuilder buf = new StringBuilder(1024);
-        /** True once the first command line arrived. */
+        /** <p>True once the first command line arrived. */
         boolean gotFirstLine;
-        /** When data last arrived from the client. */
+        /** <p>When data last arrived from the client. */
         long lastDataTime;
-        /** When a ping was last sent to the client. */
+        /** <p>When a ping was last sent to the client. */
         long lastPingTime;
-        /** When the connection opened. */
+        /** <p>When the connection opened. */
         long created;
 
         /**
-         * Builds the state for one client connection.
+         * <p>Builds the state for one client connection.
          *
          * @param handler the handler serving the connection
          */
@@ -116,25 +116,25 @@ class SAMHandlerPool {
     }
 
     /**
-     * SAM ping command prefix.
+     * <p>SAM ping command prefix.
      *
      * @since 0.9.63
      */
     private static final String PING_PREFIX = "PING ";
     /**
-     * SAM pong reply prefix.
+     * <p>SAM pong reply prefix.
      *
      * @since 0.9.63
      */
     private static final String PONG_PREFIX = "PONG ";
     /**
-     * SAM line terminator.
+     * <p>SAM line terminator.
      *
      * @since 0.9.63
      */
     private static final String CRLF = "\n";
 
-    /** Create the pool. */
+    /** <p>Create the pool. */
     SAMHandlerPool() {
         _log = I2PAppContext.getGlobalContext().logManager().getLog(SAMHandlerPool.class);
         try {
@@ -155,7 +155,7 @@ class SAMHandlerPool {
             new java.util.concurrent.ThreadFactory() {
                 private final AtomicInteger _count = new AtomicInteger();
                 /**
-                 * Starts a named daemon thread for a client connection.
+                 * <p>Starts a named daemon thread for a client connection.
                  */
                 public Thread newThread(Runnable r) {
                     Thread t = new Thread(r, "SAMConn" + ThreadNames.seq(_count.incrementAndGet()));
@@ -178,7 +178,7 @@ class SAMHandlerPool {
             new java.util.concurrent.ThreadFactory() {
                 private final AtomicInteger _count = new AtomicInteger();
                 /**
-                 * Starts a named daemon thread for a handler teardown.
+                 * <p>Starts a named daemon thread for a handler teardown.
                  */
                 public Thread newThread(Runnable r) {
                     Thread t = new Thread(r, "SAMTear" + ThreadNames.seq(_count.incrementAndGet()));
@@ -190,7 +190,7 @@ class SAMHandlerPool {
     }
 
     /**
-     * Register a v3 handler with the pool. The pool will read commands
+     * <p>Register a v3 handler with the pool. The pool will read commands
      * from the handler's socket and dispatch them via processLine().
      *
      * @param handler non-null
@@ -213,7 +213,7 @@ class SAMHandlerPool {
     }
 
     /**
-     * Hand a handler teardown to a pool that is allowed to block, instead of
+     * <p>Hand a handler teardown to a pool that is allowed to block, instead of
      * running it wherever the disconnect was noticed.
      * <p>
      * stopHandling() runs SAMv3Handler.die(), which waits up to 10 seconds for a
@@ -237,7 +237,7 @@ class SAMHandlerPool {
     }
 
     /**
-     * Run a handler teardown off the thread that noticed the disconnect, on the
+     * <p>Run a handler teardown off the thread that noticed the disconnect, on the
      * pool built for that work - not on the connector pool, whose four threads
      * are what a user-facing STREAM CONNECT or FORWARD waits on.
      * <p>
@@ -258,7 +258,7 @@ class SAMHandlerPool {
     }
 
     /**
-     * Remove a handler's socket from the pool. Called from stopHandling()
+     * <p>Remove a handler's socket from the pool. Called from stopHandling()
      * or when the socket is stolen.
      *
      * @param handler non-null
@@ -276,7 +276,7 @@ class SAMHandlerPool {
     }
 
     /**
-     * Start the selector thread.
+     * <p>Start the selector thread.
      */
     void start() {
         _running = true;
@@ -285,7 +285,7 @@ class SAMHandlerPool {
     }
 
     /**
-     * Stop the pool, interrupt selector, wait for workers.
+     * <p>Stop the pool, interrupt selector, wait for workers.
      */
     void stop() {
         _running = false;
@@ -321,7 +321,7 @@ class SAMHandlerPool {
     }
 
     /**
-     * Number of handlers currently registered (connected).
+     * <p>Number of handlers currently registered (connected).
      * @return the number of connected SAM handler contexts currently registered
      * @since 0.9.70+
      */
@@ -330,28 +330,28 @@ class SAMHandlerPool {
     }
 
     /**
-     * Number of worker threads actively processing a command.
+     * <p>Number of worker threads actively processing a command.
      * @return the number of worker threads currently running a command
      * @since 0.9.70+
      */
     int getActiveCount() { return _workers.getActiveCount(); }
 
     /**
-     * Current worker pool size (may include idle threads).
+     * <p>Current worker pool size (may include idle threads).
      * @return the number of worker threads created, including those now idle
      * @since 0.9.70+
      */
     int getPoolSize() { return _workers.getPoolSize(); }
 
     /**
-     * Number of commands waiting in the worker queue.
+     * <p>Number of commands waiting in the worker queue.
      * @return the number of commands waiting in the worker's queue
      * @since 0.9.70+
      */
     int getQueueSize() { return _workers.getQueue().size(); }
 
     /**
-     * Thread pool for blocking STREAM CONNECT operations.
+     * <p>Thread pool for blocking STREAM CONNECT operations.
      * Fixed pool of 4 daemon threads with an unbounded work queue.
      * Limits concurrent connects to prevent overwhelming the streaming layer
      * while keeping pool workers unblocked. Excess CONNECTs queue up and are
@@ -367,7 +367,7 @@ class SAMHandlerPool {
     ThreadPoolExecutor getConnectors() { return _connectors; }
 
     /**
-     * Thread pool that runs handler teardowns off the selector thread.
+     * <p>Thread pool that runs handler teardowns off the selector thread.
      * Fixed pool of 2 daemon threads with an unbounded work queue, sized apart
      * from the connector pool so a slow die() cannot stall new connections.
      * runTeardown() hands its teardowns here, so this is the one place that
@@ -379,7 +379,7 @@ class SAMHandlerPool {
     ThreadPoolExecutor getTeardowns() { return _teardowns; }
 
     /**
-     * Split one read's bytes into complete SAM command lines, holding the
+     * <p>Split one read's bytes into complete SAM command lines, holding the
      * incomplete tail in the connection's buffer between reads.
      *
      * <p>The buffer is capped at {@link ReadLine#MAX_LINE_LENGTH}, the limit the
@@ -413,16 +413,17 @@ class SAMHandlerPool {
     }
 
     /**
-     * NIO selector loop. Reads available data from all registered handler
+     * <p>NIO selector loop. Reads available data from all registered handler
      * sockets, splits on newlines, dispatches complete lines to workers,
      * and handles idle timeouts and PING/PONG.
      */
     private class SelectorRunnable implements Runnable {
-        /**
-         * Selects over registered channels and dispatches their lines.
-         */
-        /** Runs the selector loop for one handler pool. */
+        /** <p>Runs the selector loop for one handler pool. */
         private SelectorRunnable() {}
+
+        /**
+         * <p>Selects over registered channels and dispatches their lines.
+         */
         public void run() {
             while (_running) {
                 try {
@@ -492,7 +493,7 @@ class SAMHandlerPool {
         }
 
         /**
-         * Read available data from a channel, split into lines,
+         * <p>Read available data from a channel, split into lines,
          * and dispatch complete lines. PING/PONG are handled inline;
          * other commands are dispatched to the worker pool.
          *
@@ -520,7 +521,7 @@ class SAMHandlerPool {
         }
 
         /**
-         * Dispatch a complete command line to a worker thread.
+         * <p>Dispatch a complete command line to a worker thread.
          * All commands from the same handler are synchronized on the handler
          * instance to ensure serial per-connection execution. Commands from
          * different connections run in parallel.
@@ -537,7 +538,7 @@ class SAMHandlerPool {
             try {
                 _workers.execute(new Runnable() {
                     /**
-                     * Hands one complete SAM command line to its handler.
+                     * <p>Hands one complete SAM command line to its handler.
                      */
                     @Override
                     public void run() {
@@ -561,7 +562,7 @@ class SAMHandlerPool {
         }
 
         /**
-         * Handle a PING or PONG from the client inline.
+         * <p>Handle a PING or PONG from the client inline.
          *
          * @param ctx the connection's state
          * @param line the PING or PONG line received
@@ -577,7 +578,7 @@ class SAMHandlerPool {
         }
 
         /**
-         * Send a PING to the client and record the timestamp.
+         * <p>Send a PING to the client and record the timestamp.
          *
          * @param ctx the connection's state
          * @param now the current time, in ms
@@ -591,7 +592,7 @@ class SAMHandlerPool {
         }
 
         /**
-         * Remove the context from the pool and stop the handler.
+         * <p>Remove the context from the pool and stop the handler.
          * Called when a read error or timeout is detected.
          *
          * @param ctx the connection's state
@@ -607,7 +608,7 @@ class SAMHandlerPool {
         }
 
         /**
-         * Hand this context's teardown to the pool built for that work, so the
+         * <p>Hand this context's teardown to the pool built for that work, so the
          * selector thread stays free for the other connections it serves.
          *
          * @param ctx the connection's state

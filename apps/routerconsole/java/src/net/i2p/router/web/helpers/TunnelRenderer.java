@@ -44,31 +44,31 @@ import net.i2p.util.ObjectCounter;
 import net.i2p.util.ObjectCounterUnsafe;
 
 /**
- * For /tunnels.jsp, used by {@link TunnelHelper}.
+ * <p>For /tunnels.jsp, used by {@link TunnelHelper}.
  */
 class TunnelRenderer {
-    /** Matches the parenthesised name in a tunnel nickname. */
+    /** <p>Matches the parenthesised name in a tunnel nickname. */
     private static final Pattern TUNNEL_PAREN = Pattern.compile("\\([^)]+\\)");
-    /** "AT&amp;T" followed by anything (whois cleanup). */
+    /** <p>"AT&amp;T" followed by anything (whois cleanup). */
     private static final Pattern ATT_PREFIX = Pattern.compile("(?i)AT\\s*&\\s*T\\s+.*");
-    /** A bare "&amp;T" run (whois cleanup). */
+    /** <p>A bare "&amp;T" run (whois cleanup). */
     private static final Pattern AMP_T_RUN = Pattern.compile("(?i)&\\s*T\\b.*");
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
 
     /**
-     * A bounded LRU cache extending LinkedHashMap with computeIfAbsent support.
+     * <p>A bounded LRU cache extending LinkedHashMap with computeIfAbsent support.
      *
      * @param <K> the key type of the cached entries
      * @param <V> the value type stored under each key
      */
     @SuppressWarnings("java:S2975")
     private static class BoundedCache<K, V> extends LinkedHashMap<K, V> {
-        /** Entries the cache holds before dropping the oldest. */
+        /** <p>Entries the cache holds before dropping the oldest. */
         private final int _maxSize;
 
         /**
-         * Builds a cache with a size limit.
+         * <p>Builds a cache with a size limit.
          *
          * @param maxSize the entries to keep
          */
@@ -99,40 +99,40 @@ class TunnelRenderer {
         }
     }
 
-    /** Tunnels listed before the display is truncated. */
+    /** <p>Tunnels listed before the display is truncated. */
     private int DISPLAY_LIMIT = 100;
-    /** Render rows in a single write up to this count; above it, flush every {@link #STREAM_BATCH} rows so the page paints progressively. */
+    /** <p>Render rows in a single write up to this count; above it, flush every {@link #STREAM_BATCH} rows so the page paints progressively. */
     private static final int MAX_BEFORE_STREAMING = 100;
-    /** Rows rendered per flush when streaming a large table. */
+    /** <p>Rows rendered per flush when streaming a large table. */
     private static final int STREAM_BATCH = 100;
-    /** Emit a per-row data-key (peer hash) for worker-side row diffing; fragment renders only, so full pages stay byte-for-byte identical. */
+    /** <p>Emit a per-row data-key (peer hash) for worker-side row diffing; fragment renders only, so full pages stay byte-for-byte identical. */
     private boolean _fragmentKeys;
-    /** Length of the truncated base64 hash used as a per-row data-key in fragment mode. */
+    /** <p>Length of the truncated base64 hash used as a per-row data-key in fragment mode. */
     private static final int KEY_LEN = 16;
-    /** Tunnels rendered so far on this page. */
+    /** <p>Tunnels rendered so far on this page. */
     private int displayed;
-    /** Locale symbols snapshotted once at class load, cloned by every formatter. */
+    /** <p>Locale symbols snapshotted once at class load, cloned by every formatter. */
     private static final DecimalFormatSymbols FORMAT_SYMBOLS = DecimalFormatSymbols.getInstance();
-    /** DecimalFormat is not thread-safe, so tunnel rows get one formatter per thread. */
+    /** <p>DecimalFormat is not thread-safe, so tunnel rows get one formatter per thread. */
     private static final ThreadLocal<DecimalFormat> TWO_DECIMALS =
             ThreadLocal.withInitial(() -> new DecimalFormat("#0.00", FORMAT_SYMBOLS));
-    /** Per-thread formatter for whole numbers. */
+    /** <p>Per-thread formatter for whole numbers. */
     private static final ThreadLocal<DecimalFormat> ZERO_DECIMALS = ThreadLocal.withInitial(() -> {
         DecimalFormat fmt = new DecimalFormat("#0", FORMAT_SYMBOLS);
         fmt.setRoundingMode(RoundingMode.HALF_UP);
         return fmt;
     });
-    /** Scratch buffer for the formatters; NumberFormat can only format into a StringBuffer. */
+    /** <p>Scratch buffer for the formatters; NumberFormat can only format into a StringBuffer. */
     private static final ThreadLocal<StringBuffer> FMT_SCRATCH =
             ThreadLocal.withInitial(() -> new StringBuffer(32));
-    /** Reusable parse position; a new FieldPosition per call would defeat the reusable scratch buffer. */
+    /** <p>Reusable parse position; a new FieldPosition per call would defeat the reusable scratch buffer. */
     private static final ThreadLocal<FieldPosition> FMT_POS =
             ThreadLocal.withInitial(() -> new FieldPosition(0));
-    /** The ".00" that a whole number formats to and the trimmed forms drop. */
+    /** <p>The ".00" that a whole number formats to and the trimmed forms drop. */
     private static final String ZEROES = ".00";
 
     /**
-     * Append a value with two decimal places.
+     * <p>Append a value with two decimal places.
      *
      * @param buf the buffer to append to
      * @param val the value to format
@@ -142,7 +142,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Append a value with no decimal places, rounded half up.
+     * <p>Append a value with no decimal places, rounded half up.
      *
      * @param buf the buffer to append to
      * @param val the value to format
@@ -152,7 +152,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Append a value with two decimal places, dropping every ".00".
+     * <p>Append a value with two decimal places, dropping every ".00".
      *
      * @param buf the buffer to append to
      * @param val the value to format
@@ -169,7 +169,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Format through the calling thread's reusable scratch buffer.
+     * <p>Format through the calling thread's reusable scratch buffer.
      *
      * @param formatter the per-thread formatter
      * @param val the value to format
@@ -183,7 +183,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Hold the router context every render method reads its pools and
+     * <p>Hold the router context every render method reads its pools and
      * statistics from.
      *
      * @param ctx the router context to render from
@@ -192,15 +192,15 @@ class TunnelRenderer {
         _context = ctx;
     }
 
-    /** Cached router infos for the tunnel graph. */
+    /** <p>Cached router infos for the tunnel graph. */
     private final BoundedCache<Hash, RouterInfo> routerInfoCache = new BoundedCache<>(5000);
-    /** Cached reverse lookups for the tunnel graph. */
+    /** <p>Cached reverse lookups for the tunnel graph. */
     private final BoundedCache<Hash, ReverseLookupResult> reverseLookupResults = new BoundedCache<>(5000);
-    /** Cached peer to IP mappings for the tunnel graph. */
+    /** <p>Cached peer to IP mappings for the tunnel graph. */
     private final BoundedCache<Hash, String> peerToIP = new BoundedCache<>(5000);
 
     /**
-     * Render the whole tunnel status page: the exploratory, client and
+     * <p>Render the whole tunnel status page: the exploratory, client and
      * participating pool summaries followed by the pool detail tables.
      *
      * @param out the writer to render to
@@ -314,7 +314,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render the table of tunnels this router participates in, ordered either
+     * <p>Render the table of tunnels this router participates in, ordered either
      * by speed or by how recently they were added.
      *
      * @param out the writer to render to
@@ -328,7 +328,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render only the named fragment of the participating tunnels table for
+     * <p>Render only the named fragment of the participating tunnels table for
      * the contentonly fragment mode of the transit pages: the "transitPeers"
      * tbody or the "statusnotes" tfoot. Renders nothing for an unknown id, on
      * hidden-mode errors, or when no transit tunnels currently exist, so a
@@ -347,7 +347,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render the participating tunnels block, or a single named fragment of
+     * <p>Render the participating tunnels block, or a single named fragment of
      * it. With a null fragmentId the full block is written exactly as the
      * public renderParticipating always did. The per-element mode emits only
      * that element, so the auto-refresh worker can morph just the live tbody
@@ -541,7 +541,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render the transit tunnel summary: the counts of transit tunnels this
+     * <p>Render the transit tunnel summary: the counts of transit tunnels this
      * router builds, and the peers they are shared with.
      *
      * @param out the writer to render to
@@ -554,7 +554,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render only the "transitPeers" tbody of the transit-summary table for
+     * <p>Render only the "transitPeers" tbody of the transit-summary table for
      * the contentonly fragment mode of the transitsummary page. Renders
      * nothing for an unknown id, in hidden mode, or when fewer than two
      * transit tunnels currently exist, so a fragment that omits the element
@@ -571,7 +571,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render the transit-summary table, or a single named fragment of it.
+     * <p>Render the transit-summary table, or a single named fragment of it.
      * With a null fragmentId the full table is written exactly as the public
      * renderTransitSummary always did. The fragment mode emits only the named
      * tbody so the auto-refresh worker can morph just the live rows from a
@@ -729,7 +729,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render the tunnel peer count table, the "all peers" tbody, or the
+     * <p>Render the tunnel peer count table, the "all peers" tbody, or the
      * totals footer row.
      * <p>
      * Full-page mode renders header, rows, and footer as one table. Fragment
@@ -797,7 +797,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render a single named element for the contentonly fragment mode of the
+     * <p>Render a single named element for the contentonly fragment mode of the
      * tunnel peer count page: the "all peers" tbody with data-key rows, or
      * the totals footer row. Renders nothing for unknown ids.
      *
@@ -836,26 +836,26 @@ class TunnelRenderer {
     }
 
     /**
-     * Data for the tunnel peer count page: the counts per peer plus the
+     * <p>Data for the tunnel peer count page: the counts per peer plus the
      * validated, sorted peer list shared by the full and fragment renders.
      */
     private static class PeerRows {
-        /** Holds one peer's rows in the tunnel table. */
+        /** <p>Holds one peer's rows in the tunnel table. */
         private PeerRows() {}
-        /** Times each peer appears in our local tunnels. */
+        /** <p>Times each peer appears in our local tunnels. */
         final ObjectCounter<Hash> localCount = new ObjectCounter<>();
-        /** Times each peer appears in our transit tunnels. */
+        /** <p>Times each peer appears in our transit tunnels. */
         final ObjectCounter<Hash> transitCount = new ObjectCounter<>();
-        /** Tunnels counted for the graph. */
+        /** <p>Tunnels counted for the graph. */
         int tunnelCount;
-        /** Tunnel partitions counted for the graph. */
+        /** <p>Tunnel partitions counted for the graph. */
         int partCount;
-        /** Peers included in the graph. */
+        /** <p>Peers included in the graph. */
         final List<Hash> validPeerList = new ArrayList<>();
     }
 
     /**
-     * Count tunnels per peer, resolve RouterInfos and reverse lookups, and
+     * <p>Count tunnels per peer, resolve RouterInfos and reverse lookups, and
      * build the validated peer list shared by the full and fragment renders.
      *
      * @return the prepared counts and peer list
@@ -886,7 +886,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Append one tunnel peer count row: identity cells plus local and transit
+     * <p>Append one tunnel peer count row: identity cells plus local and transit
      * tunnel bars and the edit link.
      *
      * @param chunkSb the buffer the row markup is appended to
@@ -948,7 +948,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Append the totals footer row of the tunnel peer count table.
+     * <p>Append the totals footer row of the tunnel peer count table.
      *
      * @param footerSb the buffer the footer row markup is appended to
      * @param validPeerCount peers with a router info, shown as "unique peers"
@@ -981,7 +981,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Append the closing tfoot and wrapper for the tunnel peer count table.
+     * <p>Append the closing tfoot and wrapper for the tunnel peer count table.
      *
      * @param footerSb the buffer the footer row and closing markup are appended to
      * @param validPeerCount peers with a router info, shown as "unique peers"
@@ -996,25 +996,25 @@ class TunnelRenderer {
     }
 
     /**
-     * Encapsulates results of a reverse DNS lookup and related domain information
+     * <p>Encapsulates results of a reverse DNS lookup and related domain information
      * for a router peer IP address.
      * @since 0.9.68+
      */
     private static class ReverseLookupResult {
-        /** Holds the answer to a reverse lookup. */
+        /** <p>Holds the answer to a reverse lookup. */
         private ReverseLookupResult() {}
-        /** The peer's IP address text. */
+        /** <p>The peer's IP address text. */
         String ip;
-        /** The peer's canonical host name, may be null. */
+        /** <p>The peer's canonical host name, may be null. */
         String canonicalHostName;
-        /** The peer's domain name, may be null. */
+        /** <p>The peer's domain name, may be null. */
         String domain;
-        /** The peer's whois text, may be null. */
+        /** <p>The peer's whois text, may be null. */
         String whois;
     }
 
     /**
-     * Performs a cached reverse lookup for the given router hash and its RouterInfo,
+     * <p>Performs a cached reverse lookup for the given router hash and its RouterInfo,
      * returning canonical hostname, domain, and cleaned WHOIS data if available.
      * <p>
      * Uses internal cache to avoid repeated DNS lookups and performs string cleanup
@@ -1082,7 +1082,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render the "tunnelsContainer" fragment for the contentonly fragment mode
+     * <p>Render the "tunnelsContainer" fragment for the contentonly fragment mode
      * of the local tunnels page: the container div plus the tunnel summaries
      * and the tunnel-guide section it holds on the full page. The element is
      * written without the "hidden" attribute that the full page uses for the
@@ -1103,7 +1103,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Renders an HTML table describing the bandwidth tiers used for tunnels,
+     * <p>Renders an HTML table describing the bandwidth tiers used for tunnels,
      * including their ranges and labels, and writes the output to the provided Writer.
      *
      * @param out the Writer to which the HTML content is written
@@ -1132,7 +1132,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Format one tunnel capacity band for display. The bounds are given in
+     * <p>Format one tunnel capacity band for display. The bounds are given in
      * binary (1024) kilobytes per second, as the Router.MIN_BW_* constants are,
      * and are rescaled to decimal KB/s. The upper bound is printed one short of
      * its exact value so adjacent bands do not overlap on the page.
@@ -1146,14 +1146,15 @@ class TunnelRenderer {
         return Math.round(f * 1.024f) + " - " + (Math.round(t * 1.024f) - 1) + " KB/s";
     }
 
-    /** Sorts tunnels by hop configuration. */
+    /** <p>Sorts tunnels by hop configuration. */
     private static class TunnelComparator implements Comparator<HopConfig>, Serializable {
+          /** <p>Orders hops by their tunnel. */
+          private TunnelComparator() {}
+
           /**
-           * Order participating tunnels by expiration, latest first. An
+           * <p>Order participating tunnels by expiration, latest first. An
            * expiration before the epoch is treated as 0.
            */
-          /** Orders hops by their tunnel. */
-          private TunnelComparator() {}
           @Override
           public int compare(HopConfig l, HopConfig r) {
              long le = l.getExpiration();
@@ -1167,18 +1168,19 @@ class TunnelRenderer {
     }
 
     /**
-     * Order participating tunnels by throughput, fastest first.
+     * <p>Order participating tunnels by throughput, fastest first.
      *
      * @since 0.9.35
      */
     private static class TunnelComparatorBySpeed implements Comparator<HopConfig>, Serializable {
+          /** <p>Orders hops by their tunnel's bandwidth. */
+          private TunnelComparatorBySpeed() {}
+
           /**
-           * Rate each tunnel over the time since it was created, capped at 600
+           * <p>Rate each tunnel over the time since it was created, capped at 600
            * seconds so a very old tunnel is not credited with its whole life,
            * and divide by at least one second.
            */
-          /** Orders hops by their tunnel's bandwidth. */
-          private TunnelComparatorBySpeed() {}
           @Override
           public int compare(HopConfig l, HopConfig r) {
              long now = System.currentTimeMillis();
@@ -1194,13 +1196,14 @@ class TunnelRenderer {
         }
     }
 
-    /** Sorts tunnel infos for the display. */
+    /** <p>Sorts tunnel infos for the display. */
     private static class TunnelInfoComparator implements Comparator<TunnelInfo>, Serializable {
-          /**
-           * Order the tunnels of a pool by expiration, latest first.
-           */
-          /** Orders tunnels by their info. */
+          /** <p>Orders tunnels by their info. */
           private TunnelInfoComparator() {}
+
+          /**
+           * <p>Order the tunnels of a pool by expiration, latest first.
+           */
           @Override
           public int compare(TunnelInfo l, TunnelInfo r) {
              long le = l.getExpiration();
@@ -1212,16 +1215,16 @@ class TunnelRenderer {
     }
 
     /**
-     * Sort tunnels by the name of the tunnel.
+     * <p>Sort tunnels by the name of the tunnel.
      * @since 0.9.57
      */
     private class TPComparator implements Comparator<TunnelPool> {
-          /** Orders tunnel pools by name. */
+          /** <p>Orders tunnel pools by name. */
           private TPComparator() {}
-          /** Collator comparing the peer names. */
+          /** <p>Collator comparing the peer names. */
           private final Collator _comp = Collator.getInstance();
           /**
-           * Order pools by locale-collated display name, falling back to the
+           * <p>Order pools by locale-collated display name, falling back to the
            * destination base32 and then to the next expiration.
            */
           @Override
@@ -1240,7 +1243,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Get display name for the tunnel.
+     * <p>Get display name for the tunnel.
      *
      * @param in the inbound pool whose settings provide the destination nickname
      * @return the escaped nickname, or the base32 destination when unnamed
@@ -1258,7 +1261,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Get the pool's torrent names for the tooltip, when the tunnel is a shared
+     * <p>Get the pool's torrent names for the tooltip, when the tunnel is a shared
      * I2PSnark pool destination and the i2psnark.poolMembers session property is set.
      * Single-torrent pools have the torrent's name for a nickname, so the check matches
      * all I2PSnark tunnels; dedicated destinations have no poolMembers property.
@@ -1279,7 +1282,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Renders one tunnel pool's table.
+     * <p>Renders one tunnel pool's table.
      *
      * @param out where the HTML is written
      * @param in the inbound pool, may be null
@@ -1358,7 +1361,7 @@ class TunnelRenderer {
 
 
     /**
-     * Append the tunnel table header row: In/Out, Status, Expiry, Latency,
+     * <p>Append the tunnel table header row: In/Out, Status, Expiry, Latency,
      * Data, Gateway, Participants, and Endpoint columns. The Participants
      * column spans the longest tunnel minus the first and last hops.
      *
@@ -1402,7 +1405,7 @@ class TunnelRenderer {
 
 
     /**
-     * Append one tunnel row: direction badge, test status, expiry bar,
+     * <p>Append one tunnel row: direction badge, test status, expiry bar,
      * latency, data transferred, and the peer cells.
      * <p>Terminates the row only - the caller closes {@code </tbody>} once,
      * after the last row.
@@ -1480,7 +1483,7 @@ class TunnelRenderer {
 
 
     /**
-     * Append the peer cells for one tunnel: the local hop renders as a
+     * <p>Append the peer cells for one tunnel: the local hop renders as a
      * "Local" badge with the tunnel id when advanced mode is on, other hops
      * render as netdb links with their tunnel ids. Zero-hop and short tunnels
      * are padded with empty cells to align the table columns.
@@ -1530,7 +1533,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Write the buffered HTML to the output writer and clear the buffer,
+     * <p>Write the buffered HTML to the output writer and clear the buffer,
      * used to flush large tables in batches so the page paints progressively.
      *
      * @param out the writer the buffer is written to
@@ -1545,7 +1548,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Append the tunnel test status cell, with the status-specific tooltip.
+     * <p>Append the tunnel test status cell, with the status-specific tooltip.
      *
      * @param buf the buffer the status cell is appended to
      * @param info the tunnel whose test status is displayed
@@ -1582,7 +1585,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render the lifetime bandwidth table: bytes sent and received by each
+     * <p>Render the lifetime bandwidth table: bytes sent and received by each
      * tunnel of the two pools combined, longest-lived tunnel first.
      *
      * @param out the writer to render to
@@ -1635,7 +1638,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Tally the exploratory and client tunnels longer than one hop, counting
+     * <p>Tally the exploratory and client tunnels longer than one hop, counting
      * each of their peers into lc.
      *
      * @param lc the counter to fill in, keyed by peer hash
@@ -1660,7 +1663,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Tally the transit tunnels this router participates in, counting the
+     * <p>Tally the transit tunnels this router participates in, counting the
      * receive-from and send-to peer of each into pc.
      *
      * @param pc the counter to fill in, keyed by the participating peer hashes
@@ -1677,17 +1680,17 @@ class TunnelRenderer {
         return participating.size();
     }
 
-    /** Sorts peers by country then name. */
+    /** <p>Sorts peers by country then name. */
     private static class CountryComparator implements Comparator<Hash> {
         /**
-         * Order router hashes by the country code they resolve to, with an
+         * <p>Order router hashes by the country code they resolve to, with an
          * unknown country sorted last.
          *
          * @param comm the source of the peer locations
          */
         public CountryComparator(CommSystemFacade comm) {this.comm = comm;}
         /**
-         * Compare the two countries as plain strings, substituting "zzzz"
+         * <p>Compare the two countries as plain strings, substituting "zzzz"
          * for an unknown one so it sorts after every real code.
          */
         @Override
@@ -1704,12 +1707,12 @@ class TunnelRenderer {
             return lc.compareTo(rc);
         }
 
-        /** Source of the peer locations. */
+        /** <p>Source of the peer locations. */
         private CommSystemFacade comm;
     }
 
     /**
-     * Builds the netdb link for one peer.
+     * <p>Builds the netdb link for one peer.
      *
      * @param peer the peer hash
      * @return the HTML link
@@ -1719,7 +1722,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Builds the country flag image for one peer.
+     * <p>Builds the country flag image for one peer.
      *
      * @param peer the peer hash
      * @return the HTML image tag, empty if unknown
@@ -1729,7 +1732,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Append the identity cells shared by the peer tables: country flag,
+     * <p>Append the identity cells shared by the peer tables: country flag,
      * router hash link, version with netdb link, tier caps, IP address,
      * and reverse-lookup domain. The callers append the data cells and
      * the row terminator.
@@ -1800,7 +1803,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Copied from {@link ConfigNetHelper}.
+     * <p>Copied from {@link ConfigNetHelper}.
      * @return in KBytes per second
      * @since 0.9.32
      */
@@ -1813,7 +1816,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Translate a string.
+     * <p>Translate a string.
      *
      * @param s the translation key, holding the English text when untranslated
      * @return the translated string, or s itself when no translation exists
@@ -1821,7 +1824,7 @@ class TunnelRenderer {
     private String _t(String s) {return Messages.getString(s, _context);}
 
     /**
-     * Translate a string and substitute one parameter into it. Single quotes
+     * <p>Translate a string and substitute one parameter into it. Single quotes
      * in s must be doubled for MessageFormat; do not double them in o.
      *
      * @param s the string to be translated, containing {0}
@@ -1831,7 +1834,7 @@ class TunnelRenderer {
     public String _t(String s, Object o) {return Messages.getString(s, o, _context);}
 
     /**
-     * Generate a percentage bar for expiry time, appending straight to the row buffer.
+     * <p>Generate a percentage bar for expiry time, appending straight to the row buffer.
      *
      * @param buf the buffer the bar markup is appended to
      * @param timeLeft ms until the tunnel expires, clamped at 0, bar full at 10 minutes
@@ -1854,7 +1857,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Render a summary table for a tunnel pool.
+     * <p>Render a summary table for a tunnel pool.
      *
      * @param out the writer to render to
      * @param in the inbound pool, not null
@@ -1889,7 +1892,7 @@ class TunnelRenderer {
     }
 
     /**
-     * Get next tunnel expiry from pool (excludes failed tunnels).
+     * <p>Get next tunnel expiry from pool (excludes failed tunnels).
      *
      * @param pool the pool scanned for the earliest live tunnel expiry
      * @return ms since the epoch of that expiry, 0 if no tunnel qualifies

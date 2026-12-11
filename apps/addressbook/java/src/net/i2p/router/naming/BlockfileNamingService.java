@@ -52,7 +52,7 @@ import net.metanotion.util.skiplist.SkipList;
 
 import java.nio.charset.StandardCharsets;
 /**
- * A naming service using the net.metanotion BlockFile database.
+ * <p>A naming service using the net.metanotion BlockFile database.
  * <p>
  * This database contains the following skiplists:
  * <pre>
@@ -99,82 +99,82 @@ import java.nio.charset.StandardCharsets;
  */
 public class BlockfileNamingService extends DummyNamingService {
 
-    /** The block file holding the naming data. */
+    /** <p>The block file holding the naming data. */
     private final BlockFile _bf;
-    /** Random access view of the block file. */
+    /** <p>Random access view of the block file. */
     private final RAIFile _raf;
-    /** Names of the lists in the database. */
+    /** <p>Names of the lists in the database. */
     private final List<String> _lists;
-    /** Entries that failed to parse. */
+    /** <p>Entries that failed to parse. */
     private final List<InvalidEntry> _invalid;
-    /** Cached lookups that found nothing. */
+    /** <p>Cached lookups that found nothing. */
     private final Map<String, String> _negativeCache;
-    /** True once the service is closed. */
+    /** <p>True once the service is closed. */
     private volatile boolean _isClosed;
-    /** True if the database may not be written. */
+    /** <p>True if the database may not be written. */
     private final boolean _readOnly;
-    /** Version string of the database format. */
+    /** <p>Version string of the database format. */
     private String _version = "0";
-    /** True if the database uses the version 4 format. */
+    /** <p>True if the database uses the version 4 format. */
     private volatile boolean _isVersion4;
-    /** True if the database needs a format upgrade. */
+    /** <p>True if the database needs a format upgrade. */
     private boolean _needsUpgrade;
 
-    /** Serializer for the info block. */
+    /** <p>Serializer for the info block. */
     private static final Serializer<Properties> _infoSerializer = new PropertiesSerializer();
-    /** Serializer for host names. */
+    /** <p>Serializer for host names. */
     private static final Serializer<String> _stringSerializer = new UTF8StringBytes();
-    /** Serializer for version 1 destination entries. */
+    /** <p>Serializer for version 1 destination entries. */
     private static final Serializer<DestEntry> _destSerializerV1 = new DestEntrySerializer();
-    /** Serializer for version 4 destination entries. */
+    /** <p>Serializer for version 4 destination entries. */
     private static final Serializer<DestEntry> _destSerializerV4 = new DestEntrySerializerV4();
-    /** Serializer in effect for destination entries. */
+    /** <p>Serializer in effect for destination entries. */
     private volatile Serializer<DestEntry> _destSerializer = _destSerializerV1;
-    /** Serializer for hash index keys. */
+    /** <p>Serializer for hash index keys. */
     private static final Serializer<Integer> _hashIndexSerializer = new IntBytes();
 
-    /** File name of the block file database. */
+    /** <p>File name of the block file database. */
     private static final String HOSTS_DB = "hostsdb.blockfile";
-    /** File name of the fallback hosts list. */
+    /** <p>File name of the fallback hosts list. */
     private static final String FALLBACK_LIST = "hosts.txt";
-    /** Config key allowing writes in the app context. */
+    /** <p>Config key allowing writes in the app context. */
     private static final String PROP_FORCE = "i2p.naming.blockfile.writeInAppContext";
 
-    /** Skiplist holding the info block. */
+    /** <p>Skiplist holding the info block. */
     private static final String INFO_SKIPLIST = "%%__INFO__%%";
-    /** Skiplist holding the reverse lookups. */
+    /** <p>Skiplist holding the reverse lookups. */
     private static final String REVERSE_SKIPLIST = "%%__REVERSE__%%";
-    /** Info block key in the skiplist. */
+    /** <p>Info block key in the skiplist. */
     private static final String PROP_INFO = "info";
-    /** Version key in the info properties. */
+    /** <p>Version key in the info properties. */
     private static final String PROP_VERSION = "version";
-    /** List version key in the info properties. */
+    /** <p>List version key in the info properties. */
     private static final String PROP_LISTVERSION = "listversion";
-    /** Lists key in the info properties. */
+    /** <p>Lists key in the info properties. */
     private static final String PROP_LISTS = "lists";
-    /** Creation date key in the info properties. */
+    /** <p>Creation date key in the info properties. */
     private static final String PROP_CREATED = "created";
-    /** Upgrade date key in the info properties. */
+    /** <p>Upgrade date key in the info properties. */
     private static final String PROP_UPGRADED = "upgraded";
-    /** Database format version this code writes. */
+    /** <p>Database format version this code writes. */
     private static final String VERSION = "4";
 
-    /** Entry added-date key. */
+    /** <p>Entry added-date key. */
     private static final String PROP_ADDED = "a";
-    /** Entry source key. */
+    /** <p>Entry source key. */
     private static final String PROP_SOURCE = "s";
 
-    /** Placeholder value where none is needed. */
+    /** <p>Placeholder value where none is needed. */
     private static final String DUMMY = "";
-    /** Entries kept in the negative cache. */
+    /** <p>Entries kept in the negative cache. */
     private static final int NEGATIVE_CACHE_SIZE = 32;
-    /** Longest destination value accepted. */
+    /** <p>Longest destination value accepted. */
     private static final int MAX_VALUE_LENGTH = 4096;
-    /** Destinations allowed for one host. */
+    /** <p>Destinations allowed for one host. */
     private static final int MAX_DESTS_PER_HOST = 8;
 
     /**
-     * Opens the database at hostsdb.blockfile or creates a new
+     * <p>Opens the database at hostsdb.blockfile or creates a new
      * one and imports entries from hosts.txt, userhosts.txt, and privatehosts.txt.
      * <p>
      * If not in router context, the database will be opened read-only
@@ -253,7 +253,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Create a new database and initialize it from the local files
+     * <p>Create a new database and initialize it from the local files
      * privatehosts.txt, userhosts.txt, and hosts.txt,
      * creating a skiplist in the database for each.
      *
@@ -330,7 +330,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Read the info block of an existing database.
+     * <p>Read the info block of an existing database.
      *
      * @param raf open file of the existing database
      * @return the database, with version, creation date and list names read
@@ -401,7 +401,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Whether the database is in an old format.
+     * <p>Whether the database is in an old format.
      *
      * @param bf database being considered, only writable files can upgrade
      * @return true if the version is old and the file is writable
@@ -418,7 +418,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Blockfile must be writable of course.
+     * <p>Blockfile must be writable of course.
      * <p>
      * Version 1-&gt;2: Add reverse skiplist and populate
      * Version 2-&gt;3: Re-populate reverse skiplist as version 2 didn't keep it
@@ -508,7 +508,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Save new version number in blockfile after upgrade.
+     * <p>Save new version number in blockfile after upgrade.
      * Blockfile must be writable, of course.
      * Side effect: sets _version field
      * <p>
@@ -534,7 +534,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * For either v1 or v4.
+     * <p>For either v1 or v4.
      * Caller must synchronize.
      *
      * @param listname skiplist to read, one of the configured hosts file names
@@ -560,7 +560,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Caller must synchronize.
+     * <p>Caller must synchronize.
      *
      * @param bf database to write into, must be writable
      * @param listname skiplist the entry goes into, created if absent
@@ -593,7 +593,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Single dest version.
+     * <p>Single dest version.
      * Caller must synchronize.
      *
      * @param sl skiplist to write into
@@ -610,7 +610,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Multiple dests version.
+     * <p>Multiple dests version.
      * DB MUST be version 4.
      * Caller must synchronize.
      *
@@ -633,7 +633,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Returns the files backing one naming list.
+     * <p>Returns the files backing one naming list.
      *
      * @param list the list name
      * @return the backing file names
@@ -647,7 +647,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Caller must synchronize.
+     * <p>Caller must synchronize.
      *
      * @param <V> value type held by the skiplist
      * @param sl skiplist to remove the key from
@@ -661,7 +661,7 @@ public class BlockfileNamingService extends DummyNamingService {
 
 
     /**
-     * Caller must synchronize.
+     * <p>Caller must synchronize.
      * Returns null without exception on error (logs only).
      * Returns without logging if no reverse skiplist (version 1).
      *
@@ -702,7 +702,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Caller must synchronize.
+     * <p>Caller must synchronize.
      * Fails without exception on error (logs only).
      *
      * @param key lower-case hostname to record against the hash
@@ -714,7 +714,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Caller must synchronize.
+     * <p>Caller must synchronize.
      * Fails without exception on error (logs only).
      * Returns without logging if no reverse skiplist (version 1).
      * <p>
@@ -754,7 +754,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Caller must synchronize.
+     * <p>Caller must synchronize.
      * Fails without exception on error (logs only).
      *
      * @param key lower-case hostname to forget
@@ -782,7 +782,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Reverse lookup key for the destination.
+     * <p>Reverse lookup key for the destination.
      *
      * @param dest destination whose hash is keyed
      * @return the first 4 hash bytes as a signed Integer
@@ -793,7 +793,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Reverse lookup key for the hash.
+     * <p>Reverse lookup key for the hash.
      *
      * @param hash destination hash to key on
      * @return the first 4 hash bytes as a signed Integer
@@ -807,7 +807,7 @@ public class BlockfileNamingService extends DummyNamingService {
 
 
     /**
-     * Lookup a hostname. Will strip a "www." prefix and retry if lookup fails.
+     * <p>Lookup a hostname. Will strip a "www." prefix and retry if lookup fails.
      *
      * @param hostname upper/lower case ok
      * @param lookupOptions If non-null and contains the key "list", lookup in
@@ -840,7 +840,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Single dest version lookup.
+     * <p>Single dest version lookup.
      *
      * @param hostname name to look up, mixed case ok, lower-cased for the key
      * @param lookupOptions If non-null and contains the key "list", lookup in
@@ -902,7 +902,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Multiple dests version lookup.
+     * <p>Multiple dests version lookup.
      * DB MUST be version 4.
      *
      * @param hostname the host to look up, in one of the configured lists
@@ -973,7 +973,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Store a destination, replacing any previous entry for the name.
+     * <p>Store a destination, replacing any previous entry for the name.
      *
      * @param options If non-null and contains the key "list", add to that list
      * (default "hosts.txt")
@@ -985,7 +985,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Store a destination only if the name is unused.
+     * <p>Store a destination only if the name is unused.
      *
      * @param options If non-null and contains the key "list", add to that list
      * (default "hosts.txt")
@@ -999,7 +999,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Single dest version
+     * <p>Single dest version
      * This does not prevent adding b32. Caller must check.
      *
      * @param hostname name to store, mixed case ok, lower-cased for the key
@@ -1064,7 +1064,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Multiple dests version.
+     * <p>Multiple dests version.
      * DB MUST be version 4.
      * This does not prevent adding b32. Caller must check.
      *
@@ -1145,7 +1145,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Remove the named entry.
+     * <p>Remove the named entry.
      *
      * @param options If non-null and contains the key "list", remove
      * from that list (default "hosts.txt", NOT all lists)
@@ -1196,7 +1196,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * All entries as destination objects.
+     * <p>All entries as destination objects.
      *
      * @param options If non-null and contains the key "list", get
      * from that list (default "hosts.txt", NOT all lists)
@@ -1295,7 +1295,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * All entries as Base64 strings.
+     * <p>All entries as Base64 strings.
      *
      * @param options If non-null and contains the key "list", get
      * from that list (default "hosts.txt", NOT all lists)
@@ -1392,7 +1392,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Export in a hosts.txt format.
+     * <p>Export in a hosts.txt format.
      * Output is sorted.
      * Caller must close writer.
      *
@@ -1523,7 +1523,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Broken prior to 0.9.62, would only return one name.
+     * <p>Broken prior to 0.9.62, would only return one name.
      *
      * @param options If non-null and contains the key "list", get
      *                from that list (default "hosts.txt", NOT all lists)
@@ -1615,7 +1615,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Look up a hostname from a Destination's hash. Returns the first name found, or null.
+     * <p>Look up a hostname from a Destination's hash. Returns the first name found, or null.
      * @param options to configure lookup behavior (unused)
      * @since 0.8.9
      */
@@ -1625,7 +1625,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Look up a hostname from a hash. Returns the first name found, or null.
+     * <p>Look up a hostname from a hash. Returns the first name found, or null.
      * @param h the hash to look up
      * @return the first hostname, or null if none
      * @since 0.8.9
@@ -1642,7 +1642,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Return all hostnames registered for this Destination's hash.
+     * <p>Return all hostnames registered for this Destination's hash.
      * @param options to configure lookup behavior (unused)
      * @since 0.9.26
      */
@@ -1652,7 +1652,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Return all hostnames registered for this hash.
+     * <p>Return all hostnames registered for this hash.
      * @param h the hash to look up
      * @return the list of hostnames, or null if none
      * @since 0.9.26
@@ -1667,7 +1667,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Number of entries.
+     * <p>Number of entries.
      *
      * @param options If non-null and contains the key "list", return the
      * size of that list (default "hosts.txt", NOT all lists)
@@ -1700,7 +1700,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Shut down the naming service and close the backing store.
+     * <p>Shut down the naming service and close the backing store.
      */
     public void shutdown() {
         close();
@@ -1709,7 +1709,7 @@ public class BlockfileNamingService extends DummyNamingService {
 
 
     /**
-     * Return all of the entries found in the first list found, or in the list
+     * <p>Return all of the entries found in the first list found, or in the list
      * specified in lookupOptions. Does not aggregate all destinations found
      * in all lists.
      * <p>
@@ -1744,7 +1744,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Add a Destination to an existing hostname's entry in the addressbook.
+     * <p>Add a Destination to an existing hostname's entry in the addressbook.
      * <p>
      * This does not prevent adding b32. Caller must check.
      *
@@ -1785,7 +1785,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Remove a hostname's entry only if it contains the Destination d.
+     * <p>Remove a hostname's entry only if it contains the Destination d.
      * If the NamingService supports multiple Destinations per hostname,
      * and this is the only Destination, removes the entire entry.
      * If aditional Destinations remain, it only removes the
@@ -1838,7 +1838,7 @@ public class BlockfileNamingService extends DummyNamingService {
 
 
     /**
-     * Continuously validate anything we read in.
+     * <p>Continuously validate anything we read in.
      * Queue anything invalid to be removed at the end of the operation.
      * Caller must sync!
      *
@@ -1868,7 +1868,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Remove and log all invalid entries queued by
+     * <p>Remove and log all invalid entries queued by
      * {@link #validate(String, DestEntry, String)} while scanning in
      * {@link #lookup(String, Properties, Properties)} or getEntries().
      * We delete in the order detected, as an error may be corrupting later
@@ -1903,7 +1903,7 @@ public class BlockfileNamingService extends DummyNamingService {
         _invalid.clear();
     }
 
-    /** Closes the block file and stops the service. */
+    /** <p>Closes the block file and stops the service. */
     private void close() {
         synchronized(_bf) {
             try {
@@ -1927,7 +1927,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * For logging errors in the static serializers below.
+     * <p>For logging errors in the static serializers below.
      *
      * @param msg message logged at error level
      * @param t the failure being reported
@@ -1936,9 +1936,9 @@ public class BlockfileNamingService extends DummyNamingService {
         I2PAppContext.getGlobalContext().logManager().getLog(BlockfileNamingService.class).error(msg, t);
     }
 
-    /** Closes the service when the JVM exits. */
+    /** <p>Closes the service when the JVM exits. */
     private class Shutdown implements Runnable {
-        /** Closes the service when the JVM exits. */
+        /** <p>Closes the service when the JVM exits. */
         private Shutdown() {}
         @Override
         public void run() {
@@ -1947,19 +1947,22 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Used for the values in the header skiplist
+     * <p>Used for the values in the header skiplist
      * Take care not to throw on any error.
      * This means that some things will fail with no indication other than the log,
      * but if we threw a RuntimeException we would prevent access to entries later in
      * the SkipSpan.
      */
     private static class PropertiesSerializer implements Serializer<Properties> {
+        /** <p>Writes and reads the hosts.txt format. */
+        private PropertiesSerializer() {}
+
         /**
-         * A format error on the properties is non-fatal (returns an empty properties).
+         * <p>Serialize the properties. A format error is non-fatal - the entry is
+         * written with empty properties.
+         *
          * @return the serialized properties, or two zero bytes on a format error
          */
-        /** Writes and reads the hosts.txt format. */
-        private PropertiesSerializer() {}
         public byte[] getBytes(Properties p) {
             try {
                 return DataHelper.toProperties(p);
@@ -1970,7 +1973,7 @@ public class BlockfileNamingService extends DummyNamingService {
             }
         }
 
-        /** Deserialize the properties stored in an entry value, null on malformed data. */
+        /** <p>Deserialize the properties stored in an entry value, null on malformed data. */
         public Properties construct(byte[] b) {
             Properties rv = new Properties();
             try {
@@ -1984,33 +1987,33 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * A DestEntry contains Properties and a Destination,
+     * <p>A DestEntry contains Properties and a Destination,
      * and is serialized in that order.
      */
     private static class DestEntry {
-        /** One entry of the naming file. */
+        /** <p>One entry of the naming file. */
         private DestEntry() {}
         /**
-         * The entry's properties, may be null.
+         * <p>The entry's properties, may be null.
          * If more than one dest, contains the first dest's props.
          */
         public Properties props;
 
         /**
-         * May not be null.
+         * <p>May not be null.
          * If more than one dest, contains the first dest.
          */
         public Destination dest;
 
         /**
-         * May be null - v4 only - same size as destList - may contain null entries
+         * <p>May be null - v4 only - same size as destList - may contain null entries
          * Only non-null if more than one dest.
          * First entry always equal to props.
          */
         public List<Properties> propsList;
 
         /**
-         * May be null - v4 only - same size as propsList
+         * <p>May be null - v4 only - same size as propsList
          * Only non-null if more than one dest.
          * First entry always equal to dest.
          */
@@ -2024,7 +2027,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Used for the values in the addressbook skiplists
+     * <p>Used for the values in the addressbook skiplists
      * Take care not to throw on any error.
      * This means that some things will fail with no indication other than the log,
      * but if we threw a RuntimeException we would prevent access to entries later in
@@ -2032,13 +2035,15 @@ public class BlockfileNamingService extends DummyNamingService {
      */
     private static class DestEntrySerializer implements Serializer<DestEntry> {
 
+        /** <p>Writes and reads one entry of the current format. */
+        private DestEntrySerializer() {}
+
         /**
-         * A format error on the properties is non-fatal (only the properties are lost)
-         * A format error on the destination is fatal.
+         * <p>Serialize one entry. A format error on the properties is non-fatal -
+         * only the properties are lost; a format error on the destination is fatal.
+         *
          * @return the serialized entry, or just its empty properties on a format error
          */
-        /** Writes and reads one entry of the current format. */
-        private DestEntrySerializer() {}
         @Override
         public byte[] getBytes(DestEntry de) {
             ByteArrayOutputStream baos = new ByteArrayOutputStream(1024);
@@ -2059,7 +2064,7 @@ public class BlockfileNamingService extends DummyNamingService {
             return baos.toByteArray();
         }
 
-        /** Deserialize an entry value into a destination and its properties, null on malformed data. */
+        /** <p>Deserialize an entry value into a destination and its properties, null on malformed data. */
         @Override
         public DestEntry construct(byte[] b) {
             DestEntry rv = new DestEntry();
@@ -2079,17 +2084,19 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * For multiple destinations per hostname.
+     * <p>For multiple destinations per hostname.
      * @since 0.9.26
      */
     private static class DestEntrySerializerV4 implements Serializer<DestEntry> {
 
+        /** <p>Writes and reads one entry of the older format. */
+        private DestEntrySerializerV4() {}
+
         /**
-         * Serialize a DestEntry to bytes, including the destination list if present.
+         * <p>Serialize an entry, including its destination list when it has one.
+         *
          * @return the serialized entry, prefixed by its destination count
          */
-        /** Writes and reads one entry of the older format. */
-        private DestEntrySerializerV4() {}
         @Override
         public byte[] getBytes(DestEntry de) {
             ByteArrayOutputStream baos = new ByteArrayOutputStream(1024);
@@ -2122,7 +2129,7 @@ public class BlockfileNamingService extends DummyNamingService {
             return baos.toByteArray();
         }
 
-        /** Deserialize an entry value into a destination and its properties, null on malformed data. */
+        /** <p>Deserialize an entry value into a destination and its properties, null on malformed data. */
         public DestEntry construct(byte[] b) {
             DestEntry rv = new DestEntry();
             ByteArrayInputStream bais = new ByteArrayInputStream(b);
@@ -2154,7 +2161,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Same as DataHelper.writeProperties, UTF-8, unsorted,
+     * <p>Same as DataHelper.writeProperties, UTF-8, unsorted,
      * except that values may be up to 4K bytes.
      *
      * @param rawStream stream the length-prefixed mapping is written into
@@ -2187,7 +2194,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Same as DataHelper.readProperties, UTF-8, unsorted,
+     * <p>Same as DataHelper.readProperties, UTF-8, unsorted,
      * except that values may be up to 4K bytes.
      *
      * @param in stream to read the mapping from
@@ -2220,7 +2227,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Same as DataHelper.writeStringUTF8, except that
+     * <p>Same as DataHelper.writeStringUTF8, except that
      * strings up to 4K bytes are allowed.
      * Format is: one-byte length + data, or 0xff + two-byte length + data.
      *
@@ -2251,7 +2258,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Same as DataHelper.readString, except that
+     * <p>Same as DataHelper.readString, except that
      * strings up to 4K bytes are allowed.
      * Format is: one-byte length + data, or 0xff + two-byte length + data.
      *
@@ -2280,16 +2287,16 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * Used to store entries that need deleting.
+     * <p>Used to store entries that need deleting.
      */
     private static class InvalidEntry {
-        /** The bad entry's key. */
+        /** <p>The bad entry's key. */
         public final String key;
-        /** The list the bad entry came from. */
+        /** <p>The list the bad entry came from. */
         public final String list;
 
         /**
-         * Records the bad key and line.
+         * <p>Records the bad key and line.
          *
          * @param k the key (hostname)
          * @param l the list name
@@ -2301,7 +2308,7 @@ public class BlockfileNamingService extends DummyNamingService {
     }
 
     /**
-     * BlockfileNamingService [force]
+     * <p>BlockfileNamingService [force]
      * force = force writable.
      *
      * @param args when the first element is "force" the database is opened writable

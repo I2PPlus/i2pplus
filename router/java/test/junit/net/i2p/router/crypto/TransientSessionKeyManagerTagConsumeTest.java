@@ -20,7 +20,7 @@ import net.i2p.data.SessionTag;
 import static org.junit.Assert.*;
 
 /**
- * Inbound tag consumption for the legacy ElGamal-AES sessions (C-1). A tag is
+ * <p>Inbound tag consumption for the legacy ElGamal-AES sessions (C-1). A tag is
  * taken out of the inbound map and the tag set it came from is updated, and
  * that pair used to happen under one monitor for the whole map - which put
  * every legacy decrypt in the router behind the same lock. The map operation is
@@ -30,14 +30,21 @@ import static org.junit.Assert.*;
  */
 public class TransientSessionKeyManagerTagConsumeTest {
 
-    /** Five minutes, the same order the real tag lifetime. */
+    /**
+     * <p>JUnit creates one instance per test method; the managers that test
+     * builds are tracked on its own instance so tearDown can shut them down.
+     */
+    public TransientSessionKeyManagerTagConsumeTest() {
+    }
+
+    /** <p>Five minutes, the same order the real tag lifetime. */
     private static final long EXPIRE_MS = 5 * 60 * 1000L;
 
-    /** Every manager this test built, so tearDown() can shut each one down. */
+    /** <p>Every manager this test built, so tearDown() can shut each one down. */
     private final List<TransientSessionKeyManager> _managers = new ArrayList<TransientSessionKeyManager>();
 
     /**
-     * A manager for one test. Its cleanup event reschedules itself on the shared
+     * <p>A manager for one test. Its cleanup event reschedules itself on the shared
      * SimpleTimer2, so one left running keeps firing after the test that built
      * it is gone.
      *
@@ -51,7 +58,7 @@ public class TransientSessionKeyManagerTagConsumeTest {
     }
 
     /**
-     * Marks every manager built by this test dead, so its cleanup event stops
+     * <p>Marks every manager built by this test dead, so its cleanup event stops
      * rescheduling on the shared timer.
      */
     @After
@@ -63,7 +70,7 @@ public class TransientSessionKeyManagerTagConsumeTest {
     }
 
     /**
-     * A tag is good once: the decrypt that consumes it gets the key, and the
+     * <p>A tag is good once: the decrypt that consumes it gets the key, and the
      * next one asking for the same tag gets nothing.
      */
     @Test
@@ -81,7 +88,7 @@ public class TransientSessionKeyManagerTagConsumeTest {
     }
 
     /**
-     * Many threads consuming the tags of one tag set at once: every tag has to
+     * <p>Many threads consuming the tags of one tag set at once: every tag has to
      * be delivered to exactly one of them, no matter which one wins.
      *
      * @throws InterruptedException if the join waiting for a consumer thread is interrupted
@@ -136,7 +143,7 @@ public class TransientSessionKeyManagerTagConsumeTest {
     }
 
     /**
-     * Two tag sets for different keys sharing one tag is a replay: both sets
+     * <p>Two tag sets for different keys sharing one tag is a replay: both sets
      * are dropped, so neither key can be used again.
      */
     @Test
@@ -154,7 +161,7 @@ public class TransientSessionKeyManagerTagConsumeTest {
     }
 
     /**
-     * The same tag arriving twice for the same key is a re-send, not a replay,
+     * <p>The same tag arriving twice for the same key is a re-send, not a replay,
      * and must not throw away the tag sets.
      */
     @Test
@@ -168,9 +175,6 @@ public class TransientSessionKeyManagerTagConsumeTest {
         assertEquals(key, skm.consumeTag(shared));
     }
 
-    /**
-     * @return a manager on the global context
-     */
     /**
      * @param b the fill byte, so two calls with different values give different
      *          keys

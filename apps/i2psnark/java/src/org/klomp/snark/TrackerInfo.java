@@ -20,61 +20,50 @@ import org.klomp.snark.bencode.BEValue;
 import org.klomp.snark.bencode.InvalidBEncodingException;
 
 /**
- * The data structure for the tracker response. Handles both traditional and compact formats.
+ * <p>The data structure for the tracker response. Handles both traditional and compact formats.
  *
  * <p>Compact format 1 - a list of hashes - early format for testing.
  * Compact format 2 - One big string of concatenated hashes - official format.
  */
 class TrackerInfo {
     /**
-     * The most of the tracker's own failure words to keep. They are text from a
+     * <p>The most of the tracker's own failure words to keep. They are text from a
      * reply that reached us, so their length is bounded only by the tracker and
      * a CR or LF in them writes a log line the router never logged - and the
      * reason is also put in the IOException message a failed announce throws,
      * which is logged wherever that error is handled.
      */
     private static final int MAX_FAILURE_REASON = 100;
-    /** Why the last announce failed, capped and control-character free, null on success. */
+    /** <p>Why the last announce failed, capped and control-character free, null on success. */
     private final String failure_reason;
-    /** Seconds the tracker asks between announces. */
+    /** <p>Seconds the tracker asks between announces. */
     private final int interval;
     /**
-     * The peers from the response, unmodifiable and never null: a failure response has no
+     * <p>The peers from the response, unmodifiable and never null: a failure response has no
      * peers, and is reported by {@link #getFailureReason} instead.
      */
     private final Set<Peer> peers;
-    /** Peers reported as complete. */
+    /** <p>Peers reported as complete. */
     private int complete;
-    /** Peers reported as incomplete. */
+    /** <p>Peers reported as incomplete. */
     private int incomplete;
-    /** Peers reported as downloading. */
+    /** <p>Peers reported as downloading. */
     private int downloaders;
     /**
-     * The torrent this reply answers. Every constructor is given it, and naming
+     * <p>The torrent this reply answers. Every constructor is given it, and naming
      * the torrent in {@link #logForm()} rather than at the call sites is what
      * keeps the torrent off none of the announce lines.
      */
     private final byte[] infohash;
 
     /**
-     * Create tracker info for the metainfo.
+     * <p>Reads a tracker response from a stream and parses it.
      *
      * @param in the bencoded tracker response to parse
      * @param my_id our 20-byte peer ID, used to tell our own entry from the others
      * @param infohash the torrent infohash, needed to build peers in magnet mode
-     * @param metainfo may be null
-     * @param util supplies the router context the peer IDs are resolved in
-     * @throws IOException if the response stream cannot be read
-     * @throws Throwable if the bencoded map is malformed, including InvalidBEncodingException
-     */
-    /**
-     * Reads a tracker response from a stream and parses it.
-     *
-     * @param in the stream to read
-     * @param my_id our peer id to send
-     * @param infohash the torrent's info hash
-     * @param metainfo the torrent being announced to
-     * @param util the snark instance running the announce
+     * @param metainfo the torrent being announced to, may be null
+     * @param util the snark instance supplying the router context the peer IDs are resolved in
      * @throws IOException if the response stream cannot be read
      * @throws Throwable if the bencoded map is malformed, including InvalidBEncodingException
      */
@@ -85,7 +74,7 @@ class TrackerInfo {
     }
 
     /**
-     * Parses a tracker response from a decoder.
+     * <p>Parses a tracker response from a decoder.
      *
      * @param be the decoder to read from
      * @param my_id our peer id to send
@@ -102,7 +91,7 @@ class TrackerInfo {
     }
 
     /**
-     * Reads a tracker response into a record.
+     * <p>Reads a tracker response into a record.
      *
      * @param m the decoded map from the tracker
      * @param my_id our node id
@@ -180,7 +169,7 @@ class TrackerInfo {
     }
 
     /**
-     * To convert returned UDPTracker data to the standard structure.
+     * <p>To convert returned UDPTracker data to the standard structure.
      *
      * @param hashes may be null
      * @param interval seconds to wait before re-announcing, from the tracker's response
@@ -217,7 +206,7 @@ class TrackerInfo {
     }
 
     /**
-     * List of Dictionaries or List of Strings.
+     * <p>List of Dictionaries or List of Strings.
      *
      * @param l the peer list from a non-compact announce, each entry a dictionary or a raw string
      * @param my_id our peer id from the tracker, used by each Peer for its handshake
@@ -249,11 +238,11 @@ class TrackerInfo {
         return peers;
     }
 
-    /** Length of the info hash, in bytes. */
+    /** <p>Length of the info hash, in bytes. */
     private static final int HASH_LENGTH = 32;
 
     /**
-     * One big string of concatenated 32-byte hashes.
+     * <p>One big string of concatenated 32-byte hashes.
      *
      * @param l concatenated 32-byte peer hashes, a trailing partial hash being ignored
      * @param my_id our peer id from the tracker, used by each Peer for its handshake
@@ -288,7 +277,7 @@ class TrackerInfo {
     }
 
     /**
-     * From Hash to Peer.
+     * <p>From Hash to Peer.
      *
      * @param hashes the peer hashes from the router's cache, null yielding an empty set
      * @param my_id our peer id from the tracker, used by each Peer for its handshake
@@ -319,7 +308,7 @@ class TrackerInfo {
     }
 
     /**
-     * Peers returned by the tracker. Empty when the response was a failure, or carried no
+     * <p>Peers returned by the tracker. Empty when the response was a failure, or carried no
      * peer list.
      *
      * @return an unmodifiable set of peers, never null
@@ -329,7 +318,7 @@ class TrackerInfo {
     }
 
     /**
-     * Peer count including seeds and leeches from the tracker response.
+     * <p>Peer count including seeds and leeches from the tracker response.
      *
      * @return the number of known peers, or 0 if none
      */
@@ -338,7 +327,7 @@ class TrackerInfo {
     }
 
     /**
-     * Compute peer count from tracker response data.
+     * <p>Compute peer count from tracker response data.
      * Shared by TrackerInfo and UDPTrackerClient.TrackerResponse.
      *
      * @param peers the peer set from the tracker, may be null
@@ -352,7 +341,7 @@ class TrackerInfo {
     }
 
     /**
-     * The seed count.
+     * <p>The seed count.
      *
      * @return number of complete peers (seeds) from the last reply
      * @since 0.9.9
@@ -362,7 +351,7 @@ class TrackerInfo {
     }
 
     /**
-     * The leech count.
+     * <p>The leech count.
      *
      * @return number of incomplete peers (leeches) from the last reply
      * @since 0.9.71+
@@ -372,7 +361,7 @@ class TrackerInfo {
     }
 
     /**
-     * The partial seed count, derived from the BEP 21 downloaders scrape field.
+     * <p>The partial seed count, derived from the BEP 21 downloaders scrape field.
      *
      * <p>Partial seeds have some files but download nothing more; trackers report them
      * separately from active downloaders. Zero when the tracker omits the field.
@@ -385,7 +374,7 @@ class TrackerInfo {
     }
 
     /**
-     * Not HTML escaped.
+     * <p>Not HTML escaped.
      *
      * @return the tracker's failure reason, or null if the announce succeeded
      */
@@ -394,7 +383,7 @@ class TrackerInfo {
     }
 
     /**
-     * Interval in seconds.
+     * <p>Interval in seconds.
      *
      * @return the re-announce interval in seconds, -1 after a failure response
      */
@@ -403,7 +392,7 @@ class TrackerInfo {
     }
 
     /**
-     * The tracker's reply as the values that follow an arrow - {@code " ->
+     * <p>The tracker's reply as the values that follow an arrow - {@code " ->
      * Infohash: 1a2b3c4d * Interval: 30m * Seeds: 5 * Peers: 2"} - for a caller
      * that has named the tracker and said what happened to the announce. There is
      * no "response received" clause: the counts are the finding, and a line whose

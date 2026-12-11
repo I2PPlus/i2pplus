@@ -1,6 +1,6 @@
 package net.i2p.sam;
 /**
- * free (adj.): unencumbered; not under the control of others
+ * <p>free (adj.): unencumbered; not under the control of others
  * Written by human in 2004 and released into the public domain
  * with no warranty of any kind, either expressed or implied.
  * It probably won't  make your computer catch on fire, or eat
@@ -45,53 +45,53 @@ import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
- * SAM STREAM session — BOTH/CREATE/RECEIVE modes over an I2PSocketManager.
+ * <p>SAM STREAM session — BOTH/CREATE/RECEIVE modes over an I2PSocketManager.
  * v1 bridge; v3 extends via "__v3__" direction to share the manager.
  *
  */
 class SAMStreamSession implements SAMMessageSess {
 
-    /** Logger for this session's messages. */
+    /** <p>Logger for this session's messages. */
     protected final Log _log;
-    /** Read buffer size for each socket reader. */
+    /** <p>Read buffer size for each socket reader. */
     protected final static int SOCKET_HANDLER_BUF_SIZE = 32768;
-    /** The receiver that decodes incoming SAM messages. */
+    /** <p>The receiver that decodes incoming SAM messages. */
     protected final SAMStreamReceiver recv;
-    /** The server this session belongs to. */
+    /** <p>The server this session belongs to. */
     protected final SAMStreamSessionServer server;
-    /** The socket manager used for outgoing connections. */
+    /** <p>The socket manager used for outgoing connections. */
     protected final I2PSocketManager socketMgr;
 
-    /** Stream id → socket reader; Integer key, auto-negative ids for inbound. */
+    /** <p>Stream id → socket reader; Integer key, auto-negative ids for inbound. */
     private final HashMap<Integer,SAMStreamSessionSocketReader> handlersMap = new HashMap<>();
-    /** Stream id → sender for outbound data. */
+    /** <p>Stream id → sender for outbound data. */
     private final HashMap<Integer,StreamSender> sendersMap = new HashMap<>();
 
-    /** Counter for auto-generated negative stream ids. */
+    /** <p>Counter for auto-generated negative stream ids. */
     private final AtomicInteger lastNegativeId = new AtomicInteger();
 
-    /** Whether this session may create outgoing connections. */
+    /** <p>Whether this session may create outgoing connections. */
     protected final boolean canCreate;
-    /** Listen protocol. */
+    /** <p>Listen protocol. */
     private final int listenProtocol;
-    /** Listen port. */
+    /** <p>Listen port. */
     private final int listenPort;
-    /** Whether this is our own session, as opposed to a remote peer's. */
+    /** <p>Whether this is our own session, as opposed to a remote peer's. */
     protected final boolean _isOwnSession;
 
     /**
-     * Should we flush every time we get a STREAM SEND, or leave that up to
+     * <p>Should we flush every time we get a STREAM SEND, or leave that up to
      * the streaming lib to decide?
      */
     protected final boolean forceFlush;
 
-    /** Config key for flushing on every STREAM SEND. */
+    /** <p>Config key for flushing on every STREAM SEND. */
     public static final String PROP_FORCE_FLUSH = "sam.forceFlush";
-    /** Default for {@link #PROP_FORCE_FLUSH}. */
+    /** <p>Default for {@link #PROP_FORCE_FLUSH}. */
     public static final String DEFAULT_FORCE_FLUSH = "false";
 
     /**
-     * Create a new SAM STREAM session.
+     * <p>Create a new SAM STREAM session.
      * <p>
      * Caller MUST call {@link #start()}.
      *
@@ -109,7 +109,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Create a new SAM STREAM session.
+     * <p>Create a new SAM STREAM session.
      * <p>
      * Caller MUST call start().
      *
@@ -205,7 +205,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Create a new SAM STREAM session on an existing socket manager.
+     * <p>Create a new SAM STREAM session on an existing socket manager.
      * v3 only.
      *
      * @param mgr the socket manager owning the session's listening sockets
@@ -232,7 +232,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Start the SAM STREAM session server, if applicable.
+     * <p>Start the SAM STREAM session server, if applicable.
      *
      * @since 0.9.25
      */
@@ -244,7 +244,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Get the I2CP protocol for this session's listener.
+     * <p>Get the I2CP protocol for this session's listener.
      *
      * @return the I2CP protocol
      * @since 0.9.25
@@ -254,7 +254,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Get the port for this session's listener.
+     * <p>Get the port for this session's listener.
      *
      * @return the listen port
      * @since 0.9.25
@@ -263,22 +263,23 @@ class SAMStreamSession implements SAMMessageSess {
         return listenPort;
     }
 
-    /** Closes SAM session when the underlying I2P manager disconnects. */
+    /** <p>Closes SAM session when the underlying I2P manager disconnects. */
     protected class DisconnectListener implements I2PSocketManager.DisconnectListener {
         /**
+         * <p>
          * The enclosing SAMStreamSession is what {@link #sessionDisconnected()} closes; this inner
          * class adds no state, and the compiler supplies the outer instance.
          */
         protected DisconnectListener() {}
 
-        /** I2P manager disconnected — close all handlers and session. */
+        /** <p>I2P manager disconnected — close all handlers and session. */
         public void sessionDisconnected() {
             close();
         }
     }
 
     /**
-     * Get the SAM STREAM session Destination.
+     * <p>Get the SAM STREAM session Destination.
      *
      * @return The SAM STREAM session Destination.
      */
@@ -287,7 +288,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Connect the SAM STREAM session to the specified Destination.
+     * <p>Connect the SAM STREAM session to the specified Destination.
      *
      * @param id Unique id for the connection
      * @param dest Base64-encoded Destination to connect to
@@ -338,7 +339,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Send bytes through a SAM STREAM session.
+     * <p>Send bytes through a SAM STREAM session.
      *
      * @param id stream id the bytes are sent on
      * @param in supplies the bytes to send; exactly size bytes are read from it
@@ -367,7 +368,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Lookup a destination through the I2CP session.
+     * <p>Lookup a destination through the I2CP session.
      * Blocking.
      *
      * @param name Base64 or b32 destination name to look up
@@ -379,7 +380,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Close a SAM STREAM session.
+     * <p>Close a SAM STREAM session.
      *
      */
     public void close() {
@@ -393,7 +394,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Is the underlying streaming socket manager destroyed?
+     * <p>Is the underlying streaming socket manager destroyed?
      *
      * @return true if the underlying socket manager has been destroyed
      * @since 0.9.61
@@ -401,7 +402,7 @@ class SAMStreamSession implements SAMMessageSess {
     public boolean isDestroyed() { return socketMgr.isDestroyed(); }
 
     /**
-     * Close a connection managed by the SAM STREAM session.
+     * <p>Close a connection managed by the SAM STREAM session.
      *
      * @param id connection id of the handler to remove
      * @return true on success
@@ -418,7 +419,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Sending bytes is not supported in a STREAM or MASTER session; always throws.
+     * <p>Sending bytes is not supported in a STREAM or MASTER session; always throws.
      * @throws I2PSessionException always, since sending bytes is unsupported
      * @since 0.9.25 moved from subclass SAMv3StreamSession to implement SAMMessageSess
      */
@@ -427,7 +428,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Sending bytes is not supported in a STREAM or MASTER session; always throws.
+     * <p>Sending bytes is not supported in a STREAM or MASTER session; always throws.
      * @throws I2PSessionException always, since sending bytes is unsupported
      * @since 0.9.25
      */
@@ -439,7 +440,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Create a new SAM STREAM session socket handler, detaching its thread.
+     * <p>Create a new SAM STREAM session socket handler, detaching its thread.
      *
      * @param s Socket to be handled
      * @param id Socket id, or 0 if it must be auto-generated
@@ -476,7 +477,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Create a unique id, always negative.
+     * <p>Create a unique id, always negative.
      *
      * @return the new unique handler id
      */
@@ -485,7 +486,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Get a SAM STREAM session socket handler.
+     * <p>Get a SAM STREAM session socket handler.
      *
      * @param id the connection's handler id
      * @return the socket reader for that id, or null if none is registered
@@ -496,7 +497,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
     }
     /**
-     * Look up stream sender by connection id.
+     * <p>Look up stream sender by connection id.
      *
      * @param id the connection's handler id
      * @return the sender for that id, or null if none is registered
@@ -508,7 +509,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Check whether a SAM STREAM session socket handler id is still in use.
+     * <p>Check whether a SAM STREAM session socket handler id is still in use.
      *
      * @param id Handler id
      * @return True if in use
@@ -520,7 +521,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Remove and gracefully close a SAM STREAM session socket handler.
+     * <p>Remove and gracefully close a SAM STREAM session socket handler.
      *
      * @param id Handler id to be removed
      */
@@ -543,7 +544,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Remove and hard close all the socket handlers managed by this SAM
+     * <p>Remove and hard close all the socket handlers managed by this SAM
      * STREAM session.
      *
      */
@@ -562,22 +563,22 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * SAM STREAM session server, running in its own thread.  It will
+     * <p>SAM STREAM session server, running in its own thread.  It will
      * wait for incoming connections from the I2P network.
      *
      */
     public class SAMStreamSessionServer implements Runnable {
 
-        /** Lock for server running state. */
+        /** <p>Lock for server running state. */
         private final Object runningLock = new Object();
-        /** Cleared to tell the reader thread to stop. */
+        /** <p>Cleared to tell the reader thread to stop. */
         private volatile boolean stillRunning = true;
 
-        /** Server socket. */
+        /** <p>Server socket. */
         private final I2PServerSocket serverSocket;
 
         /**
-         * Create a new SAM STREAM session server.
+         * <p>Create a new SAM STREAM session server.
          *
          */
         public SAMStreamSessionServer() {
@@ -588,7 +589,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         /**
-         * Stop a SAM STREAM session server.
+         * <p>Stop a SAM STREAM session server.
          *
          */
         public void stopRunning() {
@@ -607,7 +608,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         /**
-         * Accepts incoming connections and serves them until the session closes.
+         * <p>Accepts incoming connections and serves them until the session closes.
          */
         public void run() {
             if (_log.shouldDebug())
@@ -662,7 +663,7 @@ class SAMStreamSession implements SAMMessageSess {
 
 
     /**
-     * Set a receive limit for a stream.
+     * <p>Set a receive limit for a stream.
      * Protocol v1 does not support this.
      *
      * @param id stream id the limit would apply to; ignored
@@ -677,30 +678,27 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * SAM STREAM socket reader, running in its own thread.  It forwards
-     * forward data to/from an I2P socket.
-     * <p>
-     * Declared static: this base reader holds no reference to the enclosing
-     * SAMStreamSession instance, so it does not need an implicit outer handle.
-     *
+     * <p>Reads bytes off one tunnel socket and pushes them to the SAM client,
+     * running in its own thread. Declared static: this base reader holds no
+     * reference to the enclosing SAMStreamSession instance, so it does not need
+     * an implicit outer handle.
      */
-    /** Reads bytes off one tunnel socket and pushes them to the SAM client. */
     public static class SAMStreamSessionSocketReader implements Runnable {
 
-        /** The tunnel socket this reader drains. */
+        /** <p>The tunnel socket this reader drains. */
         protected final I2PSocket i2pSocket;
 
-        /** Guards the run loop's state against a concurrent stop. */
+        /** <p>Guards the run loop's state against a concurrent stop. */
         protected final Object runningLock = new Object();
 
-        /** Guarded by runningLock; cleared on stop. */
+        /** <p>Guarded by runningLock; cleared on stop. */
         protected volatile boolean stillRunning = true;
 
-        /** Stream id for this reader. */
+        /** <p>Stream id for this reader. */
         protected final int id;
 
         /**
-         * Create a new SAM STREAM session socket reader.
+         * <p>Create a new SAM STREAM session socket reader.
          *
          * @param s Socket to be handled
          * @param id Unique id assigned to the handler
@@ -711,12 +709,12 @@ class SAMStreamSession implements SAMMessageSess {
 	}
 
         /**
-         * Stop a SAM STREAM session socket reader thread immediately.
+         * <p>Stop a SAM STREAM session socket reader thread immediately.
          */
         public void stopRunning() { /* no-op */ }
 
         /**
-         * Run the socket reader loop.
+         * <p>Run the socket reader loop.
          */
         @Override
         public void run() { /* no-op */ }
@@ -724,7 +722,7 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * Create a new SAM STREAM session socket reader.
+     * <p>Create a new SAM STREAM session socket reader.
      *
      * @param s Socket to be handled
      * @param id Unique id assigned to the handler
@@ -737,11 +735,11 @@ class SAMStreamSession implements SAMMessageSess {
     }
 
     /**
-     * SAMv1StreamSessionSocketReader.
+     * <p>SAMv1StreamSessionSocketReader.
      */
     public class SAMv1StreamSessionSocketReader extends SAMStreamSessionSocketReader {
         /**
-         * Create a new SAM STREAM session socket reader.
+         * <p>Create a new SAM STREAM session socket reader.
          *
          * @param s Socket to be handled
          * @param id Unique id assigned to the handler
@@ -755,7 +753,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         /**
-         * Stop a SAM STREAM session socket reader thead immediately.
+         * <p>Stop a SAM STREAM session socket reader thead immediately.
          *
          */
         @Override
@@ -771,7 +769,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         /**
-         * Reads from the socket, forwarding bytes to the client until it ends.
+         * <p>Reads from the socket, forwarding bytes to the client until it ends.
          */
         @Override
         public void run() {
@@ -829,22 +827,22 @@ class SAMStreamSession implements SAMMessageSess {
 
 
         /**
-         * Lets us push data through the stream without blocking, (even after exceeding
+         * <p>Lets us push data through the stream without blocking, (even after exceeding
          * the I2PSocket's buffer).
          */
         protected static abstract class StreamSender implements Runnable {
 
             /**
-             * Stream id assigned by the client for this sender.
+             * <p>Stream id assigned by the client for this sender.
              */
             protected final int _id;
             /**
-             * i2pSocket.
+             * <p>i2pSocket.
              */
             protected final I2PSocket i2pSocket;
 
             /**
-             * Create a new StreamSender.
+             * <p>Create a new StreamSender.
              *
              * @param s the I2PSocket to write to
              * @param id the stream id
@@ -856,7 +854,7 @@ class SAMStreamSession implements SAMMessageSess {
 	}
 
         /**
-         * Send bytes through the SAM STREAM session socket sender.
+         * <p>Send bytes through the SAM STREAM session socket sender.
          *
          * @param in Data input stream
          * @param size Count of bytes to send
@@ -866,25 +864,25 @@ class SAMStreamSession implements SAMMessageSess {
 
 
         /**
-         * Stop a SAM STREAM session socket sender thread immediately.
+         * <p>Stop a SAM STREAM session socket sender thread immediately.
          *
          */
         public abstract void stopRunning();
 
         /**
-         * Stop a SAM STREAM session socket sender gracefully: stop the
+         * <p>Stop a SAM STREAM session socket sender gracefully: stop the
          * sender thread once all pending data has been sent.
          */
         public abstract void shutDownGracefully();
 
         /**
-         * Writes the sender's queued payloads to the peer; each subclass implements it.
+         * <p>Writes the sender's queued payloads to the peer; each subclass implements it.
          */
         public abstract void run();
     }
 
     /**
-     * Creates the sender that writes this socket's outgoing data.
+     * <p>Creates the sender that writes this socket's outgoing data.
      *
      * @param s the I2PSocket the sender writes to
      * @param id the stream id assigned by the client
@@ -895,23 +893,23 @@ class SAMStreamSession implements SAMMessageSess {
       return new V1StreamSender ( s, id );
     }
 
-    /** SAM V1 stream session sender. */
+    /** <p>SAM V1 stream session sender. */
     private class V1StreamSender extends StreamSender {
-        /** Pending outbound data buffers. */
+        /** <p>Pending outbound data buffers. */
         private final List<ByteArray> _data;
-        /** Byte cache for packet buffers. */
+        /** <p>Byte cache for packet buffers. */
         private final ByteCache _cache;
-        /** Output stream for the I2P socket. */
+        /** <p>Output stream for the I2P socket. */
         private final OutputStream _out;
-        /** Still running. */
+        /** <p>Still running. */
         private volatile boolean _stillRunning;
-        /** Shutting down gracefully. */
+        /** <p>Shutting down gracefully. */
         private volatile boolean _shuttingDownGracefully;
-        /** Lock for sender running state. */
+        /** <p>Lock for sender running state. */
         private final Object runningLock = new Object();
 
 	/**
-	 * V1StreamSender.
+	 * <p>V1StreamSender.
 	 *
 	 * @param s the socket to send stream data over
 	 * @param id the connection's handler id
@@ -926,7 +924,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         /**
-         * Send bytes through the SAM STREAM session socket sender.
+         * <p>Send bytes through the SAM STREAM session socket sender.
          *
          * @throws IOException if the client didnt provide enough data
          */
@@ -948,7 +946,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         /**
-         * Stop a SAM STREAM session socket sender thread immediately.
+         * <p>Stop a SAM STREAM session socket sender thread immediately.
          *
          */
         @Override
@@ -973,7 +971,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         /**
-         * Stop a SAM STREAM session socket sender gracefully: stop the
+         * <p>Stop a SAM STREAM session socket sender gracefully: stop the
          * sender thread once all pending data has been sent.
          */
         @Override
@@ -984,7 +982,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         /**
-         * Writes queued payloads to the peer until the sender is stopped.
+         * <p>Writes queued payloads to the peer until the sender is stopped.
          */
         @Override
         public void run() {

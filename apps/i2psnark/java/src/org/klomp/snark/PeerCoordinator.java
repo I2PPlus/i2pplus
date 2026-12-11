@@ -50,7 +50,7 @@ import org.klomp.snark.comments.CommentSet;
 import org.klomp.snark.dht.DHT;
 
 /**
- * Coordinates peer activities for a single torrent including upload/download management,
+ * <p>Coordinates peer activities for a single torrent including upload/download management,
  * peer selection, piece distribution, and bandwidth allocation.
  *
  * <p>This class manages the core BitTorrent coordination logic:
@@ -75,26 +75,26 @@ import org.klomp.snark.dht.DHT;
  * @since 0.1.0
  */
 class PeerCoordinator implements PeerListener, BandwidthListener {
-    /** Logger for the peer coordinator. */
+    /** <p>Logger for the peer coordinator. */
     private final Log _log;
 
     /**
-     * Will be null when in magnet mode. Volatile: set in the constructor,
+     * <p>Will be null when in magnet mode. Volatile: set in the constructor,
      * read by the peer and web threads that the coordinator starts later.
      */
     volatile MetaInfo metainfo;
 
-    /** Will be null when in magnet mode. Volatile, see {@link #metainfo}. */
+    /** <p>Will be null when in magnet mode. Volatile, see {@link #metainfo}. */
     volatile Storage storage;
 
-    /** The download we coordinate peers for. */
+    /** <p>The download we coordinate peers for. */
     private final Snark snark;
 
-    /** How often to recompute upload slots and UI download speeds. */
+    /** <p>How often to recompute upload slots and UI download speeds. */
     static final long CHECK_PERIOD =
             (long) 5 * 1000; // update download speed in UI and choke/unchoke tests
     /**
-     * How much longer a transient metadata lookup waits between checker passes. Its pass
+     * <p>How much longer a transient metadata lookup waits between checker passes. Its pass
      * has no upload slots to recompute and no stalled pieces to re-request: all it does for
      * a lookup is keep the metadata source alive and drop one that has gone silent, and
      * both of those are timeouts measured in minutes - an idle peer is cut at five minutes
@@ -105,78 +105,80 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
      * @since 0.9.72+
      */
     static final int LOOKUP_CHECK_MULTIPLIER = 2;
-    /** Maximum peers we upload to at once. */
+    /** <p>Maximum peers we upload to at once. */
     static final int MAX_UPLOADERS = 16;
     /**
-     * Inactivity timeout before disconnecting idle peers.
+     * <p>Inactivity timeout before disconnecting idle peers.
      */
     public static final long MAX_INACTIVE =
             5 * (long) 60 * 1000; // how long before we disconnect from an inactive peer
     /**
-     * Inactivity timeout before disconnecting idle seeds.
+     * <p>Inactivity timeout before disconnecting idle seeds.
      */
     public static final long MAX_SEED_INACTIVE = 3 * (long) 60 * 1000;
 
     /**
-     * Inactivity timeout before re-queuing a requested piece that is receiving no data.
+     * <p>Inactivity timeout before re-queuing a requested piece that is receiving no data.
      *
      * @since 0.9.71+
      */
     static final long PIECE_STALL_TIMEOUT = 5 * (long) 60 * 1000;
 
     /**
+     * <p>
      * Approximation of the number of current uploaders (unchoked peers), whether interested or not.
      * Resynced by PeerChecker once in a while.
      */
     private final AtomicInteger uploaders = new AtomicInteger();
 
     /**
-     * Approximation of the number of current uploaders (unchoked peers), that are interested.
+     * <p>Approximation of the number of current uploaders (unchoked peers), that are interested.
      * Resynced by PeerChecker once in a while.
      */
     private final AtomicInteger interestedUploaders = new AtomicInteger();
 
-    /** External use by {@link PeerCheckerTask} only. */
+    /** <p>External use by {@link PeerCheckerTask} only. */
     private final AtomicInteger interestedAndChoking = new AtomicInteger();
 
-    /** Bytes uploaded to peers. */
+    /** <p>Bytes uploaded to peers. */
     private final AtomicLong uploaded = new AtomicLong();
-    /** Bytes downloaded from peers. */
+    /** <p>Bytes downloaded from peers. */
     private final AtomicLong downloaded = new AtomicLong();
-    /** Number of samples in the upload/download rate windows. */
+    /** <p>Number of samples in the upload/download rate windows. */
     static final int RATE_DEPTH = 3; // make following arrays RATE_DEPTH long
-    /** Upload totals at the rate stat boundaries. */
+    /** <p>Upload totals at the rate stat boundaries. */
     private final long[] uploaded_old = {-1, -1, -1};
-    /** Download totals at the rate stat boundaries. */
+    /** <p>Download totals at the rate stat boundaries. */
     private final long[] downloaded_old = {-1, -1, -1};
 
     /**
+     * <p>
      * Synchronize on this when changing peers or downloaders. This is a Queue, not a Set, because
      * PeerCheckerTask keeps things in order for choking/unchoking.
      */
     final Deque<Peer> peers;
 
-    /** Peers we heard about via PEX. */
+    /** <p>Peers we heard about via PEX. */
     private final Set<PeerID> pexPeers;
 
-    /** Max distinct swarm peers remembered per torrent. */
+    /** <p>Max distinct swarm peers remembered per torrent. */
     private static final int MAX_SWARM_PEERS = 512;
 
     /**
-     * Smallest bound on the PEX-advertised peers remembered per torrent, for a torrent
+     * <p>Smallest bound on the PEX-advertised peers remembered per torrent, for a torrent
      * whose own connection cap is tiny.
      */
     private static final int MIN_PEX_PEERS = 16;
 
     /**
-     * How many times more PEX-advertised peers than the torrent's own peer ask are kept
+     * <p>How many times more PEX-advertised peers than the torrent's own peer ask are kept
      * between drains, covering the dials that fail without retaining thousands of
      * destinations.
      */
     private static final int PEX_PEER_FACTOR = 4;
 
     /**
-     * How long a remembered swarm peer stays valid without resurfacing. The slowest cadence
+     * <p>How long a remembered swarm peer stays valid without resurfacing. The slowest cadence
      * on which a source names a peer again is a seeding torrent's announce round - three
      * times {@link TrackerClient#SLEEP} plus up to two minutes of jitter, so a little under
      * seventeen minutes - and this is two and a half of those rounds: a peer the tracker, the
@@ -190,31 +192,31 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
      */
     static final long SWARM_PEER_TTL = 45 * 60 * 1000L;
 
-    /** Distinct swarm peers, keyed by destination hash, value is the last-seen wall time. */
+    /** <p>Distinct swarm peers, keyed by destination hash, value is the last-seen wall time. */
     private final Map<Hash, Long> swarmSeen = new HashMap<>(64);
 
-    /** Estimate of the peers, without requiring any synchronization. */
+    /** <p>Estimate of the peers, without requiring any synchronization. */
     private volatile int peerCount;
 
-    /** Timer to handle all periodical tasks. */
+    /** <p>Timer to handle all periodical tasks. */
     private final CheckEvent timer;
 
-    /** Timer re-requesting peers from the tracker. */
+    /** <p>Timer re-requesting peers from the tracker. */
     private final SimpleTimer2.TimedEvent rerequestTimer;
-    /** Lock for the re-request state. */
+    /** <p>Lock for the re-request state. */
     private final Object rerequestLock = new Object();
-    /** Whether the last tracker request was allowed. */
+    /** <p>Whether the last tracker request was allowed. */
     private boolean wasRequestAllowed;
-    /** True while a re-request is scheduled. */
+    /** <p>True while a re-request is scheduled. */
     private boolean isRerequestScheduled;
 
-    /** Our 20-byte peer id. */
+    /** <p>Our 20-byte peer id. */
     private final byte[] id;
-    /** The torrent's info hash. */
+    /** <p>The torrent's info hash. */
     private final byte[] infohash;
 
     /**
-     * The wanted pieces, in the order they are requested. A LinkedHashSet, not
+     * <p>The wanted pieces, in the order they are requested. A LinkedHashSet, not
      * an ArrayList: a piece is removed from the middle once per completed
      * piece, and a List remove() is an O(n) scan and shift under the monitor
      * the request path iterates - quadratic on a torrent with many pieces. The
@@ -227,7 +229,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     private final Set<Piece> wantedPieces;
 
     /**
-     * The total number of bytes in wantedPieces, or -1 if not yet known.
+     * <p>The total number of bytes in wantedPieces, or -1 if not yet known.
      * Bytes left to download for this torrent. Volatile: a long, written by
      * the checker and piece-completion paths and read by the web thread, so
      * without it a 32-bit JVM could show a torn value and no happens-before
@@ -238,18 +240,18 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     private volatile long wantedBytes;
 
 
-    /** Pieces received but not yet complete. */
+    /** <p>Pieces received but not yet complete. */
     private final List<PartialPiece> partialPieces;
 
     /**
-     * Piece ids currently in partialPieces, for O(1) membership checks. Sync on wantedPieces.
+     * <p>Piece ids currently in partialPieces, for O(1) membership checks. Sync on wantedPieces.
      *
      * @since 0.9.68+
      */
     private final Set<Integer> partialIds = new HashSet<>(8);
 
     /**
-     * Pieces being downloaded right now, by piece id. Unlike partialPieces, which holds
+     * <p>Pieces being downloaded right now, by piece id. Unlike partialPieces, which holds
      * the orphans no peer is pulling any more, an entry here is live: it is registered
      * with every peer that is fetching a block of it, and it is the coordinator, not the
      * peers, that owns the data. That is what lets two peers fill complementary blocks of
@@ -262,21 +264,21 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     private final Map<Integer, PartialPiece> _livePartials = new HashMap<>(8);
 
     /**
-     * Index of wantedPieces by piece id, for O(1) lookups. Sync on wantedPieces.
+     * <p>Index of wantedPieces by piece id, for O(1) lookups. Sync on wantedPieces.
      *
      * @since 0.9.68+
      */
     private final Map<Integer, Piece> wantedMap = new HashMap<>(64);
 
     /**
-     * Whether wantedPieces needs resorting (rarest-first). Sync on wantedPieces.
+     * <p>Whether wantedPieces needs resorting (rarest-first). Sync on wantedPieces.
      *
      * @since 0.9.68+
      */
     private boolean wantedDirty = true;
 
     /**
-     * Whether the torrent is in the end game: the last pick could not find a piece for a peer
+     * <p>Whether the torrent is in the end game: the last pick could not find a piece for a peer
      * that no other peer is already pulling, so a peer is kept working only by duplicating a
      * request. Written by the pick, see {@link #endGameAfterPick}, and read by the choke policy
      * and by the suggested-piece path. Never cleared on a timer: it says what the picker most
@@ -286,39 +288,39 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
      */
     private volatile boolean _endGame;
 
-    /** True once the coordinator has halted. */
+    /** <p>True once the coordinator has halted. */
     private volatile boolean halted;
 
-    /** Magnet fetch state, null for a normal torrent. */
+    /** <p>Magnet fetch state, null for a normal torrent. */
     private final MagnetState magnetState;
-    /** Listener for progress events. */
+    /** <p>Listener for progress events. */
     private final CoordinatorListener listener;
-    /** Listener for bandwidth events, may be null. */
+    /** <p>Listener for bandwidth events, may be null. */
     private final BandwidthListener bwListener;
-    /** The plugin's shared utilities. */
+    /** <p>The plugin's shared utilities. */
     private final I2PSnarkUtil _util;
-    /** Random source for peer and piece selection. */
+    /** <p>Random source for peer and piece selection. */
     private final RandomSource _random;
 
-    /** When torrent comments were last requested. */
+    /** <p>When torrent comments were last requested. */
     private final AtomicLong _commentsLastRequested = new AtomicLong();
-    /** Peers that did not ask for comments. */
+    /** <p>Peers that did not ask for comments. */
     private final AtomicInteger _commentsNotRequested = new AtomicInteger();
-    /** Interval between comment requests. */
+    /** <p>Interval between comment requests. */
     static final long COMMENT_REQ_INTERVAL = 12 * 60 * 60 * 1000L;
-    /** Delay before the first comment request. */
+    /** <p>Delay before the first comment request. */
     private static final long COMMENT_REQ_DELAY = 60 * 60 * 1000L;
-    /** Non-requesting peers that trigger a request. */
+    /** <p>Non-requesting peers that trigger a request. */
     private static final int MAX_COMMENT_NOT_REQ = 10;
 
-    /** Hostname to expire time. Sync on this. */
+    /** <p>Hostname to expire time. Sync on this. */
     private Map<String, Long> _webPeerBans;
 
-    /** How long a bad web peer is banned. */
+    /** <p>How long a bad web peer is banned. */
     private static final long WEBPEER_BAN_TIME = 30 * 60 * 1000L;
 
     /**
-     * Create a peer coordinator for the torrent.
+     * <p>Create a peer coordinator for the torrent.
      *
      * @param util the context wrapper supplying the I2P app context, random source and clocks
      * @param id the 20 byte torrent hash the peers are matched against
@@ -373,20 +375,20 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Run the PeerCheckerTask via the SimpleTimer2 executors.
+     * <p>Run the PeerCheckerTask via the SimpleTimer2 executors.
      *
      * @since 0.8.2
      */
     private static class CheckEvent extends SimpleTimer2.TimedEvent {
-        /** The checker task being scheduled. */
+        /** <p>The checker task being scheduled. */
         private final PeerCheckerTask _task;
-        /** Where a pass that threw is reported, on the coordinator's logger. */
+        /** <p>Where a pass that threw is reported, on the coordinator's logger. */
         private final Log _log;
-        /** Whether this torrent is a transient metadata lookup, which checks less often. */
+        /** <p>Whether this torrent is a transient metadata lookup, which checks less often. */
         private final boolean _metadataOnly;
 
         /**
-         * Wrapper to reschedule the checker task on each fire.
+         * <p>Wrapper to reschedule the checker task on each fire.
          *
          * @param ctx the app context, for the timer
          * @param task the checker task to reschedule
@@ -402,7 +404,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
         }
 
         /**
-         * Fire the checker task and reschedule for the next period. The reschedule is in a
+         * <p>Fire the checker task and reschedule for the next period. The reschedule is in a
          * finally because one pass throwing must not end every later one: the stall
          * re-queue, the choke cascade and the partial-piece parking all run on this job, so
          * a torrent whose pass died would stop re-queueing stalled pieces for good.
@@ -420,7 +422,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The next checker delay: CHECK_PERIOD spread by up to a second either way, so two
+     * <p>The next checker delay: CHECK_PERIOD spread by up to a second either way, so two
      * torrents started together do not keep running their checks, file cleanups and
      * local DHT announces in lockstep. The average stays at CHECK_PERIOD. A metadata
      * lookup runs at a multiple of that period, and its spread is scaled with it so its
@@ -438,20 +440,20 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Rerequest after unthrottled.
+     * <p>Rerequest after unthrottled.
      *
      * @since 0.9.62
      */
     private class RerequestEvent extends SimpleTimer2.TimedEvent {
         /**
-         * Create rerequest event; caller must schedule.
+         * <p>Create rerequest event; caller must schedule.
          */
         public RerequestEvent() {
             super(_util.getContext().simpleTimer2());
         }
 
         /**
-         * Check if unthrottled, poke peers if so, or reschedule.
+         * <p>Check if unthrottled, poke peers if so, or reschedule.
          */
         public void timeReached() {
             // a halted coordinator must not keep itself alive by rescheduling
@@ -486,7 +488,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Rebuild the wanted pieces list from storage. Sets wantedBytes too.
+     * <p>Rebuild the wanted pieces list from storage. Sets wantedBytes too.
      * Only called externally from Storage after the double-check fails.
      *
      * <p>The scan across every piece of the torrent, the piece allocations and
@@ -517,20 +519,20 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The rebuilt wanted set and the bytes it occupies, as chosen by
+     * <p>The rebuilt wanted set and the bytes it occupies, as chosen by
      * {@link #planWantedPieces} and before {@link #applyWantedPlan} swaps it
      * into the live structures.
      *
      * @since 0.9.72+
      */
     static final class WantedPiecesPlan {
-        /** The pieces to request from peers, in the order the request path should walk them. */
+        /** <p>The pieces to request from peers, in the order the request path should walk them. */
         final List<Piece> pieces;
-        /** The total bytes of {@link #pieces}, so wantedBytes can be set in one write. */
+        /** <p>The total bytes of {@link #pieces}, so wantedBytes can be set in one write. */
         final long bytes;
 
         /**
-         * Hold a rebuilt wanted set for the swap into the live structures.
+         * <p>Hold a rebuilt wanted set for the swap into the live structures.
          *
          * @param pieces the pieces to request, already shuffled
          * @param bytes the total bytes of those pieces
@@ -542,7 +544,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Choose which pieces to request from peers, and total their bytes: the
+     * <p>Choose which pieces to request from peers, and total their bytes: the
      * missing pieces at a non-negative priority, minus the BEP 47 padding-only
      * pieces, shuffled so peers do not all start from the same piece.
      *
@@ -592,7 +594,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Replace the contents of the live wanted set and its id index with a
+     * <p>Replace the contents of the live wanted set and its id index with a
      * rebuilt plan, so a piece that stopped being wanted - completed, or given a
      * negative priority - is gone from both, not only from one of them. The
      * caller holds the {@link #wantedPieces} monitor; the plan itself was built
@@ -613,7 +615,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the storage for this torrent.
+     * <p>Returns the storage for this torrent.
      *
      * @return the storage, or null if in magnet mode
      */
@@ -622,7 +624,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns a snapshot of the connected peers list for web page detailed stats.
+     * <p>Returns a snapshot of the connected peers list for web page detailed stats.
      *
      * @return list of connected peers
      */
@@ -631,7 +633,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Record a peer surfaced by any source (announce, PEX, DHT, inbound) as a
+     * <p>Record a peer surfaced by any source (announce, PEX, DHT, inbound) as a
      * distinct swarm member, keyed by destination hash. Web seeds are not
      * swarm members. Bounded; refreshes the last-seen time.
      *
@@ -685,7 +687,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether a remembered swarm peer is still worth counting. A peer we are connected to is
+     * <p>Whether a remembered swarm peer is still worth counting. A peer we are connected to is
      * counted whatever else is true. Otherwise the swarm's own word is what keeps it: a peer
      * no source has named since {@code cutoff} goes, and so does one whose destination the
      * router has stopped resolving - four failed network-database searches say it has gone
@@ -708,7 +710,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether we hold a connected peer for this destination hash. Callers hold the
+     * <p>Whether we hold a connected peer for this destination hash. Callers hold the
      * {@link #swarmSeen} monitor; the peer list is a concurrent deque, so this does not
      * deadlock against the peers monitor.
      *
@@ -726,7 +728,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Distinct swarm peers seen recently (within {@link #SWARM_PEER_TTL}) or
+     * <p>Distinct swarm peers seen recently (within {@link #SWARM_PEER_TTL}) or
      * currently connected, for the torrent view peer count. Prunes stale
      * entries lazily, including the peers whose destination the router can no
      * longer resolve.
@@ -761,7 +763,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns our peer ID.
+     * <p>Returns our peer ID.
      *
      * @return the peer ID bytes
      */
@@ -770,7 +772,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the torrent name.
+     * <p>Returns the torrent name.
      *
      * @return the torrent's display name, taken from the torrent file unless the
      *         completion listener renamed it
@@ -780,7 +782,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns whether the torrent is complete.
+     * <p>Returns whether the torrent is complete.
      *
      * @return true if all pieces are downloaded
      */
@@ -792,7 +794,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the estimated peer count (may be stale).
+     * <p>Returns the estimated peer count (may be stale).
      *
      * @return estimated peer count
      */
@@ -801,7 +803,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the current number of connected peers.
+     * <p>Returns the current number of connected peers.
      *
      * @return the number of currently connected peers
      */
@@ -812,7 +814,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Bytes not yet in storage. Does NOT account for skipped files. Returns how many bytes are
+     * <p>Bytes not yet in storage. Does NOT account for skipped files. Returns how many bytes are
      * still needed to get the complete torrent.
      *
      * @return -1 if in magnet mode
@@ -832,7 +834,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Bytes still wanted. DOES account for skipped files.
+     * <p>Bytes still wanted. DOES account for skipped files.
      *
      * @return exact value. or -1 if no storage yet.
      * @since 0.9.1
@@ -842,7 +844,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the total number of uploaded bytes of all peers.
+     * <p>Returns the total number of uploaded bytes of all peers.
      *
      * @return total uploaded bytes
      */
@@ -851,7 +853,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The initial total of uploaded bytes of all peers, from a saved status.
+     * <p>The initial total of uploaded bytes of all peers, from a saved status.
      *
      * @param up the byte count to seed the uploaded total with
      * @since 0.9.15
@@ -861,7 +863,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the total number of downloaded bytes of all peers.
+     * <p>Returns the total number of downloaded bytes of all peers.
      *
      * @return total downloaded bytes
      */
@@ -870,7 +872,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * BandwidthListener interface method, called when a peer has uploaded
+     * <p>BandwidthListener interface method, called when a peer has uploaded
      * some bytes of a piece.
      *
      * @since 0.9.62 params changed
@@ -882,7 +884,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when a peer has downloaded some bytes of a piece.
+     * <p>Called when a peer has downloaded some bytes of a piece.
      *
      * @since 0.9.62 params changed
      */
@@ -893,7 +895,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Should we send this many bytes? Do NOT call {@link #uploaded} if this returns true.
+     * <p>Should we send this many bytes? Do NOT call {@link #uploaded} if this returns true.
      *
      * @return whether the bandwidth allowance permits sending that many bytes
      * @since 0.9.62
@@ -908,7 +910,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Should we request this many bytes?
+     * <p>Should we request this many bytes?
      *
      * @return whether the bandwidth allowance permits requesting that many bytes
      * @since 0.9.62
@@ -953,7 +955,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Push this period's uploaded and downloaded byte counts onto a RATE_DEPTH deep stack.
+     * <p>Push this period's uploaded and downloaded byte counts onto a RATE_DEPTH deep stack.
      *
      * @param up uploaded bytes this period
      * @param down downloaded bytes this period
@@ -963,7 +965,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The same, for a torrent whose checker does not run at CHECK_PERIOD. Each sample is the
+     * <p>The same, for a torrent whose checker does not run at CHECK_PERIOD. Each sample is the
      * bytes since the previous pass and {@link #getRate(long[])} divides it by CHECK_PERIOD,
      * so a pass covering several periods has to be scaled down first or the rate reads that
      * many times too high.
@@ -979,7 +981,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Push a value onto a RATE_DEPTH deep stack.
+     * <p>Push a value onto a RATE_DEPTH deep stack.
      *
      * <p>The shift and the insert are separate on purpose. Inserting inside the
      * shift loop, as this method used to, overwrote slot 0 on every iteration and
@@ -1000,7 +1002,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
         }
     }
 
-    /** Returns the average rate in Bps over last RATE_DEPTH * CHECK_PERIOD seconds. */
+    /** <p>Returns the average rate in Bps over last RATE_DEPTH * CHECK_PERIOD seconds. */
     @Override
     public long getDownloadRate() {
         if (halted) {
@@ -1009,7 +1011,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
         return getRate(downloaded_old);
     }
 
-    /** Returns the average rate in Bps over last RATE_DEPTH * CHECK_PERIOD seconds. */
+    /** <p>Returns the average rate in Bps over last RATE_DEPTH * CHECK_PERIOD seconds. */
     @Override
     public long getUploadRate() {
         if (halted) {
@@ -1019,7 +1021,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the rate in Bps over last complete CHECK_PERIOD seconds.
+     * <p>Returns the rate in Bps over last complete CHECK_PERIOD seconds.
      *
      * @return the upload rate in bytes per second over the most recent complete
      *         CHECK_PERIOD, or 0 when halted or before the first sample is recorded
@@ -1037,7 +1039,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The download or upload rate, per the param.
+     * <p>The download or upload rate, per the param.
      *
      * @param array rolling byte-count samples, most recent entry first, ending at a negative value
      * @return the weighted average rate in bytes per second, weighting each
@@ -1063,7 +1065,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Current limit in Bps.
+     * <p>Current limit in Bps.
      *
      * @return the up b w limit
      * @since 0.9.62
@@ -1074,7 +1076,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Is snark as a whole over its upload limit?
+     * <p>Is snark as a whole over its upload limit?
      *
      * @return true if over limit
      */
@@ -1084,6 +1086,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
+     * <p>
      * Is a particular peer who has downloaded this many bytes from us in the last CHECK_PERIOD over
      * its limit?
      *
@@ -1095,7 +1098,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Current limit in Bps.
+     * <p>Current limit in Bps.
      *
      * @return the down b w limit
      * @since 0.9.62
@@ -1106,7 +1109,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Are we currently over the limit?
+     * <p>Are we currently over the limit?
      *
      * @since 0.9.62
      */
@@ -1116,7 +1119,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the metainfo for this torrent.
+     * <p>Returns the metainfo for this torrent.
      *
      * @return the metainfo, or null if in magnet mode
      */
@@ -1125,7 +1128,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The info hash for this torrent.
+     * <p>The info hash for this torrent.
      *
      * @return the torrent hash used for magnet and peer exchange lookups
      */
@@ -1134,7 +1137,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Inbound. Not halted, peers &lt; max.
+     * <p>Inbound. Not halted, peers &lt; max.
      *
      * @return true while the coordinator is running and holds fewer than the
      *         configured maximum peer connections, so another inbound may be accepted
@@ -1145,7 +1148,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Outbound. Not halted, below the connection margin, and not rechecking.
+     * <p>Outbound. Not halted, below the connection margin, and not rechecking.
      *
      * <p>A torrent that already holds every piece still needs outbound peers. The only
      * peers it can upload to are the ones it is connected to, so a completed torrent
@@ -1164,7 +1167,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The decision behind {@link #needOutboundPeers()}, with nothing read from the
+     * <p>The decision behind {@link #needOutboundPeers()}, with nothing read from the
      * torrent so it can be tested on its own.
      *
      * @param halted whether the coordinator has been stopped
@@ -1181,7 +1184,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many more outbound connections this torrent has room for, using the same
+     * <p>How many more outbound connections this torrent has room for, using the same
      * two-connection margin as {@link #needOutboundPeers()} so a batch of paced dials
      * is sized the way the rest of the code judges the torrent full.
      *
@@ -1196,7 +1199,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many peers to ask a tracker or the DHT for: this torrent's own connection
+     * <p>How many peers to ask a tracker or the DHT for: this torrent's own connection
      * cap, not the global maximum. A torrent of ten pieces holds ten connections, so
      * the further addresses the global cap of 300 asks for are parsed into
      * {@link PeerID}s, each with a blocking destination lookup behind it, and are
@@ -1210,7 +1213,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The connection cap for this torrent, which is far below the global maximum: a
+     * <p>The connection cap for this torrent, which is far below the global maximum: a
      * torrent with few pieces gains nothing from dozens of peers, and a torrent on a
      * low bandwidth limit cannot feed more connections than it has rate for.
      * Formerly used to reduce max if huge pieces to keep from ooming when leeching
@@ -1241,7 +1244,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether this torrent exists only to fetch the metadata: a transient zzzot lookup.
+     * <p>Whether this torrent exists only to fetch the metadata: a transient zzzot lookup.
      * It holds no data for the swarm it is asking about and is deleted minutes after it
      * resolves, so the swarm-side work - PEX, the local DHT announces, comment requests -
      * is traffic it never earns, and its peers are only sources for the metadata. A
@@ -1255,7 +1258,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns whether this coordinator has been halted.
+     * <p>Returns whether this coordinator has been halted.
      *
      * @return true if halted
      */
@@ -1264,7 +1267,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Halt this coordinator, disconnecting all peers.
+     * <p>Halt this coordinator, disconnecting all peers.
      */
     public void halt() {
         halted = true;
@@ -1326,7 +1329,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
         }
     }
 
-    /** Restart after halt. */
+    /** <p>Restart after halt. */
     public void restart() {
         halted = false;
         synchronized (uploaded_old) {
@@ -1343,7 +1346,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many pieces the wanted set holds right now. Package-visible for the halt
+     * <p>How many pieces the wanted set holds right now. Package-visible for the halt
      * and restart tests, which have to see the set itself: {@code wantedBytes} keeps
      * its last value while a torrent is stopped, so the console can still tell the
      * user how far a paused download has to go.
@@ -1358,7 +1361,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when a peer connection is established.
+     * <p>Called when a peer connection is established.
      *
      * @param peer the newly connected peer
      */
@@ -1468,7 +1471,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The peer with the given ID, or null.
+     * <p>The peer with the given ID, or null.
      *
      * @param pid the peer id to look for
      * @param peers the collection of peers to scan
@@ -1484,7 +1487,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Is the peer the same destination we are using for this torrent? The
+     * <p>Is the peer the same destination we are using for this torrent? The
      * tracker, PEX and the DHT all report us back to ourselves while we are in
      * the swarm, so the check is made before the dial rather than in the socket
      * layer, after a thread, a destination lookup and a refused connect are spent.
@@ -1501,7 +1504,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Add peer (inbound or outbound).
+     * <p>Add peer (inbound or outbound).
      *
      * @param peer the connection to take over; disconnected rather than tracked if
      *             halted, full, or our own destination
@@ -1512,7 +1515,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether to leave a peer unadded because its destination is held as unresolvable. Only an
+     * <p>Whether to leave a peer unadded because its destination is held as unresolvable. Only an
      * outbound dial at a hash-only peer id is deferred: an inbound connection arrives with the
      * destination in hand, and a peer that has finished its handshake is not a dial at all.
      *
@@ -1527,7 +1530,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Add peer (inbound or outbound), starting the dial after a pacing delay.
+     * <p>Add peer (inbound or outbound), starting the dial after a pacing delay.
      *
      * @param peer the connection to take over; disconnected rather than tracked if
      *             halted, full, or our own destination
@@ -1669,13 +1672,13 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
         return false;
     }
 
-    /** (Optimistically) unchoke. Must be called with peers synchronized. */
+    /** <p>(Optimistically) unchoke. Must be called with peers synchronized. */
     void unchokePeer() {
         unchokePeer(Collections.<Peer>emptySet());
     }
 
     /**
-     * (Optimistically) unchoke, leaving choking every peer the caller choked moments ago.
+     * <p>(Optimistically) unchoke, leaving choking every peer the caller choked moments ago.
      * Must be called with peers synchronized.
      *
      * <p>Re-unchoking a peer choked on the same pass is a CHOKE and UNCHOKE pair that buys
@@ -1766,14 +1769,14 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Upload rate at or above which a peer counts as one we are serving, in bytes per
+     * <p>Upload rate at or above which a peer counts as one we are serving, in bytes per
      * second. Below it a peer is getting nothing worth ranking, so it competes for the
      * slots held back for peers we have not served yet.
      */
     static final int UPLOAD_RATE_FLOOR_BPS = 256;
 
     /**
-     * Whether a peer is getting enough from us to count as served.
+     * <p>Whether a peer is getting enough from us to count as served.
      *
      * @param uploadRateBps the peer's upload rate from us in bytes per second
      * @return true if the rate is at or above {@link #UPLOAD_RATE_FLOOR_BPS}
@@ -1784,7 +1787,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many of a torrent's upload slots are held back for peers we are not serving yet.
+     * <p>How many of a torrent's upload slots are held back for peers we are not serving yet.
      * A rate-ranked unchoke always hands a slot to the peer that has been getting the most
      * out of us, so without a reservation a swarm closes over itself: the peers we found
      * first keep every slot and a peer that joins later is never served at all.
@@ -1798,7 +1801,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether the next free slot goes to a peer we are not serving. It does once the peers
+     * <p>Whether the next free slot goes to a peer we are not serving. It does once the peers
      * we are serving hold more than all but the reserved slots, which is what makes the
      * reservation a reservation rather than a preference.
      *
@@ -1813,7 +1816,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Orders two candidates for a free upload slot. A peer that has us unchoked goes ahead
+     * <p>Orders two candidates for a free upload slot. A peer that has us unchoked goes ahead
      * of one that has us choked - it is already returning the service, so serving it is
      * tit-for-tat rather than a gamble. Within that, the peer we have been sending more to
      * goes first, which is the ranking this method never had.
@@ -1834,7 +1837,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether we still want the given piece.
+     * <p>Whether we still want the given piece.
      *
      * @return true if we still want the given piece
      */
@@ -1851,7 +1854,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
         }
     }
 
-    /** Returns true if the given bitfield contains at least one piece we are interested in. */
+    /** <p>Returns true if the given bitfield contains at least one piece we are interested in. */
     @Override
     public boolean gotBitField(Peer peer, BitField bitfield) {
         boolean rv = false;
@@ -1871,7 +1874,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many pieces still have to be wanted before the torrent counts as far from its end.
+     * <p>How many pieces still have to be wanted before the torrent counts as far from its end.
      * This should be somewhat less than the max conns per torrent, but not too much less, so a
      * torrent doesn't get stuck near the end.
      * https://en.wikipedia.org/wiki/Glossary_of_BitTorrent_terms#Endgame_/_Endgame_mode
@@ -1886,7 +1889,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     static final int END_GAME_THRESHOLD = 32;
 
     /**
-     * Minimum number of peers to get a piece from when in end game - the floor of the
+     * <p>Minimum number of peers to get a piece from when in end game - the floor of the
      * per-piece cap from {@link #parallelRequestCap(int, int)}. Package-visible so the
      * tests can name the floor rather than repeat it.
      *
@@ -1895,7 +1898,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     static final int MAX_PARALLEL_REQUESTS = 8;
 
     /**
-     * Ceiling on the per-piece parallel request cap, so a torrent with huge pieces cannot
+     * <p>Ceiling on the per-piece parallel request cap, so a torrent with huge pieces cannot
      * end up with a hundred peers each claiming a couple of blocks of one piece.
      *
      * @since 0.9.72+
@@ -1903,7 +1906,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     static final int MAX_PARALLEL_REQUESTS_CAP = 16;
 
     /**
-     * How many peers may pull blocks of one piece at the same time.
+     * <p>How many peers may pull blocks of one piece at the same time.
      *
      * <p>The cap used to be the fixed {@link #MAX_PARALLEL_REQUESTS}. That only binds when
      * the piece has more blocks than it, so a torrent with 16 KiB pieces - one block each -
@@ -1929,6 +1932,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
+     * <p>
      * Returns one of pieces in the given BitField that is still wanted or null if none of the given
      * pieces are wanted.
      *
@@ -1945,7 +1949,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Reorder the wanted set into the request order - priority first, then
+     * <p>Reorder the wanted set into the request order - priority first, then
      * rarest first - by rebuilding it from a sorted list. A Set cannot be
      * sorted in place; a LinkedHashSet iterates in the order it was last
      * rebuilt, so this is what establishes the rarest-first order the request
@@ -1964,7 +1968,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The wanted pieces in request order: priority highest first, then fewest peers first.
+     * <p>The wanted pieces in request order: priority highest first, then fewest peers first.
      *
      * <p>This is a counting sort, not a comparison sort. Both sort keys are small integers - a
      * piece's priority, and how many peers hold it - so the pieces are bucketed by them in two
@@ -2000,7 +2004,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * One priority group, ordered by how many peers hold each piece, rarest first, by counting
+     * <p>One priority group, ordered by how many peers hold each piece, rarest first, by counting
      * the pieces at each peer count and laying them out from the counts. The sort is stable:
      * pieces with the same priority and the same number of peers keep the order they arrived in,
      * which is what keeps a shuffle from being undone by the next resort.
@@ -2043,7 +2047,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Shuffle the wanted set so a batch of pieces added in id order is not
+     * <p>Shuffle the wanted set so a batch of pieces added in id order is not
      * requested in id order, which would have every peer in the swarm start
      * from the same piece.
      *
@@ -2059,6 +2063,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
+     * <p>
      * Returns one of the claimed pieces in the given BitField that is still wanted or null if none
      * of the given pieces are wanted.
      *
@@ -2207,7 +2212,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Maps file priorities to piece priorities. Call after updating file priorities
+     * <p>Maps file priorities to piece priorities. Call after updating file priorities
      * {@link org.klomp.snark.Storage#setPriority}.
      *
      * @since 0.8.1
@@ -2297,7 +2302,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns a byte array containing the requested piece or null of the piece is unknown.
+     * <p>Returns a byte array containing the requested piece or null of the piece is unknown.
      *
      * @return bytes or null for errors such as not having the piece yet
      * @throws RuntimeException on IOE getting the data
@@ -2335,7 +2340,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether the storage error is a genuine filesystem problem that should
+     * <p>Whether the storage error is a genuine filesystem problem that should
      * stop the torrent with an explicit reason. Genuine means no space, bad
      * permissions, read-only filesystem, or hardware I/O error; transient or
      * stale-handle conditions (EBADF, fd exhaustion, vanished file) can be
@@ -2354,7 +2359,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Max completed pieces one torrent may have waiting for the writer thread.
+     * <p>Max completed pieces one torrent may have waiting for the writer thread.
      * Past this the peer connection thread verifies and writes the piece inline,
      * exactly as it always did, so a burst of completions applies backpressure
      * instead of pinning an unbounded amount of piece data in memory.
@@ -2363,7 +2368,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     static final int MAX_QUEUED_WRITES = 4;
 
     /**
-     * Most writer threads a router may run, shared by all torrents. More than one lets different
+     * <p>Most writer threads a router may run, shared by all torrents. More than one lets different
      * torrents overlap their disk I/O; a single torrent is still drained by one task at a time so
      * its file writes stay serialized. Two was the old fixed answer, which is one write stream
      * and one recheck - what an HDD wants, and well below what an NVMe can use - so it is sized
@@ -2374,7 +2379,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     static final int MAX_WRITER_THREADS = writerThreads(SystemVersion.getCores());
 
     /**
-     * How many piece-writer threads a router with the given number of cores should be allowed.
+     * <p>How many piece-writer threads a router with the given number of cores should be allowed.
      * Never below two, so one torrent's write never waits behind another torrent's recheck, and
      * capped well short of the core count, because these threads spend their time in disk I/O and
      * the router's own threads want the cores.
@@ -2388,21 +2393,21 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Drain tasks the pool holds while every writer thread is busy. One task per torrent at a
+     * <p>Drain tasks the pool holds while every writer thread is busy. One task per torrent at a
      * time, so this is a few torrents' worth: past it the submitting connection thread writes the
      * piece itself, which is the backpressure the queue exists to delay, not remove.
      * Package-private for the tests.
      */
     static final int WRITER_QUEUE_SLOTS = MAX_WRITER_THREADS;
 
-    /** Idle writer threads exit after this long, so an idle router pays nothing. */
+    /** <p>Idle writer threads exit after this long, so an idle router pays nothing. */
     private static final long WRITER_THREAD_IDLE_MS = 60 * 1000;
 
-    /** Sequence number of the piece-writer threads. */
+    /** <p>Sequence number of the piece-writer threads. */
     private static final AtomicInteger _writerThreadId = new AtomicInteger();
 
     /**
-     * Pool running piece verify and write, shared by every torrent. Piece verify is a
+     * <p>Pool running piece verify and write, shared by every torrent. Piece verify is a
      * full SHA-1 over the piece, plus a second pass over its temp file for a piece too
      * big to keep in memory, and the write is a third pass plus the torrent file
      * write; all of that used to run on the peer's connection thread, where it closed
@@ -2435,18 +2440,18 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * A completed piece plus the peer that finished it, waiting for the writer thread.
+     * <p>A completed piece plus the peer that finished it, waiting for the writer thread.
      */
     private static final class PendingWrite {
-        /** The peer that delivered the last block of the piece. */
+        /** <p>The peer that delivered the last block of the piece. */
         final Peer _peer;
-        /** The completed piece data, owned by the queue until it is written. */
+        /** <p>The completed piece data, owned by the queue until it is written. */
         final PartialPiece _pp;
-        /** The wanted-piece record claimed for this write, or null if unclaimed. */
+        /** <p>The wanted-piece record claimed for this write, or null if unclaimed. */
         final Piece _wanted;
 
         /**
-         * Holds one queued write.
+         * <p>Holds one queued write.
          *
          * @param peer the peer that delivered the last block
          * @param pp the completed piece data
@@ -2460,19 +2465,19 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Completed pieces waiting to be verified and written, FIFO. Sync on this.
+     * <p>Completed pieces waiting to be verified and written, FIFO. Sync on this.
      */
     private final Deque<PendingWrite> _writeQueue = new ArrayDeque<>(MAX_QUEUED_WRITES);
 
     /**
-     * True while a pool task is draining this torrent's write queue. One task per
+     * <p>True while a pool task is draining this torrent's write queue. One task per
      * torrent at a time keeps that torrent's file writes in order and off each other.
      * Sync on _writeQueue.
      */
     private boolean _draining;
 
     /**
-     * Pieces waiting for the writer thread. Package-private for the tests.
+     * <p>Pieces waiting for the writer thread. Package-private for the tests.
      *
      * @return the queue depth, 0 if nothing is pending
      */
@@ -2483,7 +2488,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Queue a completed piece for the writer thread. Package-private so the tests can
+     * <p>Queue a completed piece for the writer thread. Package-private so the tests can
      * drive the queue without a Storage.
      *
      * @param peer the peer that delivered the last block of the piece
@@ -2514,7 +2519,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Drain this torrent's write queue, verifying and writing each piece in turn.
+     * <p>Drain this torrent's write queue, verifying and writing each piece in turn.
      * Runs on a pool thread, or on the submitting thread when the pool is saturated.
      * Stops early once the torrent is halted, releasing whatever is still queued.
      */
@@ -2551,7 +2556,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * A peer has finished sending us every block of a piece. Claim the piece so no
+     * <p>A peer has finished sending us every block of a piece. Claim the piece so no
      * other peer writes the same one, then hand the verify and the write to the
      * writer thread; the SHA-1 and the disk I/O must not run on this peer's
      * connection thread, where they would stall its inbound stream.
@@ -2613,7 +2618,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Verify and write one completed piece, then update the wanted set and announce
+     * <p>Verify and write one completed piece, then update the wanted set and announce
      * the have. Runs on the writer thread, or inline on a peer thread when the queue
      * is full. Never throws to a peer thread: a fatal storage error stops the torrent
      * and a transient one re-queues the piece.
@@ -2781,7 +2786,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when a choke message is received. This does nothing but logging.
+     * <p>Called when a choke message is received. This does nothing but logging.
      *
      * @param peer the peer that sent the choke or unchoke
      * @param choke true for choke, false for unchoke
@@ -2794,7 +2799,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when an interested message is received.
+     * <p>Called when an interested message is received.
      *
      * @param peer the peer that sent the interested or uninterested message
      * @param interest true for interested, false for uninterested
@@ -2817,7 +2822,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when a peer disconnects.
+     * <p>Called when a peer disconnects.
      *
      * @param peer the disconnected peer
      */
@@ -2840,12 +2845,8 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when a peer is removed, to prevent it from being used in rarest-first calculations.
-     *
-     * @param peer the peer being removed from all piece records
-     */
-    /**
-     * Drops the peer from every wanted piece's availability and requester sets. A live
+     * <p>Drops the peer from every wanted piece's availability and requester sets,
+     * so a removed peer stops feeding the rarest-first calculation. A live
      * partial left with no requester by that unmarking is re-queued here, so a peer that
      * goes away without handing its blocks back does not strand the piece until the
      * checker's stall backstop runs. Package-visible for the tests.
@@ -2868,6 +2869,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
+     * <p>
      * Save partial pieces on peer disconnection and hopefully restart it later. Replace a partial
      * piece in the List if the new one is bigger. Storage method is private so we can expand to
      * save multiple partials if we wish.
@@ -2956,7 +2958,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Return partial piece to the PeerState if it's still wanted and peer has it.
+     * <p>Return partial piece to the PeerState if it's still wanted and peer has it.
      *
      * @param havePieces pieces the peer has, the rv will be one of these
      * @return PartialPiece or null
@@ -2968,7 +2970,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Return partial piece to the PeerState if it's still wanted and peer has it.
+     * <p>Return partial piece to the PeerState if it's still wanted and peer has it.
      *
      * <p>When the allowed set is not null, only pieces in it are eligible, for requesting BEP 6
      * allowed fast pieces from a peer that chokes us.
@@ -3121,6 +3123,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
+     * <p>
      * Allocates a PartialPiece for a specific suggested piece, or returns null if the piece is not
      * wanted, is already being fetched, or the peer is already fetching it. Used for BEP 6 suggest
      * handling.
@@ -3170,7 +3173,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when we are downloading from the peer and may need to ask for a new piece. Returns
+     * <p>Called when we are downloading from the peer and may need to ask for a new piece. Returns
      * true if {@link #wantPiece} or getPartialPiece() would return a piece.
      *
      * @param peer the Peer that will be asked to provide the piece.
@@ -3197,7 +3200,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Remove saved state for this piece - the orphan copy, the live copy, and the requests
+     * <p>Remove saved state for this piece - the orphan copy, the live copy, and the requests
      * the peers still hold for it. Unless we are in the end game there shouldn't be anything
      * in there. Do not call with wantedPieces lock held (deadlock). Package-visible so the
      * tests can pin that the cancel runs while the live copy is still registered.
@@ -3230,7 +3233,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Tells every peer with an outstanding request for this piece that it no longer has to
+     * <p>Tells every peer with an outstanding request for this piece that it no longer has to
      * send it. Used when the piece is finished or thrown away while other peers were still
      * pulling blocks of it; without this those requests sit until the peer is judged
      * stalled. Sends a cancel to each, which is what every other client does here.
@@ -3258,7 +3261,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Registers a partial piece as the one being downloaded for its piece id and makes the
+     * <p>Registers a partial piece as the one being downloaded for its piece id and makes the
      * coordinator the owner of its data. The caller holds the wantedPieces monitor.
      *
      * @param pp the piece to register
@@ -3274,7 +3277,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Frees every registered live partial piece, for when the torrent is done or stopped.
+     * <p>Frees every registered live partial piece, for when the torrent is done or stopped.
      * The caller holds the wantedPieces monitor.
      */
     private void clearLivePartials() {
@@ -3286,7 +3289,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * True if some peer other than nobody is still fetching blocks of this piece.
+     * <p>True if some peer other than nobody is still fetching blocks of this piece.
      * The caller holds the wantedPieces monitor.
      *
      * @param piece the piece to check
@@ -3298,7 +3301,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Puts a partial piece that has come to rest into the orphan list: added if the list
+     * <p>Puts a partial piece that has come to rest into the orphan list: added if the list
      * holds no copy of the piece, replacing the copy there if this one holds more data,
      * discarded if it holds no more. The list is then trimmed to the torrent's connection
      * count, dropping the least preferred copy. The caller holds the wantedPieces monitor
@@ -3351,7 +3354,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Re-queues the live partial of a piece that no registered requester is fetching, so
+     * <p>Re-queues the live partial of a piece that no registered requester is fetching, so
      * its blocks go back in the pool and the bytes already downloaded stay where the
      * orphan-adoption path can hand them out again. Does nothing while some peer is still
      * registered for the piece, or when the piece has no live partial.
@@ -3401,7 +3404,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many bytes the parked copy of a piece holds, or -1 if the piece is not parked.
+     * <p>How many bytes the parked copy of a piece holds, or -1 if the piece is not parked.
      * For the tests.
      *
      * @param piece the piece to look for in the orphan list
@@ -3420,7 +3423,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether the torrent is in the end game - the last pick ran out of pieces it could hand a
+     * <p>Whether the torrent is in the end game - the last pick ran out of pieces it could hand a
      * peer without duplicating a request, so the peers that hold the pieces still in flight are
      * the only sources left and choking one of them costs more than the upload slot it frees.
      *
@@ -3435,7 +3438,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The end-game state after one pick. A peer that was handed a piece no other peer was
+     * <p>The end-game state after one pick. A peer that was handed a piece no other peer was
      * pulling still has unrequested work available, so the torrent is not in the end game; a
      * peer that was handed nothing while pieces are still wanted can only be kept busy by a
      * duplicate request, which is what the end game is.
@@ -3455,7 +3458,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether this peer holds a piece we still want, with no side effects and no logging,
+     * <p>Whether this peer holds a piece we still want, with no side effects and no logging,
      * so the choke policy can ask it about every peer on every pass. The scan stops at the
      * first disabled piece, since wantedPieces is sorted by priority, but it is still a
      * scan of every wanted piece - ask only when {@link #inEndGame()} says the last few
@@ -3490,7 +3493,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many pieces are registered as being downloaded right now, and how many are
+     * <p>How many pieces are registered as being downloaded right now, and how many are
      * parked as orphans. For the tests.
      *
      * @return the count of live partial pieces
@@ -3503,7 +3506,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many partial pieces are parked with no peer fetching them. For the tests.
+     * <p>How many partial pieces are parked with no peer fetching them. For the tests.
      *
      * @return the count of orphaned partial pieces
      * @since 0.9.72+
@@ -3515,7 +3518,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The wanted piece record for a piece number, or null if we are not missing it. For
+     * <p>The wanted piece record for a piece number, or null if we are not missing it. For
      * the tests.
      *
      * @param piece the piece number to look up
@@ -3529,7 +3532,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Clear the requested flag for a piece.
+     * <p>Clear the requested flag for a piece.
      *
      * @param peer the peer the piece was requested from
      * @param piece the piece number to clear the flag for
@@ -3548,6 +3551,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
+     * <p>
      * Checks if the piece has been requested but has received no data for longer than the timeout.
      *
      * @param p the piece to check
@@ -3561,7 +3565,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Re-queues any requested pieces that have received no data for PIECE_STALL_TIMEOUT, so they
+     * <p>Re-queues any requested pieces that have received no data for PIECE_STALL_TIMEOUT, so they
      * can be requested from other peers. Called periodically by PeerCheckerTask.
      *
      * @param now the current time in milliseconds
@@ -3612,7 +3616,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Cancels the outstanding requests for a stalled piece and returns its partial data to the
+     * <p>Cancels the outstanding requests for a stalled piece and returns its partial data to the
      * partial piece list, so the piece can be re-requested from other peers.
      *
      * @param p the stalled piece
@@ -3644,15 +3648,15 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
         }
     }
 
-    /** A stalled piece and the snapshot of its requesters, taken under the wantedPieces lock. */
+    /** <p>A stalled piece and the snapshot of its requesters, taken under the wantedPieces lock. */
     private static class StalledPiece {
-        /** The piece that stalled. */
+        /** <p>The piece that stalled. */
         final Piece piece;
-        /** Peers that had the piece requested. */
+        /** <p>Peers that had the piece requested. */
         final Set<PeerID> requesters;
 
         /**
-         * Records one stalled piece.
+         * <p>Records one stalled piece.
          *
          * @param piece the piece that stalled
          * @param requesters the peers it was requested from
@@ -3664,7 +3668,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * PeerListener callback.
+     * <p>PeerListener callback.
      *
      * @since 0.8.4
      */
@@ -3695,6 +3699,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
+     * <p>
      * Send a PEX message to the peer, if he supports PEX. This sends everybody we have connected to
      * since the last time we sent PEX to him.
      *
@@ -3734,7 +3739,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether a peer may be advertised to another peer by PEX. A web seed may not: its
+     * <p>Whether a peer may be advertised to another peer by PEX. A web seed may not: its
      * peer id carries a hash of its URL, not an I2P destination, so a peer told about it
      * is handed something it has no way to connect to. A peer is also never told about
      * itself.
@@ -3749,7 +3754,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Send a DHT message to the peer, if we both support DHT.
+     * <p>Send a DHT message to the peer, if we both support DHT.
      *
      * @param peer the peer to send to
      */
@@ -3774,7 +3779,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Whether a comment request is due. The field is initialised to a time part-way
+     * <p>Whether a comment request is due. The field is initialised to a time part-way
      * through the interval, so the first request of a torrent lands a random hour or so
      * after it starts rather than all torrents asking at once.
      *
@@ -3789,7 +3794,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Send a comment request message to the peer, if he supports it.
+     * <p>Send a comment request message to the peer, if he supports it.
      *
      * <p>The interval and the "nobody in this swarm supports comments" failsafe used to
      * be enforced indirectly, by making the torrent stop wanting outbound peers. A
@@ -3850,7 +3855,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Store the storage after transition out of magnet mode. Snark calls this after we call
+     * <p>Store the storage after transition out of magnet mode. Snark calls this after we call
      * gotMetaInfo().
      *
      * @param stg storage built from the metainfo that just arrived; wanted pieces recomputed
@@ -3866,7 +3871,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * PeerListener callback Tell the DHT to ping it, this will get back the node info.
+     * <p>PeerListener callback Tell the DHT to ping it, this will get back the node info.
      *
      * @param rport must be port + 1
      * @since 0.8.4
@@ -3880,7 +3885,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Handle peers from PEX; a PeerListener callback.
+     * <p>Handle peers from PEX; a PeerListener callback.
      *
      * @since 0.8.4
      */
@@ -3922,7 +3927,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many PEX-advertised peers a torrent may remember between drains of the set.
+     * <p>How many PEX-advertised peers a torrent may remember between drains of the set.
      * Each entry holds a full I2P destination, and the only consumer drains the set when
      * the torrent can use another connection, so a torrent sitting at its connection cap
      * never drains it and an unbounded set grows for the whole life of the torrent. The
@@ -3939,7 +3944,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * How many more PEX-advertised peers fit in the set.
+     * <p>How many more PEX-advertised peers fit in the set.
      *
      * @param size how many peers the set holds now
      * @param cap the bound from {@link #pexPeerCap(int)}
@@ -3951,7 +3956,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when comments are requested via ut_comment.
+     * <p>Called when comments are requested via ut_comment.
      *
      * @since 0.9.31
      */
@@ -3978,7 +3983,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called when comments are received via ut_comment.
+     * <p>Called when comments are received via ut_comment.
      *
      * @param comments non-null
      * @since 0.9.31
@@ -3995,7 +4000,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Called by {@link TrackerClient}.
+     * <p>Called by {@link TrackerClient}.
      *
      * @return the Set itself, modifiable, not a copy, caller should clear()
      * @since 0.8.4
@@ -4005,7 +4010,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Return number of allowed uploaders for this torrent.
+     * <p>Return number of allowed uploaders for this torrent.
      * Check with Snark to see if we are over
      * the total upload limit.
      *
@@ -4028,7 +4033,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The uploader count at which the peer checker has to start choking peers to make
+     * <p>The uploader count at which the peer checker has to start choking peers to make
      * room, which is the per-torrent hard ceiling rather than the ratcheted target
      * {@link #allowedUploaders()} answers. That one sits one above the current count so a
      * slot can always be opened, and comparing the current count against it is never
@@ -4052,7 +4057,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The decision behind {@link #uploaderCeiling()}, with nothing read from the torrent
+     * <p>The decision behind {@link #uploaderCeiling()}, with nothing read from the torrent
      * so it can be tested on its own.
      *
      * @param overGlobalLimit whether Snark reports the total upload limit exceeded
@@ -4069,7 +4074,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Uploaders whether interested or not Use this for per-torrent limits.
+     * <p>Uploaders whether interested or not Use this for per-torrent limits.
      *
      * @return the uploader count, capped at the connected peer count
      * @since 0.8.4
@@ -4086,7 +4091,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Uploaders, interested only. Use this to calculate the global total, so that unchoked but
+     * <p>Uploaders, interested only. Use this to calculate the global total, so that unchoked but
      * uninterested peers don't count against the global limit.
      *
      * @return the interested-uploader count, capped at the connected peer count
@@ -4104,7 +4109,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Record the uploader and interested-uploader counts.
+     * <p>Record the uploader and interested-uploader counts.
      *
      * @param upl whether interested or not
      * @param inter the interested-only subset of that count, also capped at the maximum
@@ -4126,7 +4131,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Decrement the uploaders and (if set) the interestedUploaders counts.
+     * <p>Decrement the uploaders and (if set) the interestedUploaders counts.
      *
      * @param isInterested true to also decrement the interested uploader count
      * @since 0.9.28
@@ -4145,7 +4150,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * The current value.
+     * <p>The current value.
      *
      * @return the number of peers that are interested but choked, recounted in full by
      *         {@link #unchokePeer(Collection)} on every pass that runs it
@@ -4156,7 +4161,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Returns the shared torrent utility this coordinator was built with.
+     * <p>Returns the shared torrent utility this coordinator was built with.
      *
      * @return the shared I2PSnarkUtil, common to every torrent in this router
      * @since 0.9.2
@@ -4167,7 +4172,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Ban a web peer for this torrent, for while or permanently.
+     * <p>Ban a web peer for this torrent, for while or permanently.
      *
      * @param host the hostname to ban
      * @param isPermanent true to ban until restart, false to ban for {@link #WEBPEER_BAN_TIME}
@@ -4191,7 +4196,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Is a web peer banned?
+     * <p>Is a web peer banned?
      *
      * @param host the host name to look up in the web peer ban map
      * @return whether web peer banned
@@ -4214,7 +4219,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Is the given hash banned?
+     * <p>Is the given hash banned?
      *
      * @param h the torrent's info hash, checked against the ban list and bad-tracker count
      * @return true if banned
@@ -4225,7 +4230,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
     }
 
     /**
-     * Ban the given hash.
+     * <p>Ban the given hash.
      *
      * @param h the torrent's info hash to add to the ban list
      * @since 0.9.71
