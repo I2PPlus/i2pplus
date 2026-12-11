@@ -713,7 +713,7 @@ public class TunnelPool {
      * buildComplete → ensure fires rapidly after fast-failing builds.
      * @since 0.9.71+
      */
-    private static final long ENSURE_COLLAPSED_MIN_MS = 2_000;
+    static final long ENSURE_COLLAPSED_MIN_MS = 2_000;
     /**
      * Intermediate ensure gate while the published LeaseSet is incomplete
      * (missing required leases) but the pool is not fully collapsed.
@@ -759,9 +759,11 @@ public class TunnelPool {
     /**
      * Throttle for ensureSufficientTunnels hot path (per pool).  See
      * {@link #ENSURE_THROTTLE_MS} and {@link #ENSURE_COLLAPSED_MIN_MS}.
+     * The pre-emergency burst claims its pass with a compare-and-set on this
+     * value, so one shortfall dispatches one burst however many threads reach it.
      * @since 0.9.71+
      */
-    private volatile long _lastEnsureTime;
+    private final AtomicLong _lastEnsureTime = new AtomicLong();
 
     /**
      * Last time this pool dispatched a pre-emergency burst, or 0 if it never has.
@@ -9374,6 +9376,26 @@ public class TunnelPool {
     }
 
     /**
+     * Whether the pre-emergency burst must wait, given what the general gate
+     * decided.  Pure decision helper.
+     * <p>The gate waves itself through for a pool that is empty with nothing in
+     * flight, and that bypass is wrong for the burst: one burst already covers
+     * the shortfall, so a second burst a millisecond later doubles the builds
+     * in flight against the same deficit. The collapsed floor therefore applies
+     * to this path on its own, and a pool that has never run a pass waits for
+     * nothing.
+     *
+     * @param now current router time (ms)
+     * @param lastEnsure last burst or ensure timestamp (ms), 0 if never
+     * @param throttled true when {@link #isEnsureThrottled} already said wait
+     * @return true when the burst must not dispatch this pass
+     * @since 0.9.72+
+     */
+    static boolean burstMustWait(long now, long lastEnsure, boolean throttled) {
+        return throttled || (lastEnsure > 0 && now - lastEnsure < ENSURE_COLLAPSED_MIN_MS);
+    }
+
+    /**
      * Whether a deficit build is warranted: some tunnels expiring soon,
      * none safe, soft-degraded presence below healthy capacity, or an
      * incomplete LeaseSet that needs more GOOD tunnels — but not when the
@@ -9770,17 +9792,18 @@ public class TunnelPool {
               // so a batch of builds expiring together dispatched one burst per
               // timeout for a pool whose health had not changed between them - five
               // bursts inside 25ms was observed against a pool sitting at 1/8. The
-              // gate still passes at once when the pool is empty with nothing in
-              // flight, which is the case the burst exists for; it only stops the
-              // same shortfall from being charged for several times over.
+              // floor applies to this path even where the gate waves through an
+              // empty pool: the first burst already covers that shortfall.
               long nowPre = _context.clock().now();
-              if (isEnsureThrottled(nowPre, _lastEnsureTime, getUsableTunnelCount(),
-                                    healthy, _hasIncompleteLeaseSet,
-                                    _lastRemovalTime, getInProgressCount())) {
+              long lastPre = _lastEnsureTime.get();
+              if (burstMustWait(nowPre, lastPre,
+                                isEnsureThrottled(nowPre, lastPre, getUsableTunnelCount(),
+                                                  healthy, _hasIncompleteLeaseSet,
+                                                  _lastRemovalTime, getInProgressCount()))) {
                   if (_log.shouldDebug()) {
                        _log.debug(toString() + " -> Skipping the fast-path builds, throttled" +
                                   " * Last pass: " +
-                                  DataHelper.formatDuration(nowPre - _lastEnsureTime) + " ago");
+                                  DataHelper.formatDuration(nowPre - lastPre) + " ago");
                   }
                   return;
               }
@@ -9788,6 +9811,21 @@ public class TunnelPool {
               // in-progress caps: a burst started on every cycle with no ceiling
               // is what drove a pool to 99 concurrent builds.
               if (shouldSkipDueToInProgress(healthy, target, getInProgressCount())) {return;}
+              // Claim the pass before dispatching. Several JobQueue threads reach
+              // this branch over one shortfall, and a stamp written after the
+              // dispatch loop let every one of them read the same old timestamp
+              // and start its own burst - six bursts inside 46ms for one pool
+              // sitting at 2 of 8. A pass that comes to nothing still costs the
+              // floor, which is the cheaper error. The burst timestamp is also
+              // what tells the executor these builds are governed by this pool's
+              // own cap, not by the global bandwidth-derived budget.
+              if (!_lastEnsureTime.compareAndSet(lastPre, nowPre)) {
+                  if (_log.shouldDebug()) {
+                      _log.debug(toString() + " -> Skipping the fast-path builds, claimed by another pass");
+                  }
+                  return;
+              }
+              _preEmergencyBurstAt = nowPre;
               if (healthy == 0) {_everHadHealthyTunnel = true;}
               // A pool's very first fill always reports 0 healthy, so warning on
               // it flagged the normal birth of every short-lived pool (I2PSnark
@@ -9814,13 +9852,6 @@ public class TunnelPool {
                       _manager.getExecutor().buildTunnel(cfg);
                   }
               }
-              // Stamp only once builds were actually started, so the floor paces
-              // dispatches rather than a decision that came to nothing. The burst
-              // timestamp is what tells the executor these builds are governed by
-              // this pool's own cap and must not be subtracted from the global
-              // bandwidth-derived budget.
-              _lastEnsureTime = nowPre;
-              _preEmergencyBurstAt = nowPre;
               return;
           }
 
@@ -9831,6 +9862,7 @@ public class TunnelPool {
         // branch. Below half, the burst path decides; above it, the throttled
         // ensure below runs.
         long nowEnsure = _context.clock().now();
+        long lastEnsure = _lastEnsureTime.get();
         // Per-pool throttle: long gate when healthy, short floor when
         // collapsed (usable <= 1), soft-degraded-dominated (healthy <= 1),
         // or the LeaseSet is incomplete so recovery is prompt without
@@ -9838,13 +9870,13 @@ public class TunnelPool {
         // loops.  An empty pool with nothing in flight bypasses the gate
         // entirely — pacing of the builds themselves is handled by the
         // deficit/emergency throttles.
-        if (isEnsureThrottled(nowEnsure, _lastEnsureTime, getUsableTunnelCount(),
+        if (isEnsureThrottled(nowEnsure, lastEnsure, getUsableTunnelCount(),
                               getHealthyTunnelCount(), _hasIncompleteLeaseSet,
                               _lastRemovalTime, getInProgressCount())) {
             if (_log.shouldDebug()) {
                 _log.debug(toString() + " -> Skipping the pool top-up, throttled" +
                           " * Last pass: " +
-                          DataHelper.formatDuration(nowEnsure - _lastEnsureTime) + " ago");
+                          DataHelper.formatDuration(nowEnsure - lastEnsure) + " ago");
             }
             return;
         }
@@ -9863,7 +9895,7 @@ public class TunnelPool {
     private void ensureSufficientTunnelsNow(long nowEnsure) {
         if (!_alive || !_ensuringTunnels.compareAndSet(false, true)) {return;}
         try {
-            _lastEnsureTime = nowEnsure;
+            _lastEnsureTime.set(nowEnsure);
             // Clear out dead tunnels before counting, so FAILING/FAILED tunnels
             // and long-zombie tunnels don't inflate the count and block replacement builds.
             pruneNonGoodTunnels();

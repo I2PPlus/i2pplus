@@ -91,4 +91,32 @@ public class TunnelPoolPreEmergencyTest {
             }
         }
     }
+
+    // ---------- burstMustWait ----------
+
+    /** A pass the general gate already stopped stays stopped. */
+    @Test
+    public void testBurstWaitsWhenGateThrottles() {
+        assertTrue(TunnelPool.burstMustWait(60_000, 59_000, true));
+    }
+
+    /**
+     * The collapsed floor applies to the burst even where the gate waves
+     * through - the empty pool with nothing in flight, which is the case that
+     * let six bursts of four builds each go out for one shortfall.
+     */
+    @Test
+    public void testBurstWaitsInsideCollapsedFloor() {
+        long floor = TunnelPool.ENSURE_COLLAPSED_MIN_MS;
+        assertTrue(TunnelPool.burstMustWait(60_000, 60_000 - floor + 1, false));
+        assertTrue(TunnelPool.burstMustWait(60_000, 60_000, false));
+    }
+
+    /** Past the floor the burst runs again, and a pool that never ran one waits for nothing. */
+    @Test
+    public void testBurstRunsAtOrAfterFloor() {
+        long floor = TunnelPool.ENSURE_COLLAPSED_MIN_MS;
+        assertFalse(TunnelPool.burstMustWait(60_000, 60_000 - floor, false));
+        assertFalse(TunnelPool.burstMustWait(60_000, 0, false));
+    }
 }
