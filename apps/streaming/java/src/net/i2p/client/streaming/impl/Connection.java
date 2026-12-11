@@ -3896,13 +3896,16 @@ class Connection {
      * How long one packet may hold the head of an established stream's send
      * window, in ms, however many times it has been resent.
      * <p>Two minutes. The other bound is a send count - four times the
-     * connect-phase budget, 512 sends at the live defaults - and a count bounds
-     * the spin only if the interval is known: at a backed-off RTO the same 512
-     * sends is many minutes of a caller waiting on a byte that will not arrive.
-     * Measured on a live router: one head-of-line packet was resent 181 times in
-     * the 90s before the wall clock closed the stream, 220 streams were held past
-     * the count budget, 17 reached the stall backstop and 96 were disconnected
-     * anyway.
+     * connect-phase budget, 120 sends at the shipped defaults - and a count
+     * bounds the spin only if the interval is known: at a backed-off RTO the same
+     * 120 sends is many minutes of a caller waiting on a byte that will not
+     * arrive. Measured on a live router: one head-of-line packet was resent 181
+     * times in the 90s before the wall clock closed the stream, 220 streams were
+     * held past the count budget, 17 reached the stall backstop and 96 were
+     * disconnected anyway. At a 7s resend spacing the count bound cannot be
+     * reached inside this one - five streams closed at 35 to 49 sends of the 120,
+     * every one of them at 121 to 126s of head-of-line time - so the clock is
+     * what ends a slow path and the count what ends a fast one.
      * <p>Longer than {@link #STALL_GRACE_MS}, deliberately: the retransmit-stall
      * rotation gets first chance to move the stream onto a different outbound
      * tunnel, and this bound assumes that recovery has already been offered.
@@ -7383,11 +7386,11 @@ class Connection {
                         _log.debug(shortLabel() + " -> Established, resends continue past the connect-phase budget");
                 }
                 // The established bounds: past the connect-phase cap, but not
-                // unbounded, and bounded three times. The count bound is four times the
-                // connect-phase budget - measured on a live router, one
+                // unbounded, and bounded three times. The count bound is four times
+                // the connect-phase budget - measured on a live router, one
                 // head-of-line packet was resent 181 times in the 90s before the
                 // wall clock closed the stream. A count is not a wait: at a
-                // backed-off RTO 512 sends is minutes, so HOL_DEADLINE_MS bounds
+                // backed-off RTO 120 sends is minutes, so HOL_DEADLINE_MS bounds
                 // the same situation by the clock. Either bound ends the hold; the
                 // count bound ends the stream only once the remote has gone silent
                 // as well - see establishedCapClosesConnection() below - while the
