@@ -99,4 +99,18 @@ public class TunerStatWindowTest {
         assertEquals("5m", DataHelper.formatDuration(Tuner.STAT_WINDOWS[1]));
         assertEquals("60s", DataHelper.formatDuration(Tuner.STAT_WINDOWS[2]));
     }
+
+    /**
+     * A trend is confirmed over the hour or five minutes, never over a minute -
+     * the one-minute average is the spike a trend read exists to look past.
+     */
+    @Test
+    public void testTrendWindowsExcludeTheShortest() {
+        assertEquals(2, Tuner.TREND_WINDOWS.length);
+        assertEquals(RateConstants.ONE_HOUR, Tuner.TREND_WINDOWS[0]);
+        assertEquals(RateConstants.FIVE_MINUTES, Tuner.TREND_WINDOWS[1]);
+        for (long window : Tuner.TREND_WINDOWS) {
+            assertTrue(window > Tuner.STAT_WINDOWS[2]);
+        }
+    }
 }

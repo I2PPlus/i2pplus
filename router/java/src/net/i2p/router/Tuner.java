@@ -349,6 +349,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     };
 
     /**
+     * Stat windows a trend is confirmed over, longest first.
+     * <p>A trend read exists to look past a short-term spike, so the shortest
+     * window - one minute - is deliberately not one of them. It is here so a
+     * trend rule still has something to read before the hour has closed.
+     *
+     * @since 0.9.72+
+     */
+    static final long[] TREND_WINDOWS = {
+        RateConstants.ONE_HOUR, RateConstants.FIVE_MINUTES
+    };
+
+    /**
      * Pure decision: the average of the longest window that has closed.
      * <p>Windows are given longest first, and a window with no closed events is
      * skipped rather than read as zero - an empty window is "nothing measured",
@@ -4073,6 +4085,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * confirm a trend rather than react to a short-term spike.
          * For example, build success rate should be checked over an
          * hour to avoid over-reacting to a brief network glitch.
+         * <p>A window that has not closed holds no events, and stats do not cross
+         * a restart, so the hour is empty for the first hour of every session -
+         * and a rule that only fires on a confirmed trend does nothing at all in
+         * that hour. The 5-minute window is consulted when the hour has not
+         * closed. The 1-minute window is not: a one-minute average is the blip
+         * this read exists to look past.
          *
          * @param ctx      the router context
          * @param statName the stat to query
@@ -4082,9 +4100,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected double getAdditionalStatHourly(RouterContext ctx, String statName) {
             RateStat rs = ctx.statManager().getRate(statName);
             if (rs == null) return Double.NaN;
-            Rate rate = rs.getRate(RateConstants.ONE_HOUR);
-            if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
-            return rate.getAverageValue();
+            int count = TREND_WINDOWS.length;
+            long[] events = new long[count];
+            double[] averages = new double[count];
+            for (int i = 0; i < count; i++) {
+                Rate rate = rs.getRate(TREND_WINDOWS[i]);
+                events[i] = rate != null ? rate.getLastEventCount() : 0;
+                averages[i] = rate != null ? rate.getAverageValue() : Double.NaN;
+            }
+            return firstClosedWindowAverage(events, averages);
         }
 
         /**
