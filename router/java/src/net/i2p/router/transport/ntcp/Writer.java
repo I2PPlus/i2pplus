@@ -39,6 +39,15 @@ public class Writer {
     private static final int MAX_THREADS = 16;
     /** Numbers for the writer threads, harvested back when a runner stops. */
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
+    /**
+     * Stem of every writer thread's name. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, and it
+     * scales this pool from that figure, so the stem here and the Tuner's stage
+     * table are one fact, not two that can drift.
+     *
+     * @since 0.9.72+
+     */
+    public static final String THREAD_NAME_PREFIX = "NTCPTX";
     /** Tracks how many runner threads are actively processing (not parked). */
     private final AtomicInteger _activeCount = new AtomicInteger();
 
@@ -106,7 +115,7 @@ public class Writer {
     private void startRunner() {
         Runner r = new Runner();
         _runners.add(r);
-        _threadNames.i2pThread(r, "NTCPTX").start();
+        _threadNames.i2pThread(r, THREAD_NAME_PREFIX).start();
     }
 
     /**

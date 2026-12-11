@@ -34,6 +34,15 @@ class NTCPSendFinisher {
     private final Log _log;
     /** Sequence number of the finish events. */
     private static final AtomicInteger _count = new AtomicInteger();
+    /**
+     * Stem of every finisher thread's name. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, and it
+     * scales this pool from that figure, so the stem here and the Tuner's stage
+     * table are one fact, not two that can drift.
+     *
+     * @since 0.9.72+
+     */
+    public static final String THREAD_NAME_PREFIX = "NTCPFin";
     /** Pool running the finish events. */
     private ThreadPoolExecutor _executor;
 
@@ -241,7 +250,7 @@ class NTCPSendFinisher {
         private CustomThreadFactory() {}
         public Thread newThread(Runnable r) {
             Thread rv = Executors.defaultThreadFactory().newThread(r);
-            rv.setName("NTCPFin" + ThreadNames.seq(_count.incrementAndGet()));
+            rv.setName(THREAD_NAME_PREFIX + ThreadNames.seq(_count.incrementAndGet()));
             rv.setDaemon(true);
             return rv;
         }

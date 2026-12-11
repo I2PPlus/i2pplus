@@ -31,6 +31,13 @@ import net.i2p.router.Tuner.ThreadCpuTable;
  */
 public class TunerThreadCpuTableTest {
 
+    /**
+     * JUnit creates one instance per test method; every case builds its own
+     * table, so the instance holds no state.
+     */
+    public TunerThreadCpuTableTest() {
+    }
+
     private static final long NS = 1_000_000_000L;
 
     /**
@@ -75,34 +82,53 @@ public class TunerThreadCpuTableTest {
 
     // ---- stage classification ----
 
+    /**
+     * Every stem the transports name threads with, in both its bare and its
+     * suffixed form, resolves to a tracked stage.
+     */
     @Test
     public void stageForMatchesEveryTrackedPrefix() {
+        // The names threads actually carry: stem plus the pool's .NN suffix for
+        // the pooled stages, bare for the singletons, and "UDPSender N" for the
+        // socket pair.
         String[] names = {
-            "UDPPktHandler", "UDPPktHandler-12", "UDPPktPusher-3", "UDPSender", "UDPReceiver",
-            "UDPEstab-1", "UDMMsgRX", "NTCPReader", "NTCPWriter", "NTCPPumper"
+            "UDPPktH.01", "UDPPktH.99", "UDPMsgRX.02", "UDPPktPusher", "UDPSender 1",
+            "UDPReceiver 1", "UDPEstab", "NTCPRX.01", "NTCPTX.01", "NTCPFin.07", "NTCPPumper"
         };
         for (String name : names)
             assertTrue(name + " should match a tracked stage", Tuner.stageFor(name) >= 0);
     }
 
+    /**
+     * Names outside the tracked families - a bare word, a queue processor, a
+     * near-miss stem, the empty name - match no stage.
+     */
     @Test
     public void stageForRejectsUntrackedNames() {
         String[] names = {
-            "main", "SimpleTimer2.4", "NTCPFinis.7", "HttpServer", "UDPPkt", ""
+            "main", "SimpleTimer2.4", "HttpServer", "UDPPkt", "Reader", ""
         };
         for (String name : names)
             assertEquals(name + " matches no stage", ThreadCpuTable.NO_STAGE, Tuner.stageFor(name));
     }
 
+    /**
+     * A stem matches its threads however the pool counter is appended, so the
+     * bare stem and a numbered worker resolve to the same stage.
+     */
     @Test
     public void stageForIsPrefixMatchNotExactMatch() {
         // Pool counters are appended to worker names, so attribution must not
         // depend on the suffix.
-        assertEquals(Tuner.stageFor("UDPPktHandler"), Tuner.stageFor("UDPPktHandler-99"));
+        assertEquals(Tuner.stageFor("UDPPktH"), Tuner.stageFor("UDPPktH.99"));
     }
 
     // ---- carry-forward across a cycle ----
 
+    /**
+     * A thread still live next cycle keeps its stage and its CPU baseline, so
+     * the next pass can attribute a delta against it.
+     */
     @Test
     public void liveThreadKeepsStageAndBaseline() {
         ThreadCpuTable table = new ThreadCpuTable();
@@ -119,6 +145,10 @@ public class TunerThreadCpuTableTest {
         assertEquals(5 * NS, table.cpuOf(11L));
     }
 
+    /**
+     * A thread classified as matching no stage stays classified, not unresolved,
+     * so it never re-enters the expensive name lookup.
+     */
     @Test
     public void nonStageThreadIsClassifiedNotRetried() {
         ThreadCpuTable table = new ThreadCpuTable();
@@ -131,37 +161,50 @@ public class TunerThreadCpuTableTest {
         assertEquals(ThreadCpuTable.NO_STAGE, table.stageOf(3L));
     }
 
+    /**
+     * Setting a stage for an id the cycle did not see inserts it rather than
+     * dropping the write, so a stage resolved after the id list is built still
+     * lands in the table.
+     */
     @Test
     public void setStageOnAbsentIdInsertsRatherThanDropping() {
         ThreadCpuTable table = new ThreadCpuTable();
         table.beginCycle(new long[] { 21L }, 1);
-        table.setStage(21L, Tuner.stageFor("NTCPReader"));
-        assertEquals(Tuner.stageFor("NTCPReader"), table.stageOf(21L));
+        table.setStage(21L, Tuner.stageFor("NTCPRX"));
+        assertEquals(Tuner.stageFor("NTCPRX"), table.stageOf(21L));
         assertEquals(1, table.size());
     }
 
     // ---- dead threads drop out ----
 
+    /**
+     * A thread absent from the new live list loses its stage and baseline, so a
+     * later thread reusing the id starts clean.
+     */
     @Test
     public void deadThreadDropsOutOfTheTable() {
         ThreadCpuTable table = new ThreadCpuTable();
         table.beginCycle(new long[] { 4L, 5L }, 2);
-        table.setStage(4L, Tuner.stageFor("UDPPktHandler"));
+        table.setStage(4L, Tuner.stageFor("UDPPktH"));
         table.setCpu(4L, 9 * NS);
-        table.setStage(5L, Tuner.stageFor("NTCPReader"));
+        table.setStage(5L, Tuner.stageFor("NTCPRX"));
 
         table.beginCycle(new long[] { 5L }, 1);
         assertEquals(1, table.size());
         assertEquals(ThreadCpuTable.UNRESOLVED, table.stageOf(4L));
         assertEquals(ThreadCpuTable.NO_CPU, table.cpuOf(4L));
-        assertEquals(Tuner.stageFor("NTCPReader"), table.stageOf(5L));
+        assertEquals(Tuner.stageFor("NTCPRX"), table.stageOf(5L));
     }
 
+    /**
+     * An id that disappeared for a cycle and came back is unresolved with no
+     * baseline - the generation swap, not the id, decides what survives.
+     */
     @Test
     public void recycledIdAfterAGapStartsUnresolved() {
         ThreadCpuTable table = new ThreadCpuTable();
         table.beginCycle(new long[] { 12L }, 1);
-        table.setStage(12L, Tuner.stageFor("UDPPktHandler"));
+        table.setStage(12L, Tuner.stageFor("UDPPktH"));
         table.setCpu(12L, 42 * NS);
 
         table.beginCycle(new long[0], 0);
@@ -170,11 +213,16 @@ public class TunerThreadCpuTableTest {
         assertEquals(ThreadCpuTable.NO_CPU, table.cpuOf(12L));
     }
 
+    /**
+     * A younger thread handed an id that never left the list is caught by the
+     * backwards CPU delta: nothing is attributed and the carried stage is
+     * dropped for re-reading.
+     */
     @Test
     public void recycledIdWithoutAGapIsCaughtByBackwardsDelta() {
         ThreadCpuTable table = new ThreadCpuTable();
         long[] ids = { 12L };
-        String[] names = { "UDPPktHandler" };
+        String[] names = { "UDPPktH" };
         table.beginCycle(ids, ids.length);
         table.setStage(12L, Tuner.stageFor(names[0]));
         table.setCpu(12L, 42 * NS);
@@ -188,6 +236,10 @@ public class TunerThreadCpuTableTest {
 
     // ---- attribution matches the pre-table sampler ----
 
+    /**
+     * The per-thread attribution the table produces sums to the same stage CPU
+     * the pre-table sampler computed directly.
+     */
     @Test
     public void summedStagePctMatchesDirectComputation() {
         ThreadCpuTable table = new ThreadCpuTable();
@@ -204,6 +256,10 @@ public class TunerThreadCpuTableTest {
         assertEquals(30.0, samplePass(table, ids, names, second, wallMs), 1e-9);
     }
 
+    /**
+     * A thread that used no CPU between two passes contributes nothing - the
+     * zero delta is not a baseline reset and not a stat sample.
+     */
     @Test
     public void zeroDeltaAttributesNothing() {
         ThreadCpuTable table = new ThreadCpuTable();
@@ -214,6 +270,11 @@ public class TunerThreadCpuTableTest {
         assertEquals(0.0, samplePass(table, ids, names, new long[] { 3 * NS }, 5000L), 0.0);
     }
 
+    /**
+     * A delta larger than the wall window - more CPU than elapsed time - is
+     * clamped to the 1,000% ceiling rather than reported as an impossible
+     * core count.
+     */
     @Test
     public void hugeDeltaIsClampedToOneThousandPct() {
         ThreadCpuTable table = new ThreadCpuTable();
@@ -226,6 +287,10 @@ public class TunerThreadCpuTableTest {
 
     // ---- capacity ----
 
+    /**
+     * Rehashing to grow past the initial capacity preserves every stage and
+     * baseline across the generation swap.
+     */
     @Test
     public void growsPastInitialCapacityAndStaysConsistent() {
         ThreadCpuTable table = new ThreadCpuTable();

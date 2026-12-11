@@ -60,6 +60,15 @@ class PacketHandler {
     private static volatile int _maxHandlers = Math.max(SystemVersion.getCores() / 2, 4);
     /** Numbers for the handler threads, harvested back when a handler stops. */
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
+    /**
+     * Stem of every handler thread's name. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, and it
+     * scales this pool from that figure, so the stem here and the Tuner's stage
+     * table are one fact, not two that can drift.
+     *
+     * @since 0.9.72+
+     */
+    public static final String THREAD_NAME_PREFIX = "UDPPktH";
     /** Oldest SSU version accepted. */
     private static final int MIN_VERSION = 2;
     /** Newest SSU version accepted. */
@@ -200,7 +209,7 @@ class PacketHandler {
             if (_activeHandlers.compareAndSet(current, current + 1)) {
                 Handler h = new Handler();
                 _handlers.add(h);
-                _threadNames.i2pThread(h, "UDPPktH").start();
+                _threadNames.i2pThread(h, THREAD_NAME_PREFIX).start();
                 current = _activeHandlers.get();
             } else {
                 current = _activeHandlers.get();

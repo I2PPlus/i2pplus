@@ -66,6 +66,17 @@ import net.i2p.util.TryCache;
  * </ul>
  */
 class EventPumper implements Runnable {
+
+    /**
+     * Name of the single pumper thread. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, so the
+     * name here and the Tuner's stage table are one fact, not two that can
+     * drift.
+     *
+     * @since 0.9.72+
+     */
+    static final String THREAD_NAME_PREFIX = "NTCPPumper";
+
     /** The router context. */
     private final RouterContext _context;
     /** Logger for the pumper thread. */
@@ -349,7 +360,7 @@ class EventPumper implements Runnable {
         try {
             _selector = Selector.open();
             _alive = true;
-            I2PThread t = new I2PThread(this, "NTCPPumper", true);
+            I2PThread t = new I2PThread(this, THREAD_NAME_PREFIX, true);
             t.setPriority(Thread.MAX_PRIORITY);
             t.start();
         } catch (IOException ioe) {

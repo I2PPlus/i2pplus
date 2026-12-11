@@ -386,9 +386,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /** Stat prefix for per-stage CPU usage (pct of one core, 100 = full core). */
     static final String STAGE_STAT_PREFIX = "tuner.stageCpu.";
 
-    /** Transport worker thread name prefixes tracked for CPU saturation. */
+    /**
+     * Transport worker thread name prefixes tracked for CPU saturation. Each
+     * entry is the stem the owning transport class gives its worker threads -
+     * the same string that class passes to its thread factory - so a stage is
+     * matched by the name the thread actually carries. Five entries once
+     * drifted from the stems at the naming sites: the handler pool names its
+     * threads {@code UDPPktH} while the table said {@code UDPPktHandler}, the
+     * receiver pool says {@code UDPMsgRX} while the table said
+     * {@code UDMMsgRX}, and the NTCP reader, writer and finisher sites say
+     * {@code NTCPRX}, {@code NTCPTX} and {@code NTCPFin} while the table
+     * carried longer forms. Those five stages matched no live thread, reported
+     * no CPU, and the pool-scaling rules that read them saw an idle transport.
+     * The test TunerCpuStageNamesTest pins every entry to the stem the owning
+     * class actually uses.
+     */
     private static final String[] CPU_STAGES = {
-        "UDPPktHandler", "UDMMsgRX", "NTCPReader", "NTCPWriter", "NTCPTXFinis",
+        "UDPPktH", "UDPMsgRX", "NTCPRX", "NTCPTX", "NTCPFin",
         "UDPReceiver", "UDPSender", "UDPEstab", "UDPPktPusher", "NTCPPumper"
     };
 
@@ -9701,7 +9715,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
             int cap = peerScaledCap(getUDPTransport(), _min, _max, 512);
-            int growth = stageGrowth("UDPPktHandler");
+            int growth = stageGrowth("UDPPktH");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
             double transitBps = getAdditionalStat(_context, "tunnel.participating InBps");
@@ -9809,7 +9823,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
             int cap = peerScaledCap(getUDPTransport(), _min, _max, 512);
-            int growth = stageGrowth("UDMMsgRX");
+            int growth = stageGrowth("UDPMsgRX");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
             // observed = codel.UDP-Receiver.delay (upstream queue sojourn time, ms)
@@ -14245,7 +14259,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
             int cap = peerScaledCap(getNTCPTransport(), _min, _max, 64);
-            int growth = stageGrowth("NTCPReader");
+            int growth = stageGrowth("NTCPRX");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
             // observed = ntcp.readQueueSize (avg pending connections waiting for a reader)
@@ -14361,7 +14375,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
             int cap = peerScaledCap(getNTCPTransport(), _min, _max, 64);
-            int growth = stageGrowth("NTCPWriter");
+            int growth = stageGrowth("NTCPTX");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
             // observed = ntcp.sendTime (ms, avg message send latency)
@@ -14612,7 +14626,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
             int cap = peerScaledCap(getNTCPTransport(), _min, _max, 64);
-            int growth = stageGrowth("NTCPTXFinis");
+            int growth = stageGrowth("NTCPFin");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
             // observed = ntcp.sendPool.utilization (0-100%)

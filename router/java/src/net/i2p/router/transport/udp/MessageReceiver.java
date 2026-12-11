@@ -54,6 +54,16 @@ class MessageReceiver {
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
 
     /**
+     * Stem of every receiver thread's name. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, and it
+     * scales this pool from that figure, so the stem here and the Tuner's stage
+     * table are one fact, not two that can drift.
+     *
+     * @since 0.9.72+
+     */
+    public static final String THREAD_NAME_PREFIX = "UDPMsgRX";
+
+    /**
      * Creates the completed-message queue, sized from available memory, and registers its rate stats.
      * @param ctx the router context, used for the log, the rate stats, and peer banning
      * @param transport the UDP transport that parsed messages are handed back to
@@ -140,7 +150,7 @@ class MessageReceiver {
     private void startRunner() {
         Runner r = new Runner();
         _activeRunners.incrementAndGet();
-        _threadNames.i2pThread(r, "UDPMsgRX").start();
+        _threadNames.i2pThread(r, THREAD_NAME_PREFIX).start();
     }
 
     /** Thread taking messages off the queue. */
@@ -194,7 +204,7 @@ class MessageReceiver {
         while (current < target) {
             if (_activeRunners.compareAndSet(current, current + 1)) {
                 Runner r = new Runner();
-                _threadNames.i2pThread(r, "UDPMsgRX").start();
+                _threadNames.i2pThread(r, THREAD_NAME_PREFIX).start();
                 _log.info("Added MessageReceiver thread, now " + (current + 1) + "/" + target);
                 current = _activeRunners.get();
             } else {

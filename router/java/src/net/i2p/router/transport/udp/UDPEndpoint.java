@@ -80,10 +80,10 @@ class UDPEndpoint implements SocketListener {
             throw new SocketException("[SSU] Unable to bind to a port on " + _bindAddress);
         }
         int count = _counter.incrementAndGet();
-        _sender = new UDPSender(_context, _socket, "UDPSender " + count, this);
+        _sender = new UDPSender(_context, _socket, UDPSender.THREAD_NAME_PREFIX + ' ' + count, this);
         _sender.startup();
         if (_transport != null) {
-            _receiver = new UDPReceiver(_context, _transport, _socket, "UDPReceiver " + count, this);
+            _receiver = new UDPReceiver(_context, _transport, _socket, UDPReceiver.THREAD_NAME_PREFIX + ' ' + count, this);
             _receiver.startup();
         }
     }

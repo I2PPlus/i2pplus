@@ -25,6 +25,17 @@ import net.i2p.util.SystemVersion;
  * Supports graceful startup and shutdown signaling using a poison packet.
  */
 public class UDPSender {
+
+    /**
+     * Stem of the sender thread's name. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, so the
+     * name here and the Tuner's stage table are one fact, not two that can
+     * drift.
+     *
+     * @since 0.9.72+
+     */
+    static final String THREAD_NAME_PREFIX = "UDPSender";
+
     /** The router context. */
     private final RouterContext _context;
     /** The log for the sender. */

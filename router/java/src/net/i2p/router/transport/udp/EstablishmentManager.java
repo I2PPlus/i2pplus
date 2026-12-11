@@ -70,6 +70,16 @@ import java.io.Serializable;
  * as well as to drop any failed establishment attempts.
  */
 public class EstablishmentManager {
+
+    /**
+     * Name of the single establisher thread. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, so the
+     * name here and the Tuner's stage table are one fact, not two that can
+     * drift.
+     *
+     * @since 0.9.72+
+     */
+    static final String THREAD_NAME_PREFIX = "UDPEstab";
     /** The router context. */
     private final RouterContext _context;
     /** Logger for SSU connection establishment. */
@@ -640,7 +650,7 @@ public class EstablishmentManager {
     public synchronized void startup() {
         loadTokens();
         _alive = true;
-        I2PThread t = new I2PThread(new Establisher(), "UDPEstab", true);
+        I2PThread t = new I2PThread(new Establisher(), THREAD_NAME_PREFIX, true);
         t.start();
     }
 

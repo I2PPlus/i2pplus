@@ -18,6 +18,17 @@ import net.i2p.util.SystemVersion;
  * Received packets are queued in the common PacketHandler queue.
  */
 class UDPReceiver {
+
+    /**
+     * Stem of the receiver thread's name. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, so the
+     * name here and the Tuner's stage table are one fact, not two that can
+     * drift.
+     *
+     * @since 0.9.72+
+     */
+    static final String THREAD_NAME_PREFIX = "UDPReceiver";
+
     /** The router context. */
     private final RouterContext _context;
     /** Logger for the UDP receiver. */

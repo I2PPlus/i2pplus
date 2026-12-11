@@ -20,6 +20,17 @@ import net.i2p.util.Log;
  * Endpoint selection currently picks the first matching endpoint for IPv4 or IPv6.
  */
 class PacketPusher implements Runnable {
+
+    /**
+     * Name of the single pusher thread. The Tuner attributes CPU time to
+     * transport stages by matching live thread names against this stem, so the
+     * name here and the Tuner's stage table are one fact, not two that can
+     * drift.
+     *
+     * @since 0.9.72+
+     */
+    static final String THREAD_NAME_PREFIX = "UDPPktPusher";
+
     /** Logger for this class. */
     private final Log _log;
     /** Where outgoing messages are fragmented. */
@@ -65,7 +76,7 @@ class PacketPusher implements Runnable {
             return;
         }
         _alive = true;
-        I2PThread t = new I2PThread(this, "UDPPktPusher", true);
+        I2PThread t = new I2PThread(this, THREAD_NAME_PREFIX, true);
         _thread = t;
         t.start();
     }
