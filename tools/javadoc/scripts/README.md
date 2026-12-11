@@ -78,10 +78,12 @@ passes are the driver's work and still apply, including over the host generator'
 | `Publish`      | 0.2s  | replacing `dist/javadoc/`, only after the generator succeeded               |
 | `Post-process` | 0.3s  | the script bundle, the asset minify, the palette swap, the watermark        |
 
-The page pass is deliberately one walk, not four: the diagram shrink, the
-external-link rewrite, the console injection and the markup collapse all rewrite
-the same file, so they read and write it once. The assets are made final *before*
-the pages are touched, because the pages name them.
+The page pass is deliberately one walk, not five: the diagram shrink, the
+external-link rewrite, the mark that puts a class on a `pre` holding a single line
+(so the stylesheet can pad it like code rather than like a block), the console
+injection and the markup collapse all rewrite the same file, so they read and write
+it once. The assets are made final *before* the pages are touched, because the pages
+name them.
 
 The asset pass runs `terser` when it is installed (compress, no mangling) and the
 in-house comment stripper when it is not; `esbuild`, when installed, bundles the

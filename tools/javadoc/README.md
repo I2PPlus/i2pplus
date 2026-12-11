@@ -31,9 +31,10 @@ That compiles the fork if it needs compiling, runs it against the same package g
 path and classpath `ant javadoc-stock` uses — read out of `build.xml`, never restated here — and
 on success replaces `dist/javadoc/`. A run that fails leaves the existing documentation alone.
 `--console` is what makes the tree the console's own: the palette-contract stylesheet, a palette
-link resolved from the console's active theme at page load, and the frame-sizing scripts and
-height marker the console host page measures. Without it the build is standalone and carries none
-of that.
+link resolved from the console's active theme at page load, that theme's own favicon (the doclet's
+declared light/dark pair is dropped, so the tab carries one icon and it is the console's), and the
+frame-sizing scripts and height marker the console host page measures. Without it the build is
+standalone and carries none of that.
 
 A full run of this tree — 6,602 files, 157 MiB — takes about 11s: 6-9s in the generator, 2s in
 the one pass that rewrites every page, and the rest in publishing and the assets. The build root
