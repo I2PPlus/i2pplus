@@ -48,7 +48,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Repeatedly tests a single tunnel for its lifetime to ensure it remains functional.
+ * <p>Repeatedly tests a single tunnel for its lifetime to ensure it remains functional.
  * Sends a garlic-encrypted DeliveryStatusMessage through the tunnel and validates the reply.
  * Now includes adaptive backoff, avoids over-penalizing peers on transient failures,
  * and limits the number of concurrent tunnel tests to avoid overwhelming the router.
@@ -59,18 +59,18 @@ import net.i2p.util.SystemVersion;
  * flood the job queue.  Retests reuse this instance via {@link #scheduleRetest}.
  */
 public class TestJob extends JobImpl {
-    /** Logger for tunnel test results. */
+    /** <p>Logger for tunnel test results. */
     private final Log _log;
-    /** The pool whose tunnels are tested. */
+    /** <p>The pool whose tunnels are tested. */
     private final TunnelPool _pool;
-    /** The pool's tunnel configuration. */
+    /** <p>The pool's tunnel configuration. */
     private final PooledTunnelCreatorConfig _cfg;
-    /** The outbound tunnel carrying the test. */
+    /** <p>The outbound tunnel carrying the test. */
     private TunnelInfo _outTunnel;
-    /** The inbound tunnel expected to carry the reply. */
+    /** <p>The inbound tunnel expected to carry the reply. */
     private TunnelInfo _replyTunnel;
     /**
-     * True when the partner for the current round came from the exploratory
+     * <p>True when the partner for the current round came from the exploratory
      * pool because the paired pool had nothing to offer.  A round routed
      * through a borrowed partner can fail for reasons that have nothing to do
      * with the tunnel under test, so {@link #testFailed(long, boolean)} defers instead
@@ -78,7 +78,7 @@ public class TestJob extends JobImpl {
      */
     private boolean _partnerFallback;
     /**
-     * True once this failure has already been re-tested against a different
+     * <p>True once this failure has already been re-tested against a different
      * partner without charging the tunnel. Set on the first ambiguous failure
      * so the following round is a confirmation. Cleared on any success and
      * once the failure is finally charged, so each charge needs a fresh
@@ -87,27 +87,27 @@ public class TestJob extends JobImpl {
      */
     private boolean _confirmPending;
     /**
-     * The partner whose failure triggered the current confirmation. The
+     * <p>The partner whose failure triggered the current confirmation. The
      * confirming round must not reuse it, or the retest proves nothing.
      * @since 0.9.71+
      */
     private TunnelInfo _excludedPartner;
-    /** Session tag for the ElGamal test message. */
+    /** <p>Session tag for the ElGamal test message. */
     private SessionTag _encryptTag;
-    /** Session tag for the ratchet test message. */
+    /** <p>Session tag for the ratchet test message. */
     private RatchetSessionTag _ratchetEncryptTag;
-    /** Counter handing out test ids. */
+    /** <p>Counter handing out test ids. */
     private static final AtomicInteger __id = new AtomicInteger();
-    /** This test's id, matched against the reply. */
+    /** <p>This test's id, matched against the reply. */
     private int _testId;
     /**
-     * Test period for the current round, computed once at send time so the
+     * <p>Test period for the current round, computed once at send time so the
      * reply is judged against the same window used to set the expiration.
      */
     private int _testPeriod;
 
     /**
-     * Number of times a test can be deferred for lack of a partner tunnel
+     * <p>Number of times a test can be deferred for lack of a partner tunnel
      * before the paired pool is kicked to rebuild.  Prevents test deadlock
      * where both inbound and outbound pools are degraded and neither can
      * test.  Reaching the cap does NOT fail the tunnel: a pool-wide shortage
@@ -117,7 +117,7 @@ public class TestJob extends JobImpl {
      */
     static final int MAX_DEFERRED = 3;
     /**
-     * Lifetime budget of paired-pool kicks issued by the deferral escape in
+     * <p>Lifetime budget of paired-pool kicks issued by the deferral escape in
      * {@link #runJob}.  A partner shortage is not evidence against this
      * tunnel, so it is never failed for one — but the kick must still be
      * bounded, or a paired pool that cannot recover turns into an unbounded
@@ -126,7 +126,7 @@ public class TestJob extends JobImpl {
      */
     static final int MAX_PAIRED_POOL_KICKS = 3;
     /**
-     * Maximum consecutive test rounds that can be deferred because the partner
+     * <p>Maximum consecutive test rounds that can be deferred because the partner
      * tunnel was suspect before the failure is counted regardless.  A tunnel
      * that genuinely fails tests must eventually be marked, even if its partner
      * is also degraded.
@@ -134,7 +134,7 @@ public class TestJob extends JobImpl {
      */
     static final int MAX_PARTNER_DEFERRALS = 3;
     /**
-     * Fewest tunnels the paired pool must be able to carry traffic with before
+     * <p>Fewest tunnels the paired pool must be able to carry traffic with before
      * a suspect-partner round may be charged to the tunnel under test.
      * <p>The deferral budget exists so a genuinely failing tunnel cannot hide
      * behind a bad partner forever. It assumes the paired pool is fit to supply
@@ -149,7 +149,7 @@ public class TestJob extends JobImpl {
      */
     static final int MIN_PAIRED_POOL_TUNNELS = 2;
     /**
-     * Maximum number of deferrals allowed after the paired-pool kick budget
+     * <p>Maximum number of deferrals allowed after the paired-pool kick budget
      * is exhausted before the tunnel is failed.  A tunnel that cannot be
      * tested because its paired pool is permanently gone must not sit in the
      * pool forever: it inflates {@code untestedCount}, which blocks new
@@ -159,7 +159,7 @@ public class TestJob extends JobImpl {
      */
     static final int MAX_POST_KICK_DEFERRALS = 2 * MAX_DEFERRED;
     /**
-     * Consecutive rounds a GOOD tunnel may defer for its own real traffic
+     * <p>Consecutive rounds a GOOD tunnel may defer for its own real traffic
      * before the round runs anyway.
      * <p>The defer exists so a busy tunnel does not burn a test slot or risk a
      * load-induced false negative, and it re-polls contention every
@@ -175,14 +175,14 @@ public class TestJob extends JobImpl {
      */
     static final int MAX_TRAFFIC_DEFERRALS = 4;
     /**
-     * Upper bound on remembered reply partners, so a router that churns
+     * <p>Upper bound on remembered reply partners, so a router that churns
      * through many destinations cannot grow this without limit.  Reaching the
      * cap evicts the oldest entries.
      * @since 0.9.71+
      */
     private static final int MAX_REPLY_PARTNER_MEMORY = 512;
     /**
-     * Consecutive rounds that may be deferred because the same reply partner
+     * <p>Consecutive rounds that may be deferred because the same reply partner
      * was already blamed for a failed round, before the tunnel is charged
      * regardless.  Separate from {@link #MAX_PARTNER_DEFERRALS}, which
      * covers a partner that is <em>known</em> bad: this one covers a partner
@@ -194,13 +194,13 @@ public class TestJob extends JobImpl {
      */
     static final int MAX_REPLY_PARTNER_DEFERRALS = 2;
     /**
-     * Bytes credited to a tunnel for one completed test round.  Nominal: it
+     * <p>Bytes credited to a tunnel for one completed test round.  Nominal: it
      * feeds the throughput profile, not the traffic proof.
      * @since 0.9.71+
      */
     static final int TEST_ROUND_BYTES = 1024;
     /**
-     * Grace period before a tunnel's first test failure can count against it.
+     * <p>Grace period before a tunnel's first test failure can count against it.
      * <p>A tunnel that is condemned before it has had a realistic chance to
      * settle and carry traffic can never prove itself, and a pool in that
      * state cannot reach steady state.  Measured on a live router: outbound
@@ -222,7 +222,7 @@ public class TestJob extends JobImpl {
     static final long YOUNG_TUNNEL_GRACE_MS = 3 * 60 * 1000L;
 
     /**
-     * Probe the far endpoint of a tunnel whose test round just failed, and
+     * <p>Probe the far endpoint of a tunnel whose test round just failed, and
      * record whether it was still reachable.
      * <p>A round times out, the tunnel is charged, and the pool loses it.  The
      * charge assumes the far endpoint was gone, but nothing records whether
@@ -280,7 +280,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Classify a failed round's far endpoint into exactly one bucket.
+     * <p>Classify a failed round's far endpoint into exactly one bucket.
      * <p>Unreachable outranks established, because a peer that is both
      * currently reachable and recently unreachable is a peer that was gone and
      * has since returned — which is the case where the tunnel's condemnation
@@ -300,7 +300,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Excuse a failed round because the tunnel is still inside its grace
+     * <p>Excuse a failed round because the tunnel is still inside its grace
      * period: it has not yet had a realistic chance to settle, join the
      * LeaseSet, or carry the traffic that would prove it, so the round is
      * observed but not charged.  Without this, the fastest retest interval
@@ -328,7 +328,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a failed round should be excused because the tunnel is too new
+     * <p>Whether a failed round should be excused because the tunnel is too new
      * to have been fairly judged.  Static and clock-injected so the boundary
      * is testable, and so "never built" is representable.
      *
@@ -345,7 +345,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Failure rate at or above which a reply partner counts as implicated in
+     * <p>Failure rate at or above which a reply partner counts as implicated in
      * the round that just failed.  A rate rather than a repeat flag: a flag
      * tracks how often a partner is re-picked, which measures pool churn
      * instead of partner health.
@@ -353,18 +353,18 @@ public class TestJob extends JobImpl {
      */
     static final double IMPLICATED_REPLY_PARTNER_RATE = 0.5d;
     /**
-     * Reply partner router hash to the time it was last blamed for a failed
+     * <p>Reply partner router hash to the time it was last blamed for a failed
      * round, per direction.  Split by direction because the diagnosis is
      * asymmetric: a reply leg that repeatedly fails for inbound tests is a
      * different finding from one that does so for outbound.
      * @since 0.9.71+
      */
     private static final Map<Hash, long[]> _inboundReplyPartnerTally = new ConcurrentHashMap<>();
-    /** Outbound test results tallied per reply partner peer. */
+    /** <p>Outbound test results tallied per reply partner peer. */
     private static final Map<Hash, long[]> _outboundReplyPartnerTally = new ConcurrentHashMap<>();
 
     /**
-     * The pool manager, reached through this job's own pool rather than
+     * <p>The pool manager, reached through this job's own pool rather than
      * {@code RouterContext.tunnelManager()}.  The latter is the public
      * {@link net.i2p.router.TunnelManagerFacade} interface, and adding the
      * ranked-partner methods there would break every out-of-tree implementor
@@ -378,7 +378,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Failure rate of a reply partner: failures divided by rounds it carried.
+     * <p>Failure rate of a reply partner: failures divided by rounds it carried.
      * A rate is the only figure comparable between partners. A raw "blamed
      * before" flag reads a stable pool as bad and a churning pool as good,
      * because it tracks how often a partner is re-picked rather than how
@@ -402,7 +402,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Record one round against its reply partner: the use always, the failure
+     * <p>Record one round against its reply partner: the use always, the failure
      * only when the round failed.  Bounded, because this rolls over every
      * destination the router serves.
      *
@@ -430,7 +430,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Keep the tally bounded.  Drops an arbitrary entry once over the cap:
+     * <p>Keep the tally bounded.  Drops an arbitrary entry once over the cap:
      * the per-partner rate is a running diagnostic, so evicting the least
      * interesting entry is preferable to the scan that an oldest-first
      * eviction needs on every round.
@@ -447,7 +447,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The per-context tally of reply partners, holding for each one the number
+     * <p>The per-context tally of reply partners, holding for each one the number
      * of rounds it carried and the time it was last blamed.
      *
      * @param inbound true for the inbound tally, false for the outbound one
@@ -458,7 +458,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Tally this round's result against the peer that relayed the reply.
+     * <p>Tally this round's result against the peer that relayed the reply.
      *
      * @param inbound true for an inbound test
      * @param replyPartner the peer that relayed the reply
@@ -468,72 +468,72 @@ public class TestJob extends JobImpl {
         noteReplyPartnerRound(replyPartnerMemory(inbound), replyPartner, failed);
     }
 
-    /** Context the cached config values were read from. */
+    /** <p>Context the cached config values were read from. */
     private static volatile RouterContext _cfgCtx;
-    /** When the cached config values were last read. */
+    /** <p>When the cached config values were last read. */
     private static volatile long _cfgRefreshed;
-    /** Cached limit on concurrent tests. */
+    /** <p>Cached limit on concurrent tests. */
     private static volatile int _cachedMaxConcurrent;
-    /** Cached shortest interval between tests. */
+    /** <p>Cached shortest interval between tests. */
     private static volatile int _cachedMinTestPeriod;
-    /** Cached longest interval between tests. */
+    /** <p>Cached longest interval between tests. */
     private static volatile int _cachedMaxTestPeriod;
-    /** Cached shortest delay before a test times out. */
+    /** <p>Cached shortest delay before a test times out. */
     private static volatile int _cachedMinTestDelay;
-    /** Cached longest delay before a test times out. */
+    /** <p>Cached longest delay before a test times out. */
     private static volatile int _cachedMaxTestDelay;
-    /** Cached pool coverage needed to skip testing. */
+    /** <p>Cached pool coverage needed to skip testing. */
     private static volatile double _cachedPoolCoverageThreshold;
-    /** Cached test limit for exploratory pools. */
+    /** <p>Cached test limit for exploratory pools. */
     private static volatile int _cachedMaxExploratoryPerPool;
-    /** Cached test limit for client pools. */
+    /** <p>Cached test limit for client pools. */
     private static volatile int _cachedMaxClientPerPool;
-    /** Cached base limit on queued tests. */
+    /** <p>Cached base limit on queued tests. */
     private static volatile int _cachedBaseMaxQueued;
-    /** Cached hard limit on queued tests. */
+    /** <p>Cached hard limit on queued tests. */
     private static volatile int _cachedHardLimit;
-    /** How often the cached config values are refreshed. */
+    /** <p>How often the cached config values are refreshed. */
     private static final long CONFIG_REFRESH_MS = 30 * 1000L;
 
     /**
-     * Tuned test-job params, -1 = use router config.
+     * <p>Tuned test-job params, -1 = use router config.
      * Set by the Tuner when autotuning the corresponding testJob params.
      * @since 0.9.71+
      */
     private static volatile int _tunedMinTestPeriod = -1;
-    /** Tuner-set longest test interval, -1 when untuned. */
+    /** <p>Tuner-set longest test interval, -1 when untuned. */
     private static volatile int _tunedMaxTestPeriod = -1;
-    /** Tuner-set shortest test timeout, -1 when untuned. */
+    /** <p>Tuner-set shortest test timeout, -1 when untuned. */
     private static volatile int _tunedMinTestDelay = -1;
-    /** Tuner-set longest test timeout, -1 when untuned. */
+    /** <p>Tuner-set longest test timeout, -1 when untuned. */
     private static volatile int _tunedMaxTestDelay = -1;
 
     /**
-     * Set the min test period (called by Tuner).
+     * <p>Set the min test period (called by Tuner).
      * @param ms the min test period in ms
      * @since 0.9.71+
      */
     public static void setMinTestPeriod(int ms) { _tunedMinTestPeriod = ms; }
     /**
-     * Set the max test period (called by Tuner).
+     * <p>Set the max test period (called by Tuner).
      * @param ms the max test period in ms
      * @since 0.9.71+
      */
     public static void setMaxTestPeriod(int ms) { _tunedMaxTestPeriod = ms; }
     /**
-     * Set the min test delay (called by Tuner).
+     * <p>Set the min test delay (called by Tuner).
      * @param ms the min test delay in ms
      * @since 0.9.71+
      */
     public static void setMinTestDelay(int ms) { _tunedMinTestDelay = ms; }
     /**
-     * Set the max test delay (called by Tuner).
+     * <p>Set the max test delay (called by Tuner).
      * @param ms the max test delay in ms
      * @since 0.9.71+
      */
     public static void setMaxTestDelay(int ms) { _tunedMaxTestDelay = ms; }
     /**
-     * The min test period in effect, tuned value if set else config.
+     * <p>The min test period in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the min test period in ms
      * @since 0.9.71+
@@ -545,7 +545,7 @@ public class TestJob extends JobImpl {
         return _cachedMinTestPeriod;
     }
     /**
-     * The max test period in effect, tuned value if set else config.
+     * <p>The max test period in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the max test period in ms
      * @since 0.9.71+
@@ -557,7 +557,7 @@ public class TestJob extends JobImpl {
         return _cachedMaxTestPeriod;
     }
     /**
-     * The min test delay in effect, tuned value if set else config.
+     * <p>The min test delay in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the min test delay in ms
      * @since 0.9.71+
@@ -569,7 +569,7 @@ public class TestJob extends JobImpl {
         return _cachedMinTestDelay;
     }
     /**
-     * Minimum gap between two tests of the <b>same already-tested</b> tunnel.
+     * <p>Minimum gap between two tests of the <b>same already-tested</b> tunnel.
      * <p>The retest delay is derived from the observed success rate and can
      * bottom out near {@link #getMinTestDelay}, so a pool full of healthy,
      * fast-testing tunnels can re-enter the queue faster than tests complete.
@@ -593,7 +593,7 @@ public class TestJob extends JobImpl {
     private static final long MIN_RETEST_GAP_MS = 120_000;
 
     /**
-     * The max test delay in effect, tuned value if set else config.
+     * <p>The max test delay in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the max test delay in ms
      * @since 0.9.71+
@@ -606,7 +606,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Refresh the cached test-job configuration from properties at most once
+     * <p>Refresh the cached test-job configuration from properties at most once
      * per CONFIG_REFRESH_MS, or immediately when the context changes.
      * Benign race: duplicate refreshes are idempotent writes.
      *
@@ -645,7 +645,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Maximum number of tunnel tests that can run concurrently.
+     * <p>Maximum number of tunnel tests that can run concurrently.
      * Prevents overwhelming the router with too many simultaneous tunnel tests.
      * This value can be adjusted based on system capacity.
      * Tunable via {@code i2p.tunnel.testJob.maxConcurrent} (default: 64 fast / 32 slow).
@@ -659,7 +659,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The minimum test period from config or default (3s).
+     * <p>The minimum test period from config or default (3s).
      * Tunable via {@code i2p.tunnel.testJob.minTestPeriod} (default: 3000).
      * @return the min test period
      */
@@ -668,7 +668,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The maximum test period from config or default (15s).
+     * <p>The maximum test period from config or default (15s).
      * Tunable via {@code i2p.tunnel.testJob.maxTestPeriod} (default: 15000).
      * @return the max test period
      */
@@ -676,19 +676,19 @@ public class TestJob extends JobImpl {
         return getMaxTestPeriod(getContext());
     }
 
-    /** Recent test results kept for the success rate. */
+    /** <p>Recent test results kept for the success rate. */
     private static final int SUCCESS_HISTORY_SIZE = 3; // Track last 3 results
-    /** Job queue lag in ms above which testing is deferred. */
+    /** <p>Job queue lag in ms above which testing is deferred. */
     private static final int MAX_LAG_FOR_SCHEDULE = 150;
     /**
-     * Hard ceiling on consecutive test failures for server pool tunnels.
+     * <p>Hard ceiling on consecutive test failures for server pool tunnels.
      * Without this, dead server pool tunnels keep their slot indefinitely
      * because incrementTestFailures() holds them for the LS republish cycle.
      * At 10+ failures the tunnel is clearly dead — mark it conclusively.
      */
     private static final int MAX_SERVER_POOL_TEST_FAILURES = 10;
     /**
-     * Returns the pool coverage needed to skip testing.
+     * <p>Returns the pool coverage needed to skip testing.
      *
      * @param ctx the router context
      * @return the coverage fraction
@@ -698,7 +698,7 @@ public class TestJob extends JobImpl {
         return _cachedPoolCoverageThreshold;
     }
     /**
-     * Returns the test limit for exploratory pools.
+     * <p>Returns the test limit for exploratory pools.
      *
      * @param ctx the router context
      * @return the maximum concurrent tests
@@ -708,7 +708,7 @@ public class TestJob extends JobImpl {
         return _cachedMaxExploratoryPerPool;
     }
     /**
-     * Returns the test limit for client pools.
+     * <p>Returns the test limit for client pools.
      *
      * @param ctx the router context
      * @return the maximum concurrent tests
@@ -719,7 +719,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Per-pool test budget for client pools, bounded by three knobs:
+     * <p>Per-pool test budget for client pools, bounded by three knobs:
      * the Tuner budget (dynamic), the pool-coverage cap (at most
      * coverageThreshold of a pool's active tunnels under test at once),
      * and the absolute per-pool cap.  With defaults the Tuner budget
@@ -739,11 +739,11 @@ public class TestJob extends JobImpl {
         int coverageCap = Math.max(1, (int) Math.ceil(activeCount * getPoolCoverageThreshold(ctx)));
         return Math.min(Math.min(Tuner.getTestClientBudget(), coverageCap), getMaxClientPerPool(ctx));
     }
-    /** Success rate assumed for a tunnel with no history. */
+    /** <p>Success rate assumed for a tunnel with no history. */
     private static final float DEFAULT_SUCCESS_RATE = 0.5f; // 50% for new tunnels
 
     /**
-     * How recently data must have flowed through a tunnel for us to trust
+     * <p>How recently data must have flowed through a tunnel for us to trust
      * it over the test result.  If data was seen within this window, the
      * test failure is treated as a false negative (reply-path issue).
      * <p>The window is one tunnel lifetime: proof older than that describes a
@@ -760,7 +760,7 @@ public class TestJob extends JobImpl {
     static final long RECENT_TRAFFIC_MS = 10 * 60 * 1000L;
 
     /**
-     * How recently a tunnel must have carried real (non-test) traffic for
+     * <p>How recently a tunnel must have carried real (non-test) traffic for
      * the pool to clear its FAILING flag and mark it GOOD.  Real traffic is
      * proof the tunnel works — a tunnel receiving or sending data has not
      * failed.  Only FAILING (not FAILED) tunnels are cleared, so a genuinely
@@ -771,7 +771,7 @@ public class TestJob extends JobImpl {
     static final long TRAFFIC_PROOF_MS = 2 * 60 * 1000L;
 
     /**
-     * How long after the last real traffic a tunnel test may be held back.
+     * <p>How long after the last real traffic a tunnel test may be held back.
      * Recent traffic makes a retest of a GOOD tunnel low-priority: the traffic
      * already proves the tunnel carries data, and a round under load risks a
      * false negative.  The defer is capacity-aware, not absolute — while a
@@ -784,7 +784,7 @@ public class TestJob extends JobImpl {
     static final long TRAFFIC_DEFER_MS = 3 * 60 * 1000L;
 
     /**
-     * Shortest wait before re-checking an active-GOOD deferral.  Below this
+     * <p>Shortest wait before re-checking an active-GOOD deferral.  Below this
      * the recheck is not worth a queue slot: it would fire almost
      * immediately and re-evaluate the same contention it just saw.
      * @since 0.9.71+
@@ -792,7 +792,7 @@ public class TestJob extends JobImpl {
     static final long EBB_RETRY_FLOOR_MS = 5 * 1000L;
 
     /**
-     * Longest a retest may be pushed out while its tunnel is busy.  Waiting
+     * <p>Longest a retest may be pushed out while its tunnel is busy.  Waiting
      * the full {@link #TRAFFIC_DEFER_MS} window let the tunnel expire out
      * from under the retest chain (the expiry pre-check compares against
      * delay + 3 test periods, so a long delay makes {@link #scheduleRetest} give up
@@ -803,7 +803,7 @@ public class TestJob extends JobImpl {
     static final long ACTIVE_GOOD_EBB_RETRY_MS = 30 * 1000L;
 
     /**
-     * Maximum number of TestJob instances that should be queued before deferring new ones.
+     * <p>Maximum number of TestJob instances that should be queued before deferring new ones.
      * Prevents job queue saturation from too many waiting tunnel tests.
      * Tunable via {@code i2p.tunnel.testJob.maxQueued} (default: 96 fast / 64 slow).
      * Dynamically overridden by the Tuner at runtime; when it still holds the
@@ -812,7 +812,7 @@ public class TestJob extends JobImpl {
     private static final int DEFAULT_QUEUED_LIMIT = SystemVersion.isSlow() ? 64 : 96;
 
     /**
-     * The queue ceiling actually in force. Starts at
+     * <p>The queue ceiling actually in force. Starts at
      * {@link #DEFAULT_QUEUED_LIMIT} and is replaced either by the Tuner or by
      * the {@code i2p.tunnel.testJob.maxQueued} property, so read it rather than
      * assuming either.
@@ -820,7 +820,7 @@ public class TestJob extends JobImpl {
     public static volatile int maxQueuedTests = DEFAULT_QUEUED_LIMIT;
 
     /**
-     * Refresh {@link #maxQueuedTests} from the configured property when the
+     * <p>Refresh {@link #maxQueuedTests} from the configured property when the
      * Tuner has not overridden the static dynamically.
      *
      * @param ctx the router context holding the configured limit
@@ -833,7 +833,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Base max queued tests value, read from PROP or static default.
+     * <p>Base max queued tests value, read from PROP or static default.
      * @param ctx the router context whose configuration supplies the limit
      * @return configured base max queued tests
      */
@@ -843,7 +843,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Default instance memory bound on a fast router, used when
+     * <p>Default instance memory bound on a fast router, used when
      * {@code i2p.tunnel.testJob.hardLimit} is unset. Named so the Tuner's
      * ceiling for {@code tunnel.testJob.maxQueued} can be checked against it —
      * see {@code TunerParamRegistrationTest}.
@@ -853,14 +853,14 @@ public class TestJob extends JobImpl {
     static final int DEFAULT_HARD_LIMIT_FAST = 512;
 
     /**
-     * Default instance memory bound on a slow router.
+     * <p>Default instance memory bound on a slow router.
      *
      * @since 0.9.72+
      */
     static final int DEFAULT_HARD_LIMIT_SLOW = 384;
 
     /**
-     * Multiple of the tuned queue cap that the instance memory bound is kept
+     * <p>Multiple of the tuned queue cap that the instance memory bound is kept
      * at, so the pump can always admit what the scheduling cap allows.
      *
      * @since 0.9.72+
@@ -868,7 +868,7 @@ public class TestJob extends JobImpl {
     static final int HARD_LIMIT_HEADROOM = 2;
 
     /**
-     * The instance memory bound before lag scaling: the configured value, but
+     * <p>The instance memory bound before lag scaling: the configured value, but
      * never below {@link #HARD_LIMIT_HEADROOM} times the tuned queue cap.
      * <p>
      * The Tuner parameter that reacts to {@code tunnel.testBatchDenied} writes
@@ -894,7 +894,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Hard limit for total TestJob instances (queued + active).
+     * <p>Hard limit for total TestJob instances (queued + active).
      * Above this threshold, no new tests are scheduled until count decreases.
      * Prevents ever-increasing backlogs that could cause job lag.
      * <p>
@@ -919,7 +919,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Scale the TestJob hard limit down when the job queue is lagging, with
+     * <p>Scale the TestJob hard limit down when the job queue is lagging, with
      * the scale-down floored at half the base limit.  Quartering under
      * sustained lag starved the tunnel test queue — UNTESTED tunnels piled
      * up while the shrunken limit blocked scheduling, and the pool never
@@ -940,7 +940,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Runtime state owned by a single router context: the first-test buffer
+     * <p>Runtime state owned by a single router context: the first-test buffer
      * and its pump flag, the instance and in-flight gauges, and the
      * running-test map.  State is keyed by context because RouterContext
      * documents multiple router instances in one JVM — a static buffer would
@@ -952,25 +952,25 @@ public class TestJob extends JobImpl {
     static final class BatchState {
 
         /**
-         * Holds nothing beyond the field initializers below.
+         * <p>Holds nothing beyond the field initializers below.
          */
         BatchState() {}
 
         /**
-         * TestJob instances (queued + running) in this context; the memory
+         * <p>TestJob instances (queued + running) in this context; the memory
          * bound checked against {@link #getHardLimit(RouterContext)}.
          */
         final AtomicInteger totalTestJobs = new AtomicInteger();
 
         /**
-         * Which tunnels currently have a test instance registered, so a
+         * <p>Which tunnels currently have a test instance registered, so a
          * duplicate cannot be created.  Key: tunnel key, Value: the instance.
          */
         final ConcurrentHashMap<Long, TestJob> runningTests =
                 new ConcurrentHashMap<Long, TestJob>();
 
         /**
-         * Outstanding test-instance claims per pool, one per created TestJob
+         * <p>Outstanding test-instance claims per pool, one per created TestJob
          * (queued or running), released exactly once when the instance
          * terminates.  Feeds the per-pool budget in {@link #shouldSchedule}.
          * Key: pool identifier, Value: outstanding claims in that pool.
@@ -979,7 +979,7 @@ public class TestJob extends JobImpl {
                 new ConcurrentHashMap<String, AtomicInteger>();
 
         /**
-         * Tests dispatched to the network and awaiting a reply or timeout,
+         * <p>Tests dispatched to the network and awaiting a reply or timeout,
          * across all pools.  Unlike runningTests (which also counts delayed
          * retests parked in the queue), this measures pressure actually on
          * the wire and is the capacity gate for the batched first-test pump.
@@ -987,7 +987,7 @@ public class TestJob extends JobImpl {
         final AtomicInteger inFlight = new AtomicInteger();
 
         /**
-         * Per-pool dispatched tests awaiting completion, for the client and
+         * <p>Per-pool dispatched tests awaiting completion, for the client and
          * exploratory per-pool budget gates.
          * Key: pool identifier, Value: in-flight tests in that pool.
          */
@@ -995,7 +995,7 @@ public class TestJob extends JobImpl {
                 new ConcurrentHashMap<String, AtomicInteger>();
 
         /**
-         * Rounds that hold their in-flight permits right now, keyed by the id
+         * <p>Rounds that hold their in-flight permits right now, keyed by the id
          * issued when the permits were taken. The two gauges above are
          * counters: a permit taken and never returned, or returned by a round
          * that never took one, moves them off the truth and nothing notices,
@@ -1009,11 +1009,11 @@ public class TestJob extends JobImpl {
         final ConcurrentHashMap<Long, RoundToken> armedRounds =
                 new ConcurrentHashMap<Long, RoundToken>();
 
-        /** Issues the {@link #armedRounds} keys. */
+        /** <p>Issues the {@link #armedRounds} keys. */
         final AtomicLong permitSequence = new AtomicLong();
 
         /**
-         * Bumped by every batch reset, so a round armed before the reset is
+         * <p>Bumped by every batch reset, so a round armed before the reset is
          * distinguishable from one armed after. The reset zeroes the in-flight
          * gauges; a late release from the old generation would otherwise take a
          * permit away from a round that is still on the wire.
@@ -1021,43 +1021,43 @@ public class TestJob extends JobImpl {
         final AtomicLong batchGeneration = new AtomicLong();
 
         /**
-         * In-flight gauge error seen on the previous reconcile pass, 0 when the
+         * <p>In-flight gauge error seen on the previous reconcile pass, 0 when the
          * gauges were exact. An error is repaired only when the same value is
          * seen twice in a row, so a reserve or release landing between the
          * gauge read and the registry walk is not mistaken for a leak.
          */
         final AtomicInteger inFlightDrift = new AtomicInteger();
 
-        /** Per-pool in-flight gauge error from the previous reconcile pass. */
+        /** <p>Per-pool in-flight gauge error from the previous reconcile pass. */
         final AtomicInteger poolInFlightDrift = new AtomicInteger();
 
-        /** Last time an in-flight repair was logged (global rate limit). */
+        /** <p>Last time an in-flight repair was logged (global rate limit). */
         final AtomicLong lastDriftLog = new AtomicLong();
 
-                        /** Guards firstTestBuffer and bufferedKeys. */
+                        /** <p>Guards firstTestBuffer and bufferedKeys. */
         final Object bufferLock = new Object();
 
-                        /** First-test candidates awaiting batched dispatch, oldest first. */
+                        /** <p>First-test candidates awaiting batched dispatch, oldest first. */
         final Deque<PendingTest> firstTestBuffer = new ArrayDeque<PendingTest>();
 
-                        /** Tunnel keys currently in firstTestBuffer, for offer-time dedupe. */
+                        /** <p>Tunnel keys currently in firstTestBuffer, for offer-time dedupe. */
         final Set<Long> bufferedKeys = new HashSet<Long>();
 
-                        /** Set while a PumpJob is queued or running; cleared when the buffer drains. */
+                        /** <p>Set while a PumpJob is queued or running; cleared when the buffer drains. */
         final AtomicBoolean pumpQueued = new AtomicBoolean();
 
-                        /** Last time a batch-denial INFO line was logged (global rate limit). */
+                        /** <p>Last time a batch-denial INFO line was logged (global rate limit). */
         final AtomicLong lastDenialLog = new AtomicLong();
 
         /**
-         * True while a restart or shutdown is draining the subsystem: offers
+         * <p>True while a restart or shutdown is draining the subsystem: offers
          * and dispatch are refused until the reset finishes.
          */
         volatile boolean quiesced;
     }
 
     /**
-     * One {@link BatchState} per router context.  Identity-keyed, since
+     * <p>One {@link BatchState} per router context.  Identity-keyed, since
      * RouterContext does not override equals; production holds exactly one
      * entry and tests hold one per mock context.
      */
@@ -1065,7 +1065,7 @@ public class TestJob extends JobImpl {
             new ConcurrentHashMap<RouterContext, BatchState>();
 
     /**
-     * The runtime state for a router context, created on first use.  Every
+     * <p>The runtime state for a router context, created on first use.  Every
      * buffer, gauge, permit, and pump flag lives in the returned state, so
      * two contexts can never observe each other's dispatch state.
      *
@@ -1082,7 +1082,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Register the test-path rate stats this class writes, so
+     * <p>Register the test-path rate stats this class writes, so
      * {@code addRateData()} records real rates instead of reporting invalid
      * names.  Called once per router context from
      * {@code TunnelPoolManager}'s constructor.
@@ -1186,7 +1186,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Sample the three gauges the batch admission gate reads, once per pump
+     * <p>Sample the three gauges the batch admission gate reads, once per pump
      * pass.  {@link #batchDenialReason} compares these live values against
      * the caps and returns the first pair that trips, but only in the
      * rate-limited denial INFO line — one line per three minutes, and only
@@ -1217,7 +1217,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Check the in-flight gauges against the rounds that actually hold permits
+     * <p>Check the in-flight gauges against the rounds that actually hold permits
      * and repair an error seen the same way on two passes in a row. Those
      * gauges are the gate for every dispatch, so a permit taken and never
      * returned refuses first tests for the rest of the uptime, and one returned
@@ -1273,7 +1273,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Permits the per-pool gauges account for, which is the number of armed
+     * <p>Permits the per-pool gauges account for, which is the number of armed
      * rounds belonging to a pool.
      *
      * @param state the context's batch state
@@ -1288,7 +1288,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Rebuild the per-pool in-flight gauges from the armed rounds. A release
+     * <p>Rebuild the per-pool in-flight gauges from the armed rounds. A release
      * landing between the walk and the rebuild is caught by the next pass,
      * which re-checks the same totals.
      *
@@ -1309,7 +1309,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Report a repaired in-flight gauge. Rare by construction — the repair
+     * <p>Report a repaired in-flight gauge. Rare by construction — the repair
      * leaves the gauge exact, so the next pass is clean — and rate-limited in
      * case a leak reappears every pass.
      *
@@ -1330,7 +1330,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Name of a per-direction test outcome stat.
+     * <p>Name of a per-direction test outcome stat.
      * <p>
      * A successful test emits no log line at all, so counters are the only way
      * to see test health by direction. Without them "no outbound tests passed"
@@ -1349,7 +1349,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Name of a per-direction stat for an outcome that is not simply
+     * <p>Name of a per-direction stat for an outcome that is not simply
      * pass/fail — a confirmation result, or condemnation by the pool.  Shares
      * the {@code tunnel.test{Inbound,Outbound}<event>} scheme so every
      * per-direction test stat is spelled from one place.
@@ -1365,7 +1365,7 @@ public class TestJob extends JobImpl {
 
 
     /**
-     * The per-direction event names registered by
+     * <p>The per-direction event names registered by
      * {@link #registerDirectionStats}, excluding the pass/fail pair which
      * {@link #directionStat(boolean, boolean)} spells itself.  Held in
      * registration order.
@@ -1383,7 +1383,7 @@ public class TestJob extends JobImpl {
     };
 
     /**
-     * Register the per-direction test outcome stats written by
+     * <p>Register the per-direction test outcome stats written by
      * {@link #testSuccessful(int)} and by the test-failure handler.
      * <p>
      * The failure counters are written before the inbound traffic exemption is
@@ -1456,7 +1456,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Record one per-direction test outcome event.
+     * <p>Record one per-direction test outcome event.
      * <p>
      * All four stats are declared {@code (count)}, so every emission must pass
      * a unit value.  The emitters already keep the round-trip time in
@@ -1476,7 +1476,7 @@ public class TestJob extends JobImpl {
 
 
     /**
-     * Arm a confirming round: mark the failure as unconfirmed, remember the
+     * <p>Arm a confirming round: mark the failure as unconfirmed, remember the
      * partner that must not be reused, and schedule the round ASAP.  The
      * tunnel is not charged for this failure. Only a confirming round that
      * also fails charges it.
@@ -1503,7 +1503,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The partner the current round was actually routed through.
+     * <p>The partner the current round was actually routed through.
      *
      * @return the reply tunnel for an inbound test, the outbound for an
      *         outbound test; null when none was selected
@@ -1514,7 +1514,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a candidate partner is usable for this round, i.e. present and
+     * <p>Whether a candidate partner is usable for this round, i.e. present and
      * not the one a confirming round is meant to avoid.  A confirming round
      * that reused the failed partner would prove nothing, so it must prefer a
      * different one. If none exists the round still proceeds with it, which
@@ -1529,7 +1529,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a candidate partner may carry the confirming round.  Identity
+     * <p>Whether a candidate partner may carry the confirming round.  Identity
      * based, not status based: the point of the confirming round is that the
      * reply came back through a *different* tunnel, and reusing the one that
      * just failed would prove nothing.  A null candidate is never usable, and
@@ -1545,7 +1545,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Credit a completed test round's bytes to the tunnel that carried it, for
+     * <p>Credit a completed test round's bytes to the tunnel that carried it, for
      * the per-peer throughput profile only.
      * <p>{@code realTraffic} is false and must stay false.  A test round is
      * the tunnel under test carrying its own probe, so crediting it as real
@@ -1576,7 +1576,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a tunnel's last real traffic is recent enough to trust over a
+     * <p>Whether a tunnel's last real traffic is recent enough to trust over a
      * test failure.  Static and clock-injected so the staleness bound is
      * testable without a running router, and so the direction of the
      * comparison is pinned: a tunnel that never carried production traffic
@@ -1598,7 +1598,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The clock that proves the direction under test works: the newer of the
+     * <p>The clock that proves the direction under test works: the newer of the
      * tunnel's own last real traffic and the newest real traffic carried by the
      * opposite direction of the same destination.
      * <p>The pair is the unit that a streaming transfer proves.  An outbound
@@ -1625,7 +1625,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether the proof shielding this round came from the opposite direction
+     * <p>Whether the proof shielding this round came from the opposite direction
      * rather than from the tunnel under test.  The log has to say so: the
      * tunnel's own byte counter reports a kilobyte or two while the pair moved
      * megabytes, and a reader comparing the two would otherwise conclude the
@@ -1641,7 +1641,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The row naming which leg the data-trust proof came from, empty when the
+     * <p>The row naming which leg the data-trust proof came from, empty when the
      * tunnel under test supplied it itself.  Its own {@code \n* } row because
      * the value rows above it are already at the line limit, and the source of
      * the proof is a separate fact from its age.
@@ -1655,7 +1655,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Newest real traffic carried by the opposite-direction client pool of the
+     * <p>Newest real traffic carried by the opposite-direction client pool of the
      * destination under test, or 0 when there is no such pool to ask.
      * <p>Exploratory rounds have no destination and therefore no pair, and a
      * client destination whose opposite pool was never created has none
@@ -1678,7 +1678,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Start a per-context reset of the batch-dispatch subsystem: a router
+     * <p>Start a per-context reset of the batch-dispatch subsystem: a router
      * restart, as called from {@code TunnelPoolManager.restart()} before the
      * pools are torn down.  Offers and dispatch are refused while the state is
      * quiesced, every live instance is cancelled (its pending message, its
@@ -1731,7 +1731,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Finish a reset started by {@link #beginBatchReset(RouterContext)}:
+     * <p>Finish a reset started by {@link #beginBatchReset(RouterContext)}:
      * resume offers and pump dispatch.  The buffer was emptied by the reset,
      * so there is nothing queued to revive — the first new offer restarts the
      * pump.
@@ -1744,7 +1744,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The job queue is going away.  Its shutdown clears queued jobs without
+     * <p>The job queue is going away.  Its shutdown clears queued jobs without
      * running {@link #dropped} or their timeout callbacks, so anything the
      * queue held would otherwise leak its slots, keep its pending selector,
      * and leave the pump flag set forever.  Reset the context's batch state
@@ -1760,7 +1760,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Generate a unique key for a tunnel to track running tests.
+     * <p>Generate a unique key for a tunnel to track running tests.
      * The key is the tunnel's gateway (hop 0) ID.
      * @param cfg the tunnel configuration
      * @return unique key for the tunnel, or null if unavailable
@@ -1772,7 +1772,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Generate a stable, collision-free identifier for a tunnel pool, used as
+     * <p>Generate a stable, collision-free identifier for a tunnel pool, used as
      * the key for the per-pool instance and in-flight gauges.  Distinct pools
      * must never share a key or their budgets merge: client pools are keyed by
      * the full destination hash plus direction (nicknames may be shared and an
@@ -1796,11 +1796,11 @@ public class TestJob extends JobImpl {
         return "client-" + destination.toBase64() + "-" + direction;
     }
 
-            /** Flag to indicate if this job is valid and should be queued. */
+            /** <p>Flag to indicate if this job is valid and should be queued. */
     private boolean _valid = true;
 
     /**
-     * The instance slots this job owns: the total counter, the per-pool claim
+     * <p>The instance slots this job owns: the total counter, the per-pool claim
      * (with the pool id captured when it was taken), and the running-test
      * registration.  Every release goes through here so a claim is dropped at
      * most once and only by the instance that took it, even when the pool id
@@ -1809,7 +1809,7 @@ public class TestJob extends JobImpl {
     private volatile InstanceClaims _claims;
 
     /**
-     * The round currently in flight on this instance, or the most recently
+     * <p>The round currently in flight on this instance, or the most recently
      * completed one.  Reply and timeout callbacks capture the token they were
      * created with and only complete it while it is still the active round, so
      * a delayed callback from an earlier retest can never complete, release,
@@ -1818,25 +1818,25 @@ public class TestJob extends JobImpl {
     private final AtomicReference<RoundToken> _round = new AtomicReference<>();
 
     /**
-     * The last pending message registered for this instance's round, kept so a
+     * <p>The last pending message registered for this instance's round, kept so a
      * reset or drop can unregister it even when the round was registered but
      * never armed (permit refusal).  Re-registering overwrites it. The
      * registry's unregister is idempotent, so a stale reference is harmless.
      */
     private volatile OutNetMessage _pendingMessage;
 
-            /** Monotonic generation for round tokens; diagnostics only. */
+            /** <p>Monotonic generation for round tokens; diagnostics only. */
     private final AtomicLong _roundGen = new AtomicLong();
 
     /**
-     * Set when a restart, shutdown, or queue death cancelled this instance
+     * <p>Set when a restart, shutdown, or queue death cancelled this instance
      * while it was still queued.  A cancelled instance must not start a round
      * or requeue itself when the job queue eventually runs it.
      */
     private volatile boolean _terminated;
 
     /**
-     * Current number of queued + active test jobs across all router contexts,
+     * <p>Current number of queued + active test jobs across all router contexts,
      * for capacity planning by {@code BuildExecutor}.
      *
      * @return the current test job count
@@ -1851,7 +1851,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Maximum number of queued test jobs allowed before deferring.
+     * <p>Maximum number of queued test jobs allowed before deferring.
      * @return the max test jobs
      * @since 0.9.69+
      */
@@ -1860,7 +1860,7 @@ public class TestJob extends JobImpl {
     }
 
             /**
-             * This job's per-context runtime state.
+             * <p>This job's per-context runtime state.
              *
              * @return the BatchState shared by all TestJobs of this context
              */
@@ -1869,7 +1869,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Static method to check if a TestJob should be created and scheduled.
+     * <p>Static method to check if a TestJob should be created and scheduled.
      * This prevents creating invalid job objects that would have timing issues.
      * Note: the standard first-test entry points (build complete, stranded
      * sweep, last chance) now route through {@link #offerFirstTest}, which
@@ -2058,7 +2058,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether the per-pool instance budget still has room for one more test
+     * <p>Whether the per-pool instance budget still has room for one more test
      * in {@code pool}.  Read-only twin of {@link #claimPoolTestSlot}: the
      * caller may be stale by the time it claims, but it can never leak a
      * claim by rejecting.
@@ -2080,7 +2080,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Sole authority for allocating a test instance slot: a slot is available
+     * <p>Sole authority for allocating a test instance slot: a slot is available
      * while the current count is strictly below the hard limit.  The bound is
      * the read itself, not a separate pre-check, so a caller can never observe
      * "under the limit", act, and leave the count at limit + 1.
@@ -2095,7 +2095,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Claim one per-pool test-instance slot for {@code poolId} in a router
+     * <p>Claim one per-pool test-instance slot for {@code poolId} in a router
      * context's runtime state.  The claim is done inside the map's compute()
      * so it can never land on a counter that a concurrent
      * {@link #releasePoolTestSlot} just removed (which would silently lose
@@ -2119,7 +2119,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Release one per-pool test-instance slot claimed by
+     * <p>Release one per-pool test-instance slot claimed by
      * {@link #claimPoolTestSlot}, removing the counter at zero so the map
      * stays bounded by the number of pools.  Decrement and removal happen in
      * one computeIfPresent() step: a plain decrement-then-remove can unlink a
@@ -2134,7 +2134,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether the tunnel config has non-zero tunnel IDs at hop 0, i.e. the
+     * <p>Whether the tunnel config has non-zero tunnel IDs at hop 0, i.e. the
      * tunnel is fully built and can carry a test message.  Outbound tunnels
      * only have a send tunnel ID at hop 0 (the gateway), inbound tunnels only
      * a receive tunnel ID.  Any failure reading the IDs (not yet built) is
@@ -2149,7 +2149,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The tunnel's gateway (hop 0) ID — the same ID its pool indexes it by.
+     * <p>The tunnel's gateway (hop 0) ID — the same ID its pool indexes it by.
      * Only hop 0's relevant side is ever populated: an inbound tunnel has a
      * receive ID, an outbound tunnel a send ID, and reading the other side
      * yields null, so the read is direction-aware at this one place.
@@ -2172,7 +2172,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether the tunnel this test belongs to is still a member of its pool.
+     * <p>Whether the tunnel this test belongs to is still a member of its pool.
      * <p>Removal never reaches the test: {@code TunnelPool.removeTunnel()}
      * drops the tunnel from the pool's list and leaves the config — its
      * expiration and its hop-0 ID — untouched, and the retest chain only asks
@@ -2200,7 +2200,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether the tunnel belongs to a ping pool, which is short-lived and
+     * <p>Whether the tunnel belongs to a ping pool, which is short-lived and
      * does not need testing.  Ping pools are named "I2Ping" or "Ping*[n]".
      *
      * @param cfg the tunnel config, never null
@@ -2216,7 +2216,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether the tunnel expires so soon it is not worth testing — it has
+     * <p>Whether the tunnel expires so soon it is not worth testing — it has
      * already been pruned for early expiry.
      * <p>A tunnel the pool explicitly admitted for a last-chance test is
      * exempt until that admission's deadline: the sweep keeps stale UNTESTED
@@ -2239,7 +2239,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a client pool has zero active tunnels, i.e. it is collapsed
+     * <p>Whether a client pool has zero active tunnels, i.e. it is collapsed
      * and its test jobs must bypass the queue cap and per-pool budget.
      * Exploratory pools are never critical — they have no LeaseSet to feed.
      *
@@ -2253,7 +2253,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a pool is critically low on tunnels: no active tunnels at all,
+     * <p>Whether a pool is critically low on tunnels: no active tunnels at all,
      * or at most 2 active against a larger target.  Critical pools get test
      * priority so replacement tunnels are validated before the pool drains.
      * NOTE: {@link net.i2p.router.tunnel.pool.BuildExecutor#calculatePairedBuilds} carries an identical
@@ -2269,7 +2269,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a pool is running below its target active-tunnel count.
+     * <p>Whether a pool is running below its target active-tunnel count.
      * Deficit pools get expedited test treatment (see the expedited
      * request in {@link #shouldSchedule}) so their UNTESTED backlog drains
      * before the pool drops further behind — but unlike
@@ -2286,7 +2286,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Test-job capacity derived from the queue state: at least 12 jobs (or
+     * <p>Test-job capacity derived from the queue state: at least 12 jobs (or
      * 3 per pool), scaled up by active runners, but never above the hard
      * queued limit.
      *
@@ -2301,7 +2301,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether the job queue is too backed up to accept another test job.
+     * <p>Whether the job queue is too backed up to accept another test job.
      * Non-critical pools are deferred when the ready queue outruns the
      * runners, the max lag exceeds the (possibly expedited) limit, or the
      * current test job count meets the (possibly expedited) job limit.
@@ -2326,7 +2326,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Batched first-test dispatch. First tests, i.e. fresh builds, stranded
+     * <p>Batched first-test dispatch. First tests, i.e. fresh builds, stranded
      * sweeps and last-chance offers, flow through a bounded buffer drained by
      * a single PumpJob instead of one queue entry per tunnel. The pump claims
      * candidates under the in-flight gates and runs their TestJob directly,
@@ -2344,7 +2344,7 @@ public class TestJob extends JobImpl {
     static final int MAX_BUFFERED_FIRST_TESTS = 128;
 
     /**
-     * Candidates claimed from the buffer per pump run.  Small batches keep
+     * <p>Candidates claimed from the buffer per pump run.  Small batches keep
      * a burst from hitting the network at once while still retiring up to
      * this many tunnels per ready-queue slot.
      * @since 0.9.71+
@@ -2352,7 +2352,7 @@ public class TestJob extends JobImpl {
     static final int PUMP_BATCH_SIZE = 4;
 
     /**
-     * Candidates popped from the buffer per drain.
+     * <p>Candidates popped from the buffer per drain.
      * Larger than the dispatch batch so a candidate denied only for its own
      * pool can rotate to the tail while the scan continues to the candidates
      * behind it, instead of blocking the whole run at the head.
@@ -2361,57 +2361,57 @@ public class TestJob extends JobImpl {
     static final int DRAIN_SCAN_LIMIT = PUMP_BATCH_SIZE * 2;
 
     /**
-     * Stranded-UNTESTED candidates a pool sweep offers per pass — bounds one
+     * <p>Stranded-UNTESTED candidates a pool sweep offers per pass — bounds one
      * ensure cycle's contribution to the buffer.
      * @since 0.9.71+
      */
     static final int MAX_STRANDED_OFFERS_PER_SWEEP = 32;
 
-            /** Pump requeue delay while the job queue is quiet. @since 0.9.71+. */
+            /** <p>Pump requeue delay while the job queue is quiet. @since 0.9.71+. */
     static final long PUMP_DELAY_HEALTHY_MS = 250;
 
-            /** Pump requeue delay while the job queue is busy. @since 0.9.71+. */
+            /** <p>Pump requeue delay while the job queue is busy. @since 0.9.71+. */
     static final long PUMP_DELAY_BUSY_MS = 1000;
 
-            /** Pump requeue delay when the job queue is badly lagging. @since 0.9.71+. */
+            /** <p>Pump requeue delay when the job queue is badly lagging. @since 0.9.71+. */
     static final long PUMP_DELAY_LAGGED_MS = 3000;
 
-            /** Job-queue lag above which the pump uses the busy delay (ms). @since 0.9.71+. */
+            /** <p>Job-queue lag above which the pump uses the busy delay (ms). @since 0.9.71+. */
     static final long PUMP_BUSY_LAG_MS = MAX_LAG_FOR_SCHEDULE;
 
-            /** Job-queue lag above which the pump uses the lagged delay (ms). @since 0.9.71+. */
+            /** <p>Job-queue lag above which the pump uses the lagged delay (ms). @since 0.9.71+. */
     static final long PUMP_LAGGED_LAG_MS = 3000;
 
-            /** Minimum spacing between batch-denial INFO lines (ms). @since 0.9.71+. */
+            /** <p>Minimum spacing between batch-denial INFO lines (ms). @since 0.9.71+. */
     static final long DENIAL_LOG_INTERVAL_MS = 3 * 60 * 1000L;
 
-            /** Minimum spacing between in-flight repair WARN lines (ms). @since 0.9.72+. */
+            /** <p>Minimum spacing between in-flight repair WARN lines (ms). @since 0.9.72+. */
     static final long DRIFT_LOG_INTERVAL_MS = 5 * 60 * 1000L;
 
     /**
-     * A first-test candidate waiting in the batch buffer.
+     * <p>A first-test candidate waiting in the batch buffer.
      */
     static final class PendingTest {
-        /** The tunnel build config this candidate will test. */
+        /** <p>The tunnel build config this candidate will test. */
         final PooledTunnelCreatorConfig cfg;
-        /** The pool that owns the tunnel, captured at offer time. */
+        /** <p>The pool that owns the tunnel, captured at offer time. */
         final TunnelPool pool;
         /**
-         * Tunnel key captured at offer time.  Held so the buffer can be
+         * <p>Tunnel key captured at offer time.  Held so the buffer can be
          * de-duplicated and evicted consistently even if the config's state
          * changes while it waits (or the key read fails later), which keeps
          * bufferedKeys an exact mirror of the buffer contents.
          */
         final Long key;
         /**
-         * Pool identity captured at offer time, so a buffered candidate can
+         * <p>Pool identity captured at offer time, so a buffered candidate can
          * be re-verified against its own pool at drain time without trusting
          * a possibly-null cfg.getTunnelPool() read.
          */
         final String poolId;
 
         /**
-         * Whether a gate denial has already been counted for this candidate.
+         * <p>Whether a gate denial has already been counted for this candidate.
          * The pump re-scans a buffered candidate on every pass — four times a
          * second while the queue is quiet — so counting each scan multiplies
          * the denial counters by the pump rate: 1,094 denials measured over 90
@@ -2423,7 +2423,7 @@ public class TestJob extends JobImpl {
         boolean denialCounted;
 
         /**
-         * Capture the config's key and pool identity now, so the buffer can be
+         * <p>Capture the config's key and pool identity now, so the buffer can be
          * de-duplicated and re-verified at drain time even if the config changes.
          *
          * @param cfg the tunnel build config to test
@@ -2438,7 +2438,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Offer a tunnel's first test to the batched dispatch buffer instead of
+     * <p>Offer a tunnel's first test to the batched dispatch buffer instead of
      * creating a queue entry per tunnel.  All first-test producers (fresh
      * builds, stranded-UNTESTED sweeps, last-chance offers) funnel through
      * here: the buffer absorbs bursts, a single {@code PumpJob} drains it in
@@ -2521,7 +2521,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Drain up to {@code max} removable elements from the front of
+     * <p>Drain up to {@code max} removable elements from the front of
      * {@code buf}.  An element is removed when {@code eligible} returns true
      * (dispatch it, or discard it as stale). The first element that is not
      * eligible stays at the head and ends the claim, so a temporarily denied
@@ -2550,7 +2550,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Pop up to {@code max} elements from the front of {@code buf} with no
+     * <p>Pop up to {@code max} elements from the front of {@code buf} with no
      * eligibility gate.  Callers that must not evaluate anything (expensive
      * checks, lock-ordering rules) use this and triage the popped elements
      * themselves, re-buffering the ones that cannot proceed.
@@ -2572,7 +2572,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Append {@code elem} to the buffer, evicting from the front while at or
+     * <p>Append {@code elem} to the buffer, evicting from the front while at or
      * above {@code bound} so the buffer can never grow without limit.
      *
      * @param buf the buffer to append to
@@ -2594,7 +2594,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Pump requeue delay for the current job-queue lag: brisk while quiet,
+     * <p>Pump requeue delay for the current job-queue lag: brisk while quiet,
      * slower when busy, slowest when lagging, so draining a test backlog
      * never competes with router-critical jobs.
      *
@@ -2609,7 +2609,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Why a batch candidate cannot dispatch yet, or null when it can.
+     * <p>Why a batch candidate cannot dispatch yet, or null when it can.
      * Side-effect free (claims happen in {@link #claimBatchSlot} after the
      * gate passes) and measured on in-flight pressure — tests actually on
      * the wire — so delayed retests holding queue slots no longer starve
@@ -2640,7 +2640,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Per-pool in-flight budget for a pool in its current state, or -1 when
+     * <p>Per-pool in-flight budget for a pool in its current state, or -1 when
      * the pool gate is skipped.  -1 covers a null pool and a collapsed client
      * pool (zero active tunnels): their UNTESTED tunnels must drain or the
      * LeaseSet never republishes, mirroring the critical-pool bypass in
@@ -2662,7 +2662,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Live gate evaluation for one buffered candidate: reads the in-flight
+     * <p>Live gate evaluation for one buffered candidate: reads the in-flight
      * gauges and configured budgets from the context's runtime state, then
      * defers to the pure overload.
      * <p>
@@ -2702,7 +2702,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a buffered candidate should be discarded instead of tested:
+     * <p>Whether a buffered candidate should be discarded instead of tested:
      * its pool died, it was never fully built, it is a ping tunnel or was
      * pruned for early expiry, its test already started (registered while
      * buffered), or it is no longer UNTESTED (a prior dispatch tested or
@@ -2733,7 +2733,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a pool still owns a tunnel config, i.e. the config is one of
+     * <p>Whether a pool still owns a tunnel config, i.e. the config is one of
      * the pool's live tunnels.  Approximates the pool-ownership half of
      * {@link TunnelPool#addTunnel}, which drops a config it does not own;
      * rejected builds therefore never enter the buffer, and a config trimmed
@@ -2751,7 +2751,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether an offer must be refused outright: no pool owns the tunnel, it
+     * <p>Whether an offer must be refused outright: no pool owns the tunnel, it
      * was never fully built, it is a ping tunnel, it is already expired
      * (only the drain-time early-expiry window is left to
      * {@link #shouldDropPending}, since last-chance offers arrive inside it
@@ -2782,7 +2782,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a tunnel has never produced a latency reading, i.e. no test
+     * <p>Whether a tunnel has never produced a latency reading, i.e. no test
      * has ever completed against it.  True for every UNTESTED tunnel, and
      * for tunnels promoted to GOOD by {@link TunnelPool}-side traffic proof
      * — those are untested in every way that matters: they have no
@@ -2799,7 +2799,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Decrement a gauge without letting it fall below zero.  {@link
+     * <p>Decrement a gauge without letting it fall below zero.  {@link
      * #beginBatchReset(RouterContext)} normalizes the gauges while instances
      * are still alive, so an instance releasing after the reset must not drag
      * its counter negative. A negative instance count would admit more than
@@ -2820,7 +2820,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * The instance slots one TestJob owns: the total counter (memory bound),
+     * <p>The instance slots one TestJob owns: the total counter (memory bound),
      * the per-pool claim, and the running-test registration.  Built when the
      * slots are taken and handed to the instance, so every release goes
      * through one CAS-gated object instead of ad-hoc decrements — a path that
@@ -2831,17 +2831,17 @@ public class TestJob extends JobImpl {
      * @since 0.9.71+
      */
     static final class InstanceClaims {
-                        /** Pool identity captured when the claim was taken; null when there is no pool. */
+                        /** <p>Pool identity captured when the claim was taken; null when there is no pool. */
         final String poolId;
-                        /** True until the total counter has been released. */
+                        /** <p>True until the total counter has been released. */
         final AtomicBoolean totalHeld = new AtomicBoolean(true);
-                        /** True while the per-pool claim is outstanding. */
+                        /** <p>True while the per-pool claim is outstanding. */
         final AtomicBoolean poolHeld;
-                        /** True once the running-test registration succeeded. */
+                        /** <p>True once the running-test registration succeeded. */
         final AtomicBoolean runningHeld = new AtomicBoolean(false);
 
         /**
-         * Claim a pool's slot, which is held only when the job actually has a pool.
+         * <p>Claim a pool's slot, which is held only when the job actually has a pool.
          *
          * @param poolId pool identity captured when the claim was taken, or null
          */
@@ -2851,7 +2851,7 @@ public class TestJob extends JobImpl {
         }
 
         /**
-         * Release the total counter once.
+         * <p>Release the total counter once.
          *
          * @param state the context's batch state
          * @since 0.9.71+
@@ -2863,7 +2863,7 @@ public class TestJob extends JobImpl {
         }
 
         /**
-         * Release the per-pool claim once, under the id captured at claim time.
+         * <p>Release the per-pool claim once, under the id captured at claim time.
          *
          * @param state the context's batch state
          * @since 0.9.71+
@@ -2875,7 +2875,7 @@ public class TestJob extends JobImpl {
         }
 
         /**
-         * Release whatever this object still holds: the running-test
+         * <p>Release whatever this object still holds: the running-test
          * registration, the pool claim, and the total counter.  Used by the
          * constructor's invalidation paths, where no single one of the three
          * is known to have been taken.
@@ -2895,7 +2895,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Reserve the instance slots a batched TestJob needs: the total counter
+     * <p>Reserve the instance slots a batched TestJob needs: the total counter
      * (memory bound) and the per-pool claim.  The pool slot is claimed
      * whenever the instance has a pool — exactly the condition under which
      * the constructor's invalidation paths and {@link #cleanupTunnelTracking}
@@ -2929,7 +2929,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Insert {@code pending} at the buffer head, preserving their order, and
+     * <p>Insert {@code pending} at the buffer head, preserving their order, and
      * evict from the tail while the buffer is over its bound, returning what
      * was evicted so the caller can drop their keys.  One call does both so a
      * re-buffered batch can never push the buffer past its limit, and the
@@ -2961,7 +2961,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Return candidates to the buffer head, preserving their order, after a
+     * <p>Return candidates to the buffer head, preserving their order, after a
      * gate denial or a lost claim race so the next pump run retries them
      * instead of waiting for a sweep re-offer.  An entry whose tunnel key is
      * already buffered again (a concurrent re-offer while it was popped) is
@@ -3008,7 +3008,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Put one candidate back at the buffer tail, used to rotate a candidate
+     * <p>Put one candidate back at the buffer tail, used to rotate a candidate
      * that is denied only for its own pool behind the rest of the scan so the
      * drain is not blocked at the head by it.  Refused when the buffer is
      * full. The candidate simply returns to the unbuffered state and the
@@ -3030,7 +3030,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Whether a denial reason is scoped to one pool, and therefore can be
+     * <p>Whether a denial reason is scoped to one pool, and therefore can be
      * worked around by trying the candidates behind it, rather than being a
      * global gate that stops the whole scan.
      *
@@ -3043,7 +3043,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Stat name for one batch-denial reason, or null when the reason is not
+     * <p>Stat name for one batch-denial reason, or null when the reason is not
      * one of the gates this class knows.
      * <p>{@code tunnel.testBatchDenied} counts every denial the same way, and
      * the reason itself reaches the log only through a line rate-limited to
@@ -3075,7 +3075,7 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * Reorder one scan so the candidates that are about to expire go first:
+     * <p>Reorder one scan so the candidates that are about to expire go first:
      * last-chance admitted tests sorted by soonest expiration, then everything
      * else in its original buffer order.  Last-chance tunnels exist only
      * because they are within {@link TunnelPool#LAST_CHANCE_MIN_LIFE_MS} of
@@ -3092,7 +3092,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
       }
 
       /**
-       * Reorder one scan: last-chance candidates first (soonest expiry), then
+       * <p>Reorder one scan: last-chance candidates first (soonest expiry), then
        * the rest by peer tier.
        *
        * @param scan the popped candidates, in buffer order
@@ -3150,7 +3150,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
       }
 
       /**
-       * Tier rank of a candidate's first hop, best first: {@code 0} fast,
+       * <p>Tier rank of a candidate's first hop, best first: {@code 0} fast,
        * {@code 1} high-capacity, {@code 2} untiered.
        * <p>Reads the tier live from the profile rather than from a snapshot, so
        * a promotion that lands while a candidate waits is reflected without the
@@ -3186,7 +3186,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
       }
 
     /**
-     * Rate-limited INFO line for a batch denial, so the reason a backlog is
+     * <p>Rate-limited INFO line for a batch denial, so the reason a backlog is
      * not draining stays visible without flooding the log.
      *
      * @param state the context's batch state (denial-log timestamp)
@@ -3206,7 +3206,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Drain one batch from the first-test buffer and dispatch admitted
+     * <p>Drain one batch from the first-test buffer and dispatch admitted
      * candidates directly (no per-tunnel queue entry).
      * <p>
      * The pop runs under the buffer lock with zero evaluation. Gate checks
@@ -3316,7 +3316,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Identity of one dispatched test round: the generation it belongs to, the
+     * <p>Identity of one dispatched test round: the generation it belongs to, the
      * pool it counts against, the deadline it expires at, and the release
      * switches for the permits it reserved.  Reply, timeout, and dispatch
      * failure all hold the token they were built for, so a delayed callback
@@ -3327,23 +3327,23 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * @since 0.9.71+
      */
     static final class RoundToken {
-                        /** Monotonic generation, for logs and token identity. */
+                        /** <p>Monotonic generation, for logs and token identity. */
         final long generation;
-                        /** Pool the in-flight permits were taken from; null when the job has no pool. */
+                        /** <p>Pool the in-flight permits were taken from; null when the job has no pool. */
         final String poolId;
-                        /** When the round stops being eligible for a reply. */
+                        /** <p>When the round stops being eligible for a reply. */
         final long expiration;
-                        /** True once one path has claimed this round; later claims are no-ops. */
+                        /** <p>True once one path has claimed this round; later claims are no-ops. */
         final AtomicBoolean completed = new AtomicBoolean(false);
-                        /** True while this round holds the global and per-pool in-flight permits. */
+                        /** <p>True while this round holds the global and per-pool in-flight permits. */
         final AtomicBoolean permitsHeld = new AtomicBoolean(false);
-                        /** Registry key for the permits this round holds; 0 until it takes them. */
+                        /** <p>Registry key for the permits this round holds; 0 until it takes them. */
         volatile long permitId;
-                        /** Batch generation the permits were taken from, see BatchState.batchGeneration. */
+                        /** <p>Batch generation the permits were taken from, see BatchState.batchGeneration. */
         volatile long batchGeneration;
 
         /**
-         * Name this round, so a callback can be matched against the round it
+         * <p>Name this round, so a callback can be matched against the round it
          * was built for rather than against whatever the instance considers live.
          *
          * @param generation monotonic round generation
@@ -3358,7 +3358,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * First path to claim a round wins: the round must still be the active one
+     * <p>First path to claim a round wins: the round must still be the active one
      * and must not have been claimed before.  Pure so the reply-vs-timeout race
      * is testable without a live job. The reply job and the timeout job can
      * both reach it, and exactly one may proceed to completion.
@@ -3373,7 +3373,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Claim the round for this completion attempt.
+     * <p>Claim the round for this completion attempt.
      *
      * @param token the round the callback was built for
      * @return true when the caller owns the completion
@@ -3384,7 +3384,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Why a round was refused its in-flight permits.  The two gates bind for
+     * <p>Why a round was refused its in-flight permits.  The two gates bind for
      * very different reasons and need different tuning: {@link #GLOBAL_CAP}
      * means the router as a whole is saturated, while {@link #POOL_BUDGET}
      * means one pool is oversubscribed relative to its own coverage budget.
@@ -3393,18 +3393,18 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * @since 0.9.71+
      */
     enum InFlightRefusal {
-                        /** Permits were taken; the round may dispatch. */
+                        /** <p>Permits were taken; the round may dispatch. */
         NONE,
-                        /** The token already holds permits, so it is refused rather than double counted. */
+                        /** <p>The token already holds permits, so it is refused rather than double counted. */
         ALREADY_HELD,
-                        /** The global concurrent-test cap is reached. */
+                        /** <p>The global concurrent-test cap is reached. */
         GLOBAL_CAP,
-                        /** This pool's own in-flight budget is reached. */
+                        /** <p>This pool's own in-flight budget is reached. */
         POOL_BUDGET
     }
 
     /**
-     * Take the global and per-pool in-flight permits for a round, atomically,
+     * <p>Take the global and per-pool in-flight permits for a round, atomically,
      * reporting which gate refused it.  See {@link #tryReserveInFlight} for
      * the reservation rules; this is the same logic with the reason retained.
      *
@@ -3460,7 +3460,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Take the global and per-pool in-flight permits for a round, atomically.
+     * <p>Take the global and per-pool in-flight permits for a round, atomically.
      * Static over its {@link BatchState} so the reservation rules are testable
      * without a live instance: the global count is taken with a CAS loop so
      * two dispatchers cannot both read "one slot left" and both take it; the
@@ -3485,7 +3485,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Reserve the in-flight permits a round needs before it goes on the wire,
+     * <p>Reserve the in-flight permits a round needs before it goes on the wire,
      * and arm the round as this instance's active one.  Both gates are taken
      * atomically by {@link #tryReserveInFlight}, and arming happens only on
      * success, so a refused round can never be completed later by a
@@ -3502,7 +3502,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Arm {@code next} as the active round and return the permits held by the
+     * <p>Arm {@code next} as the active round and return the permits held by the
      * round it supersedes.
      * <p>This closes a permit leak. Every release path — the reply handler,
      * the timeout handler, {@link #abandonRound}, and
@@ -3530,7 +3530,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Reserve in-flight permits and arm the round, reporting which gate
+     * <p>Reserve in-flight permits and arm the round, reporting which gate
      * refused it so the caller can log a specific reason.  Split from
      * {@link #reserveInFlight} because the two gates bind for different
      * reasons: a global cap means router-wide saturation, a pool budget means
@@ -3559,7 +3559,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Release the in-flight permits a round reserved, once.  The CAS makes a
+     * <p>Release the in-flight permits a round reserved, once.  The CAS makes a
      * second terminal for the same round (reply racing timeout, a drop after
      * completion) a no-op, so the gauges cannot drift negative; the per-pool
      * decrement unlinks its counter at zero atomically, so a concurrent reserve
@@ -3598,7 +3598,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Release the in-flight permits a round reserved, once.
+     * <p>Release the in-flight permits a round reserved, once.
      *
      * @param token the round whose permits are being returned, or null
      * @see #releaseTokenPermits(BatchState, RoundToken)
@@ -3609,7 +3609,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Single queue entry that drains the first-test buffer in small batches.
+     * <p>Single queue entry that drains the first-test buffer in small batches.
      * Batched tunnels are dispatched directly from this job (no per-tunnel
      * queue entry), so draining a large UNTESTED backlog costs one ready
      * queue slot and a health-paced trickle instead of one slot per tunnel.
@@ -3618,11 +3618,11 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * this job is dropped under overload (the next offer revives it).
      */
     private static class PumpJob extends JobImpl {
-        /** The router context, for scheduling. */
+        /** <p>The router context, for scheduling. */
         private final RouterContext _ctx;
 
         /**
-         * Prepares to pump test messages through the tunnels.
+         * <p>Prepares to pump test messages through the tunnels.
          *
          * @param ctx the router context
          */
@@ -3680,7 +3680,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             batchState(_ctx).pumpQueued.set(false);
         }
 
-        /** Schedules the next pump pass. */
+        /** <p>Schedules the next pump pass. */
         private void scheduleNext() {
             PumpJob next = new PumpJob(_ctx);
             next.getTiming().setStartAfter(_ctx.clock().now() +
@@ -3697,7 +3697,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Check if this TestJob instance is valid and should be queued.
+     * <p>Check if this TestJob instance is valid and should be queued.
      * @return true if valid, false if it should not be queued
      */
     public boolean isValid() {
@@ -3705,7 +3705,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Release this instance's total-counter slot, once.  Idempotent so a path
+     * <p>Release this instance's total-counter slot, once.  Idempotent so a path
      * that runs twice (a completion racing a queue drop) cannot drive the
      * count negative, which would break the scheduling caps permanently.
      *
@@ -3719,7 +3719,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Clean up this test job from tunnel tracking.
+     * <p>Clean up this test job from tunnel tracking.
      * Must be called when a test job completes or is cancelled.
      * Idempotent: the pool slot is released only when this call actually
      * removes the instance's running-test registration, so a duplicate
@@ -3745,7 +3745,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * TestJob.  Claims the instance slots itself, so a direct construction
+     * <p>TestJob.  Claims the instance slots itself, so a direct construction
      * cannot run without them; returns an invalid instance (nothing claimed)
      * when the memory bound or a concurrent claim refuses.
      *
@@ -3758,7 +3758,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * TestJob for a caller that already holds the instance slots, such as the
+     * <p>TestJob for a caller that already holds the instance slots, such as the
      * batch pump, which must claim before it constructs so a refused candidate
      * can go back to the buffer instead of being dropped.
      *
@@ -3823,7 +3823,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The name of this job.
+     * <p>The name of this job.
      *
      * @return the name this job is listed under in the job queue
      */
@@ -3833,7 +3833,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Run the tunnel test and report success or failure.
+     * <p>Run the tunnel test and report success or failure.
      */
     @Override
     public void runJob() {
@@ -4144,7 +4144,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Send the tunnel test message through the selected tunnels.
+     * <p>Send the tunnel test message through the selected tunnels.
      * @param m the message to send
      * @param testPeriod time in ms before message expiration
      * @param token the round this dispatch belongs to
@@ -4232,7 +4232,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Short log fragment naming which gate refused a round.  Pure so the
+     * <p>Short log fragment naming which gate refused a round.  Pure so the
      * wording is testable and the two cases cannot drift back together.
      *
      * @param refusal the gate that refused
@@ -4249,7 +4249,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Give up a round that was armed but never made it onto the wire: mark it
+     * <p>Give up a round that was armed but never made it onto the wire: mark it
      * claimed so any straggler callback is a no-op, then return its permits.
      *
      * @param token the round being abandoned
@@ -4262,7 +4262,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
       /**
-       * Update the rolling average test duration and adapt the timeout multiplier.
+       * <p>Update the rolling average test duration and adapt the timeout multiplier.
        * Called after each test completion (success or failure).
        *
        * @param durationMs the test duration in ms
@@ -4276,7 +4276,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
 
 
       /**
-       * Get the current test timeout, adapted to the rolling average duration.
+       * <p>Get the current test timeout, adapted to the rolling average duration.
        * <p>The adaptive state lives on the pool, not on this job: a
        * {@code TestJob} is constructed per build-request batch, so per-instance
        * state resets to 1.0 before it can ever accumulate and the adaptation
@@ -4292,7 +4292,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
 
 
     /**
-     * Called when the tunnel test completes successfully.
+     * <p>Called when the tunnel test completes successfully.
      * Updates statistics and schedules the next test.
      * @param ms time in milliseconds the test took to succeed
      */
@@ -4386,7 +4386,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether tunnel build success has fallen below the attack threshold.
+     * <p>Whether tunnel build success has fallen below the attack threshold.
      * @return true when build success is below the attack threshold,
      *         indicating the router is struggling to find suitable peers.
      *         In this state, the test cycle should run more slowly and
@@ -4401,7 +4401,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Apply the minimum retest gap to a computed delay.
+     * <p>Apply the minimum retest gap to a computed delay.
      * <p>Pure, so the floor and its exemption are testable without a router.
      * <p>Two kinds of tunnel step over the floor: an <b>expedited</b> one, and a
      * <b>suspect</b> one - see {@link #suspectTunnel}. The floor exists to keep a
@@ -4427,7 +4427,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether this tunnel is the one the pool needs a reading on: it has
+     * <p>Whether this tunnel is the one the pool needs a reading on: it has
      * already failed a test, lost a send, or been marked FAILING/FAILED.
      * <p>Pure decision. The pool-wide success rate says nothing about one
      * tunnel — see {@link #baseRetestDelay} for why that mattered.
@@ -4443,7 +4443,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The retest delay before any queue-pressure scaling, jitter or floor.
+     * <p>The retest delay before any queue-pressure scaling, jitter or floor.
      * <p>The tunnel's own record comes first: a tunnel that just lost a send or
      * a test is the one the pool needs a reading on. The old order asked the
      * pool's success rate first, and on a router whose tests pass (measured
@@ -4470,7 +4470,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Most failure-backoff steps a retest delay can carry.
+     * <p>Most failure-backoff steps a retest delay can carry.
      * <p>The failure counter saturates at
      * {@link TunnelCreatorConfig#FAILURE_COUNT_CEILING}, so an unbounded
      * {@code failures - 1} term was a constant 31 steps for every tunnel with
@@ -4482,7 +4482,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     static final int FAILURE_BACKOFF_MAX_STEPS = 3;
 
     /**
-     * Backoff for a tunnel that keeps failing its <em>tests</em> — the rounds
+     * <p>Backoff for a tunnel that keeps failing its <em>tests</em> — the rounds
      * that say the test protocol itself is broken for this tunnel, where
      * retesting fast buys nothing. A tunnel condemned by send failures keeps
      * the fast cadence: the test is the arbiter of whether it is really broken.
@@ -4500,7 +4500,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Returns the delay before the next test pass.
+     * <p>Returns the delay before the next test pass.
      *
      * @return the delay in ms
      */
@@ -4537,7 +4537,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Returns the recent test success rate for this pool.
+     * <p>Returns the recent test success rate for this pool.
      *
      * @return the success fraction
      */
@@ -4546,7 +4546,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Clears session tags used in the current test to avoid leaks.
+     * <p>Clears session tags used in the current test to avoid leaks.
      * Consolidated cleanup logic to reduce code duplication.
      */
     private void clearTestTags() {
@@ -4567,7 +4567,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Records a successful round trip and its time.
+     * <p>Records a successful round trip and its time.
      *
      * @param ms the round trip time
      * @param tunnel the tunnel that carried the reply
@@ -4582,7 +4582,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
 
 
     /**
-     * The rolling window of recent test results the success rate is read from.
+     * <p>The rolling window of recent test results the success rate is read from.
      * A nested class rather than three fields, because the count is derived
      * state and only stays consistent if the three updates are one step — see
      * {@link SuccessWindow}.
@@ -4590,7 +4590,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     private final SuccessWindow _successWindow = new SuccessWindow(SUCCESS_HISTORY_SIZE);
 
     /**
-     * The recent test results the pool's success rate is computed from: a ring
+     * <p>The recent test results the pool's success rate is computed from: a ring
      * buffer of the last {@code size} rounds plus the successes among them.
      * <p>
      * The count is derived state — it must always equal the number of
@@ -4608,17 +4608,17 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      */
     static final class SuccessWindow {
 
-        /** The results, oldest at the write index once the buffer is full. */
+        /** <p>The results, oldest at the write index once the buffer is full. */
         private final boolean[] _history;
 
-        /** Position the next result is written to. */
+        /** <p>Position the next result is written to. */
         private int _index;
 
-        /** How many of the buffered results are successes. */
+        /** <p>How many of the buffered results are successes. */
         private int _count;
 
         /**
-         * Start with an empty window.
+         * <p>Start with an empty window.
          *
          * @param size how many results the window keeps
          */
@@ -4627,7 +4627,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
 
         /**
-         * Record one round's result, dropping the oldest result the window
+         * <p>Record one round's result, dropping the oldest result the window
          * still holds.
          *
          * @param success true if the round passed
@@ -4640,7 +4640,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
 
         /**
-         * The fraction of the window that passed, or the neutral rate while
+         * <p>The fraction of the window that passed, or the neutral rate while
          * nothing has been recorded, so an untested tunnel is neither trusted
          * nor condemned.
          *
@@ -4652,7 +4652,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
 
         /**
-         * How many of the buffered results are successes.
+         * <p>How many of the buffered results are successes.
          *
          * @return the success count, from 0 to the window size
          */
@@ -4662,7 +4662,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Base removal bar for data-carrying and client/exploratory tunnels.
+     * <p>Base removal bar for data-carrying and client/exploratory tunnels.
      * Under degraded mode (low build success), allow more consecutive failures
      * before removal so pool churn does not waste scarce build capacity.
      * @param degraded true while the pool's build success is low, raising the base bar from 3 to 5
@@ -4674,7 +4674,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Raise the removal bar when the pool is nearly empty so a burst of
+     * <p>Raise the removal bar when the pool is nearly empty so a burst of
      * concurrent test failures cannot cascade the last tunnels out before
      * replacements finish building.  Thin pools (remaining ≤ 2) get +2
      * extra failures of grace.
@@ -4692,7 +4692,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Extra failed rounds a data-carrying tunnel is allowed before it is
+     * <p>Extra failed rounds a data-carrying tunnel is allowed before it is
      * dropped, when nothing but the test round itself says the tunnel is bad.
      * <p>A test round is a composite of the tunnel under test and the reply leg
      * it was answered through, and one reply partner cannot tell those apart.
@@ -4706,7 +4706,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     static final int UNCORROBORATED_DROP_GRACE = 2;
 
     /**
-     * The consecutive-failure count past which a verified-traffic tunnel is
+     * <p>The consecutive-failure count past which a verified-traffic tunnel is
      * dropped. A drop held for the grace gets
      * {@link #UNCORROBORATED_DROP_GRACE} more rounds, because the evidence
      * against the tunnel is indistinguishable from a broken reply path.
@@ -4721,7 +4721,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether a verified-traffic tunnel's drop is held for the extra rounds.
+     * <p>Whether a verified-traffic tunnel's drop is held for the extra rounds.
      * <p>The grace is for the one case where the tunnel's own leg is known
      * good right now: it carried production traffic inside the trust window,
      * and nothing independent says the tunnel is bad. A second partner that
@@ -4749,7 +4749,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The WARN line for a verified-traffic tunnel that passed the pool's
+     * <p>The WARN line for a verified-traffic tunnel that passed the pool's
      * removal bar but is held back by the uncorroborated-failure grace.
      * <p>Without this line the hold is invisible: the tunnel stays in the pool,
      * the failures keep climbing, and the only thing in the log is the eventual
@@ -4771,7 +4771,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether an ASAP retest should be deferred because the pool is thin
+     * <p>Whether an ASAP retest should be deferred because the pool is thin
      * and the tunnel already has failures.  Scheduling ASAP retries for a
      * failing tunnel while the pool has ≤ 2 remaining tunnels competes
      * with replacement builds and risks cascading the last survivors out.
@@ -4794,7 +4794,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether a retest of a GOOD tunnel carrying recent real traffic must
+     * <p>Whether a retest of a GOOD tunnel carrying recent real traffic must
      * wait for a free test slot.  The defer exists so retests of busy tunnels
      * do not queue ahead of first tests of untested ones when the test
      * subsystem is saturated — it is not there to keep a busy tunnel
@@ -4821,21 +4821,21 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * What one traffic-defer check decides, including the case the budget ends.
+     * <p>What one traffic-defer check decides, including the case the budget ends.
      *
      * @since 0.9.72+
      */
     enum TrafficDeferDecision {
-        /** Every in-flight slot is taken — wait and re-check later. */
+        /** <p>Every in-flight slot is taken — wait and re-check later. */
         DEFER,
-        /** A slot is free, or there is no traffic to wait out — run the round. */
+        /** <p>A slot is free, or there is no traffic to wait out — run the round. */
         RUN,
-        /** Run the round anyway — the defer budget is spent. */
+        /** <p>Run the round anyway — the defer budget is spent. */
         RUN_BUDGET_SPENT
     }
 
     /**
-     * Pure decision: the next step of the traffic defer, given how many rounds
+     * <p>Pure decision: the next step of the traffic defer, given how many rounds
      * this tunnel has already waited.
      * <p>
      * The slot test is {@link #shouldDeferActiveGoodTunnel}; this adds
@@ -4868,7 +4868,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Delay for a retest that was held back because its tunnel is busy:
+     * <p>Delay for a retest that was held back because its tunnel is busy:
      * the time left in the traffic window, clamped to
      * [{@link #EBB_RETRY_FLOOR_MS}, {@link #ACTIVE_GOOD_EBB_RETRY_MS}], or
      * the normal retest delay when there is nothing left to wait for.
@@ -4893,7 +4893,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether a failed round should be deferred instead of charged to the
+     * <p>Whether a failed round should be deferred instead of charged to the
      * tunnel under test, because the partner tunnel — the one the round was
      * actually routed through — is itself suspect.
      * <p>A test of an inbound tunnel is sent out through an outbound partner
@@ -4935,7 +4935,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * How many tunnels the paired pool could still carry traffic with, 0 when
+     * <p>How many tunnels the paired pool could still carry traffic with, 0 when
      * there is no paired pool at all.
      * <p>A missing paired pool reads as short: with nothing to route a test
      * through, a failed round says nothing about the tunnel under test, and
@@ -4951,7 +4951,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether a suspect-partner round is charged to the tunnel under test.
+     * <p>Whether a suspect-partner round is charged to the tunnel under test.
      * <p>Two conditions, because the budget alone is not enough. The budget
      * answers "has this tunnel hidden behind a bad partner long enough" - it
      * presumes the paired pool is fit to supply a good partner and the round
@@ -4972,7 +4972,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Which stat event a suspect-partner round produced: {@code PartnerCharged}
+     * <p>Which stat event a suspect-partner round produced: {@code PartnerCharged}
      * counted against the tunnel, {@code PartnerSuspect} deferred while the
      * defer budget lasts, or {@code PartnerPairedShort} deferred past the
      * budget because the paired pool was too short to have supplied a fair
@@ -4994,7 +4994,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * How a partner tunnel is named in the deferral logging: its gateway in
+     * <p>How a partner tunnel is named in the deferral logging: its gateway in
      * brackets, or the word {@code none} when the round had no partner at all.
      * <p>Split out so the two partner lines cannot disagree about what a
      * missing partner looks like, and so the bracketing stays a single
@@ -5013,7 +5013,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The WARN line for a round excused because the partner leg was not usable.
+     * <p>The WARN line for a round excused because the partner leg was not usable.
      * <p>Written at WARN, not INFO: the failure it prevents is logged at WARN
      * ("Kept for the LeaseSet cycle"), so at the default level a pool that
      * defers every round shows only the consequences and never the reason, and
@@ -5038,7 +5038,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The WARN line for a round that was charged to the tunnel even though its
+     * <p>The WARN line for a round that was charged to the tunnel even though its
      * partner leg was not usable, because the deferral budget ran out.
      * <p>This is the only line that says a failure was <em>not</em> excused on
      * partner evidence. Without it, a pool that condemns its own tunnels on
@@ -5059,7 +5059,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The WARN line for a round whose charge was withheld because the paired
+     * <p>The WARN line for a round whose charge was withheld because the paired
      * pool was too short to have supplied a fair partner, even though the
      * defer budget was already spent.
      * <p>This is the line that names the feedback loop: the pool under test is
@@ -5083,7 +5083,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Defer a round because the same reply partner was already blamed for a
+     * <p>Defer a round because the same reply partner was already blamed for a
      * recent failure, and kick the reply pool so the side that is actually
      * degraded is the side that rebuilds.  Bounded by
      * {@link #MAX_REPLY_PARTNER_DEFERRALS}: once spent the caller falls
@@ -5113,13 +5113,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Called when the tunnel test fails: record the failure, defer the round
-     * or mark the tunnel through the pool, and schedule the next test.
-     *
-     * @param timeToFail time in milliseconds the test ran before failing
-     */
-    /**
-     * Record blame evidence when a tunnel test fails and our own next hop has no session.
+     * <p>Record blame evidence when a tunnel test fails and our own next hop has no session.
      * <p>A tunnel test is an onion: the message traverses every hop and any hop that
      * cannot forward drops it silently, so the round trip reports only "somewhere
      * between us and the far end". The single hop we can name is the peer we send
@@ -5149,7 +5143,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Charge the hop we sent the test round through with the round that failed.
+     * <p>Charge the hop we sent the test round through with the round that failed.
      * <p>The test cycle has always credited the hops of a round that came back
      * and charged nobody for one that did not, so a peer's test record is only
      * the rounds that answered: a peer that silently eats our rounds accrues
@@ -5174,7 +5168,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The window a timed-out round ran under, from the deadline it was given and
+     * <p>The window a timed-out round ran under, from the deadline it was given and
      * the instant it was dispatched.
      * <p>Pure, and deliberately not the wall clock at detection:
      * {@code tunnel.testFailedTime} feeds the rule that sizes the failure window,
@@ -5193,7 +5187,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * How long past its deadline a round's timeout job actually ran.
+     * <p>How long past its deadline a round's timeout job actually ran.
      * <p>Pure. The registry's expire timer reschedules itself for the earliest
      * pending deadline, and the timeout is an ordinary job queue entry, so the
      * gap is timer plus queue: it says how late this router notices a dead
@@ -5209,7 +5203,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Stat counting the test failures excused because the tunnel pair carried
+     * <p>Stat counting the test failures excused because the tunnel pair carried
      * the data the failing round said it did not - the shield working, and the
      * only count of how often it is used. Named here so the write site and
      * {@link #registerFailureAttributionStats(StatManager, long[])} cannot drift
@@ -5220,7 +5214,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     static final String STAT_FAILED_PAIR_TRUST = "tunnel.testFailedPairTrust";
 
     /**
-     * Declare the three stats that separate what a failed round actually measured.
+     * <p>Declare the three stats that separate what a failed round actually measured.
      * <p>{@code tunnel.testFailedTime} holds two populations at once: rounds that
      * never answered, whose duration is the deadline they missed, and rounds
      * answered after the window closed, whose duration is a real round trip. Read
@@ -5247,7 +5241,8 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Handles a test that timed out or failed.
+     * <p>Handles a test that timed out or failed: record the failure, defer the
+     * round or mark the tunnel through the pool, and schedule the next test.
      *
      * @param timeToFail ms spent before the failure was noticed
      * @param replyArrived true when the far end answered late, making the
@@ -5610,7 +5605,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Share of rounds that must have failed, over the last minute, before the
+     * <p>Share of rounds that must have failed, over the last minute, before the
      * rounds that passed stop being a usable sample to size the window from.
      * The same bar the Tuner uses to call the test cycle failing.
      * @since 0.9.72+
@@ -5618,7 +5613,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     static final double UNREPRESENTATIVE_FAILURE_RATIO = 0.25d;
 
     /**
-     * Rounds needed in the last minute before the pass/fail ratio means
+     * <p>Rounds needed in the last minute before the pass/fail ratio means
      * anything. Below this a single failure out of two rounds is read as a
      * 50% failure rate and widens the window on noise.
      * @since 0.9.72+
@@ -5626,7 +5621,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     static final int MIN_RATIO_SAMPLES = 20;
 
     /**
-     * Compute the tunnel test failure window: how long a test may take before
+     * <p>Compute the tunnel test failure window: how long a test may take before
      * the tunnel is declared failed.
      * <p>
      * When a recent successful-test measurement exists and most rounds are
@@ -5711,7 +5706,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether the passing rounds describe the whole test population.
+     * <p>Whether the passing rounds describe the whole test population.
      * <p>Pure, so the survivor-bias rule is testable on its own. A sample with
      * no measurements is not "unrepresentative", it is simply absent, and the
      * caller falls back to the hop-based formula for that case.
@@ -5727,7 +5722,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Whether the failure average is the window quoting itself rather than a
+     * <p>Whether the failure average is the window quoting itself rather than a
      * measured network latency.
      * <p>Pure. A round that gets no answer is timed out at the window, so its
      * recorded duration is at least the window that was in force when it ran;
@@ -5747,7 +5742,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The slower of the two measured round-trip averages, 0 if neither is usable.
+     * <p>The slower of the two measured round-trip averages, 0 if neither is usable.
      * <p>Pure. Taking the worse of the two is what keeps a healthy router fast:
      * while rounds are mostly passing the success average is the larger of the
      * pair anyway, so the window stays at 2x the measured RTT and only widens
@@ -5765,7 +5760,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Share of test rounds that failed over the sampled period.
+     * <p>Share of test rounds that failed over the sampled period.
      *
      * @param successes rounds that passed
      * @param failures rounds that failed
@@ -5780,7 +5775,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Fold the two test-failure statistics into the one population the success
+     * <p>Fold the two test-failure statistics into the one population the success
      * count is compared against.
      * <p>A passing round is recorded under a single statistic whatever pool ran
      * it, while a failing round is filed under one of two:
@@ -5821,7 +5816,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Hold a test window inside the configured range.
+     * <p>Hold a test window inside the configured range.
      * <p>The pool's adaptive multiplier is applied <em>after</em>
      * {@link #computeTestPeriod} clamps its own result, so without this second
      * clamp the window leaves the range the configuration states — at the 2.0
@@ -5841,7 +5836,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Returns the interval before the next test of this pool.
+     * <p>Returns the interval before the next test of this pool.
      *
      * @return the interval in ms
      */
@@ -5916,7 +5911,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Adaptive latency threshold for demoting a peer as "high latency" after a
+     * <p>Adaptive latency threshold for demoting a peer as "high latency" after a
      * tunnel test. Uses the network's current baseline RTT ({@code udp.sendConfirmTime},
      * the time to send a message and receive its ACK) so that a network-wide
      * latency spike does not demote every peer and starve the fast-peer pool.
@@ -5943,7 +5938,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Schedules another test of the same tunnels.
+     * <p>Schedules another test of the same tunnels.
      *
      * @param asap true to test as soon as possible
      * @return true if the retest was scheduled
@@ -5951,7 +5946,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     private boolean scheduleRetest(boolean asap) {return scheduleRetest(asap, false);}
 
     /**
-     * Handle a test round whose paired pool had no tunnel to pair with.
+     * <p>Handle a test round whose paired pool had no tunnel to pair with.
      * <p>
      * A partner shortage is a property of the pools, not of this tunnel, so
      * the round defers instead of failing: on a server pool a failed test
@@ -6046,7 +6041,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * A test row with one trailing measurement: head and measurement share a line
+     * <p>A test row with one trailing measurement: head and measurement share a line
      * when the result fits the log width, and the measurement moves to a
      * continuation line only when it does not. The tunnel named as the subject is
      * what makes the difference - a pool named after a long torrent title runs
@@ -6062,25 +6057,25 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                                                                    : head + "\n* " + segment;
     }
 
-    /** Width a test row may reach before its measurement moves to its own line. */
+    /** <p>Width a test row may reach before its measurement moves to its own line. */
     private static final int TEST_ROW_MAX = 100;
 
     /**
-     * What one deferral round of {@link #deferForMissingPartner} does next.
+     * <p>What one deferral round of {@link #deferForMissingPartner} does next.
      *
      * @since 0.9.72+
      */
     enum DeferralAction {
-        /** Wait for another round at the normal retest cadence. */
+        /** <p>Wait for another round at the normal retest cadence. */
         DEFER,
-        /** Rebuild the paired pool, which is the thing that is missing. */
+        /** <p>Rebuild the paired pool, which is the thing that is missing. */
         KICK_PAIRED_POOL,
-        /** Give up: neither pool can test this tunnel any more. */
+        /** <p>Give up: neither pool can test this tunnel any more. */
         FAIL_TUNNEL
     }
 
     /**
-     * Pure decision: the next step of the deferral escape, given how many
+     * <p>Pure decision: the next step of the deferral escape, given how many
      * rounds this tunnel has already waited.
      * <p>A partner shortage is not evidence against the tunnel, so it defers;
      * the paired pool is kicked once per {@link #MAX_DEFERRED} rounds, up to
@@ -6103,7 +6098,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Schedule a retest of this tunnel.
+     * <p>Schedule a retest of this tunnel.
      *
      * @param asap expedite the retest (failing tunnels)
      * @param deferWhileActive when true, replace the delay with the bounded
@@ -6200,15 +6195,15 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         return false;
     }
 
-    /** Matches the reply for one test message. */
+    /** <p>Matches the reply for one test message. */
     private class ReplySelector implements MessageSelector {
-        /** The test id the reply must carry. */
+        /** <p>The test id the reply must carry. */
         private final long _id;
-        /** The round this reply belongs to. */
+        /** <p>The round this reply belongs to. */
         private final RoundToken _token;
 
         /**
-         * Remembers which message id and round this selector is waiting on.
+         * <p>Remembers which message id and round this selector is waiting on.
          * @param id the message id being waited on
          * @param token the round this selector belongs to
          */
@@ -6233,17 +6228,17 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
     }
 
-    /** Handles the reply to one test message. */
+    /** <p>Handles the reply to one test message. */
     private class OnTestReply extends JobImpl implements ReplyJob {
-        /** When the reply arrived, zero until it does. */
+        /** <p>When the reply arrived, zero until it does. */
         private long _successTime;
-        /** The outbound message awaiting its reply. */
+        /** <p>The outbound message awaiting its reply. */
         private OutNetMessage _sentMessage;
-        /** The round this reply belongs to. */
+        /** <p>The round this reply belongs to. */
         private final RoundToken _token;
 
         /**
-         * Handle the test reply and report the result.
+         * <p>Handle the test reply and report the result.
          * @param token the round this callback was created for
          */
         public OnTestReply(RoundToken token) {
@@ -6252,18 +6247,18 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
 
         /**
-         * Store the outbound message sent to the gateway for cleanup.
+         * <p>Store the outbound message sent to the gateway for cleanup.
          */
         @Override public String getName() { return "Verify Tunnel Test"; }
         /**
-         * Remembers the message so its reply can release it.
+         * <p>Remembers the message so its reply can release it.
          *
          * @param m the message awaiting a reply
          */
         public void setSentMessage(OutNetMessage m) { _sentMessage = m; }
 
         /**
-         * Complete the test, reporting success or failure.
+         * <p>Complete the test, reporting success or failure.
          */
         @Override
         public void runJob() {
@@ -6289,7 +6284,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
 
         /**
-         * Record the arrival time of the reply message.
+         * <p>Record the arrival time of the reply message.
          */
         @Override
         public void setMessage(I2NPMessage message) {
@@ -6297,17 +6292,17 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
     }
 
-    /** Times out one test message. */
+    /** <p>Times out one test message. */
     private class OnTestTimeout extends JobImpl {
-        /** When the test was sent. */
+        /** <p>When the test was sent. */
         private final long _started;
-        /** The round being timed out. */
+        /** <p>The round being timed out. */
         private final RoundToken _token;
-        /** The outbound message awaiting its reply. */
+        /** <p>The outbound message awaiting its reply. */
         private OutNetMessage _sentMessage;
 
         /**
-         * Handle a test timeout, reporting failure.
+         * <p>Handle a test timeout, reporting failure.
          * @param now the time the round was dispatched
          * @param token the round this callback was created for
          */
@@ -6318,14 +6313,14 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
 
         /**
-         * Job name for the test-timeout event.
+         * <p>Job name for the test-timeout event.
          *
          * @return the name this job is listed under in the job queue
          */
         @Override public String getName() { return "Timeout Tunnel Test"; }
 
         /**
-         * Store the outbound message sent to the gateway for cleanup.
+         * <p>Store the outbound message sent to the gateway for cleanup.
          *
          * @param m the build or test message awaiting a reply
          */
@@ -6360,7 +6355,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Returns the session key manager for test tags.
+     * <p>Returns the session key manager for test tags.
      *
      * @return the key manager
      */
@@ -6376,7 +6371,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Returns the ratchet session key manager for test tags.
+     * <p>Returns the ratchet session key manager for test tags.
      *
      * @return the ratchet key manager
      */
@@ -6390,7 +6385,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Called when the job is dropped due to router overload, when the batch
+     * <p>Called when the job is dropped due to router overload, when the batch
      * pump's catch sees a dispatch throw, or when a reset cancels it.
      * Equivalent to {@link #cancelForReset}.
      */
@@ -6400,7 +6395,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * Cancel this instance for a restart, a queue shutdown, or an overload
+     * <p>Cancel this instance for a restart, a queue shutdown, or an overload
      * drop: unregister its pending message so no callback can arrive for a
      * round nobody is waiting on, claim the active round (so a reply or
      * timeout that races in cannot complete it), return that round's permits,
@@ -6428,7 +6423,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The line for a failed test on a tunnel that is still carrying data, kept
+     * <p>The line for a failed test on a tunnel that is still carrying data, kept
      * because failing it would drop live traffic. Split onto continuation lines
      * so an emitted line stays readable.
      *
@@ -6450,7 +6445,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * The line for an ASAP retest deferred because the pool is too thin to
+     * <p>The line for an ASAP retest deferred because the pool is too thin to
      * afford losing another tunnel to a test right now.
      *
      * @param poolSize tunnels left in the pool

@@ -39,7 +39,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
- * Single threaded controller of the tunnel creation process, spanning all tunnel pools.
+ * <p>Single threaded controller of the tunnel creation process, spanning all tunnel pools.
  * Essentially, this loops across the pools, sees which want to build tunnels, and fires
  * off the necessary activities if the load allows.  If nothing wants to build any tunnels,
  * it waits for a short period before looping again (or until it is told that something
@@ -51,7 +51,7 @@ import net.i2p.util.SystemVersion;
  */
 public class BuildExecutor implements Runnable {
     /**
-     * Returns the configured minimum tunnel target.
+     * <p>Returns the configured minimum tunnel target.
      *
      * @param ctx the router context
      * @return the minimum target count
@@ -61,7 +61,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Priority score for build urgency.
+     * <p>Priority score for build urgency.
      * Higher = build sooner. Must be a pure function of pool state so the
      * snapshot comparator remains a consistent total order.
      * Zero-hop emergency pools are not ranked here. They are ordered by
@@ -82,7 +82,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Counts wanting pools whose charge is expiry urgency rather than deficit.
+     * <p>Counts wanting pools whose charge is expiry urgency rather than deficit.
      *
      * @param pools the pools wanting a build this cycle
      * @return how many hold a lease inside the pre-build window
@@ -97,7 +97,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Elevated ceiling when urgent demand cannot be served at the current one.
+     * <p>Elevated ceiling when urgent demand cannot be served at the current one.
      * Pure, so the rule is testable without a router.
      * <p>Elevates only for the urgent pool's own build plus headroom, bounded by
      * the ceiling's own maximum, and only when there is not already room under
@@ -120,12 +120,12 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Absolute ceiling on concurrent builds. Bounds elevation.
+     * <p>Absolute ceiling on concurrent builds. Bounds elevation.
      */
     private static final int MAX_BUILD_CONCURRENCY = 96;
 
     /**
-     * Recomputes the concurrency ceiling for the dispatch pass about to run, from
+     * <p>Recomputes the concurrency ceiling for the dispatch pass about to run, from
      * the pools it wants to build, and records it on this instance.
      * <p>
      * Recomputed every pass rather than latched: an earlier version wrote the
@@ -153,7 +153,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many pools the global dispatch budget must be able to serve at the same
+     * <p>How many pools the global dispatch budget must be able to serve at the same
      * time. Two pools can both reach their {@code MAX_INPROGRESS_PER_POOL_DIR} cap
      * at once, and the budget must not be below what that costs.
      *
@@ -162,7 +162,7 @@ public class BuildExecutor implements Runnable {
     private static final int SIMULTANEOUS_COLLAPSED_POOLS = 2;
 
     /**
-     * Pure form of the dispatch score, so the ordering can be pinned without
+     * <p>Pure form of the dispatch score, so the ordering can be pinned without
      * building pools.
      * <p>Tiers, highest first:
      * <ol>
@@ -208,21 +208,21 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Tunnels near expiry at which the urgency bonus saturates. Beyond this,
+     * <p>Tunnels near expiry at which the urgency bonus saturates. Beyond this,
      * counting more tunnels adds no priority, so one pool with a whole tier
      * about to lapse cannot outrank every other pool indefinitely.
      */
     private static final int MAX_EXPIRY_BONUS = 4;
 
     /**
-     * Score per near-expiry tunnel. Below a near-collapsed pool's boost and
+     * <p>Score per near-expiry tunnel. Below a near-collapsed pool's boost and
      * above the largest ordinary deficit for a small pool, so expiry lifts a
      * nearly-full pool above a thinly-covered one without inverting the two.
      */
     private static final int EXPIRY_BONUS_PER_TUNNEL = 5000;
 
     /**
-     * Comparator for snapshotted {@code Object[2]} rows where
+     * <p>Comparator for snapshotted {@code Object[2]} rows where
      * {@code row[0]} is the score (Integer) and {@code row[1]} is the
      * pool.  Higher score first, then stable tiebreaker.
      * Must never be called with rows from different array instances
@@ -236,7 +236,7 @@ public class BuildExecutor implements Runnable {
             };
 
     /**
-     * Dispatch comparator for snapshotted {@code Object[3]} rows where
+     * <p>Dispatch comparator for snapshotted {@code Object[3]} rows where
      * {@code row[0]} is the score (Integer), {@code row[1]} the pool and
      * {@code row[2]} the zero-hop emergency flag (Boolean): emergency
      * replacements go first regardless of deficit, then higher score
@@ -255,7 +255,7 @@ public class BuildExecutor implements Runnable {
             };
 
     /**
-     * Whether this pass should treat the pool as a zero-hop emergency:
+     * <p>Whether this pass should treat the pool as a zero-hop emergency:
      * a multi-hop-configured, non-ping pool currently serving traffic
      * through a length-1 bootstrap fallback.  Such tunnels provide no
      * anonymity, so their replacement gets an unconditional build floor
@@ -275,7 +275,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Effective tunnel-count target a pool builds toward.  Pools flagged
+     * <p>Effective tunnel-count target a pool builds toward.  Pools flagged
      * keepConfiguredQty (ping pools, and pools expressly configured for
      * zero hops where a length-1 tunnel IS the product) keep their
      * configured quantity; all others hold at least targetMin tunnels
@@ -296,41 +296,41 @@ public class BuildExecutor implements Runnable {
                                     wantedCount + getTunnelTargetBuffer(ctx)));
     }
 
-    /** Build ids recently sent, for duplicate replies. */
+    /** <p>Build ids recently sent, for duplicate replies. */
     private final Set<Long> _recentBuildIds = new LinkedHashSet<>(129);
-    /** The router context. */
+    /** <p>The router context. */
     private final RouterContext _context;
-    /** Logger for tunnel builds. */
+    /** <p>Logger for tunnel builds. */
     private final Log _log;
-    /** The tunnel pool manager we build for. */
+    /** <p>The tunnel pool manager we build for. */
     private final TunnelPoolManager _manager;
-    /** Tracks peers whose builds keep failing. */
+    /** <p>Tracks peers whose builds keep failing. */
     private final GhostPeerManager _ghostPeerManager;
-    /** Notify lock for the building map. */
+    /** <p>Notify lock for the building map. */
     private final Object _currentlyBuilding; // Notify lock
-    /** Tunnels currently being built, by reply id. */
+    /** <p>Tunnels currently being built, by reply id. */
     private final ConcurrentHashMap<Long, PooledTunnelCreatorConfig> _currentlyBuildingMap; // indexed by ptcc.getReplyMessageId()
-    /** Recently finished builds, by reply id. */
+    /** <p>Recently finished builds, by reply id. */
     private final ConcurrentHashMap<Long, PooledTunnelCreatorConfig> _recentlyBuildingMap; // indexed by ptcc.getReplyMessageId()
-    /** True while the executor thread runs. */
+    /** <p>True while the executor thread runs. */
     private volatile boolean _isRunning;
     /**
-     * True to force another build pass. run2() reads it under
+     * <p>True to force another build pass. run2() reads it under
      * {@link #_currentlyBuilding}, so every writer must hold that monitor too:
      * a write outside it can be reset by the pass before the pass ever sees it,
      * and the wakeup is then lost for the full {@link #LOOP_TIME}.
      */
     private boolean _repoll;
-    /** When the last build pass started. */
+    /** <p>When the last build pass started. */
     private long _lastBuildPassTime;
-    /** Successful builds counted in the window. */
+    /** <p>Successful builds counted in the window. */
     private final AtomicInteger _buildSuccessCount = new AtomicInteger();
-    /** Failed builds counted in the window. */
+    /** <p>Failed builds counted in the window. */
     private final AtomicInteger _buildFailureCount = new AtomicInteger();
-    /** When each pool last rebuilt its tunnels. */
+    /** <p>When each pool last rebuilt its tunnels. */
     private final ConcurrentHashMap<TunnelPool, Long> _lastRebuildTime = new ConcurrentHashMap<>(64);
     /**
-     * Throttle for peer-selection hot path: BldExecutor was pegging at 98%
+     * <p>Throttle for peer-selection hot path: BldExecutor was pegging at 98%
      * in {@link ClientPeerSelector}.selectSingleHop → IBGWExcluder.contains
      * even after endpoint caching, because the tight loop called
      * pool.configureNewTunnel() for every wanted pool without per-pool
@@ -341,7 +341,7 @@ public class BuildExecutor implements Runnable {
      */
     private final ConcurrentHashMap<TunnelPool, Long> _lastConfigureTime = new ConcurrentHashMap<>(16);
     /**
-     * Minimum interval between pool reconfigures. It is five dispatch passes
+     * <p>Minimum interval between pool reconfigures. It is five dispatch passes
      * wide ({@link #MIN_BUILD_SPACING_MS}), so a pool that is throttled stays
      * throttled across several passes and every one of its queued entries in
      * those passes is decided by {@link #configureThrottled}.
@@ -351,7 +351,7 @@ public class BuildExecutor implements Runnable {
     static final long CONFIGURE_THROTTLE_MS = 10000L;
 
     /**
-     * Pure decision: is this pool held off from another reconfigure?
+     * <p>Pure decision: is this pool held off from another reconfigure?
      * <p>The throttle protects the peer-selection hot path, and it is a rule
      * about a pool, not about one of its queued requests: once a pass has
      * configured a pool, the rest of that pool's entries in the wanted list
@@ -376,10 +376,10 @@ public class BuildExecutor implements Runnable {
         long age = now - lastConfigureMs.longValue();
         return age >= 0 && age < throttleMs && inProgress >= 2;
     }
-    /** Timed-out builds counted in the window. */
+    /** <p>Timed-out builds counted in the window. */
     private final AtomicInteger _buildTimeoutCount = new AtomicInteger();
     /**
-     * Credits of "open session, no answer" per peer at the hop the request was
+     * <p>Credits of "open session, no answer" per peer at the hop the request was
      * dispatched to, since the last tally row. The classification is the dominant
      * build failure on a live router - 8,367 of 10,492 client expiries in seven
      * hours on 2026-12-07 - and it is deliberately not punished on a single event
@@ -392,10 +392,10 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     private final ConcurrentHashMap<Hash, AtomicInteger> _silentHopPeers = new ConcurrentHashMap<>();
-    /** Total credits in {@link #_silentHopPeers} since the last tally row. */
+    /** <p>Total credits in {@link #_silentHopPeers} since the last tally row. */
     private final AtomicInteger _silentHopCredits = new AtomicInteger();
     /**
-     * Credits to collect before one tally row. At the measured rate of about 20 a
+     * <p>Credits to collect before one tally row. At the measured rate of about 20 a
      * minute this is one row every ten minutes - enough to name the peers without
      * one INFO line per expiry, which is the 110-a-minute mistake the LeaseSet
      * drop row just made.
@@ -404,13 +404,13 @@ public class BuildExecutor implements Runnable {
      */
     static final int SILENT_HOP_TALLY = 200;
     /**
-     * Peers named in one tally row.
+     * <p>Peers named in one tally row.
      *
      * @since 0.9.72+
      */
     static final int SILENT_HOP_TOP_PEERS = 5;
     /**
-     * Sliding window of recent first-hop outcomes, the same shape as
+     * <p>Sliding window of recent first-hop outcomes, the same shape as
      * {@link #_buildResults} but with its own membership, since the first-hop
      * timeout counts a different set of results than the build timeout does.
      * Replaces two lifetime counters that were never reset: their ratio
@@ -420,14 +420,14 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     private final byte[] _firstHopResults = new byte[WINDOW_SIZE];
-    /** Write index into the first hop window. */
+    /** <p>Write index into the first hop window. */
     private final AtomicInteger _firstHopWriteIndex = new AtomicInteger();
-    /** {@link #_firstHopResults} entry for a first hop that replied. */
+    /** <p>{@link #_firstHopResults} entry for a first hop that replied. */
     private static final byte FIRST_HOP_SUCCESS = 1;
-    /** {@link #_firstHopResults} entry for a first hop that did not. */
+    /** <p>{@link #_firstHopResults} entry for a first hop that did not. */
     private static final byte FIRST_HOP_FAILURE = 0;
     /**
-     * Sliding window of recent build results for smooth rate calculation.
+     * <p>Sliding window of recent build results for smooth rate calculation.
      * Replaces the old counter-halving approach which caused sawtooth
      * oscillation in the timeout rate.  Each entry is a Result ordinal:
      * SUCCESS(0), BAD_RESPONSE(1), ..., TIMEOUT(10), etc.  The window
@@ -436,10 +436,10 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.71+
      */
     static final int WINDOW_SIZE = 100;
-    /** Ring of recent build results. */
+    /** <p>Ring of recent build results. */
     private final byte[] _buildResults = new byte[WINDOW_SIZE];
     /**
-     * Ring of how long each of those builds took, in ms, parallel to
+     * <p>Ring of how long each of those builds took, in ms, parallel to
      * {@link #_buildResults} and written by the same index. A build that did not
      * succeed records 0: a timed-out build has no completion time, only the
      * deadline we gave up at, and recording that as a latency would make the
@@ -448,10 +448,10 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     private final long[] _buildLatencies = new long[WINDOW_SIZE];
-    /** Write index into the result and latency rings. */
+    /** <p>Write index into the result and latency rings. */
     private final AtomicInteger _windowWriteIndex = new AtomicInteger();
     /**
-     * Ring of how long every build reply we have ever seen took to arrive, in ms,
+     * <p>Ring of how long every build reply we have ever seen took to arrive, in ms,
      * whether or not the build was still waiting for it. {@link #_replyDirections}
      * records which direction each sample belongs to.
      * <p>This, not {@link #_buildLatencies}, is what the reply budget is sized
@@ -468,16 +468,16 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     private final long[] _replyLatencies = new long[WINDOW_SIZE];
-    /** {@link #_replyDirections} entry for a reply to an inbound build. */
+    /** <p>{@link #_replyDirections} entry for a reply to an inbound build. */
     static final byte REPLY_INBOUND = 1;
-    /** {@link #_replyDirections} entry for a reply to an outbound build. */
+    /** <p>{@link #_replyDirections} entry for a reply to an outbound build. */
     static final byte REPLY_OUTBOUND = 0;
-    /** Direction of each {@link #_replyLatencies} sample. */
+    /** <p>Direction of each {@link #_replyLatencies} sample. */
     private final byte[] _replyDirections = new byte[WINDOW_SIZE];
-    /** Write index into the reply-latency rings. */
+    /** <p>Write index into the reply-latency rings. */
     private final AtomicInteger _replyWriteIndex = new AtomicInteger();
     /**
-     * How many recorded builds pass before the adaptive timeout is recalculated
+     * <p>How many recorded builds pass before the adaptive timeout is recalculated
      * from the window. Package-visible so the trigger can be tested without a
      * running router.
      *
@@ -485,7 +485,7 @@ public class BuildExecutor implements Runnable {
      */
     static final int ADAPTIVE_TIMEOUT_RECALC_BUILDS = 50;
     /**
-     * Adaptive concurrency throttle: tracks the timeout rate and adjusts
+     * <p>Adaptive concurrency throttle: tracks the timeout rate and adjusts
      * maxConcurrentBuilds dynamically.  When timeout rate exceeds 30%,
      * builds are throttled to prevent overwhelming the IB reply path.
      * When timeout rate drops below 15% and success exceeds 80%,
@@ -494,10 +494,10 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.71+
      */
     private volatile double _timeoutRate;
-    /** Current limit on concurrent builds. */
+    /** <p>Current limit on concurrent builds. */
     private volatile int _adaptiveMaxConcurrentBuilds;
     /**
-     * Concurrency ceiling for the current dispatch pass: the adaptive ceiling,
+     * <p>Concurrency ceiling for the current dispatch pass: the adaptive ceiling,
      * lifted when expiry-urgent pools cannot be served at it. Recomputed at the
      * top of every pass, so the lift goes away as soon as the urgency does.
      * Elevation used to be written into the static configured ceiling instead,
@@ -510,7 +510,7 @@ public class BuildExecutor implements Runnable {
      */
     private volatile int _urgentMaxConcurrentBuilds;
     /**
-     * First-hop failure history: tracks recent first-hop failures to avoid
+     * <p>First-hop failure history: tracks recent first-hop failures to avoid
      * repeatedly selecting peers that have recently failed as first hops.
      * Maps: Hash -&gt; [failureCount, lastFailureTimeMs].
      *
@@ -519,7 +519,7 @@ public class BuildExecutor implements Runnable {
     private final ConcurrentHashMap<Hash, long[]> _firstHopFailureHistory = new ConcurrentHashMap<>(64);
 
     /**
-     * Bound on the first-hop failure history before expired entries are pruned.
+     * <p>Bound on the first-hop failure history before expired entries are pruned.
      * Well above the number of peers any pool uses as first hops at one time,
      * so the prune only ever reclaims peers that have gone away.
      *
@@ -528,7 +528,7 @@ public class BuildExecutor implements Runnable {
     private static final int FIRST_HOP_HISTORY_MAX = 512;
 
     /**
-     * Last dispatch time per first-hop peer, for staggering builds.
+     * <p>Last dispatch time per first-hop peer, for staggering builds.
      * Maps: Hash -&gt; dispatch timestamp in ms.
      *
      * @since 0.9.71+
@@ -536,13 +536,13 @@ public class BuildExecutor implements Runnable {
     private final ConcurrentHashMap<Hash, Long> _lastDispatchTime = new ConcurrentHashMap<>(64);
 
     /**
-     * Bound on the first-hop stagger map before dead entries are pruned.
+     * <p>Bound on the first-hop stagger map before dead entries are pruned.
      * @since 0.9.71+
      */
     private static final int STAGGER_TRACK_MAX = 256;
 
     /**
-     * Maximum age (ms) for first-hop failure history entries.
+     * <p>Maximum age (ms) for first-hop failure history entries.
      * Entries older than this are ignored during lookup.
      * Tunable via {@link net.i2p.router.Tuner}.
      *
@@ -551,7 +551,7 @@ public class BuildExecutor implements Runnable {
     private static volatile long _firstHopCooldownMs = 2 * 60 * 1000L;
 
     /**
-     * Number of failures within {@link #_firstHopCooldownMs}
+     * <p>Number of failures within {@link #_firstHopCooldownMs}
      * required to skip a peer as first hop.  A single transient failure
      * should not permanently exclude a peer; repeated failures indicate
      * a persistent issue.
@@ -561,31 +561,31 @@ public class BuildExecutor implements Runnable {
     private static volatile int _firstHopFailureThreshold = 3;
 
     /**
-     * The first-hop failure cooldown in milliseconds.
+     * <p>The first-hop failure cooldown in milliseconds.
      * @return the cooldown in ms
      * @since 0.9.71+
      */
     public static long getFirstHopFailureCooldownMs() { return _firstHopCooldownMs; }
     /**
-     * Set the first-hop failure cooldown (called by Tuner).
+     * <p>Set the first-hop failure cooldown (called by Tuner).
      * @param ms cooldown in ms (60000-600000)
      * @since 0.9.71+
      */
     public static void setFirstHopFailureCooldownMs(long ms) { _firstHopCooldownMs = Math.max(60_000, Math.min(600_000, ms)); }
     /**
-     * The first-hop failure threshold count.
+     * <p>The first-hop failure threshold count.
      * @return the failure count, 1-10, that triggers a first-hop cooldown
      * @since 0.9.71+
      */
     public static int getFirstHopFailureThreshold() { return _firstHopFailureThreshold; }
     /**
-     * Set the first-hop failure threshold (called by Tuner).
+     * <p>Set the first-hop failure threshold (called by Tuner).
      * @param count threshold count (1-10)
      * @since 0.9.71+
      */
     public static void setFirstHopFailureThreshold(int count) { _firstHopFailureThreshold = Math.max(1, Math.min(10, count)); }
     /**
-     * Stale build pruning threshold fraction.  When the time elapsed
+     * <p>Stale build pruning threshold fraction.  When the time elapsed
      * since a build was configured exceeds this fraction of the adaptive
      * timeout budget, the build is skipped (it would timeout anyway).
      * Expressed as percentage (e.g. 40 means 40%).  Tunable via {@link net.i2p.router.Tuner}.
@@ -595,7 +595,7 @@ public class BuildExecutor implements Runnable {
     private static volatile int _staleBuildThresholdPct = 40;
 
     /**
-     * Maximum concurrent in-flight builds per pool per direction (inbound
+     * <p>Maximum concurrent in-flight builds per pool per direction (inbound
      * or outbound).  Enforces fair build distribution across pools so no
      * single pool monopolizes build slots.  Each pool's inbound and
      * outbound directions are tracked independently, so a pool with
@@ -609,19 +609,19 @@ public class BuildExecutor implements Runnable {
     private static final int MAX_PER_POOL_DIR = 4;
 
     /**
-     * The stale build pruning threshold percentage.
+     * <p>The stale build pruning threshold percentage.
      * @return the threshold percentage (30-80)
      * @since 0.9.71+
      */
     public static int getStaleBuildThresholdPct() { return _staleBuildThresholdPct; }
     /**
-     * Set the stale build pruning threshold (called by Tuner).
+     * <p>Set the stale build pruning threshold (called by Tuner).
      * @param val the threshold percentage (30-80)
      * @since 0.9.71+
      */
     public static void setStaleBuildThresholdPct(int val) { _staleBuildThresholdPct = Math.max(30, Math.min(80, val)); }
     /**
-     * Per-pool consecutive build failure tracking for backoff.
+     * <p>Per-pool consecutive build failure tracking for backoff.
      * When a pool exceeds _consecutiveFailureThreshold, builds are
      * paused for _poolBackoffMs to prevent build storms.
      * Maps: TunnelPool -&gt; [consecutiveFailures, backoffUntilMs]
@@ -637,11 +637,11 @@ public class BuildExecutor implements Runnable {
      * when the underlying issue was transient.
      */
     private static volatile int _consecutiveFailureThreshold = 5;
-    /** Current backoff between pool build passes. */
+    /** <p>Current backoff between pool build passes. */
     private static volatile long _poolBackoffMs = 12 * 1000L;
 
     /**
-     * Jittered backoff: randomize within ±33% of {@link #_poolBackoffMs}
+     * <p>Jittered backoff: randomize within ±33% of {@link #_poolBackoffMs}
      * to prevent synchronized backoff where all pools are skipped in the
      * same cycle.  With a 12s base, the effective range is 8-16s.
      *
@@ -654,44 +654,44 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The pool failure threshold.
+     * <p>The pool failure threshold.
      * @return the consecutive failure count, 1-20, that triggers pool backoff
      * @since 0.9.70+
      */
     public static int getPoolFailureThreshold() { return _consecutiveFailureThreshold; }
     /**
-     * The pool failure threshold.
+     * <p>The pool failure threshold.
      * @param val the threshold value (1-20)
      * @since 0.9.70+
      */
     public static void setPoolFailureThreshold(int val) { _consecutiveFailureThreshold = Math.max(1, Math.min(20, val)); }
     /**
-     * The pool backoff time in milliseconds.
+     * <p>The pool backoff time in milliseconds.
      * @return the backoff in ms
      * @since 0.9.70+
      */
     public static long getPoolBackoffMs() { return _poolBackoffMs; }
     /**
-     * The pool backoff time in milliseconds.
+     * <p>The pool backoff time in milliseconds.
      * @param val the backoff in ms (1000-60000)
      * @since 0.9.70+
      */
     public static void setPoolBackoffMs(long val) { _poolBackoffMs = Math.max(1000, Math.min(60000, val)); }
-    /** Per-pool failure tracking state. */
+    /** <p>Per-pool failure tracking state. */
     private final ConcurrentHashMap<TunnelPool, long[]> _poolFailureState = new ConcurrentHashMap<>(64);
-    /** When the keepalive pass last ran. */
+    /** <p>When the keepalive pass last ran. */
     private long _lastKeepAliveTime;
     /**
-     * Reply budget for an inbound build, sized from inbound builds' own measured
+     * <p>Reply budget for an inbound build, sized from inbound builds' own measured
      * latency. Kept apart from the outbound budget because the two directions do
      * not answer on the same clock - see {@link #deadlineFor(boolean)}.
      */
     private volatile long _adaptiveDeadlineInbound;
-    /** Reply budget for an outbound build, sized from outbound builds' own latency. */
+    /** <p>Reply budget for an outbound build, sized from outbound builds' own latency. */
     private volatile long _adaptiveDeadlineOutbound;
 
     /**
-     * The reply budget for one build direction.
+     * <p>The reply budget for one build direction.
      * <p>Direction is split because the two directions are not comparable
      * measurements. Over 1,392 answered builds on a live router, an outbound
      * client build was answered at the 95th percentile in 1.5s while an inbound
@@ -709,11 +709,11 @@ public class BuildExecutor implements Runnable {
     long deadlineFor(boolean inbound) {
         return inbound ? _adaptiveDeadlineInbound : _adaptiveDeadlineOutbound;
     }
-    /** Current adaptive first hop timeout. */
+    /** <p>Current adaptive first hop timeout. */
     private volatile long _adaptiveFirstHopTimeout;
 
     /**
-     * The tunnel lifetime from config, delegated to TunnelPool.
+     * <p>The tunnel lifetime from config, delegated to TunnelPool.
      *
      * @param ctx the router context
      * @return the tunnel lifetime in milliseconds
@@ -723,7 +723,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The target build buffer from config or default (0).
+     * <p>The target build buffer from config or default (0).
      * Extra tunnels to maintain beyond the configured quantity.
      * Tunable via {@code i2p.tunnel.targetBuffer} (default: 0).
      * Tuned value overrides config, when set by the Tuner.
@@ -732,7 +732,7 @@ public class BuildExecutor implements Runnable {
     private static volatile int _tunedTargetBuffer = -1;
 
     /**
-     * The target build buffer from config or default (0).
+     * <p>The target build buffer from config or default (0).
      * Extra tunnels to maintain beyond the configured quantity.
      * Tunable via {@code i2p.tunnel.targetBuffer} (default: 0).
      *
@@ -746,7 +746,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Set the target build buffer (called by Tuner).
+     * <p>Set the target build buffer (called by Tuner).
      *
      * @param count the target buffer count
      * @since 0.9.71+
@@ -754,7 +754,7 @@ public class BuildExecutor implements Runnable {
     public static void setTunnelTargetBuffer(int count) { _tunedTargetBuffer = count; }
 
     /**
-     * The GOOD deficit throttle interval from config or default (30s).
+     * <p>The GOOD deficit throttle interval from config or default (30s).
      * Minimum time between GOOD-tunnel deficit rebuilds for non-critical pools.
      * Tunable via {@code i2p.tunnel.goodDeficitThrottle} (default: 30000).
      * Tuned value overrides config, when set by the Tuner.
@@ -763,7 +763,7 @@ public class BuildExecutor implements Runnable {
     private static volatile long _tunedGoodDeficitThrottle = -1;
 
     /**
-     * The GOOD deficit throttle interval from config or default (30s).
+     * <p>The GOOD deficit throttle interval from config or default (30s).
      * Minimum time between GOOD-tunnel deficit rebuilds for non-critical pools.
      * Tunable via {@code i2p.tunnel.goodDeficitThrottle} (default: 30000).
      *
@@ -777,14 +777,14 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Set the GOOD deficit throttle interval (called by Tuner).
+     * <p>Set the GOOD deficit throttle interval (called by Tuner).
      *
      * @param ms the throttle interval in milliseconds
      * @since 0.9.71+
      */
     public static void setGoodDeficitThrottle(long ms) { _tunedGoodDeficitThrottle = ms; }
     /**
-     * The maximum number of concurrent tunnel builds allowed.
+     * <p>The maximum number of concurrent tunnel builds allowed.
      * Calculated based on CPU cores and configurable multiplier.
      *
      * @since 0.9.70+ configurable via setter
@@ -792,14 +792,14 @@ public class BuildExecutor implements Runnable {
     private static volatile int _maxConcurrentBuilds = Math.max(SystemVersion.getCores() * 4, 32);
 
     /**
-     * The maximum number of concurrent builds allowed.
+     * <p>The maximum number of concurrent builds allowed.
      * @return maximum concurrent builds
      * @since 0.9.70+
      */
     public static int getMaxConcurrentBuilds() { return _maxConcurrentBuilds; }
 
     /**
-     * The adaptive maximum concurrent builds, adjusted based on the
+     * <p>The adaptive maximum concurrent builds, adjusted based on the
      * current timeout rate.  Returns the throttled value when the
      * timeout rate exceeds {@link #_concurrencyThrottleThreshold},
      * otherwise returns the configured maximum.
@@ -810,7 +810,7 @@ public class BuildExecutor implements Runnable {
     int getAdaptiveMaxConcurrentBuilds() { return _adaptiveMaxConcurrentBuilds; }
 
     /**
-     * The concurrency ceiling in force for the current dispatch pass, the adaptive
+     * <p>The concurrency ceiling in force for the current dispatch pass, the adaptive
      * one lifted for expiry-urgent pools.
      *
      * @return the ceiling this pass builds under
@@ -819,7 +819,7 @@ public class BuildExecutor implements Runnable {
     int getUrgentMaxConcurrentBuilds() { return _urgentMaxConcurrentBuilds; }
 
     /**
-     * The current timeout rate (0.0-1.0) for adaptive throttling.
+     * <p>The current timeout rate (0.0-1.0) for adaptive throttling.
      *
      * @return the timeout rate
      * @since 0.9.71+
@@ -827,14 +827,14 @@ public class BuildExecutor implements Runnable {
     double getTimeoutRate() { return _timeoutRate; }
 
     /**
-     * Package-visible for tests: returns how many results are in the window.
+     * <p>Package-visible for tests: returns how many results are in the window.
      * @return number of results recorded so far, saturating at the 100-slot window
      * @since 0.9.71+
      */
     int getWindowCount() { return Math.min(_windowWriteIndex.get(), WINDOW_SIZE); }
 
     /**
-     * Package-visible for tests: returns how many first-hop outcomes are in the
+     * <p>Package-visible for tests: returns how many first-hop outcomes are in the
      * window. Saturates at the window size, which is the point - the lifetime
      * counters this replaced kept growing, so the first-hop success rate was
      * diluted by history the window no longer held.
@@ -844,7 +844,7 @@ public class BuildExecutor implements Runnable {
     int getFirstHopWindowCount() { return firstHopWindowCount(_firstHopWriteIndex.get()); }
 
     /**
-     * Package-visible for tests: returns the successes among the first-hop
+     * <p>Package-visible for tests: returns the successes among the first-hop
      * outcomes currently in the window.
      * @return number of successes in the window
      * @since 0.9.72+
@@ -854,17 +854,17 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The maximum number of concurrent builds allowed.
+     * <p>The maximum number of concurrent builds allowed.
      * @param val the maximum concurrent builds
      * @since 0.9.70+
      */
     public static void setMaxConcurrentBuilds(int val) { _maxConcurrentBuilds = Math.max(8, Math.min(256, val)); }
 
-    /** Interval between executor passes. */
+    /** <p>Interval between executor passes. */
     private static final int LOOP_TIME = 15000;
 
     /**
-     * Minimum time between consecutive build passes.  Fast build completions
+     * <p>Minimum time between consecutive build passes.  Fast build completions
      * wake the loop (buildComplete notifyAll), so without a floor the loop
      * re-passes near-continuously during a cascade (~180 builds/min observed)
      * instead of building in fewer, higher-quality bursts. The same window is
@@ -874,7 +874,7 @@ public class BuildExecutor implements Runnable {
     static final int MIN_BUILD_SPACING_MS = 2000;
 
     /**
-     * Fastest completed build that still wakes the build loop. Anything quicker
+     * <p>Fastest completed build that still wakes the build loop. Anything quicker
      * is the no-network shape - the first-hop fail job fires one per outstanding
      * request - and waking the loop for each of them burns CPU instead of
      * waiting for the next pass.
@@ -883,7 +883,7 @@ public class BuildExecutor implements Runnable {
     private static final int MIN_REPOLL_BUILD_TIME_MS = 250;
 
     /**
-     * Pool-backoff counting excludes results that are not peer failures:
+     * <p>Pool-backoff counting excludes results that are not peer failures:
      * SUCCESS, DUP_ID (already handled), REJECT (peer said no),
      * NO_TUNNELS (local resource condition), NO_NETDB (local netdb miss),
      * and SKIPPED (local policy, no build dispatched).
@@ -899,7 +899,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Remaining build-pass spacing in ms: 0 when the spacing floor since the
+     * <p>Remaining build-pass spacing in ms: 0 when the spacing floor since the
      * last pass is satisfied, otherwise the time still left to wait.
      *
      * @param lastPassTime the end of the last build pass in ms
@@ -912,7 +912,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How much of the dispatch-spacing window a first hop is still inside, i.e.
+     * <p>How much of the dispatch-spacing window a first hop is still inside, i.e.
      * how long a build to it would have to wait. Pure decision helper.
      * <p>Unlike {@link #spacingDelay(long, long)}, which paces whole build
      * passes, this guards one peer: two builds dispatched to the same first hop
@@ -939,13 +939,13 @@ public class BuildExecutor implements Runnable {
         return Math.max(0, window - elapsed);
     }
 
-    /** Pools considered per build pass. */
+    /** <p>Pools considered per build pass. */
     private static final int TUNNEL_POOLS = 8;
-    /** keepAlive() cadence in the executor loop (see run2()). */
+    /** <p>keepAlive() cadence in the executor loop (see run2()). */
     private static final long KEEPALIVE_INTERVAL_MS = 30 * 1000L;
 
     /**
-     * Returns the startup grace period for builds.
+     * <p>Returns the startup grace period for builds.
      *
      * @param ctx the router context
      * @return the grace period, in ms
@@ -953,11 +953,11 @@ public class BuildExecutor implements Runnable {
     private static long getGracePeriod(RouterContext ctx) {
         return ctx.getProperty("i2p.tunnel.build.gracePeriod", 60*1000);
     }
-    /** Rate stat periods for the build statistics. */
+    /** <p>Rate stat periods for the build statistics. */
     private static final long[] RATES = { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
 
     /**
-     * Stat name for a build added to the building map whose first hop carried no
+     * <p>Stat name for a build added to the building map whose first hop carried no
      * creation timestamp, so the expiry scan's age would have been meaningless
      * and the build would have held its slot for the life of the router. Each
      * write means the timestamp was backfilled with the current time.
@@ -965,21 +965,21 @@ public class BuildExecutor implements Runnable {
     static final String STAT_BACKFILLED_CREATION = "tunnel.buildConfig.backfilledCreation";
 
     /**
-     * Stat name for an expired build attributed to a first hop with no creation
+     * <p>Stat name for an expired build attributed to a first hop with no creation
      * timestamp - the one expiry reason the eviction cannot be blamed on a peer,
      * so it says the build was recorded wrong rather than answered late.
      */
     static final String STAT_EXPIRE_NO_CREATION = "tunnel.buildExpire.noCreation";
 
     /**
-     * Stat name for an expired build whose reply message id was already in the
+     * <p>Stat name for an expired build whose reply message id was already in the
      * recently-building map - the reply thread and the expiry scan both reached
      * for the same id, so the build was already accounted for elsewhere.
      */
     static final String STAT_EXPIRE_ID_COLLISION = "tunnel.buildExpire.idCollision";
 
     /**
-     * Stat name for a client build whose reply arrived after the build had already
+     * <p>Stat name for a client build whose reply arrived after the build had already
      * been expired from the building map. The value is the reply's round trip, so
      * the rate's mean is the late tail's duration and its count is how many builds
      * the budget missed but the network still delivered.
@@ -989,7 +989,7 @@ public class BuildExecutor implements Runnable {
     static final String STAT_LATE_CLIENT = "tunnel.buildClientLate";
 
     /**
-     * Stat name for an exploratory build answered after its deadline, for the same
+     * <p>Stat name for an exploratory build answered after its deadline, for the same
      * reason as {@link #STAT_LATE_CLIENT} and kept apart because the two directions
      * are budgeted and diagnosed separately.
      *
@@ -998,7 +998,7 @@ public class BuildExecutor implements Runnable {
     static final String STAT_LATE_EXPLORATORY = "tunnel.buildExploratoryLate";
 
     /**
-     * Stat name for the build slots one dispatch pass was allowed to spend, after
+     * <p>Stat name for the build slots one dispatch pass was allowed to spend, after
      * the concurrency ceiling, the per-iteration cap and the transport backpressure
      * have all had their say. The mean is the cap actually in force: the configured
      * ceiling of 96 says nothing when every pass runs at 3.
@@ -1008,7 +1008,7 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_SLOTS = "tunnel.buildPassSlots";
 
     /**
-     * Stat name for the build requests a dispatch pass queued and then left with
+     * <p>Stat name for the build requests a dispatch pass queued and then left with
      * no slot.
      * <p>Requests, not pools: {@link #calculatePairedBuilds} adds a pool to the
      * wanted list once per build it wants, so one pool short of six tunnels in both
@@ -1025,7 +1025,7 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_STARVED = "tunnel.buildPassStarvedBuilds";
 
     /**
-     * Stat name for how many of a pass's queued build requests belonged to a pool
+     * <p>Stat name for how many of a pass's queued build requests belonged to a pool
      * that cannot wait - one collapsed, or one holding leases about to lapse.
      * <p>The per-iteration cap already spends its allowance on these first
      * ({@link #MAX_URGENT_PASS_BUILDS} per pass) and the other two pass counters
@@ -1039,7 +1039,7 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_URGENT = "tunnel.buildPassUrgentWanted";
 
     /**
-     * Stat name for the queued build requests this pass set aside because their
+     * <p>Stat name for the queued build requests this pass set aside because their
      * pool is inside the configure throttle and could not have been configured
      * by this pass at all.
      * <p>The pass counts what it spent, and until now a deferral counted as
@@ -1054,35 +1054,35 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_THROTTLED = "tunnel.buildPassThrottledPools";
 
     /**
-     * Check if full statistics are enabled.
+     * <p>Check if full statistics are enabled.
      * @return true if full statistics are enabled
      */
     public boolean fullStats() {return _context.getBooleanProperty("stat.full");}
 
-    /** Build result enumeration. @since 0.9.53. */
+    /** <p>Build result enumeration. @since 0.9.53. */
     enum Result {
-        /** Build succeeded. */
+        /** <p>Build succeeded. */
         SUCCESS,
-        /** Build was rejected. */
+        /** <p>Build was rejected. */
         REJECT,
-        /** Build timed out. */
+        /** <p>Build timed out. */
         TIMEOUT,
-        /** Bad response received. */
+        /** <p>Bad response received. */
         BAD_RESPONSE,
-        /** Duplicate build ID. */
+        /** <p>Duplicate build ID. */
         DUP_ID,
-        /** No paired or exploratory tunnel was available to send the build. */
+        /** <p>No paired or exploratory tunnel was available to send the build. */
         NO_TUNNELS,
-        /** A hop's RouterInfo was not available in the local netdb. */
+        /** <p>A hop's RouterInfo was not available in the local netdb. */
         NO_NETDB,
-        /** Build configuration skipped by local policy before dispatch. */
+        /** <p>Build configuration skipped by local policy before dispatch. */
         SKIPPED,
-        /** Other failure. */
+        /** <p>Other failure. */
         OTHER_FAILURE
     }
 
     /**
-     * Create the counters the build path writes.
+     * <p>Create the counters the build path writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so a counter written
@@ -1222,7 +1222,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Record what one dispatch pass could spend and how much asked for it.
+     * <p>Record what one dispatch pass could spend and how much asked for it.
      * <p>The cap is written after every reduction - the concurrency ceiling, the
      * per-iteration cap and the transport backpressure each take a cut - so the
      * sample is the number the pass actually had, not the configured ceiling.
@@ -1249,7 +1249,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many pools are behind a wanted-build list.
+     * <p>How many pools are behind a wanted-build list.
      * <p>{@link #calculatePairedBuilds} adds a pool once per build it wants, so the
      * list's size is a build count and the pool count has to be taken separately -
      * which is what the DEBUG dispatch row prints beside it, so a reader can tell
@@ -1265,7 +1265,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Removes the queued requests whose pool cannot be reconfigured by this pass.
+     * <p>Removes the queued requests whose pool cannot be reconfigured by this pass.
      * <p>{@link #calculatePairedBuilds} adds a pool once per build it wants, and
      * the configure throttle is a rule about the pool, so all of a throttled
      * pool's entries are decided before the pass looks at them. Leaving them in
@@ -1299,7 +1299,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Create a new BuildExecutor.
+     * <p>Create a new BuildExecutor.
      *
      * @param ctx the router context
      * @param mgr the tunnel pool manager
@@ -1324,7 +1324,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Restart the build executor, clearing recent build state.
+     * <p>Restart the build executor, clearing recent build state.
      * @since 0.9
      */
     public synchronized void restart() {
@@ -1339,7 +1339,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Cannot be restarted.
+     * <p>Cannot be restarted.
      * @since 0.9
      */
     public synchronized void shutdown() {
@@ -1354,7 +1354,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Remove failure state for a pool that is being removed.
+     * <p>Remove failure state for a pool that is being removed.
      * Prevents unbounded growth of _poolFailureState, _lastRebuildTime,
      * and _lastConfigureTime across pool lifecycles.
      * @param pool the pool to remove state for
@@ -1367,7 +1367,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Failure tracking state for a pool, created if absent.
+     * <p>Failure tracking state for a pool, created if absent.
      * Uses get()+putIfAbsent() instead of computeIfAbsent() to avoid
      * per-call allocation of the fallback array and reduce lock contention.
      * @param pool the pool whose failure tracking state is wanted
@@ -1386,7 +1386,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Name of a per-direction build outcome stat, so build success can be
+     * <p>Name of a per-direction build outcome stat, so build success can be
      * compared inbound against outbound.  The aggregate
      * {@code tunnel.buildSuccessRate} cannot answer that: it mixes both
      * directions, and they do not fail for the same reasons.
@@ -1401,7 +1401,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Name of a per-pool build outcome stat, so exploratory and client build
+     * <p>Name of a per-pool build outcome stat, so exploratory and client build
      * success can be compared. The aggregate {@code tunnel.buildSuccessRate}
      * cannot answer that: the two pools are selected by different code under
      * different rules, and one number blends a pool that is answering with one
@@ -1417,7 +1417,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether a build was for an exploratory tunnel. Exploratory builds carry no
+     * <p>Whether a build was for an exploratory tunnel. Exploratory builds carry no
      * destination - nobody is waiting on the far end of one - which is how the
      * build path already tells the two pools apart.
      *
@@ -1430,7 +1430,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The hop list of a build being dispatched, in path order, as a log segment.
+     * <p>The hop list of a build being dispatched, in path order, as a log segment.
      * <p>Selection names the peers a build will ride and the outcome rows name
      * only the hop we contacted, so nothing in the log said which peers a build
      * was actually sent through. This row is what makes a per-peer ask countable:
@@ -1463,7 +1463,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Record one build outcome against the direction being built.  Called for
+     * <p>Record one build outcome against the direction being built.  Called for
      * every completed build, including the ones excluded from the adaptive
      * timeout statistics, so the counts are a true per-direction sample.
      *
@@ -1480,7 +1480,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Which outcome bucket a build result belongs to.  Everything that is not
+     * <p>Which outcome bucket a build result belongs to.  Everything that is not
      * a success or a timeout counts as failed, so a newly added
      * {@link Result} is reported rather than silently dropped.
      *
@@ -1495,7 +1495,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Bit marking a window entry as an inbound build.
+     * <p>Bit marking a window entry as an inbound build.
      * <p>Packed into the same byte as the result ordinal so one write records both
      * and a concurrent reader can never see a result attributed to the wrong
      * direction. {@link Result} has nine values, so ordinals 0-8 leave the top
@@ -1504,7 +1504,7 @@ public class BuildExecutor implements Runnable {
     private static final int INBOUND_BIT = 0x80;
 
     /**
-     * Bit marking a window entry as an exploratory build rather than a client
+     * <p>Bit marking a window entry as an exploratory build rather than a client
      * one. The two pools are built by different selectors under different rules,
      * and the combined success rate hides which of them is failing, so the pool
      * has to be recorded with the outcome to be reported separately.
@@ -1512,7 +1512,7 @@ public class BuildExecutor implements Runnable {
     private static final int EXPLORATORY_BIT = 0x40;
 
     /**
-     * Mask selecting the result ordinal out of a packed entry.
+     * <p>Mask selecting the result ordinal out of a packed entry.
      * <p>An explicit mask rather than {@code ~INBOUND_BIT}: the complement of
      * {@code 0x80} keeps every high bit set, and applying it to the sign-extended
      * {@code byte} leaves bit 7 in place, so an inbound entry indexed
@@ -1523,7 +1523,7 @@ public class BuildExecutor implements Runnable {
     private static final int RESULT_MASK = 0x3F;
 
     /**
-     * Pack a build outcome, its direction and the pool it was built for into one
+     * <p>Pack a build outcome, its direction and the pool it was built for into one
      * window entry.
      * <p>Pure decision — no state, safe for unit tests.
      *
@@ -1539,7 +1539,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The outcome recorded in a window entry.
+     * <p>The outcome recorded in a window entry.
      *
      * @param entry a packed entry from {@link #windowEntry}
      * @return the build outcome
@@ -1550,7 +1550,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether a window entry is an inbound build.
+     * <p>Whether a window entry is an inbound build.
      *
      * @param entry a packed entry from {@link #windowEntry}
      * @return true if the build was inbound
@@ -1561,7 +1561,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether a window entry records an exploratory build.
+     * <p>Whether a window entry records an exploratory build.
      *
      * @param entry a packed entry from {@link #windowEntry}
      * @return true if the build was for an exploratory tunnel, false for a client
@@ -1573,7 +1573,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How often builds of one pool succeeded over the first {@code count} window
+     * <p>How often builds of one pool succeeded over the first {@code count} window
      * entries.
      * <p>Exploratory and client builds are chosen by different selectors under
      * different peer rules, so the combined rate is a policy artifact: a live
@@ -1603,7 +1603,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many of the first {@code count} window entries recorded {@code want} as
+     * <p>How many of the first {@code count} window entries recorded {@code want} as
      * their outcome.
      * <p>
      * A window entry packs the inbound flag into its top bit, so the outcome has to
@@ -1630,7 +1630,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Records whether the first hop of a build replied, in the window the adaptive
+     * <p>Records whether the first hop of a build replied, in the window the adaptive
      * first-hop timeout is computed from. Package-visible for tests.
      *
      * @param success true if the first hop accepted the build
@@ -1642,7 +1642,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many first-hop outcomes the window holds for a given write index.
+     * <p>How many first-hop outcomes the window holds for a given write index.
      * Saturates at the window size: the array is a ring, so outcomes older than
      * WINDOW_SIZE have been overwritten and must not stay in the denominator.
      *
@@ -1655,7 +1655,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many of the first {@code count} first-hop window entries were successes.
+     * <p>How many of the first {@code count} first-hop window entries were successes.
      * Pure and static so the input to the adaptive first-hop timeout can be tested
      * without a running build executor.
      *
@@ -1676,7 +1676,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Update success/failure/timeout counters and calculate adaptive timeout.
+     * <p>Update success/failure/timeout counters and calculate adaptive timeout.
      * <p>The per-direction and per-pool success rates and the aggregate are all
      * computed from this one window in this one pass. That is deliberate:
      * smoothing computed separately would give each rate its own sampling noise,
@@ -1765,7 +1765,7 @@ public class BuildExecutor implements Runnable {
 
 
     /**
-     * Whether the build numbered seq should recalculate the adaptive timeout.
+     * <p>Whether the build numbered seq should recalculate the adaptive timeout.
      * <p>
      * Decided from the caller's own sequence number, never from a fresh read of
      * the counter: builds are recorded concurrently, and a counter read here can
@@ -1783,7 +1783,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Adaptive concurrency throttle thresholds.
+     * <p>Adaptive concurrency throttle thresholds.
      * When timeout rate exceeds {@code THROTTLE_THRESHOLD}, concurrent
      * builds are reduced to prevent overwhelming the IB reply path.
      * When it drops below {@code RESTORE_THRESHOLD}, concurrency is restored.
@@ -1794,17 +1794,17 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.71+
      */
     private static double _concurrencyThrottleThreshold = 0.30;
-    /** Timeout rate below which the concurrency ceiling starts climbing back. */
+    /** <p>Timeout rate below which the concurrency ceiling starts climbing back. */
     private static double _concurrencyRestoreThreshold = 0.15;
 
     /**
-     * The concurrency throttle threshold as a percentage (0-100).
+     * <p>The concurrency throttle threshold as a percentage (0-100).
      * @return the threshold percentage
      * @since 0.9.71+
      */
     public static int getConcurrencyThrottleThresholdPct() { return (int) (_concurrencyThrottleThreshold * 100); }
     /**
-     * Set the concurrency throttle threshold (called by Tuner).
+     * <p>Set the concurrency throttle threshold (called by Tuner).
      * @param pct the threshold percentage (15-50)
      * @since 0.9.71+
      */
@@ -1812,14 +1812,14 @@ public class BuildExecutor implements Runnable {
         _concurrencyThrottleThreshold = Math.max(0.15, Math.min(0.50, pct / 100.0));
     }
     /**
-     * The concurrency restore threshold as a percentage (0-100).
+     * <p>The concurrency restore threshold as a percentage (0-100).
      * @return the restore threshold percentage
      * @since 0.9.71+
      */
     public static int getConcurrencyRestoreThresholdPct() { return (int) (_concurrencyRestoreThreshold * 100); }
 
     /**
-     * Set the concurrency restore threshold (called by Tuner).
+     * <p>Set the concurrency restore threshold (called by Tuner).
      * <p>Clamped below the throttle threshold as well as to its own range. The two
      * are a hysteresis pair - the ceiling is cut above one and climbs back below the
      * other - and a restore threshold at or above the throttle threshold would let a
@@ -1839,7 +1839,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether the concurrency ceiling should be cut for this window.
+     * <p>Whether the concurrency ceiling should be cut for this window.
      *
      * @param timeoutRate the share of recent builds that went unanswered (0.0-1.0)
      * @return true to step the ceiling down
@@ -1850,7 +1850,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether the concurrency ceiling should climb back toward its configured value.
+     * <p>Whether the concurrency ceiling should climb back toward its configured value.
      * <p>The gate is the throttle's own metric, read on the other side of the
      * hysteresis band: the ceiling is cut above {@code _concurrencyThrottleThreshold}
      * and recovers below {@code _concurrencyRestoreThreshold}. It used to ask for a
@@ -1873,7 +1873,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Calculate the per-iteration build cap from the current timeout rate.
+     * <p>Calculate the per-iteration build cap from the current timeout rate.
      * Proportional scaling (1-4) avoids the binary oscillation that the
      * old 2-vs-4 threshold caused around the 30% boundary.
      *
@@ -1889,7 +1889,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many builds one pass must be able to start for pools that cannot wait
+     * <p>How many builds one pass must be able to start for pools that cannot wait
      * for the next one.
      * <p>The congestion ladder on its own is blind to what is waiting: measured
      * over 74 min the pass ran every 2.05s with a cap of 3 against 272 queued
@@ -1903,7 +1903,7 @@ public class BuildExecutor implements Runnable {
     static final int MAX_URGENT_PASS_BUILDS = 8;
 
     /**
-     * How many passes a healthy network should drain its queued builds in.
+     * <p>How many passes a healthy network should drain its queued builds in.
      * <p>Below the congestion threshold there is no reason to ration: the demand
      * is the pools' own deficit, and draining it in four passes rather than
      * ninety-one is what keeps a pool at its target instead of at 2 of 8.
@@ -1913,7 +1913,7 @@ public class BuildExecutor implements Runnable {
     static final int DEMAND_DRAIN_PASSES = 4;
 
     /**
-     * Hard ceiling on one pass, however large the demand.
+     * <p>Hard ceiling on one pass, however large the demand.
      * <p>Bound by the concurrency ceiling in practice - {@link #allowed()} has
      * already subtracted what is in flight, so this only stops a demand spike
      * from turning one pass into a flood.
@@ -1923,7 +1923,7 @@ public class BuildExecutor implements Runnable {
     static final int MAX_PER_ITERATION_CAP = 16;
 
     /**
-     * Credits per peer at or below which the unanswered builds are not a flooding
+     * <p>Credits per peer at or below which the unanswered builds are not a flooding
      * problem this pass can ration away.
      * <p>The tally this comes from counts one credit per expired build against the
      * peer the request was sent to, over a rolling 200-credit window. Measured over
@@ -1939,7 +1939,7 @@ public class BuildExecutor implements Runnable {
     static final double SILENT_HOP_SPREAD_MAX = 3d;
 
     /**
-     * Whether this router's unanswered builds are spread across enough peers that
+     * <p>Whether this router's unanswered builds are spread across enough peers that
      * rationing a pass cannot be what relieves them.
      * <p>No data is not spread: a pass with no credits yet keeps the behaviour the
      * congestion ladder asks for, rather than concluding the fabric is fine from
@@ -1955,7 +1955,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Credits per peer in the current "open session, no answer" window.
+     * <p>Credits per peer in the current "open session, no answer" window.
      * <p>The window is partial between tallies - it is cleared every
      * {@link #SILENT_HOP_TALLY} credits - so this reads the spread as it is known
      * right now rather than waiting for a full window to close.
@@ -1970,7 +1970,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Size one pass's build budget, with no spread measurement to act on.
+     * <p>Size one pass's build budget, with no spread measurement to act on.
      *
      * @param timeoutRate the current timeout rate (0.0-1.0)
      * @param wanted build requests queued by this pass, one per build wanted
@@ -1984,7 +1984,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Size one pass's build budget from the congestion the network shows and the
+     * <p>Size one pass's build budget from the congestion the network shows and the
      * demand sitting in front of it.
      * <p>The congestion ladder is kept as the floor of the decision: a pass runs
      * at 1-4 builds when a third of recent builds go unanswered, because those
@@ -2030,7 +2030,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many of this pass's wanted builds belong to a pool that cannot wait for
+     * <p>How many of this pass's wanted builds belong to a pool that cannot wait for
      * the next pass - one with no usable tunnel, or one holding leases inside the
      * pre-build window.
      * <p>Counted per wanted entry, because the wanted list carries one entry per
@@ -2052,7 +2052,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Calculate adaptive timeouts based on recorded build outcomes.
+     * <p>Calculate adaptive timeouts based on recorded build outcomes.
      * Starts from mainline's base values (13s/10s) and adjusts
      * marginally in either direction based on success rate.
      * <p>
@@ -2192,18 +2192,18 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Safety ceiling for any computed adaptive build timeout, regardless of
+     * <p>Safety ceiling for any computed adaptive build timeout, regardless of
      * tunnel length, direction, system load, or measured RTT.
      *
      * @since 0.9.71+
      */
     private static final long MAX_ADAPTIVE_TIMEOUT_MS = 45 * 1000L;
-    /**  Ms added per extra hop beyond the 3-hop baseline  @since 0.9.71+. */
+    /**  <p>Ms added per extra hop beyond the 3-hop baseline  @since 0.9.71+. */
     private static final long LENGTH_STEP_MS = 5 * 1000L;
-    /**  Hop count at or below which no length adjustment applies  @since 0.9.71+. */
+    /**  <p>Hop count at or below which no length adjustment applies  @since 0.9.71+. */
     private static final int LENGTH_BASELINE = 3;
     /**
-     * Build completion time above which a build counts as slow.
+     * <p>Build completion time above which a build counts as slow.
      * <p>Half the floor the build reply deadline is clamped to in
      * {@link #calculateAdaptiveTimeoutFromSuccess}. Half rather than the deadline itself, so the
      * count stays selective:
@@ -2218,41 +2218,41 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.71+
      */
     static final long SLOW_BUILD_MS = 5 * 1000L;
-    /** CPU load percentage above which the +2s load term applies.  @since 0.9.71+. */
+    /** <p>CPU load percentage above which the +2s load term applies.  @since 0.9.71+. */
     private static final int CPU_LOAD_HIGH = 80;
-    /** CPU load percentage above which the +3s load term applies.  @since 0.9.71+. */
+    /** <p>CPU load percentage above which the +3s load term applies.  @since 0.9.71+. */
     private static final int CPU_LOAD_CRITICAL = 90;
 
-    /**  Success rate above which the network is answering fast enough to shave time off  @since 0.9.71+. */
+    /**  <p>Success rate above which the network is answering fast enough to shave time off  @since 0.9.71+. */
     private static final double SUCCESS_FAST = 0.85;
-    /**  Success rate above which the base timeout is left alone  @since 0.9.71+. */
+    /**  <p>Success rate above which the base timeout is left alone  @since 0.9.71+. */
     private static final double SUCCESS_GOOD = 0.70;
-    /**  Success rate above which a modest timeout increase applies  @since 0.9.71+. */
+    /**  <p>Success rate above which a modest timeout increase applies  @since 0.9.71+. */
     private static final double SUCCESS_MODERATE = 0.50;
-    /**  Reduction applied when the network is fast  @since 0.9.71+. */
+    /**  <p>Reduction applied when the network is fast  @since 0.9.71+. */
     private static final long FAST_NETWORK_REDUCTION_MS = -3 * 1000L;
-    /**  Increase applied at moderate success  @since 0.9.71+. */
+    /**  <p>Increase applied at moderate success  @since 0.9.71+. */
     private static final long MODERATE_RECOVERY_MS = 2 * 1000L;
-    /**  Increase applied at low success driven by rejects rather than timeouts  @since 0.9.71+. */
+    /**  <p>Increase applied at low success driven by rejects rather than timeouts  @since 0.9.71+. */
     private static final long LOW_SUCCESS_RECOVERY_MS = 5 * 1000L;
-    /**  Fraction of the current concurrency removed on each throttle crossing  @since 0.9.71+. */
+    /**  <p>Fraction of the current concurrency removed on each throttle crossing  @since 0.9.71+. */
     private static final double THROTTLE_FACTOR = 0.80;
-    /**  Fraction of base concurrency the throttle may not go below  @since 0.9.71+. */
+    /**  <p>Fraction of base concurrency the throttle may not go below  @since 0.9.71+. */
     private static final double THROTTLE_FLOOR_RATIO = 0.60;
-    /**  Base concurrency is restored in 1/THROTTLE_RESTORE_DIVISOR steps  @since 0.9.71+. */
+    /**  <p>Base concurrency is restored in 1/THROTTLE_RESTORE_DIVISOR steps  @since 0.9.71+. */
     private static final int THROTTLE_RESTORE_DIVISOR = 16;
     /**
-     * Lower bound on the adaptive first-hop timeout, in milliseconds. Taken from
+     * <p>Lower bound on the adaptive first-hop timeout, in milliseconds. Taken from
      * the band {@link BuildRequestor} enforces, so the Tuner, this adaptive step
      * and the value actually used by a dispatch cannot drift apart.
      * @since 0.9.72+
      */
     static final long MIN_ADAPTIVE_FIRST_HOP_MS = BuildRequestor.MIN_FIRST_HOP_TIMEOUT_MS;
-    /** Upper bound on the adaptive first-hop timeout, see {@link #MIN_ADAPTIVE_FIRST_HOP_MS}. @since 0.9.72+ */
+    /** <p>Upper bound on the adaptive first-hop timeout, see {@link #MIN_ADAPTIVE_FIRST_HOP_MS}. @since 0.9.72+ */
     static final long MAX_ADAPTIVE_FIRST_HOP_MS = BuildRequestor.MAX_FIRST_HOP_TIMEOUT_MS;
 
     /**
-     * Calculate adaptive timeout based on tunnel characteristics and network conditions.
+     * <p>Calculate adaptive timeout based on tunnel characteristics and network conditions.
      * <p>
      * Convenience wrapper for single-config callers. Scans that evaluate many
      * configs in one pass should fetch the two invariant inputs once and call
@@ -2267,7 +2267,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Cached-variant of {@link #calculateAdaptiveTimeout(PooledTunnelCreatorConfig)}.
+     * <p>Cached-variant of {@link #calculateAdaptiveTimeout(PooledTunnelCreatorConfig)}.
      * <p>
      * The CPU load and RTT floor do not vary per config, only the tunnel length
      * and direction do, so a scan over many in-flight builds fetches them once
@@ -2286,7 +2286,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The adjustment to add to the base build timeout, from the success rate alone.
+     * <p>The adjustment to add to the base build timeout, from the success rate alone.
      * <p>The timeout rate is deliberately not an input. It used to be, and reaching that
      * branch was itself a bug worth recording: the test sat after {@code successRate > 0.50},
      * so the intended +7s was unreachable for every success rate above half - exactly the band
@@ -2323,7 +2323,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Combine the Tuner's base timeout with the success-rate adjustment.
+     * <p>Combine the Tuner's base timeout with the success-rate adjustment.
      * <p>Pure, and deliberately unclamped. The base is already bounded by the
      * Tuner's own range, and the final budget is bounded by
      * {@link #computeAdaptiveTimeout} through {@code MAX_ADAPTIVE_TIMEOUT_MS}, so
@@ -2348,7 +2348,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Percentile of the successful-build latency ring used to size the reply
+     * <p>Percentile of the successful-build latency ring used to size the reply
      * budget. 95 rather than the mean: build latency is right-skewed, and the
      * budget has to cover the builds that nearly missed it, which are exactly the
      * ones a mean hides.
@@ -2358,7 +2358,7 @@ public class BuildExecutor implements Runnable {
     static final int BUILD_LATENCY_PERCENTILE = 95;
 
     /**
-     * Successful builds the latency ring must hold before its percentile is used.
+     * <p>Successful builds the latency ring must hold before its percentile is used.
      * Below this the sample is startup noise, and a deadline taken from a handful
      * of builds moves the whole router's build behaviour on evidence that will not
      * survive the next minute.
@@ -2368,7 +2368,7 @@ public class BuildExecutor implements Runnable {
     static final int MIN_LATENCY_SAMPLES = 20;
 
     /**
-     * Added to the measured percentile to get the reply budget, so the budget
+     * <p>Added to the measured percentile to get the reply budget, so the budget
      * covers the part of the tail past the percentile rather than sitting at it.
      *
      * @since 0.9.72+
@@ -2376,7 +2376,7 @@ public class BuildExecutor implements Runnable {
     static final long LATENCY_MARGIN_MS = 3 * 1000L;
 
     /**
-     * How far the measured latency may lift the budget above the operator's base.
+     * <p>How far the measured latency may lift the budget above the operator's base.
      * <p>This is the flexibility half of the rule, and the bound is the point of
      * it. A percentile far above the base says the peers being picked are slow, and
      * the answer to a slow peer is to stop picking it, not to wait for it: waiting
@@ -2394,7 +2394,7 @@ public class BuildExecutor implements Runnable {
     public static final long LATENCY_HEADROOM_MS = 15 * 1000L;
 
     /**
-     * Lower bound on the reply budget however fast the network answers.
+     * <p>Lower bound on the reply budget however fast the network answers.
      * <p>A build is three hops of crypto plus a reply back through the network, so
      * an honest build on a healthy path still costs seconds even when the median is
      * under one. Measured here: successful client builds average 3.4s with 93% under
@@ -2406,7 +2406,7 @@ public class BuildExecutor implements Runnable {
     static final long MIN_BUILD_DEADLINE_MS = 5 * 1000L;
 
     /**
-     * Record how long one build reply took to reach us, in the ring the reply
+     * <p>Record how long one build reply took to reach us, in the ring the reply
      * budget is sized from.
      * <p>Called for a reply that arrived while its build was still waiting and for
      * one that arrived after that build had been given up on. The second kind is
@@ -2435,7 +2435,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Percentile of the reply latencies recorded for one direction, late replies
+     * <p>Percentile of the reply latencies recorded for one direction, late replies
      * included.
      * <p>This is the uncensored view of how long a reply takes: every reply that
      * ever reached us is in it, not only the ones that arrived before their build
@@ -2474,7 +2474,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Percentile of the latencies recorded for successful builds of one direction.
+     * <p>Percentile of the latencies recorded for successful builds of one direction.
      * <p>Pure and static so the deadline can be pinned by unit tests without a
      * router. The two rings are read at the same indices and must be the same
      * length; a latency is only counted when its own entry recorded a success, so a
@@ -2524,7 +2524,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Size the build reply budget from what successful builds actually took.
+     * <p>Size the build reply budget from what successful builds actually took.
      *
      * <p>The Tuner's base is a configuration constant, and until now it was the only
      * input to the budget: this router ran it at its floor of 10s while 93% of its
@@ -2555,7 +2555,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Decide whether a build sitting in the building map has escaped its deadline.
+     * <p>Decide whether a build sitting in the building map has escaped its deadline.
      *
      * <p>An entry with no usable creation timestamp is expired rather than kept:
      * there is nothing to age it against, so keeping it means it occupies a dispatch
@@ -2583,7 +2583,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Decide whether a build reply reached us after the deadline its build was
+     * <p>Decide whether a build reply reached us after the deadline its build was
      * expired at.
      * <p>The same deadline the expiry scan applies, {@link #isBuildExpired}, decides
      * this, so a reply called late here is exactly one that scan has already charged
@@ -2600,7 +2600,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Subtract the builds still holding a slot from the dispatch budget.
+     * <p>Subtract the builds still holding a slot from the dispatch budget.
      *
      * <p>Never returns a negative value: a caller that treated the result as a
      * build count would dispatch none at all, and the pre-emergency path would
@@ -2617,7 +2617,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Record why an expiring build had previously been refused expiry.
+     * <p>Record why an expiring build had previously been refused expiry.
      *
      * <p>The two reasons the old scan could veto were a first hop with no creation
      * timestamp and a reply id already present in the recently-building map. Both
@@ -2634,7 +2634,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The concurrency ceiling for one throttle crossing: 20% off the current value,
+     * <p>The concurrency ceiling for one throttle crossing: 20% off the current value,
      * never below 60% of base.
      * <p>Scaling the current value rather than the base is what makes this a ramp. The
      * previous form took 80% of base and clamped with 60% of base, and since 0.8x is
@@ -2658,7 +2658,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The concurrency ceiling for one restore step: a small step toward base.
+     * <p>The concurrency ceiling for one restore step: a small step toward base.
      * <p>Stepping by a sixteenth rather than a quarter keeps recovery slower than the
      * 20% the throttle removes, so a transient spike does not put the router back at
      * full concurrency and straight into another throttle crossing. The previous
@@ -2676,7 +2676,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Put the concurrency ceiling back inside the range the throttle works in:
+     * <p>Put the concurrency ceiling back inside the range the throttle works in:
      * never above the configured base, never below the base's own floor.
      * <p>The throttle step deliberately never raises the ceiling and the restore
      * step only runs on a quiet reply path, so without this clamp the ceiling is
@@ -2698,7 +2698,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The first-hop timeout for the next build, from how often the first hop has
+     * <p>The first-hop timeout for the next build, from how often the first hop has
      * been answering in the recent window.
      * <p>A first hop that answers keeps its tunnels, so a high success rate shortens
      * the wait for a reply and a low one lengthens it. The result is always inside
@@ -2728,7 +2728,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Scale a base build timeout for hop count, system load and the measured RTT.
+     * <p>Scale a base build timeout for hop count, system load and the measured RTT.
      * <p>The length and load terms are added to the base, then the measured RTT
      * floor replaces the sum if it is larger, so a peer that cannot answer within
      * its own round trip still gets its chance. The base is already the direction's
@@ -2769,66 +2769,38 @@ public class BuildExecutor implements Runnable {
         return Math.min(result, MAX_ADAPTIVE_TIMEOUT_MS);
     }
 
-    /**
-     * Describe the peers an expired build was routed through, at DEBUG.
-     * <p>An expire is counted as a single outcome, but each one silently also
-     * costs a test round and a test partner, so the reason a peer looked
-     * selectable and then never answered is the signal worth having.
-     * <p>Each hop is labelled with its role, and the hop where the local router
-     * legitimately belongs is identified as ours rather than reported as a
-     * peer. A router is one end of every tunnel it builds —
-     * {@code ClientPeerSelector.finalizeSelection} inserts us as the gateway —
-     * so naming our own identity here is expected and says nothing about
-     * failure. Emitting it as an ordinary peer previously read as evidence of
-     * self-selection when it was only the gateway slot. The gateway index
-     * depends on direction: inbound puts us at the last hop, outbound at the
-     * first. An appearance at any <em>other</em> index is the thing worth
-     * noticing, and is labelled as unexpected.
-     * <p>The three reachability fields are separate because they imply
-     * different fixes. A peer already known unreachable is a selection filter
-     * that did not fire. A peer never established and silent is a draw that
-     * reached past the activity window. A peer that is established and still
-     * silent accepts a connection and then ignores build requests, which
-     * neither recency nor reachability filtering will address.
-     * <p>{@code wasUnreachable} and {@code isConnecting} are declared on
-     * {@link CommSystemFacade} with a {@code false} default and are only
-     * meaningful through the live implementation, which is what
-     * {@code _context.commSystem()} returns.
-     *
-     * @since 0.9.71+
-     */
-    /** Interval between emitted build-expiry reports. */
+    /** <p>Interval between emitted build-expiry reports. */
     private static final long BUILD_EXPIRY_LOG_INTERVAL_MS = 60 * 1000L;
-    /** Interval between build budget log lines. */
+    /** <p>Interval between build budget log lines. */
     private static final long BUDGET_EXHAUSTED_LOG_INTERVAL_MS = 60 * 1000L;
-    /** When build expiry was last logged. */
+    /** <p>When build expiry was last logged. */
     private static final AtomicLong _lastBuildExpiryLog = new AtomicLong();
-    /** When budget exhaustion was last logged. */
+    /** <p>When budget exhaustion was last logged. */
     private static final AtomicLong _lastBudgetExhaustedLog = new AtomicLong();
 
     /**
-     * Hop was never assigned a peer.
+     * <p>Hop was never assigned a peer.
      *
      * @since 0.9.71+
      */
     static final String HOP_NEVER_ASSIGNED = "never assigned";
 
     /**
-     * This router sits at the gateway index it is expected to occupy.
+     * <p>This router sits at the gateway index it is expected to occupy.
      *
      * @since 0.9.71+
      */
     static final String HOP_SELF_EXPECTED = "this router (expected)";
 
     /**
-     * This router sits at a hop index other than the gateway slot - never legitimate.
+     * <p>This router sits at a hop index other than the gateway slot - never legitimate.
      *
      * @since 0.9.71+
      */
     static final String HOP_SELF_UNEXPECTED = "this router (UNEXPECTED)";
 
     /**
-     * The peer is on record as unreachable: selection admitted a peer we had already
+     * <p>The peer is on record as unreachable: selection admitted a peer we had already
      * written off, so the eligibility filter failed to fire.
      *
      * @since 0.9.71+
@@ -2836,7 +2808,7 @@ public class BuildExecutor implements Runnable {
     static final String HOP_UNREACHABLE = "unreachable";
 
     /**
-     * The peer holds an established connection but did not answer the build request.
+     * <p>The peer holds an established connection but did not answer the build request.
      * <p>This is the signature that recency and reachability filtering cannot address: the
      * peer accepts the connection and then ignores build requests, so it looks healthy to
      * every filter that exists and still consumes a share of the timeout budget.
@@ -2846,21 +2818,21 @@ public class BuildExecutor implements Runnable {
     static final String HOP_ESTABLISHED_SILENT = "established, silent";
 
     /**
-     * The peer never finished a handshake, so it never had a session to answer over.
+     * <p>The peer never finished a handshake, so it never had a session to answer over.
      *
      * @since 0.9.71+
      */
     static final String HOP_HANDSHAKE_UNFINISHED = "handshake unfinished";
 
     /**
-     * The peer is reachable and has been heard from; nothing distinguishes it.
+     * <p>The peer is reachable and has been heard from; nothing distinguishes it.
      *
      * @since 0.9.71+
      */
     static final String HOP_REACHABLE = "reachable";
 
     /**
-     * No build request was ever sent to this hop, so our own transport state to it
+     * <p>No build request was ever sent to this hop, so our own transport state to it
      * says nothing about why the build went unanswered.
      * <p>Only one hop of a build is contacted - the gateway for an inbound tunnel,
      * our next hop for an outbound one, per
@@ -2876,7 +2848,7 @@ public class BuildExecutor implements Runnable {
     static final String HOP_NOT_CONTACTED = "not contacted";
 
     /**
-     * Reduce one hop of an expired build to a single classification token.
+     * <p>Reduce one hop of an expired build to a single classification token.
      * <p>Order matters: an unreachable peer is reported as such even if a connection
      * flag is also set, because "we already know this peer is dead" is the more
      * actionable fact and the one that indicts selection rather than the peer. A hop
@@ -2907,7 +2879,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether a classification describes a hop whose state explains, or at least indicts,
+     * <p>Whether a classification describes a hop whose state explains, or at least indicts,
      * the expiry - as opposed to a hop that was simply the gateway slot or an ordinary peer.
      *
      * @param classification a token returned by {@link #classifyExpiredHop}
@@ -2923,7 +2895,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Rate-limit the per-expiry report.
+     * <p>Rate-limit the per-expiry report.
      * <p>Expired builds arrive at roughly twenty a minute on a degraded router, which is far
      * too often to read individually but not often enough to summarise losslessly. One
      * representative report a minute is enough to identify which pattern dominates;
@@ -2943,7 +2915,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Rate-limit the exhausted-budget report.
+     * <p>Rate-limit the exhausted-budget report.
      *
      * <p>The condition holds on every pass while the building map is full, so an
      * unthrottled line would emit one every dispatch tick. The state is sticky
@@ -2964,7 +2936,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many in-flight builds belong to a pool that dispatched a pre-emergency
+     * <p>How many in-flight builds belong to a pool that dispatched a pre-emergency
      * burst recently. Those builds are governed by the pool's own
      * {@code MAX_INPROGRESS_PER_POOL_DIR} cap, so the global budget must not charge
      * itself for them.
@@ -2985,7 +2957,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Report a dispatch budget that nothing may start against, or note at DEBUG
+     * <p>Report a dispatch budget that nothing may start against, or note at DEBUG
      * that builds are simply waiting on in-flight work.
      *
      * <p>Two quite different situations produce a zero budget. In-flight above what
@@ -3018,7 +2990,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The smallest global dispatch budget that cannot starve the per-pool caps.
+     * <p>The smallest global dispatch budget that cannot starve the per-pool caps.
      *
      * <p>The bandwidth formula below starts from outbound KB/s and deliberately
      * allows only ~10 concurrent builds, which was tuned to stop flooding peers. It
@@ -3059,7 +3031,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The peer a build request was dispatched to, or null when the config names no
+     * <p>The peer a build request was dispatched to, or null when the config names no
      * contacted hop.
      *
      * @param cfg the expired build's config
@@ -3075,7 +3047,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The peer that was asked, as a continuation line of its own.
+     * <p>The peer that was asked, as a continuation line of its own.
      * <p>Every other fact on the expiry report describes the build; this one names
      * the router that took the request and never answered it, which is the fact a
      * reader needs in order to do anything about it. It was available only on the
@@ -3096,7 +3068,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Who the gateway of an expired build is, in words.
+     * <p>Who the gateway of an expired build is, in words.
      * <p>The hop index this replaces was always derivable from the direction and
      * the length printed beside it - {@code 0} for outbound, {@code length - 1}
      * for inbound - so it carried no fact, and for an outbound tunnel it named
@@ -3115,7 +3087,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Append the build request's I2NP message ID, when known.
+     * <p>Append the build request's I2NP message ID, when known.
      * <p>This is the join key to the {@code (MsgID ...)} emitted by
      * {@code BuildRequestor} on send. With it, an expiring build can be traced
      * to a specific send and the "hop never answered" and "reply lost" cases
@@ -3139,7 +3111,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Record which hop position failed to answer, for every expired build.
+     * <p>Record which hop position failed to answer, for every expired build.
      * <p>Counts one rate stat per (position, classification) pair, skipping
      * ourselves, the hops that were never sent the request, and the states that are
      * expected rather than failures, so the resulting distribution answers "where do
@@ -3167,7 +3139,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Pure decision: does this expired hop credit the peer it was dispatched to in
+     * <p>Pure decision: does this expired hop credit the peer it was dispatched to in
      * the silence tally?
      * <p>Only the contacted hop is credited: no other hop may have seen the request,
      * and only the classification {@link #HOP_ESTABLISHED_SILENT established, silent}
@@ -3184,7 +3156,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Credit one "open session, no answer" expiry to the peer it was sent to, and
+     * <p>Credit one "open session, no answer" expiry to the peer it was sent to, and
      * write the tally row once enough credits have accumulated.
      *
      * @param peer the contacted hop, non-null and not us
@@ -3207,7 +3179,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Pure decision: the tally row for one window of "open session, no answer"
+     * <p>Pure decision: the tally row for one window of "open session, no answer"
      * expiries - the total, how many peers it spread across, and the peers that
      * absorbed the most of it.
      * <p>Named rather than merely counted because the total alone cannot answer the
@@ -3252,7 +3224,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Classify one hop of an expired build, from that hop's current transport
+     * <p>Classify one hop of an expired build, from that hop's current transport
      * state.  Shared by the per-hop stat in {@link
      * #noteExpiredHopAttribution(TunnelCreatorConfig)} and by the ghost-charge
      * decision in {@link #shouldChargeGhostMark(PooledTunnelCreatorConfig, Hash)}
@@ -3281,7 +3253,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Emit the detailed per-hop expiry report at DEBUG level.
+     * <p>Emit the detailed per-hop expiry report at DEBUG level.
      *
      * @param cfg the expired build's config
      * @since 0.9.71+
@@ -3341,7 +3313,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Config index at which the local router sits as this tunnel's gateway.
+     * <p>Config index at which the local router sits as this tunnel's gateway.
      * <p>{@code TunnelPool.createConfig} reverses the selected peer list into
      * the config, so config index 0 is the last selected peer.
      * {@code ClientPeerSelector.finalizeSelection} inserts the local router at
@@ -3362,7 +3334,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Human-readable elapsed time for diagnostic log output.
+     * <p>Human-readable elapsed time for diagnostic log output.
      *
      * @param ms elapsed milliseconds, truncated to whole seconds or minutes
      * @return a compact duration such as "412s", "8m" or "2h"
@@ -3375,7 +3347,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Feedforward timeout floor derived from the network's recent baseline RTT
+     * <p>Feedforward timeout floor derived from the network's recent baseline RTT
      * ({@code udp.sendConfirmTime}, the time to send a message and receive its ACK).
      * Returns a timeout floor of recent RTT plus a fixed margin, so a latency spike
      * on the local transport raises the build budget before the build statistics
@@ -3409,7 +3381,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Determines allowed number of concurrent tunnel builds based on system status,
+     * <p>Determines allowed number of concurrent tunnel builds based on system status,
      * bandwidth limits, build times, system resources, and current tunnel build activity.
      * Also handles expiration and cleanup of old build requests.
      *
@@ -3600,7 +3572,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The oldest build in the building map, by the creation time of its first hop.
+     * <p>The oldest build in the building map, by the creation time of its first hop.
      * Used for diagnostic logging only.
      *
      * <p>Returns the config rather than its creation time so callers can apply
@@ -3626,7 +3598,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The throttle key for one building-map snapshot, so a snapshot in which a
+     * <p>The throttle key for one building-map snapshot, so a snapshot in which a
      * build is past its own deadline collapses separately from the routine
      * ones.
      * <p>The snapshot is state, not an event: with builds in flight it used to
@@ -3644,7 +3616,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The counter a build outcome is charged to, or null when the outcome has no
+     * <p>The counter a build outcome is charged to, or null when the outcome has no
      * counter of its own.
      * <p>One mapping for both paths that end a build: {@link #buildComplete} runs
      * when something replied, {@link #handleExpiredBuild} runs when nothing did,
@@ -3669,7 +3641,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Handle one build that expired with no reply: penalise the peers, tell the
+     * <p>Handle one build that expired with no reply: penalise the peers, tell the
      * pool, and count where the build died.
      * <p>This sweep is the only path that ever sees a build nobody answered -
      * {@link #buildComplete(PooledTunnelCreatorConfig, Result, String)} runs only
@@ -3742,7 +3714,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Penalize the peers of an expired build.  Only the hop the build
+     * <p>Penalize the peers of an expired build.  Only the hop the build
      * request was dispatched to — the gateway (peer 0) for inbound, the
      * next hop (peer 1) for outbound, per
      * {@link BuildRequestor#getBuildRequestPeer(PooledTunnelCreatorConfig)} —
@@ -3825,7 +3797,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether an expired build's contacted hop should be charged a ghost mark.
+     * <p>Whether an expired build's contacted hop should be charged a ghost mark.
      * <p>A ghost mark is a peer exclusion, so it should rest on evidence that
      * indicts the peer.  When the contacted hop is
      * {@link #HOP_ESTABLISHED_SILENT established but silent} it is not: the
@@ -3863,7 +3835,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Zero-based position of {@code peer} in the build path, or -1 when absent.
+     * <p>Zero-based position of {@code peer} in the build path, or -1 when absent.
      *
      * @param cfg the build config
      * @param peer the hash to locate
@@ -3879,7 +3851,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Cool down the contacted hop of a failed build so the immediate retry
+     * <p>Cool down the contacted hop of a failed build so the immediate retry
      * selects a different peer.  Only the hop the build request was dispatched
      * to (the gateway for inbound, the next hop for outbound) is responsible
      * for delivering the reply — cooling the other hops punishes innocent peers
@@ -3903,7 +3875,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Starts the tunnel building process in a loop and takes care of error handling.
+     * <p>Starts the tunnel building process in a loop and takes care of error handling.
      * Catches a specific fatal error related to Java versioning and ensures the
      * running state is properly reset on exit.
      */
@@ -3926,7 +3898,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Main loop that manages tunnel pools and schedules tunnel builds depending on
+     * <p>Main loop that manages tunnel pools and schedules tunnel builds depending on
      * system resource availability, load, and tunnel states. Handles expiration
      * and waiting for new build opportunities with appropriate backoff.
      */
@@ -4281,7 +4253,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Iterate over the 0hop tunnels, running them all inline regardless of how many are allowed.
+     * <p>Iterate over the 0hop tunnels, running them all inline regardless of how many are allowed.
      *
      * @param wanted the pools wanting builds; zero-hop pools are removed once processed
      * @param allowed the number of builds still permitted this cycle
@@ -4308,14 +4280,14 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Check if the executor is currently running.
+     * <p>Check if the executor is currently running.
      *
      * @return true if running, false otherwise
      */
     public boolean isRunning() {return _isRunning;}
 
     /**
-     * Check if a pool is in backoff due to consecutive build failures.
+     * <p>Check if a pool is in backoff due to consecutive build failures.
      * Uses a jittered backoff window (8-16s, centered on {@link #_poolBackoffMs})
      * to prevent synchronized backoff where all pools are skipped in the same
      * cycle.  During collapse (0 usable tunnels), backoff is skipped entirely
@@ -4362,7 +4334,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Build a tunnel with the given configuration.
+     * <p>Build a tunnel with the given configuration.
      * Burst builds to different peers freely, but never start a second
      * build request to a first-hop peer that already has a build in flight —
      * stacking requests on one peer floods it and makes the first build
@@ -4553,7 +4525,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Why a build was held back because of its first hop, or not held back.
+     * <p>Why a build was held back because of its first hop, or not held back.
      * <p>The two reasons share a stat counter and used to share one log line, so
      * a peer turned away for repeated failures was reported as "already in
      * flight" — the one measurement that would say whether the pacing guard is
@@ -4563,36 +4535,36 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     enum FirstHopGate {
-        /** Dispatch normally. */
+        /** <p>Dispatch normally. */
         NONE,
-        /** Another build is already riding this same first hop. */
+        /** <p>Another build is already riding this same first hop. */
         IN_FLIGHT,
-        /** This peer has failed as a first hop too often recently to try again. */
+        /** <p>This peer has failed as a first hop too often recently to try again. */
         RECENT_FAILURE,
         /**
-         * A request went to this peer so recently that a second one would
+         * <p>A request went to this peer so recently that a second one would
          * stack on top of the first.
          */
         STAGGERED
     }
 
     /**
-     * What to do with a build the first-hop guard held back: try it over
+     * <p>What to do with a build the first-hop guard held back: try it over
      * another peer, or give up on it.
      *
      * @since 0.9.72+
      */
     enum GateAction {
-        /** The hop is clear, send the request. */
+        /** <p>The hop is clear, send the request. */
         DISPATCH,
-        /** Ask the pool for the same tunnel behind a different first hop. */
+        /** <p>Ask the pool for the same tunnel behind a different first hop. */
         RESELECT,
-        /** Out of retries, drop the build. */
+        /** <p>Out of retries, drop the build. */
         DROP
     }
 
     /**
-     * How many times one build may be re-configured over a fresh first hop
+     * <p>How many times one build may be re-configured over a fresh first hop
      * before it is dropped. Each pass costs a {@code selectPeers()} call and
      * nothing on the network, and every pass excludes the hops it already
      * gated, so the ceiling only stops a pool whose whole candidate set is
@@ -4602,7 +4574,7 @@ public class BuildExecutor implements Runnable {
     static final int FIRST_HOP_RESELECT_LIMIT = 2;
 
     /**
-     * Decide what to do with a build whose first hop is gated. A gated hop
+     * <p>Decide what to do with a build whose first hop is gated. A gated hop
      * says one thing about one peer - it is busy or it has been failing - and
      * says nothing about the pool's demand, so the default is to ask for the
      * same tunnel over a different hop. Only a build that has used up its
@@ -4620,7 +4592,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Give up on a build the first-hop guard would not let through: count it,
+     * <p>Give up on a build the first-hop guard would not let through: count it,
      * say why, and take it out of the pool's in-progress list. It never reached
      * the network, so no build timeout will ever fire for it and nothing else
      * will remove it - leaving it there inflates the pool's in-progress count
@@ -4649,7 +4621,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether another build request is already in flight whose first hop
+     * <p>Whether another build request is already in flight whose first hop
      * (the peer the request is dispatched to) matches this config's.
      * Prevents stacking multiple build requests onto a single peer while
      * allowing bursts to different peers.  Emergency builds bypass this via
@@ -4667,7 +4639,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Why this build's first hop holds it back.
+     * <p>Why this build's first hop holds it back.
      *
      * @param cfg the prospective build
      * @return the reason to hold the build, {@link FirstHopGate#NONE} to dispatch it
@@ -4678,7 +4650,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Why this build's first hop holds it back, counting the hops this build
+     * <p>Why this build's first hop holds it back, counting the hops this build
      * has already been re-selected away from as busy. Without that, a pool that
      * reuses a recent tunnel's peer sequence (75% of client builds) can hand
      * back the hop we just gated, and the walk would dispatch onto it.
@@ -4713,7 +4685,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * When a build request was last dispatched to this peer, the timestamp the
+     * <p>When a build request was last dispatched to this peer, the timestamp the
      * dispatch spacing guard is measured against.
      *
      * @param firstHop the peer the prospective build would be sent to, not null
@@ -4728,7 +4700,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Add to {@code into} the first hops a new selection should not choose: every
+     * <p>Add to {@code into} the first hops a new selection should not choose: every
      * peer already carrying a build in flight, and every peer sent a build request
      * inside {@link #MIN_BUILD_SPACING_MS}.
      * <p>These are the two reasons {@link #firstHopGate} holds a build back that
@@ -4770,7 +4742,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * How many of the builds in flight are riding the same first hop, excluding
+     * <p>How many of the builds in flight are riding the same first hop, excluding
      * the build being decided on.
      *
      * @param inFlight the configs currently awaiting a reply
@@ -4791,7 +4763,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Report why a build was held back, naming the first hop and what it already
+     * <p>Report why a build was held back, naming the first hop and what it already
      * carries, so the gate rate can be attributed to a reason instead of counted
      * as one number.
      *
@@ -4823,7 +4795,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The words for why a first hop held a build, shared by the gate's two log
+     * <p>The words for why a first hop held a build, shared by the gate's two log
      * lines so a re-pick and a drop name the same reason.
      *
      * @param gate why the build was held
@@ -4839,7 +4811,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Get the recent first-hop failure count for a peer (for logging).
+     * <p>Get the recent first-hop failure count for a peer (for logging).
      *
      * @param hash the peer hash
      * @return the failure count, or 0 if no history
@@ -4854,7 +4826,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Record a first-hop failure for a given peer hash.  Called from
+     * <p>Record a first-hop failure for a given peer hash.  Called from
      * {@link #buildComplete} when a build came back bad and from
      * {@link #handleExpiredBuild} when nobody answered at all - the second is
      * the common case, and the only one the reply path never sees.
@@ -4880,7 +4852,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Drop a peer's first-hop failure strikes, because a build through it answered.
+     * <p>Drop a peer's first-hop failure strikes, because a build through it answered.
      * <p>The expiry scan strikes the hop an unanswered build was dispatched to, and
      * a reply that arrives after that scan contradicts the charge. The ghost mark
      * and the pool backoff are already reversed on the late success; the strike is
@@ -4905,7 +4877,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Undo the first-hop charge a late reply contradicts, and say so.
+     * <p>Undo the first-hop charge a late reply contradicts, and say so.
      * <p>Runs on a successful build whose reply landed after the deadline the
      * expiry scan expired it at. That scan already penalized the contacted hop and
      * counted the build as a timeout; the ghost mark and the pool backoff are
@@ -4931,7 +4903,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Check whether a peer has recently failed as a first hop as often as its
+     * <p>Check whether a peer has recently failed as a first hop as often as its
      * record allows - {@link #_firstHopFailureThreshold} for a peer we know
      * nothing about, fewer for one whose build record already says it does not
      * answer, more for one that does. See {@link #firstHopStrikeThreshold}.
@@ -4963,7 +4935,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Strikes a peer whose build record says it does not answer builds may take
+     * <p>Strikes a peer whose build record says it does not answer builds may take
      * as first hop before the gate holds a build back.
      *
      * @since 0.9.72+
@@ -4971,14 +4943,14 @@ public class BuildExecutor implements Runnable {
     static final int POOR_RECORD_FIRST_HOP_STRIKES = 2;
 
     /**
-     * Extra strikes given to a peer whose build record proves it answers builds.
+     * <p>Extra strikes given to a peer whose build record proves it answers builds.
      *
      * @since 0.9.72+
      */
     static final int PROVEN_RECORD_EXTRA_STRIKES = 3;
 
     /**
-     * How many first-hop failures set a peer aside, scaled by what its build
+     * <p>How many first-hop failures set a peer aside, scaled by what its build
      * record already says about it.
      * <p>The Tuner's threshold is one number for every peer, so the router proves
      * the same lesson about a peer over and over: 24.6 builds a minute were held
@@ -5007,7 +4979,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Prune the first-hop failure history once it has outgrown its cap.
+     * <p>Prune the first-hop failure history once it has outgrown its cap.
      * An entry older than the cooldown is already ignored by
      * hasRecentlyFailedAsFirstHop(), and the only place it is ever removed is
      * that lookup - so a peer that fails once and then leaves the network is
@@ -5038,7 +5010,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Whether a completed build is worth waking the build loop for. A build that
+     * <p>Whether a completed build is worth waking the build loop for. A build that
      * ended faster than {@link #MIN_REPOLL_BUILD_TIME_MS} is the no-network
      * shape - the first-hop fail job fires one of those per request - and waking
      * the loop for each of them burns CPU instead of backing off until the next
@@ -5051,7 +5023,7 @@ public class BuildExecutor implements Runnable {
     static boolean shouldRepoll(long buildTime) { return buildTime > MIN_REPOLL_BUILD_TIME_MS; }
 
     /**
-     * Handle a completed tunnel build.
+     * <p>Handle a completed tunnel build.
      *
      * @param cfg the tunnel configuration to build
      * @param result the build result (success, failure, etc.)
@@ -5062,7 +5034,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Handle a completed tunnel build with additional detail.
+     * <p>Handle a completed tunnel build with additional detail.
      *
      * @param cfg the tunnel configuration that completed
      * @param result the build result (success, failure, etc.)
@@ -5219,7 +5191,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Check if a tunnel build was recently attempted.
+     * <p>Check if a tunnel build was recently attempted.
      *
      * @param replyId the reply message ID to check
      * @return true if the build was recently attempted, false otherwise
@@ -5231,7 +5203,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Trim a FIFO id set to at most {@code max} entries, dropping the oldest
+     * <p>Trim a FIFO id set to at most {@code max} entries, dropping the oldest
      * (head) entries first.  Insertion order is preserved by the caller.
      *
      * @param ids the id set, held by the caller's monitor
@@ -5246,7 +5218,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Signal the executor to repoll for tunnel building opportunities.
+     * <p>Signal the executor to repoll for tunnel building opportunities.
      */
     public void repoll() {
         synchronized (_currentlyBuilding) {
@@ -5256,7 +5228,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Log that a peer did not reply to a tunnel build request.
+     * <p>Log that a peer did not reply to a tunnel build request.
      *
      * @param cfg  the expired build's config
      * @param peer  hop that was contacted and stayed silent
@@ -5268,7 +5240,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The row for a build request that was never answered.
+     * <p>The row for a build request that was never answered.
      * <p>
      * The dispatch row names every hop the build was sent through and the reply id
      * it is waiting on; this row names the one hop that stayed silent. Carrying the
@@ -5294,7 +5266,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Only do this for non-fallback tunnels.
+     * <p>Only do this for non-fallback tunnels.
      * @param cfg the new tunnel configuration to reserve a building slot for
      * @return true if refused because of a duplicate key
      * @since 0.7.12
@@ -5316,7 +5288,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * This returns the PTCC up to a minute after it 'expired', thus allowing us to
+     * <p>This returns the PTCC up to a minute after it 'expired', thus allowing us to
      * still use a tunnel if it was accepted, and to update peer stats.
      * This means that manager.{@link #buildComplete} could be called more than once, and
      * a build can be failed or successful after it was timed out,
@@ -5332,7 +5304,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * As {@link #removeFromBuilding(long)}, saying whether this call is a build
+     * <p>As {@link #removeFromBuilding(long)}, saying whether this call is a build
      * reply arriving or one of the other ways an entry leaves the map - the
      * completion path, a cancelled build, or an id collision with our own request.
      * <p>Only a reply can be late in the sense worth counting. The expiry scan
@@ -5403,7 +5375,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * The late-reply stat for this build's direction. Exploratory and client builds
+     * <p>The late-reply stat for this build's direction. Exploratory and client builds
      * are diagnosed separately and their budgets differ by the outbound reply-path
      * surcharge, so one combined late count would hide which of the two paths is
      * answering after its deadline.
@@ -5418,7 +5390,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Claim one expired build: take this exact entry out of the building map and
+     * <p>Claim one expired build: take this exact entry out of the building map and
      * park it in the recently-building map, as one step.
      * <p>
      * The reply thread removes the same entry from the other direction, and the
@@ -5450,7 +5422,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Graduated-urgency replenishment - replaces simple deficit-based approach.
+     * <p>Graduated-urgency replenishment - replaces simple deficit-based approach.
      * Uses expiry-window urgency multipliers from mainline I2P:
      * 1x at 210-270s, 2x at 150-210s, 4x at 90-150s, 6x at &lt;90s.
      * This ensures tunnels are rebuilt predictively before they expire,
@@ -5714,7 +5686,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Collect per-direction build quantity targets for paired destinations,
+     * <p>Collect per-direction build quantity targets for paired destinations,
      * used by the proportional per-direction cap in calculatePairedBuilds().
      * For each destination the inbound and outbound quantities are the maxima
      * of the quantities configured on the pools for that direction, so a pair
@@ -5748,7 +5720,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Urgency score used to sort pools before build allocation, so a
+     * <p>Urgency score used to sort pools before build allocation, so a
      * collapsed or near-collapse pool earlier in the list cannot consume
      * build slots (or trigger the proportional cap) before an urgent pool
      * later in the list gets any.  Scores are tiered far apart on purpose:
@@ -5768,7 +5740,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Count a pool's tunnels into cumulative expiry-window buckets.
+     * <p>Count a pool's tunnels into cumulative expiry-window buckets.
      * Tunnels at or below one window boundary fall into that window (and no
      * later one), so expire30s is "expires within 30s", expire90s is
      * "within 90s but not 30s", and so on. ExpireLater covers everything
@@ -5859,30 +5831,30 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * Immutable result of {@link BuildExecutor#countExpiryBuckets(List, long)}.
+     * <p>Immutable result of {@link BuildExecutor#countExpiryBuckets(List, long)}.
      */
     static class ExpiryBuckets {
-        /** Zero-hop fallback tunnels, which never fill a deficit. */
+        /** <p>Zero-hop fallback tunnels, which never fill a deficit. */
         public final int fallbackCount;
         /**
-         * Tunnels per expiry window, cumulative: {@code expire30s} covers the
+         * <p>Tunnels per expiry window, cumulative: {@code expire30s} covers the
          * already-expired through 30s out, each later field the band above the
          * previous one, and {@code expireLater} everything beyond 330s.
          */
         public final int expire30s, expire90s, expire150s, expire210s, expire270s, expire330s, expireLater;
         /**
-         * GOOD-status subsets of the matching expiry window above, in the same
+         * <p>GOOD-status subsets of the matching expiry window above, in the same
          * order, for proactive replacement.
          */
         public final int goodExpire30s, goodExpire90s, goodExpire150s, goodExpire210s, goodExpire270s,
                          goodExpire330s, goodExpireLater;
-        /**  GOOD-status tunnels across every expiry window, fallbacks excluded.  */
+        /**  <p>GOOD-status tunnels across every expiry window, fallbacks excluded.  */
         public final int goodCount;
-        /**  Summed average latency of the GOOD tunnels, in milliseconds.  */
+        /**  <p>Summed average latency of the GOOD tunnels, in milliseconds.  */
         public final long totalLatency;
 
         /**
-         * Assign the bucket counts; see {@link #countExpiryBuckets} for how they are derived.
+         * <p>Assign the bucket counts; see {@link #countExpiryBuckets} for how they are derived.
          * @param fallbackCount  zero-hop fallback tunnels, which never fill a deficit
          * @param expire30s  tunnels already expired or expiring within 30s of now
          * @param expire90s  tunnels expiring after 30s but within 90s

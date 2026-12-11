@@ -47,15 +47,15 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * A group of tunnels for the router or a particular client, in a single direction.
+ * <p>A group of tunnels for the router or a particular client, in a single direction.
  * Public only for TunnelRenderer in router console.
  */
 public class TunnelPool {
-    /** Sorts tunnel infos by expiration, soonest first. */
+    /** <p>Sorts tunnel infos by expiration, soonest first. */
     private static final Comparator<TunnelInfo> EXPIRATION_COMPARATOR =
             Comparator.comparingLong(TunnelInfo::getExpiration);
     /**
-     * Best tunnels first for LeaseSet publication: freshest (longest remaining
+     * <p>Best tunnels first for LeaseSet publication: freshest (longest remaining
      * life) so the lease survives floodfill propagation, then lowest average
      * latency, then fewest consecutive failures.
      */
@@ -69,7 +69,7 @@ public class TunnelPool {
             };
 
     /**
-     * Latency ascending, tunnels with no measurements sort last.
+     * <p>Latency ascending, tunnels with no measurements sort last.
      *
      * @param a the tunnel to order first
      * @param b the tunnel to order against it
@@ -84,42 +84,42 @@ public class TunnelPool {
         if (lb < 0) {return -1;}
         return Integer.compare(la, lb);
     }
-    /** Configs with builds in flight, guarded by the manager. */
+    /** <p>Configs with builds in flight, guarded by the manager. */
     private final List<PooledTunnelCreatorConfig> _inProgress = new ArrayList<>();
-            /** The router context. */
+            /** <p>The router context. */
     protected final RouterContext _context;
-            /** The log. */
+            /** <p>The log. */
     protected final Log _log;
-    /** The pool's current settings. */
+    /** <p>The pool's current settings. */
     private TunnelPoolSettings _settings;
-    /** The pool's live tunnels. */
+    /** <p>The pool's live tunnels. */
     private final List<TunnelInfo> _tunnels;
-    /** Lock guarding the tunnel list. */
+    /** <p>Lock guarding the tunnel list. */
     private final ReentrantLock _tunnelsLock = new ReentrantLock();
-    /** Selector choosing peers for this pool's tunnels. */
+    /** <p>Selector choosing peers for this pool's tunnels. */
     private final TunnelPeerSelector _peerSelector;
-    /** The manager that owns this pool. */
+    /** <p>The manager that owns this pool. */
     private final TunnelPoolManager _manager;
-    /** The opposite-direction pool for the same destination. */
+    /** <p>The opposite-direction pool for the same destination. */
     private TunnelPool _pairedPool;  // Inbound or outbound pool for same destination
-            /** Whether this pool is running. */
+            /** <p>Whether this pool is running. */
     protected volatile boolean _alive;
-    /** Total lifetime of tunnels this pool has used. */
+    /** <p>Total lifetime of tunnels this pool has used. */
     private long _lifetimeProcessed;
-    /** When the pool was started. */
+    /** <p>When the pool was started. */
     private long _started;
-    /** When the pool's rates were last recomputed. */
+    /** <p>When the pool's rates were last recomputed. */
     private long _lastRateUpdate;
-    /** Lifetime total at the last rate update. */
+    /** <p>Lifetime total at the last rate update. */
     private long _lastLifetimeProcessed;
-    /** Stat name prefix for this pool's rates. */
+    /** <p>Stat name prefix for this pool's rates. */
     private final String _rateName;
-    /** When the pool was first installed. */
+    /** <p>When the pool was first installed. */
     private final long _firstInstalled;
-    /** Build timeouts in a row, for stress detection. */
+    /** <p>Build timeouts in a row, for stress detection. */
     private final AtomicInteger _consecutiveBuildTimeouts = new AtomicInteger();
     /**
-     * Fixed (tumbling) window of build outcomes for the per-pool timeout
+     * <p>Fixed (tumbling) window of build outcomes for the per-pool timeout
      * rate that scales the pre-build window — the counters reset to zero
      * whenever the window rotates, see {@link #timeoutRate(long, long)} and
      * {@link #computePreBuildWindowMs(double)}.
@@ -127,20 +127,20 @@ public class TunnelPool {
      */
     private static final long BUILD_RATE_WINDOW_MS = 10 * 60 * 1000L;
     /**
-     * Minimum gap between repeated "not enough leases" reports from one pool.
+     * <p>Minimum gap between repeated "not enough leases" reports from one pool.
      *
      * @since 0.9.71+
      */
     private static final long SHORTFALL_LOG_INTERVAL_MS = 60 * 1000L;
     /**
-     * Rate stat recording how many tunnels {@link #getHealthyTunnelCount} dropped
+     * <p>Rate stat recording how many tunnels {@link #getHealthyTunnelCount} dropped
      * for want of a transport session to their local hop.
      *
      * @since 0.9.71+
      */
     static final String ZOMBIE_STAT_HEALTHY = "tunnel.poolZombieLocalHopUnhealthy";
     /**
-     * Rate stat recording how many tunnels {@link #getUsableTunnelCount} dropped
+     * <p>Rate stat recording how many tunnels {@link #getUsableTunnelCount} dropped
      * for the same reason. Kept separate from {@link #ZOMBIE_STAT_HEALTHY} because
      * the two counts apply different filters, so their excluded figures are not
      * derivable from one another.
@@ -149,7 +149,7 @@ public class TunnelPool {
      */
     static final String ZOMBIE_STAT_USABLE = "tunnel.poolZombieLocalHopUnusable";
     /**
-     * Rate stat recording how many tunnels the health counts kept despite a local
+     * <p>Rate stat recording how many tunnels the health counts kept despite a local
      * transport session seen gone, because the loss is inside the reconnect grace of
      * {@link #LOST_SESSION_GRACE_MS}. Kept separate from the two exclusion stats so a
      * pool that is reconnecting reads differently from one that has lost the hop.
@@ -158,7 +158,7 @@ public class TunnelPool {
      */
     static final String ZOMBIE_STAT_RECOVERING = "tunnel.poolZombieReconnecting";
     /**
-     * How long a local transport session may be seen gone before its tunnel is left
+     * <p>How long a local transport session may be seen gone before its tunnel is left
      * out of the health counts.
      * <p>A missing session is usually a reconnect in progress, not a lost hop: of the
      * session losses this router attributes, 74% are our own side closing a session
@@ -176,7 +176,7 @@ public class TunnelPool {
      */
     static final long LOST_SESSION_GRACE_MS = 15 * 1000L;
     /**
-     * Minimum gap between repeated "health excludes N zombie tunnels" warnings from
+     * <p>Minimum gap between repeated "health excludes N zombie tunnels" warnings from
      * one pool. These counts run on the ensure loop rather than once a second, so
      * without a throttle a persistently dead local hop would emit a warning per
      * pass. Zombies are a steady-state condition rather than an event, which is
@@ -185,11 +185,11 @@ public class TunnelPool {
      * @since 0.9.71+
      */
     private static final long ZOMBIE_LOG_INTERVAL_MS = 60 * 1000L;
-    /** Wall-clock guard for the zombie warning; see {@link #ZOMBIE_LOG_INTERVAL_MS}. */
+    /** <p>Wall-clock guard for the zombie warning; see {@link #ZOMBIE_LOG_INTERVAL_MS}. */
     private long _nextZombieLog;
 
     /**
-     * Which peers this pool has already had a lost session credited for, mapped to
+     * <p>Which peers this pool has already had a lost session credited for, mapped to
      * when that credit was written.
      * <p>The health counts run on the ensure loop, so one zombie tunnel is walked
      * many times while its session stays down - and twice per pass, once for the
@@ -205,35 +205,35 @@ public class TunnelPool {
     private final ConcurrentHashMap<Hash, Long> _zombieLossCredited = new ConcurrentHashMap<>();
 
     /**
-     * How many peer credits the ledger holds before it is pruned. A pool has a
+     * <p>How many peer credits the ledger holds before it is pruned. A pool has a
      * handful of local hops, so this is a guard against a leak, not a working size.
      *
      * @since 0.9.72+
      */
     static final int LOSS_CREDIT_MAX = 512;
-    /** Build attempts in the current stats window. */
+    /** <p>Build attempts in the current stats window. */
     private final AtomicLong _windowAttempts = new AtomicLong();
-    /** Build timeouts in the current stats window. */
+    /** <p>Build timeouts in the current stats window. */
     private final AtomicLong _windowTimeouts = new AtomicLong();
-    /** When the current stats window began. */
+    /** <p>When the current stats window began. */
     private volatile long _windowStartMs;
-            /** Guards the window rotation; one lock per build completion. */
+            /** <p>Guards the window rotation; one lock per build completion. */
     private final Object _rateWindowLock = new Object();
     /**
-     * Base pre-build window: start replacements this long before existing
+     * <p>Base pre-build window: start replacements this long before existing
      * tunnels expire so fresh builds (10-40s) complete before the old
      * tunnels die.
      * @since 0.9.71+
      */
     static final long PRE_BUILD_WINDOW_MS = 3L * 60 * 1000;
     /**
-     * Cap on the failure-scaled pre-build window — beyond this, starting
+     * <p>Cap on the failure-scaled pre-build window — beyond this, starting
      * earlier would keep nearly the whole pool's lifetime in build mode.
      * @since 0.9.71+
      */
     static final long MAX_PRE_BUILD_WINDOW_MS = 6L * 60 * 1000;
     /**
-     * How much further ahead one tunnel's replacement may start, on top of the
+     * <p>How much further ahead one tunnel's replacement may start, on top of the
      * pool's pre-build window.
      * <p>A pool's tunnels are built in a batch, so they expire in a batch, so
      * their replacements are built in a batch - the pool stays phase-locked for
@@ -256,7 +256,7 @@ public class TunnelPool {
      */
     static final long REPLACEMENT_LEAD_JITTER_MS = 90 * 1000L;
     /**
-     * Minimum remaining life for a stale UNTESTED tunnel to be worth one
+     * <p>Minimum remaining life for a stale UNTESTED tunnel to be worth one
      * last-chance test before pruning: a test needs a minute of runway for
      * the request/reply round trip (plus the test itself) before the tunnel
      * expires anyway.  Below this the tunnel is pruned as before.
@@ -264,40 +264,40 @@ public class TunnelPool {
      */
     static final long LAST_CHANCE_MIN_LIFE_MS = 60 * 1000L;
     /**
-     * Cap on last-chance tests enqueued per sweep pass — the global test
+     * <p>Cap on last-chance tests enqueued per sweep pass — the global test
      * caps still apply, but an explicit small bound keeps a fully-UNTESTED
      * pool from flooding the first-test buffer in one ensure cycle.
      * @since 0.9.71+
      */
     static final int MAX_LAST_CHANCE_PER_SWEEP = 2;
-            /** Cached rate-stat handles so per-build lookups skip the StatManager map. */
+            /** <p>Cached rate-stat handles so per-build lookups skip the StatManager map. */
     private final RateStat[] _expireStatSlot = new RateStat[1];
-    /** Holds the rejected-build stat once registered. */
+    /** <p>Holds the rejected-build stat once registered. */
     private final RateStat[] _rejectStatSlot = new RateStat[1];
-    /** Holds the successful-build stat once registered. */
+    /** <p>Holds the successful-build stat once registered. */
     private final RateStat[] _successStatSlot = new RateStat[1];
-    /** Holds the build success rate stat once registered. */
+    /** <p>Holds the build success rate stat once registered. */
     private final RateStat[] _buildSuccessRateStatSlot = new RateStat[1];
-    /** Holds the average bandwidth stat once registered. */
+    /** <p>Holds the average bandwidth stat once registered. */
     private final RateStat[] _avgBWStatSlot = new RateStat[1];
-    /** When the last no-tunnels warning was logged. */
+    /** <p>When the last no-tunnels warning was logged. */
     private long _lastNoTunnelsWarningTime;
-    /** When the last last-resort tunnel log was written. */
+    /** <p>When the last last-resort tunnel log was written. */
     private long _lastLastResortLogTime;
-    /** When the last selectPeers failure warning was logged. */
+    /** <p>When the last selectPeers failure warning was logged. */
     private long _lastSelectPeersFailureWarnTime;
-    /** Rate-limit stamps for the data-phase failure / condemnation log lines. */
+    /** <p>Rate-limit stamps for the data-phase failure / condemnation log lines. */
     private long _lastSendFailureLogTime;
-    /** When the last destination-attribution line was logged. */
+    /** <p>When the last destination-attribution line was logged. */
     private long _lastAttributionLogTime;
-    /** When the last "tunnel kept because builds are failing" warning was logged. */
+    /** <p>When the last "tunnel kept because builds are failing" warning was logged. */
     private long _lastStressSpareWarnTime;
-    /** Recent soft send failures per destination, so one dead peer cannot retire the pool. */
+    /** <p>Recent soft send failures per destination, so one dead peer cannot retire the pool. */
     private final SoftFailureAttribution _softAttribution = new SoftFailureAttribution();
-    /** When the last condemn warning was logged. */
+    /** <p>When the last condemn warning was logged. */
     private long _lastCondemnWarnTime;
     /**
-     * Dynamic pool scaling: when a pool repeatedly collapses (EMERGENCY fires),
+     * <p>Dynamic pool scaling: when a pool repeatedly collapses (EMERGENCY fires),
      * increase the effective tunnel count. More parallel tunnels = more
      * resilience against individual tunnel failures. LeaseSet publication
      * picks the best tunnels, so excess is fine.
@@ -308,10 +308,10 @@ public class TunnelPool {
      * the readers that compute the effective target elsewhere.
      */
     private volatile int _consecutiveEmergencies = 0;
-    /** Most tunnels an emergency pass may add. */
+    /** <p>Most tunnels an emergency pass may add. */
     private static final int MAX_EMERGENCY_BOOST = 10;
     /**
-     * Hard cap on concurrent builds per pool direction in normal operation.
+     * <p>Hard cap on concurrent builds per pool direction in normal operation.
      * Prevents the buildComplete → ensureSufficientTunnels feedback loop
      * from flooding the BuildExecutor when every attempt fails.  Matches
      * BuildExecutor.MAX_PER_POOL_DIR.  Collapsed pools may raise the cap
@@ -326,7 +326,7 @@ public class TunnelPool {
      */
     static final int MAX_BUILD_PER_POOL_DIR = 8;
     /**
-     * Higher removal bar for soft best-effort send timeouts (status 3).
+     * <p>Higher removal bar for soft best-effort send timeouts (status 3).
      * Congestion / slow destinations must not mass-remove healthy tunnels
      * at the hard-failure bar (4), but a tunnel that times out dozens of
      * times with no successful tests still rotates out.
@@ -344,7 +344,7 @@ public class TunnelPool {
      */
     static final int SOFT_REMOVAL_THRESHOLD = 7;
     /**
-     * Soft removal bar while recent tunnel builds are failing.
+     * <p>Soft removal bar while recent tunnel builds are failing.
      * <p>Condemning a tunnel only helps if another one takes its place. On a
      * live router running 64% build success, the mark-and-cannot-replace loop
      * was self-defeating: 30 outbound tunnels were condemned as "failing after
@@ -359,7 +359,7 @@ public class TunnelPool {
      */
     static final int SOFT_REMOVAL_THRESHOLD_STRESSED = SOFT_REMOVAL_THRESHOLD * 2;
     /**
-     * Build-success ratio below which removing a tunnel makes the pool shorter
+     * <p>Build-success ratio below which removing a tunnel makes the pool shorter
      * rather than healthier. Well under a healthy router's 85-95%, and above
      * the 64-70% measured on a router whose egress pools had drained to 2-3 of
      * 8. Higher than the 0.40 that switches off profile pre-qualification:
@@ -369,7 +369,7 @@ public class TunnelPool {
      */
     static final double BUILD_STRESS_RATIO = 0.75;
     /**
-     * Messages one soft send failure has to be spread over before the count
+     * <p>Messages one soft send failure has to be spread over before the count
      * stops being evidence against the tunnel that carried it.
      * <p>A status-3 timeout is a destination event — the far end never ACKed —
      * and the count bar alone cannot tell a sick tunnel from a busy one. On a
@@ -389,7 +389,7 @@ public class TunnelPool {
      */
     static final int SOFT_FAILURE_MESSAGE_TOLERANCE = 20;
     /**
-     * Pre-emergency threshold: fraction of target below which builds start immediately.
+     * <p>Pre-emergency threshold: fraction of target below which builds start immediately.
      * <p>Half, not a quarter: at 0.25 a 4-tunnel pool only burst at zero healthy, so
      * the burst's exemption from the global build budget engaged only after the pool
      * had already collapsed, and recovery started from a hole while its non-exempt
@@ -403,7 +403,7 @@ public class TunnelPool {
     static final double PRE_EMERGENCY_FRACTION = 0.5;
 
     /**
-     * Builds started in one pre-emergency burst. Named so it stays consistent
+     * <p>Builds started in one pre-emergency burst. Named so it stays consistent
      * with {@link #PRE_EMERGENCY_FRACTION} rather than sitting as a bare
      * literal in the trigger.
      * @since 0.9.71+
@@ -411,7 +411,7 @@ public class TunnelPool {
     static final int PRE_EMERGENCY_BURST = 4;
 
     /**
-     * Absolute ceiling on builds in flight per pool and direction, applied to
+     * <p>Absolute ceiling on builds in flight per pool and direction, applied to
      * every build path including the pre-emergency burst.
      * <p>Bounds the damage from any single path bypassing the normal guards.
      * Without it a pool that stays below the emergency threshold starts a
@@ -425,7 +425,7 @@ public class TunnelPool {
     static final int MAX_INPROGRESS_PER_POOL_DIR = 16;
 
     /**
-     * Rolling average test duration for this pool, ms; 0 until the first
+     * <p>Rolling average test duration for this pool, ms; 0 until the first
      * completion is recorded. Held here rather than on {@link TestJob}
      * because a TestJob is created per build-request batch and discarded, so
      * per-job state never accumulates far enough to adapt anything.
@@ -434,13 +434,13 @@ public class TunnelPool {
     private volatile long _adaptiveAvgTestDuration;
 
     /**
-     * Test timeout multiplier for this pool, 1.0 until adapted.
+     * <p>Test timeout multiplier for this pool, 1.0 until adapted.
      * @since 0.9.71+
      */
     private volatile double _adaptiveTestMultiplier = 1.0;
 
     /**
-     * Fold a completed test duration into the rolling average.
+     * <p>Fold a completed test duration into the rolling average.
      * <p>Pure so the smoothing is testable without a router.
      *
      * @param avg  current average, 0 if none
@@ -454,7 +454,7 @@ public class TunnelPool {
     }
 
     /**
-     * Weight the previous average keeps when a new observation arrives, or when
+     * <p>Weight the previous average keeps when a new observation arrives, or when
      * a round produces no observation at all. Shared by
      * {@link #updatedAvgTestDuration(long, long)} and
      * {@link #decayedAvgTestDuration(long)} so the two move at the same rate.
@@ -464,7 +464,7 @@ public class TunnelPool {
     static final double DURATION_SMOOTHING = 0.9;
 
     /**
-     * Pull the rolling test-duration average one smoothing step toward zero,
+     * <p>Pull the rolling test-duration average one smoothing step toward zero,
      * for a round that produced no latency measurement at all.
      * <p>A round that never gets an answer is timed out at the window, so its
      * duration <em>is</em> the window, and feeding that back into the average
@@ -483,7 +483,7 @@ public class TunnelPool {
     }
 
     /**
-     * Next test timeout multiplier for a given rolling average.
+     * <p>Next test timeout multiplier for a given rolling average.
      * <p>Pure. Rises when tests are consistently slow so a slow-but-alive
      * tunnel is not condemned for exceeding a window that was never long
      * enough for it, and falls back when they are not. Capped at
@@ -507,26 +507,26 @@ public class TunnelPool {
     }
 
     /**
-     * Rolling average test duration above which the test window is widened.
+     * <p>Rolling average test duration above which the test window is widened.
      * @since 0.9.71+
      */
     static final long SLOW_TEST_AVG_MS = 2000;
 
     /**
-     * Rolling average test duration below which the test window is narrowed.
+     * <p>Rolling average test duration below which the test window is narrowed.
      * @since 0.9.71+
      */
     static final long FAST_TEST_AVG_MS = 1000;
 
     /**
-     * Hard ceiling on the adaptive test timeout multiplier. A dead tunnel must
+     * <p>Hard ceiling on the adaptive test timeout multiplier. A dead tunnel must
      * still be condemned, so the window cannot be widened without limit.
      * @since 0.9.71+
      */
     static final double MAX_ADAPTIVE_TEST_MULTIPLIER = 2.0;
 
     /**
-     * Record what a completed round says about latency, and adapt this pool's
+     * <p>Record what a completed round says about latency, and adapt this pool's
      * test window.
      * <p>A round that answered carries a duration; a round that was timed out
      * carries the deadline it missed, which says nothing about how long a live
@@ -546,7 +546,7 @@ public class TunnelPool {
     }
 
     /**
-     * This pool's rolling average of completed test durations, used to adapt the
+     * <p>This pool's rolling average of completed test durations, used to adapt the
      * test timeout multiplier.
      *
      * @return this pool's rolling average test duration, 0 if none recorded
@@ -555,7 +555,7 @@ public class TunnelPool {
     long getAdaptiveAvgTestDuration() { return _adaptiveAvgTestDuration; }
 
     /**
-     * Adapt a base test timeout to this pool's observed test speed.
+     * <p>Adapt a base test timeout to this pool's observed test speed.
      *
      * @param baseTimeout the configured timeout, ms
      * @return the adapted timeout, ms
@@ -565,7 +565,7 @@ public class TunnelPool {
         return (long)(baseTimeout * _adaptiveTestMultiplier);
     }
     /**
-     * Soft-failure count at which a still-usable tunnel is treated as
+     * <p>Soft-failure count at which a still-usable tunnel is treated as
      * degraded for ensure-throttle and deficit purposes.  Below the soft
      * removal bar so replacements start building before the tunnel is
      * rotated out. A pool of soft-degraded tunnels can pass tests yet
@@ -577,33 +577,33 @@ public class TunnelPool {
      */
     static final int SOFT_DEGRADED_FOR_ENSURE = 5;
     /**
-     * Priority weight for service pool builds.  Service pools carry
+     * <p>Priority weight for service pool builds.  Service pools carry
      * user-facing traffic (eepsites, I2PSnark) and should get priority
      * when the build executor is saturated.
      * @since 0.9.71+
      */
     static final double SERVICE_POOL_PRIORITY = 0.6;
-            /** Last time buildFallback() logged its zero-hop-refusal warning, to rate-limit it. */
+            /** <p>Last time buildFallback() logged its zero-hop-refusal warning, to rate-limit it. */
     private volatile long _lastFallbackWarnTime;
     /**
-     * Extra tunnels maintained while the pool is struggling, so LeaseSet
+     * <p>Extra tunnels maintained while the pool is struggling, so LeaseSet
      * publication always has fresh candidates instead of re-signing the
      * same aging leases.
      */
     private static final int STRUGGLE_RESERVE = 2;
     /**
-     * Consecutive build timeouts at which the pool starts holding one
+     * <p>Consecutive build timeouts at which the pool starts holding one
      * spare tunnel above target (see {@link #computeDifficultySpare}).
      * @since 0.9.71+
      */
     static final int SPARE_LOW_THRESHOLD = 2;
     /**
-     * Consecutive build timeouts at which the spare grows to two tunnels.
+     * <p>Consecutive build timeouts at which the spare grows to two tunnels.
      * @since 0.9.71+
      */
     static final int SPARE_HIGH_THRESHOLD = 6;
     /**
-     * A tunnel counts as in use when it has carried verified traffic within
+     * <p>A tunnel counts as in use when it has carried verified traffic within
      * this window.  Generous on purpose: streaming retransmit chains can
      * stall for tens of seconds (observed RTOs of 12-15s and one ACK after
      * 151s), and tearing down the tunnel under a live stream is what turns
@@ -611,7 +611,7 @@ public class TunnelPool {
      */
     private static final long IN_USE_TRAFFIC_MS = 5 * 60 * 1000L;
     /**
-     * Minimum interval between pre-build triggers per pool.
+     * <p>Minimum interval between pre-build triggers per pool.
      * {@link #pruneExcessTunnels()} fires this on every ~15s cycle for every IB pool
      * whose OB pair is depleted.  Without throttling, this generates ~32
      * unnecessary BuildExecutor wakeups per minute, each queuing builds into
@@ -623,7 +623,7 @@ public class TunnelPool {
     private long _lastPreBuildTime;
 
     /**
-     * True once this pool has ever reported a non-zero healthy count. Used to
+     * <p>True once this pool has ever reported a non-zero healthy count. Used to
      * distinguish a pool's initial fill (0 healthy, entirely normal) from a
      * pool that had tunnels and drained to zero (genuine degradation worth a
      * WARN). Set in {@link #ensureSufficientTunnels}.
@@ -631,7 +631,7 @@ public class TunnelPool {
      */
     private volatile boolean _everHadHealthyTunnel;
       /**
-       * Last healthy count emitted in a thin-pool warning, or -1 before any.
+       * <p>Last healthy count emitted in a thin-pool warning, or -1 before any.
        * <p>The executor ticks far faster than the pool's health changes, so warning
        * per tick reprinted an unchanged 2/8 hundreds of times a minute. That is
        * worse than noisy: it buries the build failures it sits next to, and a
@@ -640,24 +640,24 @@ public class TunnelPool {
        * @since 0.9.71+
        */
       private volatile int _lastThinPoolWarned = -1;
-      /** Pre-build passes are at least 1 minute apart. */
+      /** <p>Pre-build passes are at least 1 minute apart. */
       private static final long PRE_BUILD_THROTTLE_MS = 60_000;
-    /** When the last emergency build pass ran. */
+    /** <p>When the last emergency build pass ran. */
     private volatile long _lastEmergencyBuildTime;
-    /** An emergency build pass is followed by a 30 second wait. */
+    /** <p>An emergency build pass is followed by a 30 second wait. */
     private static final long EMERGENCY_COOLDOWN_MS = 30_000;
     /**
-     * Shorter cooldown during total collapse — when a pool has zero usable AND
+     * <p>Shorter cooldown during total collapse — when a pool has zero usable AND
      * zero untested tunnels, a 30s cooldown leaves the pool stranded for too
      * long.  The first EMERGENCY build takes ~20s to timeout; with a 30s
      * cooldown the next attempt is 50s later.  During this window all
      * connection attempts to the associated destination fail.
      */
     private static final long EMERGENCY_COLLAPSE_COOLDOWN_MS = 5_000;
-    /** Set when a lease set republish is queued. */
+    /** <p>Set when a lease set republish is queued. */
     private volatile boolean _leaseSetRepublishPending;
     /**
-     * Reentrancy guard for ensureSufficientTunnels().
+     * <p>Reentrancy guard for ensureSufficientTunnels().
      * {@link #pruneNonGoodTunnels()} calls removeTunnel() per-tunnel, and removeTunnel()
      * calls ensureSufficientTunnels() — creating recursive build storms that
      * inflate _inProgress and trigger 800+ "Cancelling excess" per session.
@@ -665,7 +665,7 @@ public class TunnelPool {
     private final AtomicBoolean _ensuringTunnels = new AtomicBoolean(false);
 
     /**
-     * Last time ensureSufficientTunnels() started a batch of builds.
+     * <p>Last time ensureSufficientTunnels() started a batch of builds.
      * Prevents build storms when concurrent events (prune, expire, removal)
      * all trigger ensureSufficientTunnels() within milliseconds.  Builds take
      * 10-40s. Starting duplicate batches within 5s wastes capacity and fills
@@ -674,7 +674,7 @@ public class TunnelPool {
     private volatile long _lastDeficitBuildTime;
 
     /**
-     * Lease-material target override, or 0 when none is active.
+     * <p>Lease-material target override, or 0 when none is active.
      * <p>A pool normally replenishes toward {@link #getEffectiveTarget}: enough
      * tunnels to serve traffic. That is the right target most of the time, but it
      * is blind to a second question. A pool can sit at full size while holding
@@ -701,13 +701,13 @@ public class TunnelPool {
      */
     private volatile int _leaseSurgeNeed;
     /**
-     * Normal minimum interval between ensureSufficientTunnels() runs for a
+     * <p>Normal minimum interval between ensureSufficientTunnels() runs for a
      * healthy or partially-degraded pool (usable tunnels &gt; 1).
      * @since 0.9.71+
      */
     private static final long ENSURE_THROTTLE_MS = 15_000;
     /**
-     * Floor between ensureSufficientTunnels() runs when the pool is collapsed
+     * <p>Floor between ensureSufficientTunnels() runs when the pool is collapsed
      * (usable tunnels &lt;= 1).  The long gate is bypassed so recovery is not
      * delayed, but this short floor still spaces prune+sweep work when
      * buildComplete → ensure fires rapidly after fast-failing builds.
@@ -715,7 +715,7 @@ public class TunnelPool {
      */
     static final long ENSURE_COLLAPSED_MIN_MS = 2_000;
     /**
-     * Intermediate ensure gate while the published LeaseSet is incomplete
+     * <p>Intermediate ensure gate while the published LeaseSet is incomplete
      * (missing required leases) but the pool is not fully collapsed.
      * Keeps JobQueue a breather without holding replacements for the full
      * healthy 15s window — a thin LeaseSet is a reachability outage.
@@ -723,7 +723,7 @@ public class TunnelPool {
      */
     private static final long ENSURE_DEGRADED_MS = 5_000;
     /**
-     * Last time a tunnel was removed from this pool.  A removal after the
+     * <p>Last time a tunnel was removed from this pool.  A removal after the
      * last ensure run is a liveness signal: the pool just shrank, so the
      * next ensure should use the short {@link #ENSURE_COLLAPSED_MIN_MS}
      * floor instead of waiting out the healthy 15s gate.
@@ -731,12 +731,12 @@ public class TunnelPool {
      */
     private volatile long _lastRemovalTime;
     /**
-     * Minimum interval between deficit-build batches on a non-collapsed pool.
+     * <p>Minimum interval between deficit-build batches on a non-collapsed pool.
      * @since 0.9.71+
      */
     private static final long DEFICIT_THROTTLE_MS = 30_000;
     /**
-     * Shorter deficit-build spacing while collapsed (zero healthy-safe
+     * <p>Shorter deficit-build spacing while collapsed (zero healthy-safe
      * tunnels, or &lt;= 1 with nothing in flight).  Not a full bypass:
      * fast-failing builds would otherwise re-enter selectSingleHop on
      * every completion and burn JobQueue CPU.  An empty pool uses this
@@ -749,7 +749,7 @@ public class TunnelPool {
      */
     private static final long DEFICIT_COLLAPSE_COOLDOWN_MS = 5_000;
     /**
-     * Intermediate deficit-build spacing while the LeaseSet is incomplete
+     * <p>Intermediate deficit-build spacing while the LeaseSet is incomplete
      * but the pool still has usable tunnels (not collapsed).  Between the
      * collapse cooldown and the healthy 30s gate so a thin LeaseSet refills
      * without hammering peer selection on every cycle.
@@ -757,7 +757,7 @@ public class TunnelPool {
      */
     private static final long DEFICIT_DEGRADED_MS = 10_000;
     /**
-     * Throttle for ensureSufficientTunnels hot path (per pool).  See
+     * <p>Throttle for ensureSufficientTunnels hot path (per pool).  See
      * {@link #ENSURE_THROTTLE_MS} and {@link #ENSURE_COLLAPSED_MIN_MS}.
      * The pre-emergency burst claims its pass with a compare-and-set on this
      * value, so one shortfall dispatches one burst however many threads reach it.
@@ -766,7 +766,7 @@ public class TunnelPool {
     private final AtomicLong _lastEnsureTime = new AtomicLong();
 
     /**
-     * Last time this pool dispatched a pre-emergency burst, or 0 if it never has.
+     * <p>Last time this pool dispatched a pre-emergency burst, or 0 if it never has.
      * <p>The executor reads this to decide which in-flight builds are governed by
      * this pool's own {@link #MAX_INPROGRESS_PER_POOL_DIR} cap rather than by the
      * global dispatch budget. Without that separation the global budget — derived
@@ -778,7 +778,7 @@ public class TunnelPool {
     private volatile long _preEmergencyBurstAt;
 
     /**
-     * How long a pre-emergency burst keeps its in-flight builds exempt from the
+     * <p>How long a pre-emergency burst keeps its in-flight builds exempt from the
      * global dispatch budget. Long enough to cover the replenishment the burst was
      * started for and the timeouts that follow it, short enough that a pool which
      * recovered stops being exempt.
@@ -788,7 +788,7 @@ public class TunnelPool {
     private static final long PRE_EMERGENCY_EXEMPT_WINDOW_MS = 90_000L;
 
     /**
-     * Whether this pool dispatched a pre-emergency burst recently enough that its
+     * <p>Whether this pool dispatched a pre-emergency burst recently enough that its
      * in-flight builds are governed by the per-pool cap instead of the global
      * budget. Pure decision helper for unit tests.
      *
@@ -805,7 +805,7 @@ public class TunnelPool {
     }
 
     /**
-     * Package-visible for the build executor: whether this pool's in-flight builds
+     * <p>Package-visible for the build executor: whether this pool's in-flight builds
      * should bypass the global dispatch budget.
      *
      * @param now current time in ms
@@ -816,32 +816,32 @@ public class TunnelPool {
         return isPreEmergencyBurstLive(_preEmergencyBurstAt, now, PRE_EMERGENCY_EXEMPT_WINDOW_MS);
     }
 
-            /** Default early expiration time for pruned tunnels (120 seconds). */
+            /** <p>Default early expiration time for pruned tunnels (120 seconds). */
     static final long DEFAULT_PRUNE_EARLY_EXPIRY = 120L * 1000;
-    /** Config key for the early tunnel expiry margin. */
+    /** <p>Config key for the early tunnel expiry margin. */
     private static final String PROP_PRUNE_EARLY_EXPIRY = "router.pruneEarlyExpiryDelay";
-            /** Legacy alias for {@link #PROP_PRUNE_EARLY_EXPIRY}, read only as a fallback. */
+            /** <p>Legacy alias for {@link #PROP_PRUNE_EARLY_EXPIRY}, read only as a fallback. */
     private static final String LEGACY_PROP_PRUNE_EARLY_EXPIRY = "router.tunnel.pruneEarlyExpiryDelay";
-            /** Non-published tunnels with more remaining life than this are fresh — never pruned. */
+            /** <p>Non-published tunnels with more remaining life than this are fresh — never pruned. */
     private static final long PRUNE_KEEP_IF_FRESH_MS = 9L * 60 * 1000;
-            /** Non-published tunnels with less remaining life than this are pruned at publication. */
+            /** <p>Non-published tunnels with less remaining life than this are pruned at publication. */
     private static final long PRUNE_NEAR_EXPIRY_MS = 5L * 60 * 1000;
-            /** If less than one success in this many, reduce length (exploratory only). */
+            /** <p>If less than one success in this many, reduce length (exploratory only). */
     private static final int BUILD_TRIES_LENGTH_OVERRIDE_1 = 10;
-    /** Build tries override for the second consecutive failure. */
+    /** <p>Build tries override for the second consecutive failure. */
     private static final int BUILD_TRIES_LENGTH_OVERRIDE_2 = 12;
-    /** Build tries override for a client pool's first failure. */
+    /** <p>Build tries override for a client pool's first failure. */
     private static final int BUILD_TRIES_LENGTH_OVERRIDE_CLIENT_1 = 4;
-    /** Build tries override for a client pool's second failure. */
+    /** <p>Build tries override for a client pool's second failure. */
     private static final int BUILD_TRIES_LENGTH_OVERRIDE_CLIENT_2 = 5;
     /**
-     * Lease end is set this long before the tunnel expires, so peers re-fetch
+     * <p>Lease end is set this long before the tunnel expires, so peers re-fetch
      * the new LeaseSet while the gateway still routes instead of racing
      * tunnel death.
      */
     private static final long LEASE_SAFETY_MARGIN = 60L * 1000;
     /**
-     * Hard ceiling on {@link #getTunnelLifetime}: the standard 10m lifetime plus
+     * <p>Hard ceiling on {@link #getTunnelLifetime}: the standard 10m lifetime plus
      * the 1m grace period other routers afford. The published lease is capped
      * separately at {@link #getLeaseMaxDuration} (10m), so the tunnel runs one
      * grace period past the lease it advertises — which is what keeps the
@@ -852,7 +852,7 @@ public class TunnelPool {
      */
     static final long MAX_TUNNEL_LIFETIME_MS = 11L * 60 * 1000;
     /**
-     * How long one peer's zombie-session credit suppresses the next credit for the
+     * <p>How long one peer's zombie-session credit suppresses the next credit for the
      * same peer. Set to the tunnel lifetime: a session lost, re-established and lost
      * again inside one tunnel lifetime is the same outage, and a loss older than that
      * belongs to a tunnel that is gone. See the {@code _zombieLossCredited} ledger.
@@ -861,7 +861,7 @@ public class TunnelPool {
      */
     static final long LOSS_CREDIT_COOLDOWN_MS = MAX_TUNNEL_LIFETIME_MS;
     /**
-     * Tunnels must have at least this much remaining life to be published.
+     * <p>Tunnels must have at least this much remaining life to be published.
      * <p>The lease ends {@link #LEASE_SAFETY_MARGIN} before the tunnel expires
      * and the lease end is floored 60s out, so a tunnel closer to death than this
      * would produce a lease ending after the gateway stops routing.
@@ -886,7 +886,7 @@ public class TunnelPool {
     private static final long LEASE_MIN_REMAINING_MS = 3L * 60 * 1000;
 
     /**
-     * Lease-eligibility floor for an emergency mint, when the pool holds nothing
+     * <p>Lease-eligibility floor for an emergency mint, when the pool holds nothing
      * that clears {@link #LEASE_MIN_REMAINING_MS} and the published copy is about
      * to lapse.
      * <p>The normal floor exists so a lease outlives floodfill propagation. A mint
@@ -910,7 +910,7 @@ public class TunnelPool {
     public static final long EMERGENCY_LEASE_MIN_REMAINING_MS = 60L * 1000;
 
     /**
-     * How much life a lease must still have to be worth putting in a published
+     * <p>How much life a lease must still have to be worth putting in a published
      * LeaseSet, measured from the mint.
      * <p>{@link #LEASE_MIN_REMAINING_MS} gates the <em>tunnel</em>'s remaining
      * life; this gates the <em>lease</em> that comes out of it, which is one
@@ -935,7 +935,7 @@ public class TunnelPool {
     static final long LEASE_ADVERTISED_MIN_MS = 6L * 60 * 1000;
 
     /**
-     * How long after its last real byte a tunnel still counts as carrying data,
+     * <p>How long after its last real byte a tunnel still counts as carrying data,
      * and therefore as a path no prune may cut.
      * <p>A streaming connection chooses its tunnel once, when the session is
      * built, and then pushes bytes through it for as long as the transfer runs
@@ -954,7 +954,7 @@ public class TunnelPool {
     static final long TRAFFIC_HOLD_MS = 2L * 60 * 1000;
 
     /**
-     * Early expiry time for pruned tunnels.
+     * <p>Early expiry time for pruned tunnels.
      * Reads from {@code router.pruneEarlyExpiryDelay}, falling back to the legacy
      * {@code router.tunnel.pruneEarlyExpiryDelay} alias, then the default (120s).
      * @return early expiry time in milliseconds
@@ -964,7 +964,7 @@ public class TunnelPool {
     }
 
     /**
-     * Early expiry time for pruned tunnels, shared by every prune path
+     * <p>Early expiry time for pruned tunnels, shared by every prune path
      * (pool sweep and Remove Slow) so one pool's tunnels cannot be given a
      * different head start than another's for the same configuration.
      * Precedence: canonical {@link #PROP_PRUNE_EARLY_EXPIRY} first, then the
@@ -985,7 +985,7 @@ public class TunnelPool {
     }
 
     /**
-     * Tunnel lifetime from config or default (11 minutes).
+     * <p>Tunnel lifetime from config or default (11 minutes).
      * <p>The tunnel outlives its own published lease by
      * {@link #LEASE_SAFETY_MARGIN} (60s).  That difference is the grace
      * period, and it is what makes the advertised value land on the I2P
@@ -1011,7 +1011,7 @@ public class TunnelPool {
     }
 
     /**
-     * A lease counts toward a re-mint while it has at least this much
+     * <p>A lease counts toward a re-mint while it has at least this much
      * remaining: three minutes covers the re-sign request, floodfill
      * propagation, and initial connection establishment, and a tunnel closer
      * to expiry than this is already inside the pool's proactive replacement
@@ -1030,7 +1030,7 @@ public class TunnelPool {
     }
 
     /**
-     * Max concurrent builds per direction from config or default (6).
+     * <p>Max concurrent builds per direction from config or default (6).
      * Tunable via {@code i2p.tunnel.maxConcurrentBuildsPerDirection} (default: 6).
      *
      * @param ctx the router context
@@ -1041,7 +1041,7 @@ public class TunnelPool {
     }
 
     /**
-     * Startup suppression period from config or default (5 minutes).
+     * <p>Startup suppression period from config or default (5 minutes).
      * Tunable via {@code i2p.tunnel.startupTime} (default: 300000).
      *
      * @param ctx the router context
@@ -1052,7 +1052,7 @@ public class TunnelPool {
     }
 
     /**
-     * Quantity override threshold from config or default (12).
+     * <p>Quantity override threshold from config or default (12).
      * If less than one success in this many, reduce quantity.
      * Tunable via {@code i2p.tunnel.buildTriesQuantityOverride} (default: 12).
      *
@@ -1064,7 +1064,7 @@ public class TunnelPool {
     }
 
     /**
-     * Refresh throttle interval from config or default (2 minutes).
+     * <p>Refresh throttle interval from config or default (2 minutes).
      * Minimum interval between LeaseSet publishes, so a failed inbound
      * tunnel is dropped from the published LeaseSet promptly while staying
      * under the floodfill republish budget (~6 per destination per 10 min).
@@ -1078,7 +1078,7 @@ public class TunnelPool {
     }
 
     /**
-     * LeaseSet build minimum interval from config or default (2 minutes).
+     * <p>LeaseSet build minimum interval from config or default (2 minutes).
      * Minimum interval between LeaseSet object rebuilds, kept at or below the
      * refresh throttle so a republish always reflects the current tunnel set
      * (including newly built tunnels and excluding failed ones).
@@ -1092,7 +1092,7 @@ public class TunnelPool {
     }
 
     /**
-     * Maximum lease set lease duration from config or default (10 minutes).
+     * <p>Maximum lease set lease duration from config or default (10 minutes).
      * Lease end dates in published LeaseSets are capped to this value from now,
      * so peers re-fetch our LeaseSet sooner than the 11-minute tunnel lifetime.
      * The tunnel itself continues to process messages; only the cached
@@ -1111,7 +1111,7 @@ public class TunnelPool {
     }
 
     /**
-     * Stat name prefix for a zombie tunnel - one whose local transport session
+     * <p>Stat name prefix for a zombie tunnel - one whose local transport session
      * died after the build completed - suffixed with the {@link SessionLoss}
      * attribution. The suffix set is exactly the enum, so adding a cause without
      * registering it would put the write back into the silent-drop path.
@@ -1119,45 +1119,45 @@ public class TunnelPool {
     static final String STAT_ZOMBIE_SESSION_LOSS = "tunnel.poolZombieSessionLoss.";
 
     /**
-     * Stat name for the tunnels dropped outright because their transport session
+     * <p>Stat name for the tunnels dropped outright because their transport session
      * had already been gone for the hysteresis window.
      */
     static final String STAT_LOST_SESSION_DROPPED = "tunnel.poolLostSessionDropped";
 
     /**
-     * Stat name prefix for a zombie exclusion, suffixed with the transport the
+     * <p>Stat name prefix for a zombie exclusion, suffixed with the transport the
      * local hop used. The suffix set is {@link #TRANSPORT_BUCKETS}.
      */
     static final String STAT_ZOMBIE_TRANSPORT = "tunnel.poolZombieTransport.";
 
     /**
-     * Stat name prefix for every pool tunnel's local-hop transport - the base
+     * <p>Stat name prefix for every pool tunnel's local-hop transport - the base
      * rate the zombie split above is read against. Same suffix set, so the two
      * families stay comparable.
      */
     static final String STAT_LOCAL_HOP_TRANSPORT = "tunnel.poolLocalHopTransport.";
 
     /**
-     * Stat name for a pool rebuild declined because peer selection had no usable
+     * <p>Stat name for a pool rebuild declined because peer selection had no usable
      * peers; the value written is the fast-peer count at decline time.
      */
     static final String STAT_STARVATION_DECLINED = "tunnel.poolStarvationDeclined";
 
     /**
-     * Stat name for a LeaseSet rebuilt because a lease it advertised had no
+     * <p>Stat name for a LeaseSet rebuilt because a lease it advertised had no
      * transport session to its local hop; the value written is how many
      * advertised leases were dead at that moment.
      */
     static final String STAT_LEASESET_ZOMBIE_LEASE = "tunnel.poolLeaseSetZombieLease";
 
     /**
-     * Stat name for a lease withheld from a new LeaseSet for want of a transport
+     * <p>Stat name for a lease withheld from a new LeaseSet for want of a transport
      * session to its local hop.
      */
     static final String STAT_LEASESET_NO_SESSION = "tunnel.poolLeaseSetNoSession";
 
     /**
-     * Stat name for a published LeaseSet; the value written is how long the set
+     * <p>Stat name for a published LeaseSet; the value written is how long the set
      * advertises itself for - the earliest lease end minus now.
      * <p>Every rule about lease lifetime is a rule about this number, and until
      * now the only record of it was a log row that rotates away in half an hour.
@@ -1168,7 +1168,7 @@ public class TunnelPool {
     static final String STAT_LEASESET_ADVERTISED_MS = "tunnel.poolLeaseAdvertisedMs";
 
     /**
-     * Stat name for a published LeaseSet that advertises a route this pool cannot
+     * <p>Stat name for a published LeaseSet that advertises a route this pool cannot
      * keep: its advertised lifetime is shorter than the window in which the pool
      * replaces the tunnel behind its shortest lease, <b>and</b> the pool has no
      * build in progress to replace it. The value written is 1.
@@ -1180,7 +1180,7 @@ public class TunnelPool {
     static final String STAT_LEASESET_LAPSE = "tunnel.poolLeaseLapse";
 
     /**
-     * Stat name for a published LeaseSet whose advertised lifetime ends inside the
+     * <p>Stat name for a published LeaseSet whose advertised lifetime ends inside the
      * window in which this pool starts replacing the tunnel behind its shortest
      * lease, whether or not a replacement is building; the value written is 1.
      * <p>This is the raw half of {@link #STAT_LEASESET_LAPSE}, and the two are meant
@@ -1193,7 +1193,7 @@ public class TunnelPool {
     static final String STAT_LEASESET_LEAD_SHORT = "tunnel.poolLeaseLeadShort";
 
     /**
-     * Stat name for a pool escaping a short-lived published LeaseSet; the value
+     * <p>Stat name for a pool escaping a short-lived published LeaseSet; the value
      * written is how long it spent advertising the short set before a publish
      * either carried a lease long enough to outlast the rebuild window or found a
      * replacement already building.
@@ -1205,23 +1205,23 @@ public class TunnelPool {
      */
     static final String STAT_LEASESET_RECOVERY_MS = "tunnel.poolLeaseRecoveryMs";
 
-    /** Transport bucket for a peer publishing no address we can read. */
+    /** <p>Transport bucket for a peer publishing no address we can read. */
     static final String BUCKET_UNKNOWN = "unknown";
 
-    /** Transport bucket for a peer whose local hop speaks NTCP. */
+    /** <p>Transport bucket for a peer whose local hop speaks NTCP. */
     static final String BUCKET_NTCP = "NTCP";
 
-    /** Transport bucket for a peer whose local hop speaks NTCP2. */
+    /** <p>Transport bucket for a peer whose local hop speaks NTCP2. */
     static final String BUCKET_NTCP2 = "NTCP2";
 
-    /** Transport bucket for a peer whose local hop speaks SSU. */
+    /** <p>Transport bucket for a peer whose local hop speaks SSU. */
     static final String BUCKET_SSU = "SSU";
 
-    /** Transport bucket for a peer whose local hop speaks SSU2. */
+    /** <p>Transport bucket for a peer whose local hop speaks SSU2. */
     static final String BUCKET_SSU2 = "SSU2";
 
     /**
-     * Every bucket {@link #zombieTransportBucket(String)} can fold a transport
+     * <p>Every bucket {@link #zombieTransportBucket(String)} can fold a transport
      * style to, and therefore every suffix the two transport families use.
      * Registration walks this list, so a style folded to a bucket missing here
      * is the only way a transport counter can go unregistered.
@@ -1230,7 +1230,7 @@ public class TunnelPool {
                                                BUCKET_UNKNOWN};
 
     /**
-     * Register the pool-side counters written from the zombie, lost-session and
+     * <p>Register the pool-side counters written from the zombie, lost-session and
      * starvation paths. None of them had ever been created: {@link
      * StatManager#addRateData(String, long)} looks the name up and drops the
      * write when no such stat exists, so all five recorded nothing while looking
@@ -1299,7 +1299,7 @@ public class TunnelPool {
     }
 
     /**
-     * Tunnel pool.
+     * <p>Tunnel pool.
      *
      * @param ctx the router context
      * @param mgr the pool manager owning this pool
@@ -1336,7 +1336,7 @@ public class TunnelPool {
     }
 
     /**
-     * Warning, this may be called more than once
+     * <p>Warning, this may be called more than once
      * (without an intervening shutdown()) if the
      * tunnel is stopped and then restarted by the client manager with the same
      * Destination (i.e. for servers or clients w/ persistent key,
@@ -1357,7 +1357,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build and publish the first LeaseSet on startup for server pools so
+     * <p>Build and publish the first LeaseSet on startup for server pools so
      * clients can find the destination immediately.
      */
     private void publishInitialLeaseSet() {
@@ -1369,7 +1369,7 @@ public class TunnelPool {
     }
 
     /**
-     * Display name for the rate stat: "Exploratory tunnels" for exploratory
+     * <p>Display name for the rate stat: "Exploratory tunnels" for exploratory
      * pools, otherwise the destination nickname (HTML-stripped) or the
      * destination's base32 address.
      *
@@ -1385,7 +1385,7 @@ public class TunnelPool {
     }
 
     /**
-     * Register the pool's bandwidth rate stat.
+     * <p>Register the pool's bandwidth rate stat.
      *
      * @param name display name the stat is labelled with, from computeStartupName()
      */
@@ -1396,7 +1396,7 @@ public class TunnelPool {
     }
 
     /**
-     * Shut down the pool and clean up resources.
+     * <p>Shut down the pool and clean up resources.
      */
     synchronized void shutdown() {
         if (_log.shouldInfo()) {_log.info(toString() + ": Shutdown called");}
@@ -1419,21 +1419,21 @@ public class TunnelPool {
     }
 
     /**
-     * RateStat name for the bandwidth graph.
+     * <p>RateStat name for the bandwidth graph.
      * @return non-null
      * @since 0.9.35
      */
     public String getRateName() {return _rateName;}
 
     /**
-     * TunnelPoolManager that owns this pool.
+     * <p>TunnelPoolManager that owns this pool.
      * @return non-null
      * @since 0.9.69+
      */
     public TunnelPoolManager getTunnelPoolManager() {return _manager;}
 
     /**
-     * Get a rate stat, caching the handle so per-build lookups skip the
+     * <p>Get a rate stat, caching the handle so per-build lookups skip the
      * StatManager lookup.  Null results are not cached — the stat may be
      * registered after the first use.
      * @param slot the cached handle, null until first found
@@ -1450,7 +1450,7 @@ public class TunnelPool {
     }
 
     /**
-     * Average bandwidth per tunnel in the pool.
+     * <p>Average bandwidth per tunnel in the pool.
      * @return average bandwidth per configured tunnel in Bps
      * @since 0.9.66
      */
@@ -1467,7 +1467,7 @@ public class TunnelPool {
         return (int) (((float) rate.getAvgOrLifetimeAvg()) / count);
     }
 
-    /** Re-reads the pool's settings from the config. */
+    /** <p>Re-reads the pool's settings from the config. */
     private void refreshSettings() {
         if (!_settings.isExploratory()) {return;} // don't override client specified settings
         Properties props = new Properties();
@@ -1480,7 +1480,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pull a random tunnel out of the pool.  If there are none available but
+     * <p>Pull a random tunnel out of the pool.  If there are none available but
      * the pool is configured to allow 0hop tunnels, this builds a fake one
      * and returns it.
      *
@@ -1489,7 +1489,7 @@ public class TunnelPool {
     TunnelInfo selectTunnel() {return selectTunnel(true);}
 
     /**
-     * Select a tunnel for use, falling back to last-resort and degraded
+     * <p>Select a tunnel for use, falling back to last-resort and degraded
      * tunnels, then to a fresh zero-hop build, then to a retry.
      *
      * @param allowRecurseOnFail true to retry once after building a fallback
@@ -1509,7 +1509,7 @@ public class TunnelPool {
     }
 
     /**
-     * One selection pass over the pool: normal scan (long tunnels only when
+     * <p>One selection pass over the pool: normal scan (long tunnels only when
      * avoiding zero-hop), then backlogged/last-resort, then degraded.  Logs
      * the no-tunnels warning (rate-limited) when the pool is empty.
      *
@@ -1552,7 +1552,7 @@ public class TunnelPool {
     }
 
     /**
-     * Handle a pass whose chosen tunnel was null but which recorded a
+     * <p>Handle a pass whose chosen tunnel was null but which recorded a
      * backlogged candidate: warn and fall back to it.  Only the first pass
      * (avoidZeroHop) uses this, since the second pass already includes
      * last-resort tunnels.
@@ -1574,7 +1574,7 @@ public class TunnelPool {
     }
 
     /**
-     * Prefer the recorded last-resort tunnel, then the backlogged fallback,
+     * <p>Prefer the recorded last-resort tunnel, then the backlogged fallback,
      * when a scan pass found nothing better.
      *
      * @param lastResort the tunnel kept as a fallback of last resort, or null
@@ -1599,18 +1599,18 @@ public class TunnelPool {
     }
 
     /**
-     * Result of a pool scan: the chosen tunnel (or null), the backlogged
+     * <p>Result of a pool scan: the chosen tunnel (or null), the backlogged
      * fallback candidate, and the recorded last-resort tunnel.
      */
     private static class ScanResult {
-        /** The tunnel selected for a lease. */
+        /** <p>The tunnel selected for a lease. */
         final TunnelInfo chosen;
-        /** A tunnel held back for backlog, used if needed. */
+        /** <p>A tunnel held back for backlog, used if needed. */
         final TunnelInfo backlogged;
-        /** A tunnel used only when nothing better exists. */
+        /** <p>A tunnel used only when nothing better exists. */
         final TunnelInfo lastResort;
         /**
-         * Holds one pass over the tunnel list.
+         * <p>Holds one pass over the tunnel list.
          *
          * @param chosen the tunnel selected
          * @param backlogged the tunnel held for backlog
@@ -1624,7 +1624,7 @@ public class TunnelPool {
     }
 
     /**
-     * Select a tunnel to serve as a test round's partner, preferring partners
+     * <p>Select a tunnel to serve as a test round's partner, preferring partners
      * that have demonstrated they work.
      * <p>Distinct from {@link #selectTunnel}, which serves the live data
      * path and must keep its uniform-random choice: changing that would alter
@@ -1690,7 +1690,7 @@ public class TunnelPool {
     }
 
     /**
-     * Rank a candidate test partner; lower is better.  See
+     * <p>Rank a candidate test partner; lower is better.  See
      * {@link #selectTunnelForTest} for why this is a preference.
      *
      * @param info a tunnel that already passed the scan gates
@@ -1709,7 +1709,7 @@ public class TunnelPool {
     }
 
     /**
-     * Scan the pool from a random start index for a usable tunnel.  Skips
+     * <p>Scan the pool from a random start index for a usable tunnel.  Skips
      * last-resort tunnels (recording the first seen), failed tunnels, and
      * tunnels over the max consecutive-failure cap — test failures are
      * often reply-path problems, not tunnel quality, so let data prove the
@@ -1748,7 +1748,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a pooled tunnel passes the scan eligibility gates: not
+     * <p>Whether a pooled tunnel passes the scan eligibility gates: not
      * failed, not over the consecutive-test-failure cap (test failures are
      * often reply-path problems, not tunnel quality), non-expired, and —
      * on the first pass. Longer than a single hop.  Pure decision. No
@@ -1774,7 +1774,7 @@ public class TunnelPool {
     }
 
     /**
-     * Last-resort scan: accept any non-expired tunnel, even one over the
+     * <p>Last-resort scan: accept any non-expired tunnel, even one over the
      * consecutive-failure cap.  Retained tunnels are kept deliberately and
      * are better than returning null (which causes "No tunnels available"
      * and lost build replies). Applies to ALL pools, even exploratory,
@@ -1799,7 +1799,7 @@ public class TunnelPool {
     }
 
     /**
-     * Why a pool could not supply a tunnel, as counts rather than prose.
+     * <p>Why a pool could not supply a tunnel, as counts rather than prose.
      * <p>A bare "No tunnels available" cannot distinguish an empty pool from a
      * full one whose tunnels are all ineligible, and the two call for opposite
      * responses: the first is a build-supply problem, the second an eligibility
@@ -1807,16 +1807,16 @@ public class TunnelPool {
      * non-zero count there explains a null that the usable count alone would not.
      */
     static final class PoolState {
-                        /** All counts zero -- the pool really was empty. */
+                        /** <p>All counts zero -- the pool really was empty. */
         static final PoolState EMPTY = new PoolState(0, 0, 0, 0);
         /**
-         * Tunnels counted in the pool, those passing the selection gates, those held
+         * <p>Tunnels counted in the pool, those passing the selection gates, those held
          * back for last-resort use, and those whose next peer is backlogged. All
          * four are counts, not flags: a bucket is zero or more.
          */
         final int pooled, usable, lastResort, backlogged;
         /**
-         * Records the four counts verbatim; the caller decides what each means.
+         * <p>Records the four counts verbatim; the caller decides what each means.
          *
          * @param pooled tunnels in the pool at classification time
          * @param usable of those, the ones clearing the scan gates and not set aside
@@ -1837,7 +1837,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count the pool by selection outcome. Pure: no lock, no clock, no logging.
+     * <p>Count the pool by selection outcome. Pure: no lock, no clock, no logging.
      * <p>A tunnel is counted as usable when it clears the same gates
      * {@link #passesScanGates} applies and is not set aside, so a pool reporting
      * {@code Usable: 0} against a non-zero pool count has tunnels it is refusing
@@ -1867,7 +1867,7 @@ public class TunnelPool {
     }
 
     /**
-     * Backlog predicate matching the one {@link #scanPoolForTunnel} applies.
+     * <p>Backlog predicate matching the one {@link #scanPoolForTunnel} applies.
      *
      * @return the predicate, or null for an inbound pool, whose tunnels have no
      *         next peer to be backlogged
@@ -1878,7 +1878,7 @@ public class TunnelPool {
     }
 
     /**
-     * Log the no-tunnels warning, distinguishing an unreachable destination
+     * <p>Log the no-tunnels warning, distinguishing an unreachable destination
      * (no LeaseSet found) from a pool that holds nothing usable.
      *
      * @param state pool composition captured when the failure was detected
@@ -1901,7 +1901,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record activity on a pooled tunnel (no-op for non-pooled).
+     * <p>Record activity on a pooled tunnel (no-op for non-pooled).
      *
      * @param info the tunnel just used, only counted if it is a pooled one
      */
@@ -1912,7 +1912,7 @@ public class TunnelPool {
     }
 
     /**
-     * Suppress last-resort tunnel warning spam with rate limiting.
+     * <p>Suppress last-resort tunnel warning spam with rate limiting.
      * @return whether log last resort warning
      * @since 0.9.69+
      */
@@ -1924,7 +1924,7 @@ public class TunnelPool {
     }
 
     /**
-     * Return the tunnel from the pool that is XOR-closest to the target.
+     * <p>Return the tunnel from the pool that is XOR-closest to the target.
      * By using this instead of the random {@link #selectTunnel()},
      * we force some locality in OBEP-IBGW connections to minimize
      * those connections network-wide.
@@ -1971,7 +1971,7 @@ public class TunnelPool {
     }
 
     /**
-     * Find the non-failed tunnel XOR-closest to the target, so OBEP-IBGW
+     * <p>Find the non-failed tunnel XOR-closest to the target, so OBEP-IBGW
      * connections keep some locality network-wide.  Tunnels over the max
      * consecutive-failure cap are skipped — test failures are often
      * reply-path problems, not tunnel quality.
@@ -1996,7 +1996,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pick any live tunnel from the pool, expired ones excluded.
+     * <p>Pick any live tunnel from the pool, expired ones excluded.
      *
      * @param now current time in ms, compared against each tunnel's expiration
      * @return any non-expired tunnel, or null
@@ -2009,7 +2009,7 @@ public class TunnelPool {
     }
 
     /**
-     * Tunnel by its gateway tunnel ID.
+     * <p>Tunnel by its gateway tunnel ID.
      * @param gatewayId for inbound, the GW rcv tunnel ID; for outbound, the GW send tunnel ID.
      * @return the tunnel with the matching gateway ID, or null if not found
      */
@@ -2031,7 +2031,7 @@ public class TunnelPool {
     }
 
     /**
-     * List of tunnels currently in the pool.
+     * <p>List of tunnels currently in the pool.
      *
      * @return a copy of the list of TunnelInfo objects
      */
@@ -2041,7 +2041,7 @@ public class TunnelPool {
     }
 
     /**
-     * Do we really need more fallbacks?
+     * <p>Do we really need more fallbacks?
      * Used to prevent a zillion of them.
      * Does not check config, only call if config allows zero hop.
      * @return true if more fallback tunnels are needed
@@ -2059,7 +2059,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether any active tunnel in this pool is a zero-hop fallback while
+     * <p>Whether any active tunnel in this pool is a zero-hop fallback while
      * the pool is configured for multi-hop. Such tunnels are bootstrap
      * placeholders: they provide no anonymity and must be replaced as fast
      * as possible, so the executor treats their presence as an emergency
@@ -2080,7 +2080,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count the zero-hop fallback tunnels in this pool.
+     * <p>Count the zero-hop fallback tunnels in this pool.
      *
      * @return number of length-1 tunnels
      * @since 0.9.71+
@@ -2097,7 +2097,7 @@ public class TunnelPool {
     }
 
     /**
-     * Shorten the length when under extreme stress, else clear the override.
+     * <p>Shorten the length when under extreme stress, else clear the override.
      * We only do this for exploratory tunnels, since we have to build a fallback
      * if we run out. It's much better to have a shorter tunnel than a fallback.
      *
@@ -2112,7 +2112,7 @@ public class TunnelPool {
     }
 
     /**
-     * Compute the ten-minute build success and shorten the override
+     * <p>Compute the ten-minute build success and shorten the override
      * length under stress, using the thresholds and rate stats for
      * this pool type.
      *
@@ -2135,7 +2135,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether to shorten the length under extreme stress: enough build
+     * <p>Whether to shorten the length under extreme stress: enough build
      * tries in the last ten minutes, or the router just installed.
      *
      * @param len the pool's configured tunnel length
@@ -2171,7 +2171,7 @@ public class TunnelPool {
     }
 
     /**
-     * Shorten the override length based on the ten-minute success rate.
+     * <p>Shorten the override length based on the ten-minute success rate.
      *
      * @param len the pool's configured tunnel length
      * @param minLen the floor for the shortened length
@@ -2195,13 +2195,13 @@ public class TunnelPool {
     }
 
     /**
-     * List of tunnelInfo instances of tunnels currently being built.
+     * <p>List of tunnelInfo instances of tunnels currently being built.
      * @return the list of tunnels currently being built
      */
     public List<PooledTunnelCreatorConfig> listPending() {synchronized (_inProgress) {return new ArrayList<>(_inProgress);}}
 
     /**
-     * Count tunnels that are usable for routing — not expired, not failed,
+     * <p>Count tunnels that are usable for routing — not expired, not failed,
      * not marked FAILING.  Used by collapse detection and the EMERGENCY
      * balance check so zombie tunnels don't skew the comparison.
      * Does not exclude near-expiry tunnels; callers that care about lease
@@ -2254,7 +2254,7 @@ public class TunnelPool {
     }
 
     /**
-     * Usable tunnels that are not soft-degraded: same filters as
+     * <p>Usable tunnels that are not soft-degraded: same filters as
      * {@link #getUsableTunnelCount} plus a floor on
      * {@link TunnelInfo#getSoftFailures}.  Soft-degraded tunnels may
      * still pass tests while failing every data-phase send, so counting
@@ -2317,7 +2317,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record how many tunnels the health counts left out for want of a local
+     * <p>Record how many tunnels the health counts left out for want of a local
      * transport session, alongside the count that survived the filter and the count
      * kept because the session has only just been seen gone.
      * <p>Without this the zombie exclusion is unobservable: the counts silently
@@ -2385,7 +2385,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a lost session to this peer should be attributed to a transport and a
+     * <p>Whether a lost session to this peer should be attributed to a transport and a
      * cause now, recording the credit when it should.
      * <p>One credit per peer per {@link #LOSS_CREDIT_COOLDOWN_MS}. The health counts
      * run on the ensure loop and each pass calls this twice, so crediting every walk
@@ -2406,7 +2406,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure decision: has this peer's last credit aged out?
+     * <p>Pure decision: has this peer's last credit aged out?
      *
      * @param previousAt when this peer was last credited, null if never
      * @param now the current time in ms
@@ -2419,7 +2419,7 @@ public class TunnelPool {
     }
 
     /**
-     * Drops credits older than the cooldown - a peer whose entry that old can never
+     * <p>Drops credits older than the cooldown - a peer whose entry that old can never
      * suppress anything again. If that still leaves the ledger full it is started
      * over rather than grown.
      *
@@ -2435,7 +2435,7 @@ public class TunnelPool {
     }
 
     /**
-     * The peer whose transport session this tunnel sends through, or null when there
+     * <p>The peer whose transport session this tunnel sends through, or null when there
      * is none. Direction-dependent, mirroring
      * {@code BuildRequestor.getBuildRequestPeer}.
      *
@@ -2450,7 +2450,7 @@ public class TunnelPool {
     }
 
     /**
-     * Attribute one zombie exclusion to this router or to the peer, and count it.
+     * <p>Attribute one zombie exclusion to this router or to the peer, and count it.
      *
      * <p>The transport records the idle closes it performs, so the question can be
      * answered from a fact rather than inferred reachability: a peer we closed an
@@ -2475,7 +2475,7 @@ public class TunnelPool {
     }
 
     /**
-     * How recently a transport must have closed an idle session for the loss to be
+     * <p>How recently a transport must have closed an idle session for the loss to be
      * attributed to this router. Matches the memory the transport keeps.
      *
      * @since 0.9.71+
@@ -2483,7 +2483,7 @@ public class TunnelPool {
     private static final long FAILSAFE_CLOSE_WINDOW_MS = 10 * 60 * 1000L;
 
     /**
-     * Whether this tunnel's local path is unusable because we hold no transport
+     * <p>Whether this tunnel's local path is unusable because we hold no transport
      * session to the peer we actually send through.
      * <p>A tunnel is a crypto path above the transport, and it resolves its hop
      * per message. So when a transport session dies the {@code TunnelInfo} and its
@@ -2529,21 +2529,21 @@ public class TunnelPool {
     }
 
     /**
-     * Why a tunnel's local transport session was lost.
+     * <p>Why a tunnel's local transport session was lost.
      *
      * @since 0.9.71+
      */
     enum SessionLoss {
-        /** The peer would still answer: this router closed the session. */
+        /** <p>The peer would still answer: this router closed the session. */
         OURSIDE,
-        /** The peer would not answer: the peer or the path to it is gone. */
+        /** <p>The peer would not answer: the peer or the path to it is gone. */
         PEER_DEAD,
-        /** Not enough is known to attribute the loss. */
+        /** <p>Not enough is known to attribute the loss. */
         UNKNOWN
     }
 
     /**
-     * Attribute a lost local transport session to our side or the peer's.
+     * <p>Attribute a lost local transport session to our side or the peer's.
      *
      * <p>A zombie proves only that a session which existed at build time is gone
      * now. It does not say why, and the two causes point at completely different
@@ -2574,7 +2574,7 @@ public class TunnelPool {
     }
 
     /**
-     * How long a local transport session must stay missing before the tunnel is
+     * <p>How long a local transport session must stay missing before the tunnel is
      * dropped rather than merely excluded from the health counts.
      * <p>The session can come back on its own, and rebuilding a tunnel that its
      * peer was about to re-establish anyway is pure churn. Waiting this long
@@ -2586,7 +2586,7 @@ public class TunnelPool {
     static final long LOST_SESSION_DROP_HYSTERESIS_MS = 120_000L;
 
     /**
-     * How long a local transport session must stay missing before a tunnel the
+     * <p>How long a local transport session must stay missing before a tunnel the
      * published LeaseSet names is dropped, shorter than the bar for a spare
      * tunnel.
      * <p>An advertised tunnel is a route the rest of the network is being told to
@@ -2605,7 +2605,7 @@ public class TunnelPool {
     static final long ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS = 45_000L;
 
     /**
-     * Whether a tunnel whose local session is gone should be dropped from the pool.
+     * <p>Whether a tunnel whose local session is gone should be dropped from the pool.
      *
      * <p>Excluding a zombie from the health counts is not enough: it stays in the
      * pool, occupying a slot that carries nothing, until the normal pruning walk
@@ -2627,7 +2627,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a tunnel whose local session is gone still counts as healthy.
+     * <p>Whether a tunnel whose local session is gone still counts as healthy.
      *
      * <p>Pure and static so the boundary is testable without a pool. The stamp is
      * taken before this is asked, so a first sighting arrives as "missing since now"
@@ -2649,7 +2649,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether this tunnel cannot carry a LeaseSet lease, because its local
+     * <p>Whether this tunnel cannot carry a LeaseSet lease, because its local
      * transport session has been gone longer than the health grace.
      * <p>A lease is an advertisement that a peer may send us bytes through, and
      * for an inbound tunnel the local hop is the peer that carries them: with no
@@ -2673,7 +2673,7 @@ public class TunnelPool {
     }
 
     /**
-     * The value to record for a tunnel whose local transport session has just been
+     * <p>The value to record for a tunnel whose local transport session has just been
      * observed missing. Pure decision helper for unit tests.
      *
      * <p>The existing timestamp survives every later pass. Resetting it would restart
@@ -2692,7 +2692,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record that this tunnel's local transport session was seen missing, keeping
+     * <p>Record that this tunnel's local transport session was seen missing, keeping
      * the first observation as the start of the duration.
      *
      * @param t the tunnel; must not be null
@@ -2704,7 +2704,7 @@ public class TunnelPool {
     }
 
     /**
-     * Clear the missing-session timestamp when the session is back, so a tunnel
+     * <p>Clear the missing-session timestamp when the session is back, so a tunnel
      * that reconnects does not carry a duration towards its next loss.
      *
      * @param t the tunnel; must not be null
@@ -2717,7 +2717,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove tunnels whose local transport session has been gone long enough that
+     * <p>Remove tunnels whose local transport session has been gone long enough that
      * keeping them costs more than rebuilding.
      *
      * <p>A zombie occupies a slot that every health count has to exclude on its way
@@ -2808,7 +2808,7 @@ public class TunnelPool {
     }
 
     /**
-     * Tunnels in this pool that could still carry traffic right now: not expired,
+     * <p>Tunnels in this pool that could still carry traffic right now: not expired,
      * not failed, not ruled unusable by a test, and with a transport session to
      * their local hop. The floor {@link #canDropLostSessionTunnel(int, int)} is
      * measured against this, so a tunnel already excluded from the health counts
@@ -2830,7 +2830,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a tunnel whose session is gone may be dropped from the pool even
+     * <p>Whether a tunnel whose session is gone may be dropped from the pool even
      * though its test status would otherwise protect it.
      * <p>The bar is the one the lease hold-back uses —
      * {@link #usableLeaseMinimum(int)} of the LeaseSet target — so the two
@@ -2854,7 +2854,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the live-session floor of {@link #canDropLostSessionTunnel(int, int)}
+     * <p>Whether the live-session floor of {@link #canDropLostSessionTunnel(int, int)}
      * protects nothing, because the LeaseSet this pool advertises cannot deliver
      * anything either.
      * <p>The floor assumes the published LeaseSet still holds a live lease: with
@@ -2890,7 +2890,7 @@ public class TunnelPool {
     }
 
     /**
-     * Minimum interval between LeaseSet republishes triggered by a dead local
+     * <p>Minimum interval between LeaseSet republishes triggered by a dead local
      * hop session. The trigger fires on the ensure loop, which runs every few
      * seconds, while a session outage lasts minutes — without a gap of its own
      * the pool would publish a new LeaseSet on every pass until the tunnel was
@@ -2900,11 +2900,11 @@ public class TunnelPool {
      */
     private static final long DEAD_LEASE_REPUBLISH_GAP_MS = 60 * 1000L;
 
-    /** Wall-clock guard for the dead-lease republish; see {@link #DEAD_LEASE_REPUBLISH_GAP_MS}. */
+    /** <p>Wall-clock guard for the dead-lease republish; see {@link #DEAD_LEASE_REPUBLISH_GAP_MS}. */
     private long _nextDeadLeaseRepublish;
 
     /**
-     * When this pool last published a LeaseSet that lapses inside its own rebuild
+     * <p>When this pool last published a LeaseSet that lapses inside its own rebuild
      * window with nothing being built behind it, 0 when the published set outlasts
      * that window or a replacement is under way.
      * <p>The span between the two states is what {@link #STAT_LEASESET_RECOVERY_MS}
@@ -2918,7 +2918,7 @@ public class TunnelPool {
     private final AtomicLong _shortLeaseSince = new AtomicLong();
 
     /**
-     * The lifetime a published LeaseSet advertises: the earliest of its lease end
+     * <p>The lifetime a published LeaseSet advertises: the earliest of its lease end
      * dates minus now.
      * <p>A peer holds one lease out of the set and sends to it, so the set is only
      * as reachable as its shortest lease - that date, not the set's average or its
@@ -2938,7 +2938,7 @@ public class TunnelPool {
     }
 
     /**
-     * What a publish owes {@link #STAT_LEASESET_RECOVERY_MS}, or -1 when it owes
+     * <p>What a publish owes {@link #STAT_LEASESET_RECOVERY_MS}, or -1 when it owes
      * nothing.
      * <p>Pure and static so the boundary is testable without a pool: the recovery
      * is only owed when the pool was short and this publish ends the state.
@@ -2962,7 +2962,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record what a publish advertises and how long the pool stayed short.
+     * <p>Record what a publish advertises and how long the pool stayed short.
      * <p>Called on every publish, the one path every LeaseSet reaches, so the
      * counters describe what the network was told rather than what a mint pass
      * happened to assemble.
@@ -2996,7 +2996,7 @@ public class TunnelPool {
     }
 
     /**
-     * Republish the LeaseSet when a lease it advertises rides a tunnel with no
+     * <p>Republish the LeaseSet when a lease it advertises rides a tunnel with no
      * transport session to its local hop.
      * <p>An advertised lease is an instruction to the rest of the network: send
      * bytes to this gateway and tunnel id. When that hop's session dies, the
@@ -3040,7 +3040,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count the leases of a published LeaseSet whose tunnels have no transport
+     * <p>Count the leases of a published LeaseSet whose tunnels have no transport
      * session to their local hop right now.
      * <p>Matched by gateway and receive tunnel id, the same identity a lease
      * carries, so a lease is only called dead while the tunnel it names is
@@ -3084,7 +3084,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether this tunnel is the tunnel a published lease names.
+     * <p>Whether this tunnel is the tunnel a published lease names.
      *
      * @param tunnel the pool tunnel to test
      * @param id the receive tunnel id the lease carries
@@ -3099,7 +3099,7 @@ public class TunnelPool {
     }
 
     /**
-     * Normalise a RouterInfo transport style into one of the known transports.
+     * <p>Normalise a RouterInfo transport style into one of the known transports.
      *
      * <p>A zombie is a tunnel whose transport session died after the build
      * completed, so peer selection is not the cause and cannot fix it: the
@@ -3123,7 +3123,7 @@ public class TunnelPool {
     }
 
     /**
-     * Attribute one zombie exclusion to the transport its local hop used.
+     * <p>Attribute one zombie exclusion to the transport its local hop used.
      *
      * <p>Counted per exclusion rather than per warning so the split survives the
      * warning's rate limit. The style is read from the peer's first published
@@ -3142,7 +3142,7 @@ public class TunnelPool {
     }
 
     /**
-     * The transport a tunnel's local hop uses, folded to one of the known names.
+     * <p>The transport a tunnel's local hop uses, folded to one of the known names.
      * <p>Shared by the zombie split and the all-hops denominator so both read the
      * same address the same way. That matters more than it looks: the style is taken
      * from the peer's first published address, which is an arbitrary choice for a
@@ -3173,7 +3173,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count the local hop's transport for every tunnel in the walk.
+     * <p>Count the local hop's transport for every tunnel in the walk.
      *
      * <p>This is the denominator the zombie split is read against. A proportion
      * without its base rate is unfalsifiable: 98% of zombies being NTCP2 means the
@@ -3197,7 +3197,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the tunnel's next hop is backlogged, meaning congested.
+     * <p>Whether the tunnel's next hop is backlogged, meaning congested.
      * <p>Pure enough to be a named predicate: a length-1 tunnel has no next
      * hop to be congested, so it is never treated as backlogged. Extracted so
      * the ensure gate and any future caller agree on what "backlogged" means
@@ -3214,7 +3214,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the tunnel is soft-degraded for ensure/deficit purposes:
+     * <p>Whether the tunnel is soft-degraded for ensure/deficit purposes:
      * still in the pool and not FAILING, but soft failures have reached
      * {@link #SOFT_DEGRADED_FOR_ENSURE}.
      *
@@ -3228,7 +3228,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether this is a short-lived ping pool.
+     * <p>Whether this is a short-lived ping pool.
      * Ping pools keep their configured quantity — the 2-tunnel floor
      * doesn't apply.
      *
@@ -3241,7 +3241,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether this is a server (inbound, non-exploratory) pool.
+     * <p>Whether this is a server (inbound, non-exploratory) pool.
      *
      * @return true if the pool publishes a LeaseSet rather than serving a client
      */
@@ -3250,7 +3250,7 @@ public class TunnelPool {
     }
 
     /**
-     * Note how many advertiseable tunnels the imminent mint needs, so
+     * <p>Note how many advertiseable tunnels the imminent mint needs, so
      * {@link #pruneExcessTunnels} can offer up the ones that are no longer
      * advertiseable until the pool has enough. Not a build target -- see
      * {@link #_leaseSurgeNeed}.
@@ -3270,7 +3270,7 @@ public class TunnelPool {
     }
 
     /**
-     * Drop any lease-material prune override. Called once the mint is published
+     * <p>Drop any lease-material prune override. Called once the mint is published
      * or its window passes, so the pool returns to plain active-count upkeep.
      *
      * @since 0.9.71+
@@ -3285,13 +3285,13 @@ public class TunnelPool {
     }
 
     /**
-     * The advertiseable count an in-force surge needs, or 0 when none is.
+     * <p>The advertiseable count an in-force surge needs, or 0 when none is.
      * @return the number of additional tunnels the surge should build
      */
     int getLeaseSurgeNeed() {return _leaseSurgeNeed;}
 
     /**
-     * The tunnel count the pool builds and keeps: the ordinary active-count
+     * <p>The tunnel count the pool builds and keeps: the ordinary active-count
      * target, unaffected by any lease surge. The surge influences supply through
      * pruning, not by moving this.
      *
@@ -3303,7 +3303,7 @@ public class TunnelPool {
     }
 
     /**
-     * The tunnel count the pool maintains, never less than 2 per direction
+     * <p>The tunnel count the pool maintains, never less than 2 per direction
      * regardless of the configured quantity, unless the pool is a ping pool
      * or expressly zero-hop.
      *
@@ -3315,13 +3315,13 @@ public class TunnelPool {
     }
 
     /**
-     * Pool settings.
+     * <p>Pool settings.
      * @return the settings for this pool
      */
     public TunnelPoolSettings getSettings() {return _settings;}
 
     /**
-     * Update the settings for this pool.
+     * <p>Update the settings for this pool.
      * @param settings the new settings, may be null
      */
     void setSettings(TunnelPoolSettings settings) {
@@ -3360,7 +3360,7 @@ public class TunnelPool {
     }
 
     /**
-     * The settings that decide what this pool builds, as one continuation bullet.
+     * <p>The settings that decide what this pool builds, as one continuation bullet.
      * <p>Four values, not the property dump: quantity, length and its variance,
      * whether a zero-hop tunnel is allowed, and the priority the pool's messages
      * carry. Everything else in {@link TunnelPoolSettings} is either an I2CP
@@ -3380,7 +3380,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure decision: which of the build-deciding settings a write actually moved.
+     * <p>Pure decision: which of the build-deciding settings a write actually moved.
      * <p>Each changed field is reported as {@code key: old -> new}, so the row
      * says what the client asked for rather than what its whole config happens to
      * contain. A write that moves nothing returns an empty string, and the caller
@@ -3437,13 +3437,13 @@ public class TunnelPool {
     }
 
     /**
-     * Column a settings row wraps at, so no emitted line passes the house limit
+     * <p>Column a settings row wraps at, so no emitted line passes the house limit
      * when several settings moved together.
      */
     static final int SETTINGS_ROW_WRAP_COL = 90;
 
     /**
-     * Paired pool (inbound &lt;-&gt; outbound for same destination).
+     * <p>Paired pool (inbound &lt;-&gt; outbound for same destination).
      * @param pool the paired pool
      */
     void setPairedPool(TunnelPool pool) {
@@ -3451,7 +3451,7 @@ public class TunnelPool {
     }
 
     /**
-     * Paired pool (inbound &lt;-&gt; outbound for same destination).
+     * <p>Paired pool (inbound &lt;-&gt; outbound for same destination).
      * @return the paired pool, or null
      */
     TunnelPool getPairedPool() {
@@ -3459,7 +3459,7 @@ public class TunnelPool {
     }
 
     /**
-     * Is this pool running AND either exploratory, or tracked by the client manager?
+     * <p>Is this pool running AND either exploratory, or tracked by the client manager?
      * A pool will be alive but not tracked after the client manager removes it
      * but before all the tunnels have expired.
      * @return true if the pool is alive and should be tracked
@@ -3469,7 +3469,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count every tunnel in the pool, including failed and expired ones awaiting
+     * <p>Count every tunnel in the pool, including failed and expired ones awaiting
      * cleanup.
      *
      * @return the number of tunnels in the pool
@@ -3480,7 +3480,7 @@ public class TunnelPool {
     }
 
     /**
-     * When any tunnel in this pool last carried real (non-test) traffic, as a
+     * <p>When any tunnel in this pool last carried real (non-test) traffic, as a
      * wall-clock time, or 0 if none of them ever has.
      * <p>This is the pool-level view of
      * {@link net.i2p.router.TunnelInfo#getLastRealTraffic()}, and it is
@@ -3511,7 +3511,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count valid (non-failed, not expired) tunnels in the pool.
+     * <p>Count valid (non-failed, not expired) tunnels in the pool.
      * Includes untested and testing tunnels — suitable for exploratory pools
      * and build management.
      *
@@ -3540,7 +3540,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count GOOD and TESTING (non-failed, not expired) tunnels in the pool.
+     * <p>Count GOOD and TESTING (non-failed, not expired) tunnels in the pool.
      * Excludes untested, failing, and failed tunnels.  Includes TESTING
      * tunnels so the pool doesn't build unnecessarily while tunnels await
      * test results.  Suitable for LeaseSet publication and UI
@@ -3577,7 +3577,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count tunnels that have been built but not yet passed their first test.
+     * <p>Count tunnels that have been built but not yet passed their first test.
      * Excludes previously-GOOD (FAILING), FAILED, and definitely-failed
      * tunnels.  These are treated as &quot;in progress&quot; for replacement accounting
      * and UI display.
@@ -3610,7 +3610,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count tunnels currently being built.
+     * <p>Count tunnels currently being built.
      *
      * @return the number of in-progress builds
      * @since 0.9.67
@@ -3620,7 +3620,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove a config that was never actually sent to the network (e.g. a
+     * <p>Remove a config that was never actually sent to the network (e.g. a
      * build skipped because the first-hop peer already had a build in flight).
      * Unlike buildComplete(), no result accounting, peer cooldowns, or
      * profile updates occur. The pool's deficit logic will simply request
@@ -3636,7 +3636,7 @@ public class TunnelPool {
     }
 
     /**
-     * Cancel excess in-progress tunnel builds to stay within budget.
+     * <p>Cancel excess in-progress tunnel builds to stay within budget.
      * Cancels the newest builds first (less time invested).
      * @param maxAllowed the maximum number of in-progress builds allowed
      * @return list of cancelled tunnel configs (BuildExecutor should remove from _currentlyBuildingMap)
@@ -3657,7 +3657,7 @@ public class TunnelPool {
     }
 
     /**
-     * Prune excess tunnels from the pool to stay within budget.
+     * <p>Prune excess tunnels from the pool to stay within budget.
      * Uses {@link ExpireJob#scheduleExpiration} rather than direct removal.
      *
      * @return number of tunnels marked for removal
@@ -3668,7 +3668,7 @@ public class TunnelPool {
     }
 
     /**
-     * Prune this pool down, collecting why each tunnel was taken out.
+     * <p>Prune this pool down, collecting why each tunnel was taken out.
      *
      * <p>Three separate rules share this pass — the pool is over its tunnel budget,
      * a lease surge needs room for replacement builds, or a tunnel has failed its
@@ -3740,7 +3740,7 @@ public class TunnelPool {
     }
 
     /**
-     * When the pool exceeds the prune threshold, mark excess tunnels for
+     * <p>When the pool exceeds the prune threshold, mark excess tunnels for
      * early expiry, preferring GOOD tunnels for non-server pools.
      * Caller must hold _tunnelsLock.
      *
@@ -3763,7 +3763,7 @@ public class TunnelPool {
     }
 
     /**
-     * When the paired opposite-direction pool is nearly empty (usable &lt;= 1),
+     * <p>When the paired opposite-direction pool is nearly empty (usable &lt;= 1),
      * its tunnels are slow/failed and cleanup may not catch up — nudge the
      * manager to pre-build a replacement now, throttled.
      * <p>Both directions ask.  The guard used to be {@link #isServerPool()}, so
@@ -3794,7 +3794,7 @@ public class TunnelPool {
     }
 
     /**
-     * Paired-pool gate: skip pruning entirely when this inbound pool's
+     * <p>Paired-pool gate: skip pruning entirely when this inbound pool's
      * opposite outbound pool is below its target.  Pruning IB tunnels when
      * OB has 0 active causes a synchronized collapse: all IB tunnels built
      * at boot expire together, all OB pools lose their paired IB tunnels
@@ -3826,7 +3826,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether an inbound (server) pool must hold off pruning while its paired
+     * <p>Whether an inbound (server) pool must hold off pruning while its paired
      * outbound pool is short.
      * <p>Holding inbound tunnels protects the destination only while the inbound
      * half is no larger than configured.  Once it is over configured the extra
@@ -3849,7 +3849,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a pool asks the executor to re-poll for replacements because its
+     * <p>Whether a pool asks the executor to re-poll for replacements because its
      * paired opposite-direction pool is nearly empty.
      * <p>A partner holding one usable tunnel is the state where its tunnels are
      * slow or failed and its own cleanup may not notice in time, so the healthy
@@ -3868,7 +3868,7 @@ public class TunnelPool {
     }
 
     /**
-     * Prune threshold: the base target, relaxed when build success is poor —
+     * <p>Prune threshold: the base target, relaxed when build success is poor —
      * killing spare tunnels you can't rebuild just makes pool collapse more
      * likely.  80%+ success prunes at target (normal), 60% or below allows
      * 1.5x target, and between the two the multiplier interpolates linearly.
@@ -3892,7 +3892,7 @@ public class TunnelPool {
     }
 
     /**
-     * Mark excess tunnels for early expiry, down to the prune threshold.
+     * <p>Mark excess tunnels for early expiry, down to the prune threshold.
      * Tunnels are sorted by prune rank then expiration: FAILED &gt;
      * FAILING/TOO_SLOW/OVER_BUDGET &gt; UNTESTED &gt; TESTING &gt; GOOD, soonest-
      * expiring first within a rank.  Server pools never prune GOOD or
@@ -3919,7 +3919,7 @@ public class TunnelPool {
                                   long now, int toPrune, long pairTraffic) {
         List<TunnelInfo> sortedTunnels = new ArrayList<>(_tunnels);
         sortedTunnels.sort(new Comparator<TunnelInfo>() {
-                                    /** Compare tunnels by prune rank, then expiration. */
+                                    /** <p>Compare tunnels by prune rank, then expiration. */
             public int compare(TunnelInfo a, TunnelInfo b) {
                 int pa = pruneRank(a.getTestStatus());
                 int pb = pruneRank(b.getTestStatus());
@@ -3948,7 +3948,7 @@ public class TunnelPool {
     }
 
     /**
-     * A tunnel is protected from pruning if it is a server-pool GOOD or
+     * <p>A tunnel is protected from pruning if it is a server-pool GOOD or
      * FAILING tunnel, is a live data path or an advertised lease
      * ({@link #inActiveUse}), is already inside the early-expiry window, is
      * not a pool config, or has no usable gateway tunnel ID.
@@ -3973,7 +3973,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether removing this tunnel from the pool would cut something that is
+     * <p>Whether removing this tunnel from the pool would cut something that is
      * working: a path carrying client data, or a lease the network is still
      * advertising for this destination.
      * <p>Both halves of the test exist because pruning is a capacity decision
@@ -4003,7 +4003,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether this tunnel is moving data for its destination right now.
+     * <p>Whether this tunnel is moving data for its destination right now.
      * <p>Its own stamp is the direct answer. When that is stale, the other half
      * of the same destination still answers: a bulk download stamps the inbound
      * tunnel with every received block, while the outbound half of the pair only
@@ -4029,7 +4029,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether this tunnel is one of the leases this pool last published - the
+     * <p>Whether this tunnel is one of the leases this pool last published - the
      * tunnels the rest of the network is currently sending this destination's
      * traffic to.
      * <p>Matched by gateway and receive tunnel id, the identity a lease carries,
@@ -4057,7 +4057,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether this tunnel is out of service, and so worth removing even while
+     * <p>Whether this tunnel is out of service, and so worth removing even while
      * it looks busy.
      * <p>A failed config, a tunnel whose lease has run out, and a tunnel whose
      * local hop has no transport session to carry anything through are all
@@ -4079,7 +4079,7 @@ public class TunnelPool {
     }
 
     /**
-     * When this destination last carried real traffic through either direction's
+     * <p>When this destination last carried real traffic through either direction's
      * pool, so a prune pass can tell a live pair from an idle one.
      * <p>Read before the pool lock is taken: the opposite pool's count needs its
      * own lock, and taking it while holding this pool's would order two pools
@@ -4101,7 +4101,7 @@ public class TunnelPool {
     }
 
     /**
-     * Schedule an early expiry for a config; the caller records it in
+     * <p>Schedule an early expiry for a config; the caller records it in
      * its removal list.  ExpireJob removes the config after the window.
      *
      * @param cfg the tunnel config to expire early
@@ -4120,7 +4120,7 @@ public class TunnelPool {
     }
 
     /**
-     * Fallback prune for non-server pools: when only GOOD tunnels remain
+     * <p>Fallback prune for non-server pools: when only GOOD tunnels remain
      * to prune, mark the soonest-expiring GOOD tunnels for early expiry,
      * skipping tunnels that are carrying traffic or advertised.
      *
@@ -4151,7 +4151,7 @@ public class TunnelPool {
     }
 
     /**
-     * Schedule early expiry for the least lease-material GOOD tunnels while a
+     * <p>Schedule early expiry for the least lease-material GOOD tunnels while a
      * lease surge is active.
      * <p>Counts tunnels with at least {@link #LEASE_MIN_REMAINING_MS} of life
      * left -- the same bar {@link #leaseRejection(TunnelInfo, boolean, long)}
@@ -4191,7 +4191,7 @@ public class TunnelPool {
     }
 
     /**
-     * Tunnels a lease surge may schedule for early expiry: GOOD, past the lease
+     * <p>Tunnels a lease surge may schedule for early expiry: GOOD, past the lease
      * admission floor (so they can no longer be advertised), not already being
      * pruned, and not a live data path or an advertised lease unless they are
      * genuinely out of service.
@@ -4231,7 +4231,7 @@ public class TunnelPool {
     }
 
     /**
-     * How many tunnels could still be advertised right now, on the same bar
+     * <p>How many tunnels could still be advertised right now, on the same bar
      * {@link #leaseRejection(TunnelInfo, boolean, long)} applies, matching the
      * wording of the sibling prune path.
      *
@@ -4254,7 +4254,7 @@ public class TunnelPool {
     }
 
     /**
-     * Mark completely failed tunnels for early expiry (all pool types).
+     * <p>Mark completely failed tunnels for early expiry (all pool types).
      * Capped so the pool keeps at least target tunnels, and staggered 15s
      * apart so one ExpireJob batch doesn't remove them all simultaneously.
      *
@@ -4288,7 +4288,7 @@ public class TunnelPool {
     }
 
     /**
-     * Prune priority rank — lower prunes first.  UNTESTED ranked last so
+     * <p>Prune priority rank — lower prunes first.  UNTESTED ranked last so
      * they get tested first.
      *
      * @param s the tunnel's test status, or null
@@ -4308,7 +4308,7 @@ public class TunnelPool {
     }
 
     /**
-     * Global tunnel build success rate as a fraction (0.0-1.0).
+     * <p>Global tunnel build success rate as a fraction (0.0-1.0).
      * Reads the same StatManager rate the Tuner uses.
      * Returns NaN if no data yet (early startup).
      * @return the build success rate
@@ -4330,7 +4330,7 @@ public class TunnelPool {
     }
 
     /**
-     * How many usable tunnels above the target the pool may hold before a
+     * <p>How many usable tunnels above the target the pool may hold before a
      * further build must replace a non-GOOD tunnel instead of being added.
      * <p>A healthy pool keeps a 2-tunnel buffer (target + 2) so a tunnel lost
      * to expiry or test failure still leaves a full target's worth of usable
@@ -4356,42 +4356,42 @@ public class TunnelPool {
     }
 
     /**
-     * Track recently-added tunnel IDs to prevent duplicates.
+     * <p>Track recently-added tunnel IDs to prevent duplicates.
      * Uses a simple sliding window based on add time.
      * Window is 60 seconds — long enough to catch duplicate
      * {@link #addTunnel(TunnelInfo)} calls for the same tunnel.
      */
     private static final long RECENTLY_ADDED_WINDOW = 60L * 1000;
     /**
-     * Throttle refresh — publish at most once per throttle window.
+     * <p>Throttle refresh — publish at most once per throttle window.
      * 2 min minimum (refresh throttle default) prevents storms;
      * with occasional emergency publishes the actual interval
      * averages ~10 min, driven by the lease duration cap.
      * Initialize to allow first request immediately.
      */
     private long _lastRefreshTime;
-            /** Track last proactive LeaseSet publish time for rate limiting. */
+            /** <p>Track last proactive LeaseSet publish time for rate limiting. */
     private long _lastLeaseSetPublishTime;
     /**
-     * Minimum interval between LeaseSet builds (matches getRefreshThrottle(_context)).
+     * <p>Minimum interval between LeaseSet builds (matches getRefreshThrottle(_context)).
      * Prevents rapid LeaseSet object churn on every tunnel add/remove.
      * Cached LeaseSet returned during rate-limit window.
      */
     private volatile LeaseSet _cachedLeaseSet;
-            /** Timestamp of the last successful LeaseSet build. */
+            /** <p>Timestamp of the last successful LeaseSet build. */
     private long _lastLeaseSetBuildTime;
-            /** True after first LeaseSet with at least one lease was built (not necessarily GOOD). */
+            /** <p>True after first LeaseSet with at least one lease was built (not necessarily GOOD). */
     private boolean _hasGoodLeaseSet;
-            /** True when last built LeaseSet had fewer leases than wanted — bypass cache. */
+            /** <p>True when last built LeaseSet had fewer leases than wanted — bypass cache. */
     private boolean _hasIncompleteLeaseSet;
             /**
-             * When this pool last reported a materially short LeaseSet
+             * <p>When this pool last reported a materially short LeaseSet
              *
              * @since 0.9.71+
              */
     private volatile long _lastShortfallLog;
     /**
-     * Whether this pool is struggling to meet its tunnel targets.
+     * <p>Whether this pool is struggling to meet its tunnel targets.
      * Returns true if this pool can't meet its published LeaseSet target
      * or has fewer active tunnels than the configured quantity.
      * Used by {@link ClientPeerSelector} to relax the cross-tunnel peer
@@ -4405,7 +4405,7 @@ public class TunnelPool {
     }
 
     /**
-     * Earliest lease end time of the last LeaseSet this pool assembled — the
+     * <p>Earliest lease end time of the last LeaseSet this pool assembled — the
      * shortest lease it advertised, not the longest.
      * <p>This is the value a floodfill compares when it decides whether an
      * incoming copy is newer:
@@ -4418,13 +4418,13 @@ public class TunnelPool {
      * peers see a newer entry.
      */
     private long _lastPublishedEarliestLeaseEnd;
-            /** Track if a deferred refresh is already scheduled. */
+            /** <p>Track if a deferred refresh is already scheduled. */
     private final AtomicBoolean _pendingRefreshScheduled = new AtomicBoolean();
-    /** Tunnels added recently, by id, for duplicate suppression. */
+    /** <p>Tunnels added recently, by id, for duplicate suppression. */
     private final Map<TunnelId, Long> _recentlyAddedTunnels = new ConcurrentHashMap<>();
 
     /**
-     * Add a tunnel to the pool.
+     * <p>Add a tunnel to the pool.
      * @param info the tunnel to add
      */
     protected void addTunnel(TunnelInfo info) {
@@ -4503,7 +4503,7 @@ public class TunnelPool {
     }
 
     /**
-     * The tunnel ID used to dedupe additions: receive side for inbound
+     * <p>The tunnel ID used to dedupe additions: receive side for inbound
      * pools, send side for outbound.
      *
      * @param info the tunnel just built
@@ -4516,7 +4516,7 @@ public class TunnelPool {
     }
 
     /**
-     * Check the recent-additions map for a duplicate gateway ID, cleaning
+     * <p>Check the recent-additions map for a duplicate gateway ID, cleaning
      * stale entries so the map cannot grow unbounded.
      *
      * @param info the tunnel about to be added, named in the duplicate warning
@@ -4538,7 +4538,7 @@ public class TunnelPool {
     }
 
     /**
-     * Only keep tunnels that outlive the 60s add window.
+     * <p>Only keep tunnels that outlive the 60s add window.
      *
      * @param info the tunnel about to be added
      * @param now current time in ms
@@ -4549,7 +4549,7 @@ public class TunnelPool {
     }
 
     /**
-     * Add the tunnel unless the pool is at capacity; at capacity try
+     * <p>Add the tunnel unless the pool is at capacity; at capacity try
      * replacing a non-GOOD tunnel instead of dropping the new build.
      *
      * @param info the tunnel just built
@@ -4579,7 +4579,7 @@ public class TunnelPool {
     }
 
     /**
-     * Reject re-adds of the same object (buildComplete called twice) and
+     * <p>Reject re-adds of the same object (buildComplete called twice) and
      * different objects with the same gateway tunnel ID.
      *
      * @param info the tunnel about to be added
@@ -4608,7 +4608,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count tunnels that are neither FAILED nor FAILING
+     * <p>Count tunnels that are neither FAILED nor FAILING
      * (dead/dying must not block replacements).
      * <p>Package-visible so {@link TestJob} can ask the paired pool the same
      * question: a test round routed through a pool that has almost nothing to
@@ -4630,7 +4630,7 @@ public class TunnelPool {
     }
 
     /**
-     * At capacity, swap the new tunnel in for the first replaceable one —
+     * <p>At capacity, swap the new tunnel in for the first replaceable one —
      * only FAILED tunnels (or FAILING for non-server pools).  UNTESTED and
      * TESTING tunnels keep their slot so TestJob can score them. Replacing
      * them before testing creates a build→replace→build churn cycle where
@@ -4658,7 +4658,7 @@ public class TunnelPool {
     }
 
     /**
-     * Find a tunnel that can be replaced: FAILED, or FAILING for non-server
+     * <p>Find a tunnel that can be replaced: FAILED, or FAILING for non-server
      * pools.  UNTESTED and TESTING tunnels keep their slot so TestJob can
      * score them; replacing them before testing creates a build→replace→build
      * churn cycle where the pool never accumulates GOOD tunnels.
@@ -4678,7 +4678,7 @@ public class TunnelPool {
     }
 
     /**
-     * Swap the replacement into the pool and record it as recently added.
+     * <p>Swap the replacement into the pool and record it as recently added.
      * Caller must hold _tunnelsLock.
      *
      * @param replacee the tunnel being swapped out
@@ -4694,7 +4694,7 @@ public class TunnelPool {
     }
 
     /**
-     * Publish a freshly-built LeaseSet, bypassing the refresh throttle when
+     * <p>Publish a freshly-built LeaseSet, bypassing the refresh throttle when
      * the pool is nearly empty AND the published LeaseSet is missing or
      * expiring soon. The first replacement tunnel must be published
      * immediately so clients can reconnect.  Never bypass on pool size
@@ -4731,7 +4731,7 @@ public class TunnelPool {
 
 
     /**
-     * Expire all zero-hop tunnels in this pool immediately. Called when a
+     * <p>Expire all zero-hop tunnels in this pool immediately. Called when a
      * multi-hop tunnel joins an exploratory pool: the zero-hop fallbacks
      * were bootstrap placeholders, and a real replacement supersedes them.
      * Setting expiration to now routes them through normal removal, which
@@ -4754,7 +4754,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove a tunnel from the pool.
+     * <p>Remove a tunnel from the pool.
      * @param info the tunnel to remove
      */
     void removeTunnel(TunnelInfo info) {
@@ -4805,7 +4805,7 @@ public class TunnelPool {
     }
 
     /**
-     * Synchronous tunnel removal for use during recovery or critical situations.
+     * <p>Synchronous tunnel removal for use during recovery or critical situations.
      * This removes the tunnel and ensures a new LeaseSet is published BEFORE returning,
      * preventing client connection failures during recovery.
      *
@@ -4849,7 +4849,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build a fresh LeaseSet from the surviving tunnels after a removal.
+     * <p>Build a fresh LeaseSet from the surviving tunnels after a removal.
      * Caller must hold _tunnelsLock.
      *
      * @return the rebuilt LeaseSet, or null when there are no leases
@@ -4864,7 +4864,7 @@ public class TunnelPool {
     }
 
     /**
-     * Republish the rebuilt LeaseSet, or fall back to a fresh build when no
+     * <p>Republish the rebuilt LeaseSet, or fall back to a fresh build when no
      * LeaseSet could be built.
      *
      * @param ls the rebuilt LeaseSet, or null when none could be built
@@ -4884,7 +4884,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove any zero-hop bootstrap tunnels from the pool.
+     * <p>Remove any zero-hop bootstrap tunnels from the pool.
      * Only removes tunnels with getLength() &lt;= 1 when the pool is configured
      * for &gt;0 hops.  Caller must hold _tunnelsLock.
      */
@@ -4903,7 +4903,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove a tunnel config from the dispatcher and the expiration queue, in
+     * <p>Remove a tunnel config from the dispatcher and the expiration queue, in
      * that order. remove() owns the bandwidth accounting and ignores a config
      * that was never joined, so zero-hop tunnels are safe here. Cancelling only
      * the expiry job leaves the dispatcher holding the config, and with it the
@@ -4920,7 +4920,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build a LeaseSet from a list of tunnels.
+     * <p>Build a LeaseSet from a list of tunnels.
      * <p>
      * This is the single canonical LeaseSet construction path for this pool;
      * all callers (periodic republish and synchronous tunnel removal) build
@@ -5080,7 +5080,7 @@ public class TunnelPool {
     }
 
     /**
-     * Drop the shortest-dated leases from a set about to be published, so the
+     * <p>Drop the shortest-dated leases from a set about to be published, so the
      * advertised lifetime of the set is not set by the pool's worst tunnel.
      * <p>The set is ordered longest-dated first, so the tail is the shortest
      * lease and each drop raises the set's advertised lifetime. Dropping stops at
@@ -5109,7 +5109,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure decision: is this lease short enough to withhold from the published set?
+     * <p>Pure decision: is this lease short enough to withhold from the published set?
      *
      * @param leaseEndMs when the lease stops routing
      * @param now the mint's time in ms
@@ -5125,7 +5125,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether any tunnel in the list is GOOD and expiring after the
+     * <p>Whether any tunnel in the list is GOOD and expiring after the
      * propagation deadline — gates the UNTESTED fallback.
      *
      * @param tunnels the candidate tunnels
@@ -5143,21 +5143,21 @@ public class TunnelPool {
     }
 
     /**
-     * Selected tunnels for a LeaseSet build: the quality-sorted GOOD (or
+     * <p>Selected tunnels for a LeaseSet build: the quality-sorted GOOD (or
      * fallback UNTESTED) tunnels and the single best zero-hop tunnel.
      */
     private static class LeaseTunnels {
-        /** The tunnels chosen for the lease set. */
+        /** <p>The tunnels chosen for the lease set. */
         final List<TunnelInfo> good;
-        /** A zero-hop tunnel, used only if the good list is short. */
+        /** <p>A zero-hop tunnel, used only if the good list is short. */
         final TunnelInfo zeroHop;
         /**
-         * How many tunnels each reason turned away, so a short LeaseSet can
+         * <p>How many tunnels each reason turned away, so a short LeaseSet can
          * say why it is short rather than only that it is.
          */
         final Map<LeaseRejection, Integer> rejected;
         /**
-         * Holds the tunnels picked for a lease set.
+         * <p>Holds the tunnels picked for a lease set.
          *
          * @param good the chosen tunnels
          * @param zeroHop the fallback zero-hop tunnel
@@ -5172,7 +5172,7 @@ public class TunnelPool {
     }
 
     /**
-     * Why a tunnel sitting in the pool was not offered as a LeaseSet lease.
+     * <p>Why a tunnel sitting in the pool was not offered as a LeaseSet lease.
      * <p>The shortfall warning used to report only how few leases the set
      * carried, so a pool holding eight sound tunnels and publishing three
      * read exactly like a pool holding three tunnels. Naming the reason is
@@ -5182,31 +5182,31 @@ public class TunnelPool {
      * @since 0.9.72+
      */
     enum LeaseRejection {
-        /** Marked failed, so it is published only as the emergency fallback lease. */
+        /** <p>Marked failed, so it is published only as the emergency fallback lease. */
         FAILED("Failed"),
-        /** Test status is not GOOD, and a GOOD tunnel is available to publish instead. */
+        /** <p>Test status is not GOOD, and a GOOD tunnel is available to publish instead. */
         NOT_GOOD("Not GOOD"),
-        /** No transport session to the local hop, so nothing can arrive through it. */
+        /** <p>No transport session to the local hop, so nothing can arrive through it. */
         NO_SESSION("No session"),
-        /** Expires inside the propagation deadline, so its lease would lapse first. */
+        /** <p>Expires inside the propagation deadline, so its lease would lapse first. */
         NEAR_EXPIRY("Expiring"),
         /**
-         * Built, but its lease would end inside {@link #LEASE_ADVERTISED_MIN_MS},
+         * <p>Built, but its lease would end inside {@link #LEASE_ADVERTISED_MIN_MS},
          * so publishing it would shorten the whole set's advertised lifetime.
          */
         SHORT_LIFE("Short life"),
-        /** Has no inbound gateway or receive tunnel id to advertise. */
+        /** <p>Has no inbound gateway or receive tunnel id to advertise. */
         NO_GATEWAY("No gateway"),
-        /** Zero-hop, and the pool is not configured to expose the router directly. */
+        /** <p>Zero-hop, and the pool is not configured to expose the router directly. */
         ZERO_HOP("Zero-hop"),
-        /** Swapped out of the set so floodfill peers see a new earliest lease date. */
+        /** <p>Swapped out of the set so floodfill peers see a new earliest lease date. */
         ROTATED("Rotated");
 
-        /** The prose label the shortfall tally prints for this reason. */
+        /** <p>The prose label the shortfall tally prints for this reason. */
         private final String _label;
 
         /**
-         * Binds this reason to the words the shortfall tally prints for it.
+         * <p>Binds this reason to the words the shortfall tally prints for it.
          *
          * @param label the prose label to print for this reason
          */
@@ -5215,7 +5215,7 @@ public class TunnelPool {
         }
 
         /**
-         * The prose label for this reason, as the shortfall tally prints it —
+         * <p>The prose label for this reason, as the shortfall tally prints it —
          * words a reader at 3am can parse, not the enum name.
          *
          * @return the label to print
@@ -5226,7 +5226,7 @@ public class TunnelPool {
     }
 
     /**
-     * Select the tunnels that qualify for a LeaseSet: GOOD tunnels (or
+     * <p>Select the tunnels that qualify for a LeaseSet: GOOD tunnels (or
      * UNTESTED fallback when no GOOD exists. Fully built and functional,
      * just not yet verified), expiring after the propagation deadline, with
      * the single best zero-hop tunnel kept separately.  Zero-hop tunnels
@@ -5295,7 +5295,7 @@ public class TunnelPool {
     }
 
     /**
-     * Why the tunnel may not be a LeaseSet lease, or null when it may: not
+     * <p>Why the tunnel may not be a LeaseSet lease, or null when it may: not
      * failed, GOOD (or UNTESTED when no GOOD exists), and expiring after the
      * propagation deadline.
      * <p>Split out of the boolean the collection path used to call so the
@@ -5322,7 +5322,7 @@ public class TunnelPool {
     }
 
     /**
-     * Take a tunnel out of the rejection tally because the assembled LeaseSet
+     * <p>Take a tunnel out of the rejection tally because the assembled LeaseSet
      * publishes it after all.
      * <p>The tally counts tunnels the pool turned away, and two paths publish a
      * tunnel the collection pass had already counted: the traffic-proven UNTESTED
@@ -5349,7 +5349,7 @@ public class TunnelPool {
     }
 
     /**
-     * UNTESTED tunnels that have verified delivering real inbound data
+     * <p>UNTESTED tunnels that have verified delivering real inbound data
      * recently.  Inbound delivery through InboundEndpointProcessor is
      * end-to-end proof the tunnel works, so these are safe to publish as
      * leases even though they never ran an explicit TestJob.  They top up
@@ -5378,7 +5378,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether an inbound UNTESTED tunnel has verified delivering real data
+     * <p>Whether an inbound UNTESTED tunnel has verified delivering real data
      * recently enough to be published as a lease.  Inbound delivery through
      * InboundEndpointProcessor is end-to-end proof the tunnel works, so it
      * is safe to publish even though it never ran an explicit TestJob.  The
@@ -5404,7 +5404,7 @@ public class TunnelPool {
     }
 
     /**
-     * Fill a short LeaseSet from tunnels the pool holds but did not offer, best
+     * <p>Fill a short LeaseSet from tunnels the pool holds but did not offer, best
      * evidence first.
      * <p>Tier one is the tunnels that have provably carried real inbound traffic
      * ({@link #collectTrafficProvenUntested}) - arrival through the endpoint is
@@ -5482,7 +5482,7 @@ public class TunnelPool {
     }
 
     /**
-     * Take up to {@code room} tunnels from a top-up tier into the offered list,
+     * <p>Take up to {@code room} tunnels from a top-up tier into the offered list,
      * skipping any whose lease is already represented.
      *
      * @param rv the offered list, extended in place
@@ -5506,7 +5506,7 @@ public class TunnelPool {
     }
 
     /**
-     * UNTESTED tunnels that could carry a lease - fully built, not failed, and
+     * <p>UNTESTED tunnels that could carry a lease - fully built, not failed, and
      * not expiring inside the propagation deadline, but with no traffic proof and
      * no test result yet. The last tier of {@link #topUpLeaseTunnels}, used only
      * while the set is short of its target. Inbound-only:
@@ -5530,7 +5530,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure decision: is this tunnel fit to be advertised purely because the
+     * <p>Pure decision: is this tunnel fit to be advertised purely because the
      * LeaseSet needs leases?
      * <p>Not failed and still UNTESTED - a FAILING or TOO_SLOW status is a
      * negative result and stays withheld - and expiring late enough for the
@@ -5552,7 +5552,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the tunnel replaces the current zero-hop candidate: it expires
+     * <p>Whether the tunnel replaces the current zero-hop candidate: it expires
      * later.  More than one zero-hop tunnel in a lease is pointless and
      * increases the leaseset size needlessly.
      *
@@ -5565,7 +5565,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the tunnel has the required inbound gateway and tunnel ID.
+     * <p>Whether the tunnel has the required inbound gateway and tunnel ID.
      *
      * @param tunnel the tunnel to check
      * @return true if both are present; false logs a broken-tunnel error and
@@ -5580,7 +5580,7 @@ public class TunnelPool {
     }
 
     /**
-     * The identity a lease for this tunnel is keyed on: its receive tunnel id.
+     * <p>The identity a lease for this tunnel is keyed on: its receive tunnel id.
      * <p>Two tunnels sharing a receive tunnel id are the same lease, so this is what decides
      * whether an offered tunnel adds anything.
      *
@@ -5593,7 +5593,7 @@ public class TunnelPool {
     }
 
     /**
-     * Assemble the Lease objects for the selected tunnels: the single zero-hop
+     * <p>Assemble the Lease objects for the selected tunnels: the single zero-hop
      * lease (if any), then the quality-sorted GOOD tunnels.
      * <p>Package-visible so the assembly can be exercised directly: the guarantee that matters
      * here is that every tunnel offered yields a lease, and that is a property of this method
@@ -5621,7 +5621,7 @@ public class TunnelPool {
     }
 
     /**
-     * Emergency fallback: when the LeaseSet has no leases but one has been
+     * <p>Emergency fallback: when the LeaseSet has no leases but one has been
      * published before, add the best degraded tunnel so clients don't lose
      * the destination.
      *
@@ -5652,7 +5652,7 @@ public class TunnelPool {
     }
 
     /**
-     * How recently a tunnel must have carried real traffic for the lease in front
+     * <p>How recently a tunnel must have carried real traffic for the lease in front
      * of it to be worth protecting from rotation.
      * <p>Five minutes is the same order as the pool's own activity windows, and
      * well inside the lifetime of the lease being considered: the oldest lease is
@@ -5664,7 +5664,7 @@ public class TunnelPool {
     static final long LEASE_TRAFFIC_WINDOW_MS = 5 * 60 * 1000L;
 
     /**
-     * Consecutive rotations this pool may withhold because the oldest lease is
+     * <p>Consecutive rotations this pool may withhold because the oldest lease is
      * carrying traffic, before propagation wins.
      * <p>The bound is what keeps a busy router from never re-flooding its
      * LeaseSet: after this many passes the rotation happens whatever it costs.
@@ -5674,7 +5674,7 @@ public class TunnelPool {
     static final int ROTATION_WITHHOLD_MAX = 3;
 
     /**
-     * Rotations withheld in a row for want of an idle lease, reset by the
+     * <p>Rotations withheld in a row for want of an idle lease, reset by the
      * rotation that eventually goes ahead.
      *
      * @since 0.9.72+
@@ -5682,7 +5682,7 @@ public class TunnelPool {
     private int _rotationWithholds;
 
     /**
-     * Whether to hold this rotation back because the lease it would drop sits
+     * <p>Whether to hold this rotation back because the lease it would drop sits
      * under a live connection.
      * <p>Rotation picks the oldest lease for a reason: the floodfill keys the
      * LeaseSet on its earliest end time, so dropping any other lease leaves that
@@ -5709,7 +5709,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether dropping a lease is what makes this pool's LeaseSet new to the
+     * <p>Whether dropping a lease is what makes this pool's LeaseSet new to the
      * floodfills. Only the legacy format is compared by earliest lease end, the
      * date a rotation moves:
      * {@link net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade#isNewer}
@@ -5731,7 +5731,7 @@ public class TunnelPool {
     }
 
     /**
-     * Rotate out the shortest-dated lease when the assembled copy would lead with
+     * <p>Rotate out the shortest-dated lease when the assembled copy would lead with
      * the same earliest lease end as the previous publication, so floodfill peers
      * see a newer entry and propagate the LeaseSet onward.  Without this, a stable
      * tunnel set produces the same earliest end time every build and the floodfill
@@ -5807,7 +5807,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the oldest lease should be rotated out: its end time is the same
+     * <p>Whether the oldest lease should be rotated out: its end time is the same
      * one the previous publication led with (a stable tunnel set produces the
      * same earliest end time every build, which would otherwise never re-flood
      * the LeaseSet).
@@ -5835,7 +5835,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the oldest lease of this pool's assembled set should be rotated out.
+     * <p>Whether the oldest lease of this pool's assembled set should be rotated out.
      *
      * @param earliest end time of the oldest lease in the assembled set, in ms
      * @return true to swap the oldest lease out
@@ -5845,7 +5845,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record the tunnel matching the rotated lease as rotated out so the
+     * <p>Record the tunnel matching the rotated lease as rotated out so the
      * build path can exclude it from the next LeaseSet.
      *
      * @param rotated the lease that was dropped from the set
@@ -5868,7 +5868,7 @@ public class TunnelPool {
     }
 
     /**
-     * How many leases of an already-published LeaseSet name a tunnel this pool
+     * <p>How many leases of an already-published LeaseSet name a tunnel this pool
      * no longer holds.
      * <p>A published set is a snapshot of the pool at mint time.  When the pool
      * replaces a tunnel the stored copy keeps advertising the tunnel it was
@@ -5901,7 +5901,7 @@ public class TunnelPool {
     }
 
     /**
-     * How many leases of an already-published LeaseSet cannot deliver an inbound
+     * <p>How many leases of an already-published LeaseSet cannot deliver an inbound
      * connect right now, whether the tunnel they name is gone from this pool or
      * still held with no transport session to its local hop.
      * <p>The two cases need separate tests and are counted together because the
@@ -5927,7 +5927,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the pool holds a tunnel matching one published lease.
+     * <p>Whether the pool holds a tunnel matching one published lease.
      * <p>The identity is the (gateway, receive tunnel id) pair — the same key
      * {@link #markRotatedOut} uses to find the tunnel behind a rotated lease.
      * A lease's gateway alone is not enough: the same peer can gateway two
@@ -5943,7 +5943,7 @@ public class TunnelPool {
     }
 
     /**
-     * The pool's tunnel behind one lease, matched by the same
+     * <p>The pool's tunnel behind one lease, matched by the same
      * (gateway, receive tunnel id) pair as {@link #holdsTunnelFor}.
      *
      * @param tunnels the pool's current tunnels
@@ -5963,13 +5963,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record completeness state, build the LeaseSet object from the leases,
-     * and refresh the publication bookkeeping fields.
-     *
-     * @return the built LeaseSet, or null if there are no leases
-     */
-    /**
-     * Whether a published LeaseSet is too small to count as a working set.
+     * <p>Whether a published LeaseSet is too small to count as a working set.
      * <p>Half the target is the same line as the pool's pre-emergency threshold
      * ({@link #PRE_EMERGENCY_FRACTION}), so the two signals agree on which tier
      * matters instead of one covering everything and the other covering half of it.
@@ -5984,7 +5978,7 @@ public class TunnelPool {
     }
 
     /**
-     * The smallest LeaseSet treated as usable for a given target.
+     * <p>The smallest LeaseSet treated as usable for a given target.
      *
      * @param wanted the target the pool was trying to reach
      * @return the half-target floor, rounded up
@@ -5995,7 +5989,7 @@ public class TunnelPool {
     }
 
     /**
-     * How many leases the advertised-lifetime trim must leave in the published set.
+     * <p>How many leases the advertised-lifetime trim must leave in the published set.
      * <p>Not {@link #usableLeaseMinimum(int)}. That floor answers "is this set still
      * worth looking up"; this one answers "how much redundancy may the trim cost",
      * and the two came apart in the field. Measured over 30 minutes on a live
@@ -6021,7 +6015,7 @@ public class TunnelPool {
     }
 
     /**
-     * The lead-time half of {@link #publishedSetNeedsRebuild(boolean, int)}:
+     * <p>The lead-time half of {@link #publishedSetNeedsRebuild(boolean, int)}:
      * whether a published set's advertised lifetime is shorter than the window in
      * which the pool starts replacing the tunnel the shortest lease came from.
      * <p>This half alone is not a defect, and on its own it was not one. A healthy
@@ -6047,7 +6041,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a published LeaseSet is short in the way that cannot heal itself: the
+     * <p>Whether a published LeaseSet is short in the way that cannot heal itself: the
      * advertised life is inside the pool's replacement lead time <b>and</b> the pool
      * has no build in progress to replace the tunnel behind that lease.
      * <p>The lead time alone cannot tell those two states apart, and they are not the
@@ -6073,7 +6067,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a lease whose local hop session is gone may be left out of the
+     * <p>Whether a lease whose local hop session is gone may be left out of the
      * LeaseSet, given how many live leases the set already carries.
      * <p>A peer chooses one lease from the set at random, so every dead lease
      * added to a set that already has a live one is a connect flipped against
@@ -6100,7 +6094,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a LeaseSet can pay for a propagation rotation, which drops one
+     * <p>Whether a LeaseSet can pay for a propagation rotation, which drops one
      * lease from the set and then removes that tunnel from the pool.
      * <p>The bar is the same usable minimum the shortfall warning uses
      * ({@link #usableLeaseMinimum(int)}), applied to the set as it would be
@@ -6119,7 +6113,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether this pool may report a materially short LeaseSet again.
+     * <p>Whether this pool may report a materially short LeaseSet again.
      *
      * @param now current wall clock
      * @return true if the reporting interval has elapsed, and records the time
@@ -6133,7 +6127,7 @@ public class TunnelPool {
     }
 
     /**
-     * Why the pool came out short, as inline segments: what it was
+     * <p>Why the pool came out short, as inline segments: what it was
      * choosing from, and what it turned away for each reason.
      * <p>"Have 3 of 8" cannot be acted on by itself. It is the same string
      * whether the pool holds three tunnels or eight tunnels it cannot
@@ -6169,7 +6163,7 @@ public class TunnelPool {
     }
 
     /**
-     * Builds the lease set from the chosen leases.
+     * <p>Builds the lease set from the chosen leases.
      * The returned LeaseSet is incomplete by contract: leases only, no
      * destination or signature, so callers must not ask it for its wire size.
      *
@@ -6228,7 +6222,7 @@ public class TunnelPool {
     }
 
     /**
-     * Process removal statistics for removed tunnels.
+     * <p>Process removal statistics for removed tunnels.
      * Profiling lifetime must match the tunnel lifetime used at build time
      * (getTunnelLifetime), or peers of tuned pools get skewed profile data.
      *
@@ -6247,7 +6241,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove tunnel and blame all peers (not necessarily equally).
+     * <p>Remove tunnel and blame all peers (not necessarily equally).
      * This may be called multiple times from {@link TestJob}.
      * Enhanced with intelligent failure analysis and recovery.
      * @param cfg the tunnel that failed
@@ -6262,7 +6256,7 @@ public class TunnelPool {
     }
 
     /**
-     * Mark a tunnel failed without blaming any peer.
+     * <p>Mark a tunnel failed without blaming any peer.
      * <p>
      * Called from {@code PooledTunnelCreatorConfig.tunnelFailedFirstHop()}
      * when a data-phase first-hop send-failure streak reaches the fatal
@@ -6282,7 +6276,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove the tunnel and blame only one peer.
+     * <p>Remove the tunnel and blame only one peer.
      * This may be called multiple times.
      * Data-phase first-hop send failures also feed the selection cooldown
      * and the tier-demotion strike tracker so a persistently failing first
@@ -6302,7 +6296,7 @@ public class TunnelPool {
     }
 
     /**
-     * Apply the whole failure penalty to one peer: profile failure, the
+     * <p>Apply the whole failure penalty to one peer: profile failure, the
      * selection cooldown, tier demotion, and a priority retest so a
      * persistently failing hop is not re-selected on the next generation.
      *
@@ -6323,7 +6317,7 @@ public class TunnelPool {
     }
 
     /**
-     * Report a data-phase dispatch failure for a tunnel in this pool.
+     * <p>Report a data-phase dispatch failure for a tunnel in this pool.
      * Called from the I2CP dispatch path (OutboundClientMessageOneShotJob)
      * for hard outbound-dispatch failures (status 7, 8, 9, 13) and soft
      * send timeouts (status 3).  Hard failures share the cumulative counter
@@ -6344,7 +6338,7 @@ public class TunnelPool {
     }
 
     /**
-     * Report a data-phase dispatch failure, naming the destination the message
+     * <p>Report a data-phase dispatch failure, naming the destination the message
      * was addressed to so a soft timeout can be attributed.
      *
      * @param cfg the tunnel that carried the failed message
@@ -6463,7 +6457,7 @@ public class TunnelPool {
     }
 
     /**
-     * Name the remote hops of a failed tunnel so a data-phase failure is
+     * <p>Name the remote hops of a failed tunnel so a data-phase failure is
      * attributable.
      * <p>{@code TunnelInfo#toString()} identifies the tunnel only by nickname,
      * which for a client tunnel is the destination nickname — so every soft
@@ -6496,7 +6490,7 @@ public class TunnelPool {
     }
 
     /**
-     * The first hop of a tunnel that is not us, for the attribution's second
+     * <p>The first hop of a tunnel that is not us, for the attribution's second
      * dimension.
      * <p>Once a destination is excused as the common factor, its further
      * timeouts cost the pool nothing, and nothing asks whether they all rode the
@@ -6523,7 +6517,7 @@ public class TunnelPool {
     }
 
     /**
-     * Identify a tunnel by its owning destination's base32 prefix, for the
+     * <p>Identify a tunnel by its owning destination's base32 prefix, for the
      * messages that have no pool prefix to carry the identity. Where a message
      * starts with {@link #toString()} the pool prefix is the destination, and
      * the subject after the arrow names the tunnel - the label there would
@@ -6538,7 +6532,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a data-phase failure signal is strong enough to run the
+     * <p>Whether a data-phase failure signal is strong enough to run the
      * ensure body immediately instead of through the throttle gate.
      * Pure decision helper: hard failures and bar-crossing always change
      * pool composition — the tunnel is marked and a replacement starts
@@ -6563,7 +6557,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the status is a soft best-effort send timeout (3).
+     * <p>Whether the status is a soft best-effort send timeout (3).
      * Mirrors OutboundClientMessageOneShotJob.isSoftSendFailure so the
      * pool can pick the higher removal bar without importing the job class.
      *
@@ -6576,7 +6570,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether cumulative data-phase and TestJob failures exceed the
+     * <p>Whether cumulative data-phase and TestJob failures exceed the
      * removal threshold.  Hard failures remove when the count is strictly
      * greater than {@link TunnelCreatorConfig#MAX_CONSECUTIVE_TEST_FAILURES};
      * soft send timeouts remove only above {@link #SOFT_REMOVAL_THRESHOLD}.
@@ -6590,7 +6584,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the given failure class exceeds its marking bar.
+     * <p>Whether the given failure class exceeds its marking bar.
      *
      * @param failures hard (test+data) or soft failure count
      * @param soft true when the reporting status was a soft send timeout
@@ -6603,7 +6597,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the given failure class exceeds its marking bar, with the soft bar
+     * <p>Whether the given failure class exceeds its marking bar, with the soft bar
      * raised while the network is not replacing what this pool condemns.
      *
      * @param failures hard (test+data) or soft failure count
@@ -6622,7 +6616,7 @@ public class TunnelPool {
     }
 
     /**
-     * The soft marking bar in force: the normal one, or the doubled one while
+     * <p>The soft marking bar in force: the normal one, or the doubled one while
      * builds are failing. Kept as a function of the stress flag so the two bars
      * cannot drift apart and the pre-emptive build window
      * ({@link #SOFT_DEGRADED_FOR_ENSURE} to the removal bar) stays visible.
@@ -6636,7 +6630,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure decision: does a soft-failure streak condemn the tunnel, given how
+     * <p>Pure decision: does a soft-failure streak condemn the tunnel, given how
      * much traffic that same tunnel carried?
      * <p>The count bar is a share with the denominator left out. A status-3
      * timeout says the destination never ACKed, so a pool whose clients send to
@@ -6678,7 +6672,7 @@ public class TunnelPool {
     }
 
     /**
-     * The traffic the rate gate weighed, as a continuation bullet for the row
+     * <p>The traffic the rate gate weighed, as a continuation bullet for the row
      * that condemns a tunnel on soft failures.
      * <p>The row otherwise reports a count and nothing else, and a count cannot
      * be read: 15 timeouts on a tunnel that carried 20 sends and 15 timeouts on
@@ -6709,7 +6703,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether recent tunnel builds fail often enough that condemning a tunnel
+     * <p>Whether recent tunnel builds fail often enough that condemning a tunnel
      * makes the pool shorter rather than healthier.
      * <p>An unknown ratio (no builds settled in the window) is not stress: a
      * router that has not built anything yet has no evidence to act on, and
@@ -6726,7 +6720,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a soft failure count crosses the soft marking bar. Exposed so a
+     * <p>Whether a soft failure count crosses the soft marking bar. Exposed so a
      * test can assert that a saturated soft streak still condemns, without
      * duplicating the threshold.
      *
@@ -6739,7 +6733,7 @@ public class TunnelPool {
     }
 
     /**
-     * The soft failure count that marks a tunnel for retention. Exposed so a
+     * <p>The soft failure count that marks a tunnel for retention. Exposed so a
      * test can assert that the soft streak ceiling sits above the bar it exists
      * to cross.
      *
@@ -6751,7 +6745,7 @@ public class TunnelPool {
     }
 
     /**
-     * Does this pool publish a LeaseSet to the network?
+     * <p>Does this pool publish a LeaseSet to the network?
      * Structural: inbound + non-exploratory. Additionally, for
      * I2CP pools, the session's {@code i2cp.dontPublishLeaseSet} option
      * can suppress publication.
@@ -6768,7 +6762,7 @@ public class TunnelPool {
     }
 
     /**
-     * Marks a tunnel as failed and schedules its replacement.
+     * <p>Marks a tunnel as failed and schedules its replacement.
      *
      * @param cfg the failed tunnel
      */
@@ -6777,7 +6771,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a failure report is a repeat of a condemnation already made.
+     * <p>Whether a failure report is a repeat of a condemnation already made.
      * <p>A condemned tunnel is retained until it expires and is replaced
      * immediately, so it keeps receiving work and keeps reporting failures for
      * its whole remaining lifetime. Re-processing those reports only re-logs,
@@ -6807,7 +6801,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether an over-bar send-failure report is new evidence: it condemns the
+     * <p>Whether an over-bar send-failure report is new evidence: it condemns the
      * tunnel, warns once, and charges its hops. A tunnel that is already
      * condemned has been marked, excluded from selection, had a replacement
      * requested and had its hops blamed, so every later failure on its way out
@@ -6829,7 +6823,7 @@ public class TunnelPool {
     }
 
     /**
-     * Mark a failing tunnel for retention using the count that triggered the
+     * <p>Mark a failing tunnel for retention using the count that triggered the
      * decision.  Soft removals pass the soft counter while
      * getConsecutiveFailures() may still be 0. Fail() would no-op on the
      * hard counter alone.
@@ -6886,7 +6880,7 @@ public class TunnelPool {
     }
 
     /**
-     * Force a tunnel to fail immediately and trigger a replacement build.
+     * <p>Force a tunnel to fail immediately and trigger a replacement build.
      * Used when rotation is saturated and the pool has no viable
      * alternative tunnels. This bypasses the incremental failure counter
      * and marks the tunnel conclusively dead, so the pool builds a
@@ -6904,7 +6898,7 @@ public class TunnelPool {
     }
 
     /**
-     * Defer LeaseSet republish so rapid consecutive failures in server pools
+     * <p>Defer LeaseSet republish so rapid consecutive failures in server pools
      * are batched into a single LeaseSet update. Uses a boolean gate so that
      * multiple failures within the 10s debounce window only trigger one
      * republish.
@@ -6918,13 +6912,13 @@ public class TunnelPool {
         _context.simpleTimer2().addEvent(new LeaseSetRepublishEvent(), 10000);
     }
 
-    /** Republishes the lease set after a delay. */
+    /** <p>Republishes the lease set after a delay. */
     private class LeaseSetRepublishEvent extends SimpleTimer2.TimedEvent {
-        /** Republishes the tunnel's lease set in time. */
+        /** <p>Republishes the tunnel's lease set in time. */
         private LeaseSetRepublishEvent() {}
 
         /**
-         * Republish the LeaseSet and prune non-good tunnels.
+         * <p>Republish the LeaseSet and prune non-good tunnels.
          */
         public void timeReached() {
             _leaseSetRepublishPending = false;
@@ -6934,7 +6928,7 @@ public class TunnelPool {
     }
 
     /**
-     * Blame all peers in tunnel, with a probability
+     * <p>Blame all peers in tunnel, with a probability
      * inversely related to tunnel length
      * Enhanced with intelligent blame distribution and recovery consideration.
      * Also schedules priority peer tests so failed peers are quickly
@@ -6965,7 +6959,7 @@ public class TunnelPool {
     }
 
     /**
-     * Compute the blame percentage for a peer in a failed tunnel.
+     * <p>Compute the blame percentage for a peer in a failed tunnel.
      * Inbound peers in longer tunnels get doubled blame at the entry
      * peer and halved elsewhere; heavy failure streaks reduce the
      * blame by 25% with a 15% floor.
@@ -6996,7 +6990,7 @@ public class TunnelPool {
     }
 
     /**
-     * Log the blame assignment for a peer, gated on startup being
+     * <p>Log the blame assignment for a peer, gated on startup being
      * complete, warn logging being enabled and an active failure streak.
      *
      * @param peer the peer being blamed, may be null for a short tunnel
@@ -7019,7 +7013,7 @@ public class TunnelPool {
     }
 
     /**
-     * Collect a peer for priority testing, capped at 3 distinct peers.
+     * <p>Collect a peer for priority testing, capped at 3 distinct peers.
      * The sooner bad peers are retested, the sooner they drop from
      * fast/high capacity tiers.
      * @param peersToTest the running list, or null before the first collect
@@ -7039,7 +7033,7 @@ public class TunnelPool {
     }
 
     /**
-     * Schedule the collected peers for priority testing if the peer
+     * <p>Schedule the collected peers for priority testing if the peer
      * test job is available.
      *
      * @param peersToTest the peers to schedule, skipped when null or empty
@@ -7056,7 +7050,7 @@ public class TunnelPool {
         }
     }
 
-    /** Recomputes the pool's bandwidth and lifetime rates. */
+    /** <p>Recomputes the pool's bandwidth and lifetime rates. */
     private void updateRate() {
         long now = _context.clock().now();
         long et = now - _lastRateUpdate;
@@ -7068,13 +7062,13 @@ public class TunnelPool {
         }
     }
 
-            /** No-op for outbound and exploratory pools. */
+            /** <p>No-op for outbound and exploratory pools. */
     void refreshLeaseSet() {
         refreshLeaseSet(false);
     }
 
     /**
-     * Proactively republish the LeaseSet when all tunnels are healthy (all &gt; 5 min expiry).
+     * <p>Proactively republish the LeaseSet when all tunnels are healthy (all &gt; 5 min expiry).
      * This ensures the LeaseSet always has fresh lifetime and prevents orphaned LeaseSets
      * where the LeaseSet is technically valid but all leases have expired.
      * <p>
@@ -7139,7 +7133,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count unexpired tunnels when all of them expire beyond the given
+     * <p>Count unexpired tunnels when all of them expire beyond the given
      * threshold.
      * <p>Applies the same zombie exclusion as {@link #getHealthyTunnelCount} and
      * {@link #getUsableTunnelCount}, but deliberately records no rate stat: this
@@ -7174,7 +7168,7 @@ public class TunnelPool {
     }
 
     /**
-     * Refresh the LeaseSet, throttled to prevent flooding but not on initial creation.
+     * <p>Refresh the LeaseSet, throttled to prevent flooding but not on initial creation.
      * Public so the netdb facade can nudge local-dest refresh on accessLeaseSet.
      * @param force if true, bypass throttle (for critical refresh when below minimum or near expiry)
      */
@@ -7211,7 +7205,7 @@ public class TunnelPool {
     }
 
     /**
-     * Resolve whether this refresh must bypass the throttle, or defer it.
+     * <p>Resolve whether this refresh must bypass the throttle, or defer it.
      * When the published LeaseSet is missing (already expired) or will
      * expire before the deferred refresh fires, throttling would leave the
      * network with a stale/expired LeaseSet for the rest of the throttle
@@ -7247,7 +7241,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build the current LeaseSet from the pool and publish it, pruning
+     * <p>Build the current LeaseSet from the pool and publish it, pruning
      * tunnels that were dropped from the LeaseSet.
      * @param now current time in ms
      * @since 0.9.71+ (extracted from refreshLeaseSet to reduce complexity)
@@ -7264,7 +7258,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the refresh throttle window is still active.
+     * <p>Whether the refresh throttle window is still active.
      *
      * @param now the current time in ms, from the router's clock
      * @return true if the last refresh is younger than the throttle window, so a
@@ -7275,7 +7269,7 @@ public class TunnelPool {
     }
 
     /**
-     * When throttled: defer the refresh if the currently published LeaseSet
+     * <p>When throttled: defer the refresh if the currently published LeaseSet
      * is healthy and outlasts the defer window, or if NetDB has no local
      * copy yet because the last publish is still in flight. Otherwise the
      * caller should force the refresh now.
@@ -7309,7 +7303,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure defer decision when NetDB has no local LeaseSet: true when a
+     * <p>Pure defer decision when NetDB has no local LeaseSet: true when a
      * publish is still within the throttle window (async store pending),
      * so forcing would only re-request the same data.
      *
@@ -7324,7 +7318,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure skip decision for publishLeaseSetIfNeeded: NetDB still null but
+     * <p>Pure skip decision for publishLeaseSetIfNeeded: NetDB still null but
      * we published within the throttle window — treat as in-flight rather
      * than missing, so tunnel-add does not re-request every build.
      *
@@ -7342,7 +7336,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure earliest-keyed defer decision: the published LeaseSet still has
+     * <p>Pure earliest-keyed defer decision: the published LeaseSet still has
      * full capacity (every remaining lease outlasts the throttle window),
      * so this refresh may be deferred without losing reachability.
      *
@@ -7357,7 +7351,7 @@ public class TunnelPool {
     }
 
     /**
-     * Schedule a deferred LeaseSet refresh to fire after the throttle window expires.
+     * <p>Schedule a deferred LeaseSet refresh to fire after the throttle window expires.
      * Prevents dropping refresh requests during rapid tunnel changes.
      */
     private void scheduleDeferredRefresh() {
@@ -7375,13 +7369,10 @@ public class TunnelPool {
     }
 
     /**
-     * Event to perform deferred LeaseSet refresh after throttle window expires.
+     * <p>Event to perform deferred LeaseSet refresh after throttle window expires.
      */
     private class DeferredRefreshEvent extends SimpleTimer2.TimedEvent {
-        /**
-         * Perform the deferred LeaseSet refresh.
-         */
-        /** Rechecks tunnels whose refresh was deferred. */
+        /** <p>Rechecks tunnels whose LeaseSet refresh was deferred. */
         private DeferredRefreshEvent() {}
         public void timeReached() {
             _pendingRefreshScheduled.set(false);
@@ -7390,7 +7381,7 @@ public class TunnelPool {
     }
 
     /**
-     * Check if the LeaseSet is expiring soon (within 1 minute).
+     * <p>Check if the LeaseSet is expiring soon (within 1 minute).
      * @param now milliseconds since the epoch, from
      * {@link net.i2p.util.Clock#now}
      * @return true if refresh should be forced
@@ -7408,7 +7399,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build and return current LeaseSet from our tunnels.
+     * <p>Build and return current LeaseSet from our tunnels.
      * Used by {@link TunnelPoolManager} to validate NetDB has current data and by
      * RepublishLeaseSetJob to re-mint local-only (unpublished) LeaseSets.
      * @return current LeaseSet or null
@@ -7419,7 +7410,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build and return the current LeaseSet from our tunnels, advertising
+     * <p>Build and return the current LeaseSet from our tunnels, advertising
      * tunnels that clear the given eligibility floor.
      * <p>The single-argument form exists for the mint that runs when the published
      * copy is about to lapse and the pool holds nothing clearing
@@ -7440,7 +7431,7 @@ public class TunnelPool {
     }
 
     /**
-     * Called by TestJob when a server pool tunnel fails a test but is retained.
+     * <p>Called by TestJob when a server pool tunnel fails a test but is retained.
      * Schedules a deferred republish to batch any additional failures within
      * the 10s debounce window rather than publishing an emergency LeaseSet
      * on every single failure.
@@ -7455,7 +7446,7 @@ public class TunnelPool {
     }
 
     /**
-     * Request lease set from client for the primary and all aliases.
+     * <p>Request lease set from client for the primary and all aliases.
      *
      * @param ls non-null
      * @since 0.9.49
@@ -7479,7 +7470,7 @@ public class TunnelPool {
     }
 
     /**
-     * Request LeaseSet with optional force bypass of throttle.
+     * <p>Request LeaseSet with optional force bypass of throttle.
      * @param ls non-null
      * @param force if true, bypass throttle
      */
@@ -7491,7 +7482,7 @@ public class TunnelPool {
     }
 
     /**
-     * This will build a fallback (zero-hop) tunnel ONLY if
+     * <p>This will build a fallback (zero-hop) tunnel ONLY if
      * this pool is exploratory, or the settings allow it.
      * Matches upstream: client pools with zero-hop disabled must
      * never fall back to 0-hop, since such a tunnel would be
@@ -7530,7 +7521,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build bootstrap tunnels for exploratory pools during cold start.
+     * <p>Build bootstrap tunnels for exploratory pools during cold start.
      * Unlike buildFallback(), this builds 2-hop tunnels (not zero-hop) to
      * provide usable reply paths for client tunnel builds.
      * Called by BootstrapPool during startup until the pool has sufficient tunnels.
@@ -7561,24 +7552,24 @@ public class TunnelPool {
     }
 
     /**
-     * Always build a LeaseSet with Leases in sorted order,
+     * <p>Always build a LeaseSet with Leases in sorted order,
      * so that {@link net.i2p.data.LeaseSet#equals} and lease-by-lease equals() always work.
      * The sort method is arbitrary, as far as the equals() tests are concerned,
      * but we use latest expiration first, since we need to sort them by that anyway.
      *
      */
     static class LeaseComparator implements Comparator<Lease>, Serializable {
-        /** Fixed serial version for the outer class. */
+        /** <p>Fixed serial version for the outer class. */
         private static final long serialVersionUID = 1L;
 
         /**
-         * A stateless comparator: it reads nothing but the two leases, so a bare instance
+         * <p>A stateless comparator: it reads nothing but the two leases, so a bare instance
          * behaves exactly like any other.
          */
         LeaseComparator() {}
 
         /**
-         * Order leases by end time, breaking ties on tunnel identity.
+         * <p>Order leases by end time, breaking ties on tunnel identity.
          * <p>Ordering by end time is the point of this comparator: a tunnel set that has not
          * changed has to serialise to the same LeaseSet, or the router republishes identical
          * leases and the floodfill does needless work.
@@ -7612,7 +7603,7 @@ public class TunnelPool {
         }
 
         /**
-         * Lexicographic byte comparison, so two distinct gateways always order.
+         * <p>Lexicographic byte comparison, so two distinct gateways always order.
          *
          * @param a first value, may be null
          * @param b second value, may be null
@@ -7632,19 +7623,19 @@ public class TunnelPool {
     }
 
     /**
-     * Find the tunnel with the far-end that is XOR-closest to a given hash.
+     * <p>Find the tunnel with the far-end that is XOR-closest to a given hash.
      * @since 0.8.10
      */
     private static class TunnelInfoComparator implements Comparator<TunnelInfo>, Serializable {
-        /** Fixed serial version for the inner class. */
+        /** <p>Fixed serial version for the inner class. */
         private static final long serialVersionUID = 1L;
-        /** Destination prefix used to match peers. */
+        /** <p>Destination prefix used to match peers. */
         private final byte[] _base;
-        /** Whether zero-hop tunnels are avoided. */
+        /** <p>Whether zero-hop tunnels are avoided. */
         private final boolean _avoidZero;
 
         /**
-         * The sort key and zero-hop handling for this comparator.
+         * <p>The sort key and zero-hop handling for this comparator.
          *
          * @param target key to compare distances with
          * @param avoidZeroHop if true, zero-hop tunnels will be put last
@@ -7655,7 +7646,7 @@ public class TunnelPool {
         }
 
         /**
-         * Compare tunnels by XOR distance to the target.
+         * <p>Compare tunnels by XOR distance to the target.
          */
         public int compare(TunnelInfo lhs, TunnelInfo rhs) {
             if (_avoidZero) {
@@ -7680,7 +7671,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build a leaseSet with the required tunnels that aren't about to expire.
+     * <p>Build a leaseSet with the required tunnels that aren't about to expire.
      * Caller must hold _tunnelsLock.
      * The returned LeaseSet will be incomplete; it will not have the destination
      * set and will not be signed. Only the leases will be included.
@@ -7692,7 +7683,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build a LeaseSet from the pool's tunnels at a chosen eligibility floor.
+     * <p>Build a LeaseSet from the pool's tunnels at a chosen eligibility floor.
      * <p>The cache is only consulted by the normal-floor call. A cached copy was
      * assembled under the normal floor, so it is exactly the copy an emergency
      * caller is asking to replace — returning it would make the lower floor
@@ -7723,7 +7714,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the cached LeaseSet can be reused.
+     * <p>Whether the cached LeaseSet can be reused.
      * Tunnels have an 11-minute lifetime; a cached LS within 5 min is
      * still valid and prevents unnecessary churn in published leases.
      * Emergency callers (removeTunnelSynchronous) use buildNewLeaseSetFromTunnels
@@ -7759,7 +7750,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove a rotated-out tunnel from the pool.
+     * <p>Remove a rotated-out tunnel from the pool.
      * Do NOT removeFromExpiration() here: the ExpireJob Phase 2
      * (dispatcher cleanup) still needs to fire naturally to avoid
      * orphaning the tunnel in the dispatcher routing table.
@@ -7784,7 +7775,7 @@ public class TunnelPool {
     }
 
     /**
-     * Average test latency for a tunnel.
+     * <p>Average test latency for a tunnel.
      *
      * @param t the tunnel to query
      * @return average test latency in ms for the tunnel, or -1 if unknown
@@ -7797,7 +7788,7 @@ public class TunnelPool {
     }
 
     /**
-     * Most consecutive send failures a tunnel may carry and still be reserved
+     * <p>Most consecutive send failures a tunnel may carry and still be reserved
      * by the prune pass.  Past this it is a zombie: it has been failing sends
      * for several minutes and no retest will bring it back in the time it has
      * left.
@@ -7805,7 +7796,7 @@ public class TunnelPool {
     private static final int MAX_RESERVE_FAILURES = 5;
 
     /**
-     * Retire the non-GOOD tunnels the pool cannot use, keeping a reserve when
+     * <p>Retire the non-GOOD tunnels the pool cannot use, keeping a reserve when
      * the pool is short — see {@link #computeNonGoodReserve}.  Dead tunnels
      * must leave: they inflate {@link #size()}, and the addTunnel cap and the
      * at-cap replacement in {@link #findReplacee()} then refuse the fresh
@@ -7842,7 +7833,7 @@ public class TunnelPool {
     }
 
     /**
-     * Prune the non-GOOD tunnels down to the reserve named by
+     * <p>Prune the non-GOOD tunnels down to the reserve named by
      * {@link #computeNonGoodReserve}, keeping the best of them, then refresh
      * the published LeaseSet.
      *
@@ -7885,7 +7876,7 @@ public class TunnelPool {
     }
 
     /**
-     * True for tunnels that should be pruned: FAILED/TOO_SLOW/OVER_BUDGET,
+     * <p>True for tunnels that should be pruned: FAILED/TOO_SLOW/OVER_BUDGET,
      * unknown-status, or already marked failed.  Server pools keep GOOD and
      * FAILING — GOOD are in the published LeaseSet, FAILING were recently GOOD
      * and the old propagated LeaseSet still references them.
@@ -7912,7 +7903,7 @@ public class TunnelPool {
     }
 
     /**
-     * True for a non-GOOD tunnel a retest can put back in service: it failed
+     * <p>True for a non-GOOD tunnel a retest can put back in service: it failed
      * one or two test rounds — {@link TunnelTestStatus#FAILING}, which
      * {@link TunnelCreatorConfig#setTestFailed()} documents as still a valid
      * tunnel — but it is not dead, not retired by the early-expiry gate
@@ -7930,7 +7921,7 @@ public class TunnelPool {
     }
 
     /**
-     * Non-GOOD tunnels to keep among the pruned candidates.  A publishing pool
+     * <p>Non-GOOD tunnels to keep among the pruned candidates.  A publishing pool
      * keeps up to (target - good) low-failure tunnels so the LeaseSet never
      * goes empty.  A client pool keeps the same deficit, but only from tunnels
      * a retest can restore — see {@link #isRetestRecoverable} — because a
@@ -7978,7 +7969,7 @@ public class TunnelPool {
     }
 
     /**
-     * Why the prune pass reserves non-GOOD tunnels, as it reads in the log
+     * <p>Why the prune pass reserves non-GOOD tunnels, as it reads in the log
      * rows: a publishing pool keeps them so the published LeaseSet still has
      * leases to point at; a client pool keeps them so a retest can restore a
      * tunnel that is still carrying traffic.
@@ -7990,7 +7981,7 @@ public class TunnelPool {
     }
 
     /**
-     * Keep the best tunnels in the reserve and drop the worst {@code toPrune}:
+     * <p>Keep the best tunnels in the reserve and drop the worst {@code toPrune}:
      * ordered by {@link #pruneRank}, so what the pool most wants to keep
      * (FAILING before TOO_SLOW before FAILED) sits at the end of the list, and
      * within one rank by fewest consecutive failures.  Ordering by consecutive
@@ -8014,7 +8005,7 @@ public class TunnelPool {
 
 
     /**
-     * After publishing a LeaseSet, prune GOOD tunnels that weren't included
+     * <p>After publishing a LeaseSet, prune GOOD tunnels that weren't included
      * in the published LeaseSet.  These tunnels will just expire unused —
      * they consume slots and their IP-based LeaseSet presence can't be used
      * because the LeaseSet referencing them has already been published.
@@ -8059,7 +8050,7 @@ public class TunnelPool {
     }
 
     /**
-     * Gateway hashes already used by the published lease set.
+     * <p>Gateway hashes already used by the published lease set.
      *
      * @param publishedLS the LeaseSet that was just published
      * @return the gateway hashes published in the LeaseSet, or null when it has no leases
@@ -8075,7 +8066,7 @@ public class TunnelPool {
     }
 
     /**
-     * Scan for GOOD tunnels not included in the published LeaseSet.  These
+     * <p>Scan for GOOD tunnels not included in the published LeaseSet.  These
      * will just expire unused — they consume slots and their LeaseSet
      * presence can't be used because the referencing LeaseSet is already
      * published.  Freshly built tunnels stay as reserve whatever their
@@ -8109,7 +8100,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the tunnel should be pruned: near expiry or slower than the
+     * <p>Whether the tunnel should be pruned: near expiry or slower than the
      * latency threshold, not fresh, not UNTESTED, not carrying traffic, and not
      * published in the current LeaseSet.
      *
@@ -8147,7 +8138,7 @@ public class TunnelPool {
     }
 
     /**
-     * Collapse guard: skip the prune when it would drop the pool below its
+     * <p>Collapse guard: skip the prune when it would drop the pool below its
      * effective target (base + emergency boost).
      *
      * @param currentSize the pool's usable tunnel count before the prune
@@ -8171,7 +8162,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove tunnels from the pool in one batch under the lock, then update
+     * <p>Remove tunnels from the pool in one batch under the lock, then update
      * stats outside the lock.  Batch removal avoids calling removeTunnel()
      * per tunnel, which would trigger ensureSufficientTunnels() for each
      * one and create recursive build storms.  ExpireJobs are NOT canceled —
@@ -8194,7 +8185,7 @@ public class TunnelPool {
 
 
     /**
-     * Compute the end date advertised for a lease, given the tunnel's own
+     * <p>Compute the end date advertised for a lease, given the tunnel's own
      * expiration.  Pure so the lifetime/grace relationship is testable without
      * a live tunnel: the lease must end before the gateway stops routing, and
      * must never be advertised beyond the configured maximum.
@@ -8222,7 +8213,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build a Lease from a single tunnel's gateway.  The lease ends
+     * <p>Build a Lease from a single tunnel's gateway.  The lease ends
      * {@link #LEASE_SAFETY_MARGIN} before the tunnel expires so peers
      * re-fetch while the gateway still routes.
      * <p>
@@ -8266,7 +8257,7 @@ public class TunnelPool {
     }
 
     /**
-     * Find the best degraded tunnel from a given list for emergency LS fallback.
+     * <p>Find the best degraded tunnel from a given list for emergency LS fallback.
      * Picks the tunnel with the fewest consecutive failures (excluding fully
      * dead tunnels).  If tied, picks the one with the latest expiration.
      * For server pools (inbound non-exploratory), tunnels retained with
@@ -8300,7 +8291,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the tunnel may be replaced as a degraded candidate.
+     * <p>Whether the tunnel may be replaced as a degraded candidate.
      *
      * @param t the tunnel under consideration
      * @param isServerPool true for a server pool, which may still use a tunnel
@@ -8322,7 +8313,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the tunnel beats the current best: fewer consecutive
+     * <p>Whether the tunnel beats the current best: fewer consecutive
      * failures, or equal failures with a later expiration.
      *
      * @param best the current best candidate, null on the first pass
@@ -8337,46 +8328,46 @@ public class TunnelPool {
     }
 
     /**
-     * Total lifetime processed bytes for this pool.
+     * <p>Total lifetime processed bytes for this pool.
      * @return the total number of bytes processed through this pool
      * @since 0.9.53
      */
     public long getLifetimeProcessed() {return _lifetimeProcessed;}
 
     /**
-     * This only sets the peers and creation/expiration times in the configuration.
+     * <p>This only sets the peers and creation/expiration times in the configuration.
      * For the crypto, see {@link BuildRequestor} and BuildMessageGenerator.
      *
      * @return null on failure
      */
     PooledTunnelCreatorConfig configureNewTunnel() {return configureNewTunnel(false);}
 
-            /** Counts of tunnel states gathered in one sweep of the pool. */
+            /** <p>Counts of tunnel states gathered in one sweep of the pool. */
     private static final class TunnelStats {
-        /** Holds one tunnel's counters. */
+        /** <p>Holds one tunnel's counters. */
         private TunnelStats() {}
-        /** Tunnels with more than 3 minutes left. */
+        /** <p>Tunnels with more than 3 minutes left. */
         private int safeActive;       // tunnels with > 3min remaining
-        /** Tunnels with 3 minutes or less left, not yet expired. */
+        /** <p>Tunnels with 3 minutes or less left, not yet expired. */
         private int nearExpiry;       // tunnels with <= 3min remaining but not yet expired
-        /** Tunnels past expiration still sitting in the pool. */
+        /** <p>Tunnels past expiration still sitting in the pool. */
         private int expiredZombies;   // tunnels past expiration still in pool
-        /** Tunnels in the pool that have never been tested. */
+        /** <p>Tunnels in the pool that have never been tested. */
         private int untestedCount;    // tunnels awaiting first test — in pool, just unproven
-        /** Untested tunnels the test queue never reached. */
+        /** <p>Untested tunnels the test queue never reached. */
         private int staleUntestedCount;  // UNTESTED tunnels the test queue never reached
-        /** Tunnels that failed tests and are likely to be dropped. */
+        /** <p>Tunnels that failed tests and are likely to be dropped. */
         private int failingCount;     // tunnels that have failed tests — likely to die soon
-        /** Live tunnels whose soft failures reach the ensure threshold. */
+        /** <p>Live tunnels whose soft failures reach the ensure threshold. */
         private int softDegraded;     // live tunnels with soft failures >= SOFT_DEGRADED_FOR_ENSURE
-                        /** Lazily created: stale UNTESTED tunnels kept for one last-chance test. */
+                        /** <p>Lazily created: stale UNTESTED tunnels kept for one last-chance test. */
         private List<PooledTunnelCreatorConfig> lastChanceTests;
-                        /** Lazily created: stranded UNTESTED tunnels whose first test was never scheduled. */
+                        /** <p>Lazily created: stranded UNTESTED tunnels whose first test was never scheduled. */
         private List<PooledTunnelCreatorConfig> strandedTests;
     }
 
     /**
-     * Safe tunnels that are not soft-degraded.  Soft-degraded tunnels are
+     * <p>Safe tunnels that are not soft-degraded.  Soft-degraded tunnels are
      * excluded from the healthy count used for deficit throttle collapse
      * detection so a pool of test-passing but data-phase-failing tunnels
      * uses the short cooldown instead of the 30s healthy gate.
@@ -8390,7 +8381,7 @@ public class TunnelPool {
     }
 
     /**
-     * Spare tunnels held above target while the pool is having difficulty
+     * <p>Spare tunnels held above target while the pool is having difficulty
      * building.  Config-free replacement for a static backupQuantity:
      * difficulty is tracked with the existing consecutive build-timeout
      * counter (reset on any successful or answered build), so the reserve
@@ -8415,7 +8406,7 @@ public class TunnelPool {
     }
 
     /**
-     * Current difficulty spare for this pool.
+     * <p>Current difficulty spare for this pool.
      * @return spare tunnels to hold above target, 0-2
      * @since 0.9.71+
      */
@@ -8424,7 +8415,7 @@ public class TunnelPool {
     }
 
     /**
-     * Roll the build-rate window forward when it has expired.
+     * <p>Roll the build-rate window forward when it has expired.
      *
      * @param windowStart start of the current window (ms), 0 if none
      * @param now current router time (ms)
@@ -8441,7 +8432,7 @@ public class TunnelPool {
     }
 
     /**
-     * Fraction of counted build attempts that timed out.
+     * <p>Fraction of counted build attempts that timed out.
      *
      * @param attempts build attempts in the window, may be 0
      * @param timeouts timed-out attempts in the window
@@ -8462,7 +8453,7 @@ public class TunnelPool {
     }
 
     /**
-     * How far ahead of expiry to start building replacements, scaled by how
+     * <p>How far ahead of expiry to start building replacements, scaled by how
      * badly this pool's builds are failing: a pool with a high build-timeout
      * rate needs more lead time because each attempt may burn a full timeout
      * (17-30s) before the next one starts.  Missing or invalid data (NaN)
@@ -8487,7 +8478,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a server pool must start replacing tunnels a lease-floor earlier,
+     * <p>Whether a server pool must start replacing tunnels a lease-floor earlier,
      * because the LeaseSet it publishes has fallen to that floor.
      * <p>A pool at its target count is not the same thing as a pool that can
      * publish a healthy LeaseSet.  Every tunnel it holds may be older than the
@@ -8521,7 +8512,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record one build outcome in the fixed-width rate window.  Only results
+     * <p>Record one build outcome in the fixed-width rate window.  Only results
      * where a build actually went to the network count — local skips
      * (NO_TUNNELS, NO_NETDB, SKIPPED, OTHER_FAILURE) are not evidence of
      * peer timeout behavior.
@@ -8546,7 +8537,7 @@ public class TunnelPool {
     }
 
     /**
-     * This pool's build-timeout rate over the current window.
+     * <p>This pool's build-timeout rate over the current window.
      *
      * @return rate in [0.0, 1.0]; 0.0 when the window is empty or stale
      *         (no builds within {@link #BUILD_RATE_WINDOW_MS})
@@ -8564,7 +8555,7 @@ public class TunnelPool {
     }
 
     /**
-     * Effective build target: base target plus the dynamic emergency boost,
+     * <p>Effective build target: base target plus the dynamic emergency boost,
      * the Tuner's failure buffer, and a reserve.  The reserve is the larger
      * of the struggle reserve (pool below target or thin LeaseSet) and the
      * difficulty spare (sustained build timeouts) — the two signals describe
@@ -8583,17 +8574,7 @@ public class TunnelPool {
     }
 
     /**
-     * Sweep the pool under lock: evict expired zombie tunnels and count the
-     * survivors by state.  An UNTESTED tunnel expiring within the pre-build
-     * window that recently carried verified traffic is spared the prune —
-     * the data proves it works (inbound tunnels are marked GOOD outright;
-     * outbound stay UNTESTED but live).  Only truly idle UNTESTED tunnels are
-     * pruned, so they can't block emergency builds (untestedCount > 0) or
-     * cancel replacement builds (deficit -= untestedCount), which would
-     * deadlock the pool at zero usable tunnels until natural expiry.
-     */
-    /**
-     * Live tunnels whose lease is inside the pre-build window, published by the
+     * <p>Live tunnels whose lease is inside the pre-build window, published by the
      * last sweep so {@link net.i2p.router.tunnel.pool.BuildExecutor}'s dispatch
      * ordering can read it without taking the pool lock.
      * <p>Published rather than computed on demand because the executor scores
@@ -8608,7 +8589,7 @@ public class TunnelPool {
     private volatile int _nearExpiryCount;
 
     /**
-     * Tunnels in this pool whose lease falls inside the pre-build window.
+     * <p>Tunnels in this pool whose lease falls inside the pre-build window.
      *
      * @return count of near-expiry live tunnels as of the last sweep
      * @since 0.9.71+
@@ -8616,7 +8597,14 @@ public class TunnelPool {
     public int getNearExpiryCount() {return _nearExpiryCount;}
 
     /**
-     * Drops expired tunnels and counts the rest.
+     * <p>Sweep the pool under lock: drop expired tunnels and count the rest.
+     * An UNTESTED tunnel expiring within the pre-build window that recently
+     * carried verified traffic is spared the prune — the data proves it works
+     * (inbound tunnels are marked GOOD outright; outbound stay UNTESTED but
+     * live). Only truly idle UNTESTED tunnels are pruned, so they cannot block
+     * emergency builds (untestedCount &gt; 0) or cancel replacement builds
+     * (deficit -= untestedCount), which would deadlock the pool at zero usable
+     * tunnels until natural expiry.
      *
      * @param now the current time
      * @param preBuildThreshold cutoff for the pre-build decision
@@ -8681,7 +8669,7 @@ public class TunnelPool {
     }
 
     /**
-     * Collect a tunnel for the stranded re-offer, bounded by
+     * <p>Collect a tunnel for the stranded re-offer, bounded by
      * {@link TestJob#MAX_STRANDED_OFFERS_PER_SWEEP} per sweep.
      *
      * @param stats counters from the running sweep
@@ -8699,7 +8687,7 @@ public class TunnelPool {
     }
 
     /**
-     * Remove a tunnel from the pool and, if it is a build config, from the
+     * <p>Remove a tunnel from the pool and, if it is a build config, from the
      * dispatcher and the expiry map as well. Cancelling only the expiry job
      * leaves the dispatcher holding the config, and with it the whole hop
      * object graph, for the life of the router.
@@ -8713,7 +8701,7 @@ public class TunnelPool {
     }
 
     /**
-     * Handle an UNTESTED tunnel: a tunnel still UNTESTED within the
+     * <p>Handle an UNTESTED tunnel: a tunnel still UNTESTED within the
      * pre-build window (expiring in &lt; 3 min) is stuck — the test queue
      * never reached it (saturated) or it was abandoned after a pool
      * reset.  If it still has enough life for one test round trip, keep
@@ -8773,7 +8761,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a tunnel expiring within the pre-build window still has
+     * <p>Whether a tunnel expiring within the pre-build window still has
      * enough life left for a last-chance test to mean anything.
      *
      * @param expiration tunnel expiration (router clock, ms)
@@ -8787,7 +8775,7 @@ public class TunnelPool {
     }
 
     /**
-     * Offer one last-chance test for each stale-but-testable UNTESTED
+     * <p>Offer one last-chance test for each stale-but-testable UNTESTED
      * tunnel the sweep kept.  Called outside the pool lock; the candidates
      * go to the batched first-test pump ({@link TestJob#offerFirstTest}),
      * which dedupes by tunnel key and applies the in-flight gates at drain
@@ -8828,7 +8816,7 @@ public class TunnelPool {
     }
 
     /**
-     * Offer tunnels that have never produced a latency reading.
+     * <p>Offer tunnels that have never produced a latency reading.
      * These are UNTESTED tunnels whose first test never got scheduled (the
      * queued cap dropped the build-time offer or the pool was saturated),
      * and tunnels promoted to GOOD by traffic proof alone, which have no
@@ -8864,7 +8852,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether an UNTESTED tunnel expiring within the pre-build window is
+     * <p>Whether an UNTESTED tunnel expiring within the pre-build window is
      * protected: it recently carried verified traffic.  Protection also
      * retires stale test bookkeeping — verified bytes are proof in either
      * direction, same as {@link #clearFailingOnTraffic}.
@@ -8889,7 +8877,7 @@ public class TunnelPool {
     }
 
     /**
-     * Clear FAILING/FAILED flags on tunnels that have provably carried real
+     * <p>Clear FAILING/FAILED flags on tunnels that have provably carried real
      * traffic recently.  Data that actually moved through the tunnel is
      * stronger evidence than a tunnel test, so the tunnel has not failed and
      * must stay selectable and in the pool.  A test failure on such a tunnel
@@ -8957,7 +8945,7 @@ public class TunnelPool {
     }
 
     /**
-     * The extra lead time one tunnel's replacement gets, so a pool's replacement
+     * <p>The extra lead time one tunnel's replacement gets, so a pool's replacement
      * builds do not all fall in the same pass.
      * <p>Derived from the tunnel's own expiry stamp, so it is stable across
      * sweeps: a value that moved between passes would flap the classification and
@@ -8979,7 +8967,7 @@ public class TunnelPool {
     }
 
     /**
-     * Count a live non-UNTESTED tunnel: safe when it outlives the
+     * <p>Count a live non-UNTESTED tunnel: safe when it outlives the
      * pre-build window, else near expiry.
      * <p>The window is this tunnel's own - the pool's window plus its stable
      * lead-time jitter - so a pool's replacement demand spreads across the
@@ -9004,7 +8992,7 @@ public class TunnelPool {
     }
 
     /**
-     * Warn once per cycle when zombie or stale untested tunnels were removed.
+     * <p>Warn once per cycle when zombie or stale untested tunnels were removed.
      *
      * @param stats the sweep's counters holding the cleanup tallies
      */
@@ -9019,7 +9007,7 @@ public class TunnelPool {
     }
 
     /**
-     * Decay the collapse counter: reset when stable or empty (a high counter
+     * <p>Decay the collapse counter: reset when stable or empty (a high counter
      * on an empty pool inflates the target and hoards broken tunnels), else
      * decrement by one per cycle once back at the base target.
      *
@@ -9039,7 +9027,7 @@ public class TunnelPool {
     }
 
       /**
-       * Cap concurrent builds to prevent build storms: partial pools may run
+       * <p>Cap concurrent builds to prevent build storms: partial pools may run
        * up to 2x target (capped at 6) so timed-out constructions are replaced
        * without waiting for the slot. Healthy pools stay at target + 1.
        * Collapsed pools (zero safe tunnels) use {@code min(target+2, 8)} so
@@ -9058,7 +9046,7 @@ public class TunnelPool {
       }
 
       /**
-       * Variant taking the build timeout rate, which the hot path already has.
+       * <p>Variant taking the build timeout rate, which the hot path already has.
        * <p>A thin pool's in-flight budget has to account for builds that will
        * never complete. Each failed attempt occupies a slot for the whole
        * timeout — 17 to 33 seconds. So at a 50% timeout rate a budget of six
@@ -9114,7 +9102,7 @@ public class TunnelPool {
     }
 
     /**
-     * Dedup guard: skip the cycle when concurrent events (prune, expire,
+     * <p>Dedup guard: skip the cycle when concurrent events (prune, expire,
      * removal) all trigger within 5s. Builds take 10-40s and duplicate
      * batches waste capacity.  Bypassed on total collapse (safeActive == 0),
      * where emergency builds must proceed immediately.
@@ -9136,7 +9124,7 @@ public class TunnelPool {
     }
 
     /**
-     * Proactive replacement: when safeActive is below effectiveTarget and
+     * <p>Proactive replacement: when safeActive is below effectiveTarget and
      * tunnels are expiring within the pre-build window (or the LeaseSet is
      * incomplete), build the deficit now so replacements are ready before
      * the old tunnels die — preventing synchronized expiry cascades.
@@ -9206,7 +9194,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a deficit-build batch must wait.  Pure decision helper so
+     * <p>Whether a deficit-build batch must wait.  Pure decision helper so
      * throttle policy is unit-testable without a router context.
      * <p>Policy: {@link #DEFICIT_THROTTLE_MS} (30s) when the pool still has
      * healthy usable tunnels. {@link #DEFICIT_DEGRADED_MS} (10s) while the
@@ -9250,7 +9238,7 @@ public class TunnelPool {
     }
 
     /**
-     * Compatibility overload: callers that only have a single usable count
+     * <p>Compatibility overload: callers that only have a single usable count
      * (no soft-degraded split) treat it as both healthy and safe.
      * @param now current router time (ms)
      * @param lastBuild last deficit-build timestamp (ms), 0 if never
@@ -9267,7 +9255,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether ensureSufficientTunnels() must wait for this pool.  Pure
+     * <p>Whether ensureSufficientTunnels() must wait for this pool.  Pure
      * decision helper for unit tests.
      * <p>Policy: {@link #ENSURE_THROTTLE_MS} (15s) normally;
      * {@link #ENSURE_DEGRADED_MS} (5s) while the published LeaseSet is
@@ -9297,7 +9285,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether ensureSufficientTunnels() must wait for this pool, using
+     * <p>Whether ensureSufficientTunnels() must wait for this pool, using
      * separate usable and healthy counts.  Pure decision helper.
      *
      * @param now current router time (ms)
@@ -9315,7 +9303,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether ensureSufficientTunnels() must wait for this pool, using
+     * <p>Whether ensureSufficientTunnels() must wait for this pool, using
      * separate usable and healthy counts and a removal-time signal.  Pure
      * decision helper.
      * <p>Policy: {@link #ENSURE_THROTTLE_MS} (15s) normally;
@@ -9345,7 +9333,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether ensureSufficientTunnels() must wait for this pool, using
+     * <p>Whether ensureSufficientTunnels() must wait for this pool, using
      * separate usable and healthy counts, a removal-time signal, and the
      * number of builds in flight.  Pure decision helper.
      * <p>Policy: {@link #ENSURE_THROTTLE_MS} (15s) normally;
@@ -9389,7 +9377,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the pre-emergency burst must wait, given what the general gate
+     * <p>Whether the pre-emergency burst must wait, given what the general gate
      * decided.  Pure decision helper.
      * <p>The gate waves itself through for a pool that is empty with nothing in
      * flight, and that bypass is wrong for the burst: one burst already covers
@@ -9409,7 +9397,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a deficit build is warranted: some tunnels expiring soon,
+     * <p>Whether a deficit build is warranted: some tunnels expiring soon,
      * none safe, soft-degraded presence below healthy capacity, or an
      * incomplete LeaseSet that needs more GOOD tunnels — but not when the
      * incomplete-LeaseSet trigger is already satisfied by the current
@@ -9439,7 +9427,7 @@ public class TunnelPool {
     }
 
     /**
-     * Compute the build deficit.  Failing tunnels will likely die soon —
+     * <p>Compute the build deficit.  Failing tunnels will likely die soon —
      * count them as deficit so replacements build before the pool drains.
      * Zero healthy-safe tunnels: soft-degraded tunnels still occupy safe
      * slots, so only the shortfall to effectiveTarget is built (not a full
@@ -9464,7 +9452,7 @@ public class TunnelPool {
     }
 
     /**
-     * Pure deficit calculation so unit tests can pin the soft-degraded
+     * <p>Pure deficit calculation so unit tests can pin the soft-degraded
      * occupancy rules without a router context.
      *
      * @param healthySafe non soft-degraded safe tunnels
@@ -9513,7 +9501,7 @@ public class TunnelPool {
     }
 
     /**
-     * Skip proactive builds while the pool's build executor is in backoff,
+     * <p>Skip proactive builds while the pool's build executor is in backoff,
      * unless the pool is truly collapsed and recovery must proceed.
      *
      * @param needed how many tunnels the deficit calculation wants this cycle
@@ -9532,7 +9520,7 @@ public class TunnelPool {
     }
 
     /**
-     * Raise the peer-selection activity window to its ceiling because a pool
+     * <p>Raise the peer-selection activity window to its ceiling because a pool
      * has no usable tunnels, and publish the new value.
      * <p>Deliberately not a reset: the multiplier only ever increases here, so
      * a transient collapse does not immediately withdraw the widened window
@@ -9588,7 +9576,7 @@ public class TunnelPool {
     }
 
     /**
-     * EMERGENCY rebuild: fires only when zero usable tunnels remain (no
+     * <p>EMERGENCY rebuild: fires only when zero usable tunnels remain (no
      * safe, none expiring, none untested). Never blocked by pool backoff,
      * spaced by a cooldown to prevent death spirals, boosted per collapse,
      * and gated against the paired pool so one direction can't hoard builds
@@ -9638,7 +9626,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the pool is in the emergency condition: zero safe, expiring
+     * <p>Whether the pool is in the emergency condition: zero safe, expiring
      * and untested tunnels, no still-valid (soft-degraded / FAILING) tunnels
      * left to ride out, and not a ping pool.  Soft-degraded tunnels remain
      * valid for {@link #getValidTunnelCount} — treating a soft-degraded
@@ -9658,7 +9646,7 @@ public class TunnelPool {
     }
 
     /**
-     * Emergency collapse is deferred while valid tunnels remain (soft-degraded
+     * <p>Emergency collapse is deferred while valid tunnels remain (soft-degraded
      * or FAILING-but-not-FAILED).  Pure helper for unit tests.
      *
      * @param validCount {@link #getValidTunnelCount} at decision time
@@ -9670,7 +9658,7 @@ public class TunnelPool {
     }
 
     /**
-     * Snapshot of pool build state taken under a consistent lock order
+     * <p>Snapshot of pool build state taken under a consistent lock order
      * (_tunnelsLock, then the _inProgress monitor).  No other path nests the
      * two locks, so taking them in this order cannot deadlock.
      *
@@ -9696,7 +9684,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the emergency-cooldown window has elapsed.  Uses a shorter
+     * <p>Whether the emergency-cooldown window has elapsed.  Uses a shorter
      * cooldown during total collapse: when a pool has zero usable tunnels and
      * nothing being built, the standard cooldown lefts it stranded (the first
      * EMERGENCY build takes ~20s to timeout, so with the standard 30s cooldown
@@ -9716,7 +9704,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether an emergency build ran within the cooldown window.  When the
+     * <p>Whether an emergency build ran within the cooldown window.  When the
      * cooldown has elapsed, records the new emergency build time.
      *
      * @return true if an emergency build ran recently enough that this one must
@@ -9740,7 +9728,7 @@ public class TunnelPool {
     }
 
     /**
-     * Boost the build target on repeated collapses, capped at
+     * <p>Boost the build target on repeated collapses, capped at
      * MAX_EMERGENCY_BOOST.  Mutates _consecutiveEmergencies.
      *
      * @param target the base tunnel count from the pool's configuration
@@ -9754,7 +9742,7 @@ public class TunnelPool {
     }
 
     /**
-     * IB/OB balance: don't emergency-build if this direction already has
+     * <p>IB/OB balance: don't emergency-build if this direction already has
      * MORE usable tunnels than its paired direction.  When both pools are
      * at zero usable, both must build — skipping both would deadlock
      * recovery.  Uses getUsableTunnelCount() (not size()) so zombie tunnels
@@ -9781,7 +9769,7 @@ public class TunnelPool {
         return false;
     }
     /**
-     * Ensure the pool has at least target valid tunnels, building replacements
+     * <p>Ensure the pool has at least target valid tunnels, building replacements
      * proactively when the count drops below target. This prevents the pool
      * from silently draining to zero, avoiding tunnel collapse cascades.
      */
@@ -9897,7 +9885,7 @@ public class TunnelPool {
     }
 
     /**
-     * Run the ensure body without the throttle gate.  Callers that have a
+     * <p>Run the ensure body without the throttle gate.  Callers that have a
      * liveness signal (data-phase failure, fresh build) bypass the gate so
      * replacements are not delayed behind a healthy-pool interval while
      * soft-degraded tunnels still inflate getUsableTunnelCount().
@@ -9960,7 +9948,7 @@ public class TunnelPool {
     }
 
     /**
-     * Request new inbound tunnels so the pool holds the target count with at
+     * <p>Request new inbound tunnels so the pool holds the target count with at
      * least {@link #getLeaseViabilityWindow(RouterContext)} remaining.
      * Called by
      * the LeaseSet republisher before a re-mint: the normal build logic
@@ -10037,7 +10025,7 @@ public class TunnelPool {
     }
 
     /**
-     * Fresh builds only apply to live, non-exploratory inbound pools.
+     * <p>Fresh builds only apply to live, non-exploratory inbound pools.
      *
      * @return true if this pool may start fresh replacement builds for lease re-mint
      */
@@ -10054,7 +10042,7 @@ public class TunnelPool {
     }
 
     /**
-     * Which bucket one tunnel falls in for the fresh-build pass.
+     * <p>Which bucket one tunnel falls in for the fresh-build pass.
      *
      * <p>A failed tunnel is counted as failed even when it is also short-lived:
      * the pool is losing it either way, and the row that reports the pass has to
@@ -10075,39 +10063,39 @@ public class TunnelPool {
     }
 
     /**
-     * Which bucket a tunnel falls in for the fresh-build pass.
+     * <p>Which bucket a tunnel falls in for the fresh-build pass.
      * @see #freshBuildBucket
      * @since 0.9.72+
      */
     enum FreshBuildBucket {
-        /** Lives long enough to carry a full lease. */
+        /** <p>Lives long enough to carry a full lease. */
         FRESH,
-        /** Expires inside the lease viability window. */
+        /** <p>Expires inside the lease viability window. */
         AGING,
-        /** Marked failed, or failed its last test round. */
+        /** <p>Marked failed, or failed its last test round. */
         FAILED
     }
 
-    /** What one sweep of the pool's tunnels found for the fresh-build pass. */
+    /** <p>What one sweep of the pool's tunnels found for the fresh-build pass. */
     private static final class FreshBuildCounts {
-        /** Tunnels in the pool, whatever their state. */
+        /** <p>Tunnels in the pool, whatever their state. */
         private int total;
-        /** Tunnels that can still carry a full lease. */
+        /** <p>Tunnels that can still carry a full lease. */
         private int fresh;
-        /** Tunnels expiring inside the lease viability window. */
+        /** <p>Tunnels expiring inside the lease viability window. */
         private int aging;
-        /** Tunnels marked failed or failed by their last test round. */
+        /** <p>Tunnels marked failed or failed by their last test round. */
         private int failed;
 
         /**
-         * A sweep that has looked at no tunnel yet.
+         * <p>A sweep that has looked at no tunnel yet.
          */
         private FreshBuildCounts() {
         }
     }
 
     /**
-     * Sweep the pool once and split it three ways for the fresh-build pass.
+     * <p>Sweep the pool once and split it three ways for the fresh-build pass.
      * <p>The pass used to count all three buckets as "not fresh" and blame
      * aging in its row, which sent a reader after aging tunnels when the pool
      * was actually full of broken ones.
@@ -10141,7 +10129,7 @@ public class TunnelPool {
     }
 
     /**
-     * Cap on concurrent builds for fresh replacement: at least 4, at most 6,
+     * <p>Cap on concurrent builds for fresh replacement: at least 4, at most 6,
      * scaled up for high targets.
      *
      * @param target the base tunnel count from the pool's configuration
@@ -10152,7 +10140,7 @@ public class TunnelPool {
     }
 
     /**
-     * Dedup: skip if a deficit build ran within the last 5 seconds.
+     * <p>Dedup: skip if a deficit build ran within the last 5 seconds.
      *
      * @param now the current time in ms, from the router's clock
      * @return true to skip this fresh build
@@ -10169,7 +10157,7 @@ public class TunnelPool {
     }
 
     /**
-     * Skip while the pool's build executor is in backoff.
+     * <p>Skip while the pool's build executor is in backoff.
      *
      * @return true if the executor is holding this pool in backoff
      */
@@ -10184,7 +10172,7 @@ public class TunnelPool {
     }
 
     /**
-     * Build the requested number of replacement tunnels, skipping any
+     * <p>Build the requested number of replacement tunnels, skipping any
      * configuration failures.  Capped at {@link #MAX_BUILD_PER_POOL_DIR}
      * in-flight builds to prevent the feedback loop where failed builds
      * re-trigger more builds without limit.
@@ -10230,7 +10218,7 @@ public class TunnelPool {
     }
 
     /**
-     * This only sets the peers and creation/expiration times in the configuration.
+     * <p>This only sets the peers and creation/expiration times in the configuration.
      * For the crypto, see BuildRequestor and BuildMessageGenerator.
      *
      * @param forceZeroHop if true, force a zero-hop tunnel
@@ -10241,7 +10229,7 @@ public class TunnelPool {
     }
 
     /**
-     * Configure a new tunnel, optionally excluding peers from first-hop
+     * <p>Configure a new tunnel, optionally excluding peers from first-hop
      * selection.  The exclusion set is used by the build executor's dispatch
      * loop to ensure concurrent builds in the same batch target diverse
      * first-hop peers — stacking multiple build requests on one peer
@@ -10302,7 +10290,7 @@ public class TunnelPool {
     }
 
     /**
-     * Expiration for a new tunnel, staggered to prevent all tunnels expiring
+     * <p>Expiration for a new tunnel, staggered to prevent all tunnels expiring
      * simultaneously.  With an 11-min lifetime, un-staggered tunnels across
      * many pools all expire at ~11 min, causing ExpireJob.phase1 to remove
      * them all in one batch → mass EMERGENCY triggers → build storm → death
@@ -10325,7 +10313,7 @@ public class TunnelPool {
     }
 
     /**
-     * Upper bound for the expiration stagger: keeps lifetime plus stagger
+     * <p>Upper bound for the expiration stagger: keeps lifetime plus stagger
      * under the NetDb's 15-minute future-lease rejection boundary with a
      * 15-second margin, and never exceeds 4 minutes.
      *
@@ -10341,7 +10329,7 @@ public class TunnelPool {
     }
 
     /**
-     * Try to reuse an existing tunnel of the right length that is expiring
+     * <p>Try to reuse an existing tunnel of the right length that is expiring
      * soon, so its peers carry into the new build.  Skip candidates whose
      * peers are on cooldown to ensure diversity, or whose build request would
      * land on a hop another build is already on, and record cooldown for
@@ -10400,7 +10388,7 @@ public class TunnelPool {
     }
 
     /**
-     * {@link #findReusableCandidate} with the pool lock held, so the scan sees a
+     * <p>{@link #findReusableCandidate} with the pool lock held, so the scan sees a
      * stable tunnel list.
      *
      * @param len desired length including us (endpoint first)
@@ -10416,7 +10404,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether every non-self peer in the list still has a RouterInfo cached
+     * <p>Whether every non-self peer in the list still has a RouterInfo cached
      * locally. Presence-only: uses the unvalidated lookup so a background
      * revalidation does not fail the check, matching the build requestor's
      * acceptance of unvalidated entries.
@@ -10434,7 +10422,7 @@ public class TunnelPool {
     }
 
     /**
-     * The active tunnel whose peer set matches the given newly built
+     * <p>The active tunnel whose peer set matches the given newly built
      * tunnel (matched by exact gateway-first peer-list equality), or null.
      * Callers retire it on the successor's successful build so identical
      * peer sets never coexist in the pool.
@@ -10459,7 +10447,7 @@ public class TunnelPool {
     }
 
     /**
-     * Scan the tunnel list from the given index for a reusable tunnel.
+     * <p>Scan the tunnel list from the given index for a reusable tunnel.
      * <p>
      * Does not mark the tunnel reused. The caller rejects some candidates after
      * the scan - peers on cooldown, or RouterInfos that have left the local
@@ -10485,7 +10473,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether reusing this tunnel would put a build request on a first hop that
+     * <p>Whether reusing this tunnel would put a build request on a first hop that
      * is already spoken for. Pure decision helper.
      * <p>The "first hop" is the peer the build request is dispatched to, exactly
      * as {@link BuildRequestor#getBuildRequestPeer(PooledTunnelCreatorConfig)}
@@ -10520,7 +10508,7 @@ public class TunnelPool {
     }
 
     /**
-     * The tunnel's peers, endpoint first, the order selectPeers() returns them in.
+     * <p>The tunnel's peers, endpoint first, the order selectPeers() returns them in.
      *
      * @param ti the tunnel whose peers are wanted
      * @return a new list of the tunnel's peers, endpoint first, this router included
@@ -10534,7 +10522,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether any non-self peer in the list is on cooldown.
+     * <p>Whether any non-self peer in the list is on cooldown.
      *
      * @param peers the candidate peer list, endpoint first
      * @param cooldownCutoff ms since the epoch: a peer selected after this
@@ -10555,7 +10543,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record a diversity cooldown for every reused peer so selectPeers
+     * <p>Record a diversity cooldown for every reused peer so selectPeers
      * respects them on the next selection.  Healthy reused peers are cooled
      * down too. The point is to spread reuse across the pool, and peers
      * still inside their first-hop failure window are excluded anyway.
@@ -10572,7 +10560,7 @@ public class TunnelPool {
     }
 
     /**
-     * Warn when the peer selector found nothing for a new tunnel, naming the
+     * <p>Warn when the peer selector found nothing for a new tunnel, naming the
      * destination. Rate-limited: every event is logged at debug, one WARN at
      * most per interval per pool, silent in the first 3 minutes of uptime
      * while peers are still being discovered.
@@ -10606,7 +10594,7 @@ public class TunnelPool {
     }
 
     /**
-     * The entry naming the pool whose peer selection came up empty, so the
+     * <p>The entry naming the pool whose peer selection came up empty, so the
      * reason a new tunnel could not be built is visible without a debug log.
      *
      * @param destName the destination nickname, or the bracketed hash truncation
@@ -10620,7 +10608,7 @@ public class TunnelPool {
     }
 
     /**
-     * The selectPeers-failure WARN is rate-limited: never before
+     * <p>The selectPeers-failure WARN is rate-limited: never before
      * {@link #SELECT_PEERS_FAILURE_SILENCE_MS} of uptime, then at most
      * once per {@link #SELECT_PEERS_FAILURE_WARN_INTERVAL_MS} per pool.
      *
@@ -10636,7 +10624,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether a data-phase failure or condemnation line should be logged now.
+     * <p>Whether a data-phase failure or condemnation line should be logged now.
      * Rate-limited per pool to one line per
      * {@link #SEND_FAILURE_LOG_INTERVAL_MS}. State changes are never rate
      * limited: {@link #failWithCount(TunnelInfo, int)} and
@@ -10652,16 +10640,16 @@ public class TunnelPool {
         return now - lastLogTime >= SEND_FAILURE_LOG_INTERVAL_MS;
     }
 
-            /** Minimum gap between data-phase failure log lines, per pool. */
+            /** <p>Minimum gap between data-phase failure log lines, per pool. */
     private static final long SEND_FAILURE_LOG_INTERVAL_MS = 10_000L;
 
-            /** Silent in the first 3 minutes of uptime: peers are still being discovered. */
+            /** <p>Silent in the first 3 minutes of uptime: peers are still being discovered. */
     private static final long SELECT_PEERS_FAILURE_SILENCE_MS = 3L * 60 * 1000;
-            /** At most one selectPeers-failure WARN per interval per pool. */
+            /** <p>At most one selectPeers-failure WARN per interval per pool. */
     private static final long SELECT_PEERS_FAILURE_WARN_INTERVAL_MS = 60 * 1000L;
 
     /**
-     * Build the config with the given peers, endpoint first.  cfg.getPeer()
+     * <p>Build the config with the given peers, endpoint first.  cfg.getPeer()
      * is ordered gateway first, so peers are reversed into the config slots.
      *
      * @param settings the pool's settings, for the inbound flag, destination and
@@ -10692,7 +10680,7 @@ public class TunnelPool {
     }
 
     /**
-     * Fast-fail for outbound tunnels: skip this build cycle when the build
+     * <p>Fast-fail for outbound tunnels: skip this build cycle when the build
      * request target (cfg.getPeer(1)) is not connected and not connecting — the
      * build request is sent directly to this peer via transport.  Pre-connect so
      * the transport has time to establish before the next attempt;
@@ -10719,7 +10707,7 @@ public class TunnelPool {
     }
 
     /**
-     * Logs a new tunnel's config and peers at debug level.
+     * <p>Logs a new tunnel's config and peers at debug level.
      *
      * @param cfg the tunnel's config
      * @param peers the chosen peers
@@ -10746,7 +10734,7 @@ public class TunnelPool {
 
 
     /**
-     * Remove from the _inprogress list and call addTunnel() if result is SUCCESS.
+     * <p>Remove from the _inprogress list and call addTunnel() if result is SUCCESS.
      * Updates consecutive build timeout count.
      *
      * @param cfg the completed tunnel configuration
@@ -10767,7 +10755,7 @@ public class TunnelPool {
     }
 
     /**
-     * Record peer cooldown on build failure so bad OBEPs/IBGWs aren't retried.
+     * <p>Record peer cooldown on build failure so bad OBEPs/IBGWs aren't retried.
      * Only REJECT/BAD_RESPONSE prove the far end was at fault — it answered
      * and refused or broke the build.  TIMEOUT and DUP_ID are ambiguous:
      * no peer can be blamed.  Cooldowning on them punishes healthy peers
@@ -10790,7 +10778,7 @@ public class TunnelPool {
     }
 
     /**
-     * Handle the build result: update the consecutive timeout counter and
+     * <p>Handle the build result: update the consecutive timeout counter and
      * the paired tunnel profile per outcome.
      *
      * @param cfg the build config being reported
@@ -10840,7 +10828,7 @@ public class TunnelPool {
     }
 
     /**
-     * Report a build attempt that failed: one row per outcome per pool per
+     * <p>Report a build attempt that failed: one row per outcome per pool per
      * minute, not one per attempt. A pool whose builds never succeeded wrote
      * 4,260 of these in 79 minutes - one finding, repeated per attempt - while
      * the per-attempt fact that matters, which peer ignored the request, is a
@@ -10860,14 +10848,14 @@ public class TunnelPool {
     }
 
     /**
-     * Count of consecutive tunnel build timeouts.
+     * <p>Count of consecutive tunnel build timeouts.
      * @return the number of consecutive build timeouts
      * @since 0.9.53
      */
     int getConsecutiveBuildTimeouts() {return _consecutiveBuildTimeouts.get();}
 
     /**
-     * Increment consecutive build timeout counter.
+     * <p>Increment consecutive build timeout counter.
      * Called by {@link BuildExecutor} for first-hop failures (OTHER_FAILURE with buildTime &gt;= 1000ms)
      * so the pool's build-health checks can respond to sustained first-hop failures.
      * @since 0.9.68
@@ -10875,7 +10863,7 @@ public class TunnelPool {
     void incrementBuildTimeout() {_consecutiveBuildTimeouts.incrementAndGet();}
 
     /**
-     * Reset consecutive timeout counter when tunnels are working properly.
+     * <p>Reset consecutive timeout counter when tunnels are working properly.
      * This prevents excessive backoff on firewalled routers after recovery.
      * Only resets if we have a significant number of consecutive timeouts
      * to avoid flapping during normal operation.
@@ -10895,7 +10883,7 @@ public class TunnelPool {
     }
 
     /**
-     * Update the paired tunnel profiles by treating the build as a tunnel test.
+     * <p>Update the paired tunnel profiles by treating the build as a tunnel test.
      *
      * @param cfg the build for this tunnel, to lookup the paired tunnel
      * @param success did the paired tunnel pass the message through
@@ -10933,7 +10921,7 @@ public class TunnelPool {
     }
 
     /**
-     * Whether the paired tunnel should be blamed for this build result.
+     * <p>Whether the paired tunnel should be blamed for this build result.
      *
      * @param success true when this direction's build succeeded
      * @return false when the build failed and the pool is exploratory or
@@ -10950,7 +10938,7 @@ public class TunnelPool {
     }
 
     /**
-     * Look up the paired tunnel in the given pool.
+     * <p>Look up the paired tunnel in the given pool.
      *
      * @param pool the paired pool, may be null
      * @param pairedGW the paired tunnel's id, recorded when the build started
@@ -10962,7 +10950,7 @@ public class TunnelPool {
     }
 
     /**
-     * Seed an UNTESTED paired tunnel as GOOD on build success so the pool
+     * <p>Seed an UNTESTED paired tunnel as GOOD on build success so the pool
      * has at least one usable tunnel.  Once tested (GOOD/FAILING), build
      * RTT doesn't overwrite real results.
      *
@@ -10981,7 +10969,7 @@ public class TunnelPool {
 
 
     /**
-     * Check if the destination is reachable by looking up its LeaseSet.
+     * <p>Check if the destination is reachable by looking up its LeaseSet.
      * @return whether destination reachable
      */
     private boolean isDestinationReachable() {
@@ -11019,7 +11007,7 @@ public class TunnelPool {
     }
 
     /**
-     * Suppress "no tunnels available" warning spam with rate limiting
+     * <p>Suppress "no tunnels available" warning spam with rate limiting
      * Uses adaptive suppression between 5 and 10 minutes based on failures.
      * @return whether log no tunnels warning
      */
@@ -11042,7 +11030,7 @@ public class TunnelPool {
     }
 
     /**
-     * Determine if we should perform detailed failure analysis
+     * <p>Determine if we should perform detailed failure analysis
      * Only analyze every Nth failure to avoid excessive processing.
      *
      * @param cfg the config whose build failed, not consulted: the decision reads
@@ -11056,7 +11044,7 @@ public class TunnelPool {
     }
 
     /**
-     * Analyze tunnel failure patterns to identify root causes
+     * <p>Analyze tunnel failure patterns to identify root causes
      * and suggest recovery strategies.
      *
      * @param cfg the failed tunnel config, its peers are checked for repeat offenders
@@ -11094,7 +11082,7 @@ public class TunnelPool {
     }
 
     /**
-     * Description of the pool and its settings.
+     * <p>Description of the pool and its settings.
      * <p>
      * A client pool is named by its type and its destination: the direction of
      * a client pool is the direction of its tunnels, so the messages that act
@@ -11117,7 +11105,7 @@ public class TunnelPool {
     }
 
     /**
-     * The log prefix for a client pool: its destination nickname when it has
+     * <p>The log prefix for a client pool: its destination nickname when it has
      * one, its destination hash otherwise.
      * <p>The nickname is deliberately not bracketed. Brackets in a log line are
      * reserved for hashes, and the console linkifier reads any bracketed
@@ -11149,7 +11137,7 @@ public class TunnelPool {
     }
 
     /**
-     * The direction of this pool's tunnels, lower case, for the verb phrase of
+     * <p>The direction of this pool's tunnels, lower case, for the verb phrase of
      * a message whose prefix is {@link #toString()}. Empty for an exploratory
      * pool, whose prefix already carries it.
      *
@@ -11161,7 +11149,7 @@ public class TunnelPool {
     }
 
     /**
-     * Format a pool identity for log messages, combining nickname and truncated hash.
+     * <p>Format a pool identity for log messages, combining nickname and truncated hash.
      * Format: "nickname/hash" if nickname set, or just "hash" if not.
      * Globally available helper for consistent log formatting across all tunnel pool code.
      *

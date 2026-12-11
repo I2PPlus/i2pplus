@@ -52,43 +52,43 @@ import net.i2p.util.VersionComparator;
 import net.i2p.router.peermanager.ProfileOrganizer;
 
 /**
- * Coordinate the selection of peers to go into a tunnel for one particular pool.
+ * <p>Coordinate the selection of peers to go into a tunnel for one particular pool.
  */
 public abstract class TunnelPeerSelector extends ConnectChecker {
 
-    /** The capacities that disqualify a peer by default. */
+    /** <p>The capacities that disqualify a peer by default. */
     private static final String DEFAULT_EXCLUDE_CAPS = String.valueOf(Router.CAPABILITY_BW12) +
                                                         String.valueOf(Router.CAPABILITY_NO_TUNNELS);
 
-    /** Context the cached config values were read from. */
+    /** <p>Context the cached config values were read from. */
     private static volatile RouterContext _cfgCtx;
-    /** When the cached config values were last read. */
+    /** <p>When the cached config values were last read. */
     private static volatile long _cfgRefreshed;
-    /** Cached capability letters to exclude. */
+    /** <p>Cached capability letters to exclude. */
     private static volatile String _cachedExcludeCaps;
-    /** Cached explicit peer list from the config. */
+    /** <p>Cached explicit peer list from the config. */
     private static volatile String _cachedExplicitPeers;
-    /** Cached flag to skip unreachable inbound exploratory hops. */
+    /** <p>Cached flag to skip unreachable inbound exploratory hops. */
     private static volatile boolean _cachedIbExplUnreachable;
-    /** Cached flag to skip unreachable outbound exploratory hops. */
+    /** <p>Cached flag to skip unreachable outbound exploratory hops. */
     private static volatile boolean _cachedObExplUnreachable;
-    /** Cached flag to skip unreachable inbound client hops. */
+    /** <p>Cached flag to skip unreachable inbound client hops. */
     private static volatile boolean _cachedIbClientUnreachable;
-    /** Cached flag to skip unreachable outbound client hops. */
+    /** <p>Cached flag to skip unreachable outbound client hops. */
     private static volatile boolean _cachedObClientUnreachable;
-    /** Cached flag to skip slow inbound exploratory hops. */
+    /** <p>Cached flag to skip slow inbound exploratory hops. */
     private static volatile boolean _cachedIbExplSlow;
-    /** Cached flag to skip slow outbound exploratory hops. */
+    /** <p>Cached flag to skip slow outbound exploratory hops. */
     private static volatile boolean _cachedObExplSlow;
-    /** Cached flag to skip slow inbound client hops. */
+    /** <p>Cached flag to skip slow inbound client hops. */
     private static volatile boolean _cachedIbClientSlow;
-    /** Cached flag to skip slow outbound client hops. */
+    /** <p>Cached flag to skip slow outbound client hops. */
     private static volatile boolean _cachedObClientSlow;
-    /** How often the cached config values are refreshed. */
+    /** <p>How often the cached config values are refreshed. */
     private static final long CONFIG_REFRESH_MS = 30 * 1000L;
 
     /**
-     * Endpoint eligibility cache: avoids re-checking ~670 fast peers on every
+     * <p>Endpoint eligibility cache: avoids re-checking ~670 fast peers on every
      * selectSingleHop / buildReplacementTunnels cycle.  Caches the RouterInfo /
      * canConnect decision only — the banlist is always consulted live (cheap
      * map lookup) so a newly banlisted peer is never selected from cache.
@@ -101,27 +101,27 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      * @since 0.9.71+
      */
     private static final long ENDPOINT_CACHE_TTL_MS = 300 * 1000L;
-    /** Entries held in each endpoint cache. */
+    /** <p>Entries held in each endpoint cache. */
     private static final int ENDPOINT_CACHE_MAX_SIZE = 4096;
-    /** Prune at most every this many cache misses once over capacity. */
+    /** <p>Prune at most every this many cache misses once over capacity. */
     private static final int ENDPOINT_PRUNE_STRIDE = 64;
-    /** The cached inbound gateway endpoints. */
+    /** <p>The cached inbound gateway endpoints. */
     private static final ConcurrentHashMap<Hash, EndpointCacheEntry> _ibgwCache =
         new ConcurrentHashMap<>(512);
-    /** The cached outbound endpoint entries. */
+    /** <p>The cached outbound endpoint entries. */
     private static final ConcurrentHashMap<Hash, EndpointCacheEntry> _obepCache =
         new ConcurrentHashMap<>(512);
-    /** Counts selections to time the endpoint cache pruning. */
+    /** <p>Counts selections to time the endpoint cache pruning. */
     private static final AtomicInteger _endpointPruneCounter = new AtomicInteger();
 
-    /** One cached gateway or endpoint decision. */
+    /** <p>One cached gateway or endpoint decision. */
     private static final class EndpointCacheEntry {
-        /** Whether the peer was allowed as an endpoint. */
+        /** <p>Whether the peer was allowed as an endpoint. */
         final boolean allowed;
-        /** When the cached decision goes stale. */
+        /** <p>When the cached decision goes stale. */
         final long expiresAt;
         /**
-         * Caches one endpoint decision.
+         * <p>Caches one endpoint decision.
          *
          * @param allowed whether the peer was allowed
          * @param expiresAt when the decision goes stale
@@ -131,7 +131,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
             this.expiresAt = expiresAt;
         }
         /**
-         * Whether the cached decision has gone stale.
+         * <p>Whether the cached decision has gone stale.
          *
          * @param now the current time
          * @return true if the entry may be dropped
@@ -140,7 +140,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Prune expired entries when the cache grows too large.  Called
+     * <p>Prune expired entries when the cache grows too large.  Called
      * opportunistically before inserts — no background thread needed.
      * Amortized: only one prune scan per {@link #ENDPOINT_PRUNE_STRIDE}
      * oversized misses so a hot selection loop cannot burn CPU on
@@ -162,7 +162,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Refresh the cached peer-selection configuration from properties at
+     * <p>Refresh the cached peer-selection configuration from properties at
      * most once per CONFIG_REFRESH_MS, or immediately when the context
      * changes.  Benign race: duplicate refreshes are idempotent writes.
      * Values without a configured property cache as null, preserving the
@@ -190,7 +190,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Returns the cached exclude-caps config value.
+     * <p>Returns the cached exclude-caps config value.
      *
      * @param ctx the router context
      * @return the capability letters
@@ -200,7 +200,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedExcludeCaps;
     }
     /**
-     * Returns the cached explicit peers config value.
+     * <p>Returns the cached explicit peers config value.
      *
      * @param ctx the router context
      * @return the explicit peer list
@@ -210,7 +210,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedExplicitPeers;
     }
     /**
-     * Returns the cached inbound exploratory unreachable flag.
+     * <p>Returns the cached inbound exploratory unreachable flag.
      *
      * @param ctx the router context
      * @return true to exclude unreachable peers
@@ -220,7 +220,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedIbExplUnreachable;
     }
     /**
-     * Returns the cached outbound exploratory unreachable flag.
+     * <p>Returns the cached outbound exploratory unreachable flag.
      *
      * @param ctx the router context
      * @return true to exclude unreachable peers
@@ -230,7 +230,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedObExplUnreachable;
     }
     /**
-     * Returns the cached inbound client unreachable flag.
+     * <p>Returns the cached inbound client unreachable flag.
      *
      * @param ctx the router context
      * @return true to exclude unreachable peers
@@ -240,7 +240,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedIbClientUnreachable;
     }
     /**
-     * Returns the cached outbound client unreachable flag.
+     * <p>Returns the cached outbound client unreachable flag.
      *
      * @param ctx the router context
      * @return true to exclude unreachable peers
@@ -250,7 +250,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedObClientUnreachable;
     }
     /**
-     * Returns the cached inbound exploratory slow flag.
+     * <p>Returns the cached inbound exploratory slow flag.
      *
      * @param ctx the router context
      * @return true to exclude slow peers
@@ -260,7 +260,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedIbExplSlow;
     }
     /**
-     * Returns the cached outbound exploratory slow flag.
+     * <p>Returns the cached outbound exploratory slow flag.
      *
      * @param ctx the router context
      * @return true to exclude slow peers
@@ -270,7 +270,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedObExplSlow;
     }
     /**
-     * Returns the cached inbound client slow flag.
+     * <p>Returns the cached inbound client slow flag.
      *
      * @param ctx the router context
      * @return true to exclude slow peers
@@ -280,7 +280,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedIbClientSlow;
     }
     /**
-     * Returns the cached outbound client slow flag.
+     * <p>Returns the cached outbound client slow flag.
      *
      * @param ctx the router context
      * @return true to exclude slow peers
@@ -290,31 +290,31 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return _cachedObClientSlow;
     }
 
-    /** Threshold for detecting tunnel build attacks. */
+    /** <p>Threshold for detecting tunnel build attacks. */
     protected static final double ATTACK_THRESHOLD = ProfileOrganizer.ATTACK_THRESHOLD;
-    /** Duration in ms to suppress startup warnings. */
+    /** <p>Duration in ms to suppress startup warnings. */
     protected static final long STARTUP_WARNING_SUPPRESS_MS = 5 * 60 * 1000L;
 
-    /** Multiplier applied to the base activity window by {@link #getActivityWindow}. */
+    /** <p>Multiplier applied to the base activity window by {@link #getActivityWindow}. */
     private static final int MIN_WINDOW_MULTIPLIER = 1;
-    /** Largest bandwidth window multiplier allowed. */
+    /** <p>Largest bandwidth window multiplier allowed. */
     private static final int MAX_WINDOW_MULTIPLIER = 4;
-    /** Default bandwidth window multiplier. */
+    /** <p>Default bandwidth window multiplier. */
     private static final int DEFAULT_WINDOW_MULTIPLIER = 1;
 
     /**
-     * Tuner-controlled multiplier for the peer-selection activity window.
+     * <p>Tuner-controlled multiplier for the peer-selection activity window.
      * Widening it re-admits recently-good peers whose last successful test has
      * aged out during a build slump. Adjusted by the Tuner's ActivityWindowParam
      * from {@code tunnel.buildSuccessRate}; clamped to [1, 4].
      */
     private static volatile int _windowMultiplier = DEFAULT_WINDOW_MULTIPLIER;
 
-    /** Peers selected within this window are excluded from further selection to ensure diversity. */
+    /** <p>Peers selected within this window are excluded from further selection to ensure diversity. */
     protected static final long PEER_SELECTION_COOLDOWN_MS = 60_000;
 
     /**
-     * Minimum proven-responder entries before cold-start seeding kicks in.
+     * <p>Minimum proven-responder entries before cold-start seeding kicks in.
      * At startup the map is empty, so first-build selection has no proven
      * preference.  Seeding with random high-tier peers provides a warm
      * start that converges to real data quickly.
@@ -323,7 +323,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     static final int MIN_PROVEN_RESPONDER_COUNT = 50;
 
     /**
-     * Peers whose most recent tunnel participation succeeded, mapped to the
+     * <p>Peers whose most recent tunnel participation succeeded, mapped to the
      * time of that success. Selection prefers fresh entries via
      * {@link #preferProven}; entries older than
      * {@link #PROVEN_RESPONDER_WINDOW_MS} carry no weight and are pruned.
@@ -332,14 +332,14 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      */
     protected static final Map<Hash, Long> _provenResponders = new ConcurrentHashMap<>();
 
-    /** Recency window for proven-responder proof. */
+    /** <p>Recency window for proven-responder proof. */
     protected static final long PROVEN_RESPONDER_WINDOW_MS = 60 * 60 * 1000L;
 
-    /** Shared cooldown map across all peer selectors. */
+    /** <p>Shared cooldown map across all peer selectors. */
     protected static final Map<Hash, Long> _peerCooldowns = new ConcurrentHashMap<>();
 
     /**
-     * Format a set of excluded peers for logging, with exclusion reasons when
+     * <p>Format a set of excluded peers for logging, with exclusion reasons when
      * the set is an {@link Excluder} or {@link ExcluderBase}. The plain form is
      * a labelled sub-list of up to eight hashes per line, laid out by
      * {@link PeerLogFormatter}.
@@ -361,20 +361,20 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return PeerLogFormatter.excluding(peers, peers.size());
     }
 
-    /** Peers that failed as first hop (first hop unreachable) excluded for this long. */
+    /** <p>Peers that failed as first hop (first hop unreachable) excluded for this long. */
     protected static final long FIRST_HOP_FAIL_COOLDOWN_MS = 5 * 60 * 1000L;
 
-    /** Tracks when a peer last failed as first hop. */
+    /** <p>Tracks when a peer last failed as first hop. */
     protected static final Map<Hash, Long> _firstHopFails = new ConcurrentHashMap<>();
 
-    /** How often to send keepalive pings to established Fast/HighCap peers. */
+    /** <p>How often to send keepalive pings to established Fast/HighCap peers. */
     private static final long KEEPALIVE_INTERVAL_MS = 15_000; // More frequent keepalives
 
-    /** Peers requested from the fast tier in a keepalive cycle. */
+    /** <p>Peers requested from the fast tier in a keepalive cycle. */
     private static final int KEEPALIVE_TARGET_TIERS = 200;
 
     /**
-     * Peers requested from the high-capacity tier in a keepalive cycle.
+     * <p>Peers requested from the high-capacity tier in a keepalive cycle.
      * <p>Set deeper than {@link #KEEPALIVE_TARGET_TIERS} because the fast and
      * high-capacity tiers are both ranked on throughput, so their top entries overlap
      * heavily and equal depth returns nearly the same peers twice. Only
@@ -391,14 +391,14 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      */
     private static final int KEEPALIVE_HIGH_CAP_DEPTH = 2 * KEEPALIVE_TARGET_TIERS;
 
-    /** Most peers acted on in one cycle, bounding a cycle's cost. */
+    /** <p>Most peers acted on in one cycle, bounding a cycle's cost. */
     private static final int KEEPALIVE_ACTION_BUDGET = 200;
 
-    /** Tracks last keepalive send time per peer. */
+    /** <p>Tracks last keepalive send time per peer. */
     private static final ConcurrentHashMap<Hash, Long> _lastKeepAlive = new ConcurrentHashMap<>(512);
 
     /**
-     * Size bound for the cooldown maps ({@link #_peerCooldowns},
+     * <p>Size bound for the cooldown maps ({@link #_peerCooldowns},
      * {@link #_firstHopFails}, {@link ExploratoryPeerSelector#_exploratoryCooldowns}).
      * Entries are recorded on selection failures, tunnel rejects, and tunnel
      * reuse.  They expire lazily (read-time filtering during selection) and
@@ -410,7 +410,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     protected static final int FAILURE_MAP_MAX_SIZE = 128;
 
     /**
-     * Size bound for {@link #_lastKeepAlive}.  Larger than the failure maps
+     * <p>Size bound for {@link #_lastKeepAlive}.  Larger than the failure maps
      * because it tracks one entry per Fast/HighCap peer being keepalived
      * (keepalive budget is 400 peers per cycle), so hundreds of live entries
      * are normal.  Stale entries are expired time-based on every selection.
@@ -419,7 +419,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     private static final int KEEPALIVE_MAP_MAX_SIZE = 512;
 
     /**
-     * Check if a peer recently failed as first hop and should be excluded.
+     * <p>Check if a peer recently failed as first hop and should be excluded.
      * During ghost cascades (high ghost count), the cooldown is shortened
      * from 5 min to 60s to rehabilitate peers faster when the network
      * is stressed. Many peers are ghosted through no fault of their own.
@@ -441,7 +441,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Effective first-hop fail cooldown.
+     * <p>Effective first-hop fail cooldown.
      * During ghost cascades (&gt;50 ghosts), shorten from 5 min to 60s
      * to rehabilitate peers faster when the network is stressed.
      * <p>Package-visible so the exploratory selector can apply the same window to
@@ -468,7 +468,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Record that a peer failed as first hop (first hop unreachable).
+     * <p>Record that a peer failed as first hop (first hop unreachable).
      * Prevents re-selection as first hop for the cooldown, and bulk-prunes
      * the shared static maps when they exceed their size caps.
      *
@@ -489,7 +489,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Prune expired entries from static peer maps.
+     * <p>Prune expired entries from static peer maps.
      * <p>
      * Not on a timer - recordFirstHopFail() calls it once any of the maps has
      * grown past its size cap. Read-time filtering in the selectors is what
@@ -525,7 +525,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Seed the proven-responder map with random peers from the router's peer
+     * <p>Seed the proven-responder map with random peers from the router's peer
      * profiles when the map is below {@link #MIN_PROVEN_RESPONDER_COUNT}.
      * At cold start (after router restart or long idle period) the map is
      * empty, so first-build selection has no proven preference and may pick
@@ -553,7 +553,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Whether a proven-join timestamp falls inside the recency window.
+     * <p>Whether a proven-join timestamp falls inside the recency window.
      *
      * @param lastJoin the last successful-participation time, 0 if none
      * @param now current time from the router clock
@@ -565,7 +565,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Whether any replaceable slot holds a peer without fresh build proof.
+     * <p>Whether any replaceable slot holds a peer without fresh build proof.
      * <p>The pre-filter's swap-candidate collection scans the whole proof map and
      * does a netdb lookup per candidate, so it is worth skipping when every slot
      * already carries proof - the common case once the pools are warm.
@@ -586,7 +586,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Replace hops lacking fresh proof with proven replacements, in order.
+     * <p>Replace hops lacking fresh proof with proven replacements, in order.
      * Slots outside {@code [from, to)} are protected (never replaced);
      * hops with fresh proof are kept and their peers reserved, so
      * replacements stay unique and proven peers are never duplicated into
@@ -631,7 +631,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Remove unreliable hops while at least {@code minKeep} remain.
+     * <p>Remove unreliable hops while at least {@code minKeep} remain.
      * Pure decision helper; package visible for tests.
      *
      * @param hops selected peers, modified in place
@@ -653,7 +653,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Swap hops that carry no fresh build proof for proven responders, then drop
+     * <p>Swap hops that carry no fresh build proof for proven responders, then drop
      * the hops still failing the reliability gate while surplus hops remain.
      * <p>Both selectors need this: a build that dies on a peer which never answers
      * spends a build slot and a reply deadline, and the proof map is the only
@@ -713,7 +713,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Fresh proven responders, freshest first, filtered for basic eligibility:
+     * <p>Fresh proven responders, freshest first, filtered for basic eligibility:
      * not us, not banlisted, not on selection cooldown, with a locally cached
      * RouterInfo so a build can reach them, and not already active in the pools
      * the caller names (a swap must never introduce a per-pool duplicate).
@@ -759,7 +759,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * The selected hops that fail the reliability gate. Peers without a
+     * <p>The selected hops that fail the reliability gate. Peers without a
      * profile are unknown rather than poor — they are never returned.
      *
      * @param ctx the router context
@@ -782,7 +782,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Answer score a peer must hold for its build record alone to count as
+     * <p>Answer score a peer must hold for its build record alone to count as
      * proof that it answers build requests.
      * <p>Two agreements out of two clears it (0.42), three out of three clears
      * it (0.53), seven out of ten clears it (0.44); one out of one does not
@@ -795,7 +795,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     static final double PROVEN_ANSWER_SCORE_FLOOR = 0.4;
 
     /**
-     * Whether this peer's build record proves it answers build requests.
+     * <p>Whether this peer's build record proves it answers build requests.
      * <p>Reads the confidence-adjusted score, not the raw acceptance ratio: the
      * ratio is 1.0 for a peer with no build history at all, so a gate written
      * against {@code ratio > 0.5} treats every peer we have never asked as
@@ -813,7 +813,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Reliability gate: the acceptance ratio must be at least 0.3, and the
+     * <p>Reliability gate: the acceptance ratio must be at least 0.3, and the
      * peer must show a recent tunnel-test success, recent activity, or an
      * established connection. Each signal is consulted exactly once.
      *
@@ -841,7 +841,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Selected hops whose placement would give a single peer concurrent
+     * <p>Selected hops whose placement would give a single peer concurrent
      * entry and exit visibility across this destination's pools — the
      * pairing that enables traffic correlation. Two rules are checked:
      * <ul>
@@ -902,7 +902,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * All non-self peers in active tunnels of the given pool.
+     * <p>All non-self peers in active tunnels of the given pool.
      * Used to enforce per-pool diversity: no peer in more than 1 tunnel per pool.
      *
      * @param ctx the router context
@@ -927,7 +927,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * All non-self peers in active tunnels across ALL pools (client IB/OB + exploratory IB/OB).
+     * <p>All non-self peers in active tunnels across ALL pools (client IB/OB + exploratory IB/OB).
      * Used for cross-pool diversity: when the fast tier is large enough, each fast peer
      * serves at most one pool, forcing the selector to use unused peers and accumulate
      * tunnel history for proper retention/demotion decisions.
@@ -973,7 +973,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * How long a {@link #getPeersInAllPools(RouterContext)} snapshot is reused, in ms.
+     * <p>How long a {@link #getPeersInAllPools(RouterContext)} snapshot is reused, in ms.
      * <p>A TTL rather than an add/remove hook: tunnels are also dropped by the
      * batch paths in {@code TunnelPool} that bypass {@code removeTunnel()}, so
      * an event-based invalidation would have a silent miss built in. A tunnel
@@ -983,11 +983,11 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      */
     static final long ALL_POOLS_TTL_MS = 10 * 1000L;
 
-    /** The last {@link #getPeersInAllPools(RouterContext)} snapshot, or null if none yet. */
+    /** <p>The last {@link #getPeersInAllPools(RouterContext)} snapshot, or null if none yet. */
     private static volatile AllPoolsCache _allPoolsCache;
 
     /**
-     * One {@link #getPeersInAllPools(RouterContext)} result, with the context it describes
+     * <p>One {@link #getPeersInAllPools(RouterContext)} result, with the context it describes
      * and the time it goes stale. Bundled as a single object so a reader sees a
      * consistent peers / context / expiry triple through one volatile read -
      * three separate fields can be caught mid-update, handing out a snapshot
@@ -997,17 +997,17 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      */
     static class AllPoolsCache {
 
-        /** The peers found. Not copied or mutated after construction. */
+        /** <p>The peers found. Not copied or mutated after construction. */
         final Set<Hash> _peers;
 
-        /** The context whose pools {@link #_peers} was built from. */
+        /** <p>The context whose pools {@link #_peers} was built from. */
         final RouterContext _ctx;
 
-        /** Wall-clock ms after which {@link #_peers} is too stale to reuse. */
+        /** <p>Wall-clock ms after which {@link #_peers} is too stale to reuse. */
         final long _expiry;
 
         /**
-         * Build one snapshot of an already-final peer set.
+         * <p>Build one snapshot of an already-final peer set.
          *
          * @param peers the peers found, not copied - the caller must stop
          *              mutating it
@@ -1021,7 +1021,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Is this snapshot still the right answer, i.e. is it unexpired and
+         * <p>Is this snapshot still the right answer, i.e. is it unexpired and
          * built from the pools of the asking context?
          *
          * @param ctx the context asking, compared by identity so a second
@@ -1036,7 +1036,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Add cooldown entries still inside their window (value &gt; cutoff) to the
+     * <p>Add cooldown entries still inside their window (value &gt; cutoff) to the
      * exclusion set without mutating the map. Returns the count added.
      * Shared by both selectors; the maps themselves stay separate
      * ({@link #_peerCooldowns} for client pools, the exploratory map for
@@ -1060,7 +1060,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * True if the settings describe a zero-hop pair: length &lt;= 0, length
+     * <p>True if the settings describe a zero-hop pair: length &lt;= 0, length
      * override == 0, or length + variance &lt;= 0.  Used to decide whether the
      * paired (inbound) pool needs a connected furthest hop (OBEP) so the
      * build reply can be delivered.
@@ -1075,7 +1075,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * True if the pool has at least one active tunnel longer than one hop.
+     * <p>True if the pool has at least one active tunnel longer than one hop.
      *
      * @param pool the tunnel pool to scan (non-null)
      * @return true if any tunnel has length &gt; 1
@@ -1089,7 +1089,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check if a peer has recovered from failure and can be reconsidered.
+     * <p>Check if a peer has recovered from failure and can be reconsidered.
      * Uses the effective first-hop cooldown (shortened during ghost cascades).
      *
      * @param ctx the router context
@@ -1110,7 +1110,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Creates a selector that reads its peer profiles from the router context.
+     * <p>Creates a selector that reads its peer profiles from the router context.
      * @param context the router context
      */
     protected TunnelPeerSelector(RouterContext context) {
@@ -1118,7 +1118,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Is the router in the startup grace period?
+     * <p>Is the router in the startup grace period?
      * During startup, peers haven't accumulated test history yet, so
      * quality filters (pre-qualification, tier capping) should be relaxed
      * to allow tunnels to build. Public so the Tuner can share the same
@@ -1134,7 +1134,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Convenience instance method wrapping the static helper.
+     * <p>Convenience instance method wrapping the static helper.
      *
      * @return true if the router is in the startup grace period
      */
@@ -1143,7 +1143,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Which peers should go into the next tunnel for the given settings?
+     * <p>Which peers should go into the next tunnel for the given settings?
      *
      * @param settings the tunnel pool settings
      * @return ordered list of Hash objects (one per peer) specifying what order
@@ -1154,7 +1154,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     public abstract List<Hash> selectPeers(TunnelPoolSettings settings);
 
     /**
-     * Select peers for a new tunnel, with an optional set of first-hop peers
+     * <p>Select peers for a new tunnel, with an optional set of first-hop peers
      * to exclude from selection.  The default implementation ignores the
      * exclusion set and delegates to {@link #selectPeers(TunnelPoolSettings)};
      * the pool's selectors (ClientPeerSelector, ExploratoryPeerSelector)
@@ -1171,7 +1171,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Determine the tunnel length (number of hops).
+     * <p>Determine the tunnel length (number of hops).
      *
      * @param settings the tunnel pool settings
      * @return randomized number of hops 0-7, not including ourselves
@@ -1211,7 +1211,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * For debugging, also possibly for restricted routes?
+     * <p>For debugging, also possibly for restricted routes?
      * Needs analysis and testing.
      *
      * @param settings the tunnel pool settings
@@ -1230,7 +1230,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * For debugging, also possibly for restricted routes.
+     * <p>For debugging, also possibly for restricted routes.
      * Needs analysis and testing.
      *
      * @param settings the tunnel pool settings
@@ -1313,7 +1313,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Create the exclusion set for this pool, for passing to ProfileOrganizer.
+     * <p>Create the exclusion set for this pool, for passing to ProfileOrganizer.
      * The set is seeded with {@code TunnelManager.selectPeersInTooManyTunnels()} and
      * is then populated via the contains() calls.
      *
@@ -1326,7 +1326,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Current tunnel build success ratio, 1.0 when no data is available.
+     * <p>Current tunnel build success ratio, 1.0 when no data is available.
      * <p>
      * Expensive: each call performs 6 RateStat lookups and 6 rate fetches
      * ({@link ProfileOrganizer#getTunnelBuildSuccess}).  Fetch once per
@@ -1342,7 +1342,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check if a peer should be excluded from closest hop selection.
+     * <p>Check if a peer should be excluded from closest hop selection.
      * This performs connectivity checks and version capability validation.
      * Used by Excluder to classify exclusion reasons for diagnostics.
      *
@@ -1430,7 +1430,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Hard exclusion reasons only — skips the no-signal (pre-qualification)
+     * <p>Hard exclusion reasons only — skips the no-signal (pre-qualification)
      * check.  Used when peer scarcity demands that untested peers be allowed
      * as tunnel candidates.  Only bans, unreachable, no-RouterInfo,
      * congestion, and slow/capped peers remain excluded.
@@ -1493,7 +1493,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Whether strict client-pool pre-qualification should be applied to a
+     * <p>Whether strict client-pool pre-qualification should be applied to a
      * candidate peer.  Never for exploratory selections and never during the
      * startup grace period; otherwise always.
      * <p>This used to also switch off below {@link #ATTACK_THRESHOLD}, on the
@@ -1517,7 +1517,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Which quality of connectivity evidence a candidate must show to be
+     * <p>Which quality of connectivity evidence a candidate must show to be
      * pre-qualified, as a function of how well tunnel building is going.
      * <p>This replaces the previous all-or-nothing switch that disabled
      * pre-qualification entirely once build success fell below
@@ -1550,16 +1550,16 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
                ? QUALITY_RELAXED : QUALITY_STRICT;
     }
 
-    /** Minimum evidence bar when builds are healthy. @since 0.9.71+. */
+    /** <p>Minimum evidence bar when builds are healthy. @since 0.9.71+. */
     static final int QUALITY_RELAXED = 0;
     /**
-     * Minimum evidence bar under stress: a live session or a recent successful
+     * <p>Minimum evidence bar under stress: a live session or a recent successful
      * tunnel test. @since 0.9.71+.
      */
     static final int QUALITY_STRICT = 1;
 
     /**
-     * Pre-qualification signal check at the given strictness.
+     * <p>Pre-qualification signal check at the given strictness.
      * <p>At {@link #QUALITY_RELAXED} this is exactly {@link
      * #hasConnectivitySignal(PeerProfile, long, long)}: recent contact, a
      * recent successful test, or any favourable acceptance history.
@@ -1591,7 +1591,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Pre-qualification signal check: does the peer profile show recent
+     * <p>Pre-qualification signal check: does the peer profile show recent
      * connectivity evidence?  Heard from or successfully sent to within the
      * last 30 minutes, a successful tunnel test within the activity window,
      * or a test at any time beside a build record that proves the peer answers
@@ -1614,7 +1614,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Exclusion caps to apply, adapting to build success.  During low build
+     * <p>Exclusion caps to apply, adapting to build success.  During low build
      * success (&lt;40%) the M, N, O, D and P exclusions are relaxed, as they
      * are during the first five minutes of uptime when the ratio is not yet
      * meaningful.
@@ -1643,7 +1643,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Whether the exclude caps are currently relaxed, and by how much build success
+     * <p>Whether the exclude caps are currently relaxed, and by how much build success
      * has to recover before they are enforced again.
      * <p>Wider than {@link #ATTACK_THRESHOLD} on purpose: relaxing the caps widens
      * the peer pool, which raises build success, which would otherwise release the
@@ -1656,7 +1656,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     static final double ATTACK_RELAX_EXIT = 0.44;
 
     /**
-     * Latch for the exclude-cap relaxation, shared by every selection.
+     * <p>Latch for the exclude-cap relaxation, shared by every selection.
      * <p>Process-wide on purpose: the caps are a property of the router's current
      * state, not of one selection, so two concurrent selections must not disagree
      * about whether the pool is relaxed.
@@ -1664,7 +1664,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     private static volatile boolean _excludeCapsRelaxed;
 
     /**
-     * Strip the M, N, O, D, P capability exclusions from the configured caps
+     * <p>Strip the M, N, O, D, P capability exclusions from the configured caps
      * when the build success ratio is below {@link #ATTACK_THRESHOLD} or the
      * router is within its first {@link #STARTUP_WARNING_SUPPRESS_MS} of
      * uptime (when the ratio is not yet meaningful).  A ratio of 0.0 (no
@@ -1681,7 +1681,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Strip the M, N, O, D, P capability exclusions from the configured caps
+     * <p>Strip the M, N, O, D, P capability exclusions from the configured caps
      * when the build success ratio is below {@link #ATTACK_THRESHOLD} or the
      * router is within its first {@link #STARTUP_WARNING_SUPPRESS_MS} of
      * uptime (when the ratio is not yet meaningful).  A ratio of 0.0 (no
@@ -1731,7 +1731,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Remove the M/N/O/D/P capability exclusions, leaving every other cap intact.
+     * <p>Remove the M/N/O/D/P capability exclusions, leaving every other cap intact.
      *
      * @param configured the configured capability exclusion string
      * @return the same caps with M, N, O, D and P removed
@@ -1751,7 +1751,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Should we allow a firewalled (U-cap) peer?
+     * <p>Should we allow a firewalled (U-cap) peer?
      * During attacks (build success below {@link #ATTACK_THRESHOLD}), allow
      * U-cap peers that also publish M, N, O, P, or X capability.  Peers
      * without the U cap are always allowed.  Pure decision — no context
@@ -1773,7 +1773,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Whether the peer was rejected as a gateway too recently.
+     * <p>Whether the peer was rejected as a gateway too recently.
      *
      * @param profile the peer's profile
      * @param cutoffMillis how far back to look
@@ -1785,7 +1785,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Whether a floodfill is excluded from tunnel service.
+     * <p>Whether a floodfill is excluded from tunnel service.
      *
      * @param routerInfo the candidate peer
      * @return true to skip the peer
@@ -1805,7 +1805,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Are we IPv6 only?
+     * <p>Are we IPv6 only?
      *
      * @return true if configured for IPv6 only
      * @since 0.9.34
@@ -1816,7 +1816,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Should we allow as OBEP?
+     * <p>Should we allow as OBEP?
      * This just checks for IPv4 support.
      * Will return false for IPv6-only.
      * This is intended for tunnel candidates, where we already have
@@ -1845,7 +1845,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Should we allow as IBGW?
+     * <p>Should we allow as IBGW?
      * This just checks for the "R" capability and IPv4 support.
      * Will return false for hidden or IPv6-only.
      * This is intended for tunnel candidates, where we already have
@@ -1881,7 +1881,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Pick peers that we want to avoid for the first OB hop or last IB hop.
+     * <p>Pick peers that we want to avoid for the first OB hop or last IB hop.
      * There's several cases of importance:
      * <ol><li>Inbound and we are hidden -
      * Exclude all unless connected.
@@ -1911,7 +1911,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Should the peer be excluded based on its published caps, crypto, and version?
+     * <p>Should the peer be excluded based on its published caps, crypto, and version?
      *
      * @param ctx Router context for peer count checks
      * @param peer The peer to evaluate
@@ -1923,7 +1923,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Should the peer be excluded based on its published caps, crypto, and version?
+     * <p>Should the peer be excluded based on its published caps, crypto, and version?
      * <p>
      * Variant for per-peer selection loops that already fetched the build
      * success ratio once; avoids re-reading router statistics per peer.
@@ -1939,7 +1939,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Exclude caps to apply during peer selection.
+     * <p>Exclude caps to apply during peer selection.
      *
      * @param ctx the context to read the exclusion property from
      * @return non-null, possibly empty
@@ -1949,11 +1949,11 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return val != null ? val : DEFAULT_EXCLUDE_CAPS;
     }
 
-    /** SSU2 fixes (2.1.0), Congestion fixes (2.2.0). */
+    /** <p>SSU2 fixes (2.1.0), Congestion fixes (2.2.0). */
     private static final String MIN_VERSION = "0.9.62";
 
     /**
-     * Should the peer be excluded based on its published caps, crypto, and version?
+     * <p>Should the peer be excluded based on its published caps, crypto, and version?
      *
      * @param ctx Router context for peer count checks
      * @param peer The peer to evaluate
@@ -2021,7 +2021,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Count the meaningful capabilities a peer publishes, used to reject
+     * <p>Count the meaningful capabilities a peer publishes, used to reject
      * peers with no useful caps when there are plenty of fast peers.
      * Pure — safe for unit tests.
      *
@@ -2039,7 +2039,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * True if the peer runs a version too old to interoperate: not the
+     * <p>True if the peer runs a version too old to interoperate: not the
      * published version and older than {@link #MIN_VERSION}.
      * Pure — safe for unit tests.
      *
@@ -2052,25 +2052,25 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
                VersionComparator.comp(version, MIN_VERSION) < 0;
     }
 
-    /** Config key for excluding unreachable outbound exploratory hops. */
+    /** <p>Config key for excluding unreachable outbound exploratory hops. */
     private static final String PROP_OUTBOUND_EXPLORATORY_EXCLUDE_UNREACHABLE = "router.outboundExploratoryExcludeUnreachable";
-    /** Config key for excluding unreachable outbound client hops. */
+    /** <p>Config key for excluding unreachable outbound client hops. */
     private static final String PROP_OUTBOUND_CLIENT_EXCLUDE_UNREACHABLE = "router.outboundClientExcludeUnreachable";
-    /** Config key for excluding unreachable inbound exploratory hops. */
+    /** <p>Config key for excluding unreachable inbound exploratory hops. */
     private static final String PROP_INBOUND_EXPLORATORY_EXCLUDE_UNREACHABLE = "router.inboundExploratoryExcludeUnreachable";
-    /** Config key for excluding unreachable inbound client hops. */
+    /** <p>Config key for excluding unreachable inbound client hops. */
     private static final String PROP_INBOUND_CLIENT_EXCLUDE_UNREACHABLE = "router.inboundClientExcludeUnreachable";
-    /** Unreachable hops are kept by default here. */
+    /** <p>Unreachable hops are kept by default here. */
     private static final boolean DEFAULT_OUTBOUND_EXPLORATORY_EXCLUDE_UNREACHABLE = false;
-    /** Unreachable hops are kept by default here. */
+    /** <p>Unreachable hops are kept by default here. */
     private static final boolean DEFAULT_OUTBOUND_CLIENT_EXCLUDE_UNREACHABLE = false;
-    /** Unreachable hops are kept by default here. */
+    /** <p>Unreachable hops are kept by default here. */
     private static final boolean DEFAULT_INBOUND_EXPLORATORY_EXCLUDE_UNREACHABLE = false;
-    /** Unreachable hops are kept by default here. */
+    /** <p>Unreachable hops are kept by default here. */
     private static final boolean DEFAULT_INBOUND_CLIENT_EXCLUDE_UNREACHABLE = false;
 
     /**
-     * Whether to skip unreachable peers.
+     * <p>Whether to skip unreachable peers.
      *
      * @param isInbound true for inbound tunnel selection
      * @param isExploratory true for exploratory tunnel selection
@@ -2098,17 +2098,17 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
     }
 
-    /** Config key for excluding slow outbound exploratory hops. */
+    /** <p>Config key for excluding slow outbound exploratory hops. */
     private static final String PROP_OUTBOUND_EXPLORATORY_EXCLUDE_SLOW = "router.outboundExploratoryExcludeSlow";
-    /** Config key for excluding slow outbound client hops. */
+    /** <p>Config key for excluding slow outbound client hops. */
     private static final String PROP_OUTBOUND_CLIENT_EXCLUDE_SLOW = "router.outboundClientExcludeSlow";
-    /** Config key for excluding slow inbound exploratory hops. */
+    /** <p>Config key for excluding slow inbound exploratory hops. */
     private static final String PROP_INBOUND_EXPLORATORY_EXCLUDE_SLOW = "router.inboundExploratoryExcludeSlow";
-    /** Config key for excluding slow inbound client hops. */
+    /** <p>Config key for excluding slow inbound client hops. */
     private static final String PROP_INBOUND_CLIENT_EXCLUDE_SLOW = "router.inboundClientExcludeSlow";
 
     /**
-     * Whether to skip peers that are slow.
+     * <p>Whether to skip peers that are slow.
      *
      * @param isInbound true for inbound tunnels
      * @param isExploratory true for exploratory tunnels
@@ -2125,7 +2125,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Order peers using the given key.
+     * <p>Order peers using the given key.
      *
      * @param rv the list to order
      * @param key the session key for ordering
@@ -2135,7 +2135,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check if the selected peer sequence matches an existing tunnel in the pool.
+     * <p>Check if the selected peer sequence matches an existing tunnel in the pool.
      * Prevents duplicate peer sequences which could weaken anonymity.
      *
      * @param settings the tunnel pool settings
@@ -2169,7 +2169,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Compare a newly selected peer sequence (excluding self) against one
+     * <p>Compare a newly selected peer sequence (excluding self) against one
      * existing tunnel.  Lengths must match (existing includes self, so one
      * longer than newPeers) and every peer must be equal in order, starting
      * from the gateway side for inbound (index 0) or after self for outbound
@@ -2195,7 +2195,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Regenerate tunnel peers to avoid duplicate sequence.
+     * <p>Regenerate tunnel peers to avoid duplicate sequence.
      * <p>
      * The canonical order is the key-distance sort from
      * {@link #orderPeers}.  Because that sort is deterministic, regenerating
@@ -2229,11 +2229,11 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return ordered;
     }
 
-    /** Orders peers by base64 hash for stable selection. */
+    /** <p>Orders peers by base64 hash for stable selection. */
     private static final Comparator<Hash> HASH_BASE64_COMPARATOR = Comparator.comparing(h -> h.toBase64());
 
     /**
-     * Implement a deterministic comparison that cannot be predicted by
+     * <p>Implement a deterministic comparison that cannot be predicted by
      * others. A naive implementation (using the distance from a random key)
      * allows an attacker who runs two routers with hashes far apart
      * to maximize his chances of those two routers being at opposite
@@ -2250,13 +2250,13 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      * then siphash(l) - siphash(r).
      */
     private static class HashComparator implements Comparator<Hash>, Serializable {
-        /** First seed for the deterministic peer shuffle. */
+        /** <p>First seed for the deterministic peer shuffle. */
         private final long k0;
-        /** Second seed for the deterministic peer shuffle. */
+        /** <p>Second seed for the deterministic peer shuffle. */
         private final long k1;
 
         /**
-         * Derives the SipHash sort keys from a session key, holding no state of its own.
+         * <p>Derives the SipHash sort keys from a session key, holding no state of its own.
          *
          * @param k container for sort keys, not used as a Hash
          */
@@ -2269,7 +2269,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Compare the two hashes by SipHash distance.
+         * <p>Compare the two hashes by SipHash distance.
          */
         public int compare(Hash l, Hash r) {
             long lh = SipHashInline.hash24(k0, k1, l.getData());
@@ -2281,7 +2281,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Connectivity check.
+     * <p>Connectivity check.
      * Check that each hop can connect to the next, including us.
      * Check that the OBEP is not IPv6-only, and the IBGW is
      * reachable and not hidden or IPv6-only.
@@ -2325,7 +2325,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Connectivity check.
+     * <p>Connectivity check.
      * Check that each hop can connect to the next, including us.
      *
      * @param tunnel ENDPOINT FIRST, GATEWAY LAST!!!!
@@ -2364,26 +2364,26 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Excluder that automatically adds peers to the set when they should be excluded.
+     * <p>Excluder that automatically adds peers to the set when they should be excluded.
      *
      * @since 0.9.58
      */
     protected class Excluder extends ExcluderBase {
         /**
-         * Cap on classified exclusions.  Bulk-loaded diversity entries carry no
+         * <p>Cap on classified exclusions.  Bulk-loaded diversity entries carry no
          * reason and are therefore never evicted; only reasoned entries are
          * bounded, oldest first.
          */
         private static final int MAX_EXCLUDED_PEERS = 384;
 
-        /** Whether this selector builds inbound tunnels. */
+        /** <p>Whether this selector builds inbound tunnels. */
         private final boolean _isIn;
-        /** Whether this selector builds exploratory tunnels. */
+        /** <p>Whether this selector builds exploratory tunnels. */
         private final boolean _isExpl;
-        /** Build success ratio, fetched once per Excluder construction. */
+        /** <p>Build success ratio, fetched once per Excluder construction. */
         private final double _buildSuccess;
         /**
-         * Activity window in ms, computed once per Excluder construction.
+         * <p>Activity window in ms, computed once per Excluder construction.
          * {@link #getActivityWindow} calls {@code countActivePeers()}, which scans
          * every non-failing profile under a read lock; recomputing it per candidate
          * made selection O(candidates × peers). It is constant for one selection.
@@ -2391,7 +2391,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         private final long _activityWindow;
 
         /**
-         * Automatically adds selectPeersInTooManyTunnels(), unless {@code i2np.allowLocal}.
+         * <p>Automatically adds selectPeersInTooManyTunnels(), unless {@code i2np.allowLocal}.
          * Fetches the build success ratio once, so the per-peer exclusion
          * checks in {@link #contains(Object)} never re-read router statistics.
          * @param isInbound true for an inbound pool
@@ -2402,7 +2402,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Automatically adds selectPeersInTooManyTunnels(), unless {@code i2np.allowLocal}.
+         * <p>Automatically adds selectPeersInTooManyTunnels(), unless {@code i2np.allowLocal}.
          * Uses a build success ratio already fetched by the caller.
          * @param isInbound true for an inbound pool
          * @param isExploratory true for an exploratory pool
@@ -2419,7 +2419,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Does not add selectPeersInTooManyTunnels().
+         * <p>Does not add selectPeersInTooManyTunnels().
          * Makes a copy of toAdd.
          * Fetches the build success ratio once, so the per-peer exclusion
          * checks in {@link #contains(Object)} never re-read router statistics.
@@ -2433,7 +2433,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Does not add selectPeersInTooManyTunnels().
+         * <p>Does not add selectPeersInTooManyTunnels().
          * Makes a copy of toAdd.  Uses a build success ratio already fetched
          * by the caller.
          *
@@ -2451,7 +2451,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * When true, the no-signal check in {@link #getExclusionReason} is
+         * <p>When true, the no-signal check in {@link #getExclusionReason} is
          * skipped, allowing untested peers to be considered for tunnel builds.
          * Set by {@link #relaxNoSignalExclusions} when peer scarcity demands it.
          */
@@ -2498,7 +2498,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Relax no-signal exclusions under peer scarcity: remove all peers
+         * <p>Relax no-signal exclusions under peer scarcity: remove all peers
          * previously excluded for "no-signal" from the underlying set, and
          * set a flag so future contains() calls skip the no-signal check.
          * This allows untested peers to be considered as tunnel candidates
@@ -2522,7 +2522,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Format the excluded peers grouped by skip reason, sorted by hash
+         * <p>Format the excluded peers grouped by skip reason, sorted by hash
          * within each group: a total line, then one labelled sub-list per
          * reason, laid out by {@link PeerLogFormatter}. A reason with no
          * display label is shown as recorded, so it stays greppable.
@@ -2559,20 +2559,20 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Excludes peers that cannot connect as closest hops.
+     * <p>Excludes peers that cannot connect as closest hops.
      * Used for hidden mode and other tough situations.
      * Not for hidden inbound; use SANFP instead.
      *
      * @since 0.9.58
      */
     private class ClosestHopExcluder extends ExcluderBase {
-        /** Whether the pass builds inbound tunnels. */
+        /** <p>Whether the pass builds inbound tunnels. */
         private final boolean isIn;
-        /** The hop position mask for this router. */
+        /** <p>The hop position mask for this router. */
         private final int ourMask;
 
         /**
-         * Automatically check if peer can connect to us (for inbound)
+         * <p>Automatically check if peer can connect to us (for inbound)
          * or we can connect to it (for outbound)
          * and add the Hash to the set if not.
          *
@@ -2589,7 +2589,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Check if a peer should be excluded from closest hop selection.
+         * <p>Check if a peer should be excluded from closest hop selection.
          * Automatically adds to the set if not connectable.
          *
          * @param o a Hash object to check
@@ -2614,7 +2614,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check if a peer supports NTCP2 transport.
+     * <p>Check if a peer supports NTCP2 transport.
      * NTCP2 is preferred for direct connections (first hop / IBGW)
      * because SSU2-only peers are typically firewalled, requiring
      * introduction-based connections that are slower and less reliable.
@@ -2638,7 +2638,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check if a peer's RouterInfo has at least one reachable SSU or NTCP address.
+     * <p>Check if a peer's RouterInfo has at least one reachable SSU or NTCP address.
      * Peers without valid transport addresses always fail as first hops and trigger
      * bans in {@link net.i2p.router.transport.udp.EstablishmentManager#establish} — they should be
      * excluded from selection.
@@ -2657,7 +2657,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Address half of {@link #hasValidTransportAddress(RouterContext, Hash)},
+     * <p>Address half of {@link #hasValidTransportAddress(RouterContext, Hash)},
      * split out so a caller that already holds the RouterInfo does not have to
      * probe the netdb a second time for the same entry. Pure decision, safe
      * for unit tests.
@@ -2671,7 +2671,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Fetch a peer RouterInfo for a message we address to it, preferring the
+     * <p>Fetch a peer RouterInfo for a message we address to it, preferring the
      * unvalidated store lookup.
      * <p>The peer reached this point through selection or through the already
      * established transport, so it passed store-time validation, and the
@@ -2699,7 +2699,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Is the RouterAddress usable for tunnel building?  SSU requires
+     * <p>Is the RouterAddress usable for tunnel building?  SSU requires
      * protocol v2 plus a valid IP/port or an introduction; SSU2 requires a
      * valid IP/port or an introduction; NTCP/NTCP2 require a valid IP/port.
      * Pure decision — no context access, safe for unit tests.
@@ -2713,7 +2713,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check if a peer has a history of rejecting tunnel build requests.
+     * <p>Check if a peer has a history of rejecting tunnel build requests.
      * Returns true when the lifetime acceptance ratio drops below 30%.
      * Defaults to false (accept) when no data is available.
      *
@@ -2728,23 +2728,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Trigger an outbound connection establishment to a peer.
-     * Creates a low-priority dummy OutNetMessage that causes the transport
-     * layer to initiate a connection. Used to pre-warm connections for
-     * first-hop peers before the build message is sent.
-     * <p>A failed send is treated as evidence of unreachability rather than
-     * a transient transport hiccup: a pre-connect probe has no reply to wait
-     * for, so the transport giving up on it means the peer could not be
-     * reached at all. That is the cheapest reachability signal available,
-     * and without acting on it an unconnectable peer stays in the fast tier
-     * because nothing else records that it never answers. The peer is
-     * dropped from the fast/high-cap tiers on the first failed probe.
-     *
-     * @param ctx the router context
-     * @param peer hash of the peer to connect to
-     */
-    /**
-     * What a pre-connect probe actually achieved.
+     * <p>What a pre-connect probe actually achieved.
      * <p>Returned so a caller can tell "the peer was asked and the transport took the message"
      * from "the peer was never really asked", which the previous {@code void} signature made
      * indistinguishable. Only the latter means anything about the peer.
@@ -2753,21 +2737,21 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      */
     enum PreConnectOutcome {
 
-        /** The transport accepted the message, which forces a connection attempt. */
+        /** <p>The transport accepted the message, which forces a connection attempt. */
         SENT,
 
-        /** No RouterInfo in the netdb, so there was nothing to address. */
+        /** <p>No RouterInfo in the netdb, so there was nothing to address. */
         NO_ROUTERINFO,
 
-        /** The RouterInfo is present but every address in it is unusable or expired. */
+        /** <p>The RouterInfo is present but every address in it is unusable or expired. */
         NO_USABLE_ADDRESS,
 
-        /** No transport accepted the message. */
+        /** <p>No transport accepted the message. */
         NO_TRANSPORT_AVAILABLE
     }
 
     /**
-     * Per-cycle tally of why keepalive did not act on the peers it selected.
+     * <p>Per-cycle tally of why keepalive did not act on the peers it selected.
      * <p>Added because the candidate pool was observed shrinking from roughly 395 peers per
      * cycle to roughly 203, and the pre-existing log line only reported how many
      * peers were kept alive, never how many were dropped on the way. Without a reason for each
@@ -2782,20 +2766,20 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     static final class KeepAliveTally {
 
         /**
-         * Every counter starts at 0; the cycle fills them in as it selects and acts, and
+         * <p>Every counter starts at 0; the cycle fills them in as it selects and acts, and
          * {@link #describe} reads them back.
          */
         KeepAliveTally() {}
 
         /**
-         * Peers the selector asked for, before any filtering.
+         * <p>Peers the selector asked for, before any filtering.
          * <p>This is the per-tier request doubled for the two tiers, not a count of
          * anything on the wire.
          */
         int budget;
 
 /**
- * Distinct peers the two tier selectors returned.
+ * <p>Distinct peers the two tier selectors returned.
  * <p>Named {@code candidates} rather than {@code delivered} because it is fixed
  * before the cycle sends anything: it measures supply, not delivery. A previous
  * field name of {@code delivered} sat on this same value and read as
@@ -2808,35 +2792,35 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
  */
         int candidates;
 
-        /** Acted on: sent a keepalive DLM. */
+        /** <p>Acted on: sent a keepalive DLM. */
         int keepalived;
 
-        /** Acted on: started an establishment. */
+        /** <p>Acted on: started an establishment. */
         int preConnected;
 
-        /** Skipped: recorded as a recent first-hop failure and still in cooldown. */
+        /** <p>Skipped: recorded as a recent first-hop failure and still in cooldown. */
         int skipCooldown;
 
-        /** Skipped: no contact within the activity window. */
+        /** <p>Skipped: no contact within the activity window. */
         int skipStale;
 
-        /** Skipped: already serviced inside this keepalive interval. */
+        /** <p>Skipped: already serviced inside this keepalive interval. */
         int skipRecent;
 
-        /** Skipped: no RouterInfo to address. */
+        /** <p>Skipped: no RouterInfo to address. */
         int skipNoRouterInfo;
 
-        /** Skipped: RouterInfo present but no usable transport address. */
+        /** <p>Skipped: RouterInfo present but no usable transport address. */
         int skipNoAddress;
 
-        /** Skipped: no transport available to accept the probe. */
+        /** <p>Skipped: no transport available to accept the probe. */
         int skipNoTransport;
 
-        /** Never reached: the per-cycle action budget was already spent. */
+        /** <p>Never reached: the per-cycle action budget was already spent. */
         int unprocessed;
 
         /**
-         * Peers the cycle actually acted on: a keepalive DLM sent, or an
+         * <p>Peers the cycle actually acted on: a keepalive DLM sent, or an
          * establishment started. This is the figure that means delivery.
          *
          * @return keepalived plus preConnected
@@ -2846,7 +2830,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Summarise the cycle.
+         * <p>Summarise the cycle.
          * <p>Reports supply ({@code candidates} of {@code budget}) separately from
          * delivery ({@code actedOn}), because conflating them hides which of the two
          * actually fell.
@@ -2876,7 +2860,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         }
 
         /**
-         * Peers selected but never acted on for any reason.
+         * <p>Peers selected but never acted on for any reason.
          * <p>Every selected peer must land in exactly one bucket, so this is the check that
          * the accounting has not lost a path.
          *
@@ -2893,7 +2877,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Send a {@link DatabaseLookupMessage} to a peer so it answers with our
+     * <p>Send a {@link DatabaseLookupMessage} to a peer so it answers with our
      * RouterInfo, which forces a full session handshake rather than the empty
      * {@code DataMessage} that would leave the peer with nothing to reply to.
      * <p>The RouterInfo is fetched unvalidated first, and peers with no usable
@@ -2954,7 +2938,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Extract the transport's measured direct-link RTT and record it on the peer.
+     * <p>Extract the transport's measured direct-link RTT and record it on the peer.
      * <p>The probe goes out over one specific transport and that transport
      * already maintains a per-peer round trip time, so the first-hop latency
      * tier selection needs is available here for free. Reading it from the
@@ -2977,7 +2961,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Demotes a peer that could not be reached by a pre-connect probe.
+     * <p>Demotes a peer that could not be reached by a pre-connect probe.
      * <p>Fired from {@link OutNetMessage}'s failed-send path, so it runs only
      * after the transport has exhausted its own retries for the probe. That
      * distinguishes it from a single dropped packet: by then the peer has
@@ -2988,11 +2972,11 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      * @since 0.9.71+
      */
     private static final class PreConnectFailJob extends JobImpl {
-        /** The peer to retry a session with. */
+        /** <p>The peer to retry a session with. */
         private final Hash _peer;
 
         /**
-         * Prepares to retry a failed pre-connect session.
+         * <p>Prepares to retry a failed pre-connect session.
          *
          * @param ctx the router context
          * @param peer the peer to retry
@@ -3017,7 +3001,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Act on a pre-connect probe that could not be delivered.
+     * <p>Act on a pre-connect probe that could not be delivered.
      * <p>Separated from the job so the decision is testable without a
      * transport and a job queue.
      * <p>A probe failure records the peer as a failed first hop — the
@@ -3046,7 +3030,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check whether a peer is stale — no contact (heard from or heard about)
+     * <p>Check whether a peer is stale — no contact (heard from or heard about)
      * within the dynamic activity window. The window adapts to network
      * visibility: 500+ active peers use 1 hour, 200+ use 2 hours, 100+ use
      * 4 hours, fewer than 100 use 8 hours (fresh router building up picture).
@@ -3064,7 +3048,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check whether a peer is stale against a caller-computed activity
+     * <p>Check whether a peer is stale against a caller-computed activity
      * window. Callers iterating over many peers, such as the keepalive cycle
      * and the first-hop quality loop, must compute the window once and not
      * per peer: {@link #getActivityWindow} walks every transport's connection
@@ -3088,7 +3072,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Check whether a peer is stale — no contact (heard from or heard about)
+     * <p>Check whether a peer is stale — no contact (heard from or heard about)
      * within the dynamic activity window.  The window adapts to network
      * visibility: 500+ active peers use 1 hour, 200+ use 2 hours, 100+ use
      * 4 hours, fewer than 100 use 8 hours (fresh router building up picture).
@@ -3112,7 +3096,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Compute the activity window for peer selection based on current network
+     * <p>Compute the activity window for peer selection based on current network
      * visibility.  When we hear from many peers, we can be selective (short window).
      * When the router is fresh or the network is sparse, use a wider window to
      * avoid starving peer pools.
@@ -3133,7 +3117,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Compute the activity window for peer selection from the base ladder only,
+     * <p>Compute the activity window for peer selection from the base ladder only,
      * scaled by whatever multiplier the availability gate has granted.
      * <p>The {@code buildSuccess} argument is ignored. It used to drive an acute
      * floor that pinned the window at 4h whenever build success was in the
@@ -3164,7 +3148,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Number of fast peers at or above which the peer set is considered well
+     * <p>Number of fast peers at or above which the peer set is considered well
      * supplied and the activity window is never widened on availability grounds.
      * <p>Deliberately far below the ~1000 a healthy router typically holds: the
      * question is not "is the network healthy" but "are we short of the peers
@@ -3176,7 +3160,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     public static final int SCARCE_FAST_PEERS = 200;
 
     /**
-     * The fast-peer count at or above which the peer set counts as well supplied,
+     * <p>The fast-peer count at or above which the peer set counts as well supplied,
      * for a router whose fast tier aims at {@code minFastPeers}.
      * <p>The threshold used to be the fixed {@link #SCARCE_FAST_PEERS} = 200 for
      * every router. The tier sizing asks for 1,000, so a router sitting at 227
@@ -3201,11 +3185,11 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return Math.max(50, minFastPeers * 4 / 5);
     }
 
-    /** Upper bound on the activity window, applied after the multiplier. @since 0.9.71+. */
+    /** <p>Upper bound on the activity window, applied after the multiplier. @since 0.9.71+. */
     public static final long MAX_WINDOW_MS = 12 * 60 * 60 * 1000L;
 
     /**
-     * Multiplier the peer-supply signal earns, independent of any build-outcome
+     * <p>Multiplier the peer-supply signal earns, independent of any build-outcome
      * metric. This is the single gate on widening the activity window, shared by
      * the Tuner param, the pool starvation bypass and
      * {@link #getActivityWindow(RouterContext)} so the three cannot drift apart.
@@ -3239,7 +3223,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * {@link #windowMultiplierFor(int, boolean, int, int)} with the scarcity
+     * <p>{@link #windowMultiplierFor(int, boolean, int, int)} with the scarcity
      * threshold supplied by the caller, so it can be derived from the tier
      * minimum rather than a constant.
      *
@@ -3264,7 +3248,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * {@link #windowMultiplierFor(int, boolean, int, int)} bound to the live
+     * <p>{@link #windowMultiplierFor(int, boolean, int, int)} bound to the live
      * router: reads the current fast-peer count, the router's own fast-tier
      * minimum, and the startup state.
      *
@@ -3280,7 +3264,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * The live scarcity threshold: the fast-peer count at or above which this
+     * <p>The live scarcity threshold: the fast-peer count at or above which this
      * router's supply counts as ample.
      *
      * @param ctx the router context
@@ -3292,7 +3276,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Tuner-controlled activity-window multiplier, clamped to [1, 4]
+     * <p>Tuner-controlled activity-window multiplier, clamped to [1, 4]
      * ({@link #MIN_WINDOW_MULTIPLIER}..{@link #MAX_WINDOW_MULTIPLIER}).
      * Values outside the range are clamped, not rejected, so a Tuner param
      * change can never widen the window past the configured maximum.
@@ -3305,7 +3289,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Ceiling for {@link #getWindowMultiplier}. Exposed so the pool's
+     * <p>Ceiling for {@link #getWindowMultiplier}. Exposed so the pool's
      * starvation bypass can widen the window without duplicating the bound.
      *
      * @return the maximum multiplier
@@ -3315,10 +3299,10 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
         return MAX_WINDOW_MULTIPLIER;
     }
 
-    /** Stat name for the live window multiplier. @see #publishWindowMultiplier. */
+    /** <p>Stat name for the live window multiplier. @see #publishWindowMultiplier. */
     public static final String WINDOW_MULTIPLIER_STAT = "tunnel.peerSelection.windowMultiplier";
     /**
-     * Rate periods for {@link #WINDOW_MULTIPLIER_STAT}. Must not be null:
+     * <p>Rate periods for {@link #WINDOW_MULTIPLIER_STAT}. Must not be null:
      * {@code RateStat} dereferences the array in its constructor, so a null
      * here throws before the stat is registered. The window is a level rather
      * than a rate, so a single short period is enough to show the current
@@ -3329,11 +3313,11 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     private static final long[] WINDOW_MULTIPLIER_RATES = {
         RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR
     };
-    /** Last value handed to the stat, so repeated publishes stay quiet. */
+    /** <p>Last value handed to the stat, so repeated publishes stay quiet. */
     private static volatile int _lastPublishedMultiplier = Integer.MIN_VALUE;
 
     /**
-     * Publish the current activity-window multiplier.
+     * <p>Publish the current activity-window multiplier.
      * <p>The multiplier was a private field with no visible output, so a
      * multiplier stuck at its floor looked identical to a healthy one. During
      * a build slump that made the one control meant to relieve the slump
@@ -3381,7 +3365,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Current Tuner-controlled activity-window multiplier.
+     * <p>Current Tuner-controlled activity-window multiplier.
      *
      * @return the current multiplier, in [1, 4]
      * @since 0.9.70+
@@ -3391,7 +3375,7 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
-     * Periodically called to keep transport sessions alive for top-tier peers and
+     * <p>Periodically called to keep transport sessions alive for top-tier peers and
      * proactively establish connections to Fast/HighCap peers before builds need them.
      * <p>
      * This prevents the natural session aging that drops the active peer count from
