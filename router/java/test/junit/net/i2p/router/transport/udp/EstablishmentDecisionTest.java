@@ -263,43 +263,31 @@ public class EstablishmentDecisionTest {
     }
 
     @Test
-    public void testNextIntroStateForPeerCheckConnectedSupported() {
+    public void testNextIntroStateForPeerCheckConnected() {
         OutboundEstablishState2.IntroState next =
-            EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_INIT, true, true);
+            EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_INIT, true);
         assertEquals(IntroState.INTRO_STATE_CONNECTED, next);
 
-        next = EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTING, true, true);
+        next = EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTING, true);
         assertEquals(IntroState.INTRO_STATE_CONNECTED, next);
-    }
-
-    @Test
-    public void testNextIntroStateForPeerCheckConnectedUnsupportedVersion() {
-        OutboundEstablishState2.IntroState next =
-            EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_INIT, true, false);
-        assertEquals(IntroState.INTRO_STATE_REJECTED, next);
-
-        next = EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTING, true, false);
-        assertEquals(IntroState.INTRO_STATE_REJECTED, next);
     }
 
     @Test
     public void testNextIntroStateForPeerCheckNoPeer() {
         assertEquals(IntroState.INTRO_STATE_INIT,
-                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_INIT, false, false));
+                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_INIT, false));
         assertEquals(IntroState.INTRO_STATE_CONNECTING,
-                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTING, false, true));
+                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTING, false));
         assertEquals(IntroState.INTRO_STATE_HAS_RI,
-                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_HAS_RI, false, true));
+                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_HAS_RI, false));
     }
 
     @Test
     public void testNextIntroStateForPeerCheckConnectedGone() {
         assertEquals(IntroState.INTRO_STATE_DISCONNECTED,
-                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTED, false, false));
+                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTED, false));
         assertEquals(IntroState.INTRO_STATE_CONNECTED,
-                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTED, true, false));
-        assertEquals(IntroState.INTRO_STATE_CONNECTED,
-                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTED, true, true));
+                     EstablishmentManager.nextIntroStateforPeerCheck(IntroState.INTRO_STATE_CONNECTED, true));
     }
 
     @Test

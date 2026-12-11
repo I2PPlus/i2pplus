@@ -891,29 +891,21 @@ public class EstablishmentManager {
     /**
      * <p>Advance an introducer's state based on whether we already hold a live
      * PeerState for it.  Handles the connected-peer walk in
-     * {@link #handlePendingIntro}: an INIT/CONNECTING intro that resolves to
-     * a live peer becomes CONNECTED when the peer speaks a supported version,
-     * otherwise REJECTED (cross-version relaying is not implemented yet),
-     * and a CONNECTED intro whose peer has gone away becomes DISCONNECTED.
+     * {@link #handlePendingIntro}: an INIT or CONNECTING intro that resolves to
+     * a live peer becomes CONNECTED, and a CONNECTED intro whose peer has gone
+     * away becomes DISCONNECTED.
      *
      * @param istate the current intro state
      * @param peerPresent true if a live PeerState was found
-     * @param peerSupported true if the peer advertises a supported SSU2 version
      * @return the advanced intro state (unchanged for states not handled here)
      * @since 0.9.71
      */
     static OutboundEstablishState2.IntroState nextIntroStateforPeerCheck(OutboundEstablishState2.IntroState istate,
-                                                                         boolean peerPresent, boolean peerSupported) {
+                                                                         boolean peerPresent) {
         switch (istate) {
             case INTRO_STATE_INIT:
             case INTRO_STATE_CONNECTING:
-                if (peerPresent) {
-                    if (peerSupported) {
-                        return INTRO_STATE_CONNECTED;
-                    }
-                    return INTRO_STATE_REJECTED;
-                }
-                return istate;
+                return peerPresent ? INTRO_STATE_CONNECTED : istate;
             case INTRO_STATE_CONNECTED:
                 return peerPresent ? istate : INTRO_STATE_DISCONNECTED;
             default:
@@ -2576,8 +2568,7 @@ public class EstablishmentManager {
                 OutboundEstablishState2.IntroState istate = state2.getIntroState(h);
                 if (istate == INTRO_STATE_INIT || istate == INTRO_STATE_CONNECTING || istate == INTRO_STATE_CONNECTED) {
                     bob = _transport.getPeerState(h);
-                    istate = nextIntroStateforPeerCheck(istate, bob != null, bob != null &&
-                                                        SSU2Util.isSupportedVersion(bob.getVersion()));
+                    istate = nextIntroStateforPeerCheck(istate, bob != null);
                     if (state2.getIntroState(h) != istate)
                         state2.setIntroState(h, istate);
                 }

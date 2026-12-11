@@ -1818,13 +1818,7 @@ public class PeerState {
         else {
             synchronized(_sendWindowBytesRemainingLock) {
                 int mtus = POST_RTO_WINDOW_MTUS;
-                if (getVersion() >= 2 && getVersion() <= 4) {
-                    _sendWindowBytes.set(PeerState2.MAX_MTU * mtus);
-                } else if (isIPv6()) {
-                    _sendWindowBytes.set(MAX_IPV6_MTU * mtus);
-                } else {
-                    _sendWindowBytes.set(LARGE_MTU * mtus);
-                }
+                _sendWindowBytes.set(PeerState2.MAX_MTU * mtus);
                 bwe = _bwEstimator.getBandwidthEstimate(now);
                 _slowStartThreshold = Math.max( (int)(bwe * _rtt), 2 * _mtu);
             }
@@ -2845,22 +2839,20 @@ public class PeerState {
         _sendWindowBytes.set(oldPeer._sendWindowBytes.get());
         oldPeer._dead = true;
 
-        if (getVersion() == oldPeer.getVersion()) {
-            Map<Long, InboundMessageState> msgs = new HashMap<>();
-            synchronized (oldPeer._inboundLock) {
-                msgs.putAll(oldPeer._inboundMessages);
-                oldPeer._inboundMessages.clear();
-            }
-            if (!_dead) { synchronized (_inboundLock) {_inboundMessages.putAll(msgs);} }
-            msgs.clear();
-
-            List<OutboundMessageState> tmp2 = new ArrayList<>();
-            synchronized (oldPeer._outboundLock) {
-                tmp2.addAll(oldPeer._outboundMessages);
-                oldPeer._outboundMessages.clear();
-            }
-            if (!_dead) { synchronized (_outboundLock) {_outboundMessages.addAll(tmp2);} }
+        Map<Long, InboundMessageState> msgs = new HashMap<>();
+        synchronized (oldPeer._inboundLock) {
+            msgs.putAll(oldPeer._inboundMessages);
+            oldPeer._inboundMessages.clear();
         }
+        if (!_dead) { synchronized (_inboundLock) {_inboundMessages.putAll(msgs);} }
+        msgs.clear();
+
+        List<OutboundMessageState> tmp2 = new ArrayList<>();
+        synchronized (oldPeer._outboundLock) {
+            tmp2.addAll(oldPeer._outboundMessages);
+            oldPeer._outboundMessages.clear();
+        }
+        if (!_dead) { synchronized (_outboundLock) {_outboundMessages.addAll(tmp2);} }
     }
 
     /**
@@ -2871,9 +2863,6 @@ public class PeerState {
      */
     UDPTransport getTransport() {return _transport;}
 
-    /**
-     * <p>String representation.
-     */
     /**
      * <p>Compact one-line peer identifier for log output: the peer as key-value
      * segments - hash, transport, direction, address. No stats, no newlines.
@@ -2893,8 +2882,7 @@ public class PeerState {
         buf.append("\n* Router: ").append(_remoteHostId.toString());
         buf.append(" [").append(_shortHash).append("]");
 
-        if (getVersion() >= 2 && getVersion() <= 4) {buf.append(_isInbound? " Inbound v" + getVersion() : " Outbound v" + getVersion());}
-        else {buf.append(_isInbound ? " Inbound" : " Outbound");}
+        buf.append(_isInbound ? " Inbound v" + getVersion() : " Outbound v" + getVersion());
         long now = _context.clock().now();
         buf.append("\n* Received: ").append(now-_lastReceiveTime).append("ms ago");
         if (_lastSendFullyTime != 0) {buf.append(" * Last successful send: ").append(now - _lastSendFullyTime).append("ms ago");}

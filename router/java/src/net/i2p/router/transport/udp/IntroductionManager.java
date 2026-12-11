@@ -503,12 +503,6 @@ class IntroductionManager {
             if (_log.shouldDebug())
                 _log.debug("Relay request rejected -> Tag not found * Alice: [" + alice._shortHash + "] * Tag: " + tag);
             rcode = SSU2Util.RELAY_REJECT_BOB_NO_TAG;
-        } else if (charlie.getVersion() < 2 || charlie.getVersion() > 4) {
-            if (_log.shouldInfo())
-                _log.info("Relay request rejected -> Charlie speaks SSU1 * Alice: [" + alice._shortHash +
-                          "] * Charlie: [" + charlie._shortHash + ']');
-            // add a code for this?
-            rcode = SSU2Util.RELAY_REJECT_BOB_NO_TAG;
         } else {
             if (_recentRelaysAsBob.testAndSet(nonce)) {
                 // fairly common from i2pd
