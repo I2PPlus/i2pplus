@@ -8062,22 +8062,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /**
      * Streaming retransmission rate at or above which a path counts as lossy:
-     * send-window growth is held and windows start backing off.
-     * <p>Previously every streaming param compared {@code sendDuplicateSize}
-     * — a <i>mean message size in bytes</i> (sampled &times;16) — against
-     * 500/1000/2000, so "is this path losing packets?" was really "is the
-     * average resent message bigger than 31 bytes?", which is true whenever
-     * anything is retransmitted at all. The threshold here is a genuine rate.
-     * 20% sits well above the few-percent retransmission that ordinary I2P
-     * tunnel churn produces, while still catching a window that is
-     * outrunning the path.
-     *
-     * @since 0.9.71+
-     */
-    /**
-     * Streaming retransmission rate at or above which loss is called lossy.
-     * Package-visible so the ceiling's dead-band can be derived from it in tests
-     * rather than re-declared as a second literal that could drift from it.
+     * send-window growth is held and windows start backing off. Package-visible
+     * so the ceiling's dead-band can be derived from it in tests rather than
+     * re-declared as a second literal that could drift from it.
+     * <p>20% sits well above the few-percent retransmission that ordinary I2P
+     * tunnel churn produces, while still catching a window that is outrunning
+     * the path. The rate is a rate, not the mean resent message size in bytes
+     * {@code sendDuplicateSize} reports (sampled &times;16) - a size compared
+     * against 500/1000/2000 asks whether the average resent message is bigger
+     * than 31 bytes, which is true whenever anything is retransmitted at all.
      *
      * @since 0.9.71+
      */
@@ -8134,11 +8127,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * {@code 1000 * dupMessagesSent / messagesSent}, so a connection that sent
      * three messages and retransmitted a few records thousands per mille.
      * Averaged over closings it saturates the rate at 1.0 - 100% loss - while the
-     * byte-weighted ratio for the same window reads around 2%. The aggregate
-     * counters divide the same quantities as sums rather than as an average of
-     * ratios, so a three-message connection contributes three to the denominator
-     * instead of one vote of equal weight, and the result tracks the volume that
-     * was actually carried.
+     * byte-weighted ratio for the same window reads around 2%. Both aggregate
+     * counters are emitted once per connection closing, so their ratio is those
+     * connections' lifetime totals divided as one aggregate, not an average of
+     * per-connection ratios - a three-message connection contributes three
+     * messages to the denominator instead of one vote of equal weight. It is
+     * still the lifetime of the connections that closed, not the window's own
+     * traffic: measured on a live router on 2026-12-11 the event counts read
+     * 3 resent of 11 sent in the last minute (0.27) while the same router's
+     * closing-connection aggregates read 5.219 of 9.171 (0.57) for the five
+     * minutes those connections lived. That is why the event counts stay first
+     * whenever sends were observed.
      *
      * @param dupEvents duplicate-send events observed, or NaN
      * @param sendEvents send events observed, or NaN
