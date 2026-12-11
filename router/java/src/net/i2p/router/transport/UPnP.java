@@ -1,7 +1,7 @@
 package net.i2p.router.transport;
 
 /**
- * Universal Plug and Play functionality for port forwarding.
+ * <p>Universal Plug and Play functionality for port forwarding.
  */
 
 import java.io.IOException;
@@ -56,8 +56,8 @@ import org.freenetproject.ForwardPortCallback;
 import org.freenetproject.ForwardPortStatus;
 
 /**
- * UPnP port mapping client for NAT traversal. Public only for command line
- * usage. Not a public API, not for external use.
+ * <p>Discovers UPnP internet gateways and forwards local ports through them.
+ * Public only for command line usage. Not a public API, not for external use.
  * <p>
  * From Freenet SVN (February 2009) along with the org/freenet, org/cybergarage
  * and org/xmlpull trees, modified to remove Freenet-specific code. The glue
@@ -69,77 +69,73 @@ import org.freenetproject.ForwardPortStatus;
  * @see "http://en.wikipedia.org/wiki/Universal_Plug_and_Play"
  * @since 0.7.4
  */
-
-/**
- * Discovers UPnP internet gateways and forwards local ports through them.
- */
 public class UPnP extends ControlPoint implements DeviceChangeListener, EventListener {
-    /** Logger for UPnP port forwarding. */
+    /** <p>Logger for UPnP port forwarding. */
     private final Log _log;
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
 
-    /** Some schemas. */
+    /** <p>Some schemas. */
     private static final String ROUTER_DEVICE = "urn:schemas-upnp-org:device:InternetGatewayDevice:1";
-    /** UPnP version 1 WAN device type. */
+    /** <p>UPnP version 1 WAN device type. */
     private static final String WAN_DEVICE = "urn:schemas-upnp-org:device:WANDevice:1";
-    /** UPnP version 1 WAN connection device type. */
+    /** <p>UPnP version 1 WAN connection device type. */
     private static final String WANCON_DEVICE = "urn:schemas-upnp-org:device:WANConnectionDevice:1";
-    /** UPnP version 1 IP connection service type. */
+    /** <p>UPnP version 1 IP connection service type. */
     private static final String WAN_IP_CONNECTION = "urn:schemas-upnp-org:service:WANIPConnection:1";
-    /** UPnP version 1 PPP connection service type. */
+    /** <p>UPnP version 1 PPP connection service type. */
     private static final String WAN_PPP_CONNECTION = "urn:schemas-upnp-org:service:WANPPPConnection:1";
-    /** IGD 2 flavors, since 0.9.34. */
+    /** <p>IGD 2 flavors, since 0.9.34. */
     private static final String ROUTER_DEVICE_2 = "urn:schemas-upnp-org:device:InternetGatewayDevice:2";
-    /** UPnP version 2 WAN device type. */
+    /** <p>UPnP version 2 WAN device type. */
     private static final String WAN_DEVICE_2 = "urn:schemas-upnp-org:device:WANDevice:2";
-    /** UPnP version 2 WAN connection device type. */
+    /** <p>UPnP version 2 WAN connection device type. */
     private static final String WANCON_DEVICE_2 = "urn:schemas-upnp-org:device:WANConnectionDevice:2";
-    /** UPnP version 2 IP connection service type. */
+    /** <p>UPnP version 2 IP connection service type. */
     private static final String WAN_IP_CONNECTION_2 = "urn:schemas-upnp-org:service:WANIPConnection:2";
-    /** UPnP IPv6 firewall control service type. */
+    /** <p>UPnP IPv6 firewall control service type. */
     private static final String WAN_IPV6_CONNECTION = "urn:schemas-upnp-org:service:WANIPv6FirewallControl:1";
 
     /**
-     * Port mapping lease requested from the gateway, in seconds.
+     * <p>Port mapping lease requested from the gateway, in seconds.
      */
     public static final int LEASE_TIME_SECONDS = 3*60*60;
 
-    /** The WAN device found on the network. */
+    /** <p>The WAN device found on the network. */
     private Device _router;
-    /** The IPv4 port mapping service in use. */
+    /** <p>The IPv4 port mapping service in use. */
     private Service _service;
-    /** The IPv6 firewall service, if found. */
+    /** <p>The IPv6 firewall service, if found. */
     private Service _service6;
-    /** Other devices found, by unique device name. */
+    /** <p>Other devices found, by unique device name. */
     private final Map<String, Device> _otherUDNs;
-    /** Last event variable values, by name. */
+    /** <p>Last event variable values, by name. */
     private final Map<String, String> _eventVars;
-    /** True if the service lacks automatic port mapping. */
+    /** <p>True if the service lacks automatic port mapping. */
     private volatile boolean _serviceLacksAPM;
-    /** True if only permanent leases work on this device. */
+    /** <p>True if only permanent leases work on this device. */
     private volatile boolean _permanentLeasesOnly;
-    /** Lock guarding the port mapping state. */
+    /** <p>Lock guarding the port mapping state. */
     private final Object lock = new Object();
-    /** Guess that an upstream NAT defeats our mapping. */
+    /** <p>Guess that an upstream NAT defeats our mapping. */
     private volatile boolean thinksWeAreDoubleNatted = false;
 
-    /** List of ports we want to forward. */
+    /** <p>List of ports we want to forward. */
     private final Set<ForwardPort> portsToForward;
-    /** List of ports we have actually forwarded. */
+    /** <p>List of ports we have actually forwarded. */
     private final Set<ForwardPort> portsForwarded;
-    /** Callback to call when a forward fails or succeeds. */
+    /** <p>Callback to call when a forward fails or succeeds. */
     private ForwardPortCallback forwardCallback;
 
-    /** Config key for the console's advanced mode. */
+    /** <p>Config key for the console's advanced mode. */
     private static final String PROP_ADVANCED = "routerconsole.advanced";
-    /** Config key turning UPnP off entirely. */
+    /** <p>Config key turning UPnP off entirely. */
     private static final String PROP_IGNORE = "i2np.upnp.ignore";
-    /** True to talk to UPnP on the same host as us, probably for testing. */
+    /** <p>True to talk to UPnP on the same host as us, probably for testing. */
     private static final boolean ALLOW_SAME_HOST = false;
 
     /**
-     * Starts SSDP discovery and the control HTTP service on the given ports and addresses.
+     * <p>Starts SSDP discovery and the control HTTP service on the given ports and addresses.
      *
      * @param context the application context supplying the log and the property manager
      * @param ssdpPort the local port to run SSDP discovery on
@@ -157,7 +153,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Start the UPnP client: register listeners and clear the port mappings.
+     * <p>Start the UPnP client: register listeners and clear the port mappings.
      * @return true if the control point started successfully
      */
     public synchronized boolean runPlugin() {
@@ -172,7 +168,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * WARNING - Blocking up to 2 seconds.
+     * <p>WARNING - Blocking up to 2 seconds.
      */
     public synchronized void terminate() {
         removeDeviceChangeListener(this);
@@ -207,7 +203,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * As we only support a single active IGD, and we don't currently have any way
+     * <p>As we only support a single active IGD, and we don't currently have any way
      * to get any IPv6 addresses, this will return at most one IPv4 address.
      * <p>
      * Blocking!!!
@@ -257,7 +253,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Examines a newly discovered device and maps ports when it is a gateway.
+     * <p>Examines a newly discovered device and maps ports when it is a gateway.
      */
     public void deviceAdded(Device dev) {
         if (!dev.hasUDN()) {
@@ -481,7 +477,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         registerPortMappings();
     }
 
-    /** Adds the port mappings the router needs. */
+    /** <p>Adds the port mappings the router needs. */
     private void registerPortMappings() {
         Set<ForwardPort> ports;
         synchronized(lock) {
@@ -493,7 +489,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Traverses the structure of the router device looking for the port mapping service.
+     * <p>Traverses the structure of the router device looking for the port mapping service.
      * The first Service will be the IPv4 Service.
      * The second Service, if present, will be the IPv6 Service.
      *
@@ -542,7 +538,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Tries one port mapping on the service.
+     * <p>Tries one port mapping on the service.
      *
      * @param protocol tcp or udp
      * @param port the external port
@@ -575,7 +571,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Remove all active port mappings.
+     * <p>Remove all active port mappings.
      */
     public void unregisterPortMappings() {
         Set<ForwardPort> ports;
@@ -588,7 +584,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Drops a departed device and un-maps every port it had held.
+     * <p>Drops a departed device and un-maps every port it had held.
      */
     public void deviceRemoved(Device dev ){
         if (!dev.hasUDN())
@@ -640,7 +636,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * EventListener callback -
+     * <p>EventListener callback -
      * unused for now - supported in miniupnpd as of 1.1.
      */
     public void eventNotifyReceived(String uuid, long seq, String varName, String value) {
@@ -697,7 +693,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * The device holding a service with the given subscription ID.
+     * <p>The device holding a service with the given subscription ID.
      * @param sid non-null
      * @return device or null
      * @since 0.9.46
@@ -722,7 +718,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Go through the other devices, try re-adding them.
+     * <p>Go through the other devices, try re-adding them.
      * @since 0.9.46
      */
     private void retryOtherDevices() {
@@ -741,7 +737,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * The addresses we want to bind to.
+     * <p>The addresses we want to bind to.
      *
      * @return the local addresses
      * @since 0.9.46, public since 0.9.55 for HTTPServerList
@@ -764,7 +760,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Update the SSDPSearchResponseSocketList,
+     * <p>Update the SSDPSearchResponseSocketList,
      * SSDPNotifySocketList, and HTTPServerList every time.
      * Otherwise, we are just listening on the interfaces that were present when started.
      *
@@ -893,7 +889,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * We override {@link #search()} to update the SSDPSearchResponseSocketList,
+     * <p>We override {@link #search()} to update the SSDPSearchResponseSocketList,
      * SSDPNotifySocketList, and HTTPServerList every time.
      * Otherwise, we are just listening on the interfaces that were present when started.
      *
@@ -906,7 +902,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Compare two strings, either of which could be null.
+     * <p>Compare two strings, either of which could be null.
      *
      * @param a the first string, or null
      * @param b the second string, or null
@@ -919,7 +915,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Whether we are behind an UPnP-enabled NAT/router.
+     * <p>Whether we are behind an UPnP-enabled NAT/router.
      * @return true if a device and service were found
      */
     private boolean isNATPresent() {
@@ -929,7 +925,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Queries the external IPv4 address, blocking on the control action.
+     * <p>Queries the external IPv4 address, blocking on the control action.
      *
      * @param service non-null
      * @return the external IPv4 address the NAT thinks we have.  Null if we can't find it.
@@ -950,7 +946,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * The reported upstream bit rate in bits per second. Blocking.
+     * <p>The reported upstream bit rate in bits per second. Blocking.
      * @return the reported upstream bit rate in bits per second. -1 if it's not available. Blocking.
      */
     private int getUpstreamMaxBitRate() {
@@ -976,7 +972,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * The reported downstream bit rate in bits per second. Blocking.
+     * <p>The reported downstream bit rate in bits per second. Blocking.
      * @return the reported downstream bit rate in bits per second. -1 if it's not available. Blocking.
      */
     private int getDownstreamMaxBitRate() {
@@ -1002,7 +998,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Append the service state table HTML to the buffer; for debug output only.
+     * <p>Append the service state table HTML to the buffer; for debug output only.
      *
      * @param serv the service whose state variables are listed
      * @param sb the buffer to append the HTML list to
@@ -1028,7 +1024,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Append the action's arguments as an HTML list to the buffer; for debug output only.
+     * <p>Append the action's arguments as an HTML list to the buffer; for debug output only.
      *
      * @param action the action whose argument names are listed
      * @param sb the buffer to append the HTML list to
@@ -1046,7 +1042,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Append all actions of the service as an HTML list to the buffer; for debug output
+     * <p>Append all actions of the service as an HTML list to the buffer; for debug output
      * only. Each action's arguments are listed as well.
      *
      * @param service the service whose action list is dumped
@@ -1066,21 +1062,21 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * A blocking {@link #toString()}. That's interesting.
+     * <p>A blocking {@link #toString()}. That's interesting.
      * Cache the last ArgumentList to speed it up some.
      * Count on {@link #listSubServices(Device, StringBuilder)} to call multiple
      * combinations of arguments so we don't get old data.
      */
     private String _lastAction;
-    /** Service of the last failed action, for the log. */
+    /** <p>Service of the last failed action, for the log. */
     private Service _lastService;
-    /** Arguments of the last failed action, for the log. */
+    /** <p>Arguments of the last failed action, for the log. */
     private ArgumentList _lastArgumentList;
-    /** Lock for building the debug strings. */
+    /** <p>Lock for building the debug strings. */
     private final Object toStringLock = new Object();
 
     /**
-     * Formats a failed action for the log.
+     * <p>Formats a failed action for the log.
      *
      * @param action the action name
      * @param arg the argument name
@@ -1109,11 +1105,11 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         }
     }
 
-        /** Largest unsigned 32 bit value, for lease durations. */
+        /** <p>Largest unsigned 32 bit value, for lease durations. */
         private static final long UINT_MAX = (1L << 32) - 1;
 
     /**
-     * Fetch a UPnP service status variable as a number.
+     * <p>Fetch a UPnP service status variable as a number.
      *
      * @param action the action to invoke, e.g. GetCommonLinkProperties
      * @param arg the output argument holding the value
@@ -1139,7 +1135,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Fetch a UPnP service status variable as a duration.
+     * <p>Fetch a UPnP service status variable as a duration.
      *
      * @param action the action to invoke, e.g. GetStatusInfo
      * @param arg the output argument holding the value
@@ -1161,7 +1157,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Fetch a UPnP service status variable as a boolean.
+     * <p>Fetch a UPnP service status variable as a boolean.
      *
      * @param action the action to invoke, e.g. GetFirewallStatus
      * @param arg the output argument holding the value
@@ -1176,7 +1172,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Lists a device's services in the debug output.
+     * <p>Lists a device's services in the debug output.
      *
      * @param dev the device to list
      * @param sb where the text is appended
@@ -1271,7 +1267,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Lists a device and its children in the debug output.
+     * <p>Lists a device and its children in the debug output.
      *
      * @param prefix the indentation for this level
      * @param dev the device to list
@@ -1311,7 +1307,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Warning: slow.
+     * <p>Warning: slow.
      *
      * @return an HTML fragment describing the discovered devices and the forwarded ports
      */
@@ -1406,15 +1402,15 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Compare based on friendly name of the device.
+     * <p>Compare based on friendly name of the device.
      * @since 0.9.46
      */
     private static class UDNComparator implements Comparator<Map.Entry<String, Device>>, Serializable {
-        /** Orders UPnP devices by their unique name. */
+        /** <p>Orders UPnP devices by their unique name. */
         private UDNComparator() {}
 
         /**
-         * Compare the two devices by friendly name.
+         * <p>Compare the two devices by friendly name.
          */
         public int compare(Map.Entry<String, Device> l, Map.Entry<String, Device> r) {
             Device ld = l.getValue();
@@ -1430,7 +1426,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * This always requests that the external port == the internal port, for now.
+     * <p>This always requests that the external port == the internal port, for now.
      * Blocking!
      *
      * @param protocol "TCP" or "UDP", as the device expects it
@@ -1461,7 +1457,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * This always requests that the external port == the internal port, for now.
+     * <p>This always requests that the external port == the internal port, for now.
      * Blocking!
      *
      * @param service the WAN IPv4 connection service to send the action to
@@ -1555,7 +1551,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * This always requests that the external port == the internal port, for now.
+     * <p>This always requests that the external port == the internal port, for now.
      * Blocking!
      *
      * @param service WANIPv6FirewallControl
@@ -1635,7 +1631,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * 65536 isn't a lot, so check for dups.
+     * <p>65536 isn't a lot, so check for dups.
      *
      * @return 0 - 65535
      * @since 0.9.50
@@ -1658,7 +1654,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * The local IP of the device.
+     * <p>The local IP of the device.
      * @param dev non-null
      * @return The local IP of the device (NOT the external IP) or null
      * @since 0.9.34
@@ -1688,7 +1684,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Bug fix:
+     * <p>Bug fix:
      * If the SSDP notify or search response sockets listen on more than one interface,
      * cybergarage can get our IP address wrong, and then we send the wrong one
      * to the UPnP device, which will reject it if it enforces strict addressing.
@@ -1745,7 +1741,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Removes a mapping through the matching NAT service, blocking on the action.
+     * <p>Removes a mapping through the matching NAT service, blocking on the action.
      *
      * @param protocol "TCP" or "UDP", as the device expects it
      * @param port the external port to close
@@ -1777,7 +1773,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Removes an IPv4 port mapping.
+     * <p>Removes an IPv4 port mapping.
      *
      * @param service the WAN IPv4 connection service to send the action to
      * @param protocol "TCP" or "UDP", as the device expects it
@@ -1817,7 +1813,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Removes an IPv6 port mapping.
+     * <p>Removes an IPv6 port mapping.
      *
      * @param service the WANIPv6FirewallControl service to send the action to
      * @param protocol unused, the pinhole is identified by its unique ID
@@ -1873,7 +1869,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Registers a callback when the given ports change.
+     * <p>Registers a callback when the given ports change.
      * non-blocking.
      * @param ports non-null
      * @param cb the callback replaced; replacing a different one is logged as an
@@ -1984,7 +1980,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
         /**
-         * Names a firewall protocol number.
+         * <p>Names a firewall protocol number.
          *
          * @param p the protocol number
          * @return tcp, udp, or the number itself
@@ -1997,12 +1993,12 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         return "?";
     }
 
-    /** Counter naming the UPnP jobs. */
-    /** The UPnP operation thread numbers, harvested back when an operation finishes. */
+    /** <p>Counter naming the UPnP jobs. */
+    /** <p>The UPnP operation thread numbers, harvested back when an operation finishes. */
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
 
     /**
-     * Runs port registration in a background thread; postControlAction() can take many seconds,
+     * <p>Runs port registration in a background thread; postControlAction() can take many seconds,
      * especially if it's failing, and
      * {@link #onChangePublicPorts(Set, ForwardPortCallback)} may be called from threads
      * we don't want to slow down.
@@ -2036,14 +2032,14 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * This also renews all subscriptions.
+     * <p>This also renews all subscriptions.
      */
     private class RegisterPortsThread implements Runnable {
-        /** The ports to add mappings for. */
+        /** <p>The ports to add mappings for. */
         private final Set<ForwardPort> portsToForwardNow;
 
         /**
-         * Registration thread handling the given ports.
+         * <p>Registration thread handling the given ports.
          *
          * @param ports if null, renew subscriptions only, then exit.
          */
@@ -2052,7 +2048,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         }
 
         /**
-         * Claim the port mappings and report the results.
+         * <p>Claim the port mappings and report the results.
          */
         public void run() {
             // This renews the subscriptions for all services on all devices
@@ -2087,6 +2083,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
+     * <p>
      * Runs port unregistration in a background thread; postControlAction() can take many seconds,
      * especially if it's failing,
      * and onChangePublicPorts() may be called from threads we don't want to slow down,
@@ -2100,13 +2097,13 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         _threadNames.i2pThread(new UnregisterPortsThread(portsToForwardNow), "UPnPClsr").start();
     }
 
-    /** Removes our port mappings on a thread. */
+    /** <p>Removes our port mappings on a thread. */
     private class UnregisterPortsThread implements Runnable {
-        /** The mappings to remove. */
+        /** <p>The mappings to remove. */
         private final Set<ForwardPort> portsToForwardNow;
 
         /**
-         * Collects the ports this thread is to un-forward.
+         * <p>Collects the ports this thread is to un-forward.
          *
          * @param ports the ports to un-forward
          */
@@ -2115,7 +2112,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         }
 
         /**
-         * Un-forward the pending ports.
+         * <p>Un-forward the pending ports.
          */
         public void run() {
             for(ForwardPort port : portsToForwardNow) {
@@ -2129,20 +2126,20 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * IPv6-specific port forwarding configuration.
+     * <p>IPv6-specific port forwarding configuration.
      * Extended to store the requested IP to be forwarded.
      * @since 0.9.50
      */
     static class IPv6ForwardPort extends ForwardPort {
-        /** The external IP address we mapped. */
+        /** <p>The external IP address we mapped. */
         private final String _ip;
-        /** Device id of the mapping, -1 if unknown. */
+        /** <p>Device id of the mapping, -1 if unknown. */
         private int _uid = -1;
-        /** When the mapping lease expires. */
+        /** <p>When the mapping lease expires. */
         private long _expires;
 
         /**
-         * Port forwarding entry for the given IPv6 address.
+         * <p>Port forwarding entry for the given IPv6 address.
          *
          * @param name the tunnel description to show in the UPnP device's port mapping
          * @param protocol the IP protocol number to forward
@@ -2157,41 +2154,41 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         }
 
         /**
-         * The forwarded IPv6 address.
+         * <p>The forwarded IPv6 address.
          * @return the IP address
          */
         public String getIP() { return _ip; }
 
         /**
-         * Unique ID of the pinhole.
+         * <p>Unique ID of the pinhole.
          *
          * @return 0-65535 or -1 if unset
          */
         public synchronized int getUID() { return _uid; }
 
         /**
-         * Unique ID of the pinhole.
+         * <p>Unique ID of the pinhole.
          *
          * @param uid 0-65535
          */
         public synchronized void setUID(int uid) { _uid = uid; }
 
         /**
-         * Expiration time of the pinhole.
+         * <p>Expiration time of the pinhole.
          *
          * @return absolute time or 0 if unset
          */
         public synchronized long getExpiration() { return _expires; }
 
         /**
-         * Expiration time of the pinhole.
+         * <p>Expiration time of the pinhole.
          *
          * @param expires the expiry as an absolute time, or 0 for no expiry
          */
         public synchronized void setExpiration(long expires) { _expires = expires; }
 
         /**
-         * The hash code for this forward port.
+         * <p>The hash code for this forward port.
          * @return the hash code
          */
         @Override
@@ -2200,7 +2197,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         }
 
         /**
-         * Ignores UID.
+         * <p>Ignores UID.
          */
         @Override
         public boolean equals(Object o) {
@@ -2211,7 +2208,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         }
 
         /**
-         * String representation of this forward port.
+         * <p>String representation of this forward port.
          */
         @Override
         public String toString() {
@@ -2220,7 +2217,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Dumps out device info in semi-HTML format.
+     * <p>Dumps out device info in semi-HTML format.
      *
      * @param args ignored; this diagnostic entry point takes no options
      * @throws Exception if the control point cannot be started or the search fails
@@ -2282,11 +2279,11 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         System.exit(0);
     }
 
-    /** Bundle holding the translated console strings. */
+    /** <p>Bundle holding the translated console strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
 
     /**
-     * Looks up a localised string in the console bundle.
+     * <p>Looks up a localised string in the console bundle.
      *
      * @param s the message key to look up
      * @return the translated string, or s itself when no translation exists
@@ -2296,7 +2293,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Looks up a localised string and substitutes one argument.
+     * <p>Looks up a localised string and substitutes one argument.
      *
      * @param s the message key, containing a {0} placeholder
      * @param o the value substituted for {0}, not translated
@@ -2308,7 +2305,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
-     * Looks up a localised string and substitutes two arguments.
+     * <p>Looks up a localised string and substitutes two arguments.
      *
      * @param s the message key, containing {0} and {1} placeholders
      * @param o the value substituted for {0}, not translated

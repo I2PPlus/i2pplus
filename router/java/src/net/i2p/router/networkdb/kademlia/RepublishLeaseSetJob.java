@@ -26,7 +26,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
- * Periodically republishes a local LeaseSet to the network database.
+ * <p>Periodically republishes a local LeaseSet to the network database.
  * <p>
  * Handles the lifecycle of lease set publication including:
  * <ul>
@@ -41,22 +41,22 @@ import net.i2p.util.SimpleTimer2;
  * Thread-safe via concurrent maps across instances.
  */
 public class RepublishLeaseSetJob extends JobImpl {
-    /** Class logger. */
+    /** <p>Class logger. */
     private final Log _log;
-    /** Config property for LeaseSet publish timeout. */
+    /** <p>Config property for LeaseSet publish timeout. */
     private static final String PROP_TIMEOUT = "router.leaseSetPublishTimeout";
-    /** Config property for publish retry base delay. */
+    /** <p>Config property for publish retry base delay. */
     private static final String PROP_RETRY_DELAY = "router.leaseSetPublishRetryDelay";
-    /** Config property for max publish retry delay. */
+    /** <p>Config property for max publish retry delay. */
     private static final String PROP_MAX_RETRY_DELAY = "router.leaseSetPublishMaxRetryDelay";
-    /** Default timeout for LeaseSet publication to floodfills. */
+    /** <p>Default timeout for LeaseSet publication to floodfills. */
     public static final long REPUBLISH_LEASESET_TIMEOUT_DEFAULT = 60L * 1000;
-    /** Default base delay before retrying a failed publish. */
+    /** <p>Default base delay before retrying a failed publish. */
     public static final int RETRY_DELAY_DEFAULT = (int) (10L * 1000);
-    /** Maximum backoff delay for publish retries. */
+    /** <p>Maximum backoff delay for publish retries. */
     public static final int RETRY_MAX_DELAY_DEFAULT = (int) (120L * 1000);
     /**
-     * How long after a store ack to ask the floodfill whether our copy is the one
+     * <p>How long after a store ack to ask the floodfill whether our copy is the one
      * it holds.
      * <p>A store ack is one floodfill accepting the bytes, not the copy a peer
      * gets when it asks. The check waits long enough for propagation to finish
@@ -68,7 +68,7 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     static final long PUBLISH_VERIFY_DELAY_MS = 30L * 1000;
     /**
-     * Window before lease expiry to trigger a re-mint instead of flooding the
+     * <p>Window before lease expiry to trigger a re-mint instead of flooding the
      * dying copy.  Must stay below (lease cap - republish interval) — here
      * 240s &lt; 600s - 300s — so a freshly re-minted copy (capped at ~600s) still
      * presents above this window at the next interval check and gets flooded
@@ -76,11 +76,11 @@ public class RepublishLeaseSetJob extends JobImpl {
      * re-mints forever, starving the floodfill.
      */
     private static final long EXPIRY_WINDOW = 4L * 60 * 1000;
-    /** Minimum reschedule interval — prevents sub-minute flood treadmills. */
+    /** <p>Minimum reschedule interval — prevents sub-minute flood treadmills. */
     private static final long MIN_RESCHEDULE = 60L * 1000;
 
     /**
-     * How long before a LeaseSet expires we start insisting the pool holds
+     * <p>How long before a LeaseSet expires we start insisting the pool holds
      * genuinely fresh tunnels, rather than minting whatever is on hand.
      * <p>The mint used to be purely reactive: expiry came into range, we asked
      * the pool for a copy and signed whatever it held.  Since a LeaseSet's date
@@ -96,11 +96,11 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     private static final long LEASE_SUPPLY_WINDOW = 3L * 60 * 1000;
 
-    /** Consecutive supply checks a destination may defer before minting anyway. */
+    /** <p>Consecutive supply checks a destination may defer before minting anyway. */
     private static final int MAX_SUPPLY_DEFERRALS = 4;
 
     /**
-     * The lease-eligibility floor, mirrored from
+     * <p>The lease-eligibility floor, mirrored from
      * {@code TunnelPool.LEASE_MIN_REMAINING_MS} less the 60s safety margin
      * {@code TunnelPool.computeLeaseEndDate} subtracts. A tunnel with less than
      * the pool's three minutes of remaining life is refused for publication, and
@@ -121,18 +121,18 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     static final long LEASE_ELIGIBILITY_FLOOR_MS = 2L * 60 * 1000;
 
-    /** Minimum gap between short-expiry warnings for one destination. */
+    /** <p>Minimum gap between short-expiry warnings for one destination. */
     private static final long SHORT_EXPIRY_LOG_INTERVAL = 5L * 60 * 1000;
 
-    /** Last short-expiry warning per destination, for rate limiting. */
+    /** <p>Last short-expiry warning per destination, for rate limiting. */
     private static final ConcurrentHashMap<Hash, Long> _lastShortExpiryLog = new ConcurrentHashMap<>();
 
-    /** Consecutive supply-check deferrals per destination, bounded so a pool that
+    /** <p>Consecutive supply-check deferrals per destination, bounded so a pool that
      * never reaches the freshness threshold cannot defer its LeaseSet forever. */
     private static final ConcurrentHashMap<Hash, Integer> _supplyDeferrals = new ConcurrentHashMap<>();
 
     /**
-     * Whether a LeaseSet expiry is short enough to indicate the inbound pool
+     * <p>Whether a LeaseSet expiry is short enough to indicate the inbound pool
      * could not supply a viable lease.
      * <p>The threshold is the pool's eligibility floor, not the design target:
      * presenting <em>at or below</em> the floor means no lease in the copy had
@@ -149,7 +149,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         return effectiveExpiry > 0 && effectiveExpiry < LEASE_ELIGIBILITY_FLOOR_MS;
     }
     /**
-     * Emergency re-mint window: when the stored copy is within this much of
+     * <p>Emergency re-mint window: when the stored copy is within this much of
      * expiring, re-mint whatever the pool holds down to a single viable lease,
      * skipping the normal required-count gate.  A thin-but-alive public
      * LeaseSet beats letting the copy lapse while the deferral waits for
@@ -163,12 +163,12 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     private static final long EMERGENCY_REMINT_WINDOW = 2L * MIN_RESCHEDULE;
     /**
-     * Retry interval after a missing local LeaseSet — long enough for the
+     * <p>Retry interval after a missing local LeaseSet — long enough for the
      * pool to build and test a replacement tunnel before we ask again.
      */
     private static final long MISSING_LEASESET_RETRY = 30L * 1000;
     /**
-     * Retry interval after a missing local LeaseSet when the pool already holds
+     * <p>Retry interval after a missing local LeaseSet when the pool already holds
      * leases it could sign — that case needs a re-sign, not a build, so waiting
      * for one buys nothing while the destination stays unreachable.
      *
@@ -176,7 +176,7 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     private static final long MISSING_LEASESET_RETRY_SIGNABLE = 10L * 1000;
     /**
-     * A lease is viable for a re-mint while it has at least this much time
+     * <p>A lease is viable for a re-mint while it has at least this much time
      * remaining: the re-sign request, floodfill propagation, and connection
      * establishment all need the lease alive, and a tunnel closer to expiry
      * than this is already inside the pool's proactive replacement window, so
@@ -190,29 +190,29 @@ public class RepublishLeaseSetJob extends JobImpl {
     private static long getLeaseViabilityWindow(RouterContext ctx) {
         return TunnelPool.getLeaseViabilityWindow(ctx);
     }
-    /** Consecutive fresh-build deferrals before falling back to a thin re-mint. */
+    /** <p>Consecutive fresh-build deferrals before falling back to a thin re-mint. */
     private static final int MAX_REMINT_DEFERS = 3;
-    /** Staleness threshold for cleaning up tracking maps. */
+    /** <p>Staleness threshold for cleaning up tracking maps. */
     private static final long CACHE_CLEANUP_THRESHOLD = 15L * 60 * 1000;
     /**
-     * When the stale entry cleanup last ran, to guard against
+     * <p>When the stale entry cleanup last ran, to guard against
      * redundant sweeps.
      */
     private static volatile long _lastCleanupTime;
-    /** Tracks destinations currently being retried to prevent duplicate retries. */
+    /** <p>Tracks destinations currently being retried to prevent duplicate retries. */
     private static final ConcurrentHashMap<Hash, Boolean> _retryInProgress = new ConcurrentHashMap<>();
     /**
-     * Last publish attempt per destination. Doubles as the throttle for publish
+     * <p>Last publish attempt per destination. Doubles as the throttle for publish
      * log messages and as the liveness set the stale-entry cleanups key off, so
      * it is written regardless of log level.
      */
     private static final ConcurrentHashMap<Hash, Long> _lastPublishLogTime = new ConcurrentHashMap<>();
-    /** Minimum interval between repeated publish log messages for one destination. */
+    /** <p>Minimum interval between repeated publish log messages for one destination. */
     private static final long PUBLISH_LOG_THROTTLE = 10L * 1000;
-    /** Last log timestamp per destination to throttle verification log messages. */
+    /** <p>Last log timestamp per destination to throttle verification log messages. */
     private static final ConcurrentHashMap<Hash, Long> _lastVerifyLogTime = new ConcurrentHashMap<>();
     /**
-     * Last routine-confirmation row per destination, to throttle it. Written
+     * <p>Last routine-confirmation row per destination, to throttle it. Written
      * regardless of log level, like {@link #_lastPublishLogTime}, so the throttle
      * does not depend on the level the router happens to run at.
      *
@@ -220,7 +220,7 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     private static final ConcurrentHashMap<Hash, Long> _lastVerifiedLogTime = new ConcurrentHashMap<>();
     /**
-     * Minimum interval between routine-confirmation rows for one destination.
+     * <p>Minimum interval between routine-confirmation rows for one destination.
      * Longer than {@link #PUBLISH_LOG_THROTTLE}: every publish is checked now, so
      * the confirmation is the routine answer, and the row is there to prove the
      * check ran, not to repeat it.
@@ -229,14 +229,14 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     static final long VERIFIED_LOG_THROTTLE = 5L * 60 * 1000;
     /**
-     * Count of routine publication checks that found the floodfill not holding
+     * <p>Count of routine publication checks that found the floodfill not holding
      * our copy.
      *
      * @since 0.9.72+
      */
     static final String STAT_PUBLISH_UNCONFIRMED = "netDb.leaseSetPublishUnconfirmed";
     /**
-     * Count of routine publication checks that found the floodfill holding our
+     * <p>Count of routine publication checks that found the floodfill holding our
      * copy. The pair of {@link #STAT_PUBLISH_UNCONFIRMED}: a zero unconfirmed
      * count alone cannot tell a checked-and-clean publication from one that was
      * never checked.
@@ -245,7 +245,7 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     static final String STAT_PUBLISH_VERIFIED = "netDb.leaseSetPublishVerified";
     /**
-     * Count of re-mint cycles refused because the pool's copy could not improve
+     * <p>Count of re-mint cycles refused because the pool's copy could not improve
      * the published one - too few viable leases, or no lease date moved. The
      * denominator the extension rules need: without it, a change to the gate can
      * be judged only from log rows, and the ring holds half an hour.
@@ -253,48 +253,48 @@ public class RepublishLeaseSetJob extends JobImpl {
      * @since 0.9.72+
      */
     static final String STAT_REMINT_DEFERRED = "netDb.republishLeaseSetDeferred";
-    /** Last log timestamp per destination to throttle no-requeue log messages. */
+    /** <p>Last log timestamp per destination to throttle no-requeue log messages. */
     private static final ConcurrentHashMap<Hash, Long> _lastNotRequeueLogTime = new ConcurrentHashMap<>();
-    /** Last log timestamp per destination to throttle missing-LeaseSet log messages. */
+    /** <p>Last log timestamp per destination to throttle missing-LeaseSet log messages. */
     private static final ConcurrentHashMap<Hash, Long> _lastMissingLogTime = new ConcurrentHashMap<>();
     /**
-     * Persistent per-destination store failure count, never reset,
+     * <p>Persistent per-destination store failure count, never reset,
      * surviving job instances, used to decide when to do the
      * expensive floodfill verification.
      */
     private static final ConcurrentHashMap<Hash, AtomicInteger> _globalFailCount = new ConcurrentHashMap<>();
-    /** Consecutive re-mint deferral count per destination, to bound fresh-build waiting. */
+    /** <p>Consecutive re-mint deferral count per destination, to bound fresh-build waiting. */
     private static final ConcurrentHashMap<Hash, AtomicInteger> _remintDefers = new ConcurrentHashMap<>();
-    /** When this destination last ran a re-mint that could not improve anything. @since 0.9.71+. */
+    /** <p>When this destination last ran a re-mint that could not improve anything. @since 0.9.71+. */
     private static final ConcurrentHashMap<Hash, Long> _lastIneffectiveRemint = new ConcurrentHashMap<>();
-    /** Max verifications per destination before falling back to direct retry. */
+    /** <p>Max verifications per destination before falling back to direct retry. */
     private static final int MAX_FLOODFILL_VERIFICATIONS = 3;
     /**
-     * When the first publish was deferred, per destination, cleared
+     * <p>When the first publish was deferred, per destination, cleared
      * on success or on the first publish timeout.
      */
     private static final ConcurrentHashMap<Hash, Long> _firstDeferredAt = new ConcurrentHashMap<>();
-    /** Max time to defer first publish while waiting for target tunnels. */
+    /** <p>Max time to defer first publish while waiting for target tunnels. */
     private static final long FIRST_PUBLISH_TIMEOUT = 60L * 1000;
-    /** Destinations that have published successfully at least once — never defer these again. */
+    /** <p>Destinations that have published successfully at least once — never defer these again. */
     private static final Set<Hash> _publishedOnce = ConcurrentHashMap.newKeySet();
-    /** Destination hash. */
+    /** <p>Destination hash. */
     private final Hash _dest;
-    /** Kademlia network database facade instance. */
+    /** <p>Kademlia network database facade instance. */
     private final KademliaNetworkDatabaseFacade _facade;
-    /** Last published time. */
+    /** <p>Last published time. */
     private volatile long _lastPublished;
-    /** Per-instance retry counter for exponential backoff. */
+    /** <p>Per-instance retry counter for exponential backoff. */
     private final AtomicInteger failCount = new AtomicInteger(0);
-    /** Whether this job instance is promoted to high priority. */
+    /** <p>Whether this job instance is promoted to high priority. */
     private boolean highPriority;
-    /** Whether a floodfill verification lookup is in progress. */
+    /** <p>Whether a floodfill verification lookup is in progress. */
     private final AtomicBoolean _lookupInProgress = new AtomicBoolean(false);
-    /** Registered flag. */
+    /** <p>Registered flag. */
     private boolean _registered = false;
 
     /**
-     * Creates a new job to republish a LeaseSet for the given destination.
+     * <p>Creates a new job to republish a LeaseSet for the given destination.
      *
      * @param ctx the router context
      * @param facade the network database facade
@@ -308,7 +308,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Attempt to register this job with the facade.
+     * <p>Attempt to register this job with the facade.
      * @return true if registered, false if a job was already active
      */
     public boolean registerSelf() {
@@ -317,7 +317,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Republish the LeaseSet if this job is still registered, then reschedule.
+     * <p>Republish the LeaseSet if this job is still registered, then reschedule.
      * An unregistered job has been superseded and does nothing.
      */
     @Override
@@ -367,7 +367,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         }
     }
 
-    /** Handles the client asking to stop publishing this lease set. */
+    /** <p>Handles the client asking to stop publishing this lease set. */
     private void handleShouldNotPublish() {
         LeaseSet ls = _facade.lookupLeaseSetLocally(_dest);
         if (ls != null && _log.shouldDebug()) {
@@ -380,7 +380,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         _facade.stopPublishing(_dest);
     }
 
-    /** Handles a local lease set that needs publication. */
+    /** <p>Handles a local lease set that needs publication. */
     private void handleLocalLeaseSet() {
         LeaseSet ls = _facade.lookupLeaseSetLocally(_dest);
         if (ls != null) {
@@ -400,7 +400,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Handle expired lease set: request a fresh one and check back soon.
+     * <p>Handle expired lease set: request a fresh one and check back soon.
      *
      * @param ls the expired lease set, named in the log by its hash
      * @param name the log suffix naming the destination, " for 'nickname'" or " for key"
@@ -428,7 +428,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         scheduleRepublish(30L * 1000);
     }
 
-    /** Handles a missing lease set by asking the client to create one. */
+    /** <p>Handles a missing lease set by asking the client to create one. */
     private void handleMissingLeaseSet() {
         long now = getContext().clock().now();
         Long lastLog = _lastMissingLogTime.get(_dest);
@@ -465,7 +465,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Pure decision: whether a local destination whose LeaseSet is missing gets
+     * <p>Pure decision: whether a local destination whose LeaseSet is missing gets
      * this job's re-sign request, or waits for the pool's own build-complete hook.
      * <p>A pool with nothing signable yet must not be nudged - it re-signs on the
      * build that gives it something, and a request now is dropped. A pool that
@@ -484,7 +484,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Pure decision: how long to wait before the next pass after a missing local
+     * <p>Pure decision: how long to wait before the next pass after a missing local
      * LeaseSet.
      * <p>The 30 s interval is sized for a pool that has to build and test a
      * replacement tunnel before it can answer. A pool that already holds viable
@@ -499,7 +499,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Pure decision: does the copy the floodfill handed back prove the publish
+     * <p>Pure decision: does the copy the floodfill handed back prove the publish
      * landed? It does when that copy is at least as fresh as the one we sent.
      * <p>The check used to ask for strictly newer, via the same anti-clobber rule
      * the floodfill applies to incoming stores. A successful store leaves the
@@ -522,7 +522,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Pure decision: a publication check came back - does this destination
+     * <p>Pure decision: a publication check came back - does this destination
      * publish again?
      * <p>The two paths differ by what they already know. After a store ack, only
      * a check that ran and found no copy of ours disproves it: a check that could
@@ -544,7 +544,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * How fresh a LeaseSet looks from {@code now}, for the verification row.
+     * <p>How fresh a LeaseSet looks from {@code now}, for the verification row.
      *
      * @param ls the LeaseSet to describe, possibly null
      * @param now current time in ms
@@ -561,7 +561,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Handles a client that is no longer local, cleaning up and
+     * <p>Handles a client that is no longer local, cleaning up and
      * stopping publication.
      */
     private void handleNotLocal() {
@@ -588,7 +588,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Determine if client is still a configured local tunnel even when its I2CP session is
+     * <p>Determine if client is still a configured local tunnel even when its I2CP session is
      * closed (close-on-idle), that is, a pool still exists.
      *
      * @return true if the destination is local, or has inbound or outbound tunnel settings
@@ -600,7 +600,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Handle valid lease set: publish it. The startup gate defers the first publication until
+     * <p>Handle valid lease set: publish it. The startup gate defers the first publication until
      * the target tunnel count is met, or FIRST_PUBLISH_TIMEOUT elapses. After the first
      * successful publish, subsequent renewals proceed immediately.
      *
@@ -680,7 +680,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Whether publication was deferred while waiting for target tunnels. At startup the first
+     * <p>Whether publication was deferred while waiting for target tunnels. At startup the first
      * publication is deferred until the target tunnel count is met; it falls through after
      * FIRST_PUBLISH_TIMEOUT so pools at partial capacity (e.g. 70% build success) do not block
      * indefinitely. One-time only: once a destination publishes, _publishedOnce prevents
@@ -717,13 +717,13 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Human-readable name for the job queue.
+     * <p>Human-readable name for the job queue.
      * @return "Republish Local LeaseSet" with optional high-priority marker
      */
     public String getName() {return "Republish Local LeaseSet" + (highPriority ? " [High priority]" : "");}
 
     /**
-     * The time allowed for one publish.
+     * <p>The time allowed for one publish.
      *
      * @return the timeout, in milliseconds
      */
@@ -732,7 +732,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * The delay before a retry.
+     * <p>The delay before a retry.
      *
      * @return the delay, in milliseconds
      */
@@ -741,7 +741,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * The largest retry delay allowed.
+     * <p>The largest retry delay allowed.
      *
      * @return the delay, in milliseconds
      */
@@ -750,7 +750,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * The interval between republishes.
+     * <p>The interval between republishes.
      *
      * @return the interval, in milliseconds
      */
@@ -759,7 +759,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Next republish delay: the configured interval floored at MIN_RESCHEDULE,
+     * <p>Next republish delay: the configured interval floored at MIN_RESCHEDULE,
      * but capped so the next check fires before the current LeaseSet hits the
      * EXPIRY_WINDOW re-mint threshold.  A fresh 10-minute lease with a 5-min
      * interval schedules at the interval; a shorter/thinner lease schedules
@@ -782,7 +782,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * The inbound pool's current tunnels as a re-mintable LeaseSet, widening the
+     * <p>The inbound pool's current tunnels as a re-mintable LeaseSet, widening the
      * pool's lease-eligibility floor when the stored copy is lapsing and the pool
      * holds nothing at the normal floor.
      * <p>The pool's floor is a propagation rule: a lease has to outlive the trip to
@@ -823,7 +823,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Pure decision: whether a mint may advertise tunnels below the pool's normal
+     * <p>Pure decision: whether a mint may advertise tunnels below the pool's normal
      * lease-eligibility floor.
      * <p>Two conditions, both required. The copy has to be inside the emergency
      * window, because outside it the normal mint has time to wait for a tunnel that
@@ -845,7 +845,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Whether a re-mint may proceed now using the pool's current LeaseSet.
+     * <p>Whether a re-mint may proceed now using the pool's current LeaseSet.
      * <p>
      * Two independent gates, either of which is enough:
      * <ul>
@@ -890,7 +890,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Whether to re-mint, including the wrong-stored-copy gate.
+     * <p>Whether to re-mint, including the wrong-stored-copy gate.
      *
      * @param freshCount number of pool leases with a viability window remaining
      * @param required minimum viable leases for a normal (non-emergency) re-mint
@@ -919,7 +919,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Why a re-mint was refused outside the emergency window, in words a reader
+     * <p>Why a re-mint was refused outside the emergency window, in words a reader
      * of the log can act on.
      * <p>The row used to end "requesting build", which promised something the call
      * beside it does not do: {@code TunnelPool.requestFreshTunnelBuild()} returns
@@ -945,7 +945,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Whether the deferral-bounded fallback may replace the LeaseSet already
+     * <p>Whether the deferral-bounded fallback may replace the LeaseSet already
      * published.
      * <p>The fallback exists so a pool below its target cannot let the published
      * copy lapse, and it assumed any viable copy is worth signing. That holds
@@ -973,7 +973,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * How much later the first differing lease date must be before a re-mint
+     * <p>How much later the first differing lease date must be before a re-mint
      * counts as extending the published copy.
      * <p>A mint is a NetDB publish plus a flood to the closest floodfills, so a
      * date moved by seconds buys nothing and is paid for in flood traffic. A
@@ -986,7 +986,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     static final long REMINT_EXTENSION_MARGIN_MS = 60 * 1000L;
 
     /**
-     * The lease end dates of a LeaseSet, sorted earliest first.
+     * <p>The lease end dates of a LeaseSet, sorted earliest first.
      * <p>A missing lease reads as 0, the worst possible date, so a malformed copy
      * can never be credited with an extension it does not have.
      *
@@ -1007,7 +1007,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Whether the pool's copy advertises a longer lifetime than the published copy.
+     * <p>Whether the pool's copy advertises a longer lifetime than the published copy.
      * <p>Compares the two sets' lease end dates as sorted vectors, earliest first,
      * instead of only the earliest date of each. The single-date test asks whether
      * the first route to go is later than the first route in the published copy,
@@ -1052,7 +1052,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * How long to hold off a further re-mint after one that changed nothing.
+     * <p>How long to hold off a further re-mint after one that changed nothing.
      * <p>A re-mint inside the emergency window is permitted even when it does not
      * extend the stored copy, because a thin copy the pool can still serve beats
      * letting the LeaseSet die. That exemption is what makes the loop possible:
@@ -1099,41 +1099,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Re-mint from the tunnel pool's current tunnels rather than re-signing or
-     * flooding the stored copy, whose leases may be near expiry.  The client
-     * signs whatever leases we send, so sending the stored (dying) copy would
-     * keep the local LeaseSet perpetually close to expiry.  Schedules the
-     * successor based on the fresh copy's expiry so a thin extension is
-     * re-flooded before it can die.
-     * <p>
-     * Re-mints are gated on the pool actually holding enough viable tunnels:
-     * a pool at its target count with aging leases never rebuilds on its own
-     * (the pool only replaces within its proactive expiry window), so an
-     * ungated re-mint just re-signs the same near-expired leases — the
-     * "extends expiry from 629s to 630s" no-op.  When the pool falls short,
-     * request fresh tunnel builds and re-check after a minute; only after
-     * several consecutive deferred tries does it fall back to re-minting the
-     * current copy whenever at least one viable lease remains, so a congested
-     * network can't leave the LeaseSet empty.  The fallback resets the
-     * deferral counter so the next cycle resumes requesting fresh builds
-     * instead of re-minting thin copies forever.  The fallback no longer
-     * requires the re-mint to extend the stored copy: rotation gives every
-     * re-mint a different earliest lease date, so the floodfill accepts and
-     * re-floods it, and a thin copy the pool can still serve beats letting
-     * the stored copy die while the deferral waits for capacity.
-     * <p>
-     * Inside the emergency window ({@link #EMERGENCY_REMINT_WINDOW}) the
-     * required-count gate is skipped entirely: any single viable lease in the
-     * pool triggers an immediate re-mint rather than a deferral.  This is the
-     * hard guarantee that a pool stuck below target can never let the public
-     * LeaseSet lapse — one lives after two.
-     *
-     * @param name the destination name for logging
-     * @param now current time in ms
-     * @param timeUntilExpiry time until the stored copy expires, in ms
-     */
-    /**
-     * Whether two lease sets advertise exactly the same tunnels.
+     * <p>Whether two lease sets advertise exactly the same tunnels.
      * <p>Compares tunnel ids as a set, so a re-mint that merely reorders the
      * same leases is recognised as a no-op. This is the loop's true cause: inside
      * the emergency window the viability gate is skipped, so a pool that cannot
@@ -1166,7 +1132,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Whether re-minting this cycle would change nothing the network sees, which
+     * <p>Whether re-minting this cycle would change nothing the network sees, which
      * is what bounds the hold-off backoff. A cycle is a no-op when the pool's
      * copy names the same tunnels, does not extend the advertised lifetime, and
      * the stored copy is not wrong.
@@ -1196,7 +1162,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Re-publish the lease set before it expires from the network DB.
+     * <p>Re-publish the lease set before it expires from the network DB.
      *
      * @param storedLeaseSet the LeaseSet currently published, for no-op detection
      * @param name the log suffix naming the destination, " for 'nickname'" or " for key"
@@ -1424,16 +1390,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Count leases still viable for a re-mint, i.e. with at least the
-     * viability window remaining so the re-signed copy is not full of
-     * near-dead leases that expire before they propagate.
-     *
-     * @param ls the LeaseSet to inspect, may be null
-     * @param now current time in ms
-     * @return the number of leases with at least a viability window remaining
-     */
-    /**
-     * Whether the pool can sign anything at all right now.
+     * <p>Whether the pool can sign anything at all right now.
      * <p>Deliberately a starvation test, not a sufficiency test. Being below the
      * target lease count is an ordinary, already-handled condition: {@link
      * #shouldRemint} defers on it and falls back to a thin copy after a bounded
@@ -1454,11 +1411,13 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Counts the leases that are still fresh.
+     * <p>Count the leases still viable for a re-mint - those with at least the
+     * viability window remaining, so a re-signed copy is not full of near-dead
+     * leases that expire before they propagate.
      *
-     * @param ls the lease set to check
-     * @param now the current time
-     * @return the number of fresh leases
+     * @param ls the LeaseSet to inspect, may be null
+     * @param now current time in ms
+     * @return the number of leases with at least a viability window remaining
      */
     private int countFreshLeases(LeaseSet ls, long now) {
         if (ls == null) {
@@ -1475,7 +1434,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * The number of inbound leases a re-mint should carry to be useful:
+     * <p>The number of inbound leases a re-mint should carry to be useful:
      * the inbound tunnel quantity for a server pool, 1 otherwise.
      *
      * @return the target lease count
@@ -1486,7 +1445,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Schedules the next republish job.
+     * <p>Schedules the next republish job.
      *
      * @param delayMs the delay before the next job
      * @return the new job
@@ -1504,7 +1463,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Schedule republish: queue the next republish cycle, unregistering the current job first so
+     * <p>Schedule republish: queue the next republish cycle, unregistering the current job first so
      * hasActiveRepublishJob() doesn't block the successor.
      *
      * @param delayMs how long from now the successor job should start, in milliseconds
@@ -1524,7 +1483,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Requeues the republish after a failed publish, with exponential
+     * <p>Requeues the republish after a failed publish, with exponential
      * backoff, an aggressive first retry, and every fourth attempt
      * promoted to high priority.
      */
@@ -1570,13 +1529,13 @@ public class RepublishLeaseSetJob extends JobImpl {
         }
     }
 
-    /** Clear retry in progress. */
+    /** <p>Clear retry in progress. */
     private void clearRetryInProgress() {
         _retryInProgress.remove(_dest);
     }
 
     /**
-     * The short hash of the local destination for logs.
+     * <p>The short hash of the local destination for logs.
      *
      * @return the first eight base32 characters
      */
@@ -1584,7 +1543,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         return _dest.toShortBase32();
     }
 
-    /** Cleanup stale entries. */
+    /** <p>Cleanup stale entries. */
     private static void cleanupStaleEntries() {
         long now = System.currentTimeMillis();
         if (now - _lastCleanupTime <= CACHE_CLEANUP_THRESHOLD)
@@ -1600,13 +1559,13 @@ public class RepublishLeaseSetJob extends JobImpl {
         cleanupPublishedOnce();
     }
 
-    /** Drop _publishedOnce entries for destinations no longer being tracked. */
+    /** <p>Drop _publishedOnce entries for destinations no longer being tracked. */
     private static void cleanupPublishedOnce() {
         _publishedOnce.retainAll(_lastPublishLogTime.keySet());
     }
 
     /**
-     * Record that we tried to publish for this destination, and report whether
+     * <p>Record that we tried to publish for this destination, and report whether
      * the event is worth logging.
      * <p>
      * The timestamp is written unconditionally. Several cleanups key off
@@ -1631,7 +1590,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Pure decision: is this lease set's routine publication confirmation due a
+     * <p>Pure decision: is this lease set's routine publication confirmation due a
      * row of its own?
      * <p>Every publication is checked after its store ack, and the answer is the
      * confirmation, so the row is the only sign the check ran at all: at DEBUG it
@@ -1654,7 +1613,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Cleanup map: drop the entries whose timestamp is older than the cleanup threshold.
+     * <p>Cleanup map: drop the entries whose timestamp is older than the cleanup threshold.
      *
      * @param map the destination to timestamp map to prune in place
      * @param now the current time in milliseconds, compared against each entry's timestamp
@@ -1670,7 +1629,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Cleanup global fail count: reset the counters of destinations no longer being tracked,
+     * <p>Cleanup global fail count: reset the counters of destinations no longer being tracked,
      * assuming their publication has finished.
      *
      * @param now the current time in milliseconds, unused because the counters carry no
@@ -1692,35 +1651,35 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Reset re-mint deferral counters for destinations no longer tracked.
+     * <p>Reset re-mint deferral counters for destinations no longer tracked.
      */
     private static void cleanupRemintDefers() {
         _remintDefers.keySet().removeIf(h -> !_lastPublishLogTime.containsKey(h));
     }
 
     /**
-     * Timestamp of the last successful publication.
+     * <p>Timestamp of the last successful publication.
      * @return timestamp in ms, or 0 if never published
      */
     public long lastPublished() {return _lastPublished;}
 
     /**
-     * The destination hash this job publishes for.
+     * <p>The destination hash this job publishes for.
      * @return the hash of the destination whose LeaseSet this job publishes
      */
     Hash getDestHash() {return _dest;}
 
     /**
-     * Handles a publish timeout, retrying with floodfill verification
+     * <p>Handles a publish timeout, retrying with floodfill verification
      * on recurring failures, or cancelling when a newer lease set
      * appeared locally.
      */
     private class OnRepublishFailure extends JobImpl {
-        /** LeaseSet that failed to publish. */
+        /** <p>LeaseSet that failed to publish. */
         private final LeaseSet _ls;
 
         /**
-         * Handles a failed republish.
+         * <p>Handles a failed republish.
          *
          * @param ls the lease set that failed
          */
@@ -1785,7 +1744,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Ask the floodfill whether the publication landed, and republish if it did
+     * <p>Ask the floodfill whether the publication landed, and republish if it did
      * not. Shared by the two paths that care: the failure path, which is
      * diagnosing a publish that already failed, and the check every publish gets
      * after its store ack.
@@ -1882,7 +1841,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * The row for a publication the floodfill does hold.
+     * <p>The row for a publication the floodfill does hold.
      *
      * @param name the log suffix naming the destination, " for 'nickname'" or
      *             " for key"
@@ -1895,7 +1854,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * The row for a publication the floodfill does not hold.
+     * <p>The row for a publication the floodfill does not hold.
      *
      * @param name the log suffix naming the destination, " for 'nickname'" or
      *             " for key"
@@ -1913,16 +1872,16 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Fired on a successful store: resets the global fail counter, clears the
+     * <p>Fired on a successful store: resets the global fail counter, clears the
      * first-publish gate, releases the retry slot, and schedules the check that
      * the floodfill really holds what it acknowledged.
      */
     private class OnRepublishSuccess extends JobImpl {
-        /** The LeaseSet this store acknowledged, to check against the floodfill. */
+        /** <p>The LeaseSet this store acknowledged, to check against the floodfill. */
         private final LeaseSet _ls;
 
         /**
-         * Handles a successful republish.
+         * <p>Handles a successful republish.
          *
          * @param ls the LeaseSet that was stored
          */
@@ -1959,16 +1918,16 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Waits out floodfill propagation after a store ack, then asks the floodfill
+     * <p>Waits out floodfill propagation after a store ack, then asks the floodfill
      * whether it still holds that copy. A timer event, so the wait costs no
      * thread; the check itself only queues lookup jobs.
      */
     private class VerifyPublication extends SimpleTimer2.TimedEvent {
-        /** The LeaseSet whose publication is being confirmed. */
+        /** <p>The LeaseSet whose publication is being confirmed. */
         private final LeaseSet _ls;
 
         /**
-         * Confirms one publication once propagation has had its time.
+         * <p>Confirms one publication once propagation has had its time.
          *
          * @param ls the LeaseSet that was stored
          * @param pool the timer to wait on
@@ -1991,7 +1950,7 @@ public class RepublishLeaseSetJob extends JobImpl {
     }
 
     /**
-     * Look up the tunnel nickname for a destination.
+     * <p>Look up the tunnel nickname for a destination.
      *
      * @param d the destination whose tunnel nickname is wanted
      * @return tunnel nickname if configured, or the short base32 hash as fallback

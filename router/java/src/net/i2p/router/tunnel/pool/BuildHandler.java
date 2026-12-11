@@ -54,38 +54,38 @@ import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
 
 /**
- * Handle the received tunnel build message requests and replies,
+ * <p>Handle the received tunnel build message requests and replies,
  * including sending responses and updating tunnel lists.
  */
 public class BuildHandler implements Runnable {
-    /** The router running these tunnels. */
+    /** <p>The router running these tunnels. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** The tunnel pools the built tunnels join. */
+    /** <p>The tunnel pools the built tunnels join. */
     private final TunnelPoolManager _manager;
-    /** Executor running the build requests. */
+    /** <p>Executor running the build requests. */
     private final BuildExecutor _exec;
-    /** Job handling inbound build requests. */
+    /** <p>Job handling inbound build requests. */
     private final Job _buildMessageHandlerJob;
-    /** Job handling inbound build replies. */
+    /** <p>Job handling inbound build replies. */
     private final Job _buildReplyMessageHandlerJob;
-    /** Queue of received build messages. */
+    /** <p>Queue of received build messages. */
     private final BlockingQueue<BuildMessageState> _inboundBuildMessages;
-    /** Thread draining that queue. */
+    /** <p>Thread draining that queue. */
     private final BuildMessageProcessor _processor;
-    /** Throttles inbound build requests under load. */
+    /** <p>Throttles inbound build requests under load. */
     private final RequestThrottler _requestThrottler;
-    /** Throttles transit participation under load. */
+    /** <p>Throttles transit participation under load. */
     private final ParticipatingThrottler _throttler;
-    /** Matches build replies to the requests they answer. */
+    /** <p>Matches build replies to the requests they answer. */
     private final BuildReplyHandler _buildReplyHandler;
-    /** Monitor expiring idle tunnels. */
+    /** <p>Monitor expiring idle tunnels. */
     private final IdleTunnelMonitor _idleTunnelMonitor;
-    /** Logger for peers banned by build handling. */
+    /** <p>Logger for peers banned by build handling. */
     private final BanLogger _banLogger;
     /**
-     * Distinct next-hop keys currently being resolved, each carrying the
+     * <p>Distinct next-hop keys currently being resolved, each carrying the
      * refcount of build requests waiting on it. Slots count KEYS, not
      * requests: N builds missing the same hop attach to one shared search,
      * because the netdb coalesces duplicate lookups into a single network
@@ -93,42 +93,42 @@ public class BuildHandler implements Runnable {
      */
     private final ConcurrentHashMap<Hash, AtomicInteger> _lookupKeys = new ConcurrentHashMap<>(32);
     /**
-     * Next hops whose lookup just failed, each carrying when that failure
+     * <p>Next hops whose lookup just failed, each carrying when that failure
      * happened. See {@link #NEXT_HOP_FAIL_HOLD_MS} for why a recent failure is
      * kept at all, and {@link #LOOKUP_FAIL_MAX} for what bounds the map.
      */
     private final ConcurrentHashMap<Hash, Long> _lookupFailedAt = new ConcurrentHashMap<>(64);
-    /** FIFO of deferred lookups waiting for a concurrent-lookup slot. */
+    /** <p>FIFO of deferred lookups waiting for a concurrent-lookup slot. */
     private final ConcurrentLinkedDeque<PendingLookup> _pendingLookups = new ConcurrentLinkedDeque<>();
-    /** Lock serializing handler startup. */
+    /** <p>Lock serializing handler startup. */
     private final Object _startupLock = new Object();
-    /** Which exploratory tunnels exist, if any. */
+    /** <p>Which exploratory tunnels exist, if any. */
     private ExplState _explState = ExplState.NONE; // NOSONAR S1170
-    /** Oldest peer version that honors capacity flags. */
+    /** <p>Oldest peer version that honors capacity flags. */
     private final String _minVersionHonorCaps = "0.9.58";
-    /** Property turning the transit throttle on or off. */
+    /** <p>Property turning the transit throttle on or off. */
     private static final String PROP_SHOULD_THROTTLE = "router.enableTransitThrottle";
-    /** Which of the exploratory tunnels are up. */
+    /** <p>Which of the exploratory tunnels are up. */
     private enum ExplState {
-        /** Neither exploratory tunnel is up. */
+        /** <p>Neither exploratory tunnel is up. */
         NONE,
-        /** Only the inbound exploratory tunnel is up. */
+        /** <p>Only the inbound exploratory tunnel is up. */
         IB,
-        /** Only the outbound exploratory tunnel is up. */
+        /** <p>Only the outbound exploratory tunnel is up. */
         OB,
-        /** Both exploratory tunnels are up. */
+        /** <p>Both exploratory tunnels are up. */
         BOTH}
-    /** True on a machine too slow for the default queue size. */
+    /** <p>True on a machine too slow for the default queue size. */
     private static final boolean IS_SLOW = SystemVersion.isSlow();
     // TODO these may be too high, review and adjust
-    /** Most build messages queued before dropping. */
+    /** <p>Most build messages queued before dropping. */
     private static volatile int _maxQueue = IS_SLOW ? 64 : 512;
-    /** Property overriding the build queue cap. */
+    /** <p>Property overriding the build queue cap. */
     private static final String PROP_MAX_QUEUE = "router.buildHandlerMaxQueue";
-    /** Budget for a next-hop lookup, in ms. */
+    /** <p>Budget for a next-hop lookup, in ms. */
     private static final int NEXT_HOP_LOOKUP_TIMEOUT = 5*1000;
     /**
-     * Extra RI lookup attempts allowed after a next-hop lookup times out.
+     * <p>Extra RI lookup attempts allowed after a next-hop lookup times out.
      * A timeout here is a local netdb miss (floodfills slow, RI just evicted),
      * not evidence the peer is bad — rejecting threw away builds the next
      * attempt would have completed.  One retry keeps the total inside the
@@ -137,10 +137,10 @@ public class BuildHandler implements Runnable {
      * @since 0.9.71+
      */
     static final int MAX_NEXT_HOP_LOOKUP_RETRIES = 1;
-    /** Message priority for build replies. */
+    /** <p>Message priority for build replies. */
     private static final int PRIORITY = OutNetMessage.PRIORITY_BUILD_REPLY;
     /**
-     * Concurrent next-hop search ceiling. Deliberately NOT cores-scaled:
+     * <p>Concurrent next-hop search ceiling. Deliberately NOT cores-scaled:
      * a lookup slot is an I/O-bound wait on floodfill replies, not CPU
      * work, so hardware size doesn't change how many can be in flight.
      * Network load is bounded downstream by per-key search coalescing,
@@ -148,16 +148,16 @@ public class BuildHandler implements Runnable {
      * cooldowns. Overridable via {@code i2p.tunnel.build.maxLookupLimit}.
      */
     private static final int MAX_LOOKUP_LIMIT = IS_SLOW ? 32 : 64;
-    /** {@code i2p.tunnel.build.maxPendingLookups} property; see {@link #getMaxPendingLookups}. */
+    /** <p>{@code i2p.tunnel.build.maxPendingLookups} property; see {@link #getMaxPendingLookups}. */
     private static final String PROP_MAX_PENDING_LOOKUPS = "i2p.tunnel.build.maxPendingLookups";
     /**
-     * {@code i2p.tunnel.build.nextHopLookupBudgetPercent} property - the share of
+     * <p>{@code i2p.tunnel.build.nextHopLookupBudgetPercent} property - the share of
      * the originator's build reply budget a next-hop lookup may spend.
      * See {@link #nextHopLookupBudgetMs(long, int)}.
      */
     private static final String PROP_LOOKUP_BUDGET_SHARE = "i2p.tunnel.build.nextHopLookupBudgetPercent";
     /**
-     * How long a failed next-hop lookup keeps that hop from being searched for
+     * <p>How long a failed next-hop lookup keeps that hop from being searched for
      * again, in ms.
      * <p>A next hop we could not resolve a moment ago is still almost always
      * unresolvable now: the requester picked it from a RouterInfo it holds and
@@ -177,7 +177,7 @@ public class BuildHandler implements Runnable {
      */
     static final long NEXT_HOP_FAIL_HOLD_MS = 60 * 1000L;
     /**
-     * Entries kept in {@link #_lookupFailedAt} before expired ones are pruned
+     * <p>Entries kept in {@link #_lookupFailedAt} before expired ones are pruned
      * and, if that is not enough, new ones are dropped. Sized to the observed
      * distinct-failure count (554 distinct next hops in 162 minutes) with room
      * to spare; the map is a suppression cache, so losing entries only lets a
@@ -188,7 +188,7 @@ public class BuildHandler implements Runnable {
     static final int LOOKUP_FAIL_MAX = 1024;
 
     /**
-     * The share of the originator's build reply budget a next-hop lookup may
+     * <p>The share of the originator's build reply budget a next-hop lookup may
      * spend, in percent.
      * <p>A failed lookup is bounded today by the whole reply budget
      * ({@link BuildRequestor#getRequestTimeout}), so a hop that never resolves
@@ -209,7 +209,7 @@ public class BuildHandler implements Runnable {
     static final int DEFAULT_LOOKUP_BUDGET_SHARE_PERCENT = 50;
 
     /**
-     * Lower clamp for the lookup budget share. A window shorter than this cannot
+     * <p>Lower clamp for the lookup budget share. A window shorter than this cannot
      * resolve a next hop even when its RouterInfo is already in the NetDb, so
      * the search stops being worth arming.
      *
@@ -218,7 +218,7 @@ public class BuildHandler implements Runnable {
     static final int MIN_LOOKUP_BUDGET_SHARE_PERCENT = 10;
 
     /**
-     * Upper clamp for the lookup budget share. A lookup may never hold the whole
+     * <p>Upper clamp for the lookup budget share. A lookup may never hold the whole
      * reply budget: that is the state being fixed, and it leaves the caller no
      * window in which to retry through another hop.
      *
@@ -227,7 +227,7 @@ public class BuildHandler implements Runnable {
     static final int MAX_LOOKUP_BUDGET_SHARE_PERCENT = 100;
 
     /**
-     * How much of the originator's build reply budget a next-hop lookup may use.
+     * <p>How much of the originator's build reply budget a next-hop lookup may use.
      * <p>This is the one bound the join path, the retry gate and the pending
      * queue all share, so a lookup cannot be allowed more time in one place than
      * another place has already promised to give up at.
@@ -247,7 +247,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Pure decision: when did a lookup of this next hop last fail, if a failure
+     * <p>Pure decision: when did a lookup of this next hop last fail, if a failure
      * is still inside the hold?
      *
      * @param failures when each next hop last failed a lookup, keyed by hop
@@ -265,7 +265,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Pure decision: the age to print for a held next hop, from the time its
+     * <p>Pure decision: the age to print for a held next hop, from the time its
      * failure was recorded.
      *
      * @param nowMs current wall-clock time, in ms since the epoch
@@ -278,7 +278,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Remember that a next-hop lookup failed, so the next build request naming
+     * <p>Remember that a next-hop lookup failed, so the next build request naming
      * the same hop is rejected without searching for it again.
      *
      * @param nextPeer the hop that could not be resolved, non-null
@@ -293,13 +293,13 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Grace added to the lookup timeout for the independent slot-release
+     * <p>Grace added to the lookup timeout for the independent slot-release
      * deadline, so the normal callbacks (which release earlier) win the race
      * in the common case and the deadline only catches leaks.
      */
     private static final long LOOKUP_DEADLINE_MARGIN_MS = 2 * 1000L;
     /**
-     * Cold-start window for next-hop lookup concurrency: until this long
+     * <p>Cold-start window for next-hop lookup concurrency: until this long
      * after startup, the lookup limit uses its full configured ceiling,
      * because the netDb miss rate is high while {@code participating x pct}
      * would clamp concurrency to near the floor exactly when inbound builds
@@ -307,73 +307,73 @@ public class BuildHandler implements Runnable {
      */
     private static final long STARTUP_LOOKUP_BOOST_MS = 30 * 60 * 1000L;
 
-    /** The context the cached config values belong to. */
+    /** <p>The context the cached config values belong to. */
     private static volatile RouterContext _cfgCtx;
-    /** Time the cached config values were last read. */
+    /** <p>Time the cached config values were last read. */
     private static volatile long _cfgRefreshed;
-    /** Cached next-hop lookup timeout, in ms. */
+    /** <p>Cached next-hop lookup timeout, in ms. */
     private static volatile int _cachedNextHopLookupTimeout;
-    /** Cached floor for concurrent RI lookups. */
+    /** <p>Cached floor for concurrent RI lookups. */
     private static volatile int _cachedMinLookupLimit;
-    /** Cached cap for concurrent RI lookups. */
+    /** <p>Cached cap for concurrent RI lookups. */
     private static volatile int _cachedMaxLookupLimit;
-    /** Cached next-hop lookup share, in percent. */
+    /** <p>Cached next-hop lookup share, in percent. */
     private static volatile int _cachedPercentLookupLimit;
-    /** Cached cap on pending next-hop lookups. */
+    /** <p>Cached cap on pending next-hop lookups. */
     private static volatile int _cachedMaxPendingLookups;
-    /** Cached share of the reply budget a next-hop lookup may spend, in percent. */
+    /** <p>Cached share of the reply budget a next-hop lookup may spend, in percent. */
     private static volatile int _cachedLookupBudgetShare = DEFAULT_LOOKUP_BUDGET_SHARE_PERCENT;
-    /** Cached future clock skew a request may show, in ms. */
+    /** <p>Cached future clock skew a request may show, in ms. */
     private static volatile long _cachedMaxRequestFuture;
-    /** Cached oldest accepted build request age, in ms. */
+    /** <p>Cached oldest accepted build request age, in ms. */
     private static volatile long _cachedMaxRequestAge;
-    /** Same for ECIES-encrypted requests, in ms. */
+    /** <p>Same for ECIES-encrypted requests, in ms. */
     private static volatile long _cachedMaxRequestAgeEcies;
-    /** Cached job lag past which requests are dropped, in ms. */
+    /** <p>Cached job lag past which requests are dropped, in ms. */
     private static volatile long _cachedJobLagLimitTunnel;
-    /** Cached cap on tunnels offered for transit. */
+    /** <p>Cached cap on tunnels offered for transit. */
     private static volatile int _cachedMaxParticipatingTunnels;
     /**
-     * Cached router.enableTransitThrottle. Read on every inbound build request,
+     * <p>Cached router.enableTransitThrottle. Read on every inbound build request,
      * and a property lookup is synchronized.
      *
      * @since 0.9.72+
      */
     private static volatile boolean _cachedShouldThrottle = true;
-    /** Age past which the cached config is re-read. */
+    /** <p>Age past which the cached config is re-read. */
     private static final long CONFIG_REFRESH_MS = 30 * 1000L;
 
     /**
-     * Tuned lookup-limit statics, -1 = use router config.
+     * <p>Tuned lookup-limit statics, -1 = use router config.
      * Set by the Tuner when autotuning the corresponding build params.
      * @since 0.9.71+
      */
     private static volatile int _tunedNextHopLookupTimeout = -1;
-    /** Tuner-set lookup cap, -1 when untuned. */
+    /** <p>Tuner-set lookup cap, -1 when untuned. */
     private static volatile int _tunedMaxLookupLimit = -1;
-    /** Tuner-set lookup share, -1 when untuned. */
+    /** <p>Tuner-set lookup share, -1 when untuned. */
     private static volatile int _tunedPercentLookupLimit = -1;
 
     /**
-     * Set the next-hop lookup timeout (called by Tuner).
+     * <p>Set the next-hop lookup timeout (called by Tuner).
      * @param ms the per-lookup timeout in ms
      * @since 0.9.71+
      */
     public static void setNextHopLookupTimeout(int ms) { _tunedNextHopLookupTimeout = ms; }
     /**
-     * Set the max concurrent RI lookup limit (called by Tuner).
+     * <p>Set the max concurrent RI lookup limit (called by Tuner).
      * @param limit the max lookup limit
      * @since 0.9.71+
      */
     public static void setMaxLookupLimit(int limit) { _tunedMaxLookupLimit = limit; }
     /**
-     * Set the percent lookup limit (called by Tuner).
+     * <p>Set the percent lookup limit (called by Tuner).
      * @param pct the lookup percent
      * @since 0.9.71+
      */
     public static void setPercentLookupLimit(int pct) { _tunedPercentLookupLimit = pct; }
     /**
-     * The next-hop lookup timeout in effect, tuned value if set else config.
+     * <p>The next-hop lookup timeout in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the per-lookup timeout in ms
      * @since 0.9.71+
@@ -388,7 +388,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Pure decision: the next-hop deadline the build path may actually be given.
+     * <p>Pure decision: the next-hop deadline the build path may actually be given.
      * <p>A lookup budget larger than the reply budget the build is held inside is
      * wasted work: the originator gives up first, so the search answers a tunnel
      * nobody is building and the NetDb traffic it spent is already gone. The
@@ -409,7 +409,7 @@ public class BuildHandler implements Runnable {
                                     : lookupTimeoutMs;
     }
     /**
-     * The max concurrent RI lookup limit in effect, tuned value if set else config.
+     * <p>The max concurrent RI lookup limit in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the max lookup limit
      * @since 0.9.71+
@@ -421,7 +421,7 @@ public class BuildHandler implements Runnable {
         return _cachedMaxLookupLimit;
     }
     /**
-     * The percent lookup limit in effect, tuned value if set else config.
+     * <p>The percent lookup limit in effect, tuned value if set else config.
      * @param ctx the router context
      * @return the lookup percent
      * @since 0.9.71+
@@ -434,7 +434,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Refresh the cached build configuration from properties at most once
+     * <p>Refresh the cached build configuration from properties at most once
      * per CONFIG_REFRESH_MS, or immediately when the context changes.
      * Benign race: duplicate refreshes are idempotent writes.
      *
@@ -462,7 +462,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Gives the floor for concurrent RI lookups.
+     * <p>Gives the floor for concurrent RI lookups.
      *
      * @param ctx the router being configured
      * @return the floor for concurrent RouterInfo lookups
@@ -473,7 +473,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Pending next-hop lookups allowed to wait for a free slot while their
+     * <p>Pending next-hop lookups allowed to wait for a free slot while their
      * build request is still inside the originator's budget. Sized near the
      * useful maximum - a full queue drains inside the staleness window
      * (drain rate x window is roughly 200) - so bursts absorb instead of
@@ -489,7 +489,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * The share of the originator's build reply budget a next-hop lookup may
+     * <p>The share of the originator's build reply budget a next-hop lookup may
      * spend, in percent. Clamped where it is applied, in
      * {@link #nextHopLookupBudgetMs(long, int)}, so a config value
      * outside the usable range cannot arm a search that has no chance of
@@ -505,7 +505,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Concurrent next-hop lookup limit for the current request.
+     * <p>Concurrent next-hop lookup limit for the current request.
      * <p>
      * Within {@link #STARTUP_LOOKUP_BOOST_MS} of startup the full ceiling
      * applies regardless of participating count: the netDb is still filling,
@@ -530,7 +530,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Attach a build request's next hop to the in-flight lookup set.
+     * <p>Attach a build request's next hop to the in-flight lookup set.
      * Capacity counts DISTINCT keys: requests joining an already-attached
      * key consume no extra slot, because the netdb coalesces duplicate
      * lookups for one key into a single network round trip. Without this,
@@ -567,7 +567,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Release one build request's attachment to an in-flight lookup key,
+     * <p>Release one build request's attachment to an in-flight lookup key,
      * dropping the key entry once its last waiting request completes so
      * released slots become visible to new arrivals.
      * <p>
@@ -585,7 +585,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Schedule an independent deadline that releases this request's lookup
+     * <p>Schedule an independent deadline that releases this request's lookup
      * attachment if neither callback has done so by then.
      * <p>
      * Slot release must never depend solely on the netdb callbacks: any
@@ -632,7 +632,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Pure decision: when this hop must stop waiting for a next-hop lookup.
+     * <p>Pure decision: when this hop must stop waiting for a next-hop lookup.
      * <p>The lookup is granted {@code lookupTimeoutMs} per attempt, but that is a
      * request to the netdb, not a bound: the search job runs to its own adaptive
      * RouterInfo cap and can requeue, so the callback that ends the wait can land
@@ -676,7 +676,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Arm the point past which this hop stops waiting for the next-hop lookup.
+     * <p>Arm the point past which this hop stops waiting for the next-hop lookup.
      * <p>{@link #scheduleLookupDeadline} reclaims the concurrency slot at the end of
      * the whole attempt chain; that is a leak guard, not a bound on the request, and
      * with the reply timeout at 5s the chain-length deadline is twice the budget the
@@ -713,7 +713,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Reject a build request whose next hop never resolved, and say why. Shared by
+     * <p>Reject a build request whose next hop never resolved, and say why. Shared by
      * the lookup timeout and the budget deadline so both leave the same history
      * entry, the same stats and the same shape of log line.
      *
@@ -746,7 +746,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * The wait to report on a rejected-join log line, or nothing when there is
+     * <p>The wait to report on a rejected-join log line, or nothing when there is
      * no wait to report.
      * <p>The failed-lookup hold rejects a request without arming a search, so
      * the lookup start time is unset on that path. Printing the lookup grant as
@@ -766,7 +766,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Whether a timed-out next-hop lookup deserves one more attempt.
+     * <p>Whether a timed-out next-hop lookup deserves one more attempt.
      * Retry only when a full extra lookup still fits inside the share of the
      * originator's build-request budget this hop is allowed to spend. Past that,
      * the originator has given up and completing the join is wasted work
@@ -796,7 +796,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * How long a queued next-hop lookup may wait before it is discarded as
+     * <p>How long a queued next-hop lookup may wait before it is discarded as
      * stale. Capped by the share of the originator's build request timeout a
      * lookup may spend, less the lookup timeout: past that budget the originator
      * has given up, so completing the join is wasted work, while discarding
@@ -817,7 +817,7 @@ public class BuildHandler implements Runnable {
         return rv > 0 ? rv : Math.max(2 * nextHopLookupTimeoutMs, 1);
     }
     /**
-     * Gives the future clock skew a request may show.
+     * <p>Gives the future clock skew a request may show.
      *
      * @param ctx the router being configured
      * @return the skew, in ms
@@ -827,7 +827,7 @@ public class BuildHandler implements Runnable {
         return _cachedMaxRequestFuture;
     }
     /**
-     * Gives the oldest accepted build request age.
+     * <p>Gives the oldest accepted build request age.
      *
      * @param ctx the router being configured
      * @return the age, in ms
@@ -837,7 +837,7 @@ public class BuildHandler implements Runnable {
         return _cachedMaxRequestAge;
     }
     /**
-     * Same age limit for ECIES-encrypted requests.
+     * <p>Same age limit for ECIES-encrypted requests.
      *
      * @param ctx the router being configured
      * @return the age, in ms
@@ -848,7 +848,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Gives the job lag past which tunnel requests are dropped.
+     * <p>Gives the job lag past which tunnel requests are dropped.
      *
      * @param ctx the router being configured
      * @return the lag, in ms
@@ -859,7 +859,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Upper bound on participating tunnels before the router drops
+     * <p>Upper bound on participating tunnels before the router drops
      * incoming build requests, tunable via {@code router.maxParticipatingTunnels}.
      *
      * @param ctx the router context whose properties are cached
@@ -871,7 +871,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * {@code router.enableTransitThrottle}, from the shared 30s config cache.
+     * <p>{@code router.enableTransitThrottle}, from the shared 30s config cache.
      * Both BuildHandler.handleReq() and ParticipatingThrottler.shouldThrottle()
      * read it, the latter twice per inbound build request.
      *
@@ -883,11 +883,11 @@ public class BuildHandler implements Runnable {
         refreshBuildConfig(ctx);
         return _cachedShouldThrottle;
     }
-    /** Rate periods shown in the throttle stats. */
+    /** <p>Rate periods shown in the throttle stats. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
-     * Stat name for a build request dropped because our own capability flags say
+     * <p>Stat name for a build request dropped because our own capability flags say
      * we will not participate in tunnels - the reason is local congestion, not
      * anything the requester did wrong, and this counter is the only record that
      * the flag cost us a request.
@@ -895,7 +895,7 @@ public class BuildHandler implements Runnable {
     static final String STAT_CONGESTION_DROP = "tunnel.dropTunnelFromCongestionCapability";
 
     /**
-     * Stat name for the subset of those drops where the requester runs a version
+     * <p>Stat name for the subset of those drops where the requester runs a version
      * new enough to read our capability flags, so it should not have sent the
      * request at all. Written instead of a name carrying the requester's hash or
      * version: those names are unbounded, one per requester, and an unbounded
@@ -904,7 +904,7 @@ public class BuildHandler implements Runnable {
     static final String STAT_CONGESTION_DROP_RECENT_VERSION = "tunnel.dropTunnelFromCongestionCapabilityRecentVersion";
 
     /**
-     * Stat name for a build request we dropped without offering the transport the
+     * <p>Stat name for a build request we dropped without offering the transport the
      * chance to end its session to the requester, because that peer carries one of
      * our own tunnels. Without this counter the withholding is invisible: the drops
      * it sits inside are already counted, and the sessions it saves never show up -
@@ -915,7 +915,7 @@ public class BuildHandler implements Runnable {
     static final String STAT_MAY_DISCONNECT_HELD = "tunnel.buildMayDisconnectHeld";
 
     /**
-     * Formats a tunnel's allocated bandwidth for the join log line. The decimal
+     * <p>Formats a tunnel's allocated bandwidth for the join log line. The decimal
      * separator is ROOT's, not the JVM default locale's - a comma would break
      * the {@code key: value} form of the line the log is written in.
      * Package-visible so the separator can be pinned by test.
@@ -936,20 +936,20 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Gets the current cap on the build message queue.
+     * <p>Gets the current cap on the build message queue.
      * @return the cap on queued build messages
      * @since 0.9.70+
      */
     public static int getMaxQueue() { return _maxQueue; }
     /**
-     * Sets the cap on the build message queue.
+     * <p>Sets the cap on the build message queue.
      * @param val the requested cap, clamped to the range 16 to 2048
      * @since 0.9.70+
      */
     public static void setMaxQueue(int val) { _maxQueue = Math.max(16, Math.min(2048, val)); }
 
     /**
-     * Create the counters this handler writes.
+     * <p>Create the counters this handler writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so a counter written
@@ -1041,7 +1041,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Wires up the pool manager, executor and ban logger, and registers the
+     * <p>Wires up the pool manager, executor and ban logger, and registers the
      * tunnel build rate stats.
      * @param ctx the router context supplying properties, logging and statistics
      * @param manager the pool manager this handler reports build failures and successes to
@@ -1079,7 +1079,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Call the same time you start the threads.
+     * <p>Call the same time you start the threads.
      *
      * @since 0.9.18
      */
@@ -1106,11 +1106,11 @@ public class BuildHandler implements Runnable {
         }
     }
 
-    /** Drops any queued inbound build messages left over from before the restart. */
+    /** <p>Drops any queued inbound build messages left over from before the restart. */
     public void restart() {_inboundBuildMessages.clear();}
 
     /**
-     * Cannot be restarted.
+     * <p>Cannot be restarted.
      * @param numThreads the number of threads to be shut down
      */
     public synchronized void shutdown(int numThreads) {
@@ -1123,7 +1123,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Thread to handle inbound requests.
+     * <p>Thread to handle inbound requests.
      * @since 0.8.11
      */
     @Override
@@ -1136,7 +1136,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Age below which a ban is treated as having landed during the build.
+     * <p>Age below which a ban is treated as having landed during the build.
      * <p>A tunnel build takes tens of seconds, so a ban recorded seconds ago
      * cannot have been visible to the peer selector that dispatched this
      * request. Longer than that, the ban predates the request and selection
@@ -1147,7 +1147,7 @@ public class BuildHandler implements Runnable {
     static final long BAN_INFLIGHT_THRESHOLD_MS = 60_000L;
 
     /**
-     * Minimum gap between banned-next-hop rejection warnings, and the number
+     * <p>Minimum gap between banned-next-hop rejection warnings, and the number
      * suppressed in between.
      * <p>One line per rejection buried the real warnings: a starved pool can
      * reject hundreds of builds a minute, all identical, which is exactly when
@@ -1155,21 +1155,21 @@ public class BuildHandler implements Runnable {
      */
     private static final long BAN_DROP_WARN_INTERVAL_MS = 60_000L;
     /**
-     * Time of the last ban-on-drop warning, in ms. Atomic alongside
+     * <p>Time of the last ban-on-drop warning, in ms. Atomic alongside
      * {@link #_banDropsSinceWarn} — build replies are handled on several message
      * threads at once, and two of them that both find the interval elapsed both
      * log, each reporting the same folded count.
      */
     private final AtomicLong _lastBanDropWarn = new AtomicLong();
     /**
-     * Rejections counted since that warning. Atomic because the same threads
+     * <p>Rejections counted since that warning. Atomic because the same threads
      * fold into it concurrently, and a lost increment is a rejection the line
      * then fails to mention.
      */
     private final AtomicInteger _banDropsSinceWarn = new AtomicInteger();
 
     /**
-     * Fold one banlisted-next-peer rejection into the rate-limited warning, and
+     * <p>Fold one banlisted-next-peer rejection into the rate-limited warning, and
      * say whether this rejection is the one that opens a new line.
      * <p>
      * The claim on the interval is a compare-and-set, not a read followed by a
@@ -1197,7 +1197,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * The words for how a standing ban relates to the build that hit it, for
+     * <p>The words for how a standing ban relates to the build that hit it, for
      * the rejection log.
      * <p>Pure and static so the classification is testable without a banlist.
      * Keyed on how long the banlist has held the peer
@@ -1219,7 +1219,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Blocking call to handle a single inbound request.
+     * <p>Blocking call to handle a single inbound request.
      */
     private void handleInboundRequest() {
         BuildMessageState state = null;
@@ -1268,7 +1268,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Blocking call to handle a single inbound reply.
+     * <p>Blocking call to handle a single inbound reply.
      *
      * @param state the received reply message with its receive time
      */
@@ -1285,7 +1285,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Blocking call to handle a single inbound reply.
+     * <p>Blocking call to handle a single inbound reply.
      *
      * @param msg the reply message whose records report each hop's result
      * @param cfg the building tunnel config this reply was matched to
@@ -1469,7 +1469,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Offer the transport the chance to end its session to this peer, unless the peer
+     * <p>Offer the transport the chance to end its session to this peer, unless the peer
      * carries one of our own tunnels.
      * <p>Every call site below is a build request we are dropping, so the build
      * handshake no longer needs the session. It does not follow that the session is
@@ -1502,7 +1502,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Decrypt the request, lookup the RI locally,
+     * <p>Decrypt the request, lookup the RI locally,
      * and call {@link #handleReq(RouterInfo, BuildMessageState, BuildRequestRecord, Hash)} if found or queue a lookup job.
      *
      * @param state the received build message with sender and receive time
@@ -1714,7 +1714,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * This request is actually a reply, process it as such.
+     * <p>This request is actually a reply, process it as such.
      *
      * @param state the received end message holding the reply records
      */
@@ -1729,21 +1729,21 @@ public class BuildHandler implements Runnable {
         handleReply(msg, state.cfg, System.currentTimeMillis() - state.recvTime);
     }
 
-    /** Job that forwards one build request after its lookup. */
+    /** <p>Job that forwards one build request after its lookup. */
     private class HandleReq extends JobImpl {
-        /** The build message being handled. */
+        /** <p>The build message being handled. */
         private final BuildMessageState _state;
-        /** The record of the request being answered. */
+        /** <p>The record of the request being answered. */
         private final BuildRequestRecord _req;
-        /** The next hop the lookup found. */
+        /** <p>The next hop the lookup found. */
         private final Hash _nextPeer;
-        /** Guard so the pending count drops only once. */
+        /** <p>Guard so the pending count drops only once. */
         private final AtomicBoolean _decremented;
-        /** Time the next-hop lookup began. */
+        /** <p>Time the next-hop lookup began. */
         private final long lookupStartTime;
 
         /**
-         * Prepares to forward one build request.
+         * <p>Prepares to forward one build request.
          *
          * @param ctx the router doing the forwarding
          * @param state the build message to handle
@@ -1761,7 +1761,7 @@ public class BuildHandler implements Runnable {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name used for logging and identification
          */
@@ -1769,7 +1769,7 @@ public class BuildHandler implements Runnable {
         public String getName() {return "Defer Tunnel Join Processing";}
 
         /**
-         * Complete the join request once the next hop is found.
+         * <p>Complete the join request once the next hop is found.
          */
         @Override
         public void runJob() {
@@ -1811,21 +1811,21 @@ public class BuildHandler implements Runnable {
         }
     }
 
-    /** Job that times out one unanswered build request. */
+    /** <p>Job that times out one unanswered build request. */
     private class TimeoutReq extends JobImpl {
-        /** The build message being timed out. */
+        /** <p>The build message being timed out. */
         private final BuildMessageState _state;
-        /** The record of the request being timed out. */
+        /** <p>The record of the request being timed out. */
         private final BuildRequestRecord _req;
-        /** The next hop that never answered. */
+        /** <p>The next hop that never answered. */
         private final Hash _nextPeer;
-        /** Guard so the pending count drops only once. */
+        /** <p>Guard so the pending count drops only once. */
         private final AtomicBoolean _decremented;
-        /** Retries still allowed for this request. */
+        /** <p>Retries still allowed for this request. */
         private final int _retriesLeft;
 
         /**
-         * Prepares to time out one build request.
+         * <p>Prepares to time out one build request.
          *
          * @param ctx the router doing the timing out
          * @param state the build message to time out
@@ -1845,7 +1845,7 @@ public class BuildHandler implements Runnable {
         }
 
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name used for logging and identification
          */
@@ -1853,7 +1853,7 @@ public class BuildHandler implements Runnable {
         public String getName() {return "Timeout Locating Peer for Tunnel Join";}
 
         /**
-         * The next-hop lookup ran out of time.  First re-check the local
+         * <p>The next-hop lookup ran out of time.  First re-check the local
          * netdb — the RI may have landed just as the timeout fired, which
          * turns the common race into a success.  If it really is a local
          * miss, retry the lookup once while the originator's budget still
@@ -1917,22 +1917,22 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * A pending lookup request waiting for a concurrent lookup slot.
+     * <p>A pending lookup request waiting for a concurrent lookup slot.
      *
      * @since 0.9.70+
      */
     private static class PendingLookup {
-        /** The message waiting on a next-hop lookup. */
+        /** <p>The message waiting on a next-hop lookup. */
         final BuildMessageState state;
-        /** The record of the waiting request. */
+        /** <p>The record of the waiting request. */
         final BuildRequestRecord req;
-        /** The next hop found for it. */
+        /** <p>The next hop found for it. */
         final Hash nextPeer;
-        /** Time the lookup was queued. */
+        /** <p>Time the lookup was queued. */
         final long queuedTime;
 
         /**
-         * Records a request waiting on a next-hop lookup.
+         * <p>Records a request waiting on a next-hop lookup.
          *
          * @param state the waiting message
          * @param req the record of the request
@@ -1947,7 +1947,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Drain the pending lookup queue, starting lookups for entries
+     * <p>Drain the pending lookup queue, starting lookups for entries
      * while we have capacity. Discard stale entries.
      *
      * @since 0.9.70+
@@ -1999,7 +1999,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Register the per-reason counters for build rejections we send back.
+     * <p>Register the per-reason counters for build rejections we send back.
      * <p>
      * Split out from the constructor so a test can prove that every name
      * rejectStatName() hands to addRateData() is registered here. An unregistered
@@ -2023,7 +2023,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Stat name for the rejection reason we answer a build request with, or null
+     * <p>Stat name for the rejection reason we answer a build request with, or null
      * if that reason has no stat.
      * <p>
      * A table rather than "tunnel.reject." + response: the concatenated names were
@@ -2049,7 +2049,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Actually process the request and send the reply.
+     * <p>Actually process the request and send the reply.
      * <p>
      * Todo: Replies are not subject to RED for bandwidth reasons,
      * and the bandwidth is not credited to any tunnel.
@@ -2437,22 +2437,22 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * The number of inbound build messages queued.
+     * <p>The number of inbound build messages queued.
      *
      * @return the inbound build queue size
      */
     public int getInboundBuildQueueSize() {return _inboundBuildMessages.size();}
 
     /**
-     * Handle incoming Tunnel Build Messages, which are generally requests to us,
+     * <p>Handle incoming Tunnel Build Messages, which are generally requests to us,
      * but could also be the reply where we are the IBEP.
      */
     private class TunnelBuildMessageHandlerJobBuilder implements HandlerJobBuilder {
-        /** Builds the job that handles a build request. */
+        /** <p>Builds the job that handles a build request. */
         private TunnelBuildMessageHandlerJobBuilder() {}
 
         /**
-         * Either from or fromHash may be null, but both should be null only if
+         * <p>Either from or fromHash may be null, but both should be null only if
          * we're to be a IBGW and it came from us as a OBEP.
          */
         @Override
@@ -2519,13 +2519,14 @@ public class BuildHandler implements Runnable {
         }
     }
 
-    /** Builds the job that handles one inbound build reply. */
+    /** <p>Builds the job that handles one inbound build reply. */
     private class TunnelBuildReplyMessageHandlerJobBuilder implements HandlerJobBuilder {
-        /**
+        /** <p>Builds the job that handles a build reply. */
+        private TunnelBuildReplyMessageHandlerJobBuilder() {}
+
+        /*
          * Queue the reply message state and return the handler job.
          */
-        /** Builds the job that handles a build reply. */
-        private TunnelBuildReplyMessageHandlerJobBuilder() {}
         @Override
         public Job createJob(I2NPMessage receivedMessage, RouterIdentity from, Hash fromHash) {
             if (_log.shouldDebug()) {
@@ -2545,24 +2546,25 @@ public class BuildHandler implements Runnable {
         }
     }
 
-    /** Normal inbound requests from other people. */
+    /** <p>Normal inbound requests from other people. */
     private static class BuildMessageState implements CDQEntry {
-        /** The router receiving the message. */
+        /** <p>The router receiving the message. */
         private final RouterContext _ctx;
-        /** The received build message. */
+        /** <p>The received build message. */
         final TunnelBuildMessage msg;
-        /** The sender's identity. */
+        /** <p>The sender's identity. */
         final RouterIdentity from;
-        /** The sender's hash. */
+        /** <p>The sender's hash. */
         final Hash fromHash;
-        /** Time the message arrived. */
+        /** <p>Time the message arrived. */
         final long recvTime;
-        /** Time the next-hop lookup began, -1 until it does. */
+        /** <p>Time the next-hop lookup began, -1 until it does. */
         private long lookupStartTime = -1;
-        /** Guards against a deferred lookup completing after its timeout fired, or vice versa. */
+        /** <p>Guards against a deferred lookup completing after its timeout fired, or vice versa. */
         private final AtomicBoolean _handled = new AtomicBoolean(false);
 
         /**
+         * <p>
          * Either f or h may be null, but both should be null only if we're to be a IBGW and it came from us as a OBEP.
          *
          * @param ctx the router context
@@ -2578,7 +2580,7 @@ public class BuildHandler implements Runnable {
             recvTime = System.currentTimeMillis();
         }
         /**
-         * No-op; the enqueue time is fixed at construction.
+         * <p>No-op; the enqueue time is fixed at construction.
          *
          * @param time ignored, accepted only to satisfy the interface
          */
@@ -2587,33 +2589,33 @@ public class BuildHandler implements Runnable {
             // intentionally empty - enqueue time is set at construction, no need to update
         }
         /**
-         * The time the message was received.
+         * <p>The time the message was received.
          *
          * @return the enqueue time
          */
         @Override
         public long getEnqueueTime() {return recvTime;}
         /**
-         * The time the next hop lookup started.
+         * <p>The time the next hop lookup started.
          *
          * @param time the lookup start stamp in ms
          */
         public void setLookupStartTime(long time) {this.lookupStartTime = time;}
         /**
-         * The time the next hop lookup started.
+         * <p>The time the next hop lookup started.
          *
          * @return the lookup start time
          */
         public long getLookupStartTime() {return lookupStartTime;}
         /**
-         * Claim exclusive handling of this request: exactly one of the
+         * <p>Claim exclusive handling of this request: exactly one of the
          * deferred-lookup success job and its timeout job may act.
          *
          * @return true if this caller won and should process the request
          */
         boolean claimHandled() {return _handled.compareAndSet(false, true);}
         /**
-         * Mark the request as dropped due to queue overload.
+         * <p>Mark the request as dropped due to queue overload.
          */
         @Override
         public void drop() {
@@ -2622,14 +2624,14 @@ public class BuildHandler implements Runnable {
         }
     }
 
-    /** Replies for outbound tunnels that we have created. */
+    /** <p>Replies for outbound tunnels that we have created. */
     private static class BuildReplyMessageState {
-        /** The reply being handled. */
+        /** <p>The reply being handled. */
         final TunnelBuildReplyMessage msg;
-        /** Time the reply arrived. */
+        /** <p>Time the reply arrived. */
         final long recvTime;
         /**
-         * The reply message and the time it was received.
+         * <p>The reply message and the time it was received.
          *
          * @param m the received message, cast to a tunnel build reply message
          */
@@ -2639,16 +2641,16 @@ public class BuildHandler implements Runnable {
         }
     }
 
-    /** Replies for inbound tunnels we have created. */
+    /** <p>Replies for inbound tunnels we have created. */
     private static class BuildEndMessageState {
-        /** The build message to answer. */
+        /** <p>The build message to answer. */
         final TunnelBuildMessage msg;
-        /** The tunnel being built. */
+        /** <p>The tunnel being built. */
         final PooledTunnelCreatorConfig cfg;
-        /** Time the message arrived. */
+        /** <p>Time the message arrived. */
         final long recvTime;
         /**
-         * The tunnel config, message, and receive time of a build end reply.
+         * <p>The tunnel config, message, and receive time of a build end reply.
          *
          * @param c the config of the tunnel whose end reply arrived
          * @param m the received message, cast to a tunnel build message
@@ -2660,23 +2662,23 @@ public class BuildHandler implements Runnable {
         }
     }
 
-    /** No-op job returned once a tunnel build message is handled. */
+    /** <p>No-op job returned once a tunnel build message is handled. */
     private static class TunnelBuildMessageHandlerJob extends JobImpl {
         /**
-         * Creates the job for one build message.
+         * <p>Creates the job for one build message.
          *
          * @param ctx the router handling it
          */
         private TunnelBuildMessageHandlerJob(RouterContext ctx) {super(ctx);}
         /**
-         * No-op; the message was already handled.
+         * <p>No-op; the message was already handled.
          */
         @Override
         public void runJob() {
             // No-op - intentionally empty
         }
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name used for logging and identification
          */
@@ -2684,23 +2686,23 @@ public class BuildHandler implements Runnable {
         public String getName() {return "Receive Tunnel Build Message";}
     }
 
-    /** No-op job returned once a tunnel build reply message is handled. */
+    /** <p>No-op job returned once a tunnel build reply message is handled. */
     private static class TunnelBuildReplyMessageHandlerJob extends JobImpl {
         /**
-         * Creates the job for one build reply.
+         * <p>Creates the job for one build reply.
          *
          * @param ctx the router handling it
          */
         private TunnelBuildReplyMessageHandlerJob(RouterContext ctx) {super(ctx);}
         /**
-         * No-op; the message was already handled.
+         * <p>No-op; the message was already handled.
          */
         @Override
         public void runJob() {
             // No-op - intentionally empty
         }
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name used for logging and identification
          */
@@ -2709,15 +2711,15 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Remove the participating tunnel if we can't contact the next hop
+     * <p>Remove the participating tunnel if we can't contact the next hop
      * Not strictly necessary, as the entry doesn't use that much space,
      * but it affects capacity calculations.
      */
     private static class TunnelBuildNextHopFailJob extends JobImpl {
-        /** The hop whose build failed. */
+        /** <p>The hop whose build failed. */
         private final HopConfig _cfg;
         /**
-         * Creates the job reporting a next-hop failure.
+         * <p>Creates the job reporting a next-hop failure.
          *
          * @param ctx the router reporting it
          * @param cfg the hop that failed
@@ -2727,14 +2729,14 @@ public class BuildHandler implements Runnable {
             _cfg = cfg;
         }
         /**
-         * The name of this job.
+         * <p>The name of this job.
          *
          * @return the job name used for logging and identification
          */
         @Override
         public String getName() {return "Build Request Send Failed";}
         /**
-         * Remove the participating tunnel when the next hop cannot be contacted.
+         * <p>Remove the participating tunnel when the next hop cannot be contacted.
          */
         @Override
         public void runJob() {
@@ -2759,7 +2761,7 @@ public class BuildHandler implements Runnable {
         }
 
         /**
-         * Record a successful reply to an inbound build request we handled.
+         * <p>Record a successful reply to an inbound build request we handled.
          * Pairs with {@link #countNextHopOutcome} so the hop-contact failure
          * rate is visible without grepping DEBUG.
          * @since 0.9.71+
@@ -2771,44 +2773,44 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Outcome of one next-hop contact, for the rate-limited WARN summary.
+     * <p>Outcome of one next-hop contact, for the rate-limited WARN summary.
      * @since 0.9.71+
      */
     static final int NEXT_HOP_REPLIED = 0;
     /**
-     * Next hop did not answer within the hop-contact window.
+     * <p>Next hop did not answer within the hop-contact window.
      *
      * @since 0.9.71+
      */
     static final int NEXT_HOP_TIMEOUT = 1;
     /**
-     * We declined the inbound build request.
+     * <p>We declined the inbound build request.
      *
      * @since 0.9.71+
      */
     static final int NEXT_HOP_DROPPED = 2;
-    /** Number of next-hop outcome counters. */
+    /** <p>Number of next-hop outcome counters. */
     private static final int NEXT_HOP_OUTCOMES = 3;
 
     /**
-     * How often the next-hop summary may be logged, ms. The individual events
+     * <p>How often the next-hop summary may be logged, ms. The individual events
      * fire hundreds of times a minute at this rate, so they stay at DEBUG and
      * only the rolled-up ratio is worth a WARN.
      * @since 0.9.71+
      */
     static final long NEXT_HOP_SUMMARY_INTERVAL_MS = 5 * 60 * 1000;
 
-    /** Counters for each next-hop lookup outcome, since startup. */
+    /** <p>Counters for each next-hop lookup outcome, since startup. */
     private static final AtomicLong[] _nextHopOutcomes = new AtomicLong[NEXT_HOP_OUTCOMES];
     /**
-     * Counts already written by a summary, per outcome. The summary reports
+     * <p>Counts already written by a summary, per outcome. The summary reports
      * what happened since the previous one, so it subtracts this baseline from
      * the lifetime counters; without it a line labelled "in 5m" printed the
      * router's lifetime totals and the percentage was a running average that
      * could never fall back down.
      */
     private static final AtomicLong[] _nextHopReported = new AtomicLong[NEXT_HOP_OUTCOMES];
-    /** Time of the next next-hop summary log line. */
+    /** <p>Time of the next next-hop summary log line. */
     private static final AtomicLong _nextHopSummaryLog = new AtomicLong();
 
     static {
@@ -2819,7 +2821,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Count one next-hop outcome and, at most once per
+     * <p>Count one next-hop outcome and, at most once per
      * {@link #NEXT_HOP_SUMMARY_INTERVAL_MS}, log the ratio at WARN.
      * <p>This exists because the failure was invisible: 42% of handled inbound
      * builds hit the hop-contact timeout, but the only record was one DEBUG
@@ -2851,7 +2853,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Current next-hop outcome counts, since startup.
+     * <p>Current next-hop outcome counts, since startup.
      * @return [replied, timedOut, dropped]
      * @since 0.9.71+
      */
@@ -2864,7 +2866,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Next-hop outcome counts since the previous summary, advancing the
+     * <p>Next-hop outcome counts since the previous summary, advancing the
      * baseline so the next call reports only what came after it.
      * <p>The summary line names a window ("handled in 5m"), so its counts have
      * to cover that window and nothing else. Lifetime totals under a 5-minute
@@ -2891,7 +2893,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Reset the counters and the summary baseline, for tests.
+     * <p>Reset the counters and the summary baseline, for tests.
      * @since 0.9.71+
      */
     static void resetNextHopOutcomes() {
@@ -2901,7 +2903,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Format the next-hop summary line.  Pure so the wording and the division
+     * <p>Format the next-hop summary line.  Pure so the wording and the division
      * are testable without a live router, and so the denominator is explicit:
      * the timeout percentage is of handled requests, not of all outcomes.
      *
@@ -2925,7 +2927,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Extract IP:port from {@link RouterInfo} for a peer hash.
+     * <p>Extract IP:port from {@link RouterInfo} for a peer hash.
      *
      * @param h the peer hash to look up locally, unvalidated
      * @return host:port of the first usable address, or "UNKNOWN" if the
@@ -2952,7 +2954,7 @@ public class BuildHandler implements Runnable {
     }
 
     /**
-     * Mark a string for extraction by xgettext and translation.
+     * <p>Mark a string for extraction by xgettext and translation.
      * Use this only in static initializers.
      * It does not translate!
      *

@@ -19,23 +19,23 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 
 /**
- * Notify the router of events, and provide methods for
+ * <p>Notify the router of events, and provide methods for
  * client apps to find each other.
  *
  * @since 0.9.4
  */
 public class RouterAppManager extends ClientAppManagerImpl {
 
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
     /**
-     * Client apps to the arguments they were started with. This assumes the
+     * <p>Client apps to the arguments they were started with. This assumes the
      * clients do not override equals().
      */
     private final ConcurrentHashMap<ClientApp, String[]> _clients;
 
     /**
-     * Opens the client map and registers a shutdown task.
+     * <p>Opens the client map and registers a shutdown task.
      *
      * @param ctx router context supplying the log manager and shutdown task registration
      */
@@ -47,7 +47,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Add and start a client application.
+     * <p>Add and start a client application.
      *
      * @param app the client application to track and start
      * @param args the args that were used to instantiate the app, non-null, may be zero-length
@@ -71,7 +71,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * First known ClientApp with this class name and exact arguments.
+     * <p>First known ClientApp with this class name and exact arguments.
      * Caller may then retrieve or control the state of the returned client.
      * A client will generally be found only if it is running or transitioning;
      * after it is stopped it will not be tracked by the manager.
@@ -111,7 +111,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Must be called on all state transitions except
+     * <p>Must be called on all state transitions except
      * from UNINITIALIZED to INITIALIZED.
      *
      * @param app non-null
@@ -165,7 +165,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Register with the manager under the given name,
+     * <p>Register with the manager under the given name,
      * so that other clients may find it.
      * Only required for apps used by other apps.
      *
@@ -186,7 +186,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Unregister with the manager. Name must be the same as that from {@link #register}.
+     * <p>Unregister with the manager. Name must be the same as that from {@link #register}.
      * Only required for apps used by other apps.
      *
      * @param app non-null
@@ -202,7 +202,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     /// end ClientAppManager interface
 
     /**
-     * Shut down all running client applications.
+     * <p>Shut down all running client applications.
      *
      * @since 0.9.6
      */
@@ -221,18 +221,18 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Shutdown task for router applications.
+     * <p>Shutdown task for router applications.
      * @since 0.9.6
      */
     public class Shutdown implements Runnable {
         /**
-         * The enclosing RouterAppManager is what run() shuts down; as an inner class the
+         * <p>The enclosing RouterAppManager is what run() shuts down; as an inner class the
          * outer instance is supplied by the compiler, and this one adds no state of its own.
          */
         public Shutdown() {}
 
         /**
-         * Shut down all running router applications.
+         * <p>Shut down all running router applications.
          */
         @Override
         public void run() {
@@ -241,14 +241,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Render debug HTML of the app manager state.
-     *
-     * @param out the writer the debug HTML is appended to
-     * @throws IOException if writing the HTML to the writer fails
-     * @since 0.9.6
-     */
-    /**
-     * Debug overview counts as {tracked, running, registered}.
+     * <p>Debug overview counts as {tracked, running, registered}.
      *
      * @return the counts, never null
      * @since 0.9.71
@@ -262,7 +255,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Table of registered and running router apps with state dots.
+     * <p>Table of registered and running router apps with state dots.
      *
      * @param out writer to write HTML output to
      * @throws IOException if writing to output fails
@@ -283,7 +276,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Merge the tracked and registered app maps into one row set of
+     * <p>Merge the tracked and registered app maps into one row set of
      * {state, name, class, args}, sorted by name. Tracked apps report their
      * live state and launch args; registered apps that were never tracked
      * report "Registered" with no args.
@@ -312,7 +305,7 @@ public class RouterAppManager extends ClientAppManagerImpl {
     }
 
     /**
-     * Map an app state to its status dot colour: green running, yellow in
+     * <p>Map an app state to its status dot colour: green running, yellow in
      * transition, red failed, grey stopped or never started.
      *
      * @param state the app state name

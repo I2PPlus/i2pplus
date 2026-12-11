@@ -10,7 +10,7 @@ import net.i2p.stat.RateConstants;
 import net.i2p.util.SystemVersion;
 
 /**
- * CoDel (Controlled Delay) implementation with priority-based queue management.
+ * <p>CoDel (Controlled Delay) implementation with priority-based queue management.
  * <p>
  * Extends CoDelBlockingQueue to add priority-based dropping
  * functionality. Implements enhanced CoDel algorithm with
@@ -30,73 +30,73 @@ import net.i2p.util.SystemVersion;
 public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlockingQueue<E> {
 
     /**
-     * Time when we'll declare we're above target (0 if below).
+     * <p>Time when we'll declare we're above target (0 if below).
      * Part of the CoDel sample-code state, locked by this queue.
      */
     private long _first_above_time;
-    /** Time to drop next packet. */
+    /** <p>Time to drop next packet. */
     private long _drop_next;
-    /** Packets dropped since going into drop state. */
+    /** <p>Packets dropped since going into drop state. */
     private int _count;
-    /** True if in drop state. */
+    /** <p>True if in drop state. */
     private boolean _dropping;
 
-    /** Per-request global for ease of use, locked by this. */
+    /** <p>Per-request global for ease of use, locked by this. */
     private volatile long _now;
 
-    /** Last dropped priority. */
+    /** <p>Last dropped priority. */
     private int _lastDroppedPriority;
 
-    /** Unique ID generator for instances. */
+    /** <p>Unique ID generator for instances. */
     static final AtomicLong __id = new AtomicLong();
-    /** Instance ID. */
+    /** <p>Instance ID. */
     private final long _id;
 
-    /** Rate windows kept for the backlog statistics. */
+    /** <p>Rate windows kept for the backlog statistics. */
     private static final long[] CODEL_RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
-     * Quote:
+     * <p>Quote:
      * Below a target of 5 ms, utilization suffers for some conditions and traffic loads;
      * above 5 ms there is very little or no improvement in utilization.
      * <p>
      * I2P: Lowered to 5ms for reduced latency in high-performance scenarios.
      */
     private static final int DEFAULT_CODEL_TARGET = 5;
-    /** Property key for CoDel target delay. */
+    /** <p>Property key for CoDel target delay. */
     public static final String PROP_CODEL_TARGET = "router.codelTarget";
-    /** CoDel target delay in ms. */
+    /** <p>CoDel target delay in ms. */
     private volatile long _target;
 
     /**
-     * Quote:
+     * <p>Quote:
      * A setting of 100 ms works well across a range of RTTs from 10 ms to 1 second
      * <p>
      * I2P: Lowered to 50ms for faster reaction to congestion.
      */
     private static final int DEFAULT_CODEL_INTERVAL = 50;
-    /** Property key for CoDel interval. */
+    /** <p>Property key for CoDel interval. */
     public static final String PROP_CODEL_INTERVAL = "router.codelInterval";
-    /** CoDel interval in ms. */
+    /** <p>CoDel interval in ms. */
     private volatile long _interval;
-    /** RateStat name for dropped messages. */
+    /** <p>RateStat name for dropped messages. */
     private final String STAT_DROP;
 
-    /** Active instances for dynamic tuning — weak refs prevent leak when tunnels expire. */
+    /** <p>Active instances for dynamic tuning — weak refs prevent leak when tunnels expire. */
     private static final CopyOnWriteArrayList<WeakReference<CoDelPriorityBlockingQueue>> INSTANCES = new CopyOnWriteArrayList<>();
 
-    /** Remove this instance from the tuning list. */
+    /** <p>Remove this instance from the tuning list. */
     public void dispose() {
         INSTANCES.removeIf(ref -> ref.get() == this || ref.get() == null);
     }
 
-    /** Remove cleared (GC'd) weak references from the list. */
+    /** <p>Remove cleared (GC'd) weak references from the list. */
     public static void expungeStaleInstances() {
         INSTANCES.removeIf(ref -> ref.get() == null);
     }
 
     /**
-     * Update the target delay for all active instances.
+     * <p>Update the target delay for all active instances.
      * @param target the new target delay in ms
      */
     public static void updateAllTargets(long target) {
@@ -108,7 +108,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Update the interval for all active instances.
+     * <p>Update the interval for all active instances.
      * @param interval the new interval in ms
      */
     public static void updateAllIntervals(long interval) {
@@ -118,19 +118,19 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
             if (q != null) q._interval = interval;
         }
     }
-    /** Stat name for delay tracking. */
+    /** <p>Stat name for delay tracking. */
     private final String STAT_DELAY;
-    /** Minimum priority. */
+    /** <p>Minimum priority. */
     public static final int MIN_PRIORITY = 100;
-    /** Priority values assigned to the job classes. */
+    /** <p>Priority values assigned to the job classes. */
     private static final int[] PRIORITIES = {0, MIN_PRIORITY, 200, 300, 400, 500};
-    /** Priorities at or above this value are never dropped. */
+    /** <p>Priorities at or above this value are never dropped. */
     public static final int DONT_DROP_PRIORITY = 1000;
-    /** How long a job may wait before it counts as backlog, in ms. */
+    /** <p>How long a job may wait before it counts as backlog, in ms. */
     private static final long BACKLOG_TIME = SystemVersion.isSlow() ? 1000 : 500;
 
     /**
-     * CoDel priority blocking queue with default target and interval.
+     * <p>CoDel priority blocking queue with default target and interval.
      *
      * @param ctx the I2P application context
      * @param name a name for this queue instance
@@ -142,16 +142,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * CoDel priority blocking queue with explicit target and interval.
-     *
-     * @param ctx the I2P application context
-     * @param name the queue's short name, used as the stat name prefix
-     * @param initialCapacity the initial capacity for the priority queue
-     * @param target the CoDel target delay in ms
-     * @param interval the CoDel interval in ms
-     */
-    /**
-     * Description for a queue's mean delay stat.
+     * <p>Description for a queue's mean delay stat.
      * <p>Names the queue because several queues publish the same measure: OBGW and
      * UDP-Sender both come through here, and IBGW and UDP-Receiver register
      * theirs by hand. A single shared description left five graphs in the list
@@ -167,7 +158,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Description for a queue's per-priority drop-delay stat.
+     * <p>Description for a queue's per-priority drop-delay stat.
      * <p>Names the queue as well as the priority, for the same reason: without it
      * {@code codel.OBGW.drop.0} and {@code codel.UDP-Sender.drop.0} were two graphs with
      * the same name.
@@ -184,7 +175,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Creates a queue and registers the per-priority drop stats and the delay stat under
+     * <p>Creates a queue and registers the per-priority drop stats and the delay stat under
      * the given queue name, so the tuning page can graph them per queue.
      * @param ctx context supplying the stat manager the stats are created in
      * @param name the queue's short name, used as the stat name prefix
@@ -210,7 +201,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * The CoDel target queuing delay, the delay considered acceptable before
+     * <p>The CoDel target queuing delay, the delay considered acceptable before
      * the queue is judged congested.
      *
      * @return the target delay in ms
@@ -218,14 +209,14 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     public long getTarget() { return _target; }
 
     /**
-     * Current CoDel target delay in ms.
+     * <p>Current CoDel target delay in ms.
      *
      * @param target the new target delay in ms
      */
     public void setTarget(long target) { _target = target; }
 
     /**
-     * The CoDel measuring interval, the sliding window over which the minimum
+     * <p>The CoDel measuring interval, the sliding window over which the minimum
      * queuing delay is observed.
      *
      * @return the interval in ms
@@ -233,14 +224,14 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     public long getInterval() { return _interval; }
 
     /**
-     * Current CoDel interval in ms.
+     * <p>Current CoDel interval in ms.
      *
      * @param interval the new interval in ms
      */
     public void setInterval(long interval) { _interval = interval; }
 
     /**
-     * Clear the queue and reset CoDel state.
+     * <p>Clear the queue and reset CoDel state.
      */
     @Override
     public void clear() {
@@ -254,7 +245,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Take the next element, applying CoDel drops as needed.
+     * <p>Take the next element, applying CoDel drops as needed.
      */
     @Override
     public E take() throws InterruptedException {
@@ -265,7 +256,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Poll the next element, applying CoDel drops as needed.
+     * <p>Poll the next element, applying CoDel drops as needed.
      */
     @Override
     public E poll() {
@@ -274,7 +265,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Updates stats and possibly drops while draining.
+     * <p>Updates stats and possibly drops while draining.
      */
     @Override
     public int drainTo(Collection<? super E> c) {
@@ -288,7 +279,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Updates stats and possibly drops while draining.
+     * <p>Updates stats and possibly drops while draining.
      */
     @Override
     public int drainTo(Collection<? super E> c, int maxElements) {
@@ -299,7 +290,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Drains all, without updating stats or dropping.
+     * <p>Drains all, without updating stats or dropping.
      *
      * @param c the collection to drain into
      * @return the number of elements drained
@@ -309,7 +300,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Has the head of the queue been waiting too long,
+     * <p>Has the head of the queue been waiting too long,
      * or is the queue too big?
      *
      * @return true if the head has waited out the backlog delay, the queue is
@@ -324,7 +315,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Timestamp the added element.
+     * <p>Timestamp the added element.
      */
     @Override
     protected void timestamp(E o) {
@@ -336,7 +327,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Caller must synch on this.
+     * <p>Caller must synch on this.
      *
      * @param entry may be null
      * @return true if the sojourn time has stayed above target for at least the
@@ -367,11 +358,11 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
         return ok_to_drop;
     }
 
-    /** Takes the current time for the backlog measurement. */
+    /** <p>Takes the current time for the backlog measurement. */
     private void getCurrentTime() {_now = _context.clock().now();}
 
     /**
-     * Dequeue the next element, applying CoDel drops as needed.
+     * <p>Dequeue the next element, applying CoDel drops as needed.
      *
      * @return if null, call again
      * @throws InterruptedException if interrupted while waiting for the next
@@ -383,7 +374,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Apply CoDel control to the given entry, dropping if needed.
+     * <p>Apply CoDel control to the given entry, dropping if needed.
      *
      * @param rv may be null
      * @return rv or a subsequent entry or null if dropped
@@ -444,7 +435,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Drops a job that waited too long in the backlog.
+     * <p>Drops a job that waited too long in the backlog.
      *
      * @param entry the job to drop
      */
@@ -463,7 +454,7 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     }
 
     /**
-     * Caller must synch on this.
+     * <p>Caller must synch on this.
      *
      * @param t the time, in ms, to schedule the next drop from
      */
