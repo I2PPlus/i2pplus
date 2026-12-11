@@ -22,27 +22,27 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleByteCache;
 
 /**
- * Decrypt the layers of a tunnel build reply message, determining whether the individual
+ * <p>Decrypt the layers of a tunnel build reply message, determining whether the individual
  * hops agreed to participate in the tunnel, or if not, why not.
  *
  * @since 0.9.51 moved to {@code tunnel.pool} package
  */
 class BuildReplyHandler {
 
-    /** The context handling the reply. */
+    /** <p>The context handling the reply. */
     private final I2PAppContext ctx;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log log;
 
-    /** Cached result for a failed build. */
+    /** <p>Cached result for a failed build. */
     private static final Result RESULT_NG = new Result(-1, null);
-    /** Cached result for a successful build. */
+    /** <p>Cached result for a successful build. */
     private static final Result RESULT_OK = new Result(0, null);
-    /** Cached result for a build rejected for bandwidth. */
+    /** <p>Cached result for a build rejected for bandwidth. */
     private static final Result RESULT_BW = new Result(TunnelHistory.TUNNEL_REJECT_BANDWIDTH, null);
 
     /**
-     * Create a new build reply handler.
+     * <p>Create a new build reply handler.
      *
      * @param context the I2P app context
      * @since 0.9.8 (methods were static before)
@@ -53,7 +53,7 @@ class BuildReplyHandler {
     }
 
     /**
-     * This contains the result of decrypting the build request
+     * <p>This contains the result of decrypting the build request
      * or reply record, including the decrypted properties field,
      * if present.
      * <p>
@@ -75,12 +75,12 @@ class BuildReplyHandler {
      * @since 0.9.66
      */
     public static class Result {
-        /** The result code. */
+        /** <p>The result code. */
         public final int code;
-        /** The properties, or null. */
+        /** <p>The properties, or null. */
         public final Properties props;
         /**
-         * Create a new Result.
+         * <p>Create a new Result.
          *
          * @param c 0-255 or -1
          * @param p may be null
@@ -91,7 +91,7 @@ class BuildReplyHandler {
     }
 
     /**
-     * Decrypt the tunnel build reply records.  This overwrites the contents of the reply.
+     * <p>Decrypt the tunnel build reply records.  This overwrites the contents of the reply.
      * Thread safe (no state).
      * <p>
      * Note that this layer-decrypts the build records in-place.
@@ -155,7 +155,7 @@ class BuildReplyHandler {
     }
 
     /**
-     * Decrypt the record (removing the layers of reply encryption) and read out the status
+     * <p>Decrypt the record (removing the layers of reply encryption) and read out the status
      * <p>
      * Note that this layer-decrypts the build records in-place.
      * Do not call this more than once for a given message.
@@ -243,7 +243,7 @@ class BuildReplyHandler {
                         DataHelper.fromProperties(data, 0, props);
                     } catch (DataFormatException dfe) {
                         if (log.shouldWarn())
-                            log.warn(reply.getUniqueId() + ": error reading properties", dfe);
+                            log.warn("Error reading properties (ReplyId " + reply.getUniqueId() + ") -> " + dfe.getMessage());
                         props = null;
                     }
                 }
