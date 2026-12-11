@@ -15945,6 +15945,13 @@ protected int computeTarget(double observed) {
     }
 
     /**
+     * Average entries waiting per receive shard that says the dispatcher is
+     * falling behind - eight times the {@code 0.25} quiet threshold, and short
+     * of the full queue the refusal event waits for.
+     */
+    static final double RECEIVE_QUEUE_BUILD_DEPTH = 2;
+
+    /**
      * Pure decision logic for the Tuner-managed inbound receive-worker default
      * {@code i2p.streaming.receiveWorkerThreads}. Extracted as package-visible
      * static methods so unit tests can exercise the policy without a live
@@ -15964,6 +15971,11 @@ protected int computeTarget(double observed) {
      * <li>Grow by one shard when producers were blind on a full queue this
      * period and the CPU is not pegged — the dispatcher is the bottleneck,
      * so parallelize the inflow (throughput).
+     * <li>Grow by one shard when the queue holds {@code >= 2} entries per shard
+     * on average even with no refusal event: the refusal only fires on a full
+     * queue, and a queue that never drains to empty is already waiting on the
+     * pool. Between the quiet {@code 0.25} and this threshold the pool holds —
+     * a deadband so the two branches cannot trade places every cycle.
      * <li>Never shrink while the path is lossy ({@code rtxRatio > 50}): the
      * retransmission burst still needs its dispatch capacity, and shrinking
      * under loss risks re-backlogging a just-relieved queue.
@@ -15990,12 +16002,20 @@ protected int computeTarget(double observed) {
         boolean lossy = !Double.isNaN(rtxRatio) && rtxRatio > 50;
         boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
         boolean queueQuiet = !Double.isNaN(queueDepth) && queueDepth <= 0.25;
+        boolean queueBuilding = !Double.isNaN(queueDepth) && queueDepth >= RECEIVE_QUEUE_BUILD_DEPTH;
 
         // Dispatcher is the bottleneck: producers were blind on a full shard queue.
         // Parallelize the inflow, unless the CPU is already pegged (more threads
         // would only lengthen the queues). Backlog outranks the quiet probe below,
         // so a pin at the ceiling is never preceded by a spurious reclaim.
         if (backlog && !cpuPressure && current < max)
+            return Math.min(max, current + 1);
+
+        // A shard queue that sits deep without ever refusing is the same
+        // bottleneck one pass earlier: producers are already waiting on it, and
+        // the refusal event only fires once the queue is full - by then the
+        // packets have been queued past every worker the pool could have had.
+        if (queueBuilding && !cpuPressure && current < max)
             return Math.min(max, current + 1);
 
         // Load subsided (no backlog this period) and the loss signal is clean:

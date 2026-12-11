@@ -1396,6 +1396,36 @@ public class TunerTest {
         assertEquals(RX_MAX, Tuner.computeReceiveWorkers(RX_MAX, RX_MIN, RX_MAX, 1.0, 0.0, Double.NaN, Double.NaN));
     }
 
+    /**
+     * A shard queue that holds entries without ever refusing ramps one shard -
+     * the refusal event only fires on a full queue, by which point every
+     * packet in it has already waited past the workers the pool could have had.
+     */
+    @Test
+    public void testReceiveWorkersGrowOnDeepQueue() {
+        assertEquals(5, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, 0.0,
+                                                    Tuner.RECEIVE_QUEUE_BUILD_DEPTH, Double.NaN, Double.NaN));
+        assertEquals(RX_MAX, Tuner.computeReceiveWorkers(RX_MAX, RX_MIN, RX_MAX, 0.0,
+                                                         40.0, Double.NaN, Double.NaN));
+    }
+
+    /**
+     * Between the quiet threshold and the build threshold the pool holds: a
+     * deadband, so grow and reclaim cannot trade places across one another.
+     */
+    @Test
+    public void testReceiveWorkersHoldInDeadband() {
+        assertEquals(4, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, 0.0, 0.26, Double.NaN, Double.NaN));
+        assertEquals(4, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, 0.0,
+                                                    Tuner.RECEIVE_QUEUE_BUILD_DEPTH - 0.01, Double.NaN, Double.NaN));
+    }
+
+    /** A deep queue with the CPU pegged holds — more threads only lengthen queues. */
+    @Test
+    public void testReceiveWorkersCpuPressureHoldsDeepQueue() {
+        assertEquals(4, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, 0.0, 5.0, Double.NaN, 250.0));
+    }
+
     /** Near-empty shard queue reclaims precisely one shard (latency). */
     @Test
     public void testReceiveWorkersDecayWhenQuiet() {
@@ -1419,12 +1449,6 @@ public class TunerTest {
     @Test
     public void testReceiveWorkersCpuPressureHoldsDecay() {
         assertEquals(5, Tuner.computeReceiveWorkers(5, RX_MIN, RX_MAX, Double.NaN, 0.0, Double.NaN, 120.0));
-    }
-
-    /** A non-quiet queue (real load but no backlog) holds, no oscillation. */
-    @Test
-    public void testReceiveWorkersActiveHolds() {
-        assertEquals(4, Tuner.computeReceiveWorkers(4, RX_MIN, RX_MAX, Double.NaN, 5.0, Double.NaN, Double.NaN));
     }
 
     /** Unknowns (no events recorded yet) hold current — never churn an idle manager. */
