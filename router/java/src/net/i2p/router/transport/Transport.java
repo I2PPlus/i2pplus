@@ -502,15 +502,11 @@ public interface Transport {
      * detailed visibility into transport usage patterns and
      * network composition.
      * <p>
-     * <strong>Array Format:</strong>
-     * <ul>
-     * <li>Version 1 (8 bytes): IPv4 inbound/outbound counts</li>
-     * <li>Version 2 (8 bytes): IPv4 inbound/outbound, IPv6 inbound/outbound counts</li>
-     * </ul>
+     * <strong>Array Format:</strong> the first four entries are unused, the
+     * last four are the counts of peers active in the last minute, in the
+     * order IPv4 inbound, IPv4 outbound, IPv6 inbound, IPv6 outbound.
      *
-     * @return 8-byte array with peer counts:
-     *         version 1: [ipv4_in, ipv4_out, ipv6_in, ipv6_out, 0, 0, 0, 0]
-     *         version 2: [ipv4_in, ipv4_out, ipv6_in, ipv6_out, 0, 0, 0, 0]
+     * @return 8-entry array, [0, 0, 0, 0, ipv4_in, ipv4_out, ipv6_in, ipv6_out]
      * @since 0.9.57
      */
     public int[] getPeerCounts();

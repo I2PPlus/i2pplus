@@ -30,7 +30,6 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.PrivateKey;
-import net.i2p.data.SessionKey;
 import net.i2p.data.i2np.DatabaseStoreMessage;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.router.RouterAddress;
@@ -166,9 +165,6 @@ public class UDPTransport extends TransportImpl {
     private volatile boolean _needsRebuild;
     /** <p>Lock serializing external-address rebuilds. */
     private final Object _rebuildLock = new Object();
-
-    /** <p>Introduction key. */
-    private SessionKey _introKey;
 
     /**
      * <p>List of RemoteHostId for peers whose packets we want to drop outright
@@ -1169,14 +1165,6 @@ public class UDPTransport extends TransportImpl {
     private boolean isAlive() {
         return _inboundFragments.isAlive();
     }
-
-    /**
-     * <p>Introduction key that people should use to contact us,
-     * or null if SSU1 disabled.
-     *
-     * @return the SSU1 introduction key, or null if SSU1 is disabled
-     */
-    SessionKey getIntroKey() { return _introKey; }
 
     /**
      * <p>The static Intro key.
@@ -2353,10 +2341,8 @@ public class UDPTransport extends TransportImpl {
             }
         }
 
-        if (peer.getVersion() >= 2 && peer.getVersion() <= 4) {
-            PeerState2 state2 = (PeerState2) peer;
-            _peersByConnID.put(Long.valueOf(state2.getRcvConnID()), state2);
-        }
+        PeerState2 state2 = (PeerState2) peer;
+        _peersByConnID.put(Long.valueOf(state2.getRcvConnID()), state2);
 
         RemoteHostId remoteId = peer.getRemoteHostId();
         if (oldPeer != null) {
@@ -2377,10 +2363,10 @@ public class UDPTransport extends TransportImpl {
                      _introManager.remove(oldPeer2);
                 }
             }
-            if (oldPeer != peer && oldPeer.getVersion() >= 2 && oldPeer.getVersion() <= 4) {
-                PeerState2 state2 = (PeerState2) oldPeer;
-                Long id = Long.valueOf(state2.getRcvConnID());
-                PeerStateDestroyed newPSD = new PeerStateDestroyed(_context, this, state2);
+            if (oldPeer != peer) {
+                PeerState2 oldState2 = (PeerState2) oldPeer;
+                Long id = Long.valueOf(oldState2.getRcvConnID());
+                PeerStateDestroyed newPSD = new PeerStateDestroyed(_context, this, oldState2);
                 PeerStateDestroyed oldPSD = _recentlyClosedConnIDs.put(id, newPSD);
                 if (oldPSD != null) {
                     // put the old one back, kill new one
@@ -2625,18 +2611,16 @@ public class UDPTransport extends TransportImpl {
             altByIdent = _peersByIdent.remove(peer.getRemotePeer());
         }
 
-        if (peer.getVersion() >= 2 && peer.getVersion() <= 4) {
-            PeerState2 state2 = (PeerState2) peer;
-            Long id = Long.valueOf(state2.getRcvConnID());
-            PeerStateDestroyed newPSD = new PeerStateDestroyed(_context, this, state2);
-            PeerStateDestroyed oldPSD = _recentlyClosedConnIDs.put(id, newPSD);
-            if (oldPSD != null) {
-                // put the old one back, kill new one
-                _recentlyClosedConnIDs.put(id, oldPSD);
-                newPSD.kill();
-            }
-            _peersByConnID.remove(id);
+        PeerState2 state2 = (PeerState2) peer;
+        Long id = Long.valueOf(state2.getRcvConnID());
+        PeerStateDestroyed newPSD = new PeerStateDestroyed(_context, this, state2);
+        PeerStateDestroyed oldPSD = _recentlyClosedConnIDs.put(id, newPSD);
+        if (oldPSD != null) {
+            // put the old one back, kill new one
+            _recentlyClosedConnIDs.put(id, oldPSD);
+            newPSD.kill();
         }
+        _peersByConnID.remove(id);
 
         RemoteHostId remoteId = peer.getRemoteHostId();
         PeerState altByHost = _peersByRemoteHost.remove(remoteId);
@@ -2675,18 +2659,17 @@ public class UDPTransport extends TransportImpl {
      * <p>Send a session destroy message, bypassing OMF and PacketPusher.
      * BLOCKING if OB queue is full.
      *
-     * @param peer the session to tear down, SSU1 peers are ignored
-     * @param reasonCode SSU2 only, ignored for SSU1
+     * @param peer the session to tear down
+     * @param reasonCode why the session is going away, an SSU2 destroy reason
      * @since 0.8.9
      */
     void sendDestroy(PeerState peer, int reasonCode) {
-        if (!(peer instanceof PeerState2)) {return;}
         UDPPacket pkt;
-            try {
-                pkt = _packetBuilder2.buildSessionDestroyPacket(reasonCode, (PeerState2) peer);
-            } catch (IOException ioe) {
-                return;
-            }
+        try {
+            pkt = _packetBuilder2.buildSessionDestroyPacket(reasonCode, (PeerState2) peer);
+        } catch (IOException ioe) {
+            return;
+        }
         if (_log.shouldDebug())
             _log.debug("Sending destroy packet to " + peer);
         send(pkt);
@@ -3049,9 +3032,9 @@ public class UDPTransport extends TransportImpl {
     public String getAltStyle() {return STYLE2;}
 
     /**
-     * <p>The publish style.
+     * <p>The address style we publish our external address under.
      *
-     * @return "SSU" unless SSU1 disabled, then "SSU2"
+     * @return always "SSU2"
      * @since 0.9.57
      */
     private String getPublishStyle() {return STYLE2;}
@@ -4052,9 +4035,7 @@ public class UDPTransport extends TransportImpl {
         for (PeerState peer : _peersByIdent.values()) {
             if ((peer.getMessagesReceived() > 0 && peer.getLastReceiveTime() >= old) ||
                 (peer.getMessagesSent() > 0 && peer.getLastSendTime() >= old)) {
-                int idx = 0;
-                if (peer.getVersion() > 1)
-                    idx += 4;
+                int idx = 4;
                 if (peer.isIPv6())
                     idx += 2;
                 if (!peer.isInbound())
@@ -4345,7 +4326,7 @@ public class UDPTransport extends TransportImpl {
                 int sampled = 0;
                 int idx = 0;
                 for (PeerState ps : _peersByIdent.values()) {
-                    if ((idx++ & 3) == 0 && ps.getVersion() > 1) {
+                    if ((idx++ & 3) == 0) {
                         sentTotal += ((PeerState2) ps).sentMessagesSize();
                         sampled++;
                     }
@@ -5017,7 +4998,8 @@ if (_alive)
      * Ditto for v6.
      *
      * @param peerRole The role of the peer we are looking for, BOB or CHARLIE only (NOT our role)
-     * @param version 1 or 2 for role CHARLIE; ignored for role BOB
+     * @param version the protocol version a Charlie must speak; for role BOB this
+     *                is replaced by the candidate's own version
      * @param isIPv6 true to get a v6-capable peer back
      * @param dontInclude may be null
      * @return peer or null
@@ -5025,23 +5007,15 @@ if (_alive)
     PeerState pickTestPeer(PeerTestState.Role peerRole, int version, boolean isIPv6, RemoteHostId dontInclude) {
         if (peerRole == ALICE)
             throw new IllegalArgumentException();
-        // if we are or may be symmetric natted, require SSU2 so we don't let an SSU1 test change the state
-        boolean requireV2 = peerRole == BOB && !isIPv6 &&
-                            (isSymNatted() || STATUS_IPV4_SYMNAT.contains(_reachabilityStatusPending));
         List<PeerState> peers = new ArrayList<>(_peersByIdent.values());
         for (Iterator<PeerState> iter = new RandomIterator<>(peers); iter.hasNext(); ) {
             PeerState peer = iter.next();
             if (peerRole == BOB) {
                 version = peer.getVersion();
-                if (version == 1) {
-                    if (requireV2)
-                        continue;
-                } else {
-                    // we must know our IP/port
-                    PeerState2 bob = (PeerState2) peer;
-                    if (bob.getOurIP() == null || bob.getOurPort() <= 0)
-                        continue;
-                }
+                // we must know our IP/port
+                PeerState2 bob = (PeerState2) peer;
+                if (bob.getOurIP() == null || bob.getOurPort() <= 0)
+                    continue;
             } else {
                 // charlie must be same version
                 if (peer.getVersion() != version)
@@ -5072,13 +5046,8 @@ if (_alive)
             for (RouterAddress addr : addrs) {
                 // get the right address
                 String style = addr.getTransportStyle();
-                if (version == 1) {
-                    if (style.equals("SSU2"))
-                        continue;
-                } else {
-                    if (style.equals("SSU") && !"2".equals(addr.getOption("v")))
-                        continue;
-                }
+                if (style.equals("SSU") && !"2".equals(addr.getOption("v")))
+                    continue;
 
                 byte[] rip = addr.getIP();
                 if (rip != null) {

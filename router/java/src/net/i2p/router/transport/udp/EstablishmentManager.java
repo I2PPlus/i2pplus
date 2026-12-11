@@ -1569,12 +1569,9 @@ public class EstablishmentManager {
                 return null;
             }
         }
-        if (version == 1) {keyBytes = null;}
-        else {
-            String siv = ra.getOption("i");
-            if (siv != null) {keyBytes = Base64.decode(siv);}
-            else {keyBytes = null;}
-        }
+        String siv = ra.getOption("i");
+        if (siv != null) {keyBytes = Base64.decode(siv);}
+        else {keyBytes = null;}
         if (keyBytes == null) {
             banAndFail(msg, toHash, "Peer has no key, cannot establish connection -> Marking unreachable",
                        "No Introduction key", "Received no Introduction key from",
@@ -1603,8 +1600,7 @@ public class EstablishmentManager {
                 return null;
             }
         } else {
-            // shouldn't happen
-            _transport.failed(msg, "OB to bad addr? " + ra);
+            _transport.failed(msg, "Unsupported SSU version: " + version + " * Address: " + ra);
             return null;
         }
         OutboundEstablishState oldState = _outboundStates.putIfAbsent(to, state);
@@ -2804,7 +2800,6 @@ public class EstablishmentManager {
             }
             return; // already established, or we were Bob and got a dup from Charlie
         }
-        if (!SSU2Util.isSupportedVersion(charlie.getVersion())) {return;}
         OutboundEstablishState2 charlie2 = (OutboundEstablishState2) charlie;
         long token;
         if (code == 0) {
@@ -2984,7 +2979,6 @@ public class EstablishmentManager {
 
         OutboundEstablishState state = findHolePunchState(id, nonce);
         if (state == null) {return;}
-        if (!SSU2Util.isSupportedVersion(state.getVersion())) {return;}
         OutboundEstablishState2 state2 = (OutboundEstablishState2) state;
         byte[] signedData = verifyIntroducerSignature(state, state2, cb);
         if (signedData == null) {return;}
