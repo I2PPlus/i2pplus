@@ -12808,6 +12808,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * cycle. Scaffolds the network while there are few routers known; raising
      * it warms more neighbors at the cost of more query traffic. Config value
      * is read by {@link ExploreJob} at each job construction.
+     * <p>The stat it watches is the fast-tier peer count - the population the
+     * exploratory tunnels are picked from - because that is what a wider search
+     * is for. The search volume the parameter itself sets cannot be its own
+     * feedback: a breadth of 1 makes {@code netDb.searchCount} average 1.0, so
+     * the value confirms itself at any setting.
      */
     private class ExploreBredthParam extends ConditionDrivenParam {
 
@@ -12816,7 +12821,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("router.exploreBredth", "Exploratory search breadth",
                   SUB_NETDB,
 
-                  1, 6, 1, "netDb.searchCount", _context);
+                  1, 6, 1, "peer.fastPeerCount", _context);
         }
 
         protected void applyValue(int value) {
@@ -12843,22 +12848,66 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         protected int computeTarget(double observed) {
+            // observed = peer.fastPeerCount, the tier a wider search exists to fill
             int current = getRuntimeValue();
-            // Low known-router count needs more explorer attempts; a busy system
-            // wants fewer concurrent searches. Scale within the configured bounds.
             double known = _context.netDb().getKnownRouters();
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
             boolean systemBusy = !Double.isNaN(jobLag) && jobLag > 100;
-
-            if (systemBusy)
-                return Math.max(_min, current - 1);
-
-            if (known > 0 && known < 1500)
-                return Math.min(_max, current + 1);
-
-            return Math.max(_min, current - 1);
+            boolean tierShort = !Double.isNaN(observed) &&
+                                observed < ProfileOrganizer.getDefaultMinFastPeers();
+            return exploreBreadthTarget(current, _factoryDefault, _min, _max,
+                                        known, systemBusy, tierShort);
         }
     }
+
+    /**
+     * Pure decision: how many exploratory searches to run concurrently.
+     * <p>A search costs one outbound message per breadth, so the ceiling is a
+     * traffic question, not a correctness one. What makes it worth spending is
+     * demand for peers: a network database still being built, or a fast-tier
+     * population below the floor the peer selector wants. What makes it worth
+     * holding down is the job queue being behind.
+     * <p>With none of those signals the answer is the shipped value. Walking to
+     * the range floor whenever the network database is merely large leaves every
+     * healthy router searching one peer a cycle, and nothing in the rule can
+     * reverse it - measured live, breadth sat at 1 of a 1-6 band with 6,097
+     * routers known and the fast tier at its own floor.
+     *
+     * @param current the breadth in effect
+     * @param factoryDefault the shipped breadth
+     * @param min the band floor
+     * @param max the band ceiling
+     * @param knownRouters routers in the network database, 0 or NaN when unknown
+     * @param systemBusy true while the job queue is behind
+     * @param tierShort true while the fast-tier peer count is under its floor
+     * @return the breadth to apply, inside {@code [min, max]}
+     * @since 0.9.72+
+     */
+    static int exploreBreadthTarget(int current, int factoryDefault, int min, int max,
+                                    double knownRouters, boolean systemBusy,
+                                    boolean tierShort) {
+        if (systemBusy)
+            return Math.max(min, current - 1);
+        if (!Double.isNaN(knownRouters) && knownRouters > 0 &&
+            knownRouters < BOOTSTRAP_KNOWN_ROUTERS)
+            return Math.min(max, current + 1);
+        if (tierShort)
+            return Math.min(max, current + 1);
+        int settled = Math.min(max, Math.max(min, factoryDefault));
+        if (current > settled)
+            return current - 1;
+        if (current < settled)
+            return current + 1;
+        return current;
+    }
+
+    /**
+     * Network-database size below which the router is still learning the network
+     * and a wider search pays for itself.
+     *
+     * @since 0.9.72+
+     */
+    static final int BOOTSTRAP_KNOWN_ROUTERS = 1500;
 
     // =====================================================================
     // Transport params (additional)
