@@ -278,6 +278,33 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * Headroom a retransmit ceiling needs above the observed round-trip time, as a
+     * multiple of it.
+     * <p>A ceiling is where a backed-off timer lands, not where a healthy one
+     * fires, so it has to sit above what the estimate can grow to. The estimate is
+     * the smoothed RTT plus four times its variance, and a variance of half the
+     * RTT - ordinary on a tunnel path with a 1.5s round trip - already needs three
+     * RTTs. At 1.5 RTTs the ceiling is the timer value itself: every loss
+     * retransmits at it, and the ceiling answers nothing. Measured live, both
+     * streaming ceilings sat at 2,227ms on a 1,485ms path with 24.5% of sent
+     * messages retransmitted.
+     */
+    static final double RETRANSMIT_CEILING_RTT_MULTIPLIER = 4.0d;
+
+    /**
+     * Floor for a streaming retransmit ceiling - the observed round-trip time with
+     * {@link #RETRANSMIT_CEILING_RTT_MULTIPLIER} of headroom above it.
+     *
+     * @param observedRtt the smoothed streaming RTT in ms, NaN when the stat has
+     *                    no events
+     * @return the floor in ms, or 0 when there is no RTT to scale
+     * @since 0.9.72+
+     */
+    static int streamingCeilingFloorMs(double observedRtt) {
+        return rttFloorMs(observedRtt, RETRANSMIT_CEILING_RTT_MULTIPLIER);
+    }
+
+    /**
      * Floor for a retransmit ceiling - the slowest peer's own retransmit estimate
      * and the router-average confirm RTT with headroom, whichever is higher. A
      * ceiling is global and peer latencies are not, so a value tuned to the
@@ -10547,7 +10574,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * {@code stream.con.sendDuplicateSize}, {@code stream.con.lifetimeRTT}.
      * <p>Increases when duplicates detected (congestion). Decreases when
      * connection is healthy with low loss, but never below {@link #rttFloor} —
-     * a ceiling under one RTT retransmits a healthy stream.
+     * a ceiling near one RTT leaves a backed-off timer nowhere to go.
      *
      * @since 0.9.70+
      */
@@ -10598,15 +10625,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * One and a half streaming RTTs — the ceiling must stay above the path
-         * RTT or a backed-off RTO is already expired before its ACK returns.
+         * Four streaming RTTs - the ceiling is where a backed-off timer lands, so
+         * it has to sit above what the retransmit estimate can grow to.
          *
          * @param ctx the router context to read the RTT stat from
          * @return the floor in ms, 0 while {@code stream.rtt} has no events
          */
         @Override
         protected int rttFloor(RouterContext ctx) {
-            return rttFloorMs(getObservedRTT(ctx, _statName), 1.5);
+            return streamingCeilingFloorMs(getObservedRTT(ctx, _statName));
         }
 
         protected int computeTarget(double observed) {
@@ -10739,15 +10766,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * One and a half streaming RTTs — this is the ceiling the computed RTO is
-         * clamped to, so a ceiling below one RTT retransmits every packet.
+         * Four streaming RTTs - this is the ceiling the computed RTO is clamped
+         * to, so a ceiling near one RTT leaves a backed-off timer nowhere to go.
          *
          * @param ctx the router context to read the RTT stat from
          * @return the floor in ms, 0 while {@code stream.rtt} has no events
          */
         @Override
         protected int rttFloor(RouterContext ctx) {
-            return rttFloorMs(getObservedRTT(ctx, _statName), 1.5);
+            return streamingCeilingFloorMs(getObservedRTT(ctx, _statName));
         }
 
         protected int computeTarget(double observed) {
