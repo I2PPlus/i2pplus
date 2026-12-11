@@ -17,28 +17,30 @@ import java.util.concurrent.ConcurrentHashMap;
  * and prezeroing isn't required, use SimpleByteArray instead.
  * <p>
  * Heap size control - survey of usage:
- * <pre>
- * +---------------------------------------------------------------------+
- * |   Size    |   Max   |  MaxMem  | From                               |
- * +---------------------------------------------------------------------+
- * |     1K    |    32   |    32K   | tunnel TrivialPreprocessor         |
- * |     1K    |   512   |   512K   | tunnel FragmentHandler             |
- * |     1K    |   512   |   512K   | tunnel I2NP TunnelDataMessage      |
- * |     1K    |   512   |   512K   | tunnel FragmentedMessage           |
- * |   1572    |    64   |   100K   | UDP InboundMessageState            |
- * |   1730    |   128   |   216K   | streaming MessageOutputStream      |
- * |     4K    |    32   |    28K   | I2PTunnelRunner                    |
- * |     8K    |     8   |    64K   | I2PTunnel HTTPResponseOutputStream |
- * |    16K    |    16   |   256K   | I2PSnark                           |
- * |    32K    |     4   |   128K   | SAM StreamSession                  |
- * |    32K    |    10   |   320K   | SAM v2StreamSession                |
- * |    32K    |    64   |     2M   | UDP OMS                            |
- * |    32K    |   128   |     4M   | streaming MessageInputStream       |
- * |    36K    |    64   |  2.25M   | streaming PacketQueue              |
- * |    40K    |     8   |   320K   | DataHelper decompress              |
- * |    64K    |    64   |     4M   | UDP MessageReceiver                |
- * +---------------------------------------------------------------------+
- * </pre>
+ * <table class="doc-table">
+ * <caption>Byte caches by entry size</caption>
+ * <thead>
+ * <tr><th scope="col">Size</th><th scope="col">Max objects</th><th scope="col">Max memory</th><th scope="col">Used by</th></tr>
+ * </thead>
+ * <tbody>
+ * <tr><td>1K</td><td>32</td><td>32K</td><td>tunnel TrivialPreprocessor</td></tr>
+ * <tr><td>1K</td><td>512</td><td>512K</td><td>tunnel FragmentHandler</td></tr>
+ * <tr><td>1K</td><td>512</td><td>512K</td><td>tunnel I2NP TunnelDataMessage</td></tr>
+ * <tr><td>1K</td><td>512</td><td>512K</td><td>tunnel FragmentedMessage</td></tr>
+ * <tr><td>1572</td><td>64</td><td>100K</td><td>UDP InboundMessageState</td></tr>
+ * <tr><td>1730</td><td>128</td><td>216K</td><td>streaming MessageOutputStream</td></tr>
+ * <tr><td>4K</td><td>32</td><td>28K</td><td>I2PTunnelRunner</td></tr>
+ * <tr><td>8K</td><td>8</td><td>64K</td><td>I2PTunnel HTTPResponseOutputStream</td></tr>
+ * <tr><td>16K</td><td>16</td><td>256K</td><td>I2PSnark</td></tr>
+ * <tr><td>32K</td><td>4</td><td>128K</td><td>SAM StreamSession</td></tr>
+ * <tr><td>32K</td><td>10</td><td>320K</td><td>SAM v2StreamSession</td></tr>
+ * <tr><td>32K</td><td>64</td><td>2M</td><td>UDP OMS</td></tr>
+ * <tr><td>32K</td><td>128</td><td>4M</td><td>streaming MessageInputStream</td></tr>
+ * <tr><td>36K</td><td>64</td><td>2.25M</td><td>streaming PacketQueue</td></tr>
+ * <tr><td>40K</td><td>8</td><td>320K</td><td>DataHelper decompress</td></tr>
+ * <tr><td>64K</td><td>64</td><td>4M</td><td>UDP MessageReceiver</td></tr>
+ * </tbody>
+ * </table>
  */
 public final class ByteCache extends TryCache<ByteArray> {
 

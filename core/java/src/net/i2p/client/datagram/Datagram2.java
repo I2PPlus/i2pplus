@@ -20,34 +20,33 @@ import java.util.Properties;
 /**
  * Class for creating and loading I2P repliable datagrams version 2.
  * Ref: Proposal 163.
- * <pre>
- * +----+----+----+----+----+----+----+----+
- * |                                       |
- * ~            from                       ~
- * ~                                       ~
- * |                                       |
- * +----+----+----+----+----+----+----+----+
- * |  flags  |     options (optional)      |
- * +----+----+                             +
- * ~                                       ~
- * ~                                       ~
- * +----+----+----+----+----+----+----+----+
- * |                                       |
- * ~     offline_signature (optional)      ~
- * ~   expires, sigtype, pubkey, offsig    ~
- * |                                       |
- * +----+----+----+----+----+----+----+----+
- * |                                       |
- * ~            payload                    ~
- * ~                                       ~
- * |                                       |
- * +----+----+----+----+----+----+----+----+
- * |                                       |
- * ~            signature                  ~
- * ~                                       ~
- * |                                       |
- * +----+----+----+----+----+----+----+----+
- * </pre>
+ * <figure class="diagram">
+ * <svg class="dgm" viewBox="0 0 940 170" role="img" aria-labelledby="dg2-title dg2-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+ * <title id="dg2-title">Datagram 2 on the wire</title>
+ * <desc id="dg2-desc">A version 2 repliable datagram is the sender's destination, two flag bytes, optional properties, an optional offline signature block, the payload, and a signature over everything from the flags through the payload. Widths are not to scale.</desc>
+ * <text class="dgm-heading" x="24" y="26">Datagram 2, proposal 163 - widths not to scale</text>
+ * <rect class="dgm-store" x="24" y="40" width="180" height="56" rx="6"/>
+ * <text class="dgm-name" x="114" y="62" text-anchor="middle">from</text>
+ * <text class="dgm-sub" x="114" y="80" text-anchor="middle">the sender's Destination</text>
+ * <rect class="dgm-node" x="212" y="40" width="90" height="56" rx="6"/>
+ * <text class="dgm-name" x="257" y="62" text-anchor="middle">flags</text>
+ * <text class="dgm-sub" x="257" y="80" text-anchor="middle">2 B</text>
+ * <rect class="dgm-node dgm-optional" x="310" y="40" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="385" y="62" text-anchor="middle">options</text>
+ * <text class="dgm-sub" x="385" y="80" text-anchor="middle">2 B length + properties</text>
+ * <rect class="dgm-node dgm-optional" x="468" y="40" width="190" height="56" rx="6"/>
+ * <text class="dgm-name" x="563" y="62" text-anchor="middle">offline signature</text>
+ * <text class="dgm-sub" x="563" y="80" text-anchor="middle">expires, sigtype, key, sig</text>
+ * <rect class="dgm-focal" x="666" y="40" width="140" height="56" rx="6"/>
+ * <text class="dgm-name" x="736" y="62" text-anchor="middle">payload</text>
+ * <text class="dgm-sub" x="736" y="80" text-anchor="middle">the message</text>
+ * <rect class="dgm-store" x="814" y="40" width="102" height="56" rx="6"/>
+ * <text class="dgm-name" x="865" y="62" text-anchor="middle">signature</text>
+ * <text class="dgm-sub" x="865" y="80" text-anchor="middle">the sender's key</text>
+ * <path class="dgm-rule" d="M 212 116 L 212 130 L 806 130 L 806 116"/>
+ * <text class="dgm-label" x="509" y="152" text-anchor="middle">WHAT THE SIGNATURE COVERS</text>
+ * </svg>
+ * </figure>
  *
  * @since 0.9.66
  */

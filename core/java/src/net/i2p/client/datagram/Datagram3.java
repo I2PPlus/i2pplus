@@ -14,25 +14,25 @@ import java.util.Properties;
 /**
  * Class for creating and loading I2P repliable datagrams version 3.
  * Ref: Proposal 163.
- * <pre>
- * +----+----+----+----+----+----+----+----+
- * |                                       |
- * +            fromHash                   +
- * |                                       |
- * +                                       +
- * |                                       |
- * +----+----+----+----+----+----+----+----+
- * |  flags  |     options (optional)      |
- * +----+----+                             +
- * ~                                       ~
- * ~                                       ~
- * +----+----+----+----+----+----+----+----+
- * |                                       |
- * ~            payload                    ~
- * ~                                       ~
- * |                                       |
- * +----+----+----+----+----+----+----+----+
- * </pre>
+ * <figure class="diagram">
+ * <svg class="dgm" viewBox="0 0 940 120" role="img" aria-labelledby="dg3-title dg3-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+ * <title id="dg3-title">Datagram 3 on the wire</title>
+ * <desc id="dg3-desc">A version 3 repliable datagram is the 32-byte hash of the sender's destination, two flag bytes, optional properties, and the payload. It carries no signature. Widths are not to scale.</desc>
+ * <text class="dgm-heading" x="24" y="26">Datagram 3, proposal 163 - widths not to scale</text>
+ * <rect class="dgm-store" x="24" y="40" width="200" height="56" rx="6"/>
+ * <text class="dgm-name" x="124" y="62" text-anchor="middle">fromHash</text>
+ * <text class="dgm-sub" x="124" y="80" text-anchor="middle">32 B, the sender's hash</text>
+ * <rect class="dgm-node" x="232" y="40" width="90" height="56" rx="6"/>
+ * <text class="dgm-name" x="277" y="62" text-anchor="middle">flags</text>
+ * <text class="dgm-sub" x="277" y="80" text-anchor="middle">2 B</text>
+ * <rect class="dgm-node dgm-optional" x="330" y="40" width="200" height="56" rx="6"/>
+ * <text class="dgm-name" x="430" y="62" text-anchor="middle">options</text>
+ * <text class="dgm-sub" x="430" y="80" text-anchor="middle">2 B length + properties</text>
+ * <rect class="dgm-focal" x="538" y="40" width="378" height="56" rx="6"/>
+ * <text class="dgm-name" x="727" y="62" text-anchor="middle">payload</text>
+ * <text class="dgm-sub" x="727" y="80" text-anchor="middle">the message, nothing signs it</text>
+ * </svg>
+ * </figure>
  *
  * @since 0.9.66
  */

@@ -26,18 +26,22 @@ import org.klomp.snark.dht.DatagramSender;
  * <p>The main difference from BEP 15 is that the announce response contains a 32-byte hash instead
  * of a 4-byte IP and a 2-byte port.
  *
- * <p>We send both repliable and raw datagrams, but we only receive raw datagrams, as follows:
+ * <p>We send both repliable and raw datagrams, but we only receive raw datagrams, as
+ * follows:
  *
- * <pre>
- *    client      tracker          type
- *    ----------+----------------+--------------------
- *    conn req  | --&gt;            | repliable Datagram2
- *              | &lt;-- conn resp  | raw
- *    announce  | --&gt;            | repliable Datagram3
- *              | &lt;-- ann resp   | raw
- *              | &lt;-- error      | raw
- *    ----------+-----------------+-------------------
- * </pre>
+ * <table class="doc-table">
+ * <caption>Datagrams exchanged with the tracker</caption>
+ * <thead>
+ * <tr><th scope="col">Message</th><th scope="col">Direction</th><th scope="col">Transport</th></tr>
+ * </thead>
+ * <tbody>
+ * <tr><td>Connection request</td><td>we send</td><td>repliable Datagram2</td></tr>
+ * <tr><td>Connection response</td><td>we receive</td><td>raw</td></tr>
+ * <tr><td>Announce</td><td>we send</td><td>repliable Datagram3</td></tr>
+ * <tr><td>Announce response</td><td>we receive</td><td>raw</td></tr>
+ * <tr><td>Error</td><td>we receive</td><td>raw</td></tr>
+ * </tbody>
+ * </table>
  *
  * @since 0.9.53, unused until protocol finalized in 0.9.67
  */
