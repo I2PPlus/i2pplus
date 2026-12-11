@@ -294,6 +294,20 @@ pre {
 .block pre {
   padding: 0.5% 2.5% 2.25%;
 }
+/* A pre holding one line is a sample a sentence names, not a block of code, and the
+   padding above is a share of the block's width: on a single line it leaves more
+   space below the code than beside it. The build marks those blocks (.oneLine), and
+   they take an inline code span's padding and keep the full width of the block they
+   sit in. */
+pre.oneLine {
+  width: 100%;
+  padding: 8px;
+}
+/* The sample belongs to the sentence that names it: the block's own gap below it, and
+   none above. */
+p + pre.oneLine {
+  margin: 0 0 12px;
+}
 /* The syntax inks, painted by syntax.js in a source pane and in the example block of
    a doc comment alike. Only the classes it emits are named here; anything it leaves
    alone keeps the page's own ink. */
@@ -1042,6 +1056,39 @@ html:not(.js) .script {
    heading having named the package already. */
 .packageSignature::before {
   margin: 0 4px 0 0;
+}
+/* The kind mark in front of a type named as a row's own subject - the same artwork
+   that type's own page wears in its title bar. The generator puts the kind on the
+   link (kind-class, kind-interface, kind-enum, kind-record, kind-annotation) rather
+   than leaving it to be read out of the link's tooltip, which is a localized
+   sentence. Only the anchor that IS the row: a type named inside a signature sits in
+   <code> in the modifier column, where a glyph would break up the code. */
+.sumTable .colFirst > a[class*="kind-"]::before,
+.sumTable .colSecond > a[class*="kind-"]::before,
+.sumTable .colSecond > code > a[class*="kind-"]::before {
+  content: "";
+  margin: 0 4px 0 -4px;
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+  background: var(--art-kind, var(--art-class)) no-repeat left center / 18px;
+  filter: var(--p-art-hue, none);
+}
+.sumTable .colFirst > a.kind-enum::before {
+  margin-top: -2px;
+}
+.kind-interface {
+  --art-kind: var(--art-interface);
+}
+.kind-enum {
+  --art-kind: var(--art-enum);
+}
+.kind-record {
+  --art-kind: var(--art-record);
+}
+.kind-annotation {
+  --art-kind: var(--art-annotation);
 }
 body:not(#classDeclaration) .colFirst a:link {
   font-weight: bold;
