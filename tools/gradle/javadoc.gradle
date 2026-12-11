@@ -86,7 +86,7 @@ tasks.named('javadoc') {
             // versions passed. Three findings, and they are the three ant reports:
             // the driver could not be started at all (no python on PATH), the
             // driver and its own fallback both failed (exit 3), or the driver
-            // failed for a reason the fallback does not cover - no host JDK 17+, or
+            // failed for a reason the fallback does not cover - no host JDK 27+, or
             // another javadoc build holding the build tree. Gradle has no second
             // generator wired up, so it says so and fails, rather than letting a
             // stale dist/javadoc pass for a fresh one. The driver's own output above

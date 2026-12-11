@@ -1999,7 +1999,7 @@
     </move>
     <!-- JDK 8's javadoc emits the old frames layout: navigation as javascript:show(N)
          hrefs, a script.js only those frames understand, and an inline tmpTargetPage
-         block in index.html. A machine with no JDK 24+ has no forked generator, so
+         block in index.html. A machine with no JDK 27+ has no forked generator, so
          JDK 8 is exactly the case this fallback runs in, and the fixups that make its
          output usable belong with it rather than in a target one has to remember to
          call. This is the old javadoc-java8 target, now a condition on the host. -->
@@ -3398,7 +3398,7 @@
        for the package groups, source path and classpath (the <javadoc> task in
        javadoc-stock) rather than restating them, and writes the same dist/javadoc tree.
 
-       Where there is no fork to run - no python, no host JDK 24+, or the fork itself
+       Where there is no fork to run - no python, no host JDK 27+, or the fork itself
        failing partway - the stock generator builds the documentation instead, with
        javadoc's own themes and nothing else: the palette contract is a fork feature,
        so a fallback that linked our stylesheet would ship colours nothing sets. The
