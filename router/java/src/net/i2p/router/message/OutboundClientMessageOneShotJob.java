@@ -27,7 +27,6 @@ import net.i2p.data.SessionKey;
 import net.i2p.data.SessionTag;
 import net.i2p.data.i2cp.MessageId;
 import net.i2p.data.i2cp.MessageStatusMessage;
-import net.i2p.util.StallRegistry;
 import net.i2p.data.i2np.DataMessage;
 import net.i2p.data.i2np.DeliveryInstructions;
 import net.i2p.data.i2np.DeliveryStatusMessage;
@@ -49,8 +48,11 @@ import net.i2p.router.crypto.ratchet.ReplyCallback;
 import net.i2p.router.networkdb.kademlia.IterativeSearchJob;
 import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
 import net.i2p.router.tunnel.pool.TunnelPool;
+import net.i2p.stat.RateConstants;
+import net.i2p.stat.StatManager;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
+import net.i2p.util.StallRegistry;
 
 /**
  * Send a client message out an outbound tunnel and into an inbound
@@ -548,8 +550,18 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      */
     private static final long ROTATION_WARN_MS = 10 * 60 * 1000L;
 
-    /** Rate stat period for the send statistics. */
-    private static final long[] RATES = new long[] { 60*1000L };
+    /**
+     * Rate stat periods for the send statistics. The one-hour period is not
+     * cosmetic: {@code Tuner.getAdditionalStatHourly()} reads
+     * {@code client.leaseSetFailedRemoteTime} at {@link RateConstants#ONE_HOUR}
+     * to keep a send timeout raised after the failing lookup has left the
+     * 60-second window. A stat registered without that period has no rate for
+     * it, the lookup returns null, and the tuner reads NaN for that signal
+     * forever.
+     *
+     * @since 0.9.72+
+     */
+    private static final long[] RATES = new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR };
 
     /**
      * Send it.
@@ -655,28 +667,40 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      */
     public static void init(RouterContext ctx) {
         ctx.statManager().createFrequencyStat("client.sendMessageFailFrequency", "How often client fails to send a message", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.dispatchNoACK", "Messages sent without requesting an acknowledgement", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.dispatchNoTunnels", "How long after startup we run out of local tunnels to send/receive with", "ClientMessages", RATES);
-        ctx.statManager().createRequiredRateStat("client.dispatchSendTime", "Time taken by the Dispatch job", "ClientMessages", RATES);
-        ctx.statManager().createRequiredRateStat("client.dispatchTime", "Time to dispatch the message (since we started)", "ClientMessages", RATES);
-        ctx.statManager().createRequiredRateStat("client.leaseSetFailedRemoteTime", "Time to look for a remote LeaseSet (when we failed)", "ClientMessages", RATES);
-        ctx.statManager().createRequiredRateStat("client.leaseSetFoundRemoteTime", "Time to look for a remote LeaseSet (when we succeeded)", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.leaseSetSkipNegCache", "Send skipped (LS negatively cached; no real search)", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.leaseSetSkipStoreReject", "Send skipped (LS just failed store validation; no re-probe)", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.leaseSetSkipCooldown", "Send skipped (LS fail cooldown active)", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.leaseSetSkipInFlight", "Send skipped (LS lookup already running for this dest)", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.leaseSetHoldRetry", "Send held for the LeaseSet lookup already running for this dest", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.leaseSetStaleReject", "Send failed (the LeaseSet held no live lease), how far past expiry",
+        registerRateStats(ctx.statManager());
+    }
+
+    /**
+     * Register the send-path rate statistics. Separated from
+     * {@link #init(RouterContext)} so a test can register against a fresh stat
+     * manager without a router context.
+     *
+     * @param sm stat manager to register with, non-null
+     * @since 0.9.72+
+     */
+    static void registerRateStats(StatManager sm) {
+        sm.createRateStat("client.dispatchNoACK", "Messages sent without requesting an acknowledgement", "ClientMessages", RATES);
+        sm.createRateStat("client.dispatchNoTunnels", "How long after startup we run out of local tunnels to send/receive with", "ClientMessages", RATES);
+        sm.createRequiredRateStat("client.dispatchSendTime", "Time taken by the Dispatch job", "ClientMessages", RATES);
+        sm.createRequiredRateStat("client.dispatchTime", "Time to dispatch the message (since we started)", "ClientMessages", RATES);
+        sm.createRequiredRateStat("client.leaseSetFailedRemoteTime", "Time to look for a remote LeaseSet (when we failed)", "ClientMessages", RATES);
+        sm.createRequiredRateStat("client.leaseSetFoundRemoteTime", "Time to look for a remote LeaseSet (when we succeeded)", "ClientMessages", RATES);
+        sm.createRateStat("client.leaseSetSkipNegCache", "Send skipped (LS negatively cached; no real search)", "ClientMessages", RATES);
+        sm.createRateStat("client.leaseSetSkipStoreReject", "Send skipped (LS just failed store validation; no re-probe)", "ClientMessages", RATES);
+        sm.createRateStat("client.leaseSetSkipCooldown", "Send skipped (LS fail cooldown active)", "ClientMessages", RATES);
+        sm.createRateStat("client.leaseSetSkipInFlight", "Send skipped (LS lookup already running for this dest)", "ClientMessages", RATES);
+        sm.createRateStat("client.leaseSetHoldRetry", "Send held for the LeaseSet lookup already running for this dest", "ClientMessages", RATES);
+        sm.createRateStat("client.leaseSetStaleReject", "Send failed (the LeaseSet held no live lease), how far past expiry",
                                          "ClientMessages", RATES);
         // Required, not createRateStat(): the plain form is a no-op unless
         // stat.full is set, and this is the only count of the unacknowledged
         // reply LeaseSet retries once the log line beside it drops to debug.
-        ctx.statManager().createRequiredRateStat(STAT_REPLY_LEASESET_RESEND,
+        sm.createRequiredRateStat(STAT_REPLY_LEASESET_RESEND,
                 "Reply LeaseSet re-sent, the peer never acknowledged the last one",
                 "ClientMessages", RATES);
-        ctx.statManager().createRequiredRateStat("client.sendAckTime", "Message round trip time (ms)", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.sendStallRotate", "Send moved to another outbound tunnel after a stream stalled", "ClientMessages", RATES);
-        ctx.statManager().createRateStat("client.sendStallRotateNone", "Stall rotation found no alternative outbound tunnel", "ClientMessages", RATES);
+        sm.createRequiredRateStat("client.sendAckTime", "Message round trip time (ms)", "ClientMessages", RATES);
+        sm.createRateStat("client.sendStallRotate", "Send moved to another outbound tunnel after a stream stalled", "ClientMessages", RATES);
+        sm.createRateStat("client.sendStallRotateNone", "Stall rotation found no alternative outbound tunnel", "ClientMessages", RATES);
     }
 
     public String getName() {return "Outbound client message";}
