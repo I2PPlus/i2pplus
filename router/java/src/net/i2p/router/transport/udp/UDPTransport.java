@@ -536,8 +536,11 @@ public class UDPTransport extends TransportImpl {
         stats.createRequiredRateStat("udp.avgConcurrentMsgs", "Average concurrent messages allowed per peer", "Transport [UDP]", RATES);
         // Event-count stat for retransmission storm detection (value=1 per event)
         stats.createRequiredRateStat("udp.retransmitEvents", "Retransmission events (1 per retransmit)", "Transport [UDP]", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-        // Outbound queue depth — total across all peers, for Tuner cross-references on outbound pressure
-        stats.createRequiredRateStat("udp.outboundQueueDepth", "Total outbound messages queued across all UDP peers", "Transport [UDP]", RATES);
+        // Outbound queue depth — total across all peers, for Tuner cross-references
+        // on outbound pressure. Emitted by the same aggregate round as the averages
+        // above; the name is PeerState's, so emitter and registration cannot drift.
+        stats.createRequiredRateStat(PeerState.STAT_OUTBOUND_QUEUE_DEPTH,
+            "Total outbound messages queued across all UDP peers", "Transport [UDP]", RATES);
         // Peer-count / expiry / send-depth signals: read by the Tuner both as cross-references
         // and as the primary stat for the peer-count and sent-messages-depth params. They are
         // emitted via addRateData but were never registered, so the Tuner silently saw NaN.

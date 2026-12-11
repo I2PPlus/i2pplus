@@ -647,6 +647,10 @@ class OutboundMessageFragments {
                         // ceiling is holding under it.
                         _context.statManager().addRateData(PeerState.STAT_WORST_RTO_ESTIMATE, agg[4]);
                         _context.statManager().addRateData(PeerState.STAT_RTO_CLAMPED_PEERS, agg[5]);
+                        // Outbound pressure: what is waiting behind the windows
+                        // across the whole peer set, the total the dispatch-age
+                        // and pump rules cross-reference.
+                        _context.statManager().addRateData(PeerState.STAT_OUTBOUND_QUEUE_DEPTH, agg[6]);
                     }
                 }
             }

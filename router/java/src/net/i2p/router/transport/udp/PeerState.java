@@ -336,12 +336,25 @@ public class PeerState {
     public static final String STAT_RTO_CLAMPED_PEERS = "udp.rtoClamped";
 
     /**
+     * Stat carrying index 6 of {@link #getAggregateStats(Collection)} — the
+     * messages waiting behind a send window across the whole peer set, the
+     * outbound-pressure figure several Tuner rules cross-reference. Named here
+     * so the registration in {@link UDPTransport} and the emitter in
+     * {@link OutboundMessageFragments} cannot drift apart - the rules read a
+     * name, and a name nobody emits reads as no pressure forever.
+     *
+     * @since 0.9.72+
+     */
+    public static final String STAT_OUTBOUND_QUEUE_DEPTH = "udp.outboundQueueDepth";
+
+    /**
      * Compute aggregate transport stats across all peers for tuner visibility.
      * Called periodically from {@link OutboundMessageFragments}.
      *
      * @param peers collection of active peer states
      * @return array: [avgSendWindow, avgRTO, avgConcurrentMsgs, avgEffectiveRTO,
-     *         worstRTOEstimate, clampedPeers], or null if no peers. Index 1 is
+     *         worstRTOEstimate, clampedPeers, queuedMessages], or null if no
+     *         peers. Index 1 is
      *         the raw per-peer estimate (the historical series, unchanged for
      *         existing readers); index 3 is the clamped [MIN_RTO, MAX_RTO] value
      *         each peer actually uses to schedule retransmits, so the two can be
@@ -349,8 +362,12 @@ public class PeerState {
      *         set, before the ceiling, and index 5 counts the peers that ceiling
      *         is holding down - peers whose retransmit timer is shorter than
      *         their own RTT, so a send to them looks lost before its ACK can
-     *         return. Both tell a tuner whether its ceiling bites.
-     * @since 0.9.70+; index 3 added 0.9.71+; indices 4 and 5 added 0.9.72+
+     *         return. Both tell a tuner whether its ceiling bites. Index 6 is a
+     *         total, not an average: the messages sitting in every peer's
+     *         outbound queue, waiting for window and concurrency to come free -
+     *         the outbound pressure the dispatch-age and pump rules size against.
+     * @since 0.9.70+; index 3 added 0.9.71+; indices 4 and 5 added 0.9.72+;
+     *        index 6 added 0.9.72+
      */
     public static long[] getAggregateStats(Collection<PeerState> peers) {
         if (peers == null || peers.isEmpty()) { return null; }
@@ -359,6 +376,7 @@ public class PeerState {
         long totalConcurrent = 0;
         long totalEffectiveRTO = 0;
         long worstEstimate = 0;
+        long totalQueued = 0;
         int clamped = 0;
         int count = 0;
         for (PeerState ps : peers) {
@@ -370,6 +388,7 @@ public class PeerState {
             int estimate = rtoEstimate(ps._rtt, ps._rttDeviation);
             if (estimate > worstEstimate) { worstEstimate = estimate; }
             if (estimate > MAX_RTO) { clamped++; }
+            totalQueued += ps._outboundQueue.size();
             count++;
         }
         if (count == 0) { return null; }
@@ -379,7 +398,8 @@ public class PeerState {
             totalConcurrent / count,
             totalEffectiveRTO / count,
             worstEstimate,
-            clamped
+            clamped,
+            totalQueued
         };
     }
 
