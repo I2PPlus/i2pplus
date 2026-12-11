@@ -15,7 +15,7 @@ Files that get bundled into the installed I2P package. These are the scripts, co
 | `geoip/`               | GeoIP database files                                     |
 | `initialNews/`         | First-run news content                                   |
 | `locale/`              | Compiled translation bundles                             |
-| `package-lists/`       | Jetty package configuration                              |
+| `package-lists/`       | Offline javadoc link inventories for external APIs       |
 
 ## Platform-Specific Resources
 
