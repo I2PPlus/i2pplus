@@ -5,6 +5,10 @@ apply plugin: 'java-library'
 // the subprojects block reads what it publishes.
 apply from: file('tools/gradle/javac.gradle')
 
+// The nine section names the task report is grouped by, in ant's order; every
+// task script below reads them, so this has to be applied before they are.
+apply from: file('tools/gradle/groups.gradle')
+
 String getReleaseVersion() {
     def releaseVersion
     file("core/java/src/net/i2p/CoreVersion.java").readLines().findAll({ line ->
@@ -107,6 +111,20 @@ subprojects {
         rootProject.ext.i2pJavacOptions(options)
     }
 
+    // No javadoc task here. The API documentation is generated once, for the whole
+    // tree, by the forked generator - see tools/gradle/javadoc.gradle for the driver
+    // tasks and tools/javadoc/ for the generator itself. A per-project javadoc would
+    // document a subset against a different package list, unthemed, and nothing
+    // consumes it. Disabled rather than undeclared because the java plugin owns the
+    // task and its place in the lifecycle, and a disabled task prints only SKIPPED,
+    // so the description carries the reason: `./gradlew :core:javadoc` is a request
+    // for something this build does not do.
+    tasks.withType(Javadoc).configureEach {
+        enabled = false
+        description = 'Not built per module: the API docs are generated once for the ' +
+                      'whole tree by the forked generator - run ./gradlew javadoc'
+    }
+
     repositories {
         mavenCentral()
     }
@@ -207,6 +225,7 @@ tasks.named('test') {
 // in core/java/bench. Tune by editing the jmh { } block in core/build.gradle
 // (fork, warmupIterations, iterations, includes).
 tasks.register('bench') {
+    group = rootProject.ext.antSection.testing
     description = 'Run the JMH crypto benchmarks (alias for :core:jmh)'
     dependsOn project(':core').tasks.named('jmh')
 }
@@ -214,6 +233,7 @@ tasks.register('bench') {
 // ./gradlew bench-fast: same benchmarks with the minimum profile
 // (1 fork, 1 warmup + 1 measurement iteration), mirroring ant's bench-fast.
 tasks.register('bench-fast') {
+    group = rootProject.ext.antSection.testing
     description = 'Run the JMH crypto benchmarks with the minimum profile'
     dependsOn project(':core').tasks.named('jmh')
 }
@@ -253,4 +273,5 @@ ext.distDir = file('dist')
 apply from: file('tools/gradle/update.gradle')
 apply from: file('tools/gradle/package.gradle')
 apply from: file('tools/gradle/installer.gradle')
+apply from: file('tools/gradle/javadoc.gradle')
 apply from: file('tools/gradle/selftest.gradle')

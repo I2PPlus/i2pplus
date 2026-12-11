@@ -1,0 +1,102 @@
+// ---------------------------------------------------------------------------
+// API documentation: the forked generator in tools/javadoc, not the java plugin
+// ---------------------------------------------------------------------------
+
+// The API documentation is generated once, for the whole tree, by the forked
+// generator under tools/javadoc - the same driver `ant javadoc` runs. A
+// per-project javadoc would document a subset against a different package list,
+// unthemed, and nothing consumes it, so the plugin's Javadoc task is disabled
+// here (the root project's own) and in every subproject, rather than left to run.
+//
+// The bare `javadoc` name belongs to that plugin task in every project, so the
+// driver tasks below carry their variant in the name; each one mirrors the ant
+// target of the same shape, with the same flags the ant macro passes. The driver
+// falls back to the host JDK's own javadoc when the fork cannot be compiled or
+// the generator fails, so no task here needs a fallback of its own, and that
+// fallback is the unthemed tree: the palette contract, the per-theme palettes and
+// the embedded-source view are fork features.
+
+tasks.withType(Javadoc).configureEach {
+    enabled = false
+}
+
+// The plugin's task is disabled everywhere, but the root project's `javadoc` is the
+// name a user types first, and a disabled task is a silent no-op: `./gradlew
+// distclean javadoc` wipes dist/ and then prints 21 SKIPPED lines, leaving
+// dist/javadoc as 401 directories and no files at all. So the name stays, disabled
+// as the plugin's task, and points at the driver - a disabled task still runs what
+// it depends on. The subprojects' javadoc tasks stay plain no-ops: the driver
+// documents the whole tree against one package list, and a per-module run would
+// produce a subset nothing consumes.
+tasks.named('javadoc') {
+    group = rootProject.ext.antSection.docs
+    dependsOn 'javadocStandalone'
+    description = 'API docs for the whole tree, by the forked generator ' +
+                  '(runs javadocStandalone; the plugin task itself is disabled)'
+}
+
+// name : [what it builds, the driver's flags]. The flags are the ones the ant
+// macro passes for the same target (`--private --minify`, plus the variant flag),
+// so the two entry points differ only in who runs them. `-PjavadocPython=<cmd>`
+// is the `-Djavadoc.python=<cmd>` equivalent: the interpreter to run the driver
+// under.
+[
+    javadocStandalone: ['API docs, standalone, by the forked generator',
+                        ['--private', '--minify']],
+    javadocConsole   : ['API docs for the console to frame, palette contract included',
+                        ['--private', '--minify', '--console']],
+    javadocWithSource: ['API docs with each class source embedded',
+                        ['--private', '--minify', '--include-source']],
+    // The fallback, asked for: the host JDK's javadoc, at package access and
+    // unminified, which is what `ant javadoc-stock` builds.
+    javadocStock     : ['API docs from the host JDK javadoc, without the fork',
+                        ['--stock']],
+    // `ant javadoc-zip` is `ant javadoc` plus the archive; the driver does both in
+    // one run, and names the archive after the published directory, as ant does.
+    javadocZip       : ['API docs plus dist/javadoc.zip',
+                        ['--private', '--minify', '--zip']],
+].each { String name, List spec ->
+    def python = providers.gradleProperty('javadocPython').getOrElse('python3')
+    tasks.register(name, Exec) {
+        group = rootProject.ext.antSection.docs
+        description = spec[0]
+        // The driver resolves everything from its own path, but it reads build.xml
+        // and writes dist/javadoc relative to the working directory, exactly as the
+        // ant target does, so it runs from the repository root.
+        workingDir = rootDir
+        commandLine([python, 'tools/javadoc/scripts/javadoc-fork.py'] + spec[1])
+        ignoreExitValue = true
+        doLast {
+            // Gradle 9 hands the run back as an ExecResult - the exit value plus
+            // whatever stopped the process - not the bare exit code earlier
+            // versions passed. Three findings, and they are the three ant reports:
+            // the driver could not be started at all (no python on PATH), the
+            // driver and its own fallback both failed (exit 3), or the driver
+            // failed for a reason the fallback does not cover - no host JDK 17+, or
+            // another javadoc build holding the build tree. Gradle has no second
+            // generator wired up, so it says so and fails, rather than letting a
+            // stale dist/javadoc pass for a fresh one. The driver's own output above
+            // carries the detail.
+            def result = executionResult.get()
+            if (result.exitValue == 0) {
+                return
+            }
+            def message
+            if (result.failure) {
+                message = "javadoc: no forked generator to run here - ${python} is" +
+                          " missing (${result.failure.message}). Install python3, or" +
+                          " run `ant javadoc`, which falls back to vanilla javadoc."
+            } else if (result.exitValue == 3) {
+                message = 'javadoc: the forked generator and the host javadoc both' +
+                          ' failed - see their output above'
+            } else {
+                message = "javadoc: the forked generator failed (exit ${result.exitValue})" +
+                          " - no documentation was written. Gradle has no second" +
+                          " generator, so fix the reason above or run `ant javadoc`," +
+                          " which falls back to vanilla javadoc."
+            }
+            logger.warn(message)
+            throw new GradleException(message)
+        }
+    }
+}

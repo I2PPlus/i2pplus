@@ -1,0 +1,24 @@
+// ---------------------------------------------------------------------------
+// Task groups: the report `./gradlew tasks` prints, sectioned the way ant does
+// ---------------------------------------------------------------------------
+
+// `ant` with no target prints its targets under nine headings in a fixed order
+// (build.xml, target `all`). Gradle's task report groups tasks by their `group`
+// and sorts the headings alphabetically, so each section name carries the ant
+// ordinal: the same nine sections in the same order, with gradle's own built-in
+// groups (Build, Build Setup, Help, Jmh) sorting after them.
+//
+// A task goes in the section ant prints it under. Where gradle has no ant
+// counterpart - the reseed family, the IzPack panel checks - the section is the
+// nearest one ant's own wording covers.
+ext.antSection = [
+    build      : '1. Build Components',
+    installers : '2. Installers',
+    updaters   : '3. Updaters',
+    snark      : '4. I2PSnark',
+    utilities  : '5. Utilities',
+    packaging  : '6. Distribution & Packaging',
+    docs       : '7. Documentation',
+    analysis   : '8. Analysis',
+    testing    : '9. Testing',
+]

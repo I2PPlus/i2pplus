@@ -20,6 +20,14 @@ All build artifacts go under `${java.io.tmpdir}/build-i2p/gradle/<project>/`, th
 
 ## Available tasks
 
+`./gradlew tasks` groups its report into the same nine sections `ant` prints with
+no target — Build Components, Installers, Updaters, I2PSnark, Utilities,
+Distribution & Packaging, Documentation, Analysis, Testing — in that order. The
+group names carry the ant ordinal because gradle sorts section headings
+alphabetically; `tools/gradle/groups.gradle` defines them and every task script
+reads it. The subsections below are the same tasks grouped the way the build
+scripts are laid out, so a task is documented next to the file that declares it.
+
 ### Update packages
 
 | Task                          | Description                                                         | Output                                     |
@@ -195,6 +203,45 @@ must be a JKS one whose store password is `SU3File`'s default (`changeit`): the
 tool takes only the *key* password from stdin, exactly as the Ant macro does.
 The router infos come from `-Pbundle.routerInfos.i2pConfigDir=/path/to/.i2p` and
 `-Pbundle.routerInfos.count=200`, the same switches `build.properties` documents.
+
+### API documentation
+
+The java plugin's own `javadoc` task is disabled in every project: it would
+document one module against a different package list, unthemed, and nothing
+consumes it. `./gradlew javadoc` is still the name to type — the root project's
+disabled task depends on `javadocStandalone`, so it runs the whole-tree build.
+Left plain, `./gradlew distclean javadoc` wiped `dist/`, printed 21 `SKIPPED`
+lines, and left `dist/javadoc/` as 401 directories holding no files at all. A
+module's own task (`:core:javadoc`) stays a no-op, and its description says where
+the documentation comes from instead.
+
+The tasks below run the forked generator over the whole tree — the
+same driver `ant javadoc` runs — and each mirrors the ant target of the same
+shape, with the same flags. The fallback lives in the driver, so both build
+systems have it: when the fork cannot be compiled or the generator exits
+non-zero, it re-runs the host JDK's own javadoc on the same arguments and says
+which generator produced the tree. The palette, stylesheets and minify passes are
+the driver's work and still apply; the fork's markup does not.
+
+| Task                             | Description                                                        | Output                  |
+| -------------------------------- | ------------------------------------------------------------------ | ----------------------- |
+| `./gradlew javadoc`              | the whole-tree build, by way of the plugin task (Ant `javadoc`)    | `dist/javadoc/`         |
+| `./gradlew javadocStandalone`    | API docs that stand on their own (Ant `javadoc`)                   | `dist/javadoc/`         |
+| `./gradlew javadocConsole`       | API docs for the console to frame, palette contract included (Ant `javadoc-console`) | `dist/javadoc/` |
+| `./gradlew javadocWithSource`    | API docs with each class's own source embedded (Ant `javadocWithSource`) | `dist/javadoc/`   |
+| `./gradlew javadocStock`         | the fallback asked for: the host JDK's javadoc, package access, unminified (Ant `javadoc-stock`) | `dist/javadoc/` |
+| `./gradlew javadocZip`           | API docs plus the archive (Ant `javadoc-zip`)                      | `dist/javadoc/`, `dist/javadoc.zip` |
+
+`-PjavadocPython=<cmd>` picks the interpreter the driver runs under, the
+`ant -Djavadoc.python=<cmd>` equivalent.
+
+What is left to the build systems is the case the driver cannot answer for itself:
+no `python3` on PATH, or no host JDK 17+, so there is no driver to run. Ant warns
+and builds the vanilla tree with javadoc's own themes; gradle prints the same
+warning and fails rather than leaving a stale `dist/javadoc/` to pass for a fresh
+one. The driver exits 3 when its own fallback has been spent, and both report
+that as the fork and the host javadoc having failed, rather than running the same
+failing command a second time.
 
 ### Other
 
