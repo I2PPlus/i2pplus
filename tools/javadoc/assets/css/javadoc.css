@@ -597,7 +597,7 @@ body#classDeclaration .details h2,
 body#classUse h2 {
   font-style: italic;
   padding: 0;
-  margin: 15px 0;
+  margin: 15px 0 0;
   overflow-x: auto;
 }
 body#classUse h2 {
