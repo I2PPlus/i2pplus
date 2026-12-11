@@ -241,17 +241,6 @@ final class SSU2Util {
     /**
      * <p>The header type in words with the raw byte beside it for grepping, the form
      * every log record that names a header type uses: {@code Session Request
-     * (Type: 2)}, or {@code Not a defined type (Type: 255)} for a value this
-     * router does not define. A bare {@code Type: 2} is not a finding - only the
-     * spec says what 2 is, and the reader at 3am does not have the spec open.
-     *
-     * @param type the header type byte, 0 to 255
-     * @return the words and the number, never null
-     * @since 0.9.72+
-     */
-    /**
-     * <p>The header type in words with the raw byte beside it for grepping, the form
-     * every log record that names a header type uses: {@code Session Request
      * (2)}, or {@code Not a defined type (255)} for a value this router does not
      * define. A bare {@code Type: 2} is not a finding - only the spec says what 2
      * is, and the reader at 3am does not have the spec open.

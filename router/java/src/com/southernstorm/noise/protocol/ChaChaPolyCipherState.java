@@ -154,15 +154,6 @@ public class ChaChaPolyCipherState implements CipherState {
     }
 
     /**
-     * <p>Encrypts or decrypts a buffer of bytes for the active packet.
-     *
-     * @param plaintext The plaintext data to be encrypted.
-     * @param plaintextOffset The offset to the first plaintext byte.
-     * @param ciphertext The ciphertext data that results from encryption.
-     * @param ciphertextOffset The offset to the first ciphertext byte.
-     * @param length The number of bytes to encrypt.
-     */
-    /**
      * <p>Whether an offset and a length address bytes that exist in the buffer.
      * <p>
      * Checked before {@link #setup} runs. setup() rewrites the nonce schedule and

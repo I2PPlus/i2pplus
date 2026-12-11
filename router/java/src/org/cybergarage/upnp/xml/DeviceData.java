@@ -15,7 +15,6 @@ import org.cybergarage.upnp.device.*;
 import org.cybergarage.upnp.ssdp.*;
 import org.cybergarage.util.*;
 
-/** <p>I2P added multiple location support */
 /**
  * <p>Data container for UPnP device information and metadata.
  *

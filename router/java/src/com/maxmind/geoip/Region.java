@@ -22,6 +22,5 @@ public class Region {
 	/**
 	 * <p>Two-letter state or province code, empty outside the US and Canada.
 	 */
-    /** <p>Region or state code. */
-    public String region;
+	public String region;
 }

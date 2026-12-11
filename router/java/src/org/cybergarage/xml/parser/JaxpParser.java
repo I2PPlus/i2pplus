@@ -184,15 +184,11 @@ public class JaxpParser extends Parser {
     }
 
     /**
-     * <p>I2P - Filter out nulls, hopefully to avoid SAXParserException "Content not allowed in
-     * trailing section", which is apparently caused by nulls. Alternative is to remove all stuff
-     * between '>' and '<', which isn't so hard if we assume no CDATA.
-     */
-    /**
      * <p>Input stream filter that removes null characters.
      *
      * <p>This filter prevents SAXParserException "Content not allowed in trailing section" which
-     * can be caused by null characters in the XML stream.
+     * can be caused by null characters in the XML stream. The alternative is to remove everything
+     * between '&gt;' and '&lt;', which isn't so hard if we assume no CDATA.
      */
     private static class NullFilterInputStream extends FilterInputStream {
 
@@ -258,14 +254,11 @@ public class JaxpParser extends Parser {
     }
 
     /**
-     * <p>I2P -
-     * http://stackoverflow.com/questions/5883542/disable-xml-validation-based-on-external-dtd-xsd
-     */
-    /**
      * <p>Entity resolver that returns empty input for all external entities.
      *
      * <p>This prevents XXE attacks by ensuring that no external entities are loaded during XML
-     * parsing.
+     * parsing, as discussed at
+     * http://stackoverflow.com/questions/5883542/disable-xml-validation-based-on-external-dtd-xsd .
      */
     private static class BlankingResolver implements EntityResolver {
         /** <p>Refuses to fetch any external entity. */

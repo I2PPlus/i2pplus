@@ -115,8 +115,6 @@ public class HTTPServer implements Runnable {
         return bindPort;
     }
 
-    /** <p>open/close */
-
     /**
      * <p>Gets the current socket timeout value.
      *
@@ -317,7 +315,6 @@ public class HTTPServer implements Runnable {
         return true;
     }
 
-    /** <p>I2P */
     /**
      * <p>Returns the bind address as string representation.
      *

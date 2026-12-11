@@ -2234,12 +2234,6 @@ class PeerTestManager {
     }
 
     /**
-     * <p>This is only for out-of-session messages 5-7,
-     * where most blocks are not allowed.
-     *
-     * @since 0.9.54
-     */
-    /**
      * <p>The bare cause from a netdb store rejection, stripped of the
      * "Invalid NetDbStore attempt" wrapper, capability flags and router ID.
      *

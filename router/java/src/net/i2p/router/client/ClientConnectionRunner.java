@@ -208,7 +208,6 @@ class ClientConnectionRunner {
         _messageId = new AtomicInteger(_context.random().nextInt());
     }
 
-    /** <p>Counter naming the client connections. */
     /** <p>The writer thread numbers, harvested back when a writer thread finishes. */
     private static final ThreadNames.Pool _writerNames = new ThreadNames.Pool();
 

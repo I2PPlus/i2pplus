@@ -1993,7 +1993,6 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         return "?";
     }
 
-    /** <p>Counter naming the UPnP jobs. */
     /** <p>The UPnP operation thread numbers, harvested back when an operation finishes. */
     private static final ThreadNames.Pool _threadNames = new ThreadNames.Pool();
 

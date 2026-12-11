@@ -52,9 +52,6 @@ public class Disposer extends ThreadCore {
     private ControlPoint ctrlPoint;
 
     /**
-     * <p>The value.
-     */
-    /**
      * <p>Set the control point.
      *
      * @param ctrlp the control point to store for later sweeping

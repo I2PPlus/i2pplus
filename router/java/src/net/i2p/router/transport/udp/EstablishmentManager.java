@@ -3799,12 +3799,6 @@ public class EstablishmentManager {
     }
 
     /**
-     * <p>Token that can be used later for the peer to connect to us.
-     *
-     * @return the inbound token
-     * @since 0.9.54
-     */
-    /**
      * <p>Resolves the "{@code udp.inboundTokenLifetime}" RateStat, caching the handle.
      * <p>
      * The stat is created in this class's constructor and never replaced, so
@@ -4320,9 +4314,9 @@ public class EstablishmentManager {
      */
     private class Establisher implements Runnable {
         /**
-         * <p>Run the establish loop.
+         * <p>Builds the runner for the establish loop; the thread is started
+         * elsewhere in this class.
          */
-        /** <p>Runs one SSU handshake. */
         private Establisher() {}
         @Override
         public void run() {
