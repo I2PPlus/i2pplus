@@ -4072,6 +4072,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * Combines an idle-reclaim suggestion with what the demand signals ask
+         * for. Demand outranks a reclaim, so a pool sampled between two work
+         * items can still grow; two independent idle signals shed further than
+         * either one alone.
+         *
+         * @param reclaimed the reclaim suggestion, or -1 when the pool is not idle
+         * @param target the value the demand ladder asked for
+         * @param current the runtime thread count
+         * @return the thread count to apply
+         * @since 0.9.72+
+         */
+        static int combineReclaim(int reclaimed, int target, int current) {
+            if (reclaimed < 0)
+                return target;
+            return target > current ? Math.max(reclaimed, target) : Math.min(reclaimed, target);
+        }
+
+        /**
          * Fetch the total CoDel drop event count across all priority levels.
          * <p>CoDelPriorityBlockingQueue emits per-priority stats with names like
          * {@code codel.UDP-Sender.drop.0}, {@code codel.UDP-Sender.drop.100}, etc.
@@ -6517,12 +6535,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
+            int reclaimed = reclaimIfIdle(getPumperUtilization(_context), current, _min, 0.05);
+            return combineReclaim(reclaimed, pumperDemandTarget(observed, current), current);
+        }
+
+        /**
+         * Demand ladder for gateway pumper threads - queue, latency and CPU signals.
+         *
+         * @param observed the primary signal, NaN when it recorded no events
+         * @param current the runtime thread count
+         * @return the thread count the demand signals ask for
+         */
+        private int pumperDemandTarget(double observed, int current) {
             // observed = tunnel.pumperQueueDepth (avg items in pumper queue)
             // Cross-refs: tunnel.ibgw/obgw.queueSize, tunnel.pumperQueueFull,
             //             jobQueue.jobLag (CPU)
-            // Reclaim parked threads when the pool is massively under-utilized
-            int reclaimed = reclaimIfIdle(getPumperUtilization(_context), current, _min, 0.05);
-            if (reclaimed >= 0) return reclaimed;
             double ibgwQueue = getAdditionalStat(_context, "tunnel.ibgw.queueSize");
             double obgwQueue = getAdditionalStat(_context, "tunnel.obgw.queueSize");
             double drops = getAdditionalStat(_context, "tunnel.pumperQueueFull");
@@ -9203,12 +9230,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
+            int reclaimed = reclaimIfIdle(getPacketHandlerUtilization(_context), current, _min, 0.05);
+            return combineReclaim(reclaimed, packetHandlerDemandTarget(observed, current), current);
+        }
+
+        /**
+         * Demand ladder for UDP packet handler threads - queue, latency and CPU signals.
+         *
+         * @param observed the primary signal, NaN when it recorded no events
+         * @param current the runtime thread count
+         * @return the thread count the demand signals ask for
+         */
+        private int packetHandlerDemandTarget(double observed, int current) {
             // observed = udp.pushTime (avg time to push packet to handler, ms)
             // Cross-refs: transit InBps, jobLag (CPU), memory, msgRx.queueSize (downstream),
             //             udp.outboundQueueDepth (outbound pressure)
-            // Reclaim parked threads when the pool is massively under-utilized
-            int reclaimed = reclaimIfIdle(getPacketHandlerUtilization(_context), current, _min, 0.05);
-            if (reclaimed >= 0) return reclaimed;
             // CPU saturation trigger: handlers pegging >= 75% of a core, growing
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
@@ -9305,9 +9341,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            // Reclaim parked threads when the pool is massively under-utilized
             int reclaimed = reclaimIfIdle(getMessageReceiverUtilization(_context), current, _min, 0.05);
-            if (reclaimed >= 0) return reclaimed;
+            return combineReclaim(reclaimed, messageReceiverDemandTarget(observed, current), current);
+        }
+
+        /**
+         * Demand ladder for UDP message receiver threads - queue, latency and CPU signals.
+         *
+         * @param observed the primary signal, NaN when it recorded no events
+         * @param current the runtime thread count
+         * @return the thread count the demand signals ask for
+         */
+        private int messageReceiverDemandTarget(double observed, int current) {
             // CPU saturation trigger: receivers pegging >= 75% of a core, growing
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
@@ -13668,9 +13713,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            // Reclaim parked threads when the pool is massively under-utilized
             int reclaimed = reclaimIfIdle(getReaderUtilization(_context), current, _min, 0.05);
-            if (reclaimed >= 0) return reclaimed;
+            return combineReclaim(reclaimed, readerDemandTarget(observed, current), current);
+        }
+
+        /**
+         * Demand ladder for NTCP reader threads - queue, latency and CPU signals.
+         *
+         * @param observed the primary signal, NaN when it recorded no events
+         * @param current the runtime thread count
+         * @return the thread count the demand signals ask for
+         */
+        private int readerDemandTarget(double observed, int current) {
             // CPU saturation trigger: readers pegging >= 75% of a core, growing
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
@@ -13775,9 +13829,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            // Reclaim parked threads when the pool is massively under-utilized
             int reclaimed = reclaimIfIdle(getWriterUtilization(_context), current, _min, 0.05);
-            if (reclaimed >= 0) return reclaimed;
+            return combineReclaim(reclaimed, writerDemandTarget(observed, current), current);
+        }
+
+        /**
+         * Demand ladder for NTCP writer threads - queue, latency and CPU signals.
+         *
+         * @param observed the primary signal, NaN when it recorded no events
+         * @param current the runtime thread count
+         * @return the thread count the demand signals ask for
+         */
+        private int writerDemandTarget(double observed, int current) {
             // CPU saturation trigger: writers pegging >= 75% of a core, growing
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
@@ -14017,9 +14080,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            // Reclaim parked threads when the pool is massively under-utilized
             int reclaimed = reclaimIfIdle(getSendFinisherUtilization(_context), current, _min, 0.05);
-            if (reclaimed >= 0) return reclaimed;
+            return combineReclaim(reclaimed, sendFinisherDemandTarget(observed, current), current);
+        }
+
+        /**
+         * Demand ladder for NTCP send finisher threads - queue, latency and CPU signals.
+         *
+         * @param observed the primary signal, NaN when it recorded no events
+         * @param current the runtime thread count
+         * @return the thread count the demand signals ask for
+         */
+        private int sendFinisherDemandTarget(double observed, int current) {
             // CPU saturation trigger: finishers pegging >= 75% of a core, growing
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
