@@ -241,8 +241,10 @@ Utility scripts for I2P+ development and administration.
 
 ## Javadoc
 
-The Javadoc output is post-processed by `tools/javadoc/jdk8/javadoc-postprocess.sh`,
-run by the ant `javadoc` target, and `tools/javadoc/jdk8/navigation-jav8.js` is
-copied over the generated `navigation.js` so the frames work on Java 8 browsers.
-See [`tools/javadoc/`](../javadoc/).
+The themed documentation is built by the forked generator — see
+[`tools/javadoc/`](../javadoc/). The `jdk8/` pair in that directory belongs to the
+stock fallback only, and only when it runs on a JDK 8 host: that generator emits
+`javascript:show(N)` frame links and an inline `tmpTargetPage` block in `index.html`,
+so `navigation-jav8.js` is copied over the generated `navigation.js` and
+`javadoc-postprocess.sh` strips the inline block.
 
