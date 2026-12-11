@@ -18,10 +18,9 @@ import net.i2p.util.SimpleByteCache;
  * <li>Support for different hash algorithms (SHA-1, SHA-256)</li>
  * <li>Integration with I2P's session key management</li>
  * </ul>
- * <p><strong>Implementation Note:</strong> As of 0.9.42, this class serves
- * as an abstract base. See {@code net.i2p.router.transport.udp.SSUHMACGenerator}
- * for SSU-specific HMAC implementation and {@code SHA256Generator} for
- * Syndie-compatible HMAC operations.</p>
+ * <p><strong>Implementation Note:</strong> This class is an abstract base.
+ * See {@code HMAC256Generator} for the HMAC-SHA256 implementation and
+ * {@code SHA256Generator} for Syndie-compatible HMAC operations.</p>
  *
  * @since 0.9.42
  */
