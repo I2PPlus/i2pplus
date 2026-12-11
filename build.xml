@@ -1444,10 +1444,14 @@
   <!-- this makes an empty build/launchi2p.jar and the build/i2p.exe for the no-wrapper windows startup, if possible -->
   <target name="buildexe" depends="buildProperties, launch4j" unless="noExe">
     <echo message="See the file &apos;build.properties&apos; if this step fails."/>
+    <!-- One copy of the launcher classpath, shared with gradle's launchi2pJar:
+         both read installer/launcher-classpath.properties. -->
+    <property file="${basedir}/installer/launcher-classpath.properties"/>
+    <fail unless="launcher.classpath" message="installer/launcher-classpath.properties sets no launcher.classpath"/>
     <jar destfile="${build.root}build/launchi2p.jar">
       <manifest>
         <attribute name="Main-Class" value="net.i2p.router.RouterLaunch"/>
-        <attribute name="Class-Path" value="lib/commons-el.jar lib/desktopgui.jar lib/i2p.jar lib/i2psnark.jar lib/i2ptunnel.jar lib/jasper-runtime.jar lib/javax.servlet.jar lib/jbigi.jar lib/jetty-continuation.jar lib/jetty-deploy.jar lib/jetty-http.jar lib/jetty-i2p.jar lib/jetty-io.jar lib/jetty-rewrite-handler.jar lib/jetty-security.jar lib/jetty-servlet.jar lib/jetty-servlets.jar lib/jetty-start.jar lib/jetty-util.jar lib/jetty-webapp.jar lib/jetty-xml.jar lib/jrobin.jar lib/jstl.jar lib/mstreaming.jar lib/org.mortbay.jetty.jar lib/pack200.jar lib/routerconsole.jar lib/router.jar lib/sam.jar lib/standard.jar lib/streaming.jar lib/systray.jar lib/wrapper.jar"/>
+        <attribute name="Class-Path" value="${launcher.classpath}"/>
         <attribute name="Built-By" value="${build.built-by}"/>
         <attribute name="Build-Date" value="${build.timestamp}"/>
         <attribute name="Base-Revision" value="${workspace.version}"/>
@@ -4450,8 +4454,15 @@
        Warning: launch4j-created files CANNOT be Windows-signed - they will be corrupted.
     -->
   <target name="check-installerexe">
+    <!-- The exe is a function of the jar it wraps, the config, the icon the config
+         names and the wrapper itself, so all four are inputs. Watching only the jar
+         let a new console.ico or a bumped launch4j/XStream jar keep the old exe.
+         Every dir listed must exist - Ant fails the build on a missing srcfiles dir. -->
     <uptodate property="installerexe.uptodate" targetfile="dist/i2pinstall.exe">
-      <srcfiles file="dist/install.jar"/>
+      <srcfiles dir="dist" includes="install.jar"/>
+      <srcfiles dir="installer" includes="i2pinstaller.xml"/>
+      <srcfiles dir="installer/resources/platform-specific/windows" includes="console.ico"/>
+      <srcfiles dir="installer/lib/launch4j"/>
     </uptodate>
   </target>
   <target name="installerexe" depends="check-installerexe, launch4j" unless="noExe">

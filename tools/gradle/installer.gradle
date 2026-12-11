@@ -43,8 +43,9 @@ final def izPack4CompilerMain = 'com.izforge.izpack.compiler.Compiler'
 final def launch4jJar = "${workspaceRootAbs}/installer/lib/launch4j/launch4j.jar"
 // launch4j's bundled xstream calls sun.misc.Unsafe::objectFieldOffset, which
 // JDK 24+ reports as terminally deprecated. Left alone: the notice is upstream
-// (xstream 1.4.15, still unfixed in 1.4.21+) and the wrapped exe is unaffected -
-// the only bytes that move between runs are the PE TimeDateStamp launch4j embeds.
+// (still unfixed through xstream 1.4.21, the version vendored here) and the
+// wrapped exe is unaffected - the only bytes that move between runs are the PE
+// TimeDateStamp launch4j embeds.
 final def payloadSeed = "${pkgTempDir}"
 final def distAbs = file('dist').absolutePath
 final def fullVersion = "${ext.fullVersion}"
@@ -683,17 +684,14 @@ task izpackPatches(type: Jar) {
 
 // Windows startup exe for the payload (ant buildexe): an empty launcher jar
 // with the full classpath manifest, wrapped by launch4j
-def launcherClassPath = ['lib/commons-el.jar', 'lib/desktopgui.jar', 'lib/i2p.jar', 'lib/i2psnark.jar',
-            'lib/i2ptunnel.jar', 'lib/jasper-runtime.jar', 'lib/javax.servlet.jar',
-            'lib/jbigi.jar', 'lib/jetty-continuation.jar', 'lib/jetty-deploy.jar',
-            'lib/jetty-http.jar', 'lib/jetty-i2p.jar', 'lib/jetty-io.jar',
-            'lib/jetty-rewrite-handler.jar', 'lib/jetty-security.jar',
-            'lib/jetty-servlet.jar', 'lib/jetty-servlets.jar', 'lib/jetty-start.jar',
-            'lib/jetty-util.jar', 'lib/jetty-webapp.jar', 'lib/jetty-xml.jar',
-            'lib/jrobin.jar', 'lib/jstl.jar', 'lib/mstreaming.jar',
-            'lib/org.mortbay.jetty.jar', 'lib/pack200.jar', 'lib/routerconsole.jar',
-            'lib/router.jar', 'lib/sam.jar', 'lib/standard.jar', 'lib/streaming.jar',
-            'lib/systray.jar', 'lib/wrapper.jar'].join(' ')
+// One copy of the launcher classpath, shared with ant buildexe: both read
+// installer/launcher-classpath.properties, so the two builds cannot drift apart.
+def launcherCpProps = new Properties()
+file("${workspaceRootAbs}/installer/launcher-classpath.properties").withInputStream { launcherCpProps.load(it) }
+def launcherClassPath = launcherCpProps.getProperty('launcher.classpath')
+if (!launcherClassPath) {
+  throw new GradleException('installer/launcher-classpath.properties sets no launcher.classpath')
+}
 
 def launchi2pXmlText = '''<launch4jConfig>
  <headerType>0</headerType>
@@ -707,7 +705,7 @@ def launchi2pXmlText = '''<launch4jConfig>
   <minVersion>1.8.0</minVersion>
   <requires64Bit>true</requires64Bit>
   <maxHeapSize>512</maxHeapSize>
-  <args>-Djava.library.path=.;lib -DloggerFilenameOverride=logs/log-router-@.txt -Dorg.mortbay.http.Version.paranoid=true -Dorg.mortbay.util.FileResource.checkAliases=false</args>
+  <args>-Djava.library.path=.;lib -DloggerFilenameOverride=log-router-@.txt -Dorg.mortbay.http.Version.paranoid=true -Dorg.mortbay.util.FileResource.checkAliases=false</args>
  </jre>
 </launch4jConfig>'''
 
@@ -750,13 +748,18 @@ task buildexe {
 
 // Shared launch4j invocation for the installer exes (ant installerexe etc.)
 def makeLaunch4jTask(String taskName, String configFile, String outExe, String taskDesc, String dep,
-          String launch4jPath, boolean supported, InstallerUtil util) {
+          String launch4jPath, String inJar, String iconFile, boolean supported, InstallerUtil util) {
   task(taskName, type: Exec) {
     group = rootProject.ext.antSection.build
     description = taskDesc
     dependsOn dep
     onlyIf { supported }
     commandLine 'java', '-jar', launch4jPath, configFile
+    // The exe is a function of the jar it wraps, the config, the icon the config
+    // names and the wrapper itself. With no inputs declared Gradle had nothing to
+    // go stale on, so a new icon or a bumped launch4j jar kept the old exe.
+    inputs.files(file(configFile), file(inJar), file(iconFile),
+        fileTree(new File(launch4jPath).parent))
     outputs.file(outExe)
     doLast {
       util.printSha(new File(outExe))
@@ -766,7 +769,9 @@ def makeLaunch4jTask(String taskName, String configFile, String outExe, String t
 
 makeLaunch4jTask('installerexe', "${workspaceRootAbs}/installer/i2pinstaller.xml", "${distAbs}/i2pinstall.exe",
     'Build dist/i2pinstall.exe from dist/install.jar via launch4j (mirrors ant installerexe).', 'installer',
-    launch4jJar, launcherSupported, installerUtil)
+    launch4jJar, "${distAbs}/install.jar",
+    "${workspaceRootAbs}/installer/resources/platform-specific/windows/console.ico",
+    launcherSupported, installerUtil)
 
 // IzPack 4 installer builds; each produces one jar (the exe is the separate
 // installerexe task), then the platform jar names as in ant
@@ -826,6 +831,12 @@ task installerW4Exe(type: Exec) {
   dependsOn installerW4Jar
   onlyIf { launcherSupported }
   commandLine 'java', '-jar', launch4jJar, "${launcherWork}/i2pinstall-windows.xml"
+  // Same inputs as the exe's own recipe: the jar it wraps, the icon written into
+  // the generated config, and the wrapper. The config is regenerated in doFirst,
+  // so it is not an input - these three are what its text is built from.
+  inputs.files(file("${distAbs}/install-windows.jar"),
+      file("${workspaceRootAbs}/installer/resources/platform-specific/windows/console.ico"),
+      fileTree(new File(launch4jJar).parent))
   outputs.file("${distAbs}/i2pinstall-windows.exe")
   doFirst {
     // Generated config with absolute dist/ paths, so launch4j finds both files
@@ -1047,6 +1058,10 @@ task installer5exe(type: Exec) {
   workingDir iz5exeWork
   commandLine iz5python, iz5exeScript, "--file=${distAbs}/install.jar",
       "--with-7z=${iz5exe7za}", '--no-upx', "--output=${distAbs}/i2pinstall.exe"
+  // The wrapper is the script plus its 7z backend, over the installer jar. The
+  // IzPack tree itself is 99M, so it is not hashed - the tasks that consume it
+  // already go stale when it changes.
+  inputs.files(file("${distAbs}/install.jar"), file(iz5exeScript), file(iz5exe7za))
   outputs.file("${distAbs}/i2pinstall.exe")
   doFirst {
     if (!new File("${iz5home}/lib").isDirectory()) {
