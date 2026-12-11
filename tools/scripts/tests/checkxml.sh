@@ -110,7 +110,6 @@ check --html \
   ./installer/resources/eepsite/docroot/help/pagetemplate.html \
   ./installer/resources/eepsite/docroot/index.html \
   ./installer/resources/platform-specific/windows/startconsole.html \
-  ./installer/resources/small/toolbar.html \
   ./router/java/src/net/i2p/data/i2np/package.html \
   ./router/java/src/net/i2p/router/package.html \
   ./router/java/src/net/i2p/router/peermanager/package.html \
