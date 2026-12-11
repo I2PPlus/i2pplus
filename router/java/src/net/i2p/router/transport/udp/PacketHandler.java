@@ -17,7 +17,7 @@ import net.i2p.util.ThreadNames;
  * Pull inbound packets from the inbound receiver's queue, figure out what
  * peer session they belong to (if any), authenticate and decrypt them
  * with the appropriate keys, and push them to the appropriate handler.
- * Data and ACK packets go to the InboundMessageFragments, the various
+ * Data and ACK packets go to the peer state that owns them, the various
  * establishment packets go to the EstablishmentManager, and, once implemented,
  * relay packets will go to the relay manager.  At the moment, this is
  * an actual pool of packet handler threads, each pulling off the inbound
@@ -89,12 +89,11 @@ class PacketHandler {
      * @param ctx the router context
      * @param transport the UDP transport
      * @param establisher the establishment manager
-     * @param inbound the inbound message fragments
      * @param testManager the peer test manager
      * @param introManager the introduction manager
      */
     PacketHandler(RouterContext ctx, UDPTransport transport, EstablishmentManager establisher,
-                  InboundMessageFragments inbound, PeerTestManager testManager, IntroductionManager introManager) {
+                  PeerTestManager testManager, IntroductionManager introManager) {
         _context = ctx;
         _log = ctx.logManager().getLog(PacketHandler.class);
         _transport = transport;

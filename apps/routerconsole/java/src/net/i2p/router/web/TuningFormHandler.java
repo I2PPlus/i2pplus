@@ -357,8 +357,6 @@ public class TuningFormHandler extends FormHandler {
 // Transport
         t = new Tunable("udp.establish.maxQueuedOutbound", "udpEstablishMaxqueuedoutbound", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
         TUNED.add(t);
-        t = new Tunable("udp.messageReceiver.threads", "udpMessagereceiverThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
-        TUNED.add(t);
         t = new Tunable("udp.peer.concurrentMaxMessages", "udpPeerConcurrentmaxmessages", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
         TUNED.add(t);
         t = new Tunable("udp.peer.initConcurrentMsgs", "udpPeerInitconcurrentmsgs", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
@@ -3898,36 +3896,6 @@ public class TuningFormHandler extends FormHandler {
      * @param v raw text from the Step input, parsed by saveField()
      */
     public void setUdpEstablishMaxqueuedoutboundStep(String v) { _formValues.put("udpEstablishMaxqueuedoutboundStep", v); }
-    /**
-     * Record the Default control for the {@code udp.messageReceiver.threads} Tuner
-     * param: the default the auto-tuner starts from and reverts toward.
-     * @param v raw text from the Default input, parsed by saveField()
-     */
-    public void setUdpMessagereceiverThreadsDefault(String v) { _formValues.put("udpMessagereceiverThreadsDefault", v); }
-    /**
-     * Record the Max control for the {@code udp.messageReceiver.threads} Tuner param:
-     * the ceiling the auto-tuner will not go above.
-     * @param v raw text from the Max input, parsed by saveField()
-     */
-    public void setUdpMessagereceiverThreadsMax(String v) { _formValues.put("udpMessagereceiverThreadsMax", v); }
-    /**
-     * Record the Min control for the {@code udp.messageReceiver.threads} Tuner param:
-     * the floor the auto-tuner will not go below.
-     * @param v raw text from the Min input, parsed by saveField()
-     */
-    public void setUdpMessagereceiverThreadsMin(String v) { _formValues.put("udpMessagereceiverThreadsMin", v); }
-    /**
-     * Record the Override control for the {@code udp.messageReceiver.threads} Tuner
-     * param: negative resumes auto-tuning, non-negative locks a value.
-     * @param v form value: "-1" = auto, otherwise a manual lock
-     */
-    public void setUdpMessagereceiverThreadsOverride(String v) { _formValues.put("udpMessagereceiverThreadsOverride", v); }
-    /**
-     * Record the Step control for the {@code udp.messageReceiver.threads} Tuner param:
-     * the largest change the auto-tuner may apply per update.
-     * @param v raw text from the Step input, parsed by saveField()
-     */
-    public void setUdpMessagereceiverThreadsStep(String v) { _formValues.put("udpMessagereceiverThreadsStep", v); }
     /**
      * Record the Default control for the {@code udp.peer.concurrentMaxMessages} Tuner
      * param: the default the auto-tuner starts from and reverts toward.

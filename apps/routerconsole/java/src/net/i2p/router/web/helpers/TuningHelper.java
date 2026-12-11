@@ -89,7 +89,6 @@ public class TuningHelper extends HelperBase {
         DISPLAY_NAMES.put("ntcp.sendFinisher.maxThreads", _x("NTCP Maximum Send Threads"));
         DISPLAY_NAMES.put("ntcp.sendFinisher.threads", _x("NTCP Send Finisher Threads"));
         DISPLAY_NAMES.put("ntcp.sendFinisher.queueCapacity", _x("NTCP Send Queue Capacity"));
-        DISPLAY_NAMES.put("udp.messageReceiver.threads", _x("UDP Message Receiver Threads"));
         DISPLAY_NAMES.put("udp.packetHandler.maxThreads", _x("UDP Maximum Handler Threads"));
         DISPLAY_NAMES.put("rdns.corePoolSize", _x("rDNS Executor Threads"));
         DISPLAY_NAMES.put("router.peerOutboundQueueSize", _x("Peer Outbound Queue Size"));
@@ -248,7 +247,6 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("ntcp.sendFinisher.threads", _x("Active threads completing NTCP sends."));
         PARAM_DESCRIPTIONS.put("ntcp.sendFinisher.queueCapacity", _x("NTCP send finalizer queue size."));
         PARAM_DESCRIPTIONS.put("udp.packetHandler.maxThreads", _x("Thread pool cap for UDP packet dispatch."));
-        PARAM_DESCRIPTIONS.put("udp.messageReceiver.threads", _x("Threads reassembling UDP messages from fragments."));
         PARAM_DESCRIPTIONS.put("rdns.corePoolSize", _x("Threads performing reverse DNS lookups."));
         PARAM_DESCRIPTIONS.put("router.peerOutboundQueueSize", _x("Per-peer outbound queue size."));
         PARAM_DESCRIPTIONS.put("router.transitThrottleFactor", _x("Transit rejection aggressiveness (50-100%)."));

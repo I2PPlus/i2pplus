@@ -580,7 +580,7 @@ public class UDPTransport extends TransportImpl {
 
         _packetBuilder2 = new PacketBuilder2(_context, this);
         _fragments = new OutboundMessageFragments(_context, this);
-        _inboundFragments = new InboundMessageFragments(_context, _fragments, this);
+        _inboundFragments = new InboundMessageFragments(_context);
         _expireTimeout = EXPIRE_TIMEOUT;
         _expireEvent = new ExpirePeerEvent();
         _testManager = new PeerTestManager(_context, this);
@@ -945,7 +945,7 @@ public class UDPTransport extends TransportImpl {
         if (_establisher == null)
             _establisher = new EstablishmentManager(_context, this);
         if (_handler == null)
-            _handler = new PacketHandler(_context, this, _establisher, _inboundFragments, _testManager, _introManager);
+            _handler = new PacketHandler(_context, this, _establisher, _testManager, _introManager);
     }
 
     /**
@@ -5174,46 +5174,6 @@ if (_alive)
     }
 
     /**
-     * The current target MessageReceiver thread count.
-     * @return message receiver thread count
-     * @since 0.9.70+
-     */
-    public static int getMessageReceiverThreads() { return MessageReceiver.getThreadCount(); }
-
-    /**
-     * Target MessageReceiver thread count.
-     * @param threads message receiver thread count
-     * @since 0.9.70+
-     */
-    public static void setMessageReceiverThreads(int threads) { MessageReceiver.setThreadCount(threads); }
-
-    /**
-     * Dynamically adjusts MessageReceiver thread count to match the target.
-     * @since 0.9.70+
-     */
-    public void adjustMessageReceiverThreads() {
-        if (_inboundFragments != null) _inboundFragments.adjustMessageReceiverThreads();
-    }
-
-    /**
-     * The current queue depth of the MessageReceiver.
-     * @return receiver queue size
-     * @since 0.9.70+
-     */
-    public int getReceiverQueueSize() {
-        return _inboundFragments != null ? _inboundFragments.getReceiverQueueSize() : 0;
-    }
-
-    /**
-     * Returns the maximum capacity of the MessageReceiver queue.
-     * @return receiver queue capacity
-     * @since 0.9.70+
-     */
-    public int getReceiverQueueCapacity() {
-        return _inboundFragments != null ? _inboundFragments.getReceiverQueueCapacity() : 0;
-    }
-
-    /**
      * Total outbound messages queued across all UDP peers.
      * Unsynchronized — uses {@link java.util.concurrent.ConcurrentHashMap#values} which is weakly consistent.
      * For Tuner cross-references on outbound pressure.
@@ -5238,17 +5198,6 @@ if (_alive)
      */
     public double getPacketHandlerUtilization() {
         return _handler != null ? _handler.getUtilization() : Double.NaN;
-    }
-
-    /**
-     * Message receiver pool utilization as a ratio (0.0-1.0).
-     * Returns NaN if not started.
-     *
-     * @return message receiver utilization
-     * @since 0.9.70+
-     */
-    public double getMessageReceiverUtilization() {
-        return _inboundFragments != null ? _inboundFragments.getMessageReceiverUtilization() : Double.NaN;
     }
 
 }

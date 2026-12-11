@@ -92,7 +92,7 @@ public class TunerThreadCpuTableTest {
         // the pooled stages, bare for the singletons, and "UDPSender N" for the
         // socket pair.
         String[] names = {
-            "UDPPktH.01", "UDPPktH.99", "UDPMsgRX.02", "UDPPktPusher", "UDPSender 1",
+            "UDPPktH.01", "UDPPktH.99", "UDPPktPusher", "UDPSender 1",
             "UDPReceiver 1", "UDPEstab", "NTCPRX.01", "NTCPTX.01", "NTCPFin.07", "NTCPPumper"
         };
         for (String name : names)

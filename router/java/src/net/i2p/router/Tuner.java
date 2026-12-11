@@ -392,17 +392,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * the same string that class passes to its thread factory - so a stage is
      * matched by the name the thread actually carries. Five entries once
      * drifted from the stems at the naming sites: the handler pool names its
-     * threads {@code UDPPktH} while the table said {@code UDPPktHandler}, the
-     * receiver pool says {@code UDPMsgRX} while the table said
-     * {@code UDMMsgRX}, and the NTCP reader, writer and finisher sites say
-     * {@code NTCPRX}, {@code NTCPTX} and {@code NTCPFin} while the table
-     * carried longer forms. Those five stages matched no live thread, reported
-     * no CPU, and the pool-scaling rules that read them saw an idle transport.
-     * The test TunerCpuStageNamesTest pins every entry to the stem the owning
-     * class actually uses.
+     * threads {@code UDPPktH} while the table said {@code UDPPktHandler}, and
+     * the NTCP reader, writer and finisher sites say {@code NTCPRX},
+     * {@code NTCPTX} and {@code NTCPFin} while the table carried longer forms.
+     * Those stages matched no live thread, reported no CPU, and the pool-scaling
+     * rules that read them saw an idle transport. The test
+     * TunerCpuStageNamesTest pins every entry to the stem the owning class
+     * actually uses.
+     * <p>No stage is listed for the UDP message-receiver pool: SSU2 reassembles
+     * and delivers inside the peer state, so that pool's queue is never fed and
+     * its threads never run.
      */
     private static final String[] CPU_STAGES = {
-        "UDPPktH", "UDPMsgRX", "NTCPRX", "NTCPTX", "NTCPFin",
+        "UDPPktH", "NTCPRX", "NTCPTX", "NTCPFin",
         "UDPReceiver", "UDPSender", "UDPEstab", "UDPPktPusher", "NTCPPumper"
     };
 
@@ -1453,9 +1455,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         UDPHandlerThreadsParam udpHandler = new UDPHandlerThreadsParam();
         _params.add(udpHandler);
         _fastParams.add(udpHandler);
-        UDPMessageReceiverThreadsParam udpReceiver = new UDPMessageReceiverThreadsParam();
-        _params.add(udpReceiver);
-        _fastParams.add(udpReceiver);
         _params.add(new SentMessagesCleanTimeParam());
         _params.add(new OutboundMsgExpirationParam());
 
@@ -4581,17 +4580,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected double getPacketHandlerUtilization(RouterContext ctx) {
             Transport t = ctx.commSystem().getTransports().get(UDPTransport.STYLE);
             return (t instanceof UDPTransport) ? ((UDPTransport) t).getPacketHandlerUtilization() : Double.NaN;
-        }
-
-        /**
-         * UDP message receiver pool utilization (0.0-1.0).
-         * @param ctx router context supplying the UDP transport to read
-         * @return the message receiver utilization
-         * @since 0.9.70+
-         */
-        protected double getMessageReceiverUtilization(RouterContext ctx) {
-            Transport t = ctx.commSystem().getTransports().get(UDPTransport.STYLE);
-            return (t instanceof UDPTransport) ? ((UDPTransport) t).getMessageReceiverUtilization() : Double.NaN;
         }
 
         /**
@@ -9754,126 +9742,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // No downstream-queue term: SSU2 reassembles and delivers inside the
             // peer state, so nothing is ever handed to the message-receiver queue
             // these rules used to read, and a depth taken from it is always zero.
-            return current;
-        }
-    }
-
-    /**
-     * Tunes UDP MessageReceiver thread count based on upstream pressure.
-     * Higher thread count = more parallel message assembly = fewer expired messages.
-     * Primary signal: {@code codel.UDP-Receiver.delay} (upstream queue sojourn time).
-     * Cross-refs: {@code udp.inboundExpired} (messages dropped), {@code codel.UDP-MessageReceiver.delay} (sojourn).
-     * There is no receiver-queue-depth cross-ref: SSU2 reassembles and delivers
-     * inside the peer state, so the queue a depth would be taken from holds
-     * nothing.
-     *
-     * @since 0.9.70+
-     */
-    private class UDPMessageReceiverThreadsParam extends BaseParam {
-
-        /** Creates the parameter that tunes the UDP message receiver threads. */
-        UDPMessageReceiverThreadsParam() {
-            super("udp.messageReceiver.threads", "UDP message receiver threads",
-                  SUB_TRANSPORT,
-
-                  2, 16, 1, "codel.UDP-Receiver.delay", _context);
-            _cpuDriven = true;
-        }
-
-        protected void applyValue(int value) {
-            UDPTransport.setMessageReceiverThreads(value);
-            Transport udp = _context.commSystem().getTransports().get(UDPTransport.STYLE);
-            if (udp instanceof UDPTransport) ((UDPTransport) udp).adjustMessageReceiverThreads();
-        }
-
-        protected int getRuntimeValue() {
-            return UDPTransport.getMessageReceiverThreads();
-        }
-
-        protected double getObservedStat(RouterContext ctx) {
-            RateStat rs = _context.statManager().getRate(_statName);
-            if (rs == null) return Double.NaN;
-            Rate rate = rs.getRate(STAT_PERIOD);
-            if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
-            return rate.getAverageValue();
-        }
-
-        protected int computeTarget(double observed) {
-            int current = getRuntimeValue();
-            int reclaimed = reclaimIfIdleWindowed(getMessageReceiverUtilization(_context), current, _min, 0.05);
-            return combineReclaim(reclaimed, messageReceiverDemandTarget(observed, current), current);
-        }
-
-        /**
-         * Demand ladder for UDP message receiver threads - queue, latency and CPU signals.
-         *
-         * @param observed the primary signal, NaN when it recorded no events
-         * @param current the runtime thread count
-         * @return the thread count the demand signals ask for
-         */
-        private int messageReceiverDemandTarget(double observed, int current) {
-            // CPU saturation trigger: receivers pegging >= 75% of a core, growing
-            // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
-            // signals — a pegged stage that keeps queues short never fires them.
-            boolean headroom = cpuHeadroom();
-            int cap = peerScaledCap(getUDPTransport(), _min, _max, 512);
-            int growth = stageGrowth("UDPMsgRX");
-            if (growth > 0 && headroom && current < cap)
-                return Math.min(cap, current + growth);
-            // observed = codel.UDP-Receiver.delay (upstream queue sojourn time, ms)
-            // Cross-refs: udp.inboundExpired, codel.UDP-MessageReceiver.delay,
-            //             jobLag (CPU), udp.pushTime (downstream handler pressure),
-            //             udp.outboundQueueDepth (outbound pressure — process acks faster)
-            double expired = getAdditionalStat(_context, "udp.inboundExpired");
-            double sojournTime = getAdditionalStat(_context, "codel.UDP-MessageReceiver.delay");
-            double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double pushTime = getAdditionalStat(_context, "udp.pushTime");
-            double queueDepth = getAdditionalStat(_context, "udp.outboundQueueDepth");
-            boolean highLoad = !headroom;
-            double memPressure = getMemoryPressure();
-
-            boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
-            boolean upstreamBackpressure = !Double.isNaN(observed) && observed > 5;
-            boolean messagesExpiring = !Double.isNaN(expired) && expired > 0;
-            boolean longSojourn = !Double.isNaN(sojournTime) && sojournTime > 2;
-            boolean downstreamSlow = !Double.isNaN(pushTime) && pushTime > 10;
-            boolean deepQueue = !Double.isNaN(queueDepth) && queueDepth > 2000;
-
-            // Utilization: ratio of runners actively processing vs total
-            double utilization = getMessageReceiverUtilization(_context);
-            boolean highUtilization = !Double.isNaN(utilization) && utilization > 0.8;
-            boolean lowUtilization = !Double.isNaN(utilization) && utilization < 0.2;
-
-            // Deep outbound queue = process acks faster to free outbound messages
-            if (deepQueue && !cpuPressure && !highLoad && memPressure < 0.7)
-                return Math.min(cap, current + 1);
-
-            // Any upstream pressure + no CPU = add threads (max throughput)
-            if (upstreamBackpressure && !cpuPressure && !highLoad)
-                return Math.min(cap, current + 1);
-
-            // Messages expiring + no CPU = add threads (loss = urgency)
-            if (messagesExpiring && !cpuPressure && !highLoad)
-                return Math.min(cap, current + 1);
-
-            // Long sojourn + headroom = add threads proactively
-            if (longSojourn && !cpuPressure && !highLoad && memPressure < 0.7)
-                return Math.min(cap, current + 1);
-
-            // High utilization alone = runners saturated, add a thread to meet demand
-            if (highUtilization && !cpuPressure && !highLoad)
-                return Math.min(cap, current + 1);
-
-            // Idle + no work = shrink (threads doing nothing useful)
-            // Drive shrink off utilization rather than a near-zero queue so a
-            // steady low trickle doesn't keep parked threads alive.
-            if (!upstreamBackpressure && !messagesExpiring
-                && !longSojourn && !downstreamSlow && lowUtilization && current > _min)
-                return Math.max(_min, current - 1);
-
-            // No queue-depth term: SSU2 reassembles and delivers inside the peer
-            // state, so the receiver queue these rules used to read holds nothing
-            // and its published depth is always zero.
             return current;
         }
     }

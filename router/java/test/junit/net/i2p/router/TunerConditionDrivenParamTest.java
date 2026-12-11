@@ -80,7 +80,7 @@ public class TunerConditionDrivenParamTest {
         "XDHPreCalcMinParam", "EDHPreCalcMinParam", "MLKEMPreCalcMinParam",
         "NtcpReaderThreadsParam", "NtcpWriterThreadsParam", "NtcpSendFinisherThreadsParam",
         "SendPoolCapacityParam", "MaxWriteBufsParam", "UDPHandlerThreadsParam",
-        "UDPMessageReceiverThreadsParam", "StreamingReceiveWorkersParam",
+        "StreamingReceiveWorkersParam",
         "BuildHandlerThreadsParam", "BuildHandlerMaxQueueParam", "InternalQueueSizeParam",
         "PeerOutboundQueueParam", "RequestHighLoadLagParam", "RequestModerateLoadLagParam",
         "RequestHighLoadCpuParam", "RequestModerateLoadCpuParam",

@@ -19,13 +19,14 @@ import org.junit.Test;
  * <p>The sampler classifies a live thread by {@code name.startsWith(stem)}, and
  * five of the ten stems had drifted from the names at the naming sites: the
  * table said {@code UDPPktHandler} where the handler pool names its threads
- * {@code UDPPktH}, {@code UDMMsgRX} where the receiver pool says
- * {@code UDPMsgRX}, and the three NTCP reader, writer and finisher names where
- * the sites say {@code NTCPRX}, {@code NTCPTX} and {@code NTCPFin}. Those five
+ * {@code UDPPktH}, and the three NTCP reader, writer and finisher names where
+ * the sites say {@code NTCPRX}, {@code NTCPTX} and {@code NTCPFin}. Those
  * stages matched no live thread, so their CPU rows held no events, and the
  * thread-pool rules that size those pools from stage CPU read an idle transport
  * forever. Each naming site now keeps its stem in a constant, and this test
- * pins the table to exactly those constants.
+ * pins the table to exactly those constants. The UDP message-receiver pool is
+ * not in the table: SSU2 reassembles and delivers inside the peer state, so
+ * that pool has no threads to sample.
  *
  * @since 0.9.72+
  */
@@ -34,7 +35,6 @@ public class TunerCpuStageNamesTest {
     /** The classes that name threads the Tuner samples, by stem. */
     private static final String[] OWNERS = {
         "net.i2p.router.transport.udp.PacketHandler",
-        "net.i2p.router.transport.udp.MessageReceiver",
         "net.i2p.router.transport.udp.PacketPusher",
         "net.i2p.router.transport.udp.EstablishmentManager",
         "net.i2p.router.transport.udp.UDPSender",

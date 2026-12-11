@@ -153,8 +153,8 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
     /**
      * Description for a queue's mean delay stat.
      * <p>Names the queue because several queues publish the same measure: OBGW and
-     * UDP-Sender both come through here, and IBGW, UDP-Receiver and UDP-MessageReceiver
-     * register theirs by hand. A single shared description left five graphs in the list
+     * UDP-Sender both come through here, and IBGW and UDP-Receiver register
+     * theirs by hand. A single shared description left five graphs in the list
      * called "Average queue delay (ms)", indistinguishable from one another.
      *
      * @param queueName the queue's short name, as used in its stat names

@@ -1187,7 +1187,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             }
             return;
         }
-        // complete message, skip IMF and MessageReceiver
+        // complete message, reassembled and delivered here
         _transport.messageReceived(msg, null, _remotePeer, 0, size);
     }
 
@@ -1548,7 +1548,8 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * Do what MessageReceiver does, but inline and for SSU2.
+     * Reassemble a complete multi-fragment message and deliver it inline,
+     * without a queue or a receiver pool between the datagram and the router.
      * Will always be more than one fragment.
      *
      * @param state the complete multi-fragment message to reassemble and queue
